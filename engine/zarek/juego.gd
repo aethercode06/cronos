@@ -179,6 +179,9 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	mansion.asentar(2)
+	# materiales importados que parpadeaban (transparencias mal puestas): se corrigen una vez
+	ZarekMateriales.arreglar(mansion)
+	print("ZAREK materiales corregidos: ", ZarekMateriales.cambiados)
 	await mansion.crear_impostores()
 	for l in mansion.lamps:
 		mansion.set_lamp(l, true)
@@ -412,7 +415,8 @@ func _flashlight() -> void:
 	flash_foco.spot_angle_attenuation = 1.1
 	flash_foco.spot_attenuation = 0.55
 	flash_foco.shadow_enabled = true
-	flash_foco.shadow_bias = 0.04
+	flash_foco.shadow_bias = 0.03
+	flash_foco.shadow_normal_bias = 1.8
 	flash_foco.shadow_blur = 1.6
 	flash_node.add_child(flash_foco)
 	# halo cercano muy suave (la mano y lo que tienes delante)
@@ -643,6 +647,16 @@ func _ui() -> void:
 		get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	else:
 		get_viewport().msaa_3d = Viewport.MSAA_2X
+	# sombras sin temblores: la linterna tiene su propia parcela grande del atlas (antes compartía una pequeña
+	# con las lámparas y sus bordes centelleaban al moverse la mano) y el filtro suave sube un escalón
+	var vp := get_viewport()
+	var gama_alta := OS.get_processor_count() >= 6
+	vp.positional_shadow_atlas_size = 4096 if gama_alta else 2048
+	vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
+	vp.set_positional_shadow_atlas_quadrant_subdiv(1, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4)
+	vp.set_positional_shadow_atlas_quadrant_subdiv(2, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4)
+	vp.set_positional_shadow_atlas_quadrant_subdiv(3, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_16)
+	RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if gama_alta else RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
 	# posprocesado de cine (debajo de la interfaz, para que el texto no lleve grano)
 	var cine := CanvasLayer.new()
 	cine.layer = 40

@@ -595,6 +595,7 @@ func soltar_madre() -> void:
 	madre.name = "Madre"
 	j.add_child(madre)
 	madre.setup(m, j.player)
+	ZarekMateriales.arreglar(madre)
 	madre.rapidez = [1.05, 1.18, 1.3][j.dif]
 	madre.aggro = 3
 	madre.caught.connect(j._on_caught_madre)

@@ -62,6 +62,14 @@ func _ready() -> void:
 			for f in 3:
 				await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/%03d.png" % [carpeta, int(r.id)])
+			if OS.get_environment("JITTER") != "":
+				# la misma vista movida 3 mm: lo que cambia mucho es lo que parpadea (superficies superpuestas)
+				var base_pos := cam.global_position
+				cam.global_position = base_pos + cam.global_transform.basis.x * 0.003 + Vector3(0, 0.002, 0)
+				for f in 4:
+					await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s/%03d_b.png" % [carpeta, int(r.id)])
+				cam.global_position = base_pos
 			print("SALA_FOTO ", int(r.id), " ", r.name, " ", int(rc.size.x * rc.size.y), "m2")
 			continue
 		for esq in 2:

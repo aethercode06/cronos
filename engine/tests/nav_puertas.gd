@@ -24,7 +24,7 @@ func _ready() -> void:
 		var largo := 0.0
 		for i in range(1, ruta.size()):
 			largo += ruta[i - 1].distance_to(ruta[i])
-		var ok := ruta.size() > 0 and ruta[ruta.size() - 1].distance_to(pb) < 0.5 and largo < 6.0 and pa.distance_to(a) < 1.0 and pb.distance_to(b) < 1.0
+		var ok := ruta.size() > 0 and ruta[ruta.size() - 1].distance_to(pb) < 0.5 and largo < 3.2 and pa.distance_to(a) < 0.45 and pb.distance_to(b) < 0.45
 		if ok:
 			continue
 		malas += 1
@@ -40,13 +40,30 @@ func _ready() -> void:
 		q.collision_mask = 1
 		for hit in space.intersect_shape(q, 12):
 			var o: Node = hit.collider
-			var nombre := String(o.name)
-			var p0 := o.get_parent()
-			if p0:
-				nombre = String(p0.name) + "/" + nombre
-				if p0.get_parent():
-					nombre = String(p0.get_parent().name) + "/" + nombre
-			cerca.append(nombre)
+			var nombre := ""
+			var q0: Node = o
+			for k in 4:
+				if q0 == null:
+					break
+				if q0.scene_file_path != "":
+					nombre = q0.scene_file_path.get_file()
+					break
+				if q0 is MeshInstance3D and (q0 as MeshInstance3D).mesh is BoxMesh:
+					var mm: Material = (q0 as MeshInstance3D).material_override
+					nombre = "caja " + str((q0 as MeshInstance3D).mesh.size) + " " + (_nm(m, mm))
+					break
+				q0 = q0.get_parent()
+			if nombre == "":
+				nombre = String(o.get_parent().name) if o.get_parent() else String(o.name)
+			var ap: Vector3 = (o as Node3D).global_position
+			cerca.append("%s@%.1f,%.1f" % [nombre, ap.x, ap.z])
 		print("PUERTA MAL %s  (lados a %.1f/%.1f, ruta %.1f m)  cerca: %s" % [" / ".join(salas), pa.distance_to(a), pb.distance_to(b), largo, ", ".join(cerca)])
 	print("PUERTAS MAL: %d de %d" % [malas, m.doors.size()])
 	get_tree().quit()
+
+
+func _nm(m: ZarekMansion, mat: Material) -> String:
+	for k in m._mat:
+		if m._mat[k] == mat:
+			return String(k)
+	return "?"

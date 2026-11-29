@@ -277,7 +277,9 @@ func _reservar_pasos(r: Dictionary) -> void:
 		var fin := a + dentro * 1.1
 		var mn := Vector2(minf(a.x, fin.x), minf(a.y, fin.y))
 		var mx := Vector2(maxf(a.x, fin.x), maxf(a.y, fin.y))
-		_ocupado.append(Rect2(mn, mx - mn).grow(0.55).intersection(rect))
+		var rellano := Rect2(mn, mx - mn).grow(0.55).intersection(rect)
+		_ocupado.append(rellano)
+		m.pasos_libres.append([rellano, float(r.y)])
 		entradas.append(a + dentro * 0.8)
 		if grande:
 			mn = Vector2(minf(a.x, cen.x), minf(a.y, cen.y))
@@ -297,13 +299,14 @@ func _reservar_pasos(r: Dictionary) -> void:
 		for tramo in [[a2, esquina], [esquina, b2]]:
 			var p0: Vector2 = tramo[0]
 			var p1: Vector2 = tramo[1]
-			_ocupado.append(Rect2(Vector2(minf(p0.x, p1.x), minf(p0.y, p1.y)), (p1 - p0).abs()).grow(0.6).intersection(rect))
+			var carril := Rect2(Vector2(minf(p0.x, p1.x), minf(p0.y, p1.y)), (p1 - p0).abs()).grow(0.6).intersection(rect)
+			_ocupado.append(carril)
+			m.pasos_libres.append([carril, float(r.y)])
 	# en los pasillos, además, un carril central a lo largo
 	if String(r.type) == "pasillo" or String(r.name).begins_with("Pasillo") or String(r.name).begins_with("Rellano"):
-		if rect.size.x >= rect.size.y:
-			_ocupado.append(Rect2(rect.position.x, cen.y - 0.6, rect.size.x, 1.2))
-		else:
-			_ocupado.append(Rect2(cen.x - 0.6, rect.position.y, 1.2, rect.size.y))
+		var carril2 := Rect2(rect.position.x, cen.y - 0.6, rect.size.x, 1.2) if rect.size.x >= rect.size.y else Rect2(cen.x - 0.6, rect.position.y, 1.2, rect.size.y)
+		_ocupado.append(carril2)
+		m.pasos_libres.append([carril2, float(r.y)])
 
 ## Coloca un objeto en coordenadas locales de la sala (x hacia el este, z hacia el sur, en metros desde la esquina NO).
 func _en(r: Dictionary, nombre: String, x: float, z: float, yaw := 0.0, escala := 1.0, alto := 0.0, choca := true) -> Node3D:

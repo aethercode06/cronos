@@ -67,6 +67,9 @@ static func _sitio(m: ZarekMansion, r: Dictionary, radio: float) -> Vector3:
 		var p := Vector3(_rng.randf_range(rc.position.x + radio + 0.4, rc.end.x - radio - 0.4), float(r.y), _rng.randf_range(rc.position.y + radio + 0.4, rc.end.y - radio - 0.4))
 		if not m.door_near(p, radio + 1.0).is_empty() or m._huella_en_escalera(p, Vector3(radio * 2, 0.2, radio * 2), 0.0):
 			continue
+		# ni en los caminos entre puertas ni encima de un mueble
+		if m.en_paso(p, radio) or m.despejado_cerca(p, radio + 1.0) or ZarekTerror._choca_caja(m, p, radio * 1.6):
+			continue
 		var libre := true
 		for g in _ocupado:
 			if absf(g.y - p.y) < 1.5 and Vector2(g.x - p.x, g.z - p.z).length() < radio + 0.5:

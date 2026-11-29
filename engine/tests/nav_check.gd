@@ -10,6 +10,9 @@ func _ready() -> void:
 	for k in 10:
 		await get_tree().physics_frame
 	var m := g.mansion
+	NavigationServer3D.map_force_update(m.get_world_3d().navigation_map)
+	for k in 30:
+		await get_tree().physics_frame
 	var malas := []
 	for r in m.rooms:
 		if r.type == "jardin":

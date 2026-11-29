@@ -134,6 +134,7 @@ func setup(m: ZarekMansion, p: AetherPlayerFP) -> void:
 
 func _ready() -> void:
 	build_body()
+	ZarekMateriales.arreglar(self)
 
 # ---------------- cuerpo ----------------
 func _mat(col: Color, rough := 0.9) -> StandardMaterial3D:

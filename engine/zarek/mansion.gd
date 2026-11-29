@@ -634,6 +634,10 @@ func _materials() -> void:
 	_mat["pino"] = _plain(Color(0.07, 0.15, 0.09), 0.95)
 
 # ---------------- primitivas ----------------
+## Detector de superficies superpuestas (parpadeos): con ZFIGHT=1 se guardan todas las cajas que se crean.
+var ZF_ON := OS.get_environment("ZFIGHT") != ""
+var zf_cajas: Array = []
+
 func box(size: Vector3, pos: Vector3, mat: Material, collide := true, parent: Node3D = null, shadow := true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -644,6 +648,8 @@ func box(size: Vector3, pos: Vector3, mat: Material, collide := true, parent: No
 	if not shadow:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	(parent if parent else _house).add_child(mi)
+	if ZF_ON and mi.is_inside_tree():
+		zf_cajas.append([mi.global_transform, size, mat])
 	if collide:
 		var sb := StaticBody3D.new()
 		sb.collision_layer = 1
@@ -1042,7 +1048,16 @@ func _gatera(c: Vector3, horiz: bool, thick: float, level: int) -> void:
 	gateras.append({"pos": c, "horiz": horiz, "level": level})
 	despejar.append(c)
 
-var despejar: Array[Vector3] = []   # sitios que tienen que quedar libres de muebles (gateras, caída del conducto)
+var despejar: Array[Vector3] = []
+var pasos_libres: Array = []   # [Rect2, y]: los caminos entre puertas que dejó libres el decorado
+
+## ¿Cae un objeto de radio r en p sobre algún camino que tiene que quedar libre?
+func en_paso(p: Vector3, r: float) -> bool:
+	var a := Rect2(p.x - r, p.z - r, r * 2.0, r * 2.0)
+	for c in pasos_libres:
+		if absf(float(c[1]) - p.y) < 1.5 and (c[0] as Rect2).intersects(a):
+			return true
+	return false   # sitios que tienen que quedar libres de muebles (gateras, caída del conducto)
 
 ## ¿Hay a menos de dist algún sitio que debe quedar libre (gatera, caída del conducto)?
 func despejado_cerca(p: Vector3, dist := 1.3) -> bool:
@@ -7300,18 +7315,34 @@ func bake_nav() -> void:
 	nav_region.bake_navigation_mesh(true)
 
 var _nav_forzado := false
+var _q_ruta: NavigationPathQueryParameters3D
+var _r_ruta: NavigationPathQueryResult3D
+
+## Ruta por la navmesh sin el tope de 4096 polígonos de Godot (con él, las rutas que cruzan media casa —al
+## ático, al ala de servicio— se cortaban según cómo quedaran los muebles).
+func _ruta(map: RID, from: Vector3, to: Vector3) -> PackedVector3Array:
+	if _q_ruta == null:
+		_q_ruta = NavigationPathQueryParameters3D.new()
+		_r_ruta = NavigationPathQueryResult3D.new()
+		_q_ruta.path_search_max_polygons = 0
+		_q_ruta.path_postprocessing = NavigationPathQueryParameters3D.PATH_POSTPROCESSING_CORRIDORFUNNEL
+	_q_ruta.map = map
+	_q_ruta.start_position = from
+	_q_ruta.target_position = to
+	NavigationServer3D.query_path(_q_ruta, _r_ruta)
+	return _r_ruta.path
 func path(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	if not nav_ready:
 		out.append(to)
 		return out
 	var map := get_world_3d().navigation_map
-	var pts := NavigationServer3D.map_get_path(map, from, to, true)
+	var pts := _ruta(map, from, to)
 	if pts.is_empty() and not _nav_forzado:
 		# el mapa aún no tenía los polígonos (se montan en otro hilo): se fuerza una vez
 		_nav_forzado = true
 		NavigationServer3D.map_force_update(map)
-		pts = NavigationServer3D.map_get_path(map, from, to, true)
+		pts = _ruta(map, from, to)
 	for p in pts:
 		out.append(p)
 	if out.size() > 0:
