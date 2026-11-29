@@ -20,6 +20,12 @@ func _ready() -> void:
 		await get_tree().physics_frame
 	var m: ZarekMansion = g.mansion
 	g.elena.visible = false
+	if OS.get_environment("DAMIAN") != "":
+		var dv := OS.get_environment("DAMIAN").split(",")
+		g.elena.visible = true
+		g.elena.set_physics_process(false)
+		g.elena.global_position = Vector3(float(dv[0]), float(dv[1]), float(dv[2]))
+		g.elena.rotation.y = float(dv[3])
 	var cam := Camera3D.new()
 	m.add_child(cam)
 	cam.fov = 70
