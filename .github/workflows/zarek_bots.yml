@@ -36,6 +36,8 @@ jobs:
           mkdir -p $RUNNER_TEMP/out && cd $RUNNER_TEMP/out
           # las PNG de las parejas solo sirven para medir el parpadeo: se suben las JPG, las hojas y las marcadas
           find . -name "*_a.png" -delete; find . -name "*_b.png" -delete
+          # GitHub no admite archivos de más de 100 MB (el registro de la auditoría con ZFIGHT pasa de eso)
+          for f in $(find . -type f -size +40M); do (head -c 5000000 "$f"; echo; echo "[… recortado …]"; tail -c 5000000 "$f") > "$f.tmp" && mv "$f.tmp" "$f"; done
           echo "ejecución ${{ github.run_number }} · $(date -u)" > fecha.txt
           git init -q && git checkout -q -b zarek-bot-${{ matrix.n }}
           git config user.name "aether-ci" && git config user.email "ci@aethercode.local"

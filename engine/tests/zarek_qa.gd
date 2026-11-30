@@ -324,6 +324,12 @@ func _ir_a_sala(r: Dictionary) -> void:
 					# rozando una esquina: un paso de lado, como haría una persona
 					g.player.move_override = Vector2(1.0 if int(_t * 2.0) % 2 == 0 else -1.0, -0.4)
 				elif quieto > 2.5:
+					# una puerta cerrada con llave (el cuarto de Damián, las salas cerradas de la noche) no es un fallo
+					var dl: Dictionary = m.door_near(p, 1.6, true)
+					if not dl.is_empty() and (dl.locked or float(dl.get("barricada", 0.0)) > 0.0):
+						print("QA cerrada con llave: ", r.name)
+						g.player.move_override = Vector2.ZERO
+						return
 					_fallo("ATASCO", "%s camino de %s; le frena: %s  [frozen=%s pausa=%s vel=%s suelo=%s fija=%s]" % [_donde(p), r.name, _que_hay(p, to), g.player.frozen, get_tree().paused, str(g.player.velocity.snapped(Vector3(0.1,0.1,0.1))), g.player.is_on_floor(), g.player.altura_fija])
 					g.player.move_override = Vector2.ZERO
 					# saltar al siguiente punto para seguir probando
