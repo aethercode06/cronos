@@ -5996,8 +5996,8 @@ func _portals() -> void:
 		var eje := Vector3(signf(hacia.x), 0, 0) if absf(hacia.x) >= absf(hacia.z) else Vector3(0, 0, signf(hacia.z))
 		var llegada := Vector3(abajo.x, y_arriba, abajo.z) + eje * 2.0
 		_barandilla_hueco(Vector3(abajo.x, y_arriba, abajo.z), eje)
-		portals.append({"pos": abajo + Vector3(0, 0, 0) - hacia * 0.0 + hacia * 1.1, "to": llegada, "text": textos[i][0]})
-		portals.append({"pos": llegada, "to": abajo + hacia * 1.3, "text": textos[i][1]})
+		portals.append({"pos": abajo + hacia * 1.5, "to": llegada, "text": textos[i][0]})
+		portals.append({"pos": llegada, "to": abajo + hacia * 1.7, "text": textos[i][1]})
 	# conducto de la ropa: de la ropa blanca (arriba) al cuarto de servicio (abajo); solo de bajada y solo Sofía
 	var ca := cell_to_world("alta", 16.5, 0.1)
 	var cb := cell_to_world("baja", 16.5, 1.4)
@@ -6058,6 +6058,17 @@ func _caracol(p: Vector3, alto := LEVEL_H) -> void:
 	var sube := alto / n
 	var giro := TAU * 1.05 / n
 	cyl(0.08, 0.1, alto + 0.1, p + Vector3(0, alto * 0.5, 0), _mat.metal, self, 12)
+	# un cilindro sólido del tamaño de la escalera: no se puede andar por dentro de los peldaños (se sube con USAR),
+	# y la navegación la rodea
+	var cuerpo := StaticBody3D.new()
+	var forma := CollisionShape3D.new()
+	var cil := CylinderShape3D.new()
+	cil.radius = 1.08
+	cil.height = alto
+	forma.shape = cil
+	cuerpo.add_child(forma)
+	cuerpo.position = p + Vector3(0, alto * 0.5, 0)
+	add_child(cuerpo)
 	var mano_prev := Vector3.ZERO
 	for k in n:
 		var ang := k * giro

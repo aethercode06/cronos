@@ -1916,7 +1916,7 @@ func _target() -> Dictionary:
 			return {"kind": "puerta", "obj": d, "text": "USAR: abrir de golpe (cruje) · MANTÉN USAR: abrir despacio, sin ruido"}
 		if d.open and inter.latas > 0:
 			return {"kind": "puerta", "obj": d, "text": "USAR: cerrar la puerta · MANTÉN USAR: colgar latas (%d)" % inter.latas}
-		return {"kind": "puerta", "obj": d, "text": "USAR: " + ("cerrar la puerta" if d.open else "entreabrir la puerta")}
+		return {"kind": "puerta", "obj": d, "text": "USAR: " + ("cerrar la puerta" if d.open else "abrir la puerta · mantén: sin ruido")}
 	var el: ZarekElectricidad = mansion.electricidad
 	if el and el.cuadro_cerca(pp):
 		if not el.corriente:
@@ -2042,7 +2042,7 @@ func _interact_prompt() -> void:
 		"registrar":
 			_consejo("registrar", "MANTÉN USAR para registrar muebles: hay pilas, bengalas, llaves de salas cerradas… y secretos de la familia que se guardan para siempre.")
 		"puerta":
-			_consejo("puerta", "Un toque de USAR entreabre la puerta para asomarte. Otro la abre del todo.\nCon tablones, MANTÉN USAR para atrancarla.")
+			_consejo("puerta2", "USAR abre la puerta de golpe (cruje). MANTÉN USAR para abrirla despacio, sin ruido.\nCon tablones, MANTÉN USAR para atrancarla.")
 		"fonografo":
 			_consejo("fonografo", "El fonógrafo lo atrae hasta aquí. Ponlo y vete a otra parte… pero no abuses: aprende.")
 
