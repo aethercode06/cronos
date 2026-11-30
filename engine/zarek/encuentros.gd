@@ -16,7 +16,7 @@ var _t_puerta := 0.0    # espera entre sustos de puerta
 var hechos := {}        # para el diagnóstico
 
 func _ready() -> void:
-	_t = randf_range(20.0, 35.0)  # al salir de la celda, enseguida se le ve: el jugador tiene que saber quién es
+	_t = randf_range(80.0, 120.0)  # primero hay que dejar que la casa dé miedo sola (el usuario: «aparece demasiado rápido»)
 
 func conectar() -> void:
 	var e: ZarekElena = j.elena
@@ -57,7 +57,7 @@ func tick(delta: float) -> void:
 		hecho = _cruce()
 	if not hecho and randf() < 0.5:
 		hecho = _empezar_detras()
-	_t = randf_range(45.0, 75.0) if hecho else 8.0
+	_t = randf_range(95.0, 150.0) if hecho else 15.0
 
 # ---------------- cruce ----------------
 func _cruce() -> bool:

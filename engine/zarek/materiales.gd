@@ -12,10 +12,14 @@ const VIDRIO := ["glass", "vidrio", "cristal", "crystal", "window", "ventana", "
 	"cornea", "eyelash", "pestaña", "eyebrow", "ceja", "hair", "pelo"]
 
 static var _hechos := {}
+static var _opaco := false
 static var cambiados := 0
 
 ## Recorre un nodo (y todo lo que cuelga de él) y corrige sus materiales una sola vez por material.
-static func arreglar(raiz: Node) -> void:
+## opaco = true (personajes): todo opaco salvo pestañas/cejas/pelo, aunque la textura traiga canal alfa
+## (las texturas de Damián traen alfa < 1 y por eso se veía medio transparente, sobre todo de cerca).
+static func arreglar(raiz: Node, opaco := false) -> void:
+	_opaco = opaco
 	if raiz == null:
 		return
 	for n in raiz.find_children("*", "MeshInstance3D", true, false):
@@ -40,6 +44,21 @@ static func _uno(mat: Material) -> void:
 	if not (mat is BaseMaterial3D):
 		return
 	var b := mat as BaseMaterial3D
+	if _opaco:
+		var nm := (b.resource_name + " " + b.resource_path).to_lower()
+		var pelo := false
+		for v in ["eyelash", "eyebrow", "pestaña", "ceja", "hair", "pelo"]:
+			if v in nm:
+				pelo = true
+		if pelo:
+			b.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			b.alpha_scissor_threshold = 0.5
+		else:
+			b.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+			b.albedo_color.a = 1.0
+		b.cull_mode = BaseMaterial3D.CULL_DISABLED if pelo else BaseMaterial3D.CULL_BACK
+		cambiados += 1
+		return
 	# solo materiales que vienen de un modelo importado: los hechos por código (haces de luna, halos, niebla)
 	# se dejan como están
 	var ruta := b.resource_path

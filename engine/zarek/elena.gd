@@ -14,6 +14,7 @@ var state := S.DORMANT
 var timer := 12.0
 var path: Array[Vector3] = []
 var repath := 0.0
+var _t_despierto := 0.0
 var last_seen := Vector3.ZERO
 var lost_t := 0.0
 var aggro := 0                 # sube con cada sello
@@ -134,7 +135,7 @@ func setup(m: ZarekMansion, p: AetherPlayerFP) -> void:
 
 func _ready() -> void:
 	build_body()
-	ZarekMateriales.arreglar(self)
+	ZarekMateriales.arreglar(self, true)
 
 # ---------------- cuerpo ----------------
 func _mat(col: Color, rough := 0.9) -> StandardMaterial3D:
@@ -614,6 +615,8 @@ func _physics_process(delta: float) -> void:
 			play_anim("idle")
 		return
 	timer -= delta
+	if state != S.DORMANT:
+		_t_despierto += delta
 	_gracia = maxf(0.0, _gracia - delta)
 	ciego = maxf(0.0, ciego - delta)
 	_t_sting = maxf(0.0, _t_sting - delta)
@@ -631,7 +634,8 @@ func _physics_process(delta: float) -> void:
 				var target: Vector3
 				# Damián caza: sabe más o menos por dónde andas (huele, oye, conoce su casa) y ronda tu zona.
 				# El director de tensión baja `rondar` en los respiros para que se aleje.
-				var bias := ((0.5 if es_damian else 0.25) + aggro * 0.1) * rondar
+				# al principio de la noche ronda la casa sin saber dónde estás; poco a poco te va oliendo
+				var bias := ((0.5 if es_damian else 0.25) + aggro * 0.1) * rondar * clampf(_t_despierto / 300.0, 0.3, 1.0)
 				if randf() < bias:
 					target = _cerca_de_ti()
 				else:
@@ -659,10 +663,7 @@ func _physics_process(delta: float) -> void:
 			repath -= delta
 			if repath <= 0.0:
 				repath = 0.35
-				if sees_player and global_position.distance_to(last_seen) < 7.0:
-					path = [last_seen]
-				else:
-					path = mansion.path(global_position, last_seen)
+				path = mansion.path(global_position, last_seen)
 			if mansion.is_lit(player.global_position) and _le_frena_la_luz() and global_position.distance_to(player.global_position) > 2.0:
 				# la luz la detiene: se aleja
 				set_state(S.SEARCH, 3.0)
@@ -675,7 +676,7 @@ func _physics_process(delta: float) -> void:
 			elif path.is_empty():
 				path = _safe_path(last_seen + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5)))
 		S.FLEE:
-			global_position += _vel * delta
+			global_position += _paso_fisico(_vel * delta)
 			_vel = _vel.lerp(Vector3.ZERO, delta * 2.0)
 			if timer <= 0.0:
 				vanish(16.0 + randf() * 6.0)
@@ -920,6 +921,7 @@ func _move(delta: float) -> void:
 			var step := to.normalized() * _speed * rapidez * k * delta
 			if step.length() > to.length():
 				step = to
+			step = _paso_fisico(step)
 			global_position += step
 			_dist_paso += step.length()
 			if _snd_paso and _dist_paso > (1.05 if state == S.CHASE else 0.85):
@@ -993,3 +995,56 @@ func _muro_entre() -> bool:
 	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
 	q.exclude = [(player as CollisionObject3D).get_rid()]
 	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Damián es de carne: no atraviesa muros ni puertas. Antes de cada paso mira (a la altura del pecho y de los
+## hombros) si delante hay un muro —entonces resbala a lo largo de él— o una puerta cerrada —entonces se para
+## y la abre—. La navegación ya esquiva los muebles; esto es la red de seguridad.
+var _puertas_por_cuerpo := {}
+func _paso_fisico(step: Vector3) -> Vector3:
+	var flat := Vector3(step.x, 0, step.z)
+	var largo := flat.length()
+	if largo < 0.0001 or state in [S.GHOST, S.DORMANT]:
+		return step
+	if _puertas_por_cuerpo.is_empty():
+		for d in mansion.doors:
+			var cs := d.shape as CollisionShape3D
+			if cs and cs.get_parent():
+				_puertas_por_cuerpo[cs.get_parent().get_instance_id()] = d
+	var dir := flat / largo
+	var lado := Vector3(-dir.z, 0, dir.x) * 0.26
+	var space := get_world_3d().direct_space_state
+	var excl: Array[RID] = []
+	if player is CollisionObject3D:
+		excl.append((player as CollisionObject3D).get_rid())
+	for alto in [1.5, 0.95]:
+		for off in [Vector3.ZERO, lado, -lado]:
+			var a: Vector3 = global_position + Vector3(0, alto, 0) + off
+			var q := PhysicsRayQueryParameters3D.create(a, a + dir * (largo + 0.32), 3)
+			q.exclude = excl
+			var hit := space.intersect_ray(q)
+			if hit.is_empty():
+				continue
+			var col: Object = hit.collider
+			if col and _puertas_por_cuerpo.has(col.get_instance_id()):
+				var d: Dictionary = _puertas_por_cuerpo[col.get_instance_id()]
+				if _puerta.is_empty() and float(d.get("barricada", 0.0)) <= 0.0:
+					_puerta = d
+					_puerta_fase = 0
+					_puerta_t = 0.0
+					_puerta_modo = "llave" if bool(d.locked) else ("patada" if state == S.CHASE else ("rapido" if state in [S.INVESTIGATE, S.SEARCH] else "suave"))
+				return Vector3.ZERO
+			if alto < 1.0 and (col is RigidBody3D):
+				continue  # cosas sueltas por el suelo: las aparta al pasar
+			# muro: resbala a lo largo
+			var n: Vector3 = hit.normal
+			n.y = 0
+			if n.length() < 0.1:
+				continue
+			n = n.normalized()
+			var desliz := flat - n * flat.dot(n)
+			if desliz.length() < largo * 0.25:
+				repath = 0.0
+				return Vector3.ZERO
+			return Vector3(desliz.x, step.y, desliz.z)
+	return step

@@ -249,7 +249,7 @@ func _ready() -> void:
 	tn.sin_contacto = 200.0
 	tn.tick(0.016)
 	var fue_acecho := tn.fase == "acecho"
-	tn.t_fase = 23.0
+	tn.t_fase = 31.0
 	tn.tick(0.016)
 	var ed_t: float = g.elena.global_position.distance_to(g.player.global_position)
 	_check(fue_acecho and tn.fase == "calma" and g.elena.state == ZarekElena.S.INVESTIGATE and ed_t < 22.0, "tensión: acecho y aparece cerca (%.0f m)" % ed_t)

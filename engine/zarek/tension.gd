@@ -26,7 +26,7 @@ func _poner_fase(f: String) -> void:
 	_t_aviso = randf_range(2.0, 4.0)
 	_se_fue = false
 	if f == "respiro":
-		_dur_respiro = randf_range(25.0, 45.0) - j.seals * 3.0
+		_dur_respiro = randf_range(50.0, 80.0) - j.seals * 4.0
 	print("ZAREK tensión: ", f)
 
 func tick(delta: float) -> void:
@@ -57,7 +57,7 @@ func tick(delta: float) -> void:
 			_alta = _alta + delta if amenaza > 0.7 else maxf(0.0, _alta - delta * 0.5)
 			if escapo or _alta > 22.0:
 				_poner_fase("respiro")
-			elif sin_contacto > lerpf(55.0, 30.0, j.seals / 4.0):
+			elif sin_contacto > lerpf(110.0, 70.0, j.seals / 4.0):
 				_poner_fase("acecho")
 		"acecho":
 			e.rondar = 1.2
@@ -66,9 +66,9 @@ func tick(delta: float) -> void:
 				return
 			_t_aviso -= delta
 			if _t_aviso <= 0.0:
-				_t_aviso = randf_range(4.0, 7.0)
-				_aviso(p, t_fase / 22.0)
-			if t_fase > 16.0:
+				_t_aviso = randf_range(6.0, 10.0)
+				_aviso(p, t_fase / 36.0)
+			if t_fase > 30.0:
 				_aparecer_cerca(e, p)
 				sin_contacto = 0.0
 				_poner_fase("calma")
