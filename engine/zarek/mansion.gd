@@ -61,7 +61,7 @@ const VEG_VIENTO := {"veg_3d_fern_01": [0.15, 0.02], "veg_cattail": [0.25, 0.01]
 const GIRO := {"obj_pendulum_clock": -PI * 0.5, "obj_withered_wooden_crucifix": -PI * 0.5, "obj_wooden_cuckoo_clock": -PI * 0.5,
 	"obj_teddy_bear_2": -PI * 0.5, "obj_old_violin": -PI * 0.5, "obj_biblical_scene_from_nurember": PI * 0.5, "obj_candle_wall_lamp": PI * 0.5, "ropa_towel_rail": -PI * 0.5}
 ## Objetos de pared o fijos: nunca sueltos con física.
-const FIJOS := ["telescope", "floor_globe", "harp", "bible_on_stand", "brass_oil_lamp", "coat_rack", "pendulum", "note_stand", "ropa_hanger", "ropa_towel", "ropa_frosted", "ropa_wooden_tool", "frame", "crucifix", "cross", "deerhead", "cuckoo", "wall_lamp", "portrait", "biblical", "torment", "painting"]
+const FIJOS := ["wall_clock", "cuckoo", "grandfather", "telescope", "floor_globe", "harp", "bible_on_stand", "brass_oil_lamp", "coat_rack", "pendulum", "note_stand", "ropa_hanger", "ropa_towel", "ropa_frosted", "ropa_wooden_tool", "frame", "crucifix", "cross", "deerhead", "cuckoo", "wall_lamp", "portrait", "biblical", "torment", "painting"]
 const METAL_PAL := ["lamp", "candle", "kettle", "teapot", "anvil", "goblet", "lantern", "watch", "candelabra", "pickaxe", "shovel", "cleaver", "grinder", "samovar", "cutlery", "scoop", "pens", "inkwell", "hourglass", "hour_glass", "sphere"]
 
 ## Masa (kg) si el objeto va suelto con física; 0 si es fijo. Los objetos pequeños nuevos (obj_*) se calculan por tamaño.
@@ -4859,7 +4859,7 @@ func _markers() -> void:
 	var azar := RandomNumberGenerator.new()
 	azar.seed = partida_seed
 	var spots := [["baja", 2.0, 2.6, "pila"], ["baja", 13.8, 11.4, "sal"], ["alta", 13.0, 11.0, "pila"], ["sotano", 10.5, 10.5, "pila"],
-		["exterior", 70.0, 77.5, "sal"], ["exterior", 26.5, 17.0, "pila"], ["atico", 10.0, 6.0, "sal"], ["alta", 1.5, 6.5, "sal"]]
+		["exterior", 26.0, 43.0, "sal"], ["exterior", 26.5, 17.0, "pila"], ["atico", 10.0, 6.0, "sal"], ["alta", 1.5, 6.5, "sal"]]
 	if partida_seed != 0:
 		# cada partida reparte de otra forma pilas y bengalas entre los mismos sitios
 		var tipos := spots.map(func(x): return x[3])
@@ -6268,6 +6268,9 @@ func _oclusores() -> void:
 		n += 1
 	print("ZAREK oclusores: ", n)
 
+var _puestos := {}
+var duplicados_evitados := 0
+
 func _prop(nombre: String, p: Vector3, yaw := 0.0, escala := 1.0, choca := true, parent: Node3D = null) -> Node3D:
 	_load_props_info()
 	var path := "res://zarek/muebles/%s.glb" % nombre
@@ -6278,6 +6281,16 @@ func _prop(nombre: String, p: Vector3, yaw := 0.0, escala := 1.0, choca := true,
 	var ps: PackedScene = _props[nombre]
 	if ps == null:
 		return null
+	# el mismo mueble dos veces en el mismo sitio (lo ponían dos sistemas distintos) parpadea: se pone una vez
+	if parent == null:
+		var ya: Array = _puestos.get(nombre, [])
+		for q in ya:
+			var qv: Vector3 = q
+			if absf(qv.y - p.y) < 0.3 and Vector2(qv.x - p.x, qv.z - p.z).length() < 0.3:
+				duplicados_evitados += 1
+				return null
+		ya.append(p)
+		_puestos[nombre] = ya
 	# nada que choque puede quedar sobre una escalera o su rellano (bloquearía el paso)
 	if choca and _huella_en_escalera(p, _prop_size(nombre) * escala, yaw):
 		return null
@@ -7243,6 +7256,9 @@ func asentar(fase := 0) -> Dictionary:
 		for k in COLGADOS:
 			if nombre.contains(k):
 				colgado = true
+		# ropa «colgada» que no tiene ni pared ni percha al lado: estaba flotando, cae
+		if colgado and nombre.begins_with("ropa_") and not _pegado_a_pared(ab, ex, esp) and _caja_cerca_percha(ab) == false:
+			colgado = false
 		if colgado:
 			if not (nombre.contains("frame") or nombre.contains("picture") or nombre.contains("mirror") or nombre.contains("portrait") or nombre.contains("biblical")):
 				continue
@@ -7272,17 +7288,79 @@ func asentar(fase := 0) -> Dictionary:
 		var hueco := 99.0
 		for pt in [ab.get_center(), ab.position + Vector3(ab.size.x * 0.3, 0, ab.size.z * 0.3), ab.position + Vector3(ab.size.x * 0.7, 0, ab.size.z * 0.7)]:
 			var desde := Vector3(pt.x, ab.position.y + 0.04, pt.z)
-			var q := PhysicsRayQueryParameters3D.create(desde, desde - Vector3(0, 1.0, 0))
+			var q := PhysicsRayQueryParameters3D.create(desde, desde - Vector3(0, 2.7, 0))
 			q.exclude = ex
 			var h := esp.intersect_ray(q)
 			if h:
 				hueco = minf(hueco, ab.position.y - h.position.y)
-		# más de 95 cm sin nada debajo suele ser una repisa decorativa sin colisión: se deja
-		if hueco > 0.03 and hueco < 0.95:
+		# más de 95 cm sin nada debajo: si está pegado a una pared es un aplique o una repisa (se deja);
+		# si no, se quedó flotando (el mueble que lo sostenía no cupo) y baja a lo que haya debajo
+		var de_pared := false
+		for k2 in ["aplique", "sconce", "clock", "shel", "frame", "picture", "mirror", "head", "trophy", "mosquete", "rifle", "sword", "hanger", "rack", "hook", "gancho", "cortina", "curtain", "lamp", "luz_", "bombilla", "chandelier", "candle_wall", "wall"]:
+			if nombre.contains(k2):
+				de_pared = true
+		if hueco >= 0.95 and hueco < 2.6 and not (de_pared and _pegado_a_pared(ab, ex, esp)):
 			n.global_position.y -= hueco - 0.003
 			bajados += 1
+		elif hueco > 0.03 and hueco < 0.95:
+			n.global_position.y -= hueco - 0.003
+			bajados += 1
+		elif hueco == 99.0:
+			# hundido en el suelo: el rayo empezaba por debajo; se mira desde más arriba
+			var desde2 := Vector3(ab.get_center().x, ab.position.y + 0.45, ab.get_center().z)
+			var q2 := PhysicsRayQueryParameters3D.create(desde2, desde2 - Vector3(0, 0.6, 0))
+			q2.exclude = ex
+			q2.collision_mask = 1
+			var h2 := esp.intersect_ray(q2)
+			if h2 and h2.position.y > ab.position.y + 0.02 and h2.position.y - ab.position.y < 0.3:
+				n.global_position.y += h2.position.y - ab.position.y + 0.002
+				bajados += 1
 	print("ZAREK asentar: bajados %d, cuadros pegados %d, quitados %d" % [bajados, pegados, quitados])
 	return {"bajados": bajados, "pegados": pegados, "quitados": quitados}
+
+## ¿Tiene una pared justo detrás (a menos de 25 cm de su caja) en alguna de las cuatro direcciones?
+func _pegado_a_pared(ab: AABB, ex: Array[RID], esp: PhysicsDirectSpaceState3D) -> bool:
+	var c := ab.get_center()
+	for d in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		var medio := (ab.size.x if absf(d.x) > 0.5 else ab.size.z) * 0.5
+		var q := PhysicsRayQueryParameters3D.create(c, c + d * (medio + 0.25))
+		q.exclude = ex
+		q.collision_mask = 1
+		if esp.intersect_ray(q):
+			return true
+	return false
+
+## ¿Hay una percha, un perchero o un gancho justo encima o al lado?
+func _caja_cerca_percha(ab: AABB) -> bool:
+	for c in find_children("*", "Node3D", true, false):
+		var n := c as Node3D
+		var f := n.scene_file_path.get_file().to_lower()
+		if f == "" or not (f.contains("rack") or f.contains("hanger") or f.contains("hook") or f.contains("percha") or f.contains("wardrobe")):
+			continue
+		if ab.grow(0.35).has_point(n.global_position) or ab.grow(0.35).intersects(_caja_mallas(n)):
+			return true
+	return false
+
+## Al final, con todo ya quieto: lo que se haya hundido en el suelo por la física vuelve a la superficie.
+func sacar_hundidos() -> int:
+	var esp := get_world_3d().direct_space_state
+	var n_out := 0
+	for c in find_children("*", "RigidBody3D", true, false):
+		var rb := c as RigidBody3D
+		var ab := _caja_mallas(rb)
+		if ab.size == Vector3.ZERO:
+			continue
+		var desde := Vector3(ab.get_center().x, ab.position.y + 0.45, ab.get_center().z)
+		var q := PhysicsRayQueryParameters3D.create(desde, desde - Vector3(0, 0.6, 0))
+		q.exclude = [rb.get_rid()]
+		q.collision_mask = 1
+		var h := esp.intersect_ray(q)
+		if h and h.position.y > ab.position.y + 0.025 and h.position.y - ab.position.y < 0.3:
+			rb.global_position.y += h.position.y - ab.position.y + 0.003
+			rb.linear_velocity = Vector3.ZERO
+			rb.sleeping = true
+			n_out += 1
+	return n_out
 
 # ---------------- navegación de Elena ----------------
 func bake_nav() -> void:

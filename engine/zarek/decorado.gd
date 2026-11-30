@@ -346,6 +346,10 @@ func _en(r: Dictionary, nombre: String, x: float, z: float, yaw := 0.0, escala :
 		if not m.door_near(p, maxf(ext.x, ext.z) * 0.5 + 0.75).is_empty() or not m.portal_near(p, maxf(ext.x, ext.z) * 0.5 + 0.9).is_empty() or m.despejado_cerca(p, maxf(ext.x, ext.z) * 0.5 + 0.9):
 			if (DBG_CAMA and nombre in ["old_bed_frame", "GothicBed_01", "bano_classic_bathtub"]) or DBG_SALA == String(r.name): print("  CAMA_NO puerta ", nombre, " ", r.name, " ", a)
 			return null
+		# delante de un armario-escondite hay que poder ponerse
+		var wd := m.wardrobe_near(p, maxf(ext.x, ext.z) * 0.5 + 0.55)
+		if not wd.is_empty() and String(wd.get("tipo", "")) in ["", "armario"]:
+			return null
 	# lo que va encima de un mueble necesita el mueble debajo
 	elif alto >= 0.3 and alto <= 1.2:
 		var apoyo := false

@@ -179,9 +179,11 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	mansion.asentar(2)
+	# lo suelto que la física hunda un poco en el suelo al caer se vuelve a sacar cuando ya está quieto
+	get_tree().create_timer(5.0).timeout.connect(func(): if is_instance_valid(mansion): print("ZAREK hundidos sacados: ", mansion.sacar_hundidos()))
 	# materiales importados que parpadeaban (transparencias mal puestas): se corrigen una vez
 	ZarekMateriales.arreglar(mansion)
-	print("ZAREK materiales corregidos: ", ZarekMateriales.cambiados)
+	print("ZAREK materiales corregidos: ", ZarekMateriales.cambiados, "  duplicados evitados: ", mansion.duplicados_evitados)
 	await mansion.crear_impostores()
 	for l in mansion.lamps:
 		mansion.set_lamp(l, true)

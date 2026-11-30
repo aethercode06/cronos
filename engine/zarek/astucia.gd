@@ -249,6 +249,9 @@ func _escondites() -> void:
 		var fuera := c + inward * 1.25
 		if m.wardrobe_near(fuera, 1.5).size() > 0:
 			continue
+		# delante de la cortina tiene que haber sitio para ponerse (y detrás, para meterse)
+		if ZarekTerror._choca_caja(m, fuera, 0.32) or ZarekTerror._choca_caja(m, c + inward * 0.6, 0.25):
+			continue
 		m.wardrobes.append({"pos": fuera, "inside": c + inward * (float(w.thick) * 0.5 + 0.32), "yaw": atan2(inward.x, inward.z), "tipo": "cortina"})
 		n_cort += 1
 	# dentro del montaplatos (encogida, entre la despensa y el cuarto de plancha)
