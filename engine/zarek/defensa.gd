@@ -170,7 +170,7 @@ func botin(b: String) -> String:
 		if arma != "":
 			return "Hay %s… pero ya llevo %s." % [ARMAS[t].nombre, ARMAS[arma].nombre]
 		arma = t
-		return "¡%s! Si me atrapa, puedo defenderme una vez." % String(ARMAS[t].nombre).capitalize()
+		return "¡%s! Si me atrapa, puedo defenderme una vez." % ZarekDiario.may(String(ARMAS[t].nombre))
 	match b:
 		"cepo":
 			cepos += 1

@@ -73,8 +73,8 @@ const PAPEL := {
 	"Salón de baile": "damasco_crema", "Cuarto de Damián": "damasco_rojo", "Biblioteca": "damasco_verde",
 	"Galería de retratos": "damasco_crema", "Tocador de la madre": "floral_rosa", "Cuarto de huéspedes azul": "floral_azul",
 	"Comedor formal": "rombos_ocre", "Dormitorio de los padres": "lirios_azul", "Sala de música": "enredadera",
-	"Sala de costura": "enredadera", "Cuarto de niños": "estrellas_ninos", "Estudio del padre": "tartan",
-	"Sala de fumar y billar": "tartan", "Vestíbulo y gran escalera": "medallones_oro", "Cuarto de la institutriz": "floral_palido",
+	"Sala de costura": "enredadera", "Cuarto de niños": "estrellas_ninos", "Estudio del padre": "rombos_ocre",
+	"Sala de fumar y billar": "damasco_verde", "Vestíbulo y gran escalera": "medallones_oro", "Cuarto de la institutriz": "floral_palido",
 	"Cuarto del hermano": "floral_palido", "Salón con chimenea": "damasco_crema"}
 
 ## Alfombra de cada sala ("" = la persa roja; verde, azul u oro); las demás salas la reciben por turno.

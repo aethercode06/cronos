@@ -986,6 +986,12 @@ func _abrir_puerta(delta: float) -> bool:
 			caught.emit()
 	return true
 
+## ¿Va a cruzar un paso especial (pasadizo, escalera de mano)? El final del paso está lejos en horizontal (el
+## pasadizo de la biblioteca sale 18 m más allá, en el sótano): sin esto bajaba en diagonal atravesando el suelo.
+func _es_paso(wp: Vector3) -> bool:
+	var pt: Dictionary = mansion.portal_near(global_position, 2.2)
+	return not pt.is_empty() and (pt.to as Vector3).distance_to(wp) < 2.0
+
 func _move(delta: float) -> void:
 	var moving := 0.0
 	if not path.is_empty():
@@ -994,7 +1000,7 @@ func _move(delta: float) -> void:
 		var flat := Vector3(to.x, 0, to.z)
 		if flat.length() < 0.35 and absf(to.y) < 0.6:
 			path.remove_at(0)
-		elif absf(to.y) > 1.5 and flat.length() < absf(to.y):
+		elif absf(to.y) > 1.5 and (flat.length() < absf(to.y) or _es_paso(wp)):
 			# un paso especial (escalera de mano, de caracol, pozo, pasadizo): lo cruza entero, sin atravesar el suelo
 			ZarekSonido.en(self, "crujido", global_position + Vector3(0, 1.0, 0), -6.0, 16.0, 0.6)
 			global_position = wp

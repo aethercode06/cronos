@@ -16,6 +16,12 @@ const TIPO_SALA := {"sala": "uno de los salones", "servicio": "una zona del serv
 	"roca": "la cueva", "agua": "el pozo"}
 const REVELAR := 180.0  # segundos sin encontrar nada hasta que el diario apunta la sala exacta
 
+
+## Primera letra en mayúscula y el resto como está («la rueda de repuesto» → «La rueda de repuesto»);
+## capitalize() de Godot pone «La Rueda De Repuesto».
+static func may(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)
+
 var j: Node  # ZarekJuego
 var _texto: RichTextLabel
 var _mapa: Mapa
@@ -102,6 +108,7 @@ func abrir(pestana := "") -> void:
 	_planta = clampi(lv, -1, 2)
 	visible = true
 	j._hud_visible(false)
+	j._obj_t = 9.0  # al cerrar el diario, el objetivo se ve un rato
 	j.get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	refrescar()
@@ -204,10 +211,10 @@ func texto_objetivos() -> String:
 	t += "%s Escapar por una de las salidas de esta noche:\n" % _check(j.state == "final")
 	for r in ZarekHuida.SALIDAS:
 		if r == rs.salida_cerrada:
-			t += "      [color=#a06050]✖ %s — bloqueada: %s[/color]\n" % [ZarekHuida.NOMBRE_SALIDA[r].capitalize(), ZarekHuida.BLOQUEO[r]]
+			t += "      [color=#a06050]✖ %s — bloqueada: %s[/color]\n" % [ZarekDiario.may(ZarekHuida.NOMBRE_SALIDA[r]), ZarekHuida.BLOQUEO[r]]
 			continue
 		var f := rs.faltan(r)
-		t += "      %s %s%s\n" % [_check(f.is_empty()), ZarekHuida.NOMBRE_SALIDA[r].capitalize(), "" if f.is_empty() else " — falta: " + ", ".join(f)]
+		t += "      %s %s%s\n" % [_check(f.is_empty()), ZarekDiario.may(ZarekHuida.NOMBRE_SALIDA[r]), "" if f.is_empty() else " — falta: " + ", ".join(f)]
 	t += "      Lo largo (cortar la cadena, cambiar la rueda, trepar, rociar) se hace con [b]MANTÉN USAR[/b], y hace ruido.\n"
 	t += "\n[b]OBJETOS DE LA NOCHE[/b] (%d/%d)\n" % [j.seals, m.seals.size()]
 	for s in m.seals:
@@ -272,7 +279,7 @@ func texto_objetivos() -> String:
 	var cosas: Array[String] = ["Linterna %d %%" % int(j.battery), "Bengalas: %d" % j.salt, "Tablones: %d" % j.tablones]
 	if j.defensa:
 		if j.defensa.arma != "":
-			cosas.append(String(ZarekDefensa.ARMAS[j.defensa.arma].nombre).capitalize())
+			cosas.append(ZarekDiario.may(String(ZarekDefensa.ARMAS[j.defensa.arma].nombre)))
 		if j.defensa.cepos > 0:
 			cosas.append("Trampas de caza: %d" % j.defensa.cepos)
 		if j.defensa.escopeta:

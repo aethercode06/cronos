@@ -18,11 +18,13 @@ var _n_foto := 0
 var _d_prev := Vector3.ZERO
 var _t := 0.0
 var _visitadas: Array = []
+var _t_foto_d := 10.0
 
 func _ready() -> void:
 	fotos = OS.get_environment("QA_FOTOS")
 	if fotos != "":
 		DirAccess.make_dir_recursive_absolute(fotos)
+
 	g = load("res://zarek/zarek.tscn").instantiate()
 	g.set_meta("diag", true)
 	g.set_meta("bot", true)  # se suelta sola de los cepos y forcejea como haría un jugador
@@ -32,6 +34,8 @@ func _ready() -> void:
 		await get_tree().process_frame
 	while g.elena == null or g.player == null:
 		await get_tree().process_frame
+	if fotos != "" and DisplayServer.get_name() != "headless" and OS.get_environment("OJO_SIEMPRE") == "":
+		RenderingServer.render_loop_enabled = false  # el ojo: solo se dibuja al hacer cada foto
 	g._jugar(1)
 	while g.state == "intro":
 		g._saltar_intro = true
@@ -97,13 +101,47 @@ func _fallo(tipo: String, txt: String) -> void:
 	print("QA! ", tipo, " | ", txt)
 	_foto(tipo)
 
+## EL OJO: con QA_FOTOS y pantalla (xvfb), el juego se simula sin dibujar (rápido) y solo se dibuja al hacer la
+## foto, con la cámara, la linterna y el HUD de verdad. Junto a cada foto, una línea en info.txt con lo que pasa.
+var _ojo_ocupado := false
 func _foto(nombre: String) -> void:
-	if fotos == "" or DisplayServer.get_name() == "headless":
+	if fotos == "" or DisplayServer.get_name() == "headless" or _ojo_ocupado:
 		return
+	_ojo_ocupado = true
 	_n_foto += 1
+	var n := _n_foto
+	RenderingServer.render_loop_enabled = true
+	var t0 := Time.get_ticks_msec()
+	for f in 3:
+		await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
+	var archivo := "%03d_%s.jpg" % [n, nombre]
 	if img:
-		img.save_jpg("%s/%03d_%s.jpg" % [fotos, _n_foto, nombre], 0.85)
+		img.save_jpg("%s/%s" % [fotos, archivo], 0.88)
+	var e = g.elena
+	var pp: Vector3 = g.player.global_position
+	var cam := get_viewport().get_camera_3d()
+	var info := {
+		"foto": archivo, "t": snappedf(_t, 0.1), "sala": m.room_name(pp + Vector3(0, 0.5, 0)), "pos": [snappedf(pp.x, 0.1), snappedf(pp.y, 0.1), snappedf(pp.z, 0.1)],
+		"estado": g.state, "linterna": g.flash.visible if g.flash else false, "agachada": g.player.crouching,
+		"damian_m": snappedf(e.global_position.distance_to(pp), 0.1) if e else -1.0,
+		"damian_en_pantalla": e != null and e.visible and cam != null and not cam.is_position_behind(e.global_position + Vector3(0, 1.2, 0)) and e.lo_veria(e.global_position),
+		"damian_estado": e.state_name() if e else "-", "furia": snappedf(g.huida.furia, 1) if g.get("huida") and g.huida else 0,
+		"render_ms": Time.get_ticks_msec() - t0,
+	}
+	var fa := FileAccess.open("%s/info.txt" % fotos, FileAccess.READ_WRITE if FileAccess.file_exists("%s/info.txt" % fotos) else FileAccess.WRITE)
+	if fa:
+		fa.seek_end()
+		fa.store_line(JSON.stringify(info))
+		fa.close()
+	print("OJO ", archivo, " ", info.render_ms, " ms")
+	# con el dibujo por software la memoria crece con cada sala vista: parar a tiempo (OJO_MAX fotos)
+	if OS.get_environment("OJO_MAX") != "" and n >= int(OS.get_environment("OJO_MAX")):
+		print("OJO fin: %d fotos" % n)
+		get_tree().quit()
+	if OS.get_environment("OJO_SIEMPRE") == "":
+		RenderingServer.render_loop_enabled = false
+	_ojo_ocupado = false
 
 func _donde(p: Vector3) -> String:
 	return "%s (%.1f, %.1f, %.1f)" % [m.room_name(p + Vector3(0, 0.5, 0)), p.x, p.y, p.z]
@@ -184,6 +222,8 @@ func _ir_a_sala(r: Dictionary) -> void:
 		g.player.set_look(k * PI * 0.5, -0.1)
 		for f in 8:
 			await _paso()
+	for f in 45:  # que la linterna (va con retraso) termine de girar antes de la foto
+		await _paso()
 	_foto("sala_" + String(r.name).replace(" ", "_").left(24))
 
 func _abrir_puerta_delante(p: Vector3, to: Vector3) -> void:
@@ -245,7 +285,7 @@ func _paso() -> void:
 	_t += dt
 	_vigilar(dt)
 	_foto_t += dt
-	if _foto_t > 6.0:
+	if _foto_t > float(OS.get_environment("OJO_CADA") if OS.get_environment("OJO_CADA") != "" else "6"):
 		_foto_t = 0.0
 		_foto("ronda")
 
@@ -261,6 +301,13 @@ func _vigilar(dt: float) -> void:
 		_d_prev = e.global_position if e else Vector3.ZERO
 		return
 	var dp := e.global_position
+	# el ojo: foto cuando Damián está a la vista (cómo se ve de verdad, de cerca y de lejos)
+	_t_foto_d += dt
+	if fotos != "" and _t_foto_d > 4.0 and dp.distance_to(p) < 14.0 and e.lo_veria(dp):
+		var cam3 := get_viewport().get_camera_3d()
+		if cam3 and not cam3.is_position_behind(dp + Vector3(0, 1.2, 0)):
+			_t_foto_d = 0.0
+			_foto("damian_%dm" % int(dp.distance_to(p)))
 	var space := m.get_world_3d().direct_space_state
 	# dentro de un muro
 	var qp := PhysicsPointQueryParameters3D.new()

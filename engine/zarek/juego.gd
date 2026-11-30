@@ -103,6 +103,8 @@ var _cache := {}
 # interfaz
 var ui: CanvasLayer
 var lbl_obj: Label
+var _obj_clave := ""
+var _obj_t := 7.0
 var lbl_prompt: Label
 var lbl_msg: Label
 var bar_san: ProgressBar
@@ -169,11 +171,13 @@ func _ready() -> void:
 	# en el teléfono, densidad media de bosque y objetos (la alta va a tirones)
 	await mansion.build_por_pasos(mini(Aether.quality, 1) if OS.get_name() == "Android" else Aether.quality,
 		func(p: float): lc.text = "LA SOMBRA DE ZAREK\n\nCargando…  %d %%" % int(p * 90.0))
+	await get_tree().physics_frame
+	# las mesitas metidas en un mueble se apartan ANTES de hornear la navegación (si no, el camino pasaba por
+	# donde quedaron y Sofía o Damián se topaban con ellas)
+	mansion.recolocar_mesitas()
 	mansion.bake_nav()
 	lc.text = "LA SOMBRA DE ZAREK\n\nCargando…  95 %"
 	await get_tree().process_frame
-	# las mesitas metidas en un mueble se apartan (antes de que la física tome sus nuevas posiciones)
-	mansion.recolocar_mesitas()
 	# con la física ya en marcha, los objetos que quedaron en el aire bajan a su sitio
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -436,7 +440,7 @@ func _flashlight() -> void:
 	if ps:
 		mano_fp = ps.instantiate()
 		# la linterna apunta al frente; el brazo baja hacia la esquina de abajo a la derecha
-		mano_fp.rotation = Vector3(-0.5, PI - 0.1, 0.3)
+		mano_fp.rotation = Vector3(-0.08, 2.95, 0.45)
 		flash_node.add_child(mano_fp)
 		for g in mano_fp.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -444,12 +448,14 @@ func _flashlight() -> void:
 		# un poco de luz solo para la mano: que se vea aunque la casa esté a oscuras
 		var lm := OmniLight3D.new()
 		lm.light_cull_mask = 1 << 19
-		lm.omni_range = 0.9
-		lm.light_energy = 0.7
+		# desde donde están los ojos (luz de relleno pareja): antes iba pegada al pulgar y lo quemaba de blanco
+		lm.omni_range = 1.6
+		lm.omni_attenuation = 0.8
+		lm.light_energy = 0.55
 		lm.light_color = Color(1.0, 0.86, 0.7)
-		lm.position = Vector3(-0.15, 0.2, 0.15)
-		lm.light_specular = 0.2
-		mano_fp.add_child(lm)
+		lm.position = Vector3(-0.22, 0.2, 0.4)
+		lm.light_specular = 0.1
+		flash_node.add_child(lm)
 	# luz que rebota: un poco de luz cálida sale de donde da el haz y alumbra lo de alrededor
 	_rebote = OmniLight3D.new()
 	_rebote.light_color = Color(1.0, 0.85, 0.68)
@@ -948,7 +954,7 @@ func _update_hud() -> void:
 	if defensa:
 		var dfn: Array[String] = []
 		if defensa.arma != "":
-			dfn.append(String(ZarekDefensa.ARMAS[defensa.arma].nombre).capitalize())
+			dfn.append(ZarekDiario.may(String(ZarekDefensa.ARMAS[defensa.arma].nombre)))
 		if defensa.cepos > 0:
 			dfn.append("Trampas: %d" % defensa.cepos)
 		if defensa.escopeta:
@@ -956,7 +962,21 @@ func _update_hud() -> void:
 		if not dfn.is_empty():
 			lbl_salt.text += "\nDefensa: " + " · ".join(dfn)
 		touch.set_visible_button("disparar", defensa.escopeta and defensa.cartuchos > 0 and state == "juego")
-	lbl_obj.text = texto_objetivo()
+	var to := texto_objetivo()
+	lbl_obj.text = to
+	# el objetivo no se queda siempre en pantalla (el miedo es no ver nada que estorbe): aparece cuando cambia y se
+	# desvanece a los 7 s; vuelve si la furia sube de diez en diez, si la madre se suelta o al abrir el DIARIO
+	var clave := to
+	var fi := clave.find("Furia de la madre: ")
+	if fi >= 0:
+		clave = clave.left(fi) + str(int(huida.furia / 10.0)) + clave.substr(clave.find("\n", fi) if clave.find("\n", fi) >= 0 else clave.length())
+	if clave != _obj_clave:
+		_obj_clave = clave
+		_obj_t = 7.0
+	var dt := get_process_delta_time()
+	_obj_t = maxf(0.0, _obj_t - dt)
+	var fijo := huida.madre_suelta or huida.encadenada or huida.en_celda or not entered
+	lbl_obj.modulate.a = 1.0 if fijo else clampf(_obj_t / 1.2, 0.0, 1.0)
 
 ## El objetivo en pantalla: qué hacer ahora y, debajo, cómo están las salidas.
 func texto_objetivo() -> String:
@@ -985,7 +1005,7 @@ func texto_objetivo() -> String:
 		t += "\nFuria de la madre: %d %%%s" % [int(hu.furia), "  ¡CUIDADO!" if hu.furia >= 80.0 else ""]
 	var near := _nearest_seal()
 	if not near.is_empty() and diario:
-		t += "\n%s: %s" % [ZarekDiario.nombre_objeto(near).capitalize(), diario.pista(near).replace("[b]", "").replace("[/b]", "")]
+		t += "\n%s: %s" % [ZarekDiario.may(ZarekDiario.nombre_objeto(near)), diario.pista(near).replace("[b]", "").replace("[/b]", "")]
 	return t
 
 func _nearest_seal() -> Dictionary:
@@ -1248,10 +1268,14 @@ func _process(delta: float) -> void:
 	if lbl_fps and Engine.get_process_frames() % 15 == 0:
 		# fps · tiempo del procesador y de la gráfica por fotograma · llamadas de dibujo: dice qué frena
 		var vp := get_viewport().get_viewport_rid()
-		lbl_fps.text = "%d FPS · CPU %.1f · GPU %.1f ms · %d dib" % [Engine.get_frames_per_second(),
-			RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(),
-			RenderingServer.viewport_get_measured_render_time_gpu(vp),
-			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))]
+		# en pantalla solo los fps; el detalle (procesador, gráfica, llamadas) con ZAREK_PERF o en diagnóstico
+		if has_meta("diag") or OS.get_environment("ZAREK_PERF") != "":
+			lbl_fps.text = "%d FPS · CPU %.1f · GPU %.1f ms · %d dib" % [Engine.get_frames_per_second(),
+				RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(),
+				RenderingServer.viewport_get_measured_render_time_gpu(vp),
+				int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))]
+		else:
+			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	if _t_fps >= 5.0:
 		_t_fps = 0.0
 		print("ZAREK FPS %d draws %d prims %d mem %d MB estado %s pos %s" % [Engine.get_frames_per_second(),
@@ -1412,6 +1436,7 @@ func _textura_hoja() -> ImageTexture:
 var _color_linterna := Color.WHITE
 var _alcance_linterna := 0.0
 var _t_mano := 0.0
+var _d_haz := 10.0  # a qué distancia da el centro del haz (suavizado)
 var mano_fp: Node3D
 var _mano_bob := 0.0
 func _update_flash(delta: float) -> void:
@@ -1424,14 +1449,27 @@ func _update_flash(delta: float) -> void:
 	_mano_bob += delta * (11.5 if corre else 7.5) * clampf(player.moving, 0.0, 1.0)
 	var bamb := Vector3(cos(_mano_bob * 0.5) * 0.012, absf(sin(_mano_bob * 0.5)) * -0.014, 0.0) * (2.2 if corre else 1.0) * clampf(player.moving, 0.0, 1.0)
 	var baja := 0.05 if corre else 0.0
-	flash_node.global_position = cam.global_position + cam.global_transform.basis * (Vector3(0.17, -0.19 - baja, -0.48) + bamb)
+	flash_node.global_position = cam.global_position + cam.global_transform.basis * (Vector3(0.2, -0.18 - baja, -0.45) + bamb)
+	# pegada a una puerta o una pared, la linterna (que va 45 cm por delante) quedaba al otro lado: alumbraba la sala
+	# de al lado y tú veías negro. Si entre los ojos y el cristal hay algo, la linterna se recoge hasta ese punto.
+	var pegada := false
+	var qp := PhysicsRayQueryParameters3D.create(cam.global_position, flash_node.global_position + (flash_node.global_position - cam.global_position).normalized() * 0.08)
+	qp.exclude = [player.get_rid()]
+	var hp := get_world_3d().direct_space_state.intersect_ray(qp)
+	if not hp.is_empty():
+		pegada = true
+		flash_node.global_position = cam.global_position.lerp(hp.position, 0.6)
 	if mano_fp:
-		mano_fp.visible = hidden_in.is_empty() and state != "titulo"
+		mano_fp.visible = hidden_in.is_empty() and state != "titulo" and not pegada
 	# la mano no es una cámara: la linterna va con un poco de retraso y un temblor muy leve
 	_t_mano += delta
 	var temblor := Quaternion(Vector3(1, 0, 0), sin(_t_mano * 1.7) * 0.004 + sin(_t_mano * 4.3) * 0.0015) * Quaternion(Vector3(0, 1, 0), sin(_t_mano * 1.3 + 1.0) * 0.005)
 	var target := cam.global_transform.basis.get_rotation_quaternion() * temblor
 	flash_node.quaternion = flash_node.quaternion.slerp(target, minf(1.0, delta * 11.0))
+	# nunca más de 7° de retraso: con giros rápidos el brazo se quedaba atrás y cruzaba la pantalla entero
+	var atras := flash_node.quaternion.angle_to(target)
+	if atras > deg_to_rad(7.0):
+		flash_node.quaternion = target.slerp(flash_node.quaternion, deg_to_rad(7.0) / atras)
 	if _polvo:
 		_polvo.global_position = flash_node.global_position - flash_node.global_transform.basis.z * 2.4
 	var on := flash_on and battery > 0.0 and hidden_in.is_empty()
@@ -1451,6 +1489,9 @@ func _update_flash(delta: float) -> void:
 			flash.set_meta("off", randf() < 0.45)
 		if flash.get_meta("off", false):
 			e *= 0.08
+	# de cerca la pared se quemaba de blanco: como el ojo, que se adapta, el haz baja cuando lo que alumbras está
+	# a menos de 2,2 m (hasta el 40 % pegado a la pared)
+	e *= clampf(_d_haz / 2.2, 0.4, 1.0)
 	flash.visible = on
 	flash.light_energy = e * 0.55
 	flash_foco.visible = on
@@ -1467,8 +1508,10 @@ func _update_flash(delta: float) -> void:
 		var hit := get_world_3d().direct_space_state.intersect_ray(q) if on else {}
 		if hit.is_empty():
 			_rebote.light_energy = move_toward(_rebote.light_energy, 0.0, delta * 3.0)
+			_d_haz = lerpf(_d_haz, flash.spot_range, minf(1.0, delta * 6.0))
 		else:
 			var d: float = desde.distance_to(hit.position)
+			_d_haz = lerpf(_d_haz, d, minf(1.0, delta * 6.0))
 			_rebote.global_position = (hit.position as Vector3) + (hit.normal as Vector3) * 0.45
 			var objetivo := e / 7.0 * 0.8 * clampf(1.0 - d / 16.0, 0.0, 1.0)
 			_rebote.light_energy = lerpf(_rebote.light_energy, objetivo, minf(1.0, delta * 8.0))
@@ -2207,7 +2250,7 @@ func _use_portal(pt: Dictionary) -> void:
 	_black_target = 0.0
 	player.frozen = false
 	if state == "juego":
-		message(mansion.room_name(player.global_position).capitalize(), 1.8)
+		message(ZarekDiario.may(mansion.room_name(player.global_position)), 1.8)
 
 ## Al coger algo, el objeto vuela hasta la mano en vez de desaparecer de golpe.
 func _a_la_mano(n: Node3D) -> void:
