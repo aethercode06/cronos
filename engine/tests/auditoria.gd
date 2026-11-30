@@ -95,6 +95,7 @@ func _ready() -> void:
 			print("AUD   ", k, " | ", linea)
 	_objetos_historia()
 	_interruptores_y_escondites()
+	_logica()
 	print("AUD FIN")
 	get_tree().quit()
 
@@ -209,3 +210,27 @@ func _interruptores_y_escondites() -> void:
 	print("AUD escondites tapados: ", malos.size())
 	for x in malos:
 		print("AUD   escondite | ", x)
+
+## Lógica de colocación: lo que debe colgar cuelga de algo; canales de carne, cuerpos y esqueletos no se quedan de pie
+## en el suelo; ningún mueble a medio caer por un hueco de escalera.
+func _logica() -> void:
+	var malos := []
+	for c in m.find_children("*", "Node3D", true, false):
+		var n := c as Node3D
+		var f := n.scene_file_path.get_file().to_lower()
+		if f == "":
+			continue
+		var ab := m._caja_mallas(n)
+		if ab.size == Vector3.ZERO:
+			continue
+		var lv := m.level_of(ab.position.y + 0.3)
+		var suelo := m.lvl_y(lv)
+		var colgable := f.begins_with("x_cerdo") or f.begins_with("x_restos_skeleton_gore")
+		if n.has_meta("colgado"):
+			if absf(ab.position.y - suelo) < 0.15:
+				malos.append("colgado en el suelo: %s @%s" % [f, _p(n.global_position)])
+		elif colgable and absf(ab.position.y - suelo) < 0.15 and ab.size.y > ab.size.x * 1.3 and ab.size.y > ab.size.z * 1.3:
+			malos.append("de pie en el suelo (debería colgar): %s @%s" % [f, _p(n.global_position)])
+	print("AUD lógica: ", malos.size())
+	for x in malos:
+		print("AUD   lógica | ", x)

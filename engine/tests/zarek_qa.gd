@@ -65,6 +65,36 @@ func _ready() -> void:
 	for k in 30:
 		await get_tree().physics_frame
 	_d_prev = g.elena.global_position
+	if OS.get_environment("QA_PASOS") != "":
+		await _probar_pasos()
+		_informe()
+		get_tree().quit()
+		return
+	if OS.get_environment("OJO_PLANTA") != "":
+		# OJO_PLANTA=0 (baja), 1, 2 (ático), -1 (sótano); varias separadas por comas. OJO_PARTE="i/n" reparte las salas.
+		var plantas := []
+		for t in OS.get_environment("OJO_PLANTA").split(","):
+			plantas.append(int(t))
+		var lista := []
+		for r in m.rooms:
+			if int(r.level) in plantas and String(r.type) != "jardin" and String(r.name) != "":
+				lista.append(String(r.name))
+		var parte := OS.get_environment("OJO_PARTE")
+		if parte != "":
+			var i := int(parte.get_slice("/", 0))
+			var nn := int(parte.get_slice("/", 1))
+			var trozo := []
+			for k in lista.size():
+				if k % nn == i:
+					trozo.append(lista[k])
+			lista = trozo
+		await _ojo_salas(PackedStringArray(lista))
+		get_tree().quit()
+		return
+	if OS.get_environment("OJO_SALAS") != "":
+		await _ojo_salas(OS.get_environment("OJO_SALAS").split(";", false))
+		get_tree().quit()
+		return
 	var salas: Array = []
 	for r in m.rooms:
 		if int(r.level) >= 0 and String(r.type) != "jardin" and String(r.name) != "":
@@ -142,6 +172,97 @@ func _foto(nombre: String) -> void:
 	if OS.get_environment("OJO_SIEMPRE") == "":
 		RenderingServer.render_loop_enabled = false
 	_ojo_ocupado = false
+
+## OJO_SALAS="Sala 1;Sala 2": se planta en cada sala, mira a los cuatro lados (un poco hacia abajo) y saca cada vista
+## dos veces con la cámara movida 3 mm (_a/_b en PNG): lo que cambia entre las dos es lo que parpadea en el juego.
+func _ojo_salas(nombres: PackedStringArray) -> void:
+	g.elena.set_physics_process(false)
+	g.elena.visible = false
+	var map := m.get_world_3d().navigation_map
+	for nom in nombres:
+		var r: Dictionary = m._sala_por_nombre(nom)
+		if r.is_empty():
+			print("OJO sala no encontrada: ", nom)
+			continue
+		var rc: Rect2 = r.rect
+		var c := NavigationServer3D.map_get_closest_point(map, Vector3(rc.get_center().x, float(r.y), rc.get_center().y))
+		g.player.global_position = Vector3(c.x, float(r.y) + 0.05, c.z)
+		var vistas := int(OS.get_environment("OJO_VISTAS")) if OS.get_environment("OJO_VISTAS") != "" else 4
+		for k in vistas:
+			g.player.set_look(k * TAU / vistas + 0.4, -0.3)
+			for f in 70:
+				await _paso()
+			RenderingServer.render_loop_enabled = true
+			for f in 3:
+				await RenderingServer.frame_post_draw
+			var base := "%s/%s_%d" % [fotos, String(nom).replace(" ", "_"), k]
+			var ia := get_viewport().get_texture().get_image()
+			ia.save_png(base + "_a.png")
+			ia.save_jpg(base + ".jpg", 0.88)
+			g.player.global_position += g.player.global_transform.basis.x * 0.003
+			for f in 3:
+				await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(base + "_b.png")
+			g.player.global_position -= g.player.global_transform.basis.x * 0.003
+			RenderingServer.render_loop_enabled = false
+			print("OJO ", base)
+
+## QA_PASOS=1: sube y baja andando cada escalera (normales y de caracol) y usa cada paso especial (escaleras de
+## mano, pasadizos, pozo, conducto): apunta PASO_FALLA si no llega, o si la llegada queda dentro de algo sólido.
+func _probar_pasos() -> void:
+	g.elena.set_physics_process(false)
+	g.elena.visible = false
+	g.elena.global_position = Vector3(0, -50, 0)
+	var map := m.get_world_3d().navigation_map
+	var pruebas := []
+	for st in m.stairs_spec:
+		var a: Vector3 = m.cell_to_world(st.key, st.r[0], st.r[1])
+		var b: Vector3 = m.cell_to_world(st.key, st.r[2], st.r[3])
+		var cx := (a.x + b.x) * 0.5
+		var abajo_z: float = b.z + 1.2 if st.low == "s" else a.z - 1.2
+		var arriba_z: float = a.z - 1.2 if st.low == "s" else b.z + 1.2
+		pruebas.append(["escalera %s→%s" % [st.from, st.to], Vector3(cx, m.lvl_y(st.from), abajo_z), Vector3(cx, m.lvl_y(st.to), arriba_z)])
+	for c in m.CARACOLES:
+		var cc: Vector3 = m._caracol_centro(c)
+		var lv_a := m.level_of(cc.y + 0.5)
+		pruebas.append(["caracol %s→%s" % [c[0], c[3]], Vector3(cc.x + 1.6, m.lvl_y(lv_a), cc.z + 1.6), Vector3(cc.x - 1.6, m.lvl_y(lv_a + 1), cc.z - 1.6)])
+	for pr in pruebas:
+		for sentido in 2:
+			var desde: Vector3 = pr[1] if sentido == 0 else pr[2]
+			var hasta: Vector3 = pr[2] if sentido == 0 else pr[1]
+			var cd := NavigationServer3D.map_get_closest_point(map, desde)
+			var ch := NavigationServer3D.map_get_closest_point(map, hasta)
+			g.player.global_position = cd + Vector3(0, 0.1, 0)
+			for f in 10:
+				await _paso()
+			var r := {"name": "%s (%s)" % [pr[0], "subir" if sentido == 0 else "bajar"], "rect": Rect2(ch.x - 1.0, ch.z - 1.0, 2.0, 2.0), "y": ch.y - 0.3, "type": "sala", "level": m.level_of(ch.y)}
+			await _ir_a_sala(r)
+			var llega := g.player.global_position.distance_to(ch) < 2.0
+			print("PASO ", r.name, " ", "OK" if llega else "FALLA (queda en %s)" % _donde(g.player.global_position))
+			if not llega:
+				_fallo("PASO_FALLA", "%s: queda en %s" % [r.name, _donde(g.player.global_position)])
+				_foto("paso_falla")
+	for pt in m.portals:
+		g.player.global_position = (pt.pos as Vector3) + Vector3(0, 0.05, 0)
+		for f in 10:
+			await _paso()
+		g._use_portal(pt)
+		for f in 90:
+			await _paso()
+		var pp := g.player.global_position
+		var dentro := not m.get_world_3d().direct_space_state.intersect_point(_punto(pp + Vector3(0, 1.0, 0))).is_empty()
+		var lejos := pp.distance_to(pt.to) > 2.0
+		print("PASO portal «%s»: %s" % [pt.text, "OK" if not (dentro or lejos) else ("DENTRO DE ALGO" if dentro else "NO LLEGA")])
+		if dentro or lejos:
+			_fallo("PASO_FALLA", "«%s» → %s" % [pt.text, _donde(pp)])
+			_foto("portal_falla")
+
+func _punto(p: Vector3) -> PhysicsPointQueryParameters3D:
+	var q := PhysicsPointQueryParameters3D.new()
+	q.position = p
+	q.collision_mask = 1
+	q.exclude = [g.player.get_rid()]
+	return q
 
 func _donde(p: Vector3) -> String:
 	return "%s (%.1f, %.1f, %.1f)" % [m.room_name(p + Vector3(0, 0.5, 0)), p.x, p.y, p.z]

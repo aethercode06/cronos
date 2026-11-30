@@ -69,7 +69,9 @@ static func _organo(m: ZarekMansion, nombre: String, p: Vector3, yaw: float, esc
 
 ## Modelo colgado de un gancho: su base queda `alto` metros por debajo de la punta.
 static func _colgado(m: ZarekMansion, nombre: String, punta: Vector3, alto: float, yaw := 0.0) -> void:
-	_x(m, nombre, punta - Vector3(0, alto, 0), yaw)
+	var n := _x(m, nombre, punta - Vector3(0, alto, 0), yaw)
+	if n:
+		n.set_meta("colgado", true)  # asentar() no lo baja al suelo (antes los canales acababan de pie en el suelo)
 
 # ---------------- piezas ----------------
 ## Capsula (cuerpo envuelto, trozo de carne...) tumbada a lo largo de `dir` o colgando si dir es vertical.

@@ -408,7 +408,7 @@ func _flashlight() -> void:
 	flash.light_color = Color(1.0, 0.88, 0.7)
 	flash.light_energy = 6.0
 	flash.spot_range = 32.0
-	flash.spot_angle = 40.0
+	flash.spot_angle = 48.0
 	flash.spot_angle_attenuation = 1.4
 	flash.spot_attenuation = 0.55
 	flash.shadow_enabled = false
@@ -810,7 +810,7 @@ void fragment() {
 	lbl_end_s = end_box.get_meta("s")
 	pause_box = _menu_box(["PAUSA", ""], [["CONTINUAR", _resume], ["DIARIO Y MAPA", func():
 		pause_box.visible = false
-		diario.abrir()], ["SENSIBILIDAD: %s" % _txt_sens(), _cambiar_sens], ["REINICIAR", _restart]], "")
+		diario.abrir()], ["SENSIBILIDAD: %s" % _txt_sens(), _cambiar_sens], ["BRILLO: %s" % _txt_brillo(), _cambiar_brillo], ["REINICIAR", _restart]], "")
 	end_box.visible = false
 	pause_box.visible = false
 	var pb := Button.new()
@@ -855,6 +855,21 @@ func _version_txt() -> String:
 		if d is Dictionary and str(d.get("base", "")) == base:
 			v = int(d.get("version", 0))
 	return "\nVersión %s%s" % [base, (" · actualización %d" % v) if v > 0 else ""]
+
+## Brillo (como en cualquier juego de terror: cada pantalla es distinta). Multiplica la exposición.
+const BRILLO := [0.85, 1.0, 1.18, 1.38, 1.6]
+func _brillo() -> float:
+	return float(Aether.save.get_value("zarek_brillo", 1.18))
+func _txt_brillo() -> String:
+	var i := BRILLO.find(_brillo())
+	return ["OSCURO", "BAJO", "NORMAL", "ALTO", "MUY ALTO"][i if i >= 0 else 2]
+func _cambiar_brillo() -> void:
+	var i := BRILLO.find(_brillo())
+	i = (i + 1) % BRILLO.size() if i >= 0 else 3
+	Aether.save.set_value("zarek_brillo", BRILLO[i])
+	for b in pause_box.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("BRILLO"):
+			(b as Button).text = "BRILLO: " + _txt_brillo()
 
 const SENS := [0.6, 0.8, 1.0, 1.25, 1.55, 1.9]
 func _txt_sens() -> String:
@@ -1333,8 +1348,12 @@ func _update_niebla(delta: float) -> void:
 	env.fog_density = lerpf(0.016, 0.05 * borde, _fuera)
 	# dentro de la casa la luz de ambiente baja mucho: lo que alumbra son las lámparas (charcos de luz cálida)
 	# y la linterna; los rincones quedan en penumbra. Fuera manda la luna.
-	env.ambient_light_energy = lerpf(0.32, 0.85, _fuera)
-	env.ambient_light_color = Color(0.3, 0.29, 0.33).lerp(Color(0.42, 0.38, 0.34), _fuera)
+	# (antes 0,32: en el teléfono casi no se veía nada fuera del haz; ahora la penumbra deja ver las formas)
+	env.ambient_light_energy = lerpf(0.55, 0.9, _fuera)
+	env.ambient_light_color = Color(0.34, 0.32, 0.36).lerp(Color(0.42, 0.38, 0.34), _fuera)
+	if _exp_base == 0.0:
+		_exp_base = env.tonemap_exposure
+	env.tonemap_exposure = _exp_base * _brillo()
 	env.fog_light_color = Color(0.07, 0.065, 0.07).lerp(Color(0.12, 0.135, 0.18), _fuera)
 	env.fog_height = 1.4
 	env.fog_height_density = lerpf(0.0, 0.32, _fuera)
@@ -1436,7 +1455,8 @@ func _textura_hoja() -> ImageTexture:
 var _color_linterna := Color.WHITE
 var _alcance_linterna := 0.0
 var _t_mano := 0.0
-var _d_haz := 10.0  # a qué distancia da el centro del haz (suavizado)
+var _d_haz := 10.0
+var _exp_base := 0.0  # a qué distancia da el centro del haz (suavizado)
 var mano_fp: Node3D
 var _mano_bob := 0.0
 func _update_flash(delta: float) -> void:
@@ -1476,7 +1496,7 @@ func _update_flash(delta: float) -> void:
 	# como una linterna de bombilla con pilas de carbón: con la pila llena da luz blanca; por debajo del 40 % se
 	# va apagando poco a poco y amarilleando, y al final tiembla
 	var carga := clampf(battery / 40.0, 0.0, 1.0)
-	var e := 7.0 * lerpf(0.3, 1.0, carga)
+	var e := 9.5 * lerpf(0.35, 1.0, carga)
 	flash.light_color = Color(1.0, 0.62, 0.32).lerp(_color_linterna, carga)
 	flash.spot_range = lerpf(9.0, _alcance_linterna, carga)
 	if battery < 8.0:
@@ -1491,7 +1511,7 @@ func _update_flash(delta: float) -> void:
 			e *= 0.08
 	# de cerca la pared se quemaba de blanco: como el ojo, que se adapta, el haz baja cuando lo que alumbras está
 	# a menos de 2,2 m (hasta el 40 % pegado a la pared)
-	e *= clampf(_d_haz / 2.2, 0.4, 1.0)
+	e *= clampf(_d_haz / 1.8, 0.6, 1.0)
 	flash.visible = on
 	flash.light_energy = e * 0.55
 	flash_foco.visible = on
@@ -3018,11 +3038,26 @@ func _glimpse(scripted: bool) -> void:
 	var side := dir.cross(Vector3.UP)
 	var p := base + dir * dist
 	p.y = player.global_position.y
+	# solo donde de verdad se puede cruzar: el paso de lado a lado libre de muros y muebles (a la altura del pecho
+	# y de las rodillas) y en suelo andable; si no, solo un susurro. Antes cruzaba atravesando paredes.
+	var esp := get_world_3d().direct_space_state
+	for h in [0.5, 1.2, 1.7]:
+		var qq := PhysicsRayQueryParameters3D.create(p - side * 2.2 + Vector3(0, h, 0), p + side * 2.2 + Vector3(0, h, 0), 1)
+		qq.exclude = [player.get_rid()]
+		if not esp.intersect_ray(qq).is_empty():
+			sound_behind("susurro", 1.5)
+			return
+	for e2 in [p - side * 2.0, p + side * 2.0]:
+		var cp := NavigationServer3D.map_get_closest_point(mansion.get_world_3d().navigation_map, e2)
+		if Vector2(cp.x - e2.x, cp.z - e2.z).length() > 0.5:
+			sound_behind("susurro", 1.5)
+			return
 	ghost.visible = true
 	ghost.global_position = p - side * 2.0
 	ghost.look_at(ghost.global_position + side, Vector3.UP)
-	_ghost_move = side * 5.0
-	_ghost_t = 0.9
+	# cruza andando deprisa (no un borrón): 4 m en 1,6 s
+	_ghost_move = side * 2.5
+	_ghost_t = 1.6
 	sound_at("crujido", p + Vector3(0, 1, 0), 0.0)
 	sanity = maxf(0.0, sanity - 8.0)
 

@@ -1,0 +1,43 @@
+name: Los 15 bots de pruebas (Zarek)
+# Cada bot es una máquina aparte con una tarea distinta (engine/tools/bots/bot.sh): recorrer la casa, mirar cada sala
+# con la imagen real y buscar parpadeos, cazar fallos de Damián, auditar objetos, navegación, reglas, partidas
+# completas y escaleras. Cada uno deja su informe (y sus fotos) en la rama zarek-bot-<n>.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  GODOT_VERSION: 4.7.2
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - name: Godot y dependencias
+        run: |
+          V=$GODOT_VERSION; cd $RUNNER_TEMP
+          wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_linux.x86_64.zip
+          unzip -q Godot_v${V}-stable_linux.x86_64.zip && sudo mv Godot_v${V}-stable_linux.x86_64 /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          pip install -q pillow numpy
+      - name: Importar
+        run: godot --headless --path engine --import > import.log 2>&1 || true
+      - name: Bot ${{ matrix.n }}
+        run: bash engine/tools/bots/bot.sh ${{ matrix.n }} $RUNNER_TEMP/out || true
+      - name: Guardar el informe en la rama zarek-bot-${{ matrix.n }}
+        if: always()
+        run: |
+          mkdir -p $RUNNER_TEMP/out && cd $RUNNER_TEMP/out
+          # las PNG de las parejas solo sirven para medir el parpadeo: se suben las JPG, las hojas y las marcadas
+          find . -name "*_a.png" -delete; find . -name "*_b.png" -delete
+          echo "ejecución ${{ github.run_number }} · $(date -u)" > fecha.txt
+          git init -q && git checkout -q -b zarek-bot-${{ matrix.n }}
+          git config user.name "aether-ci" && git config user.email "ci@aethercode.local"
+          git add -A && git commit -qm "Bot ${{ matrix.n }} · ejecución ${{ github.run_number }}" || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" zarek-bot-${{ matrix.n }}

@@ -5913,15 +5913,37 @@ func _portals() -> void:
 		var c: Array = CARACOLES[i]
 		var abajo := _caracol_centro(c)
 		var y_arriba := lvl_y(int(plan[c[3]].nivel))
-		_caracol(abajo, y_arriba - abajo.y)
+		# las dos de la torre van una encima de otra: se dibuja UNA escalera que sube del todo (planta baja → primer
+		# piso → mirador) atravesando el hueco del primer piso. Antes la de arriba arrancaba flotando sobre el hueco.
+		var sigue: bool = i + 1 < CARACOLES.size() and CARACOLES[i + 1][0] == c[3] and is_equal_approx(float(CARACOLES[i + 1][1]), float(c[1])) and is_equal_approx(float(CARACOLES[i + 1][2]), float(c[2]))
+		var continua: bool = i > 0 and CARACOLES[i - 1][3] == c[0] and is_equal_approx(float(CARACOLES[i - 1][1]), float(c[1])) and is_equal_approx(float(CARACOLES[i - 1][2]), float(c[2]))
+		if not continua:
+			var tope := lvl_y(int(plan[CARACOLES[i + 1][3]].nivel)) if sigue else y_arriba
+			_caracol(abajo, tope - abajo.y)
 		# punto de llegada arriba: junto al hueco, hacia el interior de la sala de arriba
 		var sala := room_at(Vector3(abajo.x, y_arriba + 0.5, abajo.z))
 		var hacia := Vector3(1, 0, 0)
 		if sala >= 0:
 			var cr: Vector2 = (rooms[sala].rect as Rect2).get_center()
-			hacia = Vector3(cr.x - abajo.x, 0, cr.y - abajo.z).normalized()
-		var llegada := Vector3(abajo.x, y_arriba, abajo.z) + hacia * 1.8
-		_barandilla_hueco(Vector3(abajo.x, y_arriba, abajo.z), hacia)
+			var hc := Vector3(cr.x - abajo.x, 0, cr.y - abajo.z)
+			if hc.length() > 0.3:
+				hacia = hc.normalized()
+			else:
+				# la escalera está en el centro de la sala (la torre): se sale hacia la puerta más cercana.
+				# Antes la dirección quedaba en cero y la llegada caía en medio del hueco: Sofía volvía a caer abajo.
+				var mejor := INF
+				for d in doors:
+					var dp: Vector3 = d.pos
+					if absf(dp.y - y_arriba) < 1.0 and (rooms[sala].rect as Rect2).grow(0.4).has_point(Vector2(dp.x, dp.z)):
+						var dd := Vector2(dp.x - abajo.x, dp.z - abajo.z)
+						if dd.length() < mejor:
+							mejor = dd.length()
+							hacia = Vector3(dd.x, 0, dd.y).normalized()
+		# la llegada sale por el lado abierto de la barandilla, bien fuera del hueco (2,4 × 2,4 m): antes iba en
+		# diagonal a 1,8 m, justo en la esquina del hueco, y Sofía se caía otra vez abajo
+		var eje := Vector3(signf(hacia.x), 0, 0) if absf(hacia.x) >= absf(hacia.z) else Vector3(0, 0, signf(hacia.z))
+		var llegada := Vector3(abajo.x, y_arriba, abajo.z) + eje * 2.0
+		_barandilla_hueco(Vector3(abajo.x, y_arriba, abajo.z), eje)
 		portals.append({"pos": abajo + Vector3(0, 0, 0) - hacia * 0.0 + hacia * 1.1, "to": llegada, "text": textos[i][0]})
 		portals.append({"pos": llegada, "to": abajo + hacia * 1.3, "text": textos[i][1]})
 	# conducto de la ropa: de la ropa blanca (arriba) al cuarto de servicio (abajo); solo de bajada y solo Sofía
@@ -7249,6 +7271,9 @@ func asentar(fase := 0) -> Dictionary:
 		if (fase == 1 and not es_rb) or (fase == 2 and es_rb):
 			continue
 		if not hr.has_point(Vector2(n.global_position.x, n.global_position.z)):
+			continue
+		# lo que cuelga a propósito (canales y cuerpos de los ganchos del matadero y la despensa) no se baja al suelo
+		if n.has_meta("colgado"):
 			continue
 		var nombre := n.scene_file_path.get_file().to_lower()
 		if es_rb and n.get_child_count() > 0:
