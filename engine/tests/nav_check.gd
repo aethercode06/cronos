@@ -21,6 +21,14 @@ func _ready() -> void:
 		var c0 := Vector3(rc.get_center().x, float(r.y), rc.get_center().y)
 		# el punto andable de la sala más cercano al centro (el centro puede tener un mueble)
 		var c := NavigationServer3D.map_get_closest_point(m.get_world_3d().navigation_map, c0)
+		# si el centro cae sobre un mueble alto (piano, mesa de billar), probar más puntos de la sala
+		if absf(c.y - c0.y) > 0.6 or not rc.grow(0.2).has_point(Vector2(c.x, c.z)):
+			for fx in [0.2, 0.35, 0.5, 0.65, 0.8]:
+				for fz in [0.2, 0.35, 0.5, 0.65, 0.8]:
+					var q := Vector3(rc.position.x + rc.size.x * fx, float(r.y), rc.position.y + rc.size.y * fz)
+					var cq := NavigationServer3D.map_get_closest_point(m.get_world_3d().navigation_map, q)
+					if absf(cq.y - c0.y) < 0.6 and rc.grow(0.2).has_point(Vector2(cq.x, cq.z)):
+						c = cq
 		if absf(c.y - c0.y) > 1.0 or not rc.grow(0.2).has_point(Vector2(c.x, c.z)):
 			malas.append("%s (nivel %d): no hay suelo andable en la sala" % [r.name, r.level])
 			continue

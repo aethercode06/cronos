@@ -344,7 +344,7 @@ func _ready() -> void:
 	g.elena.global_position = pd.pos + Vector3(0.3, 0, 0.3)
 	g.elena.set_state(ZarekElena.S.INVESTIGATE, 10.0)
 	await _wait(1.5)
-	_check(sigue_cerrada and pd.open and float(pd.get("barricada", 0.0)) <= 0.0, "puerta atrancada: aguanta y la rompe a golpes")
+	_check(sigue_cerrada and pd.open and float(pd.get("barricada", 0.0)) <= 0.0, "puerta atrancada: aguanta y la rompe a golpes [%s %s barr=%s ab=%s atur=%s quieto=%s dist=%.1f]" % [sigue_cerrada, g.elena.state_name(), pd.get("barricada", -1), pd.open, g.elena.aturdido, g.elena.quieto, g.elena.global_position.distance_to(pd.pos)])
 	g.elena.vanish(60.0)
 	await _wait(0.2)
 	g.elena.vanish(60.0)
@@ -442,7 +442,7 @@ func _ready() -> void:
 	while g.state != "juego" and t2 < 14.0:
 		await _wait(0.2)
 		t2 += 0.2
-	_check(sin_forcejeo and g.lives == vidas_m - 1 and g.elena.es_damian and rs.mordida and g.player.global_position.distance_to(donde) < 2.0, "la madre te muerde sin forcejeo")
+	_check(sin_forcejeo and g.lives == vidas_m - 1 and g.elena.es_damian and rs.mordida and g.player.global_position.distance_to(donde) < 2.0, "la madre te muerde sin forcejeo [%s vidas %d/%d damian=%s mordida=%s d=%.1f estado=%s]" % [sin_forcejeo, g.lives, vidas_m, g.elena.es_damian, rs.mordida, g.player.global_position.distance_to(donde), g.state])
 	# quemarla en la capilla: rociar gasolina, que esté dentro, bengala
 	g.set_meta("no_catch", true)
 	g.player.global_position = rs.capilla_pos + Vector3(0, 0.05, 0)

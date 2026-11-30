@@ -542,16 +542,96 @@ func state_name() -> String:
 	return S.keys()[state]
 
 ## Aparece lejos del jugador y se queda quieta un rato.
+var _vanish_id := 0
+var saliendo := false  # se aleja para desaparecer: ni ve ni atrapa
 func vanish(sec: float) -> void:
+	_vanish_id += 1
+	var mi_id := _vanish_id
+	# si Sofía le está viendo, no desaparece delante de ella: se aleja andando y desaparece cuando ya no se le vea
+	if visible and lo_veria(global_position):
+		set_state(S.WANDER)
+		saliendo = true
+		ciego = 1.0
+		path = mansion.path(global_position, mansion.random_floor(player.global_position, 14.0))
+		var antes := global_position
+		for i in 40:
+			await get_tree().create_timer(0.5).timeout
+			if not is_inside_tree():
+				return
+			# otra orden (otro vanish, otro susto, una prueba) lo ha movido o lo ha despertado: esta se cancela
+			if mi_id != _vanish_id or global_position.distance_to(antes) > 3.5 or state != S.WANDER:
+				saliendo = false
+				return
+			antes = global_position
+			ciego = maxf(ciego, 0.6)
+			if not lo_veria(global_position):
+				break
+		saliendo = false
+	if mi_id != _vanish_id:
+		return
 	set_state(S.DORMANT, sec)
-	global_position = mansion.random_floor(player.global_position, 18.0)
+	global_position = sitio_oculto(func(): return mansion.random_floor(player.global_position, 18.0))
 
 func wake_far() -> void:
-	global_position = mansion.random_floor(player.global_position, 16.0, mansion.room_at(player.global_position))
+	_vanish_id += 1
+	saliendo = false
+	global_position = sitio_oculto(func(): return mansion.random_floor(player.global_position, 16.0, mansion.room_at(player.global_position)))
 	set_state(S.WANDER)
 
+## ¿Lo vería Sofía si estuviera en p? (dentro de la pantalla y sin pared en medio)
+func lo_veria(p: Vector3) -> bool:
+	if player == null or not (player is AetherPlayerFP):
+		return false
+	var cam: Camera3D = (player as AetherPlayerFP).camera
+	if cam == null:
+		return false
+	for alto in [0.4, 1.0, 1.7]:
+		var q0 := p + Vector3(0, alto, 0)
+		if cam.is_position_behind(q0):
+			continue
+		var vp := cam.unproject_position(q0)
+		var r := Rect2(Vector2.ZERO, cam.get_viewport().get_visible_rect().size).grow(60.0)
+		if not r.has_point(vp):
+			continue
+		var q := PhysicsRayQueryParameters3D.create(cam.global_position, q0, 1)
+		if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			return true
+	return false
+
+## Busca con `generar` (que devuelve un punto) un sitio donde Sofía no le vea aparecer. Nunca de golpe a la vista.
+func sitio_oculto(generar: Callable, intentos := 20) -> Vector3:
+	var p: Vector3 = generar.call()
+	for i in intentos:
+		var s := sitio_valido(p)
+		if s.is_finite() and not lo_veria(s):
+			return s
+		p = generar.call()
+	var s2 := sitio_valido(p)
+	return s2 if s2.is_finite() else p
+
+## Suelo andable de verdad cerca de «p» (a menos de «tolera» m) sin nada sólido donde iría su cuerpo; si no lo hay,
+## Vector3.INF. Para cualquier aparición: nunca dentro de una pared, un mueble o al otro lado de un muro.
+func sitio_valido(p: Vector3, tolera := 0.8) -> Vector3:
+	if mansion == null or not mansion.nav_ready:
+		return p
+	var cp := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, p)
+	if Vector2(cp.x - p.x, cp.z - p.z).length() > tolera or absf(cp.y - p.y) > 0.8:
+		return Vector3.INF
+	var suelo := Vector3(cp.x, p.y, cp.z)
+	var q := PhysicsShapeQueryParameters3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.5
+	q.shape = cap
+	q.transform = Transform3D(Basis.IDENTITY, suelo + Vector3(0, 1.0, 0))
+	q.collision_mask = 1
+	for hit in get_world_3d().direct_space_state.intersect_shape(q, 4):
+		if not (hit.collider is RigidBody3D):
+			return Vector3.INF
+	return suelo
+
 func hear(pos: Vector3, loud: float) -> void:
-	if state in [S.DORMANT, S.FLEE, S.GHOST] or player_hidden:
+	if state in [S.DORMANT, S.FLEE, S.GHOST] or player_hidden or saliendo:
 		return
 	var d := global_position.distance_to(pos)
 	if absf(global_position.y - pos.y) > 3.0:
@@ -568,6 +648,8 @@ func repel(from: Vector3) -> void:
 	_vel = away.normalized() * 7.0
 
 func _can_see_player() -> bool:
+	if saliendo:
+		return false
 	if player_hidden or player == null or ciego > 0.0:
 		return false
 	var pp := player.global_position
@@ -715,7 +797,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_move(delta)
 	# atrapar
-	if can_catch and state in [S.CHASE, S.INVESTIGATE, S.WANDER, S.SEARCH] and not player_hidden:
+	if can_catch and not saliendo and state in [S.CHASE, S.INVESTIGATE, S.WANDER, S.SEARCH] and not player_hidden:
 		var dd := Vector2(player.global_position.x - global_position.x, player.global_position.z - global_position.z).length()
 		if dd < 1.05 and absf(player.global_position.y - global_position.y) < 1.2 and not _muro_entre():
 			if state != S.CHASE and not sees_player:
@@ -911,6 +993,11 @@ func _move(delta: float) -> void:
 		var to := wp - global_position
 		var flat := Vector3(to.x, 0, to.z)
 		if flat.length() < 0.35 and absf(to.y) < 0.6:
+			path.remove_at(0)
+		elif absf(to.y) > 1.5 and flat.length() < absf(to.y):
+			# un paso especial (escalera de mano, de caracol, pozo, pasadizo): lo cruza entero, sin atravesar el suelo
+			ZarekSonido.en(self, "crujido", global_position + Vector3(0, 1.0, 0), -6.0, 16.0, 0.6)
+			global_position = wp
 			path.remove_at(0)
 		else:
 			# movimiento a tirones cuando persigue (da más miedo)

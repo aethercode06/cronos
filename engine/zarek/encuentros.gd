@@ -82,14 +82,29 @@ func _cruce() -> bool:
 	var lado := Vector3(-fw.z, 0, fw.x)
 	var m: ZarekMansion = j.mansion
 	# de un lado al otro, por suelo de verdad
+	# entra por un lado sin que se le vea aparecer (fuera de la pantalla o tras una pared) y cruza al otro
 	var a := centro - lado * 2.6
 	var b := centro + lado * 2.6
+	for ancho in [6.0, 5.0, 4.0, 3.2]:
+		var a2: Vector3 = centro - lado * ancho
+		if m.room_at(a2 + Vector3(0, 0.4, 0)) >= 0 and not e.lo_veria(a2):
+			a = a2
+			b = centro + lado * 2.6
+			break
+		a2 = centro + lado * ancho
+		if m.room_at(a2 + Vector3(0, 0.4, 0)) >= 0 and not e.lo_veria(a2):
+			a = a2
+			b = centro - lado * 2.6
+			break
 	if m.room_at(a + Vector3(0, 0.4, 0)) < 0 or m.room_at(b + Vector3(0, 0.4, 0)) < 0 or m.room_at(centro + Vector3(0, 0.4, 0)) < 0:
 		lado = -lado
 		a = centro - lado * 1.4
 		b = centro + lado * 1.4
 		if m.room_at(a + Vector3(0, 0.4, 0)) < 0 or m.room_at(b + Vector3(0, 0.4, 0)) < 0:
 			return false
+	a = e.sitio_valido(a, 0.6)
+	if not a.is_finite() or e.lo_veria(a):
+		return false
 	var ruta := m.path(a, b)
 	if ruta.is_empty():
 		return false
@@ -118,6 +133,9 @@ func al_abrir_puerta(d: Dictionary) -> void:
 	var donde := Vector3(dp.x, pp.y, dp.z) + otro * 1.7
 	var sala_d := m.room_at(donde + Vector3(0, 0.4, 0))
 	if sala_d < 0 or sala_d == m.room_at(pp + Vector3(0, 0.4, 0)):
+		return
+	donde = e.sitio_valido(donde, 0.6)
+	if not donde.is_finite() or m.room_at(donde + Vector3(0, 0.4, 0)) != sala_d:
 		return
 	_t_puerta = 240.0
 	_t = maxf(_t, 50.0)
@@ -161,6 +179,9 @@ func _empezar_detras() -> bool:
 		donde = pp + atras * 2.0
 		if m.room_at(donde + Vector3(0, 0.4, 0)) != m.room_at(pp + Vector3(0, 0.4, 0)):
 			return false
+	donde = e.sitio_valido(donde, 0.5)
+	if not donde.is_finite():
+		return false
 	var q := PhysicsRayQueryParameters3D.create(pp + Vector3(0, 1.5, 0), donde + Vector3(0, 1.5, 0), 1)
 	if not j.player.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
 		return false

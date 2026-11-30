@@ -174,6 +174,32 @@ func _verificar_objetos() -> void:
 		s.pos = nuevo
 		(s.node as Node3D).global_position = nuevo + Vector3(0, 0.02, 0)
 		movidos_v += 1
+	# pilas, bengalas, sal y tablones: si quedaron donde no se llega (en el bosque, tras un mueble), al suelo
+	# andable más cercano por el que sí se llega
+	var mapa := m.get_world_3d().navigation_map
+	for k in m.pickups:
+		var kp: Vector3 = k.pos
+		var p := m.path(desde, kp)
+		var fin: Vector3 = p[p.size() - 1] if p.size() > 0 else desde
+		if fin.distance_to(kp) <= 1.4:
+			continue
+		var nuevo := fin
+		var cp := NavigationServer3D.map_get_closest_point(mapa, kp)
+		var p3 := m.path(desde, cp)
+		if p3.size() > 0 and (p3[p3.size() - 1] as Vector3).distance_to(cp) < 1.0:
+			nuevo = cp
+		elif p.size() == 0:
+			continue
+		nuevo.y = kp.y if absf(nuevo.y - kp.y) < 0.6 else nuevo.y - 0.3
+		k.pos = nuevo
+		(k.node as Node3D).global_position = nuevo
+		# en su sitio nuevo (un camino) la mesita estorbaría: fuera la mesita, el objeto queda en el suelo
+		for ch in (k.node as Node).get_children():
+			if ch != k.item:
+				ch.queue_free()
+		if k.item is Node3D:
+			(k.item as Node3D).position.y = 0.0
+		movidos_v += 1
 	if movidos_v > 0:
 		print("ZAREK objetos inalcanzables recolocados: %d" % movidos_v)
 

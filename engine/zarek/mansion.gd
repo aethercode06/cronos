@@ -114,10 +114,16 @@ func level_of(y: float) -> int:
 
 func room_at(p: Vector3) -> int:
 	var lv := level_of(p.y + 0.5)
+	# una sala dentro de otra (el escondite de Damián niño dentro del ático): manda la más pequeña
+	var mejor := -1
+	var area := INF
 	for r in rooms:
 		if r.level == lv and r.type != "jardin" and (r.rect as Rect2).has_point(Vector2(p.x, p.z)):
-			return r.id
-	return -1
+			var a: float = (r.rect as Rect2).get_area()
+			if a < area:
+				area = a
+				mejor = r.id
+	return mejor
 
 func room_name(p: Vector3) -> String:
 	var id := room_at(p)
@@ -684,7 +690,9 @@ var stairs_spec := [
 
 ## Escaleras de caracol: [planta de abajo, x, y (celdas), planta de arriba]. Se ven enteras: suben por un
 ## hueco en el techo de la planta de abajo y llegan a un rellano con barandilla en la de arriba.
-const CARACOLES := [["baja", 1.5, 10.5, "alta"], ["alta", 1.5, 10.5, "atico"], ["alta", 17.4, 8.5, "atico"]]
+## (la tercera, junto a la escalera de servicio, no cabía: medio hueco encima del de la escalera y la barandilla le
+## cerraba el paso; ahora es una escalera de mano con trampilla, en «links» de _portals)
+const CARACOLES := [["baja", 1.5, 10.5, "alta"], ["alta", 1.5, 10.5, "atico"]]
 
 func _caracol_centro(c: Array) -> Vector3:
 	return cell_to_world(c[0], c[1], c[2])
@@ -5927,6 +5935,7 @@ func _portals() -> void:
 		[["baja", 5.6, 1.5], ["sotano", 13.0, 2.5], "empujar el librero (pasadizo)", "volver por el pasadizo"],
 		[["exterior", 30.5, 36.5], ["sotano", 1.5, 6.5], "bajar por el pozo", "subir por la escalera del pozo"],
 		[["exterior", 58.0, 47.0], ["sotano", 29.0, 17.0], "bajar al túnel", "subir a la superficie"],
+		[["alta", 17.6, 8.75], ["atico", 17.6, 8.6], "subir al ático por la escalera de mano", "bajar por la trampilla"],
 	]
 	for l in links:
 		var a := cell_to_world(l[0][0], l[0][1], l[0][2])
@@ -5936,7 +5945,7 @@ func _portals() -> void:
 		for p in [a, b]:
 			if "librero" in txt and p == a:
 				vis.append(_librero_secreto(p))
-			elif "pasadizo" in txt or "pozo" in txt or "túnel" in txt:
+			elif "pasadizo" in txt or "pozo" in txt or "túnel" in txt or "escalera de mano" in txt:
 				vis.append(_escalera_mano(p))
 			else:
 				# una sola escalera de caracol por torre: si ya hay una a menos de 1,6 m, se usa esa
@@ -7371,7 +7380,7 @@ func bake_nav() -> void:
 	nm.cell_height = 0.25
 	nm.agent_height = 1.7
 	nm.agent_radius = 0.4
-	nm.agent_max_climb = 0.5
+	nm.agent_max_climb = 0.3  # lo mismo que sube Sofía (0,36): antes 0,5 y la ruta pasaba por encima de camas y laterales de escaleras
 	nm.geometry_collision_mask = 1
 	nm.agent_max_slope = 45.0
 	nm.filter_baking_aabb = AABB(Vector3(house_rect.position.x - 32, lvl_y(-1) - 1.0, house_rect.position.y - 6),

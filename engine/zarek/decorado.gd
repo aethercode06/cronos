@@ -288,6 +288,9 @@ func _reservar_pasos(r: Dictionary) -> void:
 	for q in m.despejar:
 		if absf(q.y - float(r.y)) < 1.0 and rect.grow(0.3).has_point(Vector2(q.x, q.z)):
 			entradas.append(Vector2(q.x, q.z).lerp(cen, 0.15))
+	# con una sola entrada, el camino va de la puerta al centro (si no, los muebles pueden cerrar la sala en dos)
+	if entradas.size() == 1:
+		entradas.append(cen)
 	# siempre queda un camino de 1,2 m entre todas las entradas de la sala (Damián y Sofía tienen que poder
 	# cruzarla para dar la vuelta): en L, de una entrada a la siguiente
 	for i in range(1, entradas.size()):
@@ -335,7 +338,13 @@ func _en(r: Dictionary, nombre: String, x: float, z: float, yaw := 0.0, escala :
 	# puerta) no se pone, en vez de amontonarse
 	if alto < 0.3 and (choca or t.y > 0.25):
 		var a := Rect2(p.x - ext.x * 0.5, p.z - ext.z * 0.5, ext.x, ext.z).abs()
-		if not rect.grow(0.02).encloses(a):
+		# ni dentro de una sala metida en esta (el escondite dentro del ático)
+		var esq_fuera := false
+		for e in [a.position, a.end, Vector2(a.position.x, a.end.y), Vector2(a.end.x, a.position.y), a.get_center()]:
+			var e2: Vector2 = (e as Vector2).lerp(a.get_center(), 0.05)
+			if m.room_at(Vector3(e2.x, float(r.y) + 0.1, e2.y)) != int(r.id):
+				esq_fuera = true
+		if esq_fuera or not rect.grow(0.02).encloses(a):
 			if (DBG_CAMA and nombre in ["old_bed_frame", "GothicBed_01", "bano_classic_bathtub"]) or DBG_SALA == String(r.name): print("  CAMA_NO sala ", nombre, " ", r.name, " ", a)
 			return null
 		for o in _ocupado:
@@ -1616,7 +1625,17 @@ func _calderas(r: Dictionary) -> void:
 
 ## Jaula de barrotes oxidados (1,6 × 1,6 × 1,9 m) con la puerta abierta.
 func _jaula(r: Dictionary, x: float, z: float) -> void:
-	var c := Vector3(r.rect.position.x + x, float(r.y), r.rect.position.y + z)
+	# en una esquina libre: nunca delante de un armario-escondite, una puerta o un paso
+	var W: float = r.rect.size.x
+	var D: float = r.rect.size.y
+	var c := Vector3.INF
+	for q in [Vector2(x, z), Vector2(1.7, D - 1.7), Vector2(W - 1.7, 1.7), Vector2(1.7, 1.7)]:
+		var cq := Vector3(r.rect.position.x + q.x, float(r.y), r.rect.position.y + q.y)
+		if m.wardrobe_near(cq, 2.2).is_empty() and m.door_near(cq, 2.0).is_empty() and not m.en_paso(cq, 1.0) and m.room_at(cq + Vector3(0, 0.1, 0)) == int(r.id):
+			c = cq
+			break
+	if c == Vector3.INF:
+		return
 	var oxido: StandardMaterial3D = m._mat.get("oxido", null)
 	if oxido == null:
 		oxido = StandardMaterial3D.new()
@@ -1748,6 +1767,10 @@ func _cerchas(r: Dictionary) -> void:
 		m.box(Vector3(0.22, 0.24, rect.size.y - 0.2), Vector3(cx, y + alto - 0.12, rect.get_center().y), m._mat.madera, false, null, true)
 		for zz in [rect.size.y * 0.3, rect.size.y * 0.7]:
 			var cz: float = rect.position.y + zz
+			# ningún pie derecho dentro de una sala metida en el ático (el escondite) ni delante de una puerta
+			var pie := Vector3(cx, y, cz)
+			if m.room_at(pie + Vector3(0, 0.1, 0)) != int(r.id) or not m.door_near(pie, 1.3).is_empty() or m.en_paso(pie, 0.3):
+				continue
 			m.box(Vector3(0.2, alto - 0.24, 0.2), Vector3(cx, y + (alto - 0.24) * 0.5, cz), m._mat.madera, true, null, true)
 			for sgn in [-1.0, 1.0]:
 				var j := m.box(Vector3(0.12, 1.3, 0.12), Vector3(cx, y + alto - 0.75, cz + sgn * 0.42), m._mat.madera, false, null, true)
@@ -1763,16 +1786,21 @@ func _atico(r: Dictionary) -> void:
 	var tapados := [["GothicCabinet_01", 12.0, 3.0, 0.4], ["Sofa_01", 16.5, 6.0, 1.9], ["ArmChair_01", 18.4, 4.6, 2.6], ["GothicCommode_01", 22.0, 1.0, 0.0],
 		["vintage_cabinet_01", 26.0, 8.0, 1.2], ["dining_table", 14.0, 11.5, 0.2], ["ArmChair_01", 20.5, 12.4, -0.8], ["GothicBed_01", 8.0, 15.5, 1.57],
 		["vict_victorian_lounge_sofa", 24.0, 17.0, 0.3], ["Rockingchair_01", 5.0, 20.5, 2.2], ["vict_dusty_antique_mirror__free", 33.5, 9.0, -1.2]]
-	for t in tapados:
+	# el ático de verdad es un anillo de 2,4 m alrededor del escondite: la mitad de trastos, para poder rodearlo
+	var poco := W < 20.0
+	for i in tapados.size():
+		if poco and i % 2 == 1:
+			continue
+		var t: Array = tapados[i]
 		_tapado(r, t[0], t[1], t[2], t[3])
 	# baúles, maletas y cajas
-	for q in [[2.0, 9.5, 0.3], [34.4, 13.0, -1.3]]:
+	for q in ([[2.0, 9.5, 0.3]] if poco else [[2.0, 9.5, 0.3], [34.4, 13.0, -1.3]]):
 		_en(r, "treasure_chest", q[0], q[1], q[2], 0.9)
-	for q in [[3.4, 12.2, 1.2], [27.6, 3.0, 0.2], [11.0, 20.8, 0.5], [6.5, 4.0, -0.4]]:
+	for q in ([[27.6, 3.0, 0.2], [11.0, 20.8, 0.5]] if poco else [[3.4, 12.2, 1.2], [27.6, 3.0, 0.2], [11.0, 20.8, 0.5], [6.5, 4.0, -0.4]]):
 		_baul_abierto(r, q[0], q[1], q[2])
-	for q in [[3.0, 13.5, 0.4], [28.6, 3.6, 1.1], [17.0, 20.0, 0.2]]:
+	for q in ([[28.6, 3.6, 1.1]] if poco else [[3.0, 13.5, 0.4], [28.6, 3.6, 1.1], [17.0, 20.0, 0.2]]):
 		_en(r, "vintage_suitcase", q[0], q[1], q[2])
-	for q in [[33.5, 20.5, 0.0], [34.4, 18.8, 0.6], [9.6, 22.6, 0.3], [21.0, 22.8, 0.0]]:
+	for q in ([[33.5, 20.5, 0.0], [9.6, 22.6, 0.3]] if poco else [[33.5, 20.5, 0.0], [34.4, 18.8, 0.6], [9.6, 22.6, 0.3], [21.0, 22.8, 0.0]]):
 		_en(r, "terr_old_and_dusty_multi_crate_st", q[0], q[1], q[2], 0.8)
 	# juguetes de los niños, olvidados
 	_en(r, "ropa_mannequin_1900s_m_size", 13.0, 16.0, 2.6)
@@ -2762,6 +2790,10 @@ func vestir(r: Dictionary) -> void:
 		_relleno(r)
 
 func _vestir_base(r: Dictionary) -> void:
+	# las salas de escalera son de paso: nada que tape los lados del hueco
+	if String(r.name).begins_with("Escalera") or String(r.name).begins_with("Bajada") or String(r.name).begins_with("Rellano"):
+		_reservar_pasos(r)
+		return
 	var antes := _n_puestos
 	var hecha := _vestir_base0(r)
 	if not hecha:

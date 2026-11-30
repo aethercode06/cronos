@@ -224,6 +224,8 @@ PLANTAS["baja"]["puertas"] += [("v", 3, 0, "E"), ("v", 11, 1, "E"), ("v", 15, 2)
 PLANTAS["baja"]["gateras"] = [("v", 7, 9), ("v", 16, 11)]
 PLANTAS["alta"]["puertas"] += [("h", 4, 2), ("h", 3, 4), ("v", 3, 0), ("v", 10, 2, "E"), ("v", 16, 1), ("v", 3, 10), ("v", 14, 6), ("v", 14, 10, "E"), ("h", 17, 9)]
 PLANTAS["alta"]["gateras"] = [("v", 6, 7), ("v", 6, 10), ("v", 15, 8)]
+# el escondite de Damián niño no tenía puerta (dentro pueden salir la cuerda y su diario)
+PLANTAS["atico"]["puertas"] += [("h", 5, 4)]
 PLANTAS["atico"]["puertas"] += [("v", 8, 2), ("v", 13, 3), ("v", 11, 7), ("v", 15, 6, "E"), ("v", 15, 10), ("v", 7, 10)]
 PLANTAS["atico"]["gateras"] = [("v", 15, 3), ("v", 13, 8), ("v", 7, 6)]
 PLANTAS["alta"]["marcas"].append(("conducto", 16.5, 0.5, "Conducto de la ropa ↓"))

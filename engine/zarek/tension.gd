@@ -114,13 +114,13 @@ func _aparecer_cerca(e: ZarekElena, p: Vector3) -> void:
 	var rid: int = j.mansion.room_at(p)
 	var mejor := Vector3.INF
 	for i in 25:
-		var q: Vector3 = j.mansion.random_floor(p, 9.0, rid, j.mansion.level_of(p.y + 0.3))
-		if q.distance_to(p) < 20.0 and absf(q.y - p.y) < 2.0:
+		var q: Vector3 = e.sitio_valido(j.mansion.random_floor(p, 9.0, rid, j.mansion.level_of(p.y + 0.3)))
+		if q.is_finite() and q.distance_to(p) < 20.0 and absf(q.y - p.y) < 2.0 and not e.lo_veria(q):
 			mejor = q
 			break
 	if mejor == Vector3.INF:
 		return
-	if e.state == ZarekElena.S.DORMANT or e.global_position.distance_to(p) > 20.0:
+	if (e.state == ZarekElena.S.DORMANT or e.global_position.distance_to(p) > 20.0) and not e.lo_veria(e.global_position):
 		e.global_position = mejor
 	e.set_state(ZarekElena.S.INVESTIGATE, 15.0)
 	e.last_seen = p + Vector3(randf_range(-3, 3), 0, randf_range(-3, 3))

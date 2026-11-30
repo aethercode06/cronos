@@ -584,7 +584,9 @@ static func matadero(m: ZarekMansion, r: Dictionary) -> void:
 	_x(m, "tortura_medieval_asset_19__cage", jc, 0.3, 1.0, true)
 	_x(m, "huesos_skeleton", jc + Vector3(0, 0.12, 0), 0.3, 0.85)
 	# cama ensangrentada donde los ata, y cuerpo bajo una sábana empapada
-	_x(m, "cadaver_dead_body", L.call(12.2, 10.2), PI * 0.5, 1.0, true)
+	var pc: Vector3 = L.call(12.2, 10.2)
+	# si cae en el camino entre puertas, no estorba (se puede pasar por encima)
+	_x(m, "cadaver_dead_body", pc, PI * 0.5, 1.0, not m.en_paso(pc, 0.9))
 	ZarekTerror._calco(m, "sangre_charco_3", L.call(12.2, 10.0, 0.9), Vector3.UP, Vector2(0.7, 0.7), 0.4)
 	ZarekTerror._calco(m, "sangre_salpicadura_2", L.call(12.2, 10.7, 0.88), Vector3.UP, Vector2(0.6, 0.6), 1.3)
 	_charco(m, L.call(12.2, 10.2), 1.6)

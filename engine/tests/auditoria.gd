@@ -80,6 +80,11 @@ func _ready() -> void:
 			# una cosa encima de otra es normal (sus cajas se tocan): se mira solo lo que se cruza de verdad
 			if inter.size.y < 0.12:
 				continue
+			# el envoltorio y su modelo (un nodo dentro del otro) son la misma pieza
+			var na: Node = props[i][2]
+			var nb: Node = props[j][2]
+			if na.is_ancestor_of(nb) or nb.is_ancestor_of(na):
+				continue
 			if props[i][0] == props[j][0] and inter.get_volume() > menor * 0.9:
 				print("AUD DUP ", props[i][0], "  A=", (props[i][2] as Node).get_path(), " pos ", (props[i][2] as Node3D).global_position, "  B=", (props[j][2] as Node).get_path(), " pos ", (props[j][2] as Node3D).global_position, " pA=", (props[i][2] as Node).get_parent().get_class(), " pB=", (props[j][2] as Node).get_parent().get_class())
 			if inter.get_volume() > menor * 0.35:

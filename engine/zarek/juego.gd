@@ -163,6 +163,8 @@ func _ready() -> void:
 	mansion = ZarekMansion.new()
 	if not autotest and not shots:
 		mansion.partida_seed = randi() % 2000000000 + 1
+	elif OS.get_environment("ZAREK_SEMILLA") != "":
+		mansion.partida_seed = int(OS.get_environment("ZAREK_SEMILLA"))  # pruebas con otra casa
 	add_child(mansion)
 	# en el teléfono, densidad media de bosque y objetos (la alta va a tirones)
 	await mansion.build_por_pasos(mini(Aether.quality, 1) if OS.get_name() == "Android" else Aether.quality,
@@ -2193,7 +2195,13 @@ func _use_portal(pt: Dictionary) -> void:
 	if pt.get("conducto", false):
 		sound_at("impacto_tela", to + Vector3(0, 0.5, 0), 0.0)
 		player.shake(1.2)
-	player.global_position = to + (Vector3(0.0, 0.05, 0.0) if pt.get("conducto", false) else Vector3(0.9, 0.05, 0.9))
+	# llegar a suelo andable junto al destino (antes se sumaba 0,9 m en diagonal fijo y podía dejarte dentro de
+	# un mueble o pegada a la pared)
+	var llegada := to
+	var cp := NavigationServer3D.map_get_closest_point(mansion.get_world_3d().navigation_map, to)
+	if mansion.nav_ready and cp.distance_to(to) < 1.2:
+		llegada = Vector3(cp.x, to.y, cp.z)
+	player.global_position = llegada + Vector3(0.0, 0.05, 0.0)
 	player.velocity = Vector3.ZERO
 	await get_tree().create_timer(0.25).timeout
 	_black_target = 0.0
@@ -2757,7 +2765,22 @@ func _morir_atrapada(quien: ZarekElena = null) -> void:
 		txt = "Me ha mordido en el brazo. Me soltó para relamerse y pude zafarme.\nLa herida arde. %s" % quedan
 	else:
 		# Damián te cuelga en el matadero, junto a la capilla: carne fresca para su madre
-		player.global_position = huida.matadero_pos
+		# en suelo libre del matadero (no encajada entre los aparatos y la pared)
+		var mp: Vector3 = huida.matadero_pos
+		var cpm := NavigationServer3D.map_get_closest_point(mansion.get_world_3d().navigation_map, mp)
+		if mansion.nav_ready and Vector2(cpm.x - mp.x, cpm.z - mp.z).length() < 2.5:
+			mp = Vector3(cpm.x, mp.y, cpm.z)
+		# y un poco hacia el centro de la sala, lejos de la pared y de los aparatos
+		var rm := mansion.room_at(mp + Vector3(0, 0.3, 0))
+		if rm >= 0:
+			var cc: Vector2 = (mansion.rooms[rm].rect as Rect2).get_center()
+			var hacia := Vector3(cc.x - mp.x, 0, cc.y - mp.z)
+			if hacia.length() > 0.8:
+				var mp2 := mp + hacia.normalized() * 0.8
+				var c2 := NavigationServer3D.map_get_closest_point(mansion.get_world_3d().navigation_map, mp2)
+				if Vector2(c2.x - mp2.x, c2.z - mp2.z).length() < 0.3:
+					mp = Vector3(c2.x, mp.y, c2.z)
+		player.global_position = mp
 		player.set_look(randf() * TAU, 0.0)
 		sanity = maxf(sanity, 45.0)
 		# te deja colgada y se va a por su madre: tienes un buen rato antes de que vuelva a rondar

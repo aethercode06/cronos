@@ -101,6 +101,42 @@ func _turn(d: Vector2) -> void:
 
 ## Altura máxima de un escalón que se sube andando (umbrales, tablones, bordillos, el borde de un puente).
 @export var step_height := 0.36
+## Masa máxima (kg) de los objetos sueltos que el jugador aparta al andar contra ellos (0 = no empuja).
+@export var empujar_hasta := 50.0
+
+## Aparta los objetos con física con los que choca al andar (una silla, un cubo): así un objeto suelto nunca
+## deja al jugador atascado. Los ligeros salen despedidos; los pesados se arrastran despacio.
+func _empujar(target: Vector3) -> void:
+	if empujar_hasta <= 0.0:
+		return
+	var dir := Vector3(target.x, 0, target.z)
+	if dir.length() < 0.3:
+		return
+	dir = dir.normalized()
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var rb := c.get_collider() as RigidBody3D
+		if rb == null or rb.freeze or rb.mass > empujar_hasta:
+			continue
+		var n := -c.get_normal()
+		n.y = 0
+		if n.length() < 0.1 or n.normalized().dot(dir) < 0.2:
+			continue
+		# hacia delante y un poco hacia el lado en que está (se aparta del camino en vez de quedarse encajado)
+		var rel := rb.global_position - global_position
+		rel.y = 0
+		var lado := rel - dir * rel.dot(dir)
+		var hacia := dir
+		if lado.length() > 0.02:
+			hacia = (dir + lado.normalized() * 0.7).normalized()
+		elif get_instance_id() % 2 == 0:
+			hacia = (dir + dir.cross(Vector3.UP) * 0.5).normalized()
+		# llevarlo hasta una velocidad de empuje (más lenta cuanto más pesa), venciendo el rozamiento
+		var quiere := clampf(2.4 - rb.mass * 0.035, 0.7, 2.4)
+		var va := rb.linear_velocity.dot(hacia)
+		if va < quiere:
+			rb.sleeping = false
+			rb.apply_central_impulse(hacia * (quiere - va) * rb.mass * 0.5)
 
 ## Si al andar te para un borde bajo (más bajo que step_height), sube encima en vez de quedarte atascado.
 func _subir_escalon(antes: Vector3, quiere: Vector3, delta: float) -> void:
@@ -174,6 +210,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = -0.5
 		var antes := global_position
 		move_and_slide()
+		_empujar(target)
 		_subir_escalon(antes, target, delta)
 	var hv := Vector2(velocity.x, velocity.z).length()
 	moving = clampf(hv / walk_speed, 0.0, 1.6)

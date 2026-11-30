@@ -61,6 +61,13 @@ func _ready() -> void:
 					nombre = str(q0.get_script().resource_path.get_file()) + ":" + String(q0.name)
 					break
 				q0 = q0.get_parent()
+			nombre += " [" + String(o.get_parent().name) + "/" + String(o.name) + " metas " + str(o.get_meta_list()) + str(o.get_parent().get_meta_list()) + "]"
+			var sh = (o as CollisionObject3D).shape_owner_get_shape(0, 0) if (o as CollisionObject3D).get_shape_owners().size() > 0 else null
+			if sh is BoxShape3D:
+				nombre += " forma" + str((sh as BoxShape3D).size)
+			var mi0 := o.get_parent() as MeshInstance3D
+			if mi0 and mi0.mesh:
+				nombre += " malla" + str(mi0.mesh.get_aabb().size) + " rot" + str(mi0.global_rotation)
 			if nombre == "":
 				var mi := o.get_parent() as MeshInstance3D
 				nombre = "caja " + (str(mi.mesh.get_aabb().size) if mi and mi.mesh else String(o.get_parent().name))
