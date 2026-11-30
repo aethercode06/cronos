@@ -768,7 +768,7 @@ func _physics_process(delta: float) -> void:
 			_animate(delta, 0.0)
 			return
 	# puerta atrancada en el camino: la aporrea hasta romper los tablones
-	var db := mansion.door_near(global_position, 1.45)
+	var db := mansion.door_near(global_position, 1.45, true)
 	if not db.is_empty() and float(db.get("barricada", 0.0)) > 0.0 and not db.open and state == S.WANDER:
 		path = []  # paseando no se empeña: da media vuelta
 		set_state(S.WANDER)

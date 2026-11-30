@@ -38,6 +38,8 @@ static func preparar(m: ZarekMansion, muebles: Array, seed: int, n_salas: int, n
 	# puertas de cada sala
 	var puertas_de := {}
 	for d in m.doors:
+		if d.get("arco", false):
+			continue  # un paso abierto no se puede cerrar con llave
 		for id in d.get("ids", []):
 			if int(id) < 0:
 				continue

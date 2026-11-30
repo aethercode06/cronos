@@ -171,6 +171,7 @@ func _ready() -> void:
 	# en el teléfono, densidad media de bosque y objetos (la alta va a tirones)
 	await mansion.build_por_pasos(mini(Aether.quality, 1) if OS.get_name() == "Android" else Aether.quality,
 		func(p: float): lc.text = "LA SOMBRA DE ZAREK\n\nCargando…  %d %%" % int(p * 90.0))
+	mansion.resolver_cruces()
 	await get_tree().physics_frame
 	# las mesitas metidas en un mueble se apartan ANTES de hornear la navegación (si no, el camino pasaba por
 	# donde quedaron y Sofía o Damián se topaban con ellas)
@@ -185,6 +186,8 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	mansion.asentar(2)
+	# segunda pasada: lo que la física y asentar() han movido a sitios ocupados
+	mansion.resolver_cruces()
 	# lo suelto que la física hunda un poco en el suelo al caer se vuelve a sacar cuando ya está quieto
 	get_tree().create_timer(5.0).timeout.connect(func(): if is_instance_valid(mansion): print("ZAREK hundidos sacados: ", mansion.sacar_hundidos()))
 	# materiales importados que parpadeaban (transparencias mal puestas): se corrigen una vez
@@ -1538,7 +1541,36 @@ func _update_flash(delta: float) -> void:
 			_rebote.light_color = flash.light_color
 	elena.flashlight_on = on
 
+## Andar o correr contra una puerta cerrada la abre (huyendo no hay que pararse a tocar USAR): de un empujón,
+## con ruido. Las cerradas con llave, atrancadas o con el cerrojo echado del otro lado no ceden.
+var _t_empuje := 0.0
+func _empujar_puerta(delta: float) -> void:
+	if player.moving < 0.4 or not hidden_in.is_empty():
+		_t_empuje = 0.0
+		return
+	var pp := player.global_position
+	var fw := player.look_dir()
+	fw.y = 0
+	fw = fw.normalized()
+	var d: Dictionary = mansion.door_near(pp + fw * 0.6, 0.9, true)
+	if d.is_empty() or d.open or d.locked or float(d.get("barricada", 0.0)) > 0.0:
+		_t_empuje = 0.0
+		return
+	if d.get("echado", false) and not mansion.lado_cerrojo(d, pp):
+		return
+	var hacia := Vector3(d.pos.x - pp.x, 0, d.pos.z - pp.z)
+	if hacia.length() > 1.3 or hacia.normalized().dot(fw) < 0.5:
+		_t_empuje = 0.0
+		return
+	_t_empuje += delta
+	if _t_empuje > 0.18:
+		_t_empuje = 0.0
+		if d.get("echado", false):
+			mansion.descorrer(d)
+		_mover_puerta(d)
+
 func _play(delta: float) -> void:
+	_empujar_puerta(delta)
 	play_time += delta
 	var pp := player.global_position
 	var lit := mansion.is_lit(pp)
@@ -1856,7 +1888,7 @@ func _target() -> Dictionary:
 		if _t_fono < 0.0:
 			return {"kind": "nada", "text": "La manivela está floja. Tengo que esperar."}
 		return {"kind": "fonografo", "text": "USAR: poner el disco (lo atraerá aquí)"}
-	var d := mansion.door_near(pp + player.forward() * 0.6, 1.7)
+	var d := mansion.door_near(pp + player.forward() * 0.6, 1.7, true)
 	# en una sala pequeña el armario puede quedar junto a la puerta: si tienes la puerta delante, manda la puerta
 	var puerta_delante: bool = not d.is_empty() and Vector2(pp.x - (d.pos as Vector3).x, pp.z - (d.pos as Vector3).z).length() < 1.1
 	if not wd.is_empty() and not puerta_delante:
@@ -2122,8 +2154,8 @@ func _use() -> void:
 			if t.obj.open and inter.latas > 0:
 				# toque: cerrar; mantener: colgar las latas (lo resuelve ZarekInteraccion)
 				inter.empezar_hold({"que": "latas", "obj": t.obj})
-			elif not t.obj.open and t.obj.get("entre", false):
-				# entreabierta: un toque la abre de golpe, mantener la abre despacio sin ruido
+			elif not t.obj.open and (t.obj.get("entre", false) or tablones <= 0):
+				# cerrada: un toque la abre del todo (cruje), mantener la abre despacio sin ruido
 				_puerta_hold = t.obj
 				_puerta_modo = "despacio"
 				_t_hold = 0.0
@@ -2341,7 +2373,7 @@ func _puerta_tick(delta: float) -> void:
 			d["freno"] = 2.0
 			sound_at("puerta_crujido", d.pos + Vector3(0, 1.1, 0), -24.0)
 			enc.al_abrir_puerta(d)
-			_consejo("despacio", "Mantener USAR en una puerta entreabierta la abre despacio, sin hacer ruido. De un toque cruje y él lo oye.")
+			_consejo("despacio", "Mantener USAR en una puerta la abre despacio, sin hacer ruido. De un toque se abre rápido, pero cruje y él lo oye.")
 		return
 	if Input.is_action_pressed("usar") and d.pos.distance_to(player.global_position) < 2.4:
 		_t_hold += delta
@@ -2512,19 +2544,16 @@ func _mover_puerta(d: Dictionary) -> void:
 		d["rigidez"] = 6.0
 		sound_at("puerta_cerrar", cerca, -6.0)
 		elena.hear(player.global_position, 3.0)
-	elif d.get("entre", false):
-		mansion.set_door(d, true)
-		d["rigidez"] = 5.0
-		d["freno"] = 4.4
-		sound_at("puerta_crujido", cerca, -2.0)
-		elena.hear(player.global_position, 8.0)
-		enc.al_abrir_puerta(d)
 	else:
+		# un toque y se abre del todo (antes el primero solo dejaba una rendija y había que volver a tocar:
+		# incómodo y te quedabas pegada a la hoja). Para abrir sin ruido: MANTÉN USAR (abrir despacio).
 		sound_at("pomo", cerca, -6.0)
-		mansion.entreabrir(d)
-		sound_at("puerta_rendija", cerca, -8.0)
-		elena.hear(player.global_position, 2.0)
-		player.shake(0.6)
+		mansion.set_door(d, true)
+		d["rigidez"] = 7.0
+		d["freno"] = 4.8
+		sound_at("puerta_crujido", cerca, -4.0)
+		elena.hear(player.global_position, 6.0)
+		enc.al_abrir_puerta(d)
 
 func _aliento_visible() -> bool:
 	return not hidden_in.is_empty() and elena.visible and elena.state != ZarekElena.S.DORMANT \
@@ -2978,7 +3007,7 @@ func _director(delta: float) -> void:
 		"pasos":
 			_footsteps_above()
 		"portazo":
-			var d := mansion.door_near(pp, 12.0)
+			var d := mansion.door_near(pp, 12.0, true)
 			if not d.is_empty() and d.open and not d.locked:
 				mansion.set_door(d, false, true)
 				d.snd.stream = _s("portazo")

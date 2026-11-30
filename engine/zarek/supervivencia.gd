@@ -318,7 +318,7 @@ func objetivo(pp: Vector3) -> Dictionary:
 		if Vector2(pp.x - dentro.x, pp.z - dentro.z).length() < 1.1 and absf(pp.y - c.y) < 1.5 and j.player.look_dir().dot(-(w.inward as Vector3)) > 0.6:
 			return {"kind": "sup", "que": "ventana", "obj": w, "text": "USAR: asomarme a la ventana"}
 	# un mueble pesado cerca de una puerta cerrada: empujarlo contra ella
-	var d: Dictionary = m.door_near(pp + j.player.forward() * 0.6, 1.8)
+	var d: Dictionary = m.door_near(pp + j.player.forward() * 0.6, 1.8, true)
 	if not d.is_empty() and not d.open and float(d.get("barricada", 0.0)) <= 0.0 and not d.locked:
 		var mueble := _mueble_cerca(pp)
 		if mueble:

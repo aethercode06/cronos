@@ -2871,7 +2871,8 @@ func _generico(r: Dictionary, tipo: String) -> void:
 	var rect: Rect2 = r.rect
 	var area := rect.size.x * rect.size.y
 	var superficies: Array = []
-	var veces := clampi(int(area / 14.0), 2, 5)
+	# menos muebles que antes: la casa tiene que dejar sitio para correr y esconderse
+	var veces := clampi(int(area / 20.0), 1, 4)
 	var repetibles := ["shel", "crate", "barrel", "cabinet", "bookcase", "chair", "cupboard", "wardrobe", "commode", "Commode", "nightstand", "comoda"]
 	for v in veces:
 		for nombre in c.get("pared", []):
@@ -2887,7 +2888,7 @@ func _generico(r: Dictionary, tipo: String) -> void:
 					continue
 			var res := _contra_pared(nombre, r)
 			superficies.append(res)
-	for v in 2:
+	for v in (2 if area > 30.0 else 1):
 		for nombre in c.get("centro", []):
 			if v > 0 and rng.randf() < 0.5:
 				continue
@@ -2901,9 +2902,11 @@ func _generico(r: Dictionary, tipo: String) -> void:
 		_encima(s, c.get("encima", []), rng.randi_range(2, 4))
 	for nombre in c.get("colgado", []):
 		_colgar(r, nombre)
-	for nombre in c.get("suelo", []):
-		for k in rng.randi_range(1, 2):
-			_en_el_centro(nombre, r)
+	# cosas sueltas por el suelo: solo en salas con sitio, y pocas (estorbaban al huir)
+	if area > 16.0:
+		for nombre in c.get("suelo", []):
+			if rng.randf() < 0.5:
+				_en_el_centro(nombre, r)
 	for nombre0 in c.get("techo", []):
 		var nombre := _real(nombre0)
 		var tam := m._prop_size(nombre)

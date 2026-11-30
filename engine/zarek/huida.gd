@@ -504,7 +504,7 @@ func _p_puerta(pp: Vector3, _f: float) -> bool:
 	var cerca: Array = []
 	for d in m.doors:
 		var dp: Vector3 = d.pos
-		if dp.distance_to(pp) < 10.0 and absf(dp.y - pp.y) < 2.5 and not d.locked and float(d.get("barricada", 0.0)) <= 0.0:
+		if dp.distance_to(pp) < 10.0 and absf(dp.y - pp.y) < 2.5 and not d.locked and not d.get("arco", false) and float(d.get("barricada", 0.0)) <= 0.0:
 			cerca.append(d)
 	if cerca.is_empty():
 		return false

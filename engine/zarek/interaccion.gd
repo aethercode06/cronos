@@ -241,7 +241,7 @@ func _escuchar(delta: float, pp: Vector3) -> void:
 	if j.state != "juego" or j.player.moving > 0.1:
 		_escucha_t = 0.0
 		return
-	var d: Dictionary = m.door_near(pp + j.player.forward() * 0.5, 1.3)
+	var d: Dictionary = m.door_near(pp + j.player.forward() * 0.5, 1.3, true)
 	if d.is_empty() or d.open:
 		_escucha_t = 0.0
 		return
@@ -305,7 +305,7 @@ func objetivo(pp: Vector3) -> Dictionary:
 	if el and fusibles and not fusibles_puestos and el.cuadro_cerca(pp):
 		return {"kind": "hold_inter", "que": "fusibles", "text": "MANTÉN USAR: poner los fusibles del sótano"}
 	# agachada en una puerta cerrada: mirar por la cerradura
-	var d: Dictionary = m.door_near(pp + j.player.forward() * 0.6, 1.5)
+	var d: Dictionary = m.door_near(pp + j.player.forward() * 0.6, 1.5, true)
 	if not d.is_empty() and not d.open and j.player.crouching and not d.has("pivot2"):
 		return {"kind": "inter", "que": "cerradura", "obj": d, "text": "USAR: mirar por la cerradura"}
 	# ventana tapiada de la planta baja con la palanca

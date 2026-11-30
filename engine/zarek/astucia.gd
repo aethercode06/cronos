@@ -293,7 +293,7 @@ func objetivo(pp: Vector3) -> Dictionary:
 			return {"kind": "ast", "que": "llamar", "obj": tel, "text": "USAR: marcar el otro teléfono de la casa (sonará allí)"}
 	# echarle la llave con él dentro
 	if j.inter.llavero:
-		var d: Dictionary = m.door_near(pp + fw * 0.6, 1.7)
+		var d: Dictionary = m.door_near(pp + fw * 0.6, 1.7, true)
 		if not d.is_empty() and not d.open and not d.locked and float(d.get("barricada", 0.0)) <= 0.0 and _damian_al_otro_lado(d, pp):
 			return {"kind": "ast", "que": "encerrar", "obj": d, "text": "USAR: ¡echarle la llave! (está dentro)"}
 	for mu in munecas:
