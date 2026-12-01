@@ -1,5 +1,37 @@
 [
- {"clave": "h_adv", "uid": "81706ab4fce644c69fa486de2c6e4953", "nombre": "FPS Arms with Advanced Rig", "autor": "bionic_leaf", "licencia": "by"},
- {"clave": "h_fischer", "uid": "547a45535f0c4fe787948f7a7a6a88db", "nombre": "First Person hands rigged", "autor": "davidfischer", "licencia": "by"},
- {"clave": "m_linterna_retro", "uid": "1bca09efb5154e75b6f6f17d8f71deeb", "nombre": "Retro Style Flashlight", "autor": "mattyu", "licencia": "by"}
+ {
+  "clave": "a_escopeta",
+  "uid": "e68ef617fe8a48cca8610d016ffd5881",
+  "nombre": "FPS Arms remington (shotgun)",
+  "autor": "ccransh",
+  "licencia": "by"
+ },
+ {
+  "clave": "a_rifle",
+  "uid": "5f2d0ed780a94724b36ab505f7564057",
+  "nombre": "Animated FPS hands (rifle animation pack)",
+  "autor": "ccransh",
+  "licencia": "by"
+ },
+ {
+  "clave": "a_brazos",
+  "uid": "c1b8d0a4c0804efdbc45956ef130a67e",
+  "nombre": "Fps Arms in blend and fbx",
+  "autor": "juancarlos305770811",
+  "licencia": "by"
+ },
+ {
+  "clave": "a_mp5",
+  "uid": "25573205da0d48c88698664b5f03e33a",
+  "nombre": "MP5 Fps Arms",
+  "autor": "XModels",
+  "licencia": "by"
+ },
+ {
+  "clave": "a_tomahawk",
+  "uid": "50ca630109924c9c97284855c6c099e7",
+  "nombre": "FPS Tomahawk Animation",
+  "autor": "ImageParSeconde",
+  "licencia": "by"
+ }
 ]
