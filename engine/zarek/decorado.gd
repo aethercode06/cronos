@@ -670,6 +670,9 @@ func _cocina(r: Dictionary) -> void:
 	# lo que no debería estar: una rata junto al cubo y una ratonera
 	_en(r, "street_rat", 3.2, D - 0.9, 2.4, 1.7, 0.0, false)
 	_en(r, "mousetrap", 1.0, 7.0, 0.5, 1.4, 0.0, false)
+	# lo que hace que se vea una cocina: el fogón de hierro y los armarios de cocina contra las paredes libres
+	for nm in ["coci_old_gas_stove_and_oven", "coci_old_kitchen_cabinets", "coci_vintage_wooden_cabinets", "coci_hanging_kitchen_cupboards"]:
+		_contra_pared(nm, r)
 	for esq in [Vector2(0.4, 0.4), Vector2(W - 0.4, D - 0.4), Vector2(0.4, D - 0.4)]:
 		_en(r, "terr_cobwebs", esq.x, esq.y, atan2(W * 0.5 - esq.x, D * 0.5 - esq.y), 0.9, ZarekMansion.WALL_H - 0.9, false)
 
@@ -1435,6 +1438,9 @@ func _antecocina(r: Dictionary) -> void:
 	_en(r, "carved_wooden_plate", 3.1, 6.45, 0.0, 1.0, 0.79, false)
 	_en(r, "coti_wine_bottle", 1.6, 6.4, 0.0, 1.0, 0.77, false)
 	_en(r, "painted_wooden_stool", 3.9, 5.6, 0.4)
+	# la antecocina es el office: aparadores con la loza y la plata
+	for nm in ["coci_vintage_wooden_cabinets", "painted_wooden_cabinet_02", "coci_old_kitchen_shelf"]:
+		_encima(_contra_pared(nm, r), ["tea_set_01", "obj_elegant_victorian_porcelan_t", "brass_goblets", "carved_wooden_plate"], 2)
 	_telas(r, [0, 1, 2, 3])
 
 ## Guardarropa (4,8 × 7,2): puertas al oeste y este (z 2,4-4,8); armario-escondite en (2,4; 6,0).

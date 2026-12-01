@@ -97,8 +97,9 @@ static func _materiales(m: ZarekMansion) -> void:
 		if ResourceLoader.exists("res://zarek/texturas/lino/normal.jpg"):
 			_mat_sabana.normal_enabled = true
 			_mat_sabana.normal_texture = load("res://zarek/texturas/lino/normal.jpg")
-			_mat_sabana.normal_scale = 1.0
-	_mat_sabana.roughness = 0.95
+			_mat_sabana.normal_scale = 0.45   # con 1,0 el tejido fino centelleaba con la linterna al moverse
+	_mat_sabana.roughness = 1.0
+	_mat_sabana.metallic_specular = 0.25
 	_mat_sabana.uv1_triplanar = true
 	_mat_sabana.uv1_scale = Vector3(2.5, 2.5, 2.5)
 	_mat_sabana.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -141,6 +142,17 @@ static func _sabana(m: ZarekMansion, n: Node3D, rng: RandomNumberGenerator) -> v
 			interior.add_child(tela)
 			for g in tela.find_children("*", "MeshInstance3D", true, false):
 				(g as MeshInstance3D).material_override = _mat_sabana
+			# el mueble de debajo encoge un 4 %: donde la tela simulada lo tocaba, las dos superficies estaban en el
+			# mismo sitio y parpadeaban (la «sábana que parpadea» de la jugadora)
+			for g in interior.find_children("*", "MeshInstance3D", true, false):
+				if tela.is_ancestor_of(g):
+					continue
+				var mg := g as MeshInstance3D
+				if mg.mesh == null:
+					continue
+				var ab0 := mg.mesh.get_aabb()
+				var c := Vector3(ab0.get_center().x, ab0.position.y, ab0.get_center().z)   # sin despegarlo del suelo
+				mg.transform = mg.transform * Transform3D(Basis.IDENTITY, c) * Transform3D(Basis.IDENTITY.scaled(Vector3(0.96, 0.96, 0.96)), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -c)
 			return
 	# sin simulación para ese modelo: se queda sin tapar (mejor que una tela falsa)
 

@@ -298,7 +298,7 @@ PLANTAS["baja"]["puertas"] = _conectar(Z, [
 PLANTAS["baja"]["gateras"] = [("v", 7, 10), ("v", 3, 7), ("h", 15, 9)]
 PLANTAS["baja"]["marcas"] = [("escalera", 9, 8.2, "Gran escalera"), ("escalera", 16.5, 6.8, "Servicio ↑"), ("escalera", 16.5, 10.8, "Sótano ↓"),
     ("escalera", 1.5, 10.5, ""), ("pasadizo", 5.6, 1.5, "Pasadizo secreto"), ("sello", 9, 1.5, "Sello 1"),
-    ("piano", 8.5, 1.2, "Piano"), ("piano", 5.0, 6.0, ""), ("armario", 0.5, 2.5, ""), ("armario", 17.5, 1.5, ""), ("armario", 3.5, 11.5, ""),
+    ("piano", 8.5, 1.2, "Piano"), ("armario", 0.5, 2.5, ""), ("armario", 17.5, 1.5, ""), ("armario", 3.5, 11.5, ""),
     ("armario", 15.5, 11.5, ""), ("lampara", 1.5, 7.0, ""), ("lampara", 8.5, 2.0, ""), ("lampara", 12.5, 7.0, ""), ("lampara", 15.0, 7.0, ""), ("lampara", 12.5, 10.5, ""), ("lampara", 9.0, 5.8, ""),
     ("lampara", 1.5, 2.0, ""), ("lampara", 13.0, 2.0, ""), ("radio", 5.0, 10.5, "Radio"), ("chimenea", 0.4, 6.5, "Chimenea"),
     ("chimenea", 1.5, 0.35, "Chimenea"), ("chimenea", 13.0, 0.35, "Chimenea"), ("conducto", 16.5, 0.5, "Sale el conducto")]

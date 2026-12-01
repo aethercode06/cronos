@@ -279,6 +279,9 @@ func _ir_a_sala(r: Dictionary) -> void:
 				var q := NavigationServer3D.map_get_closest_point(map, Vector3(rc.position.x + rc.size.x * fx, float(r.y), rc.position.y + rc.size.y * fz))
 				if absf(q.y - float(r.y)) < 0.6 and rc.has_point(Vector2(q.x, q.z)) and absf(dest.y - float(r.y)) > 0.6:
 					dest = q
+	# en la torre el centro es la escalera de caracol (sólida): se va a un lado de la sala
+	if String(r.name) in ["Torre", "Mirador de la torre"]:
+		dest = NavigationServer3D.map_get_closest_point(map, Vector3(rc.position.x + rc.size.x * 0.2, float(r.y), rc.position.y + rc.size.y * 0.8))
 	if not rc.grow(0.3).has_point(Vector2(dest.x, dest.z)):
 		return
 	var camino: Array = m.path(g.player.global_position, dest)
