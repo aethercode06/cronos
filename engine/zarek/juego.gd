@@ -450,11 +450,15 @@ func _flashlight() -> void:
 	if brazos or ps:
 		pass
 	if brazos:
+		# la linterna no alumbra los brazos ni lo que llevan en la mano (capa 20): a medio metro los quemaba de
+		# blanco; a ellos los alumbra una luz suave propia
+		for l in [flash, flash_foco, near]:
+			(l as Light3D).light_cull_mask = 0xFFFFF & ~(1 << 19)
 		var lm0 := OmniLight3D.new()
 		lm0.light_cull_mask = 1 << 19
 		lm0.omni_range = 1.8
 		lm0.omni_attenuation = 0.8
-		lm0.light_energy = 0.55
+		lm0.light_energy = 0.5
 		lm0.light_color = Color(1.0, 0.86, 0.7)
 		lm0.position = Vector3(-0.22, 0.2, 0.4)
 		lm0.light_specular = 0.1
@@ -2346,10 +2350,13 @@ func _use_portal(pt: Dictionary) -> void:
 func _a_la_mano(n: Node3D) -> void:
 	if n == null or not is_instance_valid(n):
 		return
-	if brazos and not brazos.ocupada():
-		brazos.accion("coger")
 	if autotest:
 		n.visible = false
+		return
+	# con los brazos de verdad: la mano va hasta el objeto, lo agarra y se lo guarda (no vuela ni se encoge)
+	if brazos and brazos.ik:
+		var prisa: bool = elena != null and elena.visible and elena.state == ZarekElena.S.CHASE and elena.global_position.distance_to(player.global_position) < 14.0
+		brazos.agarrar(n, Callable(), prisa)
 		return
 	var desde := n.global_position
 	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
