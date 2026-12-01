@@ -255,9 +255,10 @@ func _escondites() -> void:
 		m.wardrobes.append({"pos": fuera, "inside": c + inward * (float(w.thick) * 0.5 + 0.32), "yaw": atan2(inward.x, inward.z), "tipo": "cortina"})
 		n_cort += 1
 	# dentro del montaplatos (encogida, entre la despensa y el cuarto de plancha)
-	for mp in m.montaplatos:
-		var p: Vector3 = mp
-		m.wardrobes.append({"pos": p + Vector3(-0.8, 0, 0), "inside": p + Vector3(0.12, 0.9, 0), "yaw": -PI * 0.5, "tipo": "montaplatos"})
+	for k in m.montaplatos.size():
+		var p: Vector3 = m.montaplatos[k]
+		var f: Vector3 = m.montaplatos_dir[k] if k < m.montaplatos_dir.size() else Vector3(1, 0, 0)
+		m.wardrobes.append({"pos": p - f * 0.8, "inside": p + f * 0.12 + Vector3(0, 0.9, 0), "yaw": atan2(-f.x, -f.z), "tipo": "montaplatos"})
 	# en la bañera de agua sucia
 	for c in m._house.get_children():
 		var nd := c as Node3D

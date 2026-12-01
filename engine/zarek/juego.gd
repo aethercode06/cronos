@@ -962,6 +962,8 @@ func message(text: String, sec := 4.0) -> void:
 	lbl_msg.modulate.a = 1.0
 	_msg_t = sec
 
+var _hud_clave := ""
+var _hud_t := 5.0
 func _update_hud() -> void:
 	lbl_lives.text = "♥ ".repeat(lives).strip_edges()
 	bar_san.value = sanity
@@ -980,6 +982,15 @@ func _update_hud() -> void:
 		if not dfn.is_empty():
 			lbl_salt.text += "\nDefensa: " + " · ".join(dfn)
 		touch.set_visible_button("disparar", defensa.escopeta and defensa.cartuchos > 0 and state == "juego")
+	# HUD mínimo: el cuadro de arriba (vidas, cordura, linterna, lo que llevas) solo sale cuando algo cambia, cuando
+	# la linterna o la cordura están bajas o un momento al entrar; el resto del tiempo la pantalla es solo la casa
+	var hk := "%s|%d|%d|%d|%s" % [lbl_salt.text, lives, int(sanity / 20.0), int(battery / 25.0), seals]
+	if hk != _hud_clave:
+		_hud_clave = hk
+		_hud_t = 4.0
+	_hud_t = maxf(0.0, _hud_t - get_process_delta_time())
+	var bajo := battery < 20.0 or sanity < 30.0
+	top.modulate.a = 1.0 if bajo else clampf(_hud_t / 0.8, 0.0, 1.0)
 	var to := texto_objetivo()
 	lbl_obj.text = to
 	# el objetivo no se queda siempre en pantalla (el miedo es no ver nada que estorbe): aparece cuando cambia y se

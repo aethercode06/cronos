@@ -1212,6 +1212,7 @@ func ventana_cerca(p: Vector3, radio: float) -> bool:
 
 var crujidos: Array = []      # tablones rotos que crujen al pisarlos (ZarekTerror)
 var montaplatos: Array = []
+var montaplatos_dir: Array = []
 var munecas: Array = []        # muñecas de porcelana (ZarekAstucia: los ojos de la madre)
 var velas_capilla: Array = []
 var ventanas_info: Array = []  # {c, horiz, inward}: para tapiar algunas con tablas
@@ -7413,12 +7414,15 @@ func recolocar_mesitas() -> void:
 					continue
 				if hu.intersects(Rect2(b.position.x, b.position.z, b.size.x, b.size.z)):
 					return false
+			# nunca en medio de un camino entre puertas (la jugadora se atascaba con ellas)
+			if en_paso(p, 0.32):
+				return false
 			return not ZarekTerror._choca_caja(self, p, 0.6, ex)
 		if libre.call(p0):
 			cajas.append(AABB(p0 - Vector3(0.3, 0, 0.3), Vector3(0.6, 0.9, 0.6)))
 			continue
 		var nuevo := Vector3.INF
-		for paso in range(1, 13):
+		for paso in range(1, 21):
 			var rr := paso * 0.25
 			for k in 16:
 				var a := TAU * k / 16.0 + paso * 0.4

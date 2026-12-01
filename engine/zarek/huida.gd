@@ -230,6 +230,8 @@ func _preparar_celda() -> void:
 				if bm:
 					var d := bm.duplicate() as BaseMaterial3D
 					d.roughness = 1.0
+					# opaco: con transparencia por mezcla las capas de la sábana se ordenaban mal y parpadeaban
+					d.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 					d.metallic = 0.0
 					d.metallic_specular = 0.2
 					d.albedo_color = d.albedo_color * Color(0.78, 0.72, 0.62)

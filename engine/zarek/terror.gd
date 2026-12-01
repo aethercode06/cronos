@@ -59,6 +59,7 @@ static func _mat(nombre: String, rugosidad := 0.92) -> StandardMaterial3D:
 	return mt
 
 ## Una calcomanía (quad con transparencia) sobre una superficie: centro, normal hacia fuera, tamaño.
+static var _n_calco := 0
 static func _calco(m: ZarekMansion, nombre: String, centro: Vector3, normal: Vector3, tam: Vector2, giro := 0.0, padre: Node3D = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
@@ -73,7 +74,10 @@ static func _calco(m: ZarekMansion, nombre: String, centro: Vector3, normal: Vec
 	var b := Basis(x, y, z)
 	if absf(z.y) < 0.9 and giro != 0.0:
 		b = b.rotated(z, giro)
-	mi.transform = Transform3D(b, centro + z * 0.007)
+	# cada calcomanía un pelo más separada que la anterior: dos manchas solapadas en el mismo plano parpadeaban
+	_n_calco = (_n_calco + 1) % 8
+	mi.transform = Transform3D(b, centro + z * (0.008 + _n_calco * 0.0018))
+	mi.sorting_offset = _n_calco * 0.01
 	(padre if padre else m._house).add_child(mi)
 	return mi
 
@@ -691,39 +695,53 @@ static func _montaplatos(m: ZarekMansion) -> void:
 		if r.is_empty():
 			continue
 		var rc: Rect2 = r.rect
-		# en la pared este (la fachada lateral), centrado en la sala
-		var pz := rc.get_center().y
-		var p := Vector3(rc.end.x, float(r.y), pz)
-		var sep := m._sep_pared(p, Vector3(1, 0, 0))
-		var x0 := rc.end.x - sep
+		var y := float(r.y)
+		# en la primera pared sin puertas cerca (antes siempre la del este, que con la casa nueva tenía una puerta)
+		var pared := Vector3.INF
+		var fuera := Vector3.ZERO
+		for op in [[Vector3(rc.end.x, y, rc.get_center().y), Vector3(1, 0, 0)], [Vector3(rc.get_center().x, y, rc.end.y), Vector3(0, 0, 1)],
+				[Vector3(rc.position.x, y, rc.get_center().y), Vector3(-1, 0, 0)], [Vector3(rc.get_center().x, y, rc.position.y), Vector3(0, 0, -1)]]:
+			if m.door_near(op[0], 1.3).is_empty() and m.gatera_near(op[0], 1.3).is_empty():
+				pared = op[0]
+				fuera = op[1]
+				break
+		if pared == Vector3.INF:
+			continue
+		var sep := m._sep_pared(pared, fuera)
+		# marco local: la pared en x = 0, la sala hacia −x (como la pared este de antes)
+		var giro := atan2(-fuera.z, fuera.x)
+		var piv := Node3D.new()
+		m._house.add_child(piv)
+		piv.global_transform = Transform3D(Basis(Vector3.UP, giro), pared - fuera * sep - Vector3(0, y, 0))
 		var mad: Material = m._mat.madera
 		var oscuro: Material = m._mat.oscuro
 		# mueble empotrado: marco, fondo negro (el hueco), la caja con la cuerda y la portezuela abierta
-		m.box(Vector3(0.12, 2.3, 1.15), Vector3(x0 - 0.06, float(r.y) + 1.15, pz), mad, false, m._house, false)
-		m.box(Vector3(0.02, 0.85, 0.85), Vector3(x0 - 0.125, float(r.y) + 1.35, pz), oscuro, false, m._house, false)
-		m.box(Vector3(0.36, 0.06, 1.15), Vector3(x0 - 0.18, float(r.y) + 0.88, pz), mad, true, m._house, false)
-		m.box(Vector3(0.36, 0.08, 1.15), Vector3(x0 - 0.18, float(r.y) + 1.82, pz), mad, false, m._house, false)
+		m.box(Vector3(0.12, 2.3, 1.15), Vector3(-0.06, y + 1.15, 0), mad, false, piv, false)
+		m.box(Vector3(0.02, 0.85, 0.85), Vector3(-0.125, y + 1.35, 0), oscuro, false, piv, false)
+		m.box(Vector3(0.36, 0.06, 1.15), Vector3(-0.18, y + 0.88, 0), mad, true, piv, false)
+		m.box(Vector3(0.36, 0.08, 1.15), Vector3(-0.18, y + 1.82, 0), mad, false, piv, false)
 		# portezuela de guillotina medio subida
-		m.box(Vector3(0.03, 0.4, 0.84), Vector3(x0 - 0.15, float(r.y) + 1.66, pz), m._mat.madera_vieja, false, m._house, false)
+		m.box(Vector3(0.03, 0.4, 0.84), Vector3(-0.15, y + 1.66, 0), m._mat.madera_vieja, false, piv, false)
 		# cuerdas
 		for dz in [-0.32, 0.32]:
-			m.box(Vector3(0.015, 0.9, 0.015), Vector3(x0 - 0.2, float(r.y) + 1.35, pz + dz), m._mat.madera_vieja, false, m._house, false)
+			m.box(Vector3(0.015, 0.9, 0.015), Vector3(-0.2, y + 1.35, dz), m._mat.madera_vieja, false, piv, false)
 		if nombre == "Despensa":
-			m._prop("coci_basic_bowl", Vector3(x0 - 0.25, float(r.y) + 0.91, pz - 0.15), 0.0, 1.0, false)
+			m._prop("coci_basic_bowl", piv.to_global(Vector3(-0.25, y + 0.91, -0.15)), 0.0, 1.0, false)
 		# el montaplatos sube y baja solo a ratos
 		var son := AudioStreamPlayer3D.new()
 		son.stream = AetherSynth.make("crujido")
 		son.volume_db = -6.0
 		son.unit_size = 3.0
 		son.max_distance = 14.0
-		son.position = Vector3(x0 - 0.2, float(r.y) + 1.3, pz)
-		m._house.add_child(son)
+		son.position = Vector3(-0.2, y + 1.3, 0)
+		piv.add_child(son)
 		var t := Timer.new()
 		t.wait_time = 55.0 + _rng.randf() * 40.0
 		t.autostart = true
 		t.timeout.connect(func(): if is_instance_valid(son) and son.is_inside_tree(): son.pitch_scale = randf_range(0.6, 0.85); son.play())
 		son.add_child(t)
-		m.montaplatos.append(Vector3(x0 - 0.3, float(r.y), pz))
+		m.montaplatos.append(piv.to_global(Vector3(-0.3, y, 0)))
+		m.montaplatos_dir.append(fuera)
 
 # ---------------- capilla del ritual (sótano) ----------------
 static func _capilla(m: ZarekMansion) -> void:
