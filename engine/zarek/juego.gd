@@ -443,7 +443,13 @@ func _flashlight() -> void:
 	# la mano de Sofía con la linterna (brazos «FREE FPS Arms with glove» y «Retro Style Flashlight», CC-BY):
 	# el modelo tiene el origen en el cristal y el haz hacia +Z; va en la capa 20 para que no haga sombra
 	# brazos con esqueleto y animaciones (si están); si no, la mano fija de antes
-	brazos = ZarekBrazos.crear(self, flash_node) if OS.get_environment("MANO_VIEJA") == "" else null
+	# brazos de animador (iguales para todo); BRAZOS_VIEJOS=1 vuelve a los de antes, MANO_VIEJA=1 a la mano fija
+	if OS.get_environment("MANO_VIEJA") != "":
+		brazos = null
+	elif OS.get_environment("BRAZOS_VIEJOS") != "":
+		brazos = ZarekBrazos.crear(self, flash_node)
+	else:
+		brazos = ZarekBrazosH.crear(self, flash_node)
 	var ps: PackedScene = null if brazos else load("res://zarek/modelos/sofia_mano.glb")
 	if brazos:
 		mano_fp = brazos.raiz
@@ -458,7 +464,7 @@ func _flashlight() -> void:
 		# de lo que alumbras; con una omnidireccional de corto alcance las manos salían casi negras
 		var lm0 := DirectionalLight3D.new()
 		lm0.light_cull_mask = 1 << 19
-		lm0.light_energy = 0.9
+		lm0.light_energy = 0.55
 		lm0.light_color = Color(1.0, 0.86, 0.7)
 		lm0.light_specular = 0.15
 		lm0.shadow_enabled = false
@@ -1498,7 +1504,7 @@ var _t_mano := 0.0
 var _d_haz := 10.0
 var _exp_base := 0.0  # a qué distancia da el centro del haz (suavizado)
 var mano_fp: Node3D
-var brazos: ZarekBrazos
+var brazos   # ZarekBrazosH (o ZarekBrazos con BRAZOS_VIEJOS)
 var _mano_bob := 0.0
 var _luz_brazos: Light3D
 func _update_flash(delta: float) -> void:
@@ -1565,7 +1571,7 @@ func _update_flash(delta: float) -> void:
 	flash.visible = on
 	if _luz_brazos:
 		# con la linterna apagada las manos casi no se ven (solo lo que llega de la sala)
-		_luz_brazos.light_energy = lerpf(_luz_brazos.light_energy, 0.9 * clampf(e / 9.5, 0.3, 1.0) if on else 0.2, 0.2)
+		_luz_brazos.light_energy = lerpf(_luz_brazos.light_energy, 0.55 * clampf(e / 9.5, 0.3, 1.0) if on else 0.2, 0.2)
 	flash.light_energy = e * 0.55
 	flash_foco.visible = on
 	flash_foco.light_energy = e * 0.85

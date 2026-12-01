@@ -1,12 +1,14 @@
 extends Node
-## Depurar dónde quedan los brazos dentro del juego.
+## Fotos dentro del juego con los brazos: sin arma y con cada arma (ARMAS="hacha,cuchillo,…"), y un golpe.
+## → /tmp/juego_<n>_<arma>.jpg
 func _ready() -> void:
 	var g = load("res://zarek/zarek.tscn").instantiate()
 	g.set_meta("bot", true)
 	add_child(g)
 	while g.mansion == null or not g.mansion.nav_ready or g.player == null:
 		await get_tree().process_frame
-	if DisplayServer.get_name() != "headless":
+	var pantalla: bool = DisplayServer.get_name() != "headless"
+	if pantalla:
 		RenderingServer.render_loop_enabled = false
 	g._jugar(1)
 	while g.state == "intro":
@@ -14,34 +16,42 @@ func _ready() -> void:
 		await get_tree().physics_frame
 	for i in 120:
 		await get_tree().physics_frame
-	var b = g.brazos
-	print("DBG brazos ", b != null)
-	if b:
-		var cam: Camera3D = g.player.camera
-		var inv := cam.global_transform.affine_inverse()
-		print("DBG raiz vis ", b.raiz.is_visible_in_tree(), " raiz cam ", inv * b.raiz.global_position, " fn cam ", inv * g.flash_node.global_position, " estado ", g.state, " hidden ", g.hidden_in)
-		for nb in ["def_hand_l", "def_hand_r", "linterna_2"]:
-			var ib: int = b.skel.find_bone(nb)
-			print("DBG ", nb, " ", inv * (b.skel.global_transform * b.skel.get_bone_global_pose(ib)).origin)
-		for mi in b.raiz.find_children("*", "MeshInstance3D", true, false):
-			print("DBG malla0 ", mi.name, " rango ", (mi as GeometryInstance3D).visibility_range_end, " transp ", (mi as GeometryInstance3D).transparency, " mat ", (mi as MeshInstance3D).get_active_material(0))
-		print("DBG anim ", b.ap_l.current_animation, " / ", b.ap_r.current_animation, " pecho ", b._pecho, " capas ", cam.cull_mask & (1 << 19))
-	if DisplayServer.get_name() != "headless":
-		RenderingServer.render_loop_enabled = true
-		print("DBG foto pegada ", b.pegada, " recoge ", b._recoge, " vis ", b.raiz.is_visible_in_tree(), " escala ", b.raiz.scale)
-		for f in 4:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg("/tmp/dbg_juego.jpg", 0.9)
-		RenderingServer.render_loop_enabled = false
-		g.defensa.arma = OS.get_environment("ARMA") if OS.get_environment("ARMA") != "" else "palanca"
-		g.defensa.usos = 5
-		for f in 40:
-			await get_tree().physics_frame
-		for mi in b.raiz.find_children("*", "MeshInstance3D", true, false):
-			print("DBG malla ", mi.name, " aabb ", (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb(), " capas ", (mi as MeshInstance3D).layers, " vis ", (mi as Node3D).is_visible_in_tree(), " rango ", (mi as GeometryInstance3D).visibility_range_end, " transp ", (mi as GeometryInstance3D).transparency)
-		RenderingServer.render_loop_enabled = true
-		print("DBG cam ", g.player.camera.global_position, " near ", g.player.camera.near)
-		for f in 4:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg("/tmp/dbg_juego2.jpg", 0.9)
+	if g.huida:
+		g.huida.completar("clavo")
+		g.huida.completar("argolla")
+	var armas := ["", "hacha", "cuchillo", "martillo", "atizador", "palanca", "golpe"]
+	if OS.get_environment("ARMAS") != "":
+		armas = Array(OS.get_environment("ARMAS").split(","))
+	for n in armas.size():
+		var a: String = armas[n]
+		if a == "escopeta":
+			g.defensa.arma = ""
+			g.brazos.sacar_escopeta(30.0)
+			for f in 40:
+				await get_tree().physics_frame
+		elif a == "golpe":
+			g.defensa.golpear()
+			for f in 28:
+				await get_tree().physics_frame
+		else:
+			g.defensa.arma = a
+			g.defensa.usos = 5
+			for f in 40:
+				await get_tree().physics_frame
+		if pantalla:
+			RenderingServer.render_loop_enabled = true
+			for f in 4:
+				await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("/tmp/juego_%d_%s.jpg" % [n, a if a != "" else "linterna"], 0.9)
+			RenderingServer.render_loop_enabled = false
+		var b = g.brazos
+		var ci: Transform3D = g.player.camera.global_transform.affine_inverse()
+		var _ih: int = g.brazos.skel.find_bone(g.brazos._hueso("Hand_L"))
+		var _ip: int = g.brazos.skel.find_bone(g.brazos._hueso("pec"))
+		print("MANO_L ", g.player.camera.global_transform.affine_inverse() * (g.brazos.skel.global_transform * g.brazos.skel.get_bone_global_pose(_ih)).origin, " pec ", g.player.camera.global_transform.affine_inverse() * (g.brazos.skel.global_transform * g.brazos.skel.get_bone_global_pose(_ip)).origin, " izq ", g.brazos.ap_izq.is_playing(), " ", g.brazos.ap_izq.current_animation, " cam_esc ", g.player.camera.global_transform.basis.get_scale())
+		if b._escopeta:
+			var o: Node3D = b._escopeta.get_child(0).get_child(0)
+			var _ihr: int = b.skel.find_bone(b._hueso("Hand_R"))
+			print("ESCOPETA vis ", b._escopeta.is_visible_in_tree(), " pos ", ci * o.global_position, " z ", ci.basis * b._escopeta.global_transform.basis.z.normalized(), " esc ", o.global_transform.basis.get_scale(), " mano_r ", ci * (b.skel.global_transform * b.skel.get_bone_global_pose(_ihr)).origin, " peso_r ", b.mano_r.peso, " palma_a ", ci * b.mano_l.palma_a)
+		print("FOTO ", a, " pegada ", b.pegada, " esc ", b._escala, " lente ", b.lente(), " linterna ", ci * b.linterna.global_position, " vis ", b.linterna.is_visible_in_tree(), " largo_mano ", b.mano_l.largo_mano, " raiz ", b.raiz.position, " anim ", b.ap.current_animation, " una_vez ", b._una_vez, " oculto ", b._oculta_r.oculto)
 	get_tree().quit()

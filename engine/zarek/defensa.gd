@@ -14,12 +14,13 @@ const ARMAS := {
 	"atizador": {"nombre": "el atizador", "rompe": "El atizador se quedó doblado dentro de él.", "modelo": "w_atizador", "alcance": 2.0, "aturde": 2.2, "usos": 4, "rapidez": 0.95},
 	"cuchillo": {"nombre": "el cuchillo de cocina", "rompe": "El cuchillo se quedó clavado en su hombro.", "modelo": "w_cuchillo", "alcance": 1.45, "aturde": 1.6, "usos": 6, "rapidez": 0.55},
 	"martillo": {"nombre": "el martillo", "rompe": "Le partí algo con el martillo. El mango se rompió.", "modelo": "w_martillo", "invertir": true, "alcance": 1.6, "aturde": 2.8, "usos": 3, "rapidez": 1.1},
+	"hacha": {"nombre": "el hacha", "rompe": "El hacha se quedó clavada en él. No pude sacarla.", "modelo": "w_hacha", "alcance": 1.8, "aturde": 2.6, "usos": 5, "rapidez": 0.9},
 	"palanca": {"nombre": "la barra de hierro", "rompe": "La barra se me escapó de las manos y rodó escaleras abajo.", "modelo": "s_palanca", "alcance": 1.9, "aturde": 2.4, "usos": 5, "rapidez": 1.0},
 }
 ## Dónde puede haber un arma a la vista (sala → arma).
 const A_LA_VISTA := [["Salón con chimenea", "atizador"], ["Biblioteca", "atizador"], ["Cocina", "cuchillo"],
 	["Despensa", "cuchillo"], ["Sala de calderas", "martillo"], ["Estudio del padre", "atizador"], ["Comedor formal", "cuchillo"],
-	["Cuarto de servicio", "martillo"], ["Taller", "palanca"], ["Cochera", "palanca"], ["Antecocina", "cuchillo"], ["Cuarto de plancha", "palanca"]]
+	["Cuarto de servicio", "martillo"], ["Taller", "palanca"], ["Cochera", "palanca"], ["Cochera", "hacha"], ["Taller", "hacha"], ["Sala de calderas", "hacha"], ["Antecocina", "cuchillo"], ["Cuarto de plancha", "palanca"]]
 
 var j: Node  # ZarekJuego
 var arma := ""
@@ -126,7 +127,7 @@ func _modelo_arma(tipo: String) -> Node3D:
 
 ## Gira el modelo para que su lado más largo apunte a `eje` (tumbado en el suelo: RIGHT; en la mano: FORWARD)
 ## y lo apoya con su punto más bajo en y = 0 (solo para el suelo).
-func _orientado(n: Node3D, eje: Vector3) -> Node3D:
+static func _orientado(n: Node3D, eje: Vector3) -> Node3D:
 	var caja := AABB()
 	var primera := true
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
@@ -233,13 +234,16 @@ var _arma_en_brazos := ""
 func _ver_arma(v: bool) -> void:
 	# con los brazos de verdad el arma va en el puño izquierdo (hueso «arma»)
 	if j.brazos:
-		if j.brazos._escopeta_t > 0.0:
+		if j.brazos is ZarekBrazos and j.brazos._escopeta_t > 0.0:
 			return   # está sacando la escopeta
 		var t := arma if v else ""
 		if t != _arma_en_brazos:
 			_arma_en_brazos = t
 			var mod: Node3D = null
-			if ZarekBrazos.DOS_MANOS.has(t):
+			if j.brazos is ZarekBrazosH:
+				# los brazos de animador colocan el arma ellos mismos (con su mango en el puño)
+				mod = _modelo_arma(t) if t != "" and t != "hacha" else null
+			elif ZarekBrazos.DOS_MANOS.has(t):
 				# de dos manos: el modelo tal cual (los brazos saben dónde va cada mano)
 				mod = _modelo_arma(t)
 			elif t != "":
@@ -264,7 +268,7 @@ func _ver_arma(v: bool) -> void:
 		_mano = null
 
 func _recargar() -> void:
-	if j.brazos and j.brazos._dos == "escopeta":
+	if j.brazos is ZarekBrazos and j.brazos._dos == "escopeta":
 		j.brazos.accion("escopeta_recarga")
 
 func disparar() -> void:
@@ -273,7 +277,7 @@ func disparar() -> void:
 	cartuchos -= 1
 	var e: ZarekElena = j.elena
 	var p: Vector3 = j.player.global_position
-	if j.brazos:
+	if j.brazos is ZarekBrazos:
 		# las dos manos en la escopeta: la saca, dispara (retroceso) y, si quedan cartuchos, recarga; la linterna
 		# pasa al pecho mientras tanto
 		j.brazos.sacar_escopeta(2.6 if cartuchos > 0 else 1.5)
@@ -283,6 +287,11 @@ func disparar() -> void:
 		j.brazos.accion("escopeta_disparo")
 		if cartuchos > 0:
 			j.get_tree().create_timer(0.8).timeout.connect(_recargar)
+	if j.brazos is ZarekBrazosH:
+		# las mismas manos: la saca con las dos manos (la linterna al pecho), dispara y el retroceso la levanta
+		j.brazos.sacar_escopeta(2.2)
+		await j.get_tree().create_timer(0.35).timeout
+		j.brazos.accion("escopeta_disparo")
 	# el arma aparece, retrocede y desaparece
 	var g := _orientado(_modelo_arma("escopeta"), Vector3.FORWARD)
 	if j.brazos:
