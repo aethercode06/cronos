@@ -53,6 +53,14 @@ func _ready() -> void:
 			br.tick(0.016)
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("/tmp/bh_%d.png" % n)
+		if br.reales_skel:
+			var G: Skeleton3D = br.skel
+			var D: Skeleton3D = br.reales_skel
+			var ci := cam.global_transform.affine_inverse()
+			for par in [["Hand_R", "R_wrist"], ["Middle_Proximal_R", "R_middle1"], ["Index_Proximal_R", "R_point1"], ["Index_Intermediate_R", "R_point2"], ["Index_Distal_R", "R_point3"], ["Little_Proximal_R", "R_pink1"], ["Thumb_Proximal_R", "R_thumb1"], ["Thumb_Distal_R", "R_thumb3"]]:
+				var a := G.global_transform * G.get_bone_global_pose(br.retarget._buscar(G, par[0])).origin
+				var b := D.global_transform * D.get_bone_global_pose(br.retarget._buscar(D, par[1])).origin
+				print("PAR ", par, " guia ", ci * a, " real ", ci * b)
 		var ih := br.skel.find_bone(br._hueso("Hand_R"))
 		var ish := br.skel.find_bone(br._hueso("Shoulder_R"))
 		var _ih: int = br.skel.find_bone(br._hueso("Hand_L"))

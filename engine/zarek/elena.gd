@@ -701,6 +701,9 @@ func _physics_process(delta: float) -> void:
 		_vel = Vector3.ZERO
 	if only_visual or mansion == null:
 		return
+	# los pies siempre en el suelo, también parado (abriendo una puerta, aturdido, mirándote)
+	if state not in [S.DORMANT, S.GHOST] and visible:
+		_al_suelo(delta)
 	if aturdido > 0.0:
 		# herido o atrapado en un cepo: no se mueve ni puede atraparte
 		aturdido -= delta
@@ -1114,6 +1117,17 @@ func _muro_entre() -> bool:
 ## hombros) si delante hay un muro —entonces resbala a lo largo de él— o una puerta cerrada —entonces se para
 ## y la abre—. La navegación ya esquiva los muebles; esto es la red de seguridad.
 var _puertas_por_cuerpo := {}
+## Los pies siempre en el suelo: tras cada paso se busca el suelo de la navegación justo debajo y se baja (o sube un
+## escalón) hasta él. Antes, al cruzar algunas puertas, se quedaba flotando medio metro metido en el marco.
+func _al_suelo(delta: float) -> void:
+	if not is_inside_tree():
+		return
+	var mapa := get_world_3d().navigation_map
+	var cp := NavigationServer3D.map_get_closest_point(mapa, global_position + Vector3(0, 0.25, 0))
+	if Vector2(cp.x - global_position.x, cp.z - global_position.z).length() > 0.6 or absf(cp.y - global_position.y) > 1.2:
+		return
+	global_position.y = lerpf(global_position.y, cp.y, minf(1.0, delta * 12.0))
+
 func _paso_fisico(step: Vector3) -> Vector3:
 	var flat := Vector3(step.x, 0, step.z)
 	var largo := flat.length()

@@ -290,11 +290,10 @@ func disparar() -> void:
 	if j.brazos is ZarekBrazosH:
 		# las mismas manos: la saca con las dos manos (la linterna al pecho), dispara y el retroceso la levanta
 		j.brazos.sacar_escopeta(2.2)
-		await j.get_tree().create_timer(0.35).timeout
 		j.brazos.accion("escopeta_disparo")
 	# el arma aparece, retrocede y desaparece
 	var g := _orientado(_modelo_arma("escopeta"), Vector3.FORWARD)
-	if j.brazos:
+	if j.brazos and j.brazos.get("_escopeta_t") != null and float(j.brazos._escopeta_t) > 0.0:
 		g.visible = false
 	j.player.camera.add_child(g)
 	g.position = Vector3(0.2, -0.3, -0.65)

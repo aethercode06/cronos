@@ -72,7 +72,8 @@ func _montar(cam: Camera3D) -> void:
 	# el esqueleto y las animaciones, del original del animador (el exportador de Blender estropeaba el brazo
 	# derecho); la malla de los brazos (más polígonos y manga de chaqueta) de brazos_hacha.glb
 	modelo = (load("res://zarek/modelos/brazos_hacha_anim.glb") as PackedScene).instantiate()
-	if OS.get_environment("BRAZOS_ORIGINAL") == "":
+	var reales := OS.get_environment("BRAZOS_HACHA") == "" and ResourceLoader.exists("res://zarek/modelos/brazos_reales.glb")
+	if not reales and OS.get_environment("BRAZOS_ORIGINAL") == "":
 		_cambiar_malla(modelo, (load("res://zarek/modelos/brazos_hacha.glb") as PackedScene).instantiate())
 	raiz.add_child(modelo)
 	modelo.rotation.y = PI
@@ -85,6 +86,9 @@ func _montar(cam: Camera3D) -> void:
 		if gi is MeshInstance3D and (gi as MeshInstance3D).skin != null:
 			(gi as MeshInstance3D).custom_aabb = AABB(Vector3.ONE * -100000.0, Vector3.ONE * 200000.0)
 	skel = modelo.find_children("*", "Skeleton3D", true, false)[0]
+	# brazos realistas (chaqueta y guantes): siguen a estos (que quedan invisibles salvo el hacha)
+	if reales:
+		_montar_reales()
 	# piel y manga algo más oscuras y mates: con la luz de la casa salían blancas, como de plástico
 	for mi in modelo.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
@@ -132,6 +136,10 @@ func _montar(cam: Camera3D) -> void:
 	mano_l = ZarekManoCierra.new()
 	mano_l.cam = cam
 	mano_l.copiar_dedos = 2
+	if ResourceLoader.exists("res://zarek/modelos/brazos_reales.glb") and OS.get_environment("BRAZOS_HACHA") == "":
+		var ec := OS.get_environment("EXTRA").split(",") if OS.get_environment("EXTRA") != "" else PackedStringArray(["0.35", "0.45", "0.3"])
+		mano_l.extra_cierre = Vector3(float(ec[0]), float(ec[1]), float(ec[2]))
+		mano_l.extra_pulgar = Vector3(0.0, 0.1, 0.1)
 	mano_l.como_el_hacha = true
 	mano_l.eje_local = Vector3(0, 0, 1)
 	mano_l.dedos_hacia = Vector3(0.1, -1, 0.15)
@@ -155,6 +163,49 @@ func _montar(cam: Camera3D) -> void:
 	skel.add_child(_oculta_r)
 	_oculta_r.oculto = true
 	_hacha.visible = false
+	if retarget:
+		skel.add_child(retarget)   # el último: copia la pose final de la guía
+
+var reales_modelo: Node3D
+var reales_skel: Skeleton3D
+var retarget: ZarekRetarget
+func _montar_reales() -> void:
+	reales_modelo = (load("res://zarek/modelos/brazos_reales.glb") as PackedScene).instantiate()
+	raiz.add_child(reales_modelo)
+	reales_modelo.rotation.y = PI
+	reales_skel = reales_modelo.find_children("*", "Skeleton3D", true, false)[0]
+	for g in reales_modelo.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gi.layers = 1 << 19
+		gi.extra_cull_margin = 16384.0
+		if gi is MeshInstance3D and (gi as MeshInstance3D).skin != null:
+			(gi as MeshInstance3D).custom_aabb = AABB(Vector3.ONE * -100000.0, Vector3.ONE * 200000.0)
+	# la malla de los brazos de la guía no se ve (el hacha sí)
+	for mi in skel.find_children("*", "MeshInstance3D", true, false):
+		if mi.name == "Object_8" or mi.name == "BrazosManga":
+			(mi as MeshInstance3D).visible = OS.get_environment("VER_GUIA") != ""
+	# del mismo tamaño de mano: muñeca → nudillo del medio igual en los dos
+	var lg := _largo_mano(skel, "Hand_L", "Middle_Proximal_L")
+	var lr := _largo_mano(reales_skel, "L_wrist", "L_middle1")
+	if lr > 0.0:
+		reales_modelo.scale = Vector3.ONE * (lg / lr)
+	retarget = ZarekRetarget.new()
+	retarget.destino = reales_skel
+
+static func _largo_mano(sk: Skeleton3D, a: String, b: String) -> float:
+	var ia := -1
+	var ib := -1
+	for i in sk.get_bone_count():
+		var n := sk.get_bone_name(i)
+		if n.ends_with("scaleCompensation"):
+			continue
+		if n.begins_with(a + "_"): ia = i
+		if n.begins_with(b + "_"): ib = i
+	if ia < 0 or ib < 0:
+		return 0.0
+	var t := sk.global_transform
+	return ((t * sk.get_bone_global_rest(ib).origin) - (t * sk.get_bone_global_rest(ia).origin)).length()
 
 static func _es_izq(ruta: String) -> bool:
 	var h := ruta.get_slice(":", 1)
@@ -206,6 +257,8 @@ func golpeada() -> void:
 ## Saca la escopeta un rato (para disparar): la derecha en la empuñadura, la izquierda bajo el cañón y la linterna al
 ## pecho. Al acabar vuelve el arma que llevaba.
 func sacar_escopeta(seg: float) -> void:
+	if reales_skel and OS.get_environment("ESCOPETA_MANOS") == "":
+		return   # pendiente: con los brazos reales la manga tapaba media pantalla
 	_escopeta_t = maxf(_escopeta_t, seg)
 	if _escopeta == null:
 		var df := ZarekDefensa.new()

@@ -19,6 +19,44 @@ func _ready() -> void:
 	if g.huida:
 		g.huida.completar("clavo")
 		g.huida.completar("argolla")
+	if OS.get_environment("FOTO_PUERTAS") != "":
+		# delante de varias puertas cerradas (no arcos), a 1,8 m, mirándolas
+		var n_f := 0
+		for d in g.mansion.doors:
+			if d.get("arco", false) or n_f >= int(OS.get_environment("FOTO_PUERTAS")):
+				continue
+			if absf((d.pos as Vector3).y - g.player.global_position.y) > 4.0 and n_f > 0:
+				pass
+			g.mansion.set_door(d, false, false)
+			var hor: bool = d.horiz
+			var dp: Vector3 = d.pos
+			var off := Vector3(0, 0, 1.8) if hor else Vector3(1.8, 0, 0)
+			var sitio: Vector3 = dp + off
+			if g.mansion.room_at(sitio + Vector3(0, 0.5, 0)) < 0:
+				sitio = dp - off
+			g.player.global_position = sitio + Vector3(0, 0.05, 0)
+			var to: Vector3 = dp - sitio
+			g.player.set_look(atan2(-to.x, -to.z), 0.0)
+			for f in 30:
+				await get_tree().physics_frame
+			for mi in (d.pivot as Node3D).find_children("*", "MeshInstance3D", true, false):
+				var mm := mi as MeshInstance3D
+				var mt := mm.get_active_material(0) as BaseMaterial3D
+				print("PUERTA ", mm.name, " vis ", mm.is_visible_in_tree(), " aabb ", mm.global_transform * mm.get_aabb(), " rango ", mm.visibility_range_end, " capas ", mm.layers, " transp ", mt.transparency if mt else -1, " alb ", mt.albedo_color if mt else Color(), " tex ", mt.albedo_texture if mt else null, " cull ", mt.cull_mode if mt else -1)
+			if pantalla:
+				RenderingServer.render_loop_enabled = true
+				for f in 4:
+					await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_jpg("/tmp/puerta_%d.jpg" % n_f, 0.9)
+				RenderingServer.render_loop_enabled = false
+			n_f += 1
+		get_tree().quit()
+		return
+	if OS.get_environment("MIRAR_PUERTA") != "":
+		var d: Dictionary = g.mansion.door_near(g.player.global_position, 8.0, true)
+		if not d.is_empty():
+			var to: Vector3 = (d.pos as Vector3) - g.player.global_position
+			g.player.set_look(atan2(-to.x, -to.z), -0.05)
 	var armas := ["", "hacha", "cuchillo", "martillo", "atizador", "palanca", "golpe"]
 	if OS.get_environment("ARMAS") != "":
 		armas = Array(OS.get_environment("ARMAS").split(","))

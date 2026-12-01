@@ -1,5 +1,6 @@
 shader_type canvas_item;
-// Filtro de terror de Zarek: imagen de película vieja y enferma.
+// Filtro de terror de Zarek (dic 2026: colores naturales de juego actual en vez del tono sepia de película vieja,
+// que el usuario veía amarillento y apagado).
 // - Gradación: sombras verde azuladas, medios amarillentos enfermizos, luces apagadas; poca saturación y negros
 //   aplastados con un velo verdoso (como película revelada mal).
 // - Lente: leve distorsión de barril, aberración cromática en los bordes y viñeta irregular que «respira».
@@ -7,16 +8,16 @@ shader_type canvas_item;
 // - Miedo (0..1, sube con la cordura baja y el peligro): más distorsión, aberración, ondulación de la imagen,
 //   desaturación y un tinte rojizo; a veces la imagen tiembla un fotograma.
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
-uniform float saturacion = 0.62;
-uniform float vineta = 0.72;
-uniform float grano = 0.065;
-uniform float aberracion = 0.0028;
-uniform float distorsion = 0.035;
-uniform float contraste = 1.16;
-uniform vec3 tinte_sombras : source_color = vec3(0.78, 0.98, 1.0);
-uniform vec3 tinte_medios : source_color = vec3(1.0, 0.98, 0.84);
-uniform vec3 tinte_luces : source_color = vec3(1.02, 0.97, 0.88);
-uniform vec3 velo : source_color = vec3(0.012, 0.022, 0.02);
+uniform float saturacion = 0.9;
+uniform float vineta = 0.5;
+uniform float grano = 0.028;
+uniform float aberracion = 0.001;
+uniform float distorsion = 0.01;
+uniform float contraste = 1.1;
+uniform vec3 tinte_sombras : source_color = vec3(0.86, 0.94, 1.06);
+uniform vec3 tinte_medios : source_color = vec3(1.0, 0.985, 0.95);
+uniform vec3 tinte_luces : source_color = vec3(1.03, 0.99, 0.93);
+uniform vec3 velo : source_color = vec3(0.003, 0.005, 0.008);
 uniform float brillo = 1.0;
 uniform float miedo : hint_range(0.0, 1.0) = 0.0;
 

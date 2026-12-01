@@ -190,6 +190,9 @@ func _ready() -> void:
 	mansion.asentar(2)
 	# segunda pasada: lo que la física y asentar() han movido a sitios ocupados
 	mansion.resolver_cruces()
+	await get_tree().physics_frame
+	# cuadros, espejos y perchas que quedaron colgando del aire (sin pared detrás) se quitan
+	print("ZAREK colgados en el aire quitados: ", mansion.quitar_colgados_al_aire())
 	# lo suelto que la física hunda un poco en el suelo al caer se vuelve a sacar cuando ya está quieto
 	get_tree().create_timer(5.0).timeout.connect(func(): if is_instance_valid(mansion): print("ZAREK hundidos sacados: ", mansion.sacar_hundidos()))
 	# materiales importados que parpadeaban (transparencias mal puestas): se corrigen una vez
@@ -329,7 +332,7 @@ func _environment() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0, 0, 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.42, 0.38, 0.34)
+	env.ambient_light_color = Color(0.36, 0.36, 0.4)   # algo fría (rebote de la luna): contrasta con las lámparas
 	env.ambient_light_energy = 0.85
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.65
@@ -411,7 +414,7 @@ func _flashlight() -> void:
 	flash_node = Node3D.new()
 	add_child(flash_node)
 	flash = SpotLight3D.new()
-	flash.light_color = Color(1.0, 0.88, 0.7)
+	flash.light_color = Color(1.0, 0.93, 0.82)   # linterna de bombilla, casi blanca
 	flash.light_energy = 6.0
 	flash.spot_range = 32.0
 	flash.spot_angle = 48.0
@@ -464,7 +467,7 @@ func _flashlight() -> void:
 		# de lo que alumbras; con una omnidireccional de corto alcance las manos salían casi negras
 		var lm0 := DirectionalLight3D.new()
 		lm0.light_cull_mask = 1 << 19
-		lm0.light_energy = 0.55
+		lm0.light_energy = 1.0
 		lm0.light_color = Color(1.0, 0.86, 0.7)
 		lm0.light_specular = 0.15
 		lm0.shadow_enabled = false
@@ -1396,7 +1399,7 @@ func _update_niebla(delta: float) -> void:
 	# y la linterna; los rincones quedan en penumbra. Fuera manda la luna.
 	# (antes 0,32: en el teléfono casi no se veía nada fuera del haz; ahora la penumbra deja ver las formas)
 	env.ambient_light_energy = lerpf(0.55, 0.9, _fuera)
-	env.ambient_light_color = Color(0.34, 0.32, 0.36).lerp(Color(0.42, 0.38, 0.34), _fuera)
+	env.ambient_light_color = Color(0.32, 0.33, 0.39).lerp(Color(0.36, 0.37, 0.42), _fuera)
 	if _exp_base == 0.0:
 		_exp_base = env.tonemap_exposure
 	env.tonemap_exposure = _exp_base * _brillo()
@@ -1571,7 +1574,7 @@ func _update_flash(delta: float) -> void:
 	flash.visible = on
 	if _luz_brazos:
 		# con la linterna apagada las manos casi no se ven (solo lo que llega de la sala)
-		_luz_brazos.light_energy = lerpf(_luz_brazos.light_energy, 0.55 * clampf(e / 9.5, 0.3, 1.0) if on else 0.2, 0.2)
+		_luz_brazos.light_energy = lerpf(_luz_brazos.light_energy, 1.0 * clampf(e / 9.5, 0.3, 1.0) if on else 0.2, 0.2)
 	flash.light_energy = e * 0.55
 	flash_foco.visible = on
 	flash_foco.light_energy = e * 0.85

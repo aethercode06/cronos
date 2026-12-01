@@ -1438,6 +1438,52 @@ func _es_arco(ids: Array) -> bool:
 			return false
 	return true
 
+## Colores de puerta de una casa de 1900 abandonada (multiplican la textura blanca del modelo).
+const TINTES_PUERTA := [Color(0.42, 0.29, 0.19), Color(0.36, 0.24, 0.16), Color(0.78, 0.74, 0.64), Color(0.5, 0.52, 0.44), Color(0.3, 0.21, 0.15)]
+var _mats_puerta := {}
+func _hoja_real(pivot: Node3D, gap: float, oscura: bool) -> bool:
+	const RUTA := "res://zarek/objetos/puerta_6.glb"
+	# (pendiente: el modelo bajado perdía el relieve al prepararlo; de momento la hoja de siempre)
+	if OS.get_environment("PUERTA_REAL") == "" or not ResourceLoader.exists(RUTA):
+		return false
+	var n: Node3D = (load(RUTA) as PackedScene).instantiate()
+	var caja := AABB()
+	var pri := true
+	var mallas := n.find_children("*", "MeshInstance3D", true, false)
+	for mi in mallas:
+		var b := ZarekDefensa._transform_rel(n, mi as MeshInstance3D) * (mi as MeshInstance3D).get_aabb()
+		caja = b if pri else caja.merge(b)
+		pri = false
+	if pri:
+		n.free()
+		return false
+	var hold := Node3D.new()
+	hold.set_meta("no_fusionar", true)
+	pivot.add_child(hold)
+	hold.add_child(n)
+	var quiero := Vector3(gap - 0.04, 2.45, 0.066)
+	# grosor proporcional al ancho (aplastarla a 6,6 cm borraba el relieve de los cuarterones)
+	var esc := Vector3(quiero.x / caja.size.x, quiero.y / caja.size.y, quiero.x / caja.size.x)
+	quiero.z = caja.size.z * esc.z
+	n.scale = esc
+	n.position = -caja.position * esc
+	hold.position = Vector3(0.02, 0.0, -quiero.z * 0.5)
+	var k := 4 if oscura else _rng.randi_range(0, TINTES_PUERTA.size() - 1)
+	for mi in mallas:
+		var m3 := mi as MeshInstance3D
+		for i in m3.mesh.get_surface_count():
+			var clave := "%d_%d" % [k, i]
+			if not _mats_puerta.has(clave):
+				var base := m3.mesh.surface_get_material(i) as StandardMaterial3D
+				var mt: StandardMaterial3D = base.duplicate() if base else StandardMaterial3D.new()
+				mt.albedo_color = TINTES_PUERTA[k]
+				mt.roughness = 0.72
+				mt.cull_mode = BaseMaterial3D.CULL_DISABLED   # el modelo solo tiene caras por un lado
+				mt.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+				_mats_puerta[clave] = mt
+			m3.set_surface_override_material(i, _mats_puerta[clave])
+	return true
+
 func _door(c: Vector3, horiz: bool, level: int, ids: Array) -> void:
 	if level == 0 and _es_entrada(c):
 		_puerta_principal(c, horiz, ids)
@@ -1480,10 +1526,13 @@ func _door(c: Vector3, horiz: bool, level: int, ids: Array) -> void:
 		pivot.position = c + Vector3(0, 0, -gap * 0.5)
 		pivot.rotation.y = -PI * 0.5
 	var mat: Material = _mat.madera if not locked else _mat.oscuro
-	box(Vector3(gap - 0.04, 2.45, 0.07), Vector3(gap * 0.5, 1.225, 0), mat, false, pivot)
-	for py in [0.65, 1.75]:
-		box(Vector3(gap * 0.32, 0.8, 0.09), Vector3(gap * 0.27, py, 0), mat, false, pivot)
-		box(Vector3(gap * 0.32, 0.8, 0.09), Vector3(gap * 0.73, py, 0), mat, false, pivot)
+	# hoja de verdad: puerta de seis cuarterones («Interior Wooden Door», joshtmc, CC-BY), pintada de colores de
+	# casa vieja; si falta el modelo, la de tablas por código
+	if not _hoja_real(pivot, gap, locked):
+		box(Vector3(gap - 0.04, 2.45, 0.07), Vector3(gap * 0.5, 1.225, 0), mat, false, pivot)
+		for py in [0.65, 1.75]:
+			box(Vector3(gap * 0.32, 0.8, 0.09), Vector3(gap * 0.27, py, 0), mat, false, pivot)
+			box(Vector3(gap * 0.32, 0.8, 0.09), Vector3(gap * 0.73, py, 0), mat, false, pivot)
 	# herrajes de latón de verdad a las dos caras: picaporte o pomo (según la puerta) y bocallave debajo
 	var con_pomo := _rng.randf() < 0.45
 	for cara in [1.0, -1.0]:
@@ -1568,6 +1617,15 @@ func _fusionar_hijos(raiz: Node3D) -> void:
 	for c in raiz.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
 		if mi.mesh == null:
+			continue
+		# (la hoja de verdad no se fusiona: su malla viene comprimida y al copiarla salía invisible)
+		var sin_f := false
+		var pp: Node = mi
+		while pp and pp != raiz:
+			if pp.has_meta("no_fusionar"):
+				sin_f = true
+			pp = pp.get_parent()
+		if sin_f:
 			continue
 		var t := Transform3D.IDENTITY
 		var q: Node = mi
@@ -7306,6 +7364,78 @@ func sacar_de_muros() -> void:
 			mover.global_position += d
 			sacados_muro += 1
 	print("ZAREK sacados del muro: ", sacados_muro)
+
+## Lo que va colgado de una pared (cuadros, espejos, relojes, trofeos, toalleros, perchas y lo que cuelga de ellas)
+## tiene que tener una pared detrás: si quedó en el aire (en un paso abierto, delante de un mueble, o se quitó la
+## percha de la que colgaba) se quita. Devuelve cuántos se quitaron.
+const COLGABLES := ["frame", "portrait", "painting", "mirror", "wall_clock", "cuckoo", "crucifix", "cross", "deer",
+	"mosquete", "towel", "ropa_robe", "ropa_apron", "ropa_wooden_tool", "hanger", "biblical", "icon", "torment",
+	"craneo", "cabeza_ciervo", "wall_lamp", "plaque", "calendar", "map"]
+var colgados_quitados := 0
+func quitar_colgados_al_aire() -> int:
+	if OS.get_environment("SIN_COLGADOS") != "":
+		return 0
+	var esp := get_world_3d().direct_space_state
+	var n_q := 0
+	for c in find_children("*", "Node3D", true, false):
+		var n := c as Node3D
+		if not is_instance_valid(n) or not n.scene_file_path.ends_with(".glb") or not n.visible:
+			continue
+		var nombre := n.scene_file_path.get_file().get_basename().to_lower()
+		var es := false
+		for k in COLGABLES:
+			if nombre.contains(k):
+				es = true
+				break
+		if not es or nombre.contains("grandfather") or nombre.contains("floor") or nombre.contains("stand"):
+			continue
+		if not inside_house(n.global_position):
+			continue
+		var ab := _caja_mallas(n)
+		if ab.size == Vector3.ZERO:
+			continue
+		var cen := ab.get_center()
+		var suelo_y := _suelo_bajo(cen)
+		if ab.position.y - suelo_y < 0.35:
+			continue   # está en el suelo (o casi): no cuelga
+		# delante de un hueco de puerta no hay pared que valga (la hoja abierta no es una pared)
+		var dpu := door_near(cen, 1.6)
+		if not dpu.is_empty():
+			var hor: bool = dpu.horiz
+			var dp: Vector3 = dpu.pos
+			var a_lo_largo := absf(cen.x - dp.x) if hor else absf(cen.z - dp.z)
+			var de_frente := absf(cen.z - dp.z) if hor else absf(cen.x - dp.x)
+			if a_lo_largo < float(dpu.gap) * 0.5 + 0.25 and de_frente < 0.6:
+				n.queue_free()
+				n_q += 1
+				continue
+		# ¿algo debajo que lo sostenga (cómoda, repisa)?
+		var qd := PhysicsRayQueryParameters3D.create(Vector3(cen.x, ab.position.y + 0.02, cen.z), Vector3(cen.x, ab.position.y - 0.08, cen.z))
+		qd.collision_mask = 1
+		# (la ropa no se sostiene de pie sobre un mueble: tiene que colgar de algo)
+		if not (nombre.contains("ropa") or nombre.contains("towel")) and not esp.intersect_ray(qd).is_empty():
+			continue
+		# una pared detrás: rayos a los cuatro lados desde el centro (el lado fino es el que da a la pared)
+		var pegado := false
+		for dir in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+			var media: float = (ab.size.x if dir.x != 0.0 else ab.size.z) * 0.5
+			var q := PhysicsRayQueryParameters3D.create(cen, cen + dir * (media + 0.18))
+			q.collision_mask = 1
+			var h := esp.intersect_ray(q)
+			if not h.is_empty() and absf((h.normal as Vector3).y) < 0.3:
+				pegado = true
+				break
+		if not pegado:
+			n.queue_free()
+			n_q += 1
+	colgados_quitados = n_q
+	return n_q
+
+func _suelo_bajo(p: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(p, p + Vector3(0, -6, 0))
+	q.collision_mask = 1
+	var h := get_world_3d().direct_space_state.intersect_ray(q)
+	return float(h.position.y) if not h.is_empty() else p.y - 3.0
 
 func resolver_cruces() -> void:
 	if OS.get_environment("SIN_CRUCES") != "":

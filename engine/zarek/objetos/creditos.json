@@ -4486,5 +4486,23 @@
   "nombre": "Kitchen Sink",
   "autor": "Heliona",
   "licencia": "by"
+ },
+ {
+  "clave": "brazos_reales",
+  "uid": "e3c42c05b22944e5839deb8e003f0987",
+  "nombre": "First Person arms",
+  "autor": "bumstrum",
+  "licencia": "by",
+  "url": "https://sketchfab.com/3d-models/e3c42c05b22944e5839deb8e003f0987",
+  "cat": "brazos"
+ },
+ {
+  "clave": "brazos_hacha_anim",
+  "uid": "50ca630109924c9c97284855c6c099e7",
+  "nombre": "FPS Tomahawk Animation",
+  "autor": "ImageParSeconde",
+  "licencia": "by",
+  "url": "https://sketchfab.com/3d-models/50ca630109924c9c97284855c6c099e7",
+  "cat": "brazos"
  }
 ]

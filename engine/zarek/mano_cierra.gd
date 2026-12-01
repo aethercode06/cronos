@@ -18,6 +18,8 @@ var largo_mano := 0.0
 ## los dedos copian el agarre de la otra mano (la que sujeta el hacha, animada por un animador) en vez de doblarse
 ## con una cuenta: 0 = no, 1 = tal cual, 2 = reflejado (y, z cambiados de signo)
 var copiar_dedos := 0
+var extra_cierre := Vector3.ZERO
+var extra_pulgar := Vector3.ZERO
 ## lo que lleva va donde la otra mano lleva el hacha (reflejado): el mango queda dentro del puño de verdad.
 ## eje_local: el eje del hueso del hacha a lo largo del mango; el objeto apunta con su +x por ahí
 var como_el_hacha := false
@@ -109,6 +111,16 @@ func _process_modification_with_delta(_delta: float) -> void:
 				elif copiar_dedos == 4:
 					q = Quaternion(-q.x, -q.y, q.z, q.w)
 				sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(q, peso))
+		# un poco más cerrada que la mano del hacha: los brazos reales tienen la mano más pequeña y si no los
+		# dedos quedaban por debajo del mango
+		if extra_cierre != Vector3.ZERO:
+			var c0 := cierre
+			var p0 := pulgar
+			cierre = extra_cierre
+			pulgar = extra_pulgar
+			_doblar(sk, g, mano)
+			cierre = c0
+			pulgar = p0
 	else:
 		_doblar(sk, g, mano)
 	if como_el_hacha and int(_b.hacha) >= 0:

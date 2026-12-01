@@ -391,10 +391,12 @@ static func _cuerpos(m: ZarekMansion) -> void:
 		var giro := _rng.randf() * TAU
 		var dir := Vector3(1, 0, 0).rotated(Vector3.UP, giro)
 		if it[1] == tela:
-			_x(m, "cadaver_murder_scene_cloth_body", p, giro)
+			_x(m, "cadaver_murder_scene_cloth_body", p + Vector3(0, 0.015, 0), giro)
+			# el charco al lado, no debajo: bajo la sábana, a ras de suelo, las dos superficies parpadeaban
+			_charco(m, p + dir.rotated(Vector3.UP, PI * 0.5) * 1.0, 1.1)
 		else:
 			_envuelto(m, p + Vector3(0, 0.2, 0), dir, it[1])
-		_charco(m, p + dir * 0.2, 1.8)
+			_charco(m, p + dir * 0.2, 1.8)
 
 ## Despensa: carne colgada de ganchos en una barra del techo.
 static func _despensa(m: ZarekMansion) -> void:
@@ -592,8 +594,8 @@ static func matadero(m: ZarekMansion, r: Dictionary) -> void:
 	ZarekTerror._calco(m, "sangre_charco_3", L.call(12.2, 10.0, 0.9), Vector3.UP, Vector2(0.7, 0.7), 0.4)
 	ZarekTerror._calco(m, "sangre_salpicadura_2", L.call(12.2, 10.7, 0.88), Vector3.UP, Vector2(0.6, 0.6), 1.3)
 	_charco(m, L.call(12.2, 10.2), 1.6)
-	_x(m, "cadaver_murder_scene_cloth_body", L.call(8.2, 9.6), 1.9)
-	_charco(m, L.call(8.2, 9.6), 2.0)
+	_x(m, "cadaver_murder_scene_cloth_body", L.call(8.2, 9.6, 0.015), 1.9)
+	_charco(m, L.call(9.2, 9.6), 1.1)
 	# calaveras, huesos y frascos con restos en una repisa
 	var rep: Vector3 = L.call(9.0, 0.3, 1.45)
 	m.box(Vector3(2.6, 0.06, 0.4), rep, m._mat.madera_vieja, false)
