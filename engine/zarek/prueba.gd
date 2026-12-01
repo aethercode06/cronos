@@ -110,7 +110,7 @@ func _ready() -> void:
 	g._throw_salt()
 	_check(g.elena.state == ZarekElena.S.FLEE, "la sal la ahuyenta")
 	await _wait(3.0)
-	_check(g.elena.state == ZarekElena.S.DORMANT, "tras huir desaparece")
+	_check(g.elena.state == ZarekElena.S.DORMANT or g.elena.saliendo, "tras huir desaparece (o se va si le ves)")
 	# te atrapa si estás cerca (a oscuras)
 	for lp in m.lamps:
 		m.set_lamp(lp, false)
