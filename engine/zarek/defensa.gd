@@ -233,11 +233,16 @@ var _arma_en_brazos := ""
 func _ver_arma(v: bool) -> void:
 	# con los brazos de verdad el arma va en el puño izquierdo (hueso «arma»)
 	if j.brazos:
+		if j.brazos._escopeta_t > 0.0:
+			return   # está sacando la escopeta
 		var t := arma if v else ""
 		if t != _arma_en_brazos:
 			_arma_en_brazos = t
 			var mod: Node3D = null
-			if t != "":
+			if ZarekBrazos.DOS_MANOS.has(t):
+				# de dos manos: el modelo tal cual (los brazos saben dónde va cada mano)
+				mod = _modelo_arma(t)
+			elif t != "":
 				mod = _orientado(_modelo_arma(t), Vector3.UP)
 				if bool(ARMAS[t].get("invertir", false)):
 					var giro := Node3D.new()
@@ -258,14 +263,30 @@ func _ver_arma(v: bool) -> void:
 		_mano.queue_free()
 		_mano = null
 
+func _recargar() -> void:
+	if j.brazos and j.brazos._dos == "escopeta":
+		j.brazos.accion("escopeta_recarga")
+
 func disparar() -> void:
 	if not escopeta or cartuchos <= 0:
 		return
 	cartuchos -= 1
 	var e: ZarekElena = j.elena
 	var p: Vector3 = j.player.global_position
+	if j.brazos:
+		# las dos manos en la escopeta: la saca, dispara (retroceso) y, si quedan cartuchos, recarga; la linterna
+		# pasa al pecho mientras tanto
+		j.brazos.sacar_escopeta(2.6 if cartuchos > 0 else 1.5)
+		_arma_en_brazos = "escopeta"
+		j.brazos.poner_arma("escopeta", _modelo_arma("escopeta"))
+		await j.get_tree().create_timer(0.3).timeout
+		j.brazos.accion("escopeta_disparo")
+		if cartuchos > 0:
+			j.get_tree().create_timer(0.8).timeout.connect(_recargar)
 	# el arma aparece, retrocede y desaparece
 	var g := _orientado(_modelo_arma("escopeta"), Vector3.FORWARD)
+	if j.brazos:
+		g.visible = false
 	j.player.camera.add_child(g)
 	g.position = Vector3(0.2, -0.3, -0.65)
 	var tw := create_tween()

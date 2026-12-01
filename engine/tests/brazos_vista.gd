@@ -31,11 +31,16 @@ func _ready() -> void:
 		print("MALLA ", mi.name, " ", (mi as Node3D).global_position, " visible ", (mi as Node3D).is_visible_in_tree(), " skin ", (mi as MeshInstance3D).skin != null)
 	var casos := OS.get_environment("BRAZOS").split(";", false)
 	if casos.is_empty():
-		casos = PackedStringArray(["reposo,fuera,", "andar,arma,atizador", "reposo,golpe,atizador", "reposo,golpe,martillo", "reposo,coger,", "reposo,empujar,", "reposo,cajon,", "forcejeo,forcejeo,cuchillo", "golpeada,fuera,"])
+		casos = PackedStringArray(["fuera,reposo,", "arma_andar,andar,cuchillo", "golpe,reposo,atizador", "golpe2,reposo,martillo", "barra,barra,palanca", "barra_golpe,barra_golpe,palanca", "escopeta,escopeta,escopeta", "escopeta_disparo,escopeta_disparo,escopeta", "forcejeo,forcejeo,"])
 	for n in casos.size():
 		var c := casos[n].split(",")
-		br.poner_arma(c[2], df._orientado(df._modelo_arma(c[2]), Vector3.UP) if c[2] != "" else null)
-		for k in 4:
+		var dos := ZarekBrazos.DOS_MANOS.has(c[2])
+		br.poner_arma(c[2], (df._modelo_arma(c[2]) if dos else df._orientado(df._modelo_arma(c[2]), Vector3.UP)) if c[2] != "" else null)
+		br._pecho = 1.0 if dos or c[0] == "forcejeo" else 0.0
+		br.skel.set_bone_pose_scale(br._hueso_linterna, Vector3.ONE * (0.001 if br._pecho > 0.5 else 1.0))
+		fn.position = br.lente()
+		br.raiz.position = -br.lente()
+		for k in int(OS.get_environment("NK") if OS.get_environment("NK") != "" else "4"):
 			for ap_n in [[br.ap_r, c[0]], [br.ap_l, c[1]]]:
 				var ap: AnimationPlayer = ap_n[0]
 				ap.play(ap_n[1])
@@ -48,7 +53,7 @@ func _ready() -> void:
 			if k == 0:
 				for nb in ["def_hand_r", "def_hand_l"]:
 					var ib := br.skel.find_bone(nb)
-					print("TRAS ", c[0], "/", c[1], " ", nb, " ", (br.skel.global_transform * br.skel.get_bone_global_pose(ib)).origin, " anim ", br.ap_r.current_animation, " pistas ", br.ap_r.get_animation(br.ap_r.current_animation).get_track_count() if br.ap_r.current_animation != "" else -1, " ", br.ap_r.get_animation("reposo").track_get_path(0))
+					print("TRAS ", c[0], "/", c[1], " ", nb, " ", (br.skel.global_transform * br.skel.get_bone_global_pose(ib)).origin, " anim ", br.ap_r.current_animation, " pistas ", br.ap_r.get_animation(br.ap_r.current_animation).get_track_count() if br.ap_r.current_animation != "" else -1, " ", "")
 			get_viewport().get_texture().get_image().save_png("/tmp/brazos_%d_%d.png" % [n, k])
 		print("BRAZOS ", casos[n])
 	get_tree().quit()

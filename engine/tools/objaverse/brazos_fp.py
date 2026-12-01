@@ -63,7 +63,8 @@ for b in eb:
 bl = eb.new('linterna')
 bl.head = eb['def.hand.r'].head.copy()
 bl.tail = bl.head + Vector((0, 0, 1.0))
-bl.parent = eb['def.hand.r']
+ZURDA = bool(P.get('zurda'))   # la linterna en la mano izquierda (la derecha queda para las armas)
+bl.parent = eb['def.hand.l' if ZURDA else 'def.hand.r']
 bl.use_deform = True
 bpy.ops.object.mode_set(mode='OBJECT')
 Mp = arm.matrix_world.inverted() @ piel.matrix_world  # malla -> armadura
@@ -225,9 +226,12 @@ AGARRE = float(P.get('agarre', 0.13))  # del cristal al centro del puño
 LENTE = Vector((float(P.get('lx', 0.12)), float(P.get('ly', 0.52)), float(P.get('lz', -0.10))))
 APUNTA = Vector((0, 6.0, 0))  # a dónde apunta la linterna (un poco hacia el centro de la vista)
 
+def _M(v):
+    return Vector((-v.x, v.y, v.z))
+
 def mano_linterna(dl=Vector(), ang=Vector()):
-    """mano derecha con el puño cerrado alrededor del mango"""
-    lente = LENTE + dl
+    """mano derecha con el puño cerrado alrededor del mango (con zurda=1: la izquierda, en espejo)"""
+    lente = LENTE + dl   # todo se calcula como mano derecha; con zurda se refleja al final
     eje = (APUNTA - lente).normalized()
     if ang.length:
         eje = (Quaternion(Vector((1, 0, 0)), ang.x) @ Quaternion(Vector((0, 0, 1)), ang.z) @ eje).normalized()
@@ -240,8 +244,12 @@ def mano_linterna(dl=Vector(), ang=Vector()):
     palma = adelante.cross(eje).normalized()
     # la muñeca: detrás del puño, y la palma apoyada al lado del mango (el mango queda en la palma)
     muneca = puno - eje * float(P.get('mb', 0.055)) - palma * float(P.get('mp', 0.035)) - adelante * float(P.get('mf', 0.03))
-    brazo('r', muneca, Vector((1.0, -0.3, -1.2)), adelante, palma, float(P.get('ga', 0.5)))
-    dedos('r', (float(P.get('c1', 1.1)), float(P.get('c2', 1.35)), float(P.get('c3', 0.9))),
+    lado_m = 'r'
+    codo_m = Vector((1.0, -0.3, -1.2))
+    if ZURDA:
+        muneca, adelante, palma, codo_m, lente, eje, lado_m = _M(muneca), _M(adelante), _M(palma), _M(codo_m), _M(lente), _M(eje), 'l'
+    brazo(lado_m, muneca, codo_m, adelante, palma, float(P.get('ga', 0.5)))
+    dedos(lado_m, (float(P.get('c1', 1.1)), float(P.get('c2', 1.35)), float(P.get('c3', 0.9))),
           (float(P.get('t1', 0.2)), float(P.get('t2', 0.5)), float(P.get('t3', 0.4))))
     return lente, eje
 
@@ -266,7 +274,10 @@ def pose_base(lente_dl=Vector(), ang=Vector()):
     reset()
     l, e = mano_linterna(lente_dl, ang)
     colocar_linterna(l, e)
-    izquierda(**IZQ_FUERA)
+    if ZURDA:
+        brazo('r', _M(IZQ_FUERA['muneca']), _M(Vector((-1, -0.2, -1))), _M(IZQ_FUERA['adelante']), _M(IZQ_FUERA['palma']))
+    else:
+        izquierda(**IZQ_FUERA)
 
 if not P.get("nopose"):
     pose_base()

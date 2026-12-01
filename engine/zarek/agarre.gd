@@ -1,10 +1,11 @@
 class_name ZarekAgarre
 extends SkeletonModifier3D
-## Mano izquierda que agarra de verdad: cinemática inversa de dos huesos (hombro → codo → muñeca), orientación de
+## Mano que agarra de verdad (la derecha en el juego: `lado`): cinemática inversa de dos huesos (hombro → codo → muñeca), orientación de
 ## la mano (hacia dónde apuntan los dedos y hacia dónde mira la palma) y cierre de los dedos según el tamaño de lo
 ## que coge. Se aplica encima de la animación con `peso` (0 = solo animación, 1 = solo agarre).
 ## Es la misma cuenta que `brazo()` de tools/objaverse/brazos_fp.py, pero en el juego y cada fotograma.
 
+var lado := "l"                        # "l" o "r"
 var peso := 0.0
 var palma_punto := Vector3.ZERO        # centro de la palma, en el mundo
 var dedos_dir := Vector3.FORWARD       # hacia dónde apuntan los dedos (mundo)
@@ -22,7 +23,8 @@ func llevar(n: Node3D) -> void:
 	if n:
 		_offset = mano_mundo.affine_inverse() * n.global_transform
 
-const BRAZO := ["def_arm_upper_l", "def_arm_lower_l", "def_forearm_upper_l", "def_forearm_lower_l", "def_hand_l"]
+const BRAZO0 := ["def_arm_upper_%s", "def_arm_lower_%s", "def_forearm_upper_%s", "def_forearm_lower_%s", "def_hand_%s"]
+var BRAZO: Array = []
 const DEDOS := ["index", "middle", "ring", "pinky"]
 var _i := {}
 var _dedos: Array = []   # [índice del hueso, segmento 0..2]
@@ -34,20 +36,21 @@ func _ensure() -> bool:
 	var sk := get_skeleton()
 	if sk == null:
 		return false
+	BRAZO = BRAZO0.map(func(x): return x % lado)
 	for n in BRAZO:
 		_i[n] = sk.find_bone(n)
 		if int(_i[n]) < 0:
 			_i.clear()
 			return false
-	for n in ["def_f_middle_03_l", "def_f_ring_03_l", "def_f_index_03_l", "def_f_pinky_03_l"]:
-		_i[n] = sk.find_bone(n)
+	for n in ["middle", "ring", "index", "pinky"]:
+		_i[n] = sk.find_bone("def_f_%s_03_%s" % [n, lado])
 	for d in DEDOS:
 		for s in 3:
-			var b := sk.find_bone("def_f_%s_0%d_l" % [d, 3 - s])
+			var b := sk.find_bone("def_f_%s_0%d_%s" % [d, 3 - s, lado])
 			if b >= 0:
 				_dedos.append([b, s])
 	for s in 3:
-		var b := sk.find_bone("def_f_thumb_0%d_l" % (3 - s))
+		var b := sk.find_bone("def_f_thumb_0%d_%s" % [3 - s, lado])
 		if b >= 0:
 			_pulgar.append([b, s])
 	return true
@@ -73,17 +76,19 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var n2 := (Bi * palma_dir).normalized()
 	n2 = (n2 - f2 * n2.dot(f2)).normalized()
 	var k2 := n2.cross(f2).normalized()
+	if lado == "r":
+		k2 = -k2
 	var c := Si * palma_punto
 	var pole := (Bi * codo_dir).normalized()
 	var ib := func(n: String) -> int: return int(_i[n])
 	var g := func(b: int) -> Transform3D: return sk.get_bone_global_pose(b)
 	# la muñeca: detrás del centro de la palma (la palma está a ~9 cm de la muñeca, en la dirección de los dedos)
-	var largo_palma: float = (g.call(ib.call("def_f_middle_03_l")).origin - g.call(ib.call("def_hand_l")).origin).length() * 0.75
+	var largo_palma: float = (g.call(int(_i.middle)).origin - g.call(int(_i[BRAZO[4]])).origin).length() * 0.75
 	var W := c - f2 * largo_palma - n2 * largo_palma * 0.25
 	# dos huesos
-	var hom: Vector3 = g.call(ib.call("def_arm_upper_l")).origin
-	var e0: Vector3 = g.call(ib.call("def_forearm_upper_l")).origin
-	var w0: Vector3 = g.call(ib.call("def_hand_l")).origin
+	var hom: Vector3 = g.call(int(_i[BRAZO[0]])).origin
+	var e0: Vector3 = g.call(int(_i[BRAZO[2]])).origin
+	var w0: Vector3 = g.call(int(_i[BRAZO[4]])).origin
 	var L1 := (e0 - hom).length()
 	var L2 := (w0 - e0).length()
 	var d := W - hom
@@ -94,18 +99,20 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var pl := (pole - dn * pole.dot(dn)).normalized()
 	var E := hom + dn * x + pl * h
 	var Wr := hom + dn * D
-	_alinear(sk, ib.call("def_arm_upper_l"), e0 - hom, E - hom)
-	var e1: Vector3 = g.call(ib.call("def_forearm_upper_l")).origin
-	var w1: Vector3 = g.call(ib.call("def_hand_l")).origin
-	_alinear(sk, ib.call("def_forearm_upper_l"), w1 - e1, Wr - e1)
+	_alinear(sk, int(_i[BRAZO[0]]), e0 - hom, E - hom)
+	var e1: Vector3 = g.call(int(_i[BRAZO[2]])).origin
+	var w1: Vector3 = g.call(int(_i[BRAZO[4]])).origin
+	_alinear(sk, int(_i[BRAZO[2]]), w1 - e1, Wr - e1)
 	# la mano: marco actual (dedos, nudillos, palma) → el que queremos
-	var hb: int = ib.call("def_hand_l")
+	var hb: int = int(_i[BRAZO[4]])
 	var marco := func() -> Basis:
 		var w: Vector3 = g.call(hb).origin
-		var f: Vector3 = ((g.call(ib.call("def_f_middle_03_l")).origin + g.call(ib.call("def_f_ring_03_l")).origin) * 0.5 - w).normalized()
-		var k: Vector3 = (g.call(ib.call("def_f_index_03_l")).origin - g.call(ib.call("def_f_pinky_03_l")).origin).normalized()
+		var f: Vector3 = ((g.call(int(_i.middle)).origin + g.call(int(_i.ring)).origin) * 0.5 - w).normalized()
+		var k: Vector3 = (g.call(int(_i.index)).origin - g.call(int(_i.pinky)).origin).normalized()
 		var n := f.cross(k).normalized()
 		k = n.cross(f).normalized()
+		if lado == "r":
+			n = -n   # en la mano derecha la palma mira al otro lado (la base queda zurda, igual que Md)
 		return Basis(f, k, n)
 	var Md := Basis(f2, k2, n2)
 	var R: Basis = Md * (marco.call() as Basis).inverse()
@@ -113,7 +120,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var eje := (Wr - e1).normalized()
 	var q := R.get_rotation_quaternion()
 	var giro := 2.0 * atan2(Vector3(q.x, q.y, q.z).dot(eje), q.w)
-	var fl: int = ib.call("def_forearm_lower_l")
+	var fl: int = int(_i[BRAZO[3]])
 	var gfl: Transform3D = g.call(fl)
 	sk.set_bone_global_pose(fl, Transform3D(Basis(Quaternion(eje, giro * 0.5)) * gfl.basis, gfl.origin))
 	R = Md * (marco.call() as Basis).inverse()

@@ -454,15 +454,17 @@ func _flashlight() -> void:
 		# blanco; a ellos los alumbra una luz suave propia
 		for l in [flash, flash_foco, near]:
 			(l as Light3D).light_cull_mask = 0xFFFFF & ~(1 << 19)
-		var lm0 := OmniLight3D.new()
+		# luz propia de los brazos (solo capa 20): direccional desde arriba y algo de frente, como la luz que rebota
+		# de lo que alumbras; con una omnidireccional de corto alcance las manos salían casi negras
+		var lm0 := DirectionalLight3D.new()
 		lm0.light_cull_mask = 1 << 19
-		lm0.omni_range = 1.8
-		lm0.omni_attenuation = 0.8
-		lm0.light_energy = 0.5
+		lm0.light_energy = 0.9
 		lm0.light_color = Color(1.0, 0.86, 0.7)
-		lm0.position = Vector3(-0.22, 0.2, 0.4)
-		lm0.light_specular = 0.1
-		flash_node.add_child(lm0)
+		lm0.light_specular = 0.15
+		lm0.shadow_enabled = false
+		lm0.rotation = Vector3(deg_to_rad(-55), deg_to_rad(-15), 0)
+		player.camera.add_child(lm0)
+		_luz_brazos = lm0
 	if ps:
 		mano_fp = ps.instantiate()
 		# la linterna apunta al frente; el brazo baja hacia la esquina de abajo a la derecha
@@ -1498,6 +1500,7 @@ var _exp_base := 0.0  # a qué distancia da el centro del haz (suavizado)
 var mano_fp: Node3D
 var brazos: ZarekBrazos
 var _mano_bob := 0.0
+var _luz_brazos: Light3D
 func _update_flash(delta: float) -> void:
 	if brazos:
 		brazos.tick(delta)
@@ -1510,7 +1513,7 @@ func _update_flash(delta: float) -> void:
 	_mano_bob += delta * (11.5 if corre else 7.5) * clampf(player.moving, 0.0, 1.0)
 	var bamb := Vector3(cos(_mano_bob * 0.5) * 0.012, absf(sin(_mano_bob * 0.5)) * -0.014, 0.0) * (2.2 if corre else 1.0) * clampf(player.moving, 0.0, 1.0)
 	var baja := 0.05 if corre else 0.0
-	var lente := ZarekBrazos.LENTE if brazos else Vector3(0.2, -0.18, -0.45)
+	var lente: Vector3 = brazos.lente() if brazos else Vector3(0.2, -0.18, -0.45)
 	flash_node.global_position = cam.global_position + cam.global_transform.basis * (lente + Vector3(0, -baja, 0) + bamb)
 	# pegada a una puerta o una pared, la linterna (que va 45 cm por delante) quedaba al otro lado: alumbraba la sala
 	# de al lado y tú veías negro. Si entre los ojos y el cristal hay algo, la linterna se recoge hasta ese punto.
@@ -1521,7 +1524,12 @@ func _update_flash(delta: float) -> void:
 	if not hp.is_empty():
 		pegada = true
 		flash_node.global_position = cam.global_position.lerp(hp.position, 0.6)
-	if mano_fp:
+	if brazos:
+		# como en los juegos grandes: pegada a una pared o a un mueble, los brazos se recogen (bajan) en vez de
+		# desaparecer o atravesarlo
+		brazos.pegada = pegada
+		mano_fp.visible = hidden_in.is_empty() and state != "titulo"
+	elif mano_fp:
 		mano_fp.visible = hidden_in.is_empty() and state != "titulo" and not pegada
 	# la mano no es una cámara: la linterna va con un poco de retraso y un temblor muy leve
 	_t_mano += delta
@@ -1555,6 +1563,9 @@ func _update_flash(delta: float) -> void:
 	# a menos de 2,2 m (hasta el 40 % pegado a la pared)
 	e *= clampf(_d_haz / 1.8, 0.6, 1.0)
 	flash.visible = on
+	if _luz_brazos:
+		# con la linterna apagada las manos casi no se ven (solo lo que llega de la sala)
+		_luz_brazos.light_energy = lerpf(_luz_brazos.light_energy, 0.9 * clampf(e / 9.5, 0.3, 1.0) if on else 0.2, 0.2)
 	flash.light_energy = e * 0.55
 	flash_foco.visible = on
 	flash_foco.light_energy = e * 0.85
