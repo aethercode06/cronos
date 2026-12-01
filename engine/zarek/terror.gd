@@ -31,7 +31,7 @@ static func aplicar(m: ZarekMansion) -> void:
 	_espejos(m)
 	_banera(m)
 	_ventanas_tapiadas(m)
-	_puerta_tapiada(m)
+	pass  # _puerta_tapiada(m): puertas falsas que no llevaban a ninguna parte (el usuario: «no tienen sentido»)
 	_suelo_roto(m)
 	_goteras(m)
 	_ojo_de_buey(m)

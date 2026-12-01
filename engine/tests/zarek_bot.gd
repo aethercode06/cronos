@@ -48,7 +48,9 @@ func _partida(i: int) -> void:
 	r = {"partida": i, "semilla": m.partida_seed, "noche": "", "bloqueada": hu.salida_cerrada, "objetos": [], "salas_objetos": [],
 		"t_celda": -1.0, "t_objetos": {}, "capturas_damian": 0, "mordiscos": 0, "persecuciones": 0, "t_escondida": 0.0,
 		"furia_max": 0.0, "madre_suelta_t": -1.0, "poltergeist": 0, "atascos": 0, "salida": "", "final": "", "t_total": 0.0,
-		"salas_visitadas": 0, "cordura_min": 100.0, "sin_avance_max": 0.0, "notas": 0, "secretos": 0}
+		"salas_visitadas": 0, "cordura_min": 100.0, "sin_avance_max": 0.0, "notas": 0, "secretos": 0,
+		"armas_cogidas": 0, "golpes": 0, "golpes_acierto": 0, "forcejeos": 0, "primer_contacto_t": -1.0, "sin_tension_max": 0.0, "contactos": 0}
+	_t_tension = _t
 	for s in m.seals:
 		r.objetos.append(String(s.tipo))
 		r.salas_objetos.append(m.room_name(s.pos))
@@ -64,7 +66,11 @@ func _partida(i: int) -> void:
 	var cuentas_polt := 0
 	var chase_antes := false
 	var limite := float(P.get("limite", "1200"))
+	var _t_log := 0.0
 	while g.state != "final" and g.state != "muerte" and _t - empezo < limite:
+		if _t - _t_log > 60.0:
+			_t_log = _t
+			print("BOT VIVO t=%d estado=%s pos=%s sala=%s damian=%s forc=%.1f" % [int(_t - empezo), g.state, g.player.global_position.snapped(Vector3.ONE * 0.1), m.room_name(g.player.global_position), ZarekElena.S.keys()[g.elena.state], g.defensa._forcejeo])
 		await _paso(hu, m)
 		r.furia_max = maxf(r.furia_max, hu.furia)
 		r.cordura_min = minf(r.cordura_min, g.sanity)
@@ -88,6 +94,15 @@ func _partida(i: int) -> void:
 	r.furia_max = snappedf(r.furia_max, 1.0)
 	r["furia_por"] = hu.furia_por
 	r.sin_avance_max = snappedf(r.sin_avance_max, 1.0)
+	r.sin_tension_max = snappedf(maxf(r.sin_tension_max, _t - _t_tension), 1.0)
+	# ¿divertido? ritmo: que pase algo pronto, que no haya ratos largos sin nada y que se pueda terminar
+	var nota := 10.0
+	if r.primer_contacto_t < 0.0 or r.primer_contacto_t > 180.0: nota -= 3.0
+	if r.sin_tension_max > 240.0: nota -= 2.0
+	if r.contactos < 3: nota -= 2.0
+	if String(r.final).begins_with("SIN TERMINAR"): nota -= 3.0
+	if r.atascos > 10: nota -= 1.0
+	r["ritmo"] = nota
 	print("BOT " + JSON.stringify(r))
 	await _esperar(2.0)
 	get_tree().paused = false
@@ -117,6 +132,9 @@ func _paso(hu: ZarekHuida, m: ZarekMansion) -> void:
 		return
 	# celda del principio
 	if hu.encadenada:
+		if _t - _t0_partida > 60.0 and not has_meta("celda_log"):
+			set_meta("celda_log", true)
+			print("BOT CELDA atascada: jugadora %s clavo %s ancla %s argolla %s usar=%s" % [g.player.global_position, hu.clavo_pos, hu.ancla, hu.ARGOLLA, g._interaccion() if g.has_method("_interaccion") else "?"])
 		if not hu.tiene_clavo:
 			await _ir(hu.clavo_pos, false)
 			g._use()
@@ -279,7 +297,9 @@ func _ir(dest: Vector3, correr: bool, cerca := 0.8) -> void:
 	var m := g.mansion
 	var pp := g.player.global_position
 	var camino: Array[Vector3] = m.path(pp, dest)
-	if camino.is_empty() or camino[camino.size() - 1].distance_to(dest) > 3.0:
+	if g.huida.encadenada:
+		camino = [Vector3(dest.x, pp.y, dest.z)]   # encadenada: en línea recta (la ruta podía salirse de la cadena)
+	elif camino.is_empty() or camino[camino.size() - 1].distance_to(dest) > 3.0:
 		# fuera de la casa o sin camino: por la puerta principal y luego en línea recta
 		if m.inside_house(pp) and not m.inside_house(dest):
 			var por: Array[Vector3] = m.path(pp, m.front_door + Vector3(0, 0, -1.5))
@@ -316,6 +336,7 @@ func _ir(dest: Vector3, correr: bool, cerca := 0.8) -> void:
 				paso_t = 0.0
 				g._on_step(12.0 if correr else 3.5)
 			await get_tree().physics_frame
+			_reflejos()
 			# atascos: sin moverse en 6 s
 			if g.player.global_position.distance_to(ultima) < 0.05:
 				quieto += dt
@@ -333,3 +354,42 @@ func _ir(dest: Vector3, correr: bool, cerca := 0.8) -> void:
 				g.player.running = false
 				return
 	g.player.running = false
+
+
+## Lo que haría una jugadora en cada momento: coger un arma al pasar, golpear si lo tiene encima, y medir el ritmo
+## (cuándo se ve a Damián por primera vez y cuánto rato pasa sin nada).
+var _t_tension := 0.0
+var _vio_antes := false
+var _forc_antes := false
+func _reflejos() -> void:
+	var df: ZarekDefensa = g.defensa
+	var p: Vector3 = g.player.global_position
+	if df.arma == "":
+		var a := df.arma_cerca(p)
+		if not a.is_empty():
+			df.coger_del_suelo(a)
+			r.armas_cogidas += 1
+	var e: ZarekElena = g.elena
+	var d := e.global_position.distance_to(p)
+	var vio: bool = e.visible and e.state != ZarekElena.S.DORMANT and d < 15.0 and absf(e.global_position.y - p.y) < 2.0
+	if vio or e.state == ZarekElena.S.CHASE:
+		if not _vio_antes:
+			r.contactos += 1
+			if r.primer_contacto_t < 0.0:
+				r.primer_contacto_t = snappedf(_t - _t0_partida, 1.0)
+		r.sin_tension_max = maxf(r.sin_tension_max, _t - _t_tension)
+		_t_tension = _t
+	_vio_antes = vio
+	if g.state == "forcejeo" and not _forc_antes:
+		r.forcejeos += 1
+	_forc_antes = g.state == "forcejeo"
+	# golpear si lo tiene encima y delante
+	if df.arma != "" and e.visible and e.state == ZarekElena.S.CHASE and d < float(ZarekDefensa.ARMAS[df.arma].alcance) and df._t_golpe <= 0.0:
+		var to := e.global_position - p
+		g.player.set_look(atan2(-to.x, -to.z), -0.05)
+		var antes := e.aturdido
+		df.golpear()
+		r.golpes += 1
+		await get_tree().create_timer(0.3).timeout
+		if is_instance_valid(e) and e.aturdido > antes:
+			r.golpes_acierto += 1

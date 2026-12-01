@@ -1443,6 +1443,9 @@ func _door(c: Vector3, horiz: bool, level: int, ids: Array) -> void:
 		_puerta_principal(c, horiz, ids)
 		return
 	var gap := 1.5
+	# umbral de madera bajo el hueco: entre dos salas el suelo de cada una acaba en la línea del muro y en algunas
+	# puertas quedaba una ranura con el techo de abajo a la vista (la puerta parecía flotar)
+	box(Vector3(gap + 0.1, 0.05, WT + 0.14) if horiz else Vector3(WT + 0.14, 0.05, gap + 0.1), c + Vector3(0, 0.012, 0), _mat.madera, false, null, false)
 	if _es_arco(ids):
 		# hueco abierto con marco de madera (dintel y jambas), sin hoja
 		arcos += 1
@@ -2637,13 +2640,19 @@ func _entorno_casa() -> void:
 		return true
 	var plantas := {"shrub_01": [], "shrub_02": [], "shrub_03": [], "shrub_04": [], "nettle_plant": [], "fern_02": [], "grass_medium_01": [], "dry_branches_medium_01": []}
 	var pon := func(nm: String, p: Vector2, s0: float, s1: float) -> void:
-		var sc := rng.randf_range(s0, s1)
+		# nada que asome por dentro de la casa: las matas grandes pegadas a los cimientos atravesaban los muros y
+		# parecían plantas creciendo en las salas
+		var dentro_m := maxf(0.0, maxf(maxf(r.position.x - p.x, p.x - r.end.x), maxf(r.position.y - p.y, p.y - r.end.y)))
+		var radio_max := 0.45 * s1 if nm.begins_with("shrub") or nm == "fern_02" or nm == "nettle_plant" else 0.3 * s1
+		if r.has_point(p) or dentro_m < radio_max:
+			return
+		var sc := rng.randf_range(s0, minf(s1, maxf(s0, dentro_m / 0.45)))
 		plantas[nm].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(p.x, -0.02, p.y)))
 	var arbustos := ["shrub_01", "shrub_02", "shrub_03", "shrub_04"]
 	# 1) franja pegada a los cimientos, en los cuatro lados (y delante de la veranda)
-	var franjas := [[Vector2(r.position.x, r.position.y - 1.0), Vector2(r.end.x, r.position.y - 1.0)],
-		[Vector2(r.position.x - 1.0, r.position.y), Vector2(r.position.x - 1.0, r.end.y)],
-		[Vector2(r.end.x + 1.0, r.position.y), Vector2(r.end.x + 1.0, r.end.y)],
+	var franjas := [[Vector2(r.position.x, r.position.y - 1.6), Vector2(r.end.x, r.position.y - 1.6)],
+		[Vector2(r.position.x - 1.6, r.position.y), Vector2(r.position.x - 1.6, r.end.y)],
+		[Vector2(r.end.x + 1.6, r.position.y), Vector2(r.end.x + 1.6, r.end.y)],
 		[Vector2(veranda.position.x, veranda.end.y + 1.0), Vector2(veranda.end.x, veranda.end.y + 1.0)]]
 	for f in franjas:
 		var a: Vector2 = f[0]

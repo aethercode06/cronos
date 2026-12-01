@@ -292,7 +292,7 @@ PLANTAS["baja"]["puertas"] = _conectar(Z, [
     ("Salón con chimenea", "Sala de música"), ("Salón con chimenea", "Torre"), ("Sala de música", "Pasillo de la torre"),
     ("Pasillo de la torre", "Sala de las mañanas"), ("Pasillo de la torre", "Vestíbulo y gran escalera"), ("Torre", "Sala de las mañanas", None, "O"),
     ("Cocina", "Antecocina"), ("Antecocina", "Escalera de servicio"), ("Cocina", "Despensa"), ("Despensa", "Despensa de la carne"),
-    ("Despensa de la carne", "Bajada al sótano"), ("Escalera de servicio", "Bajada al sótano"),
+    ("Antecocina", "Despensa de la carne", 14), ("Escalera de servicio", "Bajada al sótano"),
     ("Despensa", "Vestíbulo y gran escalera"),
 ], extra=[("h", 9, 12), ("h", 8, 0)])
 PLANTAS["baja"]["gateras"] = [("v", 7, 10), ("v", 3, 7), ("h", 15, 9)]
@@ -306,8 +306,7 @@ PLANTAS["baja"]["marcas"] = [("escalera", 9, 8.2, "Gran escalera"), ("escalera",
 Z = [
     ("Pasillo", "pasillo", 0, 4, 7, 1),
     ("Pasillo", "pasillo", 11, 4, 7, 1),
-    ("Galería de retratos", "sala", 7, 4, 4, 6),
-    ("Balcón", "jardin", 7, 10, 4, 2),
+    ("Galería de retratos", "sala", 7, 4, 4, 8),
     ("Dormitorio de los padres", "dormitorio", 0, 0, 3, 4),
     ("Tocador de la madre", "dormitorio", 3, 0, 2, 4),
     ("Trofeos de Damián", "epicentro", 5, 0, 3, 1),
@@ -333,7 +332,7 @@ PLANTAS["alta"]["puertas"] = _conectar(_ZA, [
     ("Pasillo O", "Dormitorio de los padres"), ("Pasillo O", "Tocador de la madre"), ("Pasillo O", "Cuarto de Damián"),
     ("Pasillo O", "Cuarto de huéspedes"), ("Pasillo O", "Sala de costura"), ("Pasillo O", "Galería de retratos"),
     ("Dormitorio de los padres", "Tocador de la madre"), ("Cuarto de Damián", "Trofeos de Damián"),
-    ("Galería de retratos", "Cuarto de niños"), ("Galería de retratos", "Pasillo E"), ("Galería de retratos", "Balcón"),
+    ("Galería de retratos", "Cuarto de niños"), ("Galería de retratos", "Pasillo E"),
     ("Pasillo E", "Cuarto del hermano"), ("Pasillo E", "Baño"), ("Cuarto de niños", "Cuarto del hermano"), ("Pasillo E", "Cuarto de la ropa blanca"), ("Pasillo E", "Cuarto de plancha"),
     ("Pasillo E", "Escalera de servicio"), ("Cuarto del hermano", "Baño", None, "E"),
     ("Sala de costura", "Pasillo de la torre"), ("Pasillo de la torre", "Torre"), ("Pasillo de la torre", "Cuarto de lectura"),

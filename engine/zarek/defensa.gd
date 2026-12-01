@@ -8,14 +8,18 @@ extends Node
 ## - ESCOPETA DE JULIÁN: aparece solo algunas noches, con uno o dos cartuchos. Lo derriba un buen rato, pero el
 ##   disparo se oye en toda la casa y después vuelve furioso.
 
+## Armas de mano: se ven en la mano izquierda y se usan con GOLPEAR. Ninguna le mata: lo aturden (segundos) y se
+## desgastan (usos). alcance en metros; rapidez = tiempo entre golpes.
 const ARMAS := {
-	"atizador": {"nombre": "el atizador", "rompe": "El atizador se quedó doblado dentro de él.", "modelo": "w_atizador"},
-	"cuchillo": {"nombre": "el cuchillo de cocina", "rompe": "El cuchillo se quedó clavado en su hombro.", "modelo": "w_cuchillo"},
-	"martillo": {"nombre": "el martillo", "rompe": "Le partí algo con el martillo. El mango se rompió.", "modelo": "w_martillo"},
+	"atizador": {"nombre": "el atizador", "rompe": "El atizador se quedó doblado dentro de él.", "modelo": "w_atizador", "alcance": 2.0, "aturde": 2.2, "usos": 4, "rapidez": 0.95},
+	"cuchillo": {"nombre": "el cuchillo de cocina", "rompe": "El cuchillo se quedó clavado en su hombro.", "modelo": "w_cuchillo", "alcance": 1.45, "aturde": 1.6, "usos": 6, "rapidez": 0.55},
+	"martillo": {"nombre": "el martillo", "rompe": "Le partí algo con el martillo. El mango se rompió.", "modelo": "w_martillo", "alcance": 1.6, "aturde": 2.8, "usos": 3, "rapidez": 1.1},
+	"palanca": {"nombre": "la barra de hierro", "rompe": "La barra se me escapó de las manos y rodó escaleras abajo.", "modelo": "s_palanca", "alcance": 1.9, "aturde": 2.4, "usos": 5, "rapidez": 1.0},
 }
 ## Dónde puede haber un arma a la vista (sala → arma).
 const A_LA_VISTA := [["Salón con chimenea", "atizador"], ["Biblioteca", "atizador"], ["Cocina", "cuchillo"],
-	["Despensa", "cuchillo"], ["Sala de calderas", "martillo"], ["Estudio del padre", "atizador"], ["Comedor formal", "cuchillo"]]
+	["Despensa", "cuchillo"], ["Sala de calderas", "martillo"], ["Estudio del padre", "atizador"], ["Comedor formal", "cuchillo"],
+	["Cuarto de servicio", "martillo"], ["Taller", "palanca"], ["Cochera", "palanca"], ["Antecocina", "cuchillo"], ["Cuarto de plancha", "palanca"]]
 
 var j: Node  # ZarekJuego
 var arma := ""
@@ -25,6 +29,13 @@ var cartuchos := 0
 var suelo: Array = []          # armas a la vista {pos, tipo, nodo, cogida}
 var trampas: Array = []        # cepos puestos {pos, nodo}
 var lanzados: Array = []       # {cuerpo, t}
+var usos := 0                  # golpes que le quedan al arma de la mano
+var _t_golpe := 0.0
+var _golpeando := false
+var _mano_base := Vector3(-0.24, -0.22, -0.45)
+const POSE_REPOSO := Vector3(0.0, 0.0, 0.0)
+const POSE_AMAGO := [Vector3(-0.06, 0.05, 0.04), Vector3(0.15, 0.0, 0.55)]
+const POSE_GOLPE := [Vector3(0.07, -0.05, -0.06), Vector3(-0.1, 0.0, -0.8)]
 var _forcejeo := 0.0
 var _toques := 0
 var _necesarios := 6
@@ -44,7 +55,7 @@ func preparar(m: ZarekMansion, muebles: Array, seed: int) -> void:
 		sitios[k] = t0
 	ZarekTerror._rng.seed = (seed if seed != 0 else 555) + 62
 	for s in sitios:
-		if suelo.size() >= 2:
+		if suelo.size() >= 3:
 			break
 		var r := m._sala_por_nombre(s[0])
 		if r.is_empty():
@@ -160,8 +171,10 @@ func coger_del_suelo(a: Dictionary) -> String:
 		return "Ya llevo %s. No puedo con dos." % ARMAS[arma].nombre
 	a.cogida = true
 	arma = a.tipo
+	usos = int(ARMAS[arma].usos)
 	j._a_la_mano(a.nodo)
-	return "Cojo %s. Si me atrapa, puedo defenderme… una vez." % ARMAS[arma].nombre
+	j._consejo("golpear", "Con un arma en la mano: GOLPEAR lo aturde unos segundos (no lo mata). Se gasta con cada golpe.")
+	return "Cojo %s. Puedo golpearle para escapar… pero no lo voy a matar." % ARMAS[arma].nombre
 
 ## Botín de un cajón relacionado con la defensa. Devuelve el mensaje (o "" si no era de defensa).
 func botin(b: String) -> String:
@@ -170,7 +183,9 @@ func botin(b: String) -> String:
 		if arma != "":
 			return "Hay %s… pero ya llevo %s." % [ARMAS[t].nombre, ARMAS[arma].nombre]
 		arma = t
-		return "¡%s! Si me atrapa, puedo defenderme una vez." % ZarekDiario.may(String(ARMAS[t].nombre))
+		usos = int(ARMAS[t].usos)
+		j._consejo("golpear", "Con un arma en la mano: GOLPEAR lo aturde unos segundos (no lo mata). Se gasta con cada golpe.")
+		return "¡%s! Puedo golpearle para escapar… pero no lo voy a matar." % ZarekDiario.may(String(ARMAS[t].nombre))
 	match b:
 		"cepo":
 			cepos += 1
@@ -198,23 +213,31 @@ func lanzado(cuerpo: RigidBody3D) -> void:
 
 ## Forcejeo: ¿puede defenderse ahora? Lo llama el juego cuando Damián la atrapa.
 func puede_forcejear() -> bool:
-	return arma != ""
+	# con las manos también se puede (más difícil); solo en Pesadilla, sin arma, no hay escapatoria
+	return arma != "" or (j.dif < 2 and not has_meta("sin_manos"))
 
 func empezar_forcejeo() -> void:
 	_necesarios = [4, 6, 9][j.dif] + j.elena.heridas * 2
+	if arma == "":
+		_necesarios = [7, 10, 99][j.dif] + j.elena.heridas
+		_forcejeo = 2.8
 	_toques = 0
-	_forcejeo = 2.4
+	_forcejeo = maxf(_forcejeo, 2.4)
 	j.bar_rit.visible = true
 	j.bar_rit.value = 0.0
 	j.message("¡FORCEJEA! ¡MACHACA USAR!", 2.4)
-	_ver_arma(true)
+	if arma != "":
+		_ver_arma(true)
 
 func _ver_arma(v: bool) -> void:
 	if v and _mano == null:
-		_mano = _orientado(_modelo_arma(arma), Vector3.FORWARD)
+		_mano = mano_con_arma(arma)
 		j.player.camera.add_child(_mano)
-		_mano.position = Vector3(0.16, -0.22, -0.45)
-		_mano.rotation = Vector3(0.3, -0.15, 0.0)
+		_mano.position = _mano_base
+		_mano.rotation = POSE_REPOSO
+		for mi in _mano.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).layers = 1 << 19   # capa de la mano (no la tapa la pared)
+			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	elif not v and _mano:
 		_mano.queue_free()
 		_mano = null
@@ -320,18 +343,159 @@ func _ganar_forcejeo() -> void:
 	j.sound_at("damian_rugido", e.global_position + Vector3(0, 1.6, 0), 4.0)
 	Aether.flash(Color(0.5, 0.0, 0.0), 0.3)
 	j.player.shake(12.0)
-	var msg := String(ARMAS[arma].rompe)
-	arma = ""
-	_ver_arma(false)
+	var msg := ""
+	if arma == "":
+		msg = "Le metí los dedos en los ojos y me solté."
+	else:
+		usos -= 2
+		if usos <= 0:
+			msg = String(ARMAS[arma].rompe)
+			arma = ""
+			_ver_arma(false)
+		else:
+			msg = "Le di con %s y me solté." % ARMAS[arma].nombre
 	e.heridas += 1
 	e.aturdido = 0.0
 	e.set_state(ZarekElena.S.FLEE, 2.5)
 	e.repel(j.player.global_position)
 	e.timer = 2.5
-	j.message(msg + "\nHuye herido. Pero esto le ha enseñado a cubrirse.", 3.5)
+	j.message(msg + "\nHuye herido. Pero la próxima vez se cubrirá mejor.", 3.5)
 	j.state = "juego"
 	j.player.frozen = false
 	if j.tension:
 		j.tension._poner_fase("respiro")
 	await j.get_tree().create_timer(3.0).timeout
 	e.can_catch = true
+
+
+# ---------------- golpear con el arma de la mano ----------------
+## El arma siempre a la vista en la mano izquierda mientras la llevas, con su balanceo al andar.
+func mano_tick(delta: float) -> void:
+	_t_golpe = maxf(0.0, _t_golpe - delta)
+	var ver: bool = arma != "" and j.state == "juego" and j.hidden_in.is_empty()
+	if ver and _mano == null:
+		_ver_arma(true)
+	elif not ver and _mano and _forcejeo <= 0.0:
+		_ver_arma(false)
+	if _mano and not _golpeando and _forcejeo <= 0.0:
+		var v: float = Vector2(j.player.velocity.x, j.player.velocity.z).length()
+		var t := Time.get_ticks_msec() / 1000.0
+		var bob := Vector3(sin(t * 7.0) * 0.012, absf(cos(t * 7.0)) * 0.014, 0) * clampf(v / 3.0, 0.0, 1.0)
+		_mano.position = _mano.position.lerp(_mano_base + bob + Vector3(0, sin(t * 1.6) * 0.004, 0), minf(1.0, delta * 10.0))
+		_mano.rotation = _mano.rotation.lerp(POSE_REPOSO, minf(1.0, delta * 8.0))
+
+## GOLPEAR: amago, golpe en diagonal y vuelta. Si Damián (o la madre) está delante y al alcance, lo aturde.
+func golpear() -> void:
+	if arma == "" or _t_golpe > 0.0 or _golpeando or _forcejeo > 0.0:
+		return
+	if _mano == null:
+		_ver_arma(true)
+	var a: Dictionary = ARMAS[arma]
+	_t_golpe = float(a.rapidez)
+	_golpeando = true
+	var tw := create_tween()
+	tw.tween_property(_mano, "position", _mano_base + POSE_AMAGO[0], 0.13).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_mano, "rotation", POSE_AMAGO[1], 0.13)
+	tw.tween_property(_mano, "position", _mano_base + POSE_GOLPE[0], 0.09).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_mano, "rotation", POSE_GOLPE[1], 0.09)
+	tw.tween_interval(0.07)
+	tw.tween_property(_mano, "position", _mano_base, 0.28)
+	tw.parallel().tween_property(_mano, "rotation", POSE_REPOSO, 0.28)
+	tw.tween_callback(func(): _golpeando = false)
+	j.sound_at("silbido" if ZarekSonido.hay("silbido") else "cortina", j.player.global_position + Vector3(0, 1.5, 0), -8.0)
+	j.player.velocity *= 0.6
+	await j.get_tree().create_timer(0.2).timeout
+	var blanco := _blanco(float(a.alcance))
+	if blanco == null:
+		j.elena.hear(j.player.global_position, 4.0)
+		return
+	usos -= 1
+	var es_madre: bool = blanco != j.elena
+	blanco.aturdir(float(a.aturde) * (0.6 if es_madre else 1.0), "golpe")
+	blanco.repel(j.player.global_position)
+	j.sound_at("carne" if ZarekSonido.hay("carne") else "golpe_madera", blanco.global_position + Vector3(0, 1.4, 0), 3.0)
+	j.sound_at("damian_rugido" if not es_madre else "grito", blanco.global_position + Vector3(0, 1.6, 0), 2.0)
+	j.player.shake(9.0)
+	Aether.hitstop(0.07)
+	Aether.flash(Color(0.45, 0.0, 0.0), 0.15)
+	if es_madre:
+		j.huida.subir_furia(8.0, "golpe")
+	if usos <= 0:
+		j.message(String(a.rompe), 2.5)
+		arma = ""
+		_ver_arma(false)
+	else:
+		j.message("¡Le di! ¡Corre!" if not es_madre else "Retrocede… pero ahora está más furiosa.", 1.5)
+
+## A quién le da el golpe: el más cercano delante, al alcance y sin nada en medio.
+func _blanco(alcance: float) -> ZarekElena:
+	var p: Vector3 = j.player.global_position
+	var mira: Vector3 = j.player.look_dir()
+	mira.y = 0.0
+	mira = mira.normalized()
+	var mejor: ZarekElena = null
+	var dmin := 99.0
+	for e in [j.elena, j.huida.madre if j.huida else null]:
+		if e == null or not is_instance_valid(e) or not (e as ZarekElena).visible or (e as ZarekElena).state == ZarekElena.S.DORMANT:
+			continue
+		var to: Vector3 = (e as Node3D).global_position - p
+		to.y = 0.0
+		var d := to.length()
+		if d > alcance + 0.35 or d < 0.01 or mira.dot(to / d) < 0.55:
+			continue
+		if d < dmin:
+			dmin = d
+			mejor = e
+	return mejor
+
+
+## Mano izquierda de Sofía (el mismo brazo de la linterna, en espejo y sin la linterna) agarrando el arma por el
+## mango, en el sitio donde la otra mano agarra la linterna.
+var _brazo_res: PackedScene
+func mano_con_arma(tipo: String) -> Node3D:
+	var raiz := Node3D.new()
+	if _brazo_res == null and ResourceLoader.exists("res://zarek/modelos/sofia_mano.glb"):
+		_brazo_res = load("res://zarek/modelos/sofia_mano.glb")
+	var arma_n := _orientado(_modelo_arma(tipo), Vector3.RIGHT if false else Vector3.FORWARD)
+	if _brazo_res == null:
+		raiz.add_child(arma_n)
+		return raiz
+	var brazo: Node3D = _brazo_res.instantiate()
+	raiz.add_child(brazo)
+	# la linterna: todas las mallas salvo la del brazo (la más pequeña en su propio espacio)
+	var mallas := brazo.find_children("*", "MeshInstance3D", true, false)
+	var caja_lint := AABB()
+	var hay := false
+	for mi in mallas:
+		var m3 := mi as MeshInstance3D
+		var t := _transform_rel(brazo, m3)
+		var b := t * m3.get_aabb()
+		if b.size.length() > 0.5:   # el brazo mide ~0,7 m; la linterna, ~0,25
+			continue
+		m3.visible = false
+		caja_lint = b if not hay else caja_lint.merge(b)
+		hay = true
+	brazo.rotation = Vector3(-0.08, 2.95, 0.45)
+	# el arma, con el mango donde estaba el cuerpo de la linterna y la cabeza hacia delante
+	var eje := caja_lint.get_longest_axis().normalized() if hay else Vector3.FORWARD
+	var largo := _largo(arma_n)
+	var piv := Node3D.new()
+	brazo.add_child(piv)
+	piv.position = caja_lint.get_center() if hay else Vector3.ZERO
+	piv.quaternion = Quaternion(Vector3.FORWARD, eje if eje.dot(caja_lint.get_center()) > 0.0 else -eje)
+	piv.add_child(arma_n)
+	# de pie en el puño (como se agarra un atizador), no hacia delante como la linterna
+	arma_n.rotation.x = PI * 0.5
+	arma_n.position = Vector3(0, largo * 0.5 - 0.07, 0)
+	# espejo: es la mano izquierda
+	raiz.scale = Vector3(-1, 1, 1)
+	return raiz
+
+func _largo(n: Node3D) -> float:
+	var caja := AABB()
+	var primera := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var b := _transform_rel(n, mi as MeshInstance3D) * (mi as MeshInstance3D).get_aabb()
+		caja = b if primera else caja.merge(b)
+		primera = false
+	return caja.get_longest_axis_size()

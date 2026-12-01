@@ -70,7 +70,8 @@ static func aplicar(m: ZarekMansion) -> void:
 		# 4b) centro de las salas grandes: un grupo de muebles (o la araña caída en el salón de baile)
 		_centro(m, r, cosas, rng)
 		# 5) plantas muertas
-		if t in ["salon", "dormitorio", "estudio", "pasillo", "biblioteca", "comedor", "vestibulo", "galeria"] and rng.randf() < 0.45:
+		# (quitadas: el usuario veía «plantas creciendo dentro de la casa»)
+		if false and t in ["salon"]:
 			_planta_muerta(m, r, rng)
 	# 6) la capa de 1974: lo que la familia usaba la última noche
 	for sala in OBJETOS_1974:

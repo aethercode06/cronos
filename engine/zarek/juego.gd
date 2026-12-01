@@ -163,9 +163,11 @@ func _ready() -> void:
 	var t_carga := Time.get_ticks_msec()
 	_environment()
 	mansion = ZarekMansion.new()
-	if not autotest and not shots:
+	if OS.get_environment("ZAREK_SEMILLA") != "":
+		mansion.partida_seed = int(OS.get_environment("ZAREK_SEMILLA"))  # pruebas con otra casa (también el bot)
+	elif not autotest and not shots:
 		mansion.partida_seed = randi() % 2000000000 + 1
-	elif OS.get_environment("ZAREK_SEMILLA") != "":
+	elif false:
 		mansion.partida_seed = int(OS.get_environment("ZAREK_SEMILLA"))  # pruebas con otra casa
 	add_child(mansion)
 	# en el teléfono, densidad media de bosque y objetos (la alta va a tirones)
@@ -287,6 +289,7 @@ func _ready() -> void:
 		["sal", "BENGALA", Vector2(-300, -290), 58.0],
 		["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
 		["disparar", "DISPARAR", Vector2(-470, -150), 60.0],
+		["golpear", "GOLPEAR", Vector2(-470, -300), 64.0],
 	]
 	add_child(touch)
 	tut = ZarekTutorial.new()
@@ -306,7 +309,7 @@ func _ready() -> void:
 
 # ---------------- preparación ----------------
 func _inputs() -> void:
-	var map := {"usar": [KEY_E, KEY_ENTER], "linterna": [KEY_F], "sal": [KEY_Q], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "disparar": [KEY_R], "diario": [KEY_TAB, KEY_M]}
+	var map := {"usar": [KEY_E, KEY_ENTER], "linterna": [KEY_F], "sal": [KEY_Q], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "disparar": [KEY_R], "golpear": [KEY_G, KEY_V], "diario": [KEY_TAB, KEY_M]}
 	for a in map:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
@@ -982,6 +985,7 @@ func _update_hud() -> void:
 		if not dfn.is_empty():
 			lbl_salt.text += "\nDefensa: " + " · ".join(dfn)
 		touch.set_visible_button("disparar", defensa.escopeta and defensa.cartuchos > 0 and state == "juego")
+		touch.set_visible_button("golpear", defensa.arma != "" and state == "juego")
 	# HUD mínimo: el cuadro de arriba (vidas, cordura, linterna, lo que llevas) solo sale cuando algo cambia, cuando
 	# la linterna o la cordura están bajas o un momento al entrar; el resto del tiempo la pantalla es solo la casa
 	var hk := "%s|%d|%d|%d|%s" % [lbl_salt.text, lives, int(sanity / 20.0), int(battery / 25.0), seals]
@@ -1066,7 +1070,7 @@ func _resumen_titulo() -> String:
 
 func _jugar(d: int) -> void:
 	dif = d
-	lives = [5, 3, 1][d]
+	lives = [6, 4, 2][d]  # más margen (el usuario: «Damián me mata muy rápido»)
 	salt = [3, 2, 1][d]
 	elena.rapidez = [0.85, 1.0, 1.15][d]
 	if d == 2:
@@ -1658,6 +1662,9 @@ func _play(delta: float) -> void:
 		_throw_salt()
 	if Input.is_action_just_pressed("disparar") and hidden_in.is_empty():
 		defensa.disparar()
+	if Input.is_action_just_pressed("golpear") and hidden_in.is_empty():
+		defensa.golpear()
+	defensa.mano_tick(delta)
 	if Input.is_action_just_pressed("diario"):
 		diario.abrir()
 	diario.tick(delta, false)
@@ -3059,6 +3066,12 @@ func _footsteps_above() -> void:
 
 ## Elena (falsa) cruza al fondo del pasillo y desaparece.
 func _glimpse(scripted: bool) -> void:
+	# la figura que cruzaba deprisa al fondo del pasillo ya no sale (el usuario: «pasa rápido por los pasillos
+	# entre paredes, está mal»): ahora solo se oye. A Damián se le ve de verdad en los encuentros (encuentros.gd).
+	sound_behind("susurro", 1.5)
+	sound_at("crujido", player.global_position + player.look_dir() * 6.0 + Vector3(0, 1, 0), -4.0)
+	sanity = maxf(0.0, sanity - 5.0)
+	return
 	if elena.visible and elena.global_position.distance_to(player.global_position) < 14.0:
 		return
 	var cam := player.camera

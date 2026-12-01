@@ -115,6 +115,7 @@ func _ready() -> void:
 	for lp in m.lamps:
 		m.set_lamp(lp, false)
 	var lives0 := g.lives
+	g.defensa.set_meta("sin_manos", true)   # sin arma y sin forcejeo a manos: esta prueba mira la captura
 	g.player.global_position = inside
 	g.elena.global_position = inside + Vector3(0, 0, -4.0)
 	g.elena.set_state(ZarekElena.S.CHASE)
@@ -266,6 +267,7 @@ func _ready() -> void:
 	var en_cajon := g.muebles_reg.filter(func(x): return String(x.botin) in ["cepo", "escopeta", "cartucho"] or String(x.botin).begins_with("arma:"))
 	_check(df.suelo.size() >= 1 and en_cajon.size() >= 3, "defensas repartidas (%d a la vista, %d en cajones)" % [df.suelo.size(), en_cajon.size()])
 	var vidas0: int = g.lives
+	df.remove_meta("sin_manos")
 	df.arma = "cuchillo"
 	g.elena.set_state(ZarekElena.S.CHASE)
 	g.elena.visible = true
@@ -274,6 +276,23 @@ func _ready() -> void:
 	var en_forcejeo: bool = g.state == "forcejeo"
 	await _wait(3.2)
 	_check(en_forcejeo and g.state == "juego" and df.arma == "" and g.lives == vidas0 and g.elena.heridas == 1, "forcejeo: se la clava y huye")
+	# golpear con el arma en la mano: lo aturde y el arma se gasta
+	await _wait(3.5)
+	df.arma = "martillo"
+	df.usos = 3
+	df._t_golpe = 0.0
+	g.elena.can_catch = false
+	g.elena.visible = true
+	g.elena.set_state(ZarekElena.S.CHASE)
+	g.elena.aturdido = 0.0
+	var fte: Vector3 = g.player.look_dir()
+	fte.y = 0
+	g.elena.global_position = g.player.global_position + fte.normalized() * 1.2
+	df.golpear()
+	await _wait(0.5)
+	_check(g.elena.aturdido > 0.0 and df.usos == 2, "golpear con el martillo lo aturde (usos %d)" % df.usos)
+	g.elena.can_catch = true
+	df.arma = ""
 	g.elena.vanish(60.0)
 	await _wait(3.2)
 	g.elena.can_catch = true

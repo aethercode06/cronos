@@ -24,6 +24,16 @@ func _ready() -> void:
 		var largo := 0.0
 		for i in range(1, ruta.size()):
 			largo += ruta[i - 1].distance_to(ruta[i])
+		# ¿lleva a algún sitio? sala (o el exterior) a cada lado y suelo debajo
+		var lado_a := m.room_at(a + Vector3(0, 0.5, 0))
+		var lado_b := m.room_at(b + Vector3(0, 0.5, 0))
+		var rq := PhysicsRayQueryParameters3D.create(c + Vector3(0, 0.3, 0), c + Vector3(0, -1.5, 0), 1)
+		var sh := space.intersect_ray(rq)
+		var suelo := (c.y + 0.3 - (sh.position as Vector3).y) if not sh.is_empty() else 99.0
+		var na: String = m.rooms[lado_a].name if lado_a >= 0 else "NADA"
+		var nb: String = m.rooms[lado_b].name if lado_b >= 0 else "NADA"
+		if lado_a < 0 or lado_b < 0 or lado_a == lado_b or suelo > 0.45:
+			print("PUERTA SIN SENTIDO @%.1f,%.1f,%.1f arco=%s  %s | %s  suelo a %.2f m" % [c.x, c.y, c.z, d.get("arco", false), na, nb, suelo])
 		var ok := ruta.size() > 0 and ruta[ruta.size() - 1].distance_to(pb) < 0.5 and largo < 3.2 and pa.distance_to(a) < 0.45 and pb.distance_to(b) < 0.45
 		if ok:
 			continue

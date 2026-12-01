@@ -38,6 +38,26 @@ var ciego := 0.0
 var quieto := 0.0
 ## Tras tropezar contigo sin haberte visto: un instante de ventaja antes de poder atraparte.
 var _gracia := 0.0
+## Damián no atrapa al instante: levanta el brazo (0,5 s) y agarra. Si en ese momento ya te has apartado, falla.
+var _agarre_t := 0.0
+func _intentar_atrapar() -> void:
+	if _agarre_t > 0.0 or not es_damian:
+		if not es_damian:
+			caught.emit()
+		return
+	_agarre_t = 0.5
+	play_anim("attack", 1.5)
+	var mi := _vanish_id
+	await get_tree().create_timer(0.5).timeout
+	_agarre_t = 0.0
+	if not is_inside_tree() or mi != _vanish_id or not can_catch or player_hidden or aturdido > 0.0:
+		return
+	var dd := Vector2(player.global_position.x - global_position.x, player.global_position.z - global_position.z).length()
+	if dd < 1.45 and absf(player.global_position.y - global_position.y) < 1.2 and not _muro_entre():
+		caught.emit()
+	else:
+		# falló el agarre: un momento de rabia antes de seguir
+		_gracia = 0.6
 var _t_sting := 0.0
 ## Veces que le han herido esta noche: aprende a cubrirse (forcejeos más difíciles).
 var heridas := 0
@@ -808,7 +828,7 @@ func _physics_process(delta: float) -> void:
 				quieto = 0.7
 				_gracia = 1.6
 			elif _gracia <= 0.0:
-				caught.emit()
+				_intentar_atrapar()
 	_creak_t -= delta
 	if _creak_t <= 0.0:
 		_creak_t = randf_range(5.0, 11.0)
@@ -983,7 +1003,7 @@ func _abrir_puerta(delta: float) -> bool:
 	if can_catch and state == S.CHASE and not player_hidden and _gracia <= 0.0:
 		var dd := Vector2(player.global_position.x - global_position.x, player.global_position.z - global_position.z).length()
 		if dd < 1.05 and absf(player.global_position.y - global_position.y) < 1.2 and not _muro_entre():
-			caught.emit()
+			_intentar_atrapar()
 	return true
 
 ## ¿Va a cruzar un paso especial (pasadizo, escalera de mano)? El final del paso está lejos en horizontal (el
