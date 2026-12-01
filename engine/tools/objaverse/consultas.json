@@ -1,6 +1,5 @@
 {
- "_nota": "brazos en primera persona con animaciones hechas por un animador (dic 2026)",
- "brazos_fps": {"k": ["fps arms", "first person arms", "fp arms", "fps hands", "first person hands", "viewmodel", "arms rig", "rigged arms", "hands rig"], "animado": true, "min_anim": 2, "n": 36, "max_caras": 150000},
- "linterna_fps": {"k": ["flashlight arms", "fps flashlight", "hand flashlight", "arms flashlight", "holding flashlight", "flashlight animation"], "animado": true, "n": 18, "max_caras": 150000},
- "armas_fps": {"k": ["fps shotgun", "shotgun arms", "fps knife", "knife arms", "fps axe", "fps melee", "crowbar fps", "fps pistol arms", "revolver arms"], "animado": true, "min_anim": 2, "n": 36, "max_caras": 150000}
+ "_nota": "puertas reales y brazos más realistas (dic 2026)",
+ "puertas": {"k": ["victorian door", "wooden door", "old door", "panel door", "interior door", "antique door", "door with frame"], "no": ["garage", "sliding", "glass", "modern", "car", "fridge", "cabinet", "metal", "scifi", "sci-fi", "steel", "prison"], "n": 42, "max_caras": 60000},
+ "brazos_reales": {"k": ["realistic arms", "realistic hands", "female arms", "woman arms", "female hands", "fps arms", "first person arms", "arms rigged", "hands rigged"], "no": ["robot", "mech", "zombie", "monster", "cartoon"], "n": 42, "max_caras": 120000}
 }
