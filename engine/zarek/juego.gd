@@ -442,7 +442,23 @@ func _flashlight() -> void:
 	flash_node.add_child(near)
 	# la mano de Sofía con la linterna (brazos «FREE FPS Arms with glove» y «Retro Style Flashlight», CC-BY):
 	# el modelo tiene el origen en el cristal y el haz hacia +Z; va en la capa 20 para que no haga sombra
-	var ps: PackedScene = load("res://zarek/modelos/sofia_mano.glb")
+	# brazos con esqueleto y animaciones (si están); si no, la mano fija de antes
+	brazos = ZarekBrazos.crear(self, flash_node) if OS.get_environment("MANO_VIEJA") == "" else null
+	var ps: PackedScene = null if brazos else load("res://zarek/modelos/sofia_mano.glb")
+	if brazos:
+		mano_fp = brazos.raiz
+	if brazos or ps:
+		pass
+	if brazos:
+		var lm0 := OmniLight3D.new()
+		lm0.light_cull_mask = 1 << 19
+		lm0.omni_range = 1.8
+		lm0.omni_attenuation = 0.8
+		lm0.light_energy = 0.55
+		lm0.light_color = Color(1.0, 0.86, 0.7)
+		lm0.position = Vector3(-0.22, 0.2, 0.4)
+		lm0.light_specular = 0.1
+		flash_node.add_child(lm0)
 	if ps:
 		mano_fp = ps.instantiate()
 		# la linterna apunta al frente; el brazo baja hacia la esquina de abajo a la derecha
@@ -1476,8 +1492,11 @@ var _t_mano := 0.0
 var _d_haz := 10.0
 var _exp_base := 0.0  # a qué distancia da el centro del haz (suavizado)
 var mano_fp: Node3D
+var brazos: ZarekBrazos
 var _mano_bob := 0.0
 func _update_flash(delta: float) -> void:
+	if brazos:
+		brazos.tick(delta)
 	if _alcance_linterna == 0.0:
 		_color_linterna = flash.light_color
 		_alcance_linterna = flash.spot_range
@@ -1487,7 +1506,8 @@ func _update_flash(delta: float) -> void:
 	_mano_bob += delta * (11.5 if corre else 7.5) * clampf(player.moving, 0.0, 1.0)
 	var bamb := Vector3(cos(_mano_bob * 0.5) * 0.012, absf(sin(_mano_bob * 0.5)) * -0.014, 0.0) * (2.2 if corre else 1.0) * clampf(player.moving, 0.0, 1.0)
 	var baja := 0.05 if corre else 0.0
-	flash_node.global_position = cam.global_position + cam.global_transform.basis * (Vector3(0.2, -0.18 - baja, -0.45) + bamb)
+	var lente := ZarekBrazos.LENTE if brazos else Vector3(0.2, -0.18, -0.45)
+	flash_node.global_position = cam.global_position + cam.global_transform.basis * (lente + Vector3(0, -baja, 0) + bamb)
 	# pegada a una puerta o una pared, la linterna (que va 45 cm por delante) quedaba al otro lado: alumbraba la sala
 	# de al lado y tú veías negro. Si entre los ojos y el cristal hay algo, la linterna se recoge hasta ese punto.
 	var pegada := false
@@ -2326,6 +2346,8 @@ func _use_portal(pt: Dictionary) -> void:
 func _a_la_mano(n: Node3D) -> void:
 	if n == null or not is_instance_valid(n):
 		return
+	if brazos and not brazos.ocupada():
+		brazos.accion("coger")
 	if autotest:
 		n.visible = false
 		return
@@ -2450,6 +2472,8 @@ func _registro_tick(delta: float) -> void:
 			_reg_hold = {}
 			bar_rit.visible = false
 			ZarekRegistro.abrir(mansion, x)
+			if brazos:
+				brazos.accion("cajon")
 			sound_at("cajon_abrir" if String(x.tipo) == "cajon" else ("armario" if ZarekSonido.hay("armario") else "puerta_rendija"), (x.pos as Vector3) + Vector3(0, 0.6, 0), -4.0)
 			elena.hear(player.global_position, 3.0)
 			match String(x.botin):
@@ -2557,6 +2581,8 @@ func fx_chispas(p: Vector3) -> void:
 ## Abierta → se cierra con cuidado y encaja el pestillo. Cada paso suena distinto y hace menos ruido que un portazo.
 func _mover_puerta(d: Dictionary) -> void:
 	var cerca: Vector3 = d.pos + Vector3(0, 1.1, 0)
+	if brazos and not brazos.ocupada():
+		brazos.accion("empujar")
 	if d.open:
 		mansion.set_door(d, false)
 		d["rigidez"] = 6.0
@@ -2800,6 +2826,8 @@ func _on_caught_madre() -> void:
 func _morir_atrapada(quien: ZarekElena = null) -> void:
 	if state in ["atrapado", "final", "muerte"]:
 		return
+	if brazos:
+		brazos.golpeada()
 	if quien == null:
 		quien = elena
 	var es_madre := quien != elena

@@ -13,7 +13,7 @@ extends Node
 const ARMAS := {
 	"atizador": {"nombre": "el atizador", "rompe": "El atizador se quedó doblado dentro de él.", "modelo": "w_atizador", "alcance": 2.0, "aturde": 2.2, "usos": 4, "rapidez": 0.95},
 	"cuchillo": {"nombre": "el cuchillo de cocina", "rompe": "El cuchillo se quedó clavado en su hombro.", "modelo": "w_cuchillo", "alcance": 1.45, "aturde": 1.6, "usos": 6, "rapidez": 0.55},
-	"martillo": {"nombre": "el martillo", "rompe": "Le partí algo con el martillo. El mango se rompió.", "modelo": "w_martillo", "alcance": 1.6, "aturde": 2.8, "usos": 3, "rapidez": 1.1},
+	"martillo": {"nombre": "el martillo", "rompe": "Le partí algo con el martillo. El mango se rompió.", "modelo": "w_martillo", "invertir": true, "alcance": 1.6, "aturde": 2.8, "usos": 3, "rapidez": 1.1},
 	"palanca": {"nombre": "la barra de hierro", "rompe": "La barra se me escapó de las manos y rodó escaleras abajo.", "modelo": "s_palanca", "alcance": 1.9, "aturde": 2.4, "usos": 5, "rapidez": 1.0},
 }
 ## Dónde puede haber un arma a la vista (sala → arma).
@@ -229,7 +229,23 @@ func empezar_forcejeo() -> void:
 	if arma != "":
 		_ver_arma(true)
 
+var _arma_en_brazos := ""
 func _ver_arma(v: bool) -> void:
+	# con los brazos de verdad el arma va en el puño izquierdo (hueso «arma»)
+	if j.brazos:
+		var t := arma if v else ""
+		if t != _arma_en_brazos:
+			_arma_en_brazos = t
+			var mod: Node3D = null
+			if t != "":
+				mod = _orientado(_modelo_arma(t), Vector3.UP)
+				if bool(ARMAS[t].get("invertir", false)):
+					var giro := Node3D.new()
+					giro.add_child(mod)
+					mod.rotation.x = PI   # la cabeza del martillo arriba
+					mod = giro
+			j.brazos.poner_arma(t, mod)
+		return
 	if v and _mano == null:
 		_mano = mano_con_arma(arma)
 		j.player.camera.add_child(_mano)
@@ -372,7 +388,10 @@ func _ganar_forcejeo() -> void:
 ## El arma siempre a la vista en la mano izquierda mientras la llevas, con su balanceo al andar.
 func mano_tick(delta: float) -> void:
 	_t_golpe = maxf(0.0, _t_golpe - delta)
-	var ver: bool = arma != "" and j.state == "juego" and j.hidden_in.is_empty()
+	var ver: bool = arma != "" and j.state in ["juego", "forcejeo"] and j.hidden_in.is_empty()
+	if j.brazos:
+		_ver_arma(ver)
+		return
 	if ver and _mano == null:
 		_ver_arma(true)
 	elif not ver and _mano and _forcejeo <= 0.0:
@@ -392,6 +411,14 @@ func golpear() -> void:
 		_ver_arma(true)
 	var a: Dictionary = ARMAS[arma]
 	_t_golpe = float(a.rapidez)
+	if j.brazos:
+		# la animación del brazo (amago, golpe y vuelta); el golpe llega a los 0,3 s
+		var vel := clampf(0.75 / maxf(0.55, float(a.rapidez)) * 0.9, 0.7, 1.3)
+		j.brazos.accion("golpe", vel)
+		j.sound_at("silbido" if ZarekSonido.hay("silbido") else "cortina", j.player.global_position + Vector3(0, 1.5, 0), -8.0)
+		await j.get_tree().create_timer(0.3 * 0.75 / vel).timeout
+		_resolver_golpe(a)
+		return
 	_golpeando = true
 	var tw := create_tween()
 	tw.tween_property(_mano, "position", _mano_base + POSE_AMAGO[0], 0.13).set_ease(Tween.EASE_OUT)
@@ -405,6 +432,9 @@ func golpear() -> void:
 	j.sound_at("silbido" if ZarekSonido.hay("silbido") else "cortina", j.player.global_position + Vector3(0, 1.5, 0), -8.0)
 	j.player.velocity *= 0.6
 	await j.get_tree().create_timer(0.2).timeout
+	_resolver_golpe(a)
+
+func _resolver_golpe(a: Dictionary) -> void:
 	var blanco := _blanco(float(a.alcance))
 	if blanco == null:
 		j.elena.hear(j.player.global_position, 4.0)
