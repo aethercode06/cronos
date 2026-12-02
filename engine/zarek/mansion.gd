@@ -245,7 +245,7 @@ func _optimizar() -> void:
 		if not (l is DirectionalLight3D):
 			(l as Light3D).distance_fade_enabled = true
 			# las bombillas pequeñas se apagan antes con la distancia (menos luces por objeto en el móvil)
-			(l as Light3D).distance_fade_begin = 14.0 if (l is OmniLight3D and (l as OmniLight3D).omni_range < 8.0) else 22.0
+			(l as Light3D).distance_fade_begin = 14.0 if (l is OmniLight3D and ((l as OmniLight3D).omni_range < 8.0 or l.has_meta("relleno"))) else 22.0
 			(l as Light3D).distance_fade_length = 6.0
 			(l as Light3D).distance_fade_shadow = 12.0
 
@@ -1722,6 +1722,10 @@ func door_near(p: Vector3, dist := 2.3, solo_puertas := false) -> Dictionary:
 ## llegan con un leve rebote y se asientan). `force` = de una patada: muy rápida y rebota contra la pared.
 ## Entreabierta (0,45 rad) sigue teniendo colisión: deja una rendija para asomarse, no para pasar.
 const PUERTA_RENDIJA := 0.45
+## Abierta del todo: unos 163°, con la bisagra en la cara de la pared del lado al que abre: la hoja queda echada
+## contra la pared (su canto a ~40 cm) y no sale perpendicular a media sala (antes, a 90° y con la bisagra en medio
+## del muro, la hoja abierta cortaba el paso junto a la puerta y se quedaba uno atascado entre ella y la pared).
+const PUERTA_ABIERTA := 2.85
 ## `desde`: quién la abre. La hoja gira siempre hacia el lado contrario (antes giraba siempre hacia el mismo lado y,
 ## la mitad de las veces, la puerta atravesaba a Sofía o a Damián al abrirse). Sin `desde`, se aparta de Sofía si
 ## está cerca; si no, gira hacia donde giró la última vez.
@@ -1731,9 +1735,14 @@ func set_door(d: Dictionary, open: bool, force := false, desde := Vector3.INF) -
 	if open and d.get("echado", false):
 		descorrer(d)  # quien la abre (Damián, la madre) se lleva el cerrojo por delante
 	var lado := _lado_apertura(d, desde) if open else float(d.get("lado", 1.0))
+	if open and absf(float(d.ang)) > 0.05:
+		lado = signf(float(d.ang))   # ya entreabierta: sigue abriéndose hacia el mismo lado
+		d["lado"] = lado
 	d.open = open
 	d["entre"] = false
-	d.target = (1.6 * lado if open else 0.0)
+	if open and absf(float(d.ang)) < 0.05:
+		_bisagra_al_lado(d, lado)
+	d.target = (PUERTA_ABIERTA * lado if open else 0.0)
 	# la hoja abierta sigue siendo sólida (pegada a la pared): antes se apagaba su colisión y Sofía y Damián
 	# la atravesaban al pasar rozando
 	d.shape.disabled = false
@@ -1751,16 +1760,20 @@ func _lado_apertura(d: Dictionary, desde: Vector3) -> float:
 		if pl is Node3D and is_instance_valid(pl) and (pl as Node3D).global_position.distance_to(d.pos) < 3.5:
 			desde = (pl as Node3D).global_position
 	var lado := float(d.get("lado", 1.0))
+	var por_quien := false
 	if desde != Vector3.INF:
 		var piv := d.pivot as Node3D
 		var lp := (desde - piv.global_position).rotated(Vector3.UP, -float(d.base))
 		if absf(lp.z) > 0.05:
 			lado = 1.0 if lp.z > 0.0 else -1.0
-	# como en una casa de verdad, las puertas que dan a un pasillo o a un sitio estrecho se abren hacia la sala, no
-	# hacia el pasillo (si no, la hoja abierta tapa medio pasillo). Si alguien está en ese lado, la hoja lo aparta
-	# al abrirse (`_empujar_con_hojas`).
-	var paso := _lado_paso(d)
-	if paso != 0.0:
+			por_quien = true
+	# si nadie la abre (las que empiezan abiertas, las que mueve la madre): hacia la sala y no hacia el pasillo,
+	# como en una casa de verdad. Si alguien la abre, siempre hacia el lado contrario a él (la hoja abierta queda
+	# echada contra la pared y apenas estorba).
+	var paso := 0.0 if por_quien else _lado_paso(d)
+	if por_quien:
+		pass
+	elif paso != 0.0:
 		lado = paso   # (con lado +1 la hoja barre el lado −Z): se abre hacia el lado contrario al pasillo
 	else:
 		var fondo := _fondo_lados(d)
@@ -1786,7 +1799,8 @@ func orientar_puertas_abiertas() -> int:
 			print("PUERTA_ABIERTA ", d.pos, " fondo ", _fondo_lados(d), " lado ", lado, " libre+ ", _barrido_libre(d, 1.0), " libre- ", _barrido_libre(d, -1.0), " base ", d.base)
 		if signf(float(d.ang)) != lado:
 			n += 1
-		d.ang = 1.6 * lado
+		_bisagra_al_lado(d, lado)
+		d.ang = PUERTA_ABIERTA * lado
 		d.target = d.ang
 		d["vel"] = 0.0
 		(d.pivot as Node3D).rotation.y = float(d.base) + float(d.ang)
@@ -1818,6 +1832,16 @@ func _lado_paso(d: Dictionary) -> float:
 		res = 0.0
 	d["lado_paso"] = res
 	return res
+
+## Pone la bisagra en la cara de la pared del lado hacia el que se abre la hoja (`lado` +1 barre el lado −Z local).
+func _bisagra_al_lado(d: Dictionary, lado: float) -> void:
+	if d.has("pivot2"):
+		return
+	var piv := d.pivot as Node3D
+	if not d.has("piv0"):
+		d["piv0"] = piv.position
+	var n := Vector3(0, 0, -1).rotated(Vector3.UP, float(d.base)) * lado
+	piv.position = (d.piv0 as Vector3) + n * (WT * 0.5 - 0.035)
 
 ## Cuánto sitio libre hay delante de la puerta a cada lado (x: lado −Z local, y: lado +Z), hasta 4 m.
 func _fondo_lados(d: Dictionary) -> Vector2:
@@ -1865,7 +1889,14 @@ func _empujar_con_hojas(d: Dictionary, v: float) -> void:
 		var fuera := rel - c
 		var dist := fuera.length()
 		if dist < 0.42 and fuera.dot(barre) > -0.05:
-			n.global_position += barre * (0.43 - dist)
+			var mov := barre * (0.43 - dist)
+			# nunca contra una pared: si el empujón lo mete en un muro, se le aparta a lo largo de la hoja
+			var esp := get_world_3d().direct_space_state
+			var o := n.global_position + Vector3(0, 1.0, 0)
+			var rq := PhysicsRayQueryParameters3D.create(o, o + mov.normalized() * (mov.length() + 0.35), 1)
+			if not esp.intersect_ray(rq).is_empty():
+				mov = Vector3.ZERO
+			n.global_position += mov
 
 ## ¿Puede la hoja girar hasta abierta del todo hacia `lado` sin atravesar nada sólido? (rayos desde la bisagra a
 ## 30°, 60° y 90°, a dos alturas)
@@ -1875,10 +1906,13 @@ func _barrido_libre(d: Dictionary, lado: float) -> bool:
 	var piv := d.pivot as Node3D
 	var esp := get_world_3d().direct_space_state
 	var largo := float(d.get("gap", 1.5)) - 0.1
-	for a in [0.52, 1.05, 1.6]:
+	var n := Vector3(0, 0, -1).rotated(Vector3.UP, float(d.base)) * lado
+	var p0: Vector3 = d.get("piv0", piv.position)
+	var bisagra: Vector3 = (piv.get_parent() as Node3D).global_transform * p0 + n * (WT * 0.5 + 0.03)
+	for a in [0.7, 1.4, 2.1, PUERTA_ABIERTA]:
 		var dir := Vector3(1, 0, 0).rotated(Vector3.UP, float(d.base) + a * lado)
 		for alto in [0.4, 1.6]:
-			var o := piv.global_position + Vector3(0, alto, 0) + dir * 0.15
+			var o := bisagra + Vector3(0, alto, 0) + dir * 0.15
 			var q := PhysicsRayQueryParameters3D.create(o, o + dir * (largo - 0.15), 1)
 			if not esp.intersect_ray(q).is_empty():
 				return false
@@ -1890,7 +1924,10 @@ func entreabrir(d: Dictionary, desde := Vector3.INF) -> void:
 		return
 	d.open = false
 	d["entre"] = true
-	d.target = PUERTA_RENDIJA * _lado_apertura(d, desde)
+	var lr := _lado_apertura(d, desde)
+	if absf(float(d.ang)) < 0.05:
+		_bisagra_al_lado(d, lr)
+	d.target = PUERTA_RENDIJA * lr
 	d.shape.disabled = false
 	d["rigidez"] = 4.5
 	d["freno"] = 4.2
@@ -5934,6 +5971,7 @@ func _iluminar_salas() -> void:
 			rel.shadow_enabled = false
 			rel.visible = false
 			rel.set_meta("e", rel.light_energy)
+			rel.set_meta("relleno", true)
 			add_child(rel)
 			l0["relleno"] = rel
 		for i in todas.size():
@@ -8161,7 +8199,7 @@ func _process(delta: float) -> void:
 			v = clampf(v, -8.0, 8.0)
 			d["vel"] = v
 			d.ang += v * delta
-			d.ang = clampf(d.ang, -1.75, 1.75)
+			d.ang = clampf(d.ang, -PUERTA_ABIERTA - 0.15, PUERTA_ABIERTA + 0.15)
 			if absf(v) > 0.05:
 				_empujar_con_hojas(d, v)
 			if absf(d.ang - d.target) < 0.002 and absf(v) < 0.01:

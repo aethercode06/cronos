@@ -33,6 +33,8 @@ func _ready() -> void:
 			if absf((d.pos as Vector3).y - g.player.global_position.y) > 4.0 and n_f > 0:
 				pass
 			g.mansion.set_door(d, false, false)
+			if OS.get_environment("FOTO_ABIERTA") != "":
+				g.mansion.set_door(d, true, false, (d.pos as Vector3) + Vector3(0, 0, 3) .rotated(Vector3.UP, float(d.base)))
 			var hor: bool = d.horiz
 			var dp: Vector3 = d.pos
 			var fd := float(OS.get_environment("FOTO_DIST")) if OS.get_environment("FOTO_DIST") != "" else 1.8
@@ -43,7 +45,7 @@ func _ready() -> void:
 			g.player.global_position = sitio + Vector3(0, 0.05, 0)
 			var to: Vector3 = dp - sitio
 			g.player.set_look(atan2(-to.x, -to.z), 0.0)
-			for f in 30:
+			for f in (180 if OS.get_environment("FOTO_ABIERTA") != "" else 30):
 				await get_tree().physics_frame
 			for mi in (d.pivot as Node3D).find_children("*", "MeshInstance3D", true, false):
 				var mm := mi as MeshInstance3D
