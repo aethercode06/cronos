@@ -57,6 +57,11 @@ func _ready() -> void:
 		if not d.is_empty():
 			var to: Vector3 = (d.pos as Vector3) - g.player.global_position
 			g.player.set_look(atan2(-to.x, -to.z), -0.05)
+	if OS.get_environment("OCULTAR") == "reales":
+		g.brazos.reales_modelo.visible = false
+	elif OS.get_environment("OCULTAR") == "todo":
+		g.brazos.raiz.visible = false
+		g.brazos.raiz.set_meta("no_ver", true)
 	var armas := ["", "hacha", "cuchillo", "martillo", "atizador", "palanca", "golpe"]
 	if OS.get_environment("ARMAS") != "":
 		armas = Array(OS.get_environment("ARMAS").split(","))
@@ -77,15 +82,41 @@ func _ready() -> void:
 			for f in 40:
 				await get_tree().physics_frame
 		if pantalla:
+			var c3: Camera3D = null
+			if OS.get_environment("CAM3P") != "":
+				# vista de fuera: desde la derecha y algo por encima de los ojos, mirando a los brazos
+				var pc: Camera3D = g.player.camera
+				c3 = Camera3D.new()
+				c3.fov = 60
+				c3.near = 0.01
+				g.add_child(c3)
+				var t := OS.get_environment("CAM3P").split(",")
+				var desde: Vector3 = pc.global_transform * Vector3(float(t[0]), float(t[1]), float(t[2]))
+				c3.global_position = desde
+				c3.look_at(pc.global_transform * Vector3(-0.1, -0.15, -0.35), pc.global_basis.y)
+				c3.make_current()
 			RenderingServer.render_loop_enabled = true
-			for f in 4:
+			for f in int(OS.get_environment("CUADROS") if OS.get_environment("CUADROS") != "" else "4"):
 				await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("/tmp/juego_%d_%s.jpg" % [n, a if a != "" else "linterna"], 0.9)
+			if c3:
+				c3.queue_free()
+				g.player.camera.make_current()
 			RenderingServer.render_loop_enabled = false
 		var b = g.brazos
 		var ci: Transform3D = g.player.camera.global_transform.affine_inverse()
+		if b.retarget and b._mango_l:
+			var tl: Transform3D = b.linterna.global_transform
+			print("CAMARA fov ", g.player.camera.fov, " keep ", g.player.camera.keep_aspect, " raiz_rel ", g.player.camera.global_transform.affine_inverse() * g.brazos.raiz.global_transform, " skel_rel ", g.player.camera.global_transform.affine_inverse() * g.brazos.skel.global_transform, " reales ", g.player.camera.global_transform.affine_inverse() * g.brazos.reales_modelo.global_transform)
+			print("LINTERNA eje_cam ", ci.basis * tl.basis.x.normalized(), " cola ", ci * (tl * Vector3(b._mango_l.x0, 0, 0)), " cristal ", ci * (tl * b._mango_l.lente), " vis ", b.linterna.is_visible_in_tree(), " mallas ", b.linterna.find_children("*", "MeshInstance3D", true, false).size(), " esc ", tl.basis.get_scale())
+		if b.retarget:
+			for L in ["L", "R"]:
+				if not (b.retarget.medida[L] as Dictionary).is_empty():
+					print("AGARRE ", a, ",juego,0 ", L, " ", JSON.stringify(b.retarget.medida[L]))
 		var _ih: int = g.brazos.skel.find_bone(g.brazos._hueso("Hand_L"))
 		var _ip: int = g.brazos.skel.find_bone(g.brazos._hueso("pec"))
+		var _iu: int = g.brazos.skel.find_bone(g.brazos._hueso("UpperArm_L"))
+		print("HOMBRO ", g.player.camera.global_transform.affine_inverse() * (g.brazos.skel.global_transform * g.brazos.skel.get_bone_global_pose(_iu)).origin, " raiz ", g.brazos.raiz.position, " pos ", g.brazos.ap_izq.current_animation_position, " moving ", g.player.moving)
 		print("MANO_L ", g.player.camera.global_transform.affine_inverse() * (g.brazos.skel.global_transform * g.brazos.skel.get_bone_global_pose(_ih)).origin, " pec ", g.player.camera.global_transform.affine_inverse() * (g.brazos.skel.global_transform * g.brazos.skel.get_bone_global_pose(_ip)).origin, " izq ", g.brazos.ap_izq.is_playing(), " ", g.brazos.ap_izq.current_animation, " cam_esc ", g.player.camera.global_transform.basis.get_scale())
 		if b._escopeta:
 			var o: Node3D = b._escopeta.get_child(0).get_child(0)

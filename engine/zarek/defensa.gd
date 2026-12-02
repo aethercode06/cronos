@@ -242,7 +242,7 @@ func _ver_arma(v: bool) -> void:
 			var mod: Node3D = null
 			if j.brazos is ZarekBrazosH:
 				# los brazos de animador colocan el arma ellos mismos (con su mango en el puño)
-				mod = _modelo_arma(t) if t != "" and t != "hacha" else null
+				mod = _modelo_arma(t) if t != "" else null
 			elif ZarekBrazos.DOS_MANOS.has(t):
 				# de dos manos: el modelo tal cual (los brazos saben dónde va cada mano)
 				mod = _modelo_arma(t)

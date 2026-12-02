@@ -474,6 +474,16 @@ func _flashlight() -> void:
 		lm0.rotation = Vector3(deg_to_rad(-55), deg_to_rad(-15), 0)
 		player.camera.add_child(lm0)
 		_luz_brazos = lm0
+		# relleno suave desde los ojos (el rebote de la linterna): sin él, el dorso de la mano y la manga que miran
+		# a la cámara salían negros y la mano de la linterna era una mancha
+		var lm1 := DirectionalLight3D.new()
+		lm1.light_cull_mask = 1 << 19
+		lm1.light_energy = 0.45
+		lm1.light_color = Color(0.85, 0.85, 0.9)
+		lm1.light_specular = 0.05
+		lm1.shadow_enabled = false
+		lm1.rotation = Vector3(deg_to_rad(-12), deg_to_rad(8), 0)
+		player.camera.add_child(lm1)
 	if ps:
 		mano_fp = ps.instantiate()
 		# la linterna apunta al frente; el brazo baja hacia la esquina de abajo a la derecha

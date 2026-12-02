@@ -17,7 +17,15 @@ const DESP_ESCOPETA := Vector3(-0.3, 0.08, 0.14)   # (la escopeta tendrá sus an
 ## dónde van los ojos en el modelo (unidades del modelo; probado en fotos con la cámara del juego)
 const OJO := Vector3(0, 1.42, -0.45)
 ## la mano izquierda se mueve un poco hacia dentro y arriba para que la linterna se vea (sin cambiar la forma del brazo)
-const DESP_IZQ := Vector3(0.3, 0.22, 0.05)
+var COLA_LINTERNA := _vec_env("COLA_LINTERNA", Vector3(-0.22, -0.16, -0.47))   # dónde se ve la cola de la linterna
+var _corr_l := Vector3.ZERO
+var HOMBRO_L := _vec_env("HOMBRO_L", Vector3(-0.2, -0.24, 0.0))
+var PALMA_LINTERNA := _vec_env("PALMA_LINTERNA", Vector3(-0.24, 0.02, -0.59))   # (la palma de la guía; la linterna queda ~18 cm más abajo)
+const DESP_IZQ0 := Vector3(0.3, 0.22, 0.05)
+var DESP_IZQ := _vec_env("DESP_IZQ", DESP_IZQ0)
+static func _vec_env(nombre: String, defecto: Vector3) -> Vector3:
+	var t := OS.get_environment(nombre).split(",", false)
+	return Vector3(float(t[0]), float(t[1]), float(t[2])) if t.size() == 3 else defecto
 ## el brazo derecho, algo más arriba y hacia dentro: en el móvil, abajo a la derecha están los botones
 const DESP_DCHA := Vector3(-0.22, 0.16, 0.0)
 ## escala del modelo (medida: así la mano mide 19 cm como una de verdad; la vista no cambia, se escala desde los ojos)
@@ -26,7 +34,7 @@ const ESCALA := 0.4655
 const MANGO_HACHA := Vector3(-4.0, 0.5, -3.8)
 ## cada arma: qué parte del largo (desde el extremo del mango) queda en el puño, y si va del revés
 const AGARRE := {"cuchillo": {"agarre": 0.18}, "martillo": {"agarre": 0.2, "invertir": true}, "atizador": {"agarre": 0.12},
-	"palanca": {"agarre": 0.12}, "escopeta": {"agarre": 0.3}}
+	"palanca": {"agarre": 0.12}, "escopeta": {"agarre": 0.3}, "hacha": {"agarre": 0.14}}
 const ANIM := {"reposo": "Tomahawk_IDLE", "andar": "Tomahawk_WALK", "correr": "Tomahawk_RUN",
 	"golpe": "Tomahawk_ATK1(hit)", "golpe2": "Tomahawk_ATK2(hit)"}
 
@@ -145,9 +153,21 @@ func _montar(cam: Camera3D) -> void:
 	mano_l.dedos_hacia = Vector3(0.1, -1, 0.15)
 	mano_l.desplazar = DESP_IZQ
 	skel.add_child(mano_l)
-	linterna = _modelo_linterna()
-	raiz.add_child(linterna)
-	mano_l.llevando = linterna
+	if retarget:
+		# agarre medido: el mango de la linterna contra la palma de los brazos reales y los dedos hasta tocarlo
+		_mango_l = ZarekMango.crear((load("res://zarek/objetos/linterna_retro.glb") as PackedScene).instantiate(), 0.3, false, 0.24)
+		linterna = _mango_l.nodo
+		raiz.add_child(linterna)
+		_capa(linterna)
+		# la linterna apunta al frente (un poco hacia el centro de la pantalla)
+		retarget.agarre["L"] = {"mango": _mango_l, "max_cruce": 90.0, "eje": func() -> Basis:
+			var cb := cam.global_basis
+			var x := (cb * Vector3(0.12, 0.04, -1.0)).normalized()
+			return Basis(x, cb.y, x.cross(cb.y))}
+	else:
+		linterna = _modelo_linterna()
+		raiz.add_child(linterna)
+		mano_l.llevando = linterna
 	# la mano derecha apuntando la escopeta (solo mientras la saca)
 	mano_r = ZarekManoCierra.new()
 	mano_r.lado = "R"
@@ -166,6 +186,13 @@ func _montar(cam: Camera3D) -> void:
 	if retarget:
 		skel.add_child(retarget)   # el último: copia la pose final de la guía
 
+var _mango_l: ZarekMango
+var _mango_r: ZarekMango
+func _capa(n: Node3D) -> void:
+	for g in n.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).layers = 1 << 19
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		(g as GeometryInstance3D).extra_cull_margin = 16384.0
 var reales_modelo: Node3D
 var reales_skel: Skeleton3D
 var retarget: ZarekRetarget
@@ -190,6 +217,9 @@ func _montar_reales() -> void:
 	var lr := _largo_mano(reales_skel, "L_wrist", "L_middle1")
 	if lr > 0.0:
 		reales_modelo.scale = Vector3.ONE * (lg / lr)
+	print_verbose("brazos reales: escala ", lg / maxf(lr, 0.0001))
+	if OS.get_environment("VER_ESCALA") != "":
+		print("ESCALA_REALES ", lg, " ", lr, " ", lg / maxf(lr, 0.0001))
 	retarget = ZarekRetarget.new()
 	retarget.destino = reales_skel
 
@@ -204,7 +234,12 @@ static func _largo_mano(sk: Skeleton3D, a: String, b: String) -> float:
 		if n.begins_with(b + "_"): ib = i
 	if ia < 0 or ib < 0:
 		return 0.0
-	var t := sk.global_transform
+	# (respecto a la raíz de los brazos, subiendo por los padres: global_transform no vale si aún no está en el árbol)
+	var t := Transform3D.IDENTITY
+	var n3: Node = sk
+	while n3 is Node3D and not (n3.get_parent() is Camera3D) and n3.get_parent() != null:
+		t = (n3 as Node3D).transform * t
+		n3 = n3.get_parent()
 	return ((t * sk.get_bone_global_rest(ib).origin) - (t * sk.get_bone_global_rest(ia).origin)).length()
 
 static func _es_izq(ruta: String) -> bool:
@@ -315,6 +350,31 @@ func poner_arma(tipo: String, mod: Node3D) -> void:
 		_arma_nodo = null
 	_arma_tipo = tipo
 	_oculta_r.oculto = tipo == ""
+	if retarget:
+		_hacha.visible = false
+		if _mango_r and is_instance_valid(_mango_r.nodo):
+			_mango_r.nodo.queue_free()
+		_mango_r = null
+		retarget.agarre["R"] = {}
+		if tipo == "":
+			if mod:
+				mod.queue_free()
+			return
+		if mod == null:
+			mod = (load("res://zarek/objetos/w_%s.glb" % tipo) as PackedScene).instantiate() if ResourceLoader.exists("res://zarek/objetos/w_%s.glb" % tipo) else null
+		if mod == null:
+			return
+		var ag: Dictionary = AGARRE.get(tipo, {})
+		_mango_r = ZarekMango.crear(mod, float(ag.get("agarre", 0.2)), bool(ag.get("invertir", false)), 0.0, tipo == "hacha")
+		raiz.add_child(_mango_r.nodo)
+		_capa(_mango_r.nodo)
+		var ib := skel.find_bone(_hueso("Tomahawk_Bone"))
+		retarget.agarre["R"] = {"mango": _mango_r, "eje": func() -> Basis:
+			var bb := (skel.global_transform * skel.get_bone_global_pose(ib)).basis.orthonormalized()
+			# el hueso del hacha: z hacia la cabeza, x hacia el filo
+			return Basis(bb.z, bb.x, bb.z.cross(bb.x))}
+		_arma_nodo = _mango_r.nodo
+		return
 	_hacha.visible = tipo == "hacha"
 	if tipo == "" or tipo == "hacha" or mod == null:
 		if mod:
@@ -348,14 +408,14 @@ func tick(delta: float) -> void:
 	# balanceo al andar (el brazo izquierdo hace el reposo; todo el conjunto se mece con el paso)
 	var paso := _t * (11.0 if corre else 7.0)
 	var bob := Vector3(cos(paso * 0.5) * 0.012, -absf(sin(paso * 0.5)) * 0.016, 0.0) * mov * (2.0 if corre else 1.0)
-	raiz.position = bob + Vector3(0, -0.2, 0.1) * rk
+	raiz.position = bob + Vector3(0.05, -0.3, 0.02) * rk   # recogida: baja (no hacia los ojos, que la manga tapaba media pantalla)
 	# la luz sale del cristal de la linterna
 	var cam: Camera3D = p.camera
 	var la := linterna.global_transform
-	var cristal := la.origin + la.basis.x.normalized() * float(linterna.get_meta("largo")) * 0.5 * _escala
+	var cristal := la * _mango_l.lente if _mango_l else la.origin + la.basis.x.normalized() * float(linterna.get_meta("largo")) * 0.5 * _escala
 	_lente = cam.global_transform.affine_inverse() * cristal
 	# arma de la derecha
-	if _arma_nodo:
+	if _arma_nodo and _mango_r == null:
 		_ajustar_en_puno(_arma_nodo)
 	# la escopeta
 	var con_escopeta := _escopeta_t > 0.0
@@ -379,8 +439,19 @@ func tick(delta: float) -> void:
 		linterna.visible = false
 		_lente = PECHO
 	else:
-		mano_l.palma_a = Vector3.INF
-		mano_l.llevando = linterna
+		# la palma de la linterna en un sitio fijo delante de los ojos (abajo a la izquierda, como en los juegos
+		# grandes): el hombro se ajusta para llegar; así se ve la mano y la linterna, no la manga
+		# (con una corrección que se ajusta sola mirando dónde ha quedado de verdad la cola de la linterna)
+		if _mango_l:
+			var cola_real: Vector3 = cam.global_transform.affine_inverse() * (linterna.global_transform * Vector3(_mango_l.x0, 0, 0))
+			_corr_l += (COLA_LINTERNA + raiz.position - cola_real) * minf(1.0, delta * 6.0)
+			_corr_l = _corr_l.limit_length(0.25)
+		mano_l.palma_a = cam.global_transform * (PALMA_LINTERNA + raiz.position + _corr_l) if _mango_l else Vector3.INF
+		if retarget:
+			# hombro izquierdo donde estaría el de verdad y el codo hacia abajo y afuera: la manga no tapa la vista
+			retarget.hombro_w["L"] = cam.global_transform * (HOMBRO_L + raiz.position)
+			retarget.codo_w["L"] = cam.global_basis * Vector3(-0.55, -0.8, 0.1)
+		mano_l.llevando = linterna if _mango_l == null else null
 		linterna.visible = true
 	# retroceso del disparo
 	_retroceso = move_toward(_retroceso, 0.0, delta * 3.0)

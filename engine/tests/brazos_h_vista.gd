@@ -41,7 +41,7 @@ func _ready() -> void:
 		var c := casos[n].split(",")
 		var t := c[0]
 		var mod: Node3D = null
-		if t != "" and t != "hacha":
+		if t != "":
 			mod = df._modelo_arma(t)
 		br.poner_arma(t, mod)
 		var an: String = br.ANIM.get(c[1], c[1])
@@ -51,20 +51,23 @@ func _ready() -> void:
 		br._una_vez = an if c[1].begins_with("golpe") else ""
 		for f in 4:
 			br.tick(0.016)
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("/tmp/bh_%d.png" % n)
-		if br.reales_skel:
-			var G: Skeleton3D = br.skel
-			var D: Skeleton3D = br.reales_skel
-			var ci := cam.global_transform.affine_inverse()
-			for par in [["Hand_R", "R_wrist"], ["Middle_Proximal_R", "R_middle1"], ["Index_Proximal_R", "R_point1"], ["Index_Intermediate_R", "R_point2"], ["Index_Distal_R", "R_point3"], ["Little_Proximal_R", "R_pink1"], ["Thumb_Proximal_R", "R_thumb1"], ["Thumb_Distal_R", "R_thumb3"]]:
-				var a := G.global_transform * G.get_bone_global_pose(br.retarget._buscar(G, par[0])).origin
-				var b := D.global_transform * D.get_bone_global_pose(br.retarget._buscar(D, par[1])).origin
-				print("PAR ", par, " guia ", ci * a, " real ", ci * b)
-		var ih := br.skel.find_bone(br._hueso("Hand_R"))
-		var ish := br.skel.find_bone(br._hueso("Shoulder_R"))
-		var _ih: int = br.skel.find_bone(br._hueso("Hand_L"))
-		var _ip: int = br.skel.find_bone(br._hueso("pec"))
-		print("MANO_L ", cam.global_transform.affine_inverse() * (br.skel.global_transform * br.skel.get_bone_global_pose(_ih)).origin, " pec ", cam.global_transform.affine_inverse() * (br.skel.global_transform * br.skel.get_bone_global_pose(_ip)).origin, " izq ", br.ap_izq.is_playing(), " ", br.ap_izq.current_animation, " cam_esc ", cam.global_transform.basis.get_scale())
-		print("FOTO ", casos[n], " lente ", br.lente(), " mano_r ", cam.global_transform.affine_inverse() * (br.skel.global_transform * br.skel.get_bone_global_pose(ih)).origin, " esc_hombro ", br.skel.get_bone_pose_scale(ish), " anim ", br.ap.current_animation, " vis_hacha ", br._hacha.visible, " arma ", br._arma_nodo.global_position if br._arma_nodo else Vector3.ZERO)
+			if DisplayServer.get_name() == "headless":
+				await get_tree().process_frame
+			else:
+				await RenderingServer.frame_post_draw
+		if DisplayServer.get_name() != "headless":
+			get_viewport().get_texture().get_image().save_png("/tmp/bh_%d.png" % n)
+		if br.retarget:
+			for L in ["L", "R"]:
+				if not (br.retarget.medida[L] as Dictionary).is_empty():
+					print("AGARRE ", casos[n], " ", L, " ", JSON.stringify(br.retarget.medida[L]))
+			if br._mango_l:
+				var ci: Transform3D = player.camera.global_transform.affine_inverse()
+				var tl: Transform3D = br.linterna.global_transform
+				var _ih: int = br.skel.find_bone(br._hueso("Hand_L"))
+				var _iu: int = br.skel.find_bone(br._hueso("UpperArm_L"))
+				print("MANO_L ", ci * (br.skel.global_transform * br.skel.get_bone_global_pose(_ih)).origin, " hombro ", ci * (br.skel.global_transform * br.skel.get_bone_global_pose(_iu)).origin, " raiz ", br.raiz.position, " ", br.ap_izq.current_animation, " ", br.ap_izq.current_animation_position)
+				print("CAMARA fov ", player.camera.fov, " keep ", player.camera.keep_aspect, " raiz_rel ", player.camera.global_transform.affine_inverse() * br.raiz.global_transform, " skel_rel ", player.camera.global_transform.affine_inverse() * br.skel.global_transform, " reales ", player.camera.global_transform.affine_inverse() * br.reales_modelo.global_transform)
+				print("LINTERNA cola ", ci * (tl * Vector3(br._mango_l.x0, 0, 0)), " cristal ", ci * (tl * br._mango_l.lente))
+		print("FOTO ", casos[n])
 	get_tree().quit()

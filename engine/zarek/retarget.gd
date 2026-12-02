@@ -8,9 +8,21 @@ extends SkeletonModifier3D
 ## Es lo mismo que tools/objaverse/brazos_reales_ver.py, que lo comprueba en Blender.
 
 var destino: Skeleton3D   # el esqueleto de los brazos reales
+## Lo que lleva cada mano: {"mango": ZarekMango, "eje": Callable → Basis del mundo (x = hacia la punta, y = arriba
+## del objeto)}. La mano NO se adapta al objeto a ojo: se coloca el mango contra la palma (a su radio + el grosor
+## de la palma) y cada falange se dobla alrededor de él hasta tocarlo (sin atravesarlo). Vacío = mano libre.
+var agarre := {"L": {}, "R": {}}
+## (opcional) hombro y hacia dónde va el codo, en el mundo: el hombro de un brazo de verdad está unos 20 cm por
+## debajo de los ojos y a un lado; el de la guía quedaba casi a la altura de los ojos y la manga tapaba la vista
+var hombro_w := {}
+var codo_w := {}
+## lo que mide la comprobación de agarre (tests/agarre_check): por mano, último fotograma
+var medida := {"L": {}, "R": {}}
 
 const DEDOS := [["thumb", "Thumb"], ["point", "Index"], ["middle", "Middle"], ["ring", "Ring"], ["pink", "Little"]]
 const SEG := ["Proximal", "Intermediate", "Distal"]
+# orden del agarre: el pulgar el último, porque se cierra por encima del índice
+const DEDOS_AGARRE := [["point", "Index"], ["middle", "Middle"], ["ring", "Ring"], ["pink", "Little"], ["thumb", "Thumb"]]
 var _g := {}   # nombre corto → índice en la guía
 var _d := {}   # nombre corto → índice en el destino
 var _rest := {}
@@ -69,6 +81,11 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var S0: Vector3 = pg.call("UpperArm" + L)
 		var Wt: Vector3 = pg.call("Hand" + L)
 		var Ep: Vector3 = pg.call("LowerArm" + L)
+		var Dinv0 := D.global_transform.affine_inverse()
+		if hombro_w.has(L):
+			S0 = Dinv0 * (hombro_w[L] as Vector3)
+		if codo_w.has(L):
+			Ep = S0.lerp(Wt, 0.5) + (Dinv0.basis * (codo_w[L] as Vector3)).normalized() * 0.1 / maxf(0.0001, D.global_transform.basis.get_scale().x)
 		var L1 := (D.get_bone_global_pose(b_elb).origin - D.get_bone_global_pose(b_arm).origin).length()
 		var L2 := (D.get_bone_global_pose(b_wr).origin - D.get_bone_global_pose(b_elb).origin).length()
 		var falta := (Wt - S0).length() - (L1 + L2) * 0.97
@@ -97,7 +114,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var R := _base(f_t, k_t) * _base(f_b, k_b).inverse()
 		var gw := D.get_bone_global_pose(b_wr)
 		D.set_bone_global_pose(b_wr, Transform3D(R.orthonormalized() * gw.basis, gw.origin))
-		# dedos
+		# dedos: primero como en la guía (gesto del animador) y, si lleva algo, cerrados alrededor del mango
 		for d in DEDOS:
 			for i in 3:
 				var b: int = _d[d[0] + str(i + 1) + L]
@@ -111,6 +128,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 					# la última falange sigue a la anterior (los ejes de los huesos de la guía no apuntan al hijo)
 					dir = (pg.call(d[1] + SEG[2] + L) as Vector3) - (pg.call(d[1] + SEG[1] + L) as Vector3)
 				_alinear(D, b, dir, hijo)
+		if not (agarre[L] as Dictionary).is_empty():
+			_agarrar(D, L, g, a_dest)
 
 static func _base(f: Vector3, k: Vector3) -> Basis:
 	k = (k - f * k.dot(f)).normalized()
@@ -126,3 +145,270 @@ func _alinear(D: Skeleton3D, b: int, hacia: Vector3, hijo: int) -> void:
 		return
 	var q := Quaternion(act.normalized(), hacia.normalized())
 	D.set_bone_global_pose(b, Transform3D(Basis(q) * g.basis, g.origin))
+
+# ---------------------------------------------------------------- agarre de verdad
+const PALMA := 0.021      # grosor de la palma (de los huesos a la piel), metros
+const DEDO := 0.0085      # medio grosor de un dedo
+const MAX_CRUCE := 25.0
+
+func _hand_frame(D: Skeleton3D, L: String) -> Dictionary:
+	var p := func(k: String) -> Vector3: return D.get_bone_global_pose(int(_d[k + L])).origin
+	var w: Vector3 = D.get_bone_global_pose(int(_d["wrist" + L])).origin
+	var p1: Vector3 = p.call("point1")
+	var p2: Vector3 = p.call("middle1")
+	var p3: Vector3 = p.call("ring1")
+	var p4: Vector3 = p.call("pink1")
+	var nud: Vector3 = (p1 + p2 + p3 + p4) * 0.25
+	var f := (nud - w).normalized()
+	var k := (p1 - p4).normalized()
+	k = (k - f * k.dot(f)).normalized()
+	return {"w": w, "nud": nud, "f": f, "k": k, "n0": f.cross(k).normalized()}
+
+func _agarrar(D: Skeleton3D, L: String, g: Skeleton3D, a_dest: Transform3D) -> void:
+	var ag: Dictionary = agarre[L]
+	var mg: ZarekMango = ag.mango
+	if mg == null or not is_instance_valid(mg.nodo):
+		return
+	var esc := D.global_transform.basis.get_scale().x   # metros por unidad del esqueleto
+	var hf := _hand_frame(D, L)
+	# hacia dónde mira la palma: hacia el mango del hacha que agarra la guía (mano derecha); la izquierda, al revés
+	var sgn := _signo_palma(g, a_dest)
+	if L == "L":
+		sgn = -sgn
+	var n: Vector3 = (hf.n0 as Vector3) * sgn
+	# eje deseado (el del gesto del animador), tumbado sobre el plano de la palma
+	var bw: Basis = ag.eje.call()
+	# (el eje viene en el mundo: al espacio de los brazos reales)
+	var Dinv := D.global_transform.basis.inverse()
+	var quiero := (Dinv * bw.x).normalized()
+	var a := (quiero - n * quiero.dot(n)).normalized()
+	if a.length() < 0.5:
+		a = hf.k
+	# en un agarre de fuerza el mango cruza la palma casi a lo largo de los nudillos (de la base del índice al talón
+	# de la mano): como mucho MAX_CRUCE grados con la línea de nudillos
+	var kk: Vector3 = hf.k
+	if kk.dot(a) < 0.0:
+		kk = -kk
+	var cruce := a.angle_to(kk)
+	var max_c: float = float(agarre[L].get("max_cruce", MAX_CRUCE))
+	if cruce > deg_to_rad(max_c):
+		a = kk.slerp(a, deg_to_rad(max_c) / cruce).normalized()
+	if a.dot(quiero) < 0.0:
+		a = -a
+	var r := mg.radio / esc
+	var centro: Vector3 = (hf.w as Vector3).lerp(hf.nud, 0.74)
+	var o := centro + n * (r + PALMA / esc)
+	# el objeto en el mundo: su eje X por `a`, su «arriba» como el del gesto, el punto del mango en `o`
+	var up := (Dinv * bw.y)
+	up = (up - a * up.dot(a)).normalized()
+	if up.length() < 0.5:
+		up = n
+	var B := Basis(a, up, a.cross(up)).orthonormalized()
+	var T_d := Transform3D(B, o)
+	var T_w := D.global_transform * T_d
+	T_w.basis = T_w.basis.orthonormalized()
+	mg.nodo.global_transform = Transform3D(T_w.basis, T_w.origin - T_w.basis * mg.punto)
+	# dedos alrededor del mango
+	var dist_eje := func(q: Vector3) -> float:
+		var v := q - o
+		return (v - a * v.dot(a)).length()
+	var objetivo := r + DEDO / esc
+	var contactos := 0
+	var penetra := 0
+	var vuelta := 0.0
+	var detalle := []
+	var flex := 1.0
+	var prev := Vector3.ZERO
+	for d in DEDOS_AGARRE:
+		if d[0] == "thumb":
+			var rp := _pulgar(D, L, o, a, r, esc)
+			contactos += rp.x
+			penetra += rp.y
+			detalle.append("pulgar_sobre_indice:%.1fcm" % rp.z)
+			continue
+		for i in 3:
+			var b: int = _d[d[0] + str(i + 1) + L]
+			var hijo: int = _d[d[0] + str(i + 2) + L]
+			if b < 0 or hijo < 0:
+				continue
+			var gp := D.get_bone_global_pose(b)
+			var cp := D.get_bone_global_pose(hijo).origin
+			# girar la falange alrededor de su articulación con el eje paralelo al mango: busca el ángulo en que
+			# la punta toca el mango (ni lo atraviesa ni queda en el aire), lo más cerca del gesto del animador
+			# hacia dónde se dobla el dedo (hacia la palma): depende del sentido del eje
+			# sentido en que el dedo rodea el mango: desde el lado donde está su nudillo, por delante (lejos de la
+			# palma) hacia el otro lado. Girar +ang alrededor de `a` lleva n hacia a×n: si el nudillo está en el lado
+			# +a×n, el dedo gira en negativo (y el pulgar, al otro lado, en positivo)
+			if i == 0:
+				var kn := gp.origin - o
+				flex = -1.0 if kn.dot(a.cross(n)) > 0.0 else 1.0
+			var mejor := 0.0
+			var coste := INF
+			var seg := cp - gp.origin
+			# dirección de referencia para no doblar el dedo hacia atrás ni más de lo que da la articulación:
+			# la falange anterior (o el dorso de la mano para la primera; el pulgar, su propia postura)
+			var ref: Vector3 = prev if i > 0 else (hf.f as Vector3 if d[0] != "thumb" else seg)
+			var lim: Vector2 = Vector2(-15.0, 105.0) if i > 0 else (Vector2(-25.0, 95.0) if d[0] != "thumb" else Vector2(-50.0, 70.0))
+			var ang := -PI
+			while ang < PI:
+				var q := Quaternion(a, ang)
+				var sv := q * seg
+				# polígono circunscrito: la falange toca el mango cerca de su mitad y las articulaciones quedan
+				# por fuera (así la siguiente aún puede apoyarse)
+				var tm := _tangente(gp.origin - o, sv, a)
+				var e := absf(tm.x - objetivo) + absf(tm.y - 0.5) * seg.length() * 0.25 + absf(ang) * 0.001 / esc
+				if tm.x < r + DEDO * 0.45 / esc:
+					e += 1.0
+				var dob := rad_to_deg(_angulo_en(ref, sv, a)) * flex
+				if dob < lim.x or dob > lim.y:
+					e += 0.5 + absf(dob - clampf(dob, lim.x, lim.y)) * 0.01
+				if e < coste:
+					coste = e
+					mejor = ang
+				ang += deg_to_rad(2.0)
+			D.set_bone_global_pose(b, Transform3D(Basis(Quaternion(a, mejor)) * gp.basis, gp.origin))
+			prev = D.get_bone_global_pose(hijo).origin - gp.origin
+			var dd: float = _tangente(gp.origin - o, prev, a).x
+			if absf(dd - objetivo) < 0.005 / esc:
+				contactos += 1
+			if dd < r * 0.85:
+				penetra += 1
+			detalle.append("%s%d:%+.1f/%d/%.1f" % [d[0].substr(0, 2), i + 1, (dd - objetivo) * esc * 100.0, int(rad_to_deg(mejor)), (cp - gp.origin).length() * esc * 100.0])
+	# corte: cada dedo proyectado en el plano perpendicular al mango (cm), para dibujarlo y revisarlo
+	var e1 := n
+	var e2 := a.cross(n)
+	var corte := {}
+	for d in DEDOS:
+		var pts := []
+		for i in 4:
+			var bi: int = _d.get(d[0] + str(i + 1) + L, -1)
+			if bi < 0:
+				continue
+			var v := D.get_bone_global_pose(bi).origin - o
+			pts.append([snappedf(v.dot(e1) * esc * 100.0, 0.01), snappedf(v.dot(e2) * esc * 100.0, 0.01), snappedf(v.dot(a) * esc * 100.0, 0.01)])
+		corte[d[0]] = pts
+	var vw := D.get_bone_global_pose(int(_d["hand" + L])).origin - o if _d.has("hand" + L) else (hf.w as Vector3) - o
+	corte["muñeca"] = [[vw.dot(e1) * esc * 100.0, vw.dot(e2) * esc * 100.0, vw.dot(a) * esc * 100.0]]
+	var vc := centro - o
+	corte["palma"] = [[vc.dot(e1) * esc * 100.0, vc.dot(e2) * esc * 100.0, vc.dot(a) * esc * 100.0]]
+	# cuánto rodea el índice el mango (de la base a la punta, alrededor del eje)
+	var base := D.get_bone_global_pose(int(_d["middle1" + L])).origin - o
+	var punta := D.get_bone_global_pose(int(_d["middle4" + L])).origin - o
+	base = base - a * base.dot(a)
+	punta = punta - a * punta.dot(a)
+	vuelta = rad_to_deg(base.angle_to(punta))
+	var Tn := mg.nodo.global_transform
+	var mano_w := D.global_transform * centro
+	var local := Tn.affine_inverse() * mano_w
+	medida[L] = {"desvio_grados": rad_to_deg(a.angle_to(quiero)), "mano_en_objeto": (local.x - mg.x0) / maxf(0.001, mg.largo), "contactos": contactos, "penetra": penetra, "vuelta_dedos": vuelta,
+		"palma_eje_cm": (centro - o).length() * esc * 100.0, "radio_cm": mg.radio * 100.0,
+		"detalle": " ".join(detalle), "corte": corte, "nudillos_eje_grados": rad_to_deg(acos(clampf(absf((hf.k as Vector3).dot(a)), 0.0, 1.0)))}
+
+# El pulgar en un agarre de fuerza (martillo, linterna): no va a lo largo del mango, se dobla por fuera y su yema
+# queda apoyada sobre el dorso de la falange media del índice (y del medio), cerrando el puño. IK de dos huesos
+# (falange proximal + distal) hasta ese punto, con la articulación hacia fuera.
+# Devuelve (contactos 0-3, atraviesa 0-3, distancia de la yema al sitio en cm)
+func _pulgar(D: Skeleton3D, L: String, o: Vector3, a: Vector3, r: float, esc: float) -> Vector3:
+	var b1: int = _d.get("thumb1" + L, -1)
+	var b2: int = _d.get("thumb2" + L, -1)
+	var b3: int = _d.get("thumb3" + L, -1)
+	var b4: int = _d.get("thumb4" + L, -1)
+	var i2: int = _d.get("point2" + L, -1)
+	var i3: int = _d.get("point3" + L, -1)
+	var m2: int = _d.get("middle2" + L, -1)
+	if b1 < 0 or b2 < 0 or b3 < 0 or b4 < 0 or i2 < 0 or i3 < 0:
+		return Vector3.ZERO
+	var radial := func(q: Vector3) -> Vector3:
+		var v := q - o
+		v = v - a * v.dot(a)
+		return v.normalized()
+	# sitio de la yema: sobre la falange media del índice (un poco hacia el medio), por fuera, apoyada
+	var mi: Vector3 = D.get_bone_global_pose(i2).origin.lerp(D.get_bone_global_pose(i3).origin, 0.55)
+	if m2 >= 0:
+		mi = mi.lerp(D.get_bone_global_pose(m2).origin, 0.25)
+	var T: Vector3 = mi + (radial.call(mi) as Vector3) * (2.0 * DEDO / esc)
+	# la base del pulgar se orienta un poco hacia el sitio (la metacarpiana se mueve poco)
+	var p1 := D.get_bone_global_pose(b1).origin
+	var p2 := D.get_bone_global_pose(b2).origin
+	var dir1 := (p2 - p1).normalized()
+	var quiere1 := (T - p1).normalized()
+	_alinear(D, b1, dir1.slerp(quiere1, 0.35), b2)
+	p2 = D.get_bone_global_pose(b2).origin
+	var l1 := (D.get_bone_global_pose(b3).origin - p2).length()
+	var l2 := (D.get_bone_global_pose(b4).origin - D.get_bone_global_pose(b3).origin).length()
+	# la yema (al 60 % de la última falange) va en T: se corrige el objetivo de la punta tres veces
+	var Tt := T + (T - p2).normalized() * l2 * 0.4
+	for it in 3:
+		var dv := Tt - p2
+		var dist := clampf(dv.length(), absf(l1 - l2) + 0.001, (l1 + l2) * 0.999)
+		var dn := dv.normalized()
+		var x := (l1 * l1 - l2 * l2 + dist * dist) / (2.0 * dist)
+		var h := sqrt(maxf(l1 * l1 - x * x, 0.0))
+		var pole: Vector3 = radial.call(p2.lerp(T, 0.5))
+		pole = (pole - dn * pole.dot(dn)).normalized()
+		var E := p2 + dn * x + pole * h
+		_alinear(D, b2, E - p2, b3)
+		_alinear(D, b3, (p2 + dn * dist) - E, b4)
+		var y := D.get_bone_global_pose(b3).origin.lerp(D.get_bone_global_pose(b4).origin, 0.6)
+		Tt += T - y
+	# medidas
+	var res := Vector3.ZERO
+	var objetivo := r + DEDO / esc
+	for par in [[b2, b3], [b3, b4]]:
+		var q0 := D.get_bone_global_pose(int(par[0])).origin
+		var q1 := D.get_bone_global_pose(int(par[1])).origin
+		var tm := _tangente(q0 - o, q1 - q0, a)
+		if tm.x < r * 0.85:
+			res.y += 1
+	var yema := D.get_bone_global_pose(b3).origin.lerp(D.get_bone_global_pose(b4).origin, 0.6)
+	res.z = (yema - T).length() * esc * 100.0
+	if res.z < 1.5:
+		res.x += 2
+	return res
+
+# distancia mínima al eje del mango de la línea central de una falange (de p a p + v)
+func _dist_min(p: Vector3, v: Vector3, dist_eje: Callable) -> float:
+	var m := INF
+	for k in [0.35, 0.55, 0.75, 0.9, 1.0]:
+		m = minf(m, float(dist_eje.call(p + v * k)))
+	return m
+
+# punto de la falange (de p a p + v, relativos al punto del mango) más cercano al eje `a`:
+# x = su distancia al eje, y = dónde cae en la falange (0 = articulación, 1 = punta)
+func _tangente(p: Vector3, v: Vector3, a: Vector3) -> Vector2:
+	var P := p - a * p.dot(a)
+	var V := v - a * v.dot(a)
+	var t := 0.0
+	if V.length_squared() > 1e-12:
+		t = clampf(-P.dot(V) / V.length_squared(), 0.0, 1.0)
+	return Vector2((P + V * t).length(), t)
+
+# ángulo con signo de u a v alrededor de `a` (en el plano perpendicular)
+func _angulo_en(u: Vector3, v: Vector3, a: Vector3) -> float:
+	var U := u - a * u.dot(a)
+	var V := v - a * v.dot(a)
+	return atan2(U.cross(V).dot(a), U.dot(V))
+
+var _sgn := 0.0
+func _signo_palma(g: Skeleton3D, a_dest: Transform3D) -> float:
+	# (se calcula cada vez: guardarlo la primera vez fallaba en la partida, porque esa primera vez la guía aún
+	# podía estar en su postura de reposo mientras cargaba y la palma de la linterna quedaba del revés)
+	# en la guía, la mano derecha rodea el mango del hacha: la palma mira hacia él
+	var ih := _buscar(g, "Hand_R")
+	var ib := _buscar(g, "Tomahawk_Bone")
+	if ih < 0 or ib < 0:
+		return 1.0
+	var pg := func(i: int) -> Vector3: return a_dest * g.get_bone_global_pose(i).origin
+	var w: Vector3 = pg.call(ih)
+	var q1: Vector3 = pg.call(int(_g["IndexProximalR"]))
+	var q2: Vector3 = pg.call(int(_g["MiddleProximalR"]))
+	var q3: Vector3 = pg.call(int(_g["RingProximalR"]))
+	var q4: Vector3 = pg.call(int(_g["LittleProximalR"]))
+	var nud: Vector3 = (q1 + q2 + q3 + q4) * 0.25
+	var f := (nud - w).normalized()
+	var k := (q1 - q4).normalized()
+	k = (k - f * k.dot(f)).normalized()
+	var n0 := f.cross(k)
+	var hacha: Vector3 = pg.call(ib)
+	_sgn = 1.0 if n0.dot(hacha - w.lerp(nud, 0.7)) > 0.0 else -1.0
+	return _sgn
