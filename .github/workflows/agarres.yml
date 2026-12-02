@@ -1,0 +1,27 @@
+name: Fotos de agarres reales (Openverse + MediaPipe)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["engine/tools/agarres/consultas.json", "engine/tools/agarres/buscar_fotos.py", ".github/workflows/agarres.yml"]
+permissions:
+  contents: write
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: engine/tools/agarres }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Instalar
+        run: pip install -q mediapipe==0.10.14 pillow numpy
+      - name: Buscar y detectar manos
+        run: python3 -u engine/tools/agarres/buscar_fotos.py engine/tools/agarres/consultas.json out
+      - name: Guardar en la rama aether-agarres
+        run: |
+          cd out && git init -q && git checkout -q -b aether-agarres
+          git config user.name "aether-ci" && git config user.email "ci@aethercode.local"
+          git add -A && git commit -qm "Agarres ${{ github.run_number }}" || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" aether-agarres

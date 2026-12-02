@@ -1,0 +1,9 @@
+{
+ "_nota": "fotos de manos agarrando cosas para copiar el agarre (dic 2026)",
+ "linterna": {"q": ["hand holding flashlight", "holding a flashlight", "flashlight in hand", "torch in hand dark"], "n": 24},
+ "martillo": {"q": ["hand holding hammer", "holding a hammer", "hammer in hand", "man holding hammer"], "n": 24},
+ "cuchillo": {"q": ["hand holding knife", "holding a knife", "knife in hand", "gripping knife"], "n": 24},
+ "barra": {"q": ["hand holding crowbar", "holding a crowbar", "hand gripping metal bar", "holding fireplace poker"], "n": 18},
+ "hacha": {"q": ["hand holding axe", "holding a hatchet", "hatchet in hand", "man holding axe"], "n": 24},
+ "escopeta": {"q": ["holding shotgun", "man holding shotgun", "pump shotgun hands", "shotgun shooting stance"], "n": 24}
+}
