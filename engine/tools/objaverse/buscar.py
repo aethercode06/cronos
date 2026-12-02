@@ -23,7 +23,11 @@ for cat, cfg in cons.items():
         if L not in ("by", "cc0"):
             continue
         txt = (a.get("name", "") + " " + " ".join(t["name"] for t in a.get("tags", []))).lower()
-        if not any(re.search(r"(?<![a-z])" + re.escape(k.strip()) + r"(?![a-z])", txt) for k in kws) or any(k in txt for k in excl):
+        if cfg.get("autor") and (a.get("user", {}).get("username", "") or "").lower() not in [x.lower() for x in cfg["autor"]]:
+            continue
+        if cfg.get("autor") and not kws:
+            pass
+        elif not any(re.search(r"(?<![a-z])" + re.escape(k.strip()) + r"(?![a-z])", txt) for k in kws) or any(k in txt for k in excl):
             continue
         if cfg.get("animado") and not (a.get("animationCount") or 0) >= cfg.get("min_anim", 1):
             continue

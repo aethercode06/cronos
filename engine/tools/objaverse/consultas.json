@@ -1,39 +1,12 @@
 {
- "_nota": "escopetas reales para la de Zarek (dic 2026): el usuario pide una escopeta real",
- "escopetas": {
-  "k": [
-   "double barrel shotgun",
-   "double-barrel shotgun",
-   "side by side shotgun",
-   "side-by-side shotgun",
-   "break action shotgun",
-   "hunting shotgun",
-   "shotgun",
-   "pump shotgun",
-   "remington 870",
-   "mossberg 500",
-   "winchester 1897",
-   "sawed off shotgun",
-   "lupara",
-   "coach gun"
+ "_nota": "agarres de animador con los MISMOS brazos (bumstrum) para copiar los dedos (dic 2026)",
+ "bumstrum": {
+  "k": [],
+  "autor": [
+   "bumstrum"
   ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "scifi",
-   "sci-fi",
-   "futuristic",
-   "toy",
-   "nerf",
-   "fortnite",
-   "cartoon",
-   "stylized",
-   "minecraft",
-   "pixel",
-   "fps arms",
-   "hands"
-  ],
-  "n": 48,
-  "max_caras": 150000
+  "no": [],
+  "n": 60,
+  "max_caras": 400000
  }
 }
