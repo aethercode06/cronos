@@ -1,1 +1,51 @@
-[]
+[
+ {
+  "clave": "e_anim_bumstrum2",
+  "uid": "c3d3cf425869463a84d650c15e3af0d2",
+  "nombre": "shotgun animated",
+  "autor": "bumstrum",
+  "licencia": "by"
+ },
+ {
+  "clave": "e_anim_bumstrum",
+  "uid": "226237e0f49c4f69a9fc5a78df6a236c",
+  "nombre": "shotgun animated",
+  "autor": "bumstrum",
+  "licencia": "by"
+ },
+ {
+  "clave": "e_remington31",
+  "uid": "9f64764395c54cc7a67fd8a29b9dbabf",
+  "nombre": "Classic Shotgun - Remington M31",
+  "autor": "minghau",
+  "licencia": "by"
+ },
+ {
+  "clave": "e_doble_schris",
+  "uid": "1e03c51ebc454aeba36ba1c575cff067",
+  "nombre": "12 Gauge Double Barrel Shotgun [Custom]",
+  "autor": "SchrisArt",
+  "licencia": "by"
+ },
+ {
+  "clave": "e_rem870_madera",
+  "uid": "3670589e70d144ef9d5563adfe119a60",
+  "nombre": "Remigton 870",
+  "autor": "alx-tr-jr-blr",
+  "licencia": "by"
+ },
+ {
+  "clave": "e_rem870_urpo",
+  "uid": "05dbb757fcfb4159a0980c1ab0bc6971",
+  "nombre": "Remington 870",
+  "autor": "Urpo",
+  "licencia": "by"
+ },
+ {
+  "clave": "e_corredera_jon",
+  "uid": "bec49e6f99e347cbb60e6390b2c4202c",
+  "nombre": "Shotgun",
+  "autor": "JonathanSteylaerts",
+  "licencia": "by"
+ }
+]
