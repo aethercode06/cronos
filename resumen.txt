@@ -1,0 +1,90 @@
+AUD props: 1887  muros: 1233
+AUD DUP boulder_01  A=/root/N/Zarek/@Node3D@23/@NavigationRegion3D@24/@Node3D@25/@Node3D@14742 pos (92.7887, -0.75, 40.28066)  B=/root/N/Zarek/@Node3D@23/@NavigationRegion3D@24/@Node3D@25/@Node3D@14746 pos (92.87083, -0.75, 39.97985) pA=Node3D pB=Node3D
+AUD flotando: 42
+AUD   flotando | x_cerdo_pig_carcass en Galería de servicio (1.43 m en el aire) @(106.0, -2.0, 77.0)
+AUD   flotando | x_restos_skeleton_gore_model en Galería de servicio (1.18 m en el aire) @(107.1, -2.1, 77.0)
+AUD   flotando | x_cerdo_lamb_in_carcass en Galería de servicio (1.78 m en el aire) @(108.2, -1.8, 77.0)
+AUD   flotando | x_cerdo_pig_carcass en Galería de servicio (1.43 m en el aire) @(111.6, -2.0, 77.0)
+AUD   flotando | candado_viejo en Capilla de la madre (0.75 m en el aire) @(130.1, -3.4, 113.5)
+AUD   flotando | candado_viejo en Capilla de la madre (1.19 m en el aire) @(130.1, -2.9, 113.5)
+AUD   flotando | lion_head en Vestíbulo y gran escalera (2.15 m en el aire) @(101.0, 2.4, 92.6)
+AUD   flotando | obj_jewelry_box_2 en Trofeos de Damián (2.37 m en el aire) @(96.7, 6.7, 73.5)
+AUD   flotando | x_cerdo_lamb_in_carcass en Despensa (1.98 m en el aire) @(112.2, 2.6, 97.2)
+AUD   flotando | x_cerdo_pig_carcass en Despensa (1.63 m en el aire) @(113.4, 2.4, 97.2)
+AUD   flotando | x_cerdo_lamb_in_carcass en Despensa (1.98 m en el aire) @(114.6, 2.6, 97.2)
+AUD   flotando | x_cerdo_pig_carcass en Despensa (1.63 m en el aire) @(115.8, 2.4, 97.2)
+AUD   flotando | x_cerdo_lamb_in_carcass en Despensa de la carne (1.98 m en el aire) @(120.0, 2.6, 95.6)
+AUD   flotando | x_cerdo_pig_carcass en Despensa de la carne (1.63 m en el aire) @(120.0, 2.4, 97.2)
+AUD   flotando | x_cerdo_lamb_in_carcass en Despensa de la carne (1.98 m en el aire) @(120.0, 2.6, 98.8)
+AUD   flotando | wooden_lantern_01 en Sala de calderas (2.49 m en el aire) @(111.6, -1.4, 97.2)
+AUD   flotando | pian_medieval_chandelier en Salón con chimenea (2.25 m en el aire) @(87.6, 2.8, 88.8)
+AUD   flotando | pian_medieval_chandelier en Salón de baile (2.25 m en el aire) @(104.4, 2.8, 76.8)
+AUD   flotando | pian_medieval_chandelier en Cocina (2.25 m en el aire) @(114.0, 2.8, 88.8)
+AUD   flotando | pian_medieval_chandelier en Antecocina (2.25 m en el aire) @(120.0, 2.8, 88.8)
+AUD   flotando | pian_medieval_chandelier en Vestíbulo y gran escalera (2.25 m en el aire) @(105.6, 2.8, 85.9)
+AUD   flotando | pian_medieval_chandelier en Biblioteca (2.25 m en el aire) @(87.6, 2.8, 76.8)
+AUD   flotando | pian_medieval_chandelier en Comedor formal (2.25 m en el aire) @(115.2, 2.8, 76.8)
+AUD   flotando | pian_medieval_chandelier en Sala de costura (2.25 m en el aire) @(94.8, 7.0, 87.6)
+AUD   flotando | pian_medieval_chandelier en Cuarto de plancha (2.25 m en el aire) @(115.2, 7.0, 88.8)
+AUD   flotando | pian_medieval_chandelier en Galería de retratos (2.25 m en el aire) @(105.6, 7.0, 84.0)
+AUD   flotando | pian_medieval_chandelier en Dormitorio de los padres (2.25 m en el aire) @(87.6, 7.0, 76.8)
+AUD   flotando | pian_medieval_chandelier en Cuarto de niños (2.25 m en el aire) @(109.2, 7.0, 76.8)
+AUD   flotando | pian_medieval_chandelier en Cuarto del hermano (2.25 m en el aire) @(112.8, 7.0, 76.8)
+AUD   flotando | e_bombilla_edison en Archivo (2.77 m en el aire) @(99.9, -1.4, 97.5)
+AUD   flotando | e_bombilla_edison en Capilla de la madre (2.61 m en el aire) @(129.9, -1.5, 111.9)
+AUD   flotando | e_bombilla_edison en Estudio del padre (2.63 m en el aire) @(95.1, 2.7, 77.1)
+AUD   flotando | e_bombilla_edison en Cuarto de servicio (2.96 m en el aire) @(123.9, 3.0, 77.1)
+AUD   flotando | e_bombilla_edison en Torre (2.72 m en el aire) @(87.9, 2.8, 97.5)
+AUD   flotando | e_bombilla_edison en Escalera de servicio (3.01 m en el aire) @(125.1, 3.1, 89.1)
+AUD   flotando | luz_colgante_jaula en Despensa de la carne (3.01 m en el aire) @(120.3, 3.2, 97.5)
+AUD   flotando | e_bombilla_edison en Bajada al sótano (2.76 m en el aire) @(125.1, 2.8, 97.5)
+AUD   flotando | e_bombilla_edison en Baño (2.77 m en el aire) @(117.9, 7.0, 77.1)
+AUD   flotando | e_bombilla_edison en Cuarto de la ropa blanca (3.06 m en el aire) @(123.9, 7.3, 77.1)
+AUD   flotando | luz_colgante_industrial en Torre (2.82 m en el aire) @(87.9, 7.2, 97.5)
+AUD   flotando | e_bombilla_edison en Cuarto de lectura (2.90 m en el aire) @(96.3, 7.2, 97.5)
+AUD   flotando | e_bombilla_edison en Escalera de servicio (2.53 m en el aire) @(123.9, 6.8, 89.1)
+AUD hundido: 6
+AUD   hundido | sweet_potato en Cocina (0.10 m bajo el suelo) @(116.6, -0.0, 90.4)
+AUD   hundido | obj_craft_teddy_bear_photogramme en Cuarto de niños (0.06 m bajo el suelo) @(104.4, 4.2, 73.5)
+AUD   hundido | bark_debris_01 en Túnel este (0.07 m bajo el suelo) @(140.0, -4.2, 89.5)
+AUD   hundido | bark_debris_01 en Túnel este (0.06 m bajo el suelo) @(142.6, -4.2, 99.4)
+AUD   hundido | bark_debris_01 en Túnel profundo (0.06 m bajo el suelo) @(99.8, -4.2, 110.4)
+AUD   hundido | e_bombilla_edison en Mirador de la torre (0.07 m bajo el suelo) @(87.9, 8.4, 97.5)
+AUD en_muro: 14
+AUD   en_muro | x_carnicero_sacrificial_hook en Galería de servicio (0.45 m dentro del muro) @(99.7, -3.1, 75.7) caja [P: (97.92637, -4.2, 73.92637), S: (3.547272, 2.2, 3.547272)] muro [P: (98.4, -4.2, 74.175), S: (2.399994, 4.0, 0.449997)]
+AUD   en_muro | terr_old_and_dusty_multi_crate_st en Archivo (0.21 m dentro del muro) @(96.2, -3.9, 102.6) caja [P: (95.67026, -4.2, 101.907), S: (1.059479, 0.528316, 1.296005)] muro [P: (93.6, -4.2, 102.975), S: (2.399994, 4.0, 0.449997)]
+AUD   en_muro | terr_old_and_dusty_multi_crate_st en Archivo (0.15 m dentro del muro) @(103.1, -3.9, 102.5) caja [P: (102.5703, -4.2, 101.852), S: (1.059479, 0.528316, 1.296005)] muro [P: (100.8, -4.2, 103.075), S: (2.399994, 4.0, 0.125)]
+AUD   en_muro | treasure_chest en Ático (vigas, baúles, muñecos tapados) (0.23 m dentro del muro) @(93.0, 8.7, 78.4) caja [P: (92.35104, 8.39781, 77.95704), S: (1.288162, 0.557751, 0.947464)] muro [P: (93.6, 8.4, 76.8), S: (0.225006, 3.299999, 2.399994)]
+AUD   en_muro | fancy_picture_frame_02 en Cuarto de Damián (0.19 m dentro del muro) @(101.0, 8.4, 77.0) caja [P: (100.812, 7.78721, 76.51422), S: (0.384171, 1.236691, 1.057274)] muro [P: (100.8, 8.4, 76.8), S: (0.225006, 3.299999, 2.399994)]
+AUD   en_muro | fancy_picture_frame_02 en Cuarto de Damián (0.23 m dentro del muro) @(100.3, 8.4, 78.3) caja [P: (99.78686, 7.78721, 78.08826), S: (1.057274, 1.236691, 0.384171)] muro [P: (100.575, 8.4, 76.8), S: (0.225006, 3.299999, 2.399994)]
+AUD   en_muro | fancy_picture_frame_02 en Cuarto de Damián (0.23 m dentro del muro) @(100.9, 8.4, 78.4) caja [P: (100.3656, 7.78721, 78.23528), S: (1.057274, 1.236691, 0.384171)] muro [P: (100.575, 8.4, 76.8), S: (0.225006, 3.299999, 2.399994)]
+AUD   en_muro | pian_dusty_old_piano en Ático (vigas, baúles, muñecos tapados) (0.22 m dentro del muro) @(94.7, 9.1, 75.5) caja [P: (94.04577, 8.4, 74.38023), S: (1.358093, 1.300419, 2.312546)] muro [P: (93.6, 8.4, 74.4), S: (2.399994, 3.299999, 0.225006)]
+AUD   en_muro | treasure_chest en Ático (vigas, baúles, muñecos tapados) (0.23 m dentro del muro) @(93.3, 8.7, 79.5) caja [P: (92.56618, 8.397568, 79.0625), S: (1.379303, 0.619722, 0.908813)] muro [P: (93.6, 8.4, 76.8), S: (0.225006, 3.299999, 2.399994)]
+AUD   en_muro | terr_creepy_lady_bust_statue_scan en Ático (vigas, baúles, muñecos tapados) (0.20 m dentro del muro) @(96.0, 8.7, 77.1) caja [P: (95.60336, 8.4, 76.80291), S: (0.709732, 0.600367, 0.629044)] muro [P: (93.6, 8.4, 76.8), S: (2.399994, 3.299999, 0.225006)]
+AUD   en_muro | terr_old_and_dusty_multi_crate_st en Ático (vigas, baúles, muñecos tapados) (0.23 m dentro del muro) @(93.7, 8.7, 77.5) caja [P: (92.71664, 8.4, 76.67299), S: (1.896194, 0.660395, 1.682434)] muro [P: (93.6, 8.4, 76.8), S: (2.399994, 3.299999, 0.225006)]
+AUD   en_muro | old_bed_frame en Ático (vigas, baúles, muñecos tapados) (0.23 m dentro del muro) @(95.8, 9.0, 80.4) caja [P: (95.14912, 8.396578, 79.08266), S: (1.221756, 1.204561, 2.702698)] muro [P: (93.6, 8.4, 81.37499), S: (2.399994, 3.299999, 0.225006)]
+AUD   en_muro | pian_dusty_old_piano en Trastero de los muebles (0.23 m dentro del muro) @(119.2, 9.1, 75.5) caja [P: (118.313, 8.4, 74.12407), S: (1.699356, 1.328588, 2.81665)] muro [P: (117.6, 8.4, 74.4), S: (2.399994, 3.299999, 0.225006)]
+AUD   en_muro | pian_dusty_old_piano en Trastero de los muebles (0.23 m dentro del muro) @(119.2, 9.1, 75.5) caja [P: (118.313, 8.413551, 74.12407), S: (1.699356, 1.315037, 2.81665)] muro [P: (117.6, 8.4, 74.4), S: (2.399994, 3.299999, 0.225006)]
+AUD dentro_de_otro: 16
+AUD   dentro_de_otro | cortina_gris ↔ treasure_chest (54 %) @(126.8, 0.2, 80.8)
+AUD   dentro_de_otro | cortina_floral ↔ s_aguamanil (44 %) @(126.8, 4.7, 98.7)
+AUD   dentro_de_otro | boulder_01 ↔ boulder_01 (94 %) @(92.7, -0.5, 40.3)
+AUD   dentro_de_otro | x_tortura_medieval_asset_19__cage ↔ x_huesos_skeleton (100 %) @(103.4, -3.5, 80.9)
+AUD   dentro_de_otro | obj_floor_globe ↔ pian_victorian_fire_place__free (100 %) @(88.3, 0.5, 72.6)
+AUD   dentro_de_otro | vict_antique_chair ↔ pian_old_wooden_grand_piano (44 %) @(107.2, 0.5, 81.2)
+AUD   dentro_de_otro | t_silla_ruedas_rota ↔ cardboard_box_01 (98 %) @(101.5, 0.2, 76.8)
+AUD   dentro_de_otro | ropa_heavy_worn_jacket ↔ ropa_gray_sweater (48 %) @(64.1, 1.6, 44.5)
+AUD   dentro_de_otro | ropa_a_fashionable_waistcoat ↔ ropa_gray_sweater (45 %) @(167.6, 1.6, 182.5)
+AUD   dentro_de_otro | ropa_gray_sweater ↔ ropa_victorian_vampire (36 %) @(114.8, -2.6, 102.5)
+AUD   dentro_de_otro | t_verja_hierro ↔ t_lap_coleccion (39 %) @(64.0, 0.5, 70.2)
+AUD   dentro_de_otro | t_verja_hierro ↔ t_lap_coleccion (39 %) @(66.1, 0.5, 70.2)
+AUD   dentro_de_otro | t_verja_hierro ↔ t_cripta (40 %) @(51.0, 0.7, 72.6)
+AUD   dentro_de_otro | t_verja_hierro ↔ t_cripta (64 %) @(51.0, 0.7, 74.6)
+AUD   dentro_de_otro | t_verja_hierro ↔ t_cripta (64 %) @(51.0, 0.7, 76.6)
+AUD   dentro_de_otro | t_verja_hierro ↔ t_cripta (40 %) @(51.0, 0.7, 78.6)
+AUD fuera: 1
+AUD   fuera | rusted_spade_01 @(108.0, -4.2, 102.7)
+AUD historia inalcanzable: 0 de 17
+AUD escondites tapados: 0
+AUD lógica: 0
+AUD FIN
