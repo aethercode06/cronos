@@ -292,9 +292,26 @@ func golpeada() -> void:
 ## Saca la escopeta un rato (para disparar): la derecha en la empuñadura, la izquierda bajo el cañón y la linterna al
 ## pecho. Al acabar vuelve el arma que llevaba.
 func sacar_escopeta(seg: float) -> void:
-	if reales_skel and OS.get_environment("ESCOPETA_MANOS") == "":
-		return   # pendiente: con los brazos reales la manga tapaba media pantalla
 	_escopeta_t = maxf(_escopeta_t, seg)
+	if retarget:
+		# con los brazos de verdad: la escopeta va fija delante (abajo a la derecha, apuntando al frente) y las dos
+		# manos van a ella con el mismo agarre que las demás armas (derecha en la garganta de la culata, izquierda
+		# en el guardamanos). La linterna, al pecho.
+		if _esc_mg == null:
+			var df := ZarekDefensa.new()
+			var mod := df._modelo_arma("escopeta")
+			df.free()
+			_esc_mg = ZarekMango.crear(mod, ESC_EMPU.x, false, 0.0, false)
+			raiz.add_child(_esc_mg.nodo)
+			for gi in _esc_mg.nodo.find_children("*", "GeometryInstance3D", true, false):
+				(gi as GeometryInstance3D).layers = 1 << 19
+				(gi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				(gi as GeometryInstance3D).extra_cull_margin = 16384.0
+		_esc_mg.nodo.visible = true
+		if _arma_nodo:
+			_arma_nodo.visible = false
+		_hacha.visible = false
+		return
 	if _escopeta == null:
 		var df := ZarekDefensa.new()
 		var mod := df._modelo_arma("escopeta")
@@ -304,6 +321,45 @@ func sacar_escopeta(seg: float) -> void:
 	if _arma_nodo:
 		_arma_nodo.visible = false
 	_hacha.visible = false
+
+# escopeta con los brazos de verdad: fracción del largo (desde la culata) y altura del centro del mango en el modelo
+# (Remington 870 de madera: medida con tests/perfil_arma.tscn y vista de lado)
+const ESC_EMPU := Vector3(0.235, 0.135, 0.022)   # garganta de la culata, detrás del guardamonte (x = fracción, y = altura, z = radio)
+const ESC_GUARDA := Vector3(0.635, 0.17, 0.024)  # la corredera de madera bajo el cañón
+var ESC_CULATA := _vec_env("ESC_CULATA", Vector3(0.2, -0.22, -0.05))    # la culata, en la cámara
+var ESC_APUNTA := _vec_env("ESC_APUNTA", Vector3(-0.07, 0.06, -1.0))    # hacia dónde apunta (al centro de la pantalla)
+var _esc_mg: ZarekMango
+var ESC_CRUCE := float(OS.get_environment("ESC_CRUCE")) if OS.get_environment("ESC_CRUCE") != "" else 35.0
+
+func _tick_escopeta(cam: Camera3D, con: bool) -> void:
+	if not con:
+		if _esc_mg.nodo.visible:
+			_esc_mg.nodo.visible = false
+			retarget.mano_obj.erase("L")
+			retarget.mano_obj.erase("R")
+			retarget.hombro_w.erase("R")
+			if _arma_nodo:
+				_arma_nodo.visible = true
+			_hacha.visible = _arma_tipo == "hacha"
+		return
+	var ct := cam.global_transform
+	var x := (ct.basis * ESC_APUNTA).normalized()
+	var y := ct.basis.y
+	y = (y - x * y.dot(x)).normalized()
+	var B := Basis(x, y, x.cross(y))
+	var mg := _esc_mg
+	var culata: Vector3 = ct * (ESC_CULATA + raiz.position)
+	mg.nodo.global_transform = Transform3D(B, culata - B * Vector3(mg.x0, ESC_EMPU.y, 0.0))
+	var pt := func(v: Vector3) -> Vector3: return mg.nodo.global_transform * Vector3(mg.x0 + mg.largo * v.x, v.y, 0.0)
+	var z := B.z   # a la derecha
+	# como los tiradores: la de atrás «dando la mano» a la garganta de la culata (palma en el costado, no por encima;
+	# el índice en el gatillo y el pulgar rodeándola) y la de delante con el guardamanos en diagonal por la palma y
+	# el índice estirado a lo largo, señalando
+	retarget.mano_obj["R"] = {"punto": pt.call(ESC_EMPU), "eje": x, "arriba": (z * 0.95 - y * 0.3).normalized(), "radio": ESC_EMPU.z, "codo": ct.basis * Vector3(0.6, -0.8, 0.1), "indice": "gatillo", "holgura": 0.012}
+	retarget.mano_obj["L"] = {"punto": pt.call(ESC_GUARDA), "eje": x, "arriba": (-y * 0.8 - z * 0.6).normalized(), "radio": ESC_GUARDA.z, "codo": ct.basis * Vector3(-0.3, -1.0, 0.1), "indice": "recto", "cruce": ESC_CRUCE}
+	retarget.hombro_w["R"] = ct * (Vector3(0.2, -0.24, 0.0) + raiz.position)
+	# (el izquierdo más afuera: el brazo cruza desde la izquierda hasta la corredera, sin tapar el centro)
+	retarget.hombro_w["L"] = ct * (Vector3(-0.27, -0.27, 0.04) + raiz.position)
 
 func _colocar_en_puno(mod: Node3D, tipo: String) -> Node3D:
 	var at := BoneAttachment3D.new()
@@ -419,7 +475,11 @@ func tick(delta: float) -> void:
 		_ajustar_en_puno(_arma_nodo)
 	# la escopeta
 	var con_escopeta := _escopeta_t > 0.0
-	if con_escopeta:
+	if _esc_mg:
+		_tick_escopeta(cam, con_escopeta)
+		if con_escopeta:
+			_escopeta_t -= delta
+	if con_escopeta and _esc_mg == null:
 		_escopeta_t -= delta
 		_ajustar_en_puno(_escopeta)
 	elif _escopeta and _escopeta.visible:
@@ -429,7 +489,11 @@ func tick(delta: float) -> void:
 		_hacha.visible = _arma_tipo == "hacha"
 	mano_r.peso = move_toward(mano_r.peso, 1.0 if con_escopeta else 0.0, delta * 6.0)
 	_oculta_r.oculto = _arma_tipo == "" and not con_escopeta
-	if con_escopeta:
+	if con_escopeta and _esc_mg:
+		mano_l.llevando = null
+		linterna.visible = false
+		_lente = PECHO
+	elif con_escopeta:
 		# la mano izquierda bajo el cañón (la linterna, al pecho)
 		var ori: Node3D = _escopeta.get_child(0).get_child(0)
 		var eje_z: Vector3 = _escopeta.global_transform.basis.z.normalized()

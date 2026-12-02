@@ -90,7 +90,9 @@ func preparar(m: ZarekMansion, muebles: Array, seed: int) -> void:
 
 ## Modelo del arma (Objaverse si está, si no hecho por código).
 func _modelo_arma(tipo: String) -> Node3D:
-	var ruta := "res://zarek/objetos/%s.glb" % String(ARMAS.get(tipo, {}).get("modelo", "w_" + tipo))
+	# (la escopeta del padre: una Remington 870 de madera de verdad; la de dos cañones de antes era de cajas negras
+	# al verse en primera persona)
+	var ruta := "res://zarek/objetos/%s.glb" % String(ARMAS.get(tipo, {}).get("modelo", "w_escopeta870" if tipo == "escopeta" else "w_" + tipo))
 	if ResourceLoader.exists(ruta):
 		if not _cache_modelos.has(ruta):
 			_cache_modelos[ruta] = load(ruta)

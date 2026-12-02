@@ -83,17 +83,24 @@ func _ready() -> void:
 				await get_tree().physics_frame
 		if pantalla:
 			var c3: Camera3D = null
-			if OS.get_environment("CAM3P") != "":
+			if OS.get_environment("CAM3P") != "" and OS.get_environment("CAM3P").split(";")[n % OS.get_environment("CAM3P").split(";").size()] != "-":
 				# vista de fuera: desde la derecha y algo por encima de los ojos, mirando a los brazos
 				var pc: Camera3D = g.player.camera
 				c3 = Camera3D.new()
 				c3.fov = 60
 				c3.near = 0.01
 				g.add_child(c3)
-				var t := OS.get_environment("CAM3P").split(",")
+				var lista := OS.get_environment("CAM3P").split(";")
+				var t := lista[n % lista.size()].split(",")
 				var desde: Vector3 = pc.global_transform * Vector3(float(t[0]), float(t[1]), float(t[2]))
 				c3.global_position = desde
-				c3.look_at(pc.global_transform * Vector3(-0.1, -0.15, -0.35), pc.global_basis.y)
+				var mira := Vector3(-0.1, -0.15, -0.35)
+				if OS.get_environment("CAM3P_MIRA") != "":
+					var ml := OS.get_environment("CAM3P_MIRA").split(";")
+					var mm := ml[n % ml.size()].split(",")
+					mira = Vector3(float(mm[0]), float(mm[1]), float(mm[2]))
+				c3.look_at(pc.global_transform * mira, pc.global_basis.y)
+				c3.fov = float(OS.get_environment("CAM3P_FOV")) if OS.get_environment("CAM3P_FOV") != "" else 60.0
 				c3.make_current()
 			RenderingServer.render_loop_enabled = true
 			for f in int(OS.get_environment("CUADROS") if OS.get_environment("CUADROS") != "" else "4"):
