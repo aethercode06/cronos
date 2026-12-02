@@ -276,6 +276,8 @@ func _recargar() -> void:
 func disparar() -> void:
 	if not escopeta or cartuchos <= 0:
 		return
+	if j.brazos is ZarekEnMano and j.brazos._escopeta_t > 0.0:
+		return   # aún está con el disparo anterior
 	cartuchos -= 1
 	var e: ZarekElena = j.elena
 	var p: Vector3 = j.player.global_position
@@ -289,8 +291,14 @@ func disparar() -> void:
 		j.brazos.accion("escopeta_disparo")
 		if cartuchos > 0:
 			j.get_tree().create_timer(0.8).timeout.connect(_recargar)
-	if j.brazos is ZarekBrazosH or j.brazos is ZarekEnMano:
-		# las mismas manos (o sin manos): la saca con las dos manos (la linterna al pecho), dispara y el retroceso la levanta
+	if j.brazos is ZarekEnMano:
+		# sin manos: la sube, dispara (fogonazo, humo, retroceso), corre la corredera y salta el cartucho vacío
+		j.brazos.preparar_bombeo(cartuchos > 0)
+		j.brazos.sacar_escopeta(1.75 if cartuchos > 0 else 1.25)
+		await j.get_tree().create_timer(0.3).timeout
+		j.brazos.accion("escopeta_disparo")
+	elif j.brazos is ZarekBrazosH:
+		# las mismas manos: la saca con las dos manos (la linterna al pecho), dispara y el retroceso la levanta
 		j.brazos.sacar_escopeta(2.2)
 		j.brazos.accion("escopeta_disparo")
 	# el arma aparece, retrocede y desaparece
@@ -471,6 +479,8 @@ func _resolver_golpe(a: Dictionary) -> void:
 		j.elena.hear(j.player.global_position, 4.0)
 		return
 	usos -= 1
+	if j.brazos is ZarekEnMano:
+		j.brazos.impacto()
 	var es_madre: bool = blanco != j.elena
 	blanco.aturdir(float(a.aturde) * (0.6 if es_madre else 1.0), "golpe")
 	blanco.repel(j.player.global_position)

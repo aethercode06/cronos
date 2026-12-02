@@ -73,7 +73,27 @@ func _ready() -> void:
 		armas = Array(OS.get_environment("ARMAS").split(","))
 	for n in armas.size():
 		var a: String = armas[n]
-		if a == "escopeta":
+		var cuadros_a := -1
+		if ":" in a:
+			# «disparo:18» = dispara y foto a los 18 fotogramas; «golpe:10»; «saca_martillo:6»
+			cuadros_a = int(a.split(":")[1])
+			a = a.split(":")[0]
+		if a == "disparo":
+			g.defensa.escopeta = true
+			g.defensa.cartuchos = 3
+			g.defensa.disparar()
+			for f in cuadros_a:
+				await get_tree().physics_frame
+		elif a.begins_with("saca_"):
+			g.defensa.arma = a.substr(5)
+			g.defensa.usos = 5
+			for f in cuadros_a:
+				await get_tree().physics_frame
+		elif a == "golpe" and cuadros_a >= 0:
+			g.defensa.golpear()
+			for f in cuadros_a:
+				await get_tree().physics_frame
+		elif a == "escopeta":
 			g.defensa.arma = ""
 			g.brazos.sacar_escopeta(30.0)
 			for f in 40:
@@ -111,7 +131,7 @@ func _ready() -> void:
 			RenderingServer.render_loop_enabled = true
 			for f in int(OS.get_environment("CUADROS") if OS.get_environment("CUADROS") != "" else "4"):
 				await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_jpg("/tmp/juego_%d_%s.jpg" % [n, a if a != "" else "linterna"], 0.9)
+			get_viewport().get_texture().get_image().save_jpg("/tmp/juego_%d_%s.jpg" % [n, (a if a != "" else "linterna") + ("_%d" % cuadros_a if cuadros_a >= 0 else "")], 0.9)
 			if c3:
 				c3.queue_free()
 				g.player.camera.make_current()
