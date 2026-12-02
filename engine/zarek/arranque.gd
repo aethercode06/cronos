@@ -84,7 +84,7 @@ func _bajar(j: Dictionary) -> void:
 	_barra.visible = true
 	var tmp := "user://parche_nuevo.pck"
 	_http.download_file = tmp
-	_http.timeout = 120.0
+	_http.timeout = 0.0   # sin límite: con 120 s los parches grandes no llegaban a bajar en datos móviles
 	_bajando = true
 	_http.request(str(j.url))
 	await _http.request_completed

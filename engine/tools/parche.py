@@ -16,7 +16,10 @@ REPO = "aethercode06/cronos"
 RAIZ = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
 ENG = os.path.join(RAIZ, "engine")
 NO_VAN = ("tests/", "tools/", "chronos/", "demo/", "assets/chronos/", "keys/", "branding/", ".godot/", "plantillas/",
-          "publicar/", "idiomas_src/")
+          "publicar/", "idiomas_src/",
+          # (los brazos con manos no se usan desde que el juego va sin manos: el arranque del APK corta las
+          # descargas a los 120 s, así que el parche tiene que ser pequeño)
+          "zarek/objetos/agarres_ref/", "zarek/modelos/brazos_", "zarek/modelos/sofia_brazos", "zarek/modelos/agarres_ref")
 NECESITAN_APK = ("project.godot", "export_presets.cfg", "zarek/arranque.gd", "zarek/arranque.tscn")
 
 
