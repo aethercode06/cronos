@@ -1,0 +1,35 @@
+OJO /home/runner/work/_temp/out/fotos/Pasillo_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_1
+OJO /home/runner/work/_temp/out/fotos/Pasillo_2
+OJO /home/runner/work/_temp/out/fotos/Dormitorio_de_los_padres_0
+OJO /home/runner/work/_temp/out/fotos/Dormitorio_de_los_padres_1
+OJO 001_ronda.jpg 65167 ms
+OJO /home/runner/work/_temp/out/fotos/Dormitorio_de_los_padres_2
+OJO /home/runner/work/_temp/out/fotos/Trofeos_de_Damián_0
+OJO /home/runner/work/_temp/out/fotos/Trofeos_de_Damián_1
+OJO /home/runner/work/_temp/out/fotos/Trofeos_de_Damián_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_niños_0
+OJO 002_ronda.jpg 42965 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_niños_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_niños_2
+OJO /home/runner/work/_temp/out/fotos/Baño_0
+OJO /home/runner/work/_temp/out/fotos/Baño_1
+OJO /home/runner/work/_temp/out/fotos/Baño_2
+OJO 003_ronda.jpg 39044 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_huéspedes_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_huéspedes_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_huéspedes_2
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_la_torre_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_la_torre_1
+OJO 004_ronda.jpg 31333 ms
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_la_torre_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_lectura_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_lectura_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_lectura_2
+OJO /home/runner/work/_temp/out/fotos/Escalera_de_servicio_0
+OJO 005_ronda.jpg 48124 ms
+OJO /home/runner/work/_temp/out/fotos/Escalera_de_servicio_1
+OJO /home/runner/work/_temp/out/fotos/Escalera_de_servicio_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_las_criadas_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_las_criadas_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_las_criadas_2

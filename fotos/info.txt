@@ -1,0 +1,5 @@
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":11.9,"estado":"juego","foto":"001_ronda.jpg","furia":3.0,"linterna":true,"pos":[87.7,4.2,76.8],"render_ms":65167,"sala":"dormitorio de los padres","t":6.0}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":7.4,"estado":"juego","foto":"002_ronda.jpg","furia":1.0,"linterna":true,"pos":[107.0,4.2,76.8],"render_ms":42965,"sala":"cuarto de niños","t":12.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":15.5,"estado":"juego","foto":"003_ronda.jpg","furia":0.0,"linterna":true,"pos":[87.6,4.2,87.6],"render_ms":39044,"sala":"cuarto de huéspedes","t":18.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":15.6,"estado":"juego","foto":"004_ronda.jpg","furia":0.0,"linterna":true,"pos":[96.0,0.0,92.4],"render_ms":31333,"sala":"pasillo de la torre","t":24.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":28.5,"estado":"juego","foto":"005_ronda.jpg","furia":0.0,"linterna":true,"pos":[125.5,0.0,88.8],"render_ms":48124,"sala":"escalera de servicio","t":30.1}
