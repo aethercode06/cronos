@@ -627,6 +627,53 @@ func _agarrar_ref(D: Skeleton3D, L: String, ag: Dictionary, hf: Dictionary, mg: 
 		print("DBGPALMA ", L, " lado ", lado_palma)
 	var Bm := Basis(hf.f as Vector3, hf.k as Vector3, palma_real * sz)
 	var hb: Dictionary = rf.huesos
+	# En las fotos (MediaPipe) el marco de la mano puede venir reflejado o con la palma al revés según la foto y la
+	# cámara: en vez de adivinarlo, se prueban las cuatro formas de ponerlo y se queda la que cierra los dedos
+	# ALREDEDOR del mango (apoyados a r + grosor del dedo y sin atravesarlo). Así no puede salir la mano abierta.
+	if rf.has("foto") and mg:
+		var r0: float = mg.radio / esc
+		var c0: Vector3 = (hf.w as Vector3).lerp(hf.nud, 0.74)
+		var mejor := INF
+		var Bmejor := Bm
+		for sk in [1.0, -1.0]:
+			for sn in [1.0, -1.0]:
+				var Bc := Basis(hf.f as Vector3, (hf.k as Vector3) * sk, (hf.n0 as Vector3) * sn)
+				var pd: Vector3 = (Bc * Vector3(0, 0, sz)).normalized()
+				var o0 := c0 + pd * (r0 + PALMA / esc)
+				var ax: Vector3 = hf.k
+				var coste := 0.0
+				for dd in ["point", "middle", "ring", "pink"]:
+					var p := D.get_bone_global_pose(int(_d[dd + "1" + L])).origin
+					for kk in [1, 2, 3]:
+						var cl := "%s%d" % [dd, kk]
+						var b0: int = _d.get(dd + str(kk) + L, -1)
+						var b1: int = _d.get(dd + str(kk + 1) + L, -1)
+						if b0 < 0 or b1 < 0 or not hb.has(cl):
+							continue
+						var ln := (D.get_bone_global_pose(b1).origin - D.get_bone_global_pose(b0).origin).length()
+						var v: Vector3 = Bc * _v3(hb[cl]) * ln
+						var tm := _tangente(p - o0, v, ax)
+						coste += absf(tm.x - (r0 + DEDO / esc))
+						if tm.x < r0 * 0.8:
+							coste += 1.0
+						p += v
+				if coste < mejor:
+					mejor = coste
+					Bmejor = Bc
+		Bm = Bmejor
+		# el objeto: apoyado en la palma, a lo largo de los nudillos (con el giro del gesto)
+		var pd2: Vector3 = (Bm * Vector3(0, 0, sz)).normalized()
+		rf = rf.duplicate()
+		var cl2: Vector3 = Bm.inverse() * ((c0 + pd2 * (r0 + PALMA / esc)) - (hf.w as Vector3)) / maxf(0.0001, ((hf.nud as Vector3) - (hf.w as Vector3)).length())
+		rf.centro = [cl2.x, cl2.y, cl2.z]
+		# (el objeto apunta hacia donde apunta el gesto: la linterna hacia delante, el martillo hacia arriba)
+		var ax2: Vector3 = hf.k
+		if ag.has("eje"):
+			var bwx: Vector3 = D.global_transform.basis.inverse() * (ag.eje.call() as Basis).x
+			if ax2.dot(bwx) < 0.0:
+				ax2 = -ax2
+		var ek := Bm.inverse() * ax2
+		rf.eje = [ek.x, ek.y, ek.z]
 	for d in ["point", "middle", "ring", "pink", "thumb"]:
 		for kk in [1, 2, 3]:
 			var clave := "%s%d" % [d, kk]

@@ -451,8 +451,11 @@ func _flashlight() -> void:
 		brazos = null
 	elif OS.get_environment("BRAZOS_VIEJOS") != "":
 		brazos = ZarekBrazos.crear(self, flash_node)
-	else:
+	elif OS.get_environment("CON_MANOS") != "":
 		brazos = ZarekBrazosH.crear(self, flash_node)
+	else:
+		# sin manos, como Granny: la linterna y el arma a la vista (las manos quedan para más adelante)
+		brazos = ZarekEnMano.crear(self, flash_node)
 	var ps: PackedScene = null if brazos else load("res://zarek/modelos/sofia_mano.glb")
 	if brazos:
 		mano_fp = brazos.raiz
@@ -1517,7 +1520,7 @@ var _t_mano := 0.0
 var _d_haz := 10.0
 var _exp_base := 0.0  # a qué distancia da el centro del haz (suavizado)
 var mano_fp: Node3D
-var brazos   # ZarekBrazosH (o ZarekBrazos con BRAZOS_VIEJOS)
+var brazos   # ZarekEnMano (sin manos); ZarekBrazosH con CON_MANOS=1, ZarekBrazos con BRAZOS_VIEJOS
 var _mano_bob := 0.0
 var _luz_brazos: Light3D
 func _update_flash(delta: float) -> void:

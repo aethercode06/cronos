@@ -112,6 +112,9 @@ func _ready() -> void:
 			RenderingServer.render_loop_enabled = false
 		var b = g.brazos
 		var ci: Transform3D = g.player.camera.global_transform.affine_inverse()
+		if b is ZarekEnMano:
+			print("FOTO ", a, " sin manos, lente ", b.lente())
+			continue
 		if b.retarget and b._mango_l:
 			var tl: Transform3D = b.linterna.global_transform
 			print("CAMARA fov ", g.player.camera.fov, " keep ", g.player.camera.keep_aspect, " raiz_rel ", g.player.camera.global_transform.affine_inverse() * g.brazos.raiz.global_transform, " skel_rel ", g.player.camera.global_transform.affine_inverse() * g.brazos.skel.global_transform, " reales ", g.player.camera.global_transform.affine_inverse() * g.brazos.reales_modelo.global_transform)

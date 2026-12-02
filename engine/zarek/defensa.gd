@@ -242,8 +242,8 @@ func _ver_arma(v: bool) -> void:
 		if t != _arma_en_brazos:
 			_arma_en_brazos = t
 			var mod: Node3D = null
-			if j.brazos is ZarekBrazosH:
-				# los brazos de animador colocan el arma ellos mismos (con su mango en el puño)
+			if j.brazos is ZarekBrazosH or j.brazos is ZarekEnMano:
+				# los brazos de animador (o la vista sin manos) colocan el arma ellos mismos
 				mod = _modelo_arma(t) if t != "" else null
 			elif ZarekBrazos.DOS_MANOS.has(t):
 				# de dos manos: el modelo tal cual (los brazos saben dónde va cada mano)
@@ -289,8 +289,8 @@ func disparar() -> void:
 		j.brazos.accion("escopeta_disparo")
 		if cartuchos > 0:
 			j.get_tree().create_timer(0.8).timeout.connect(_recargar)
-	if j.brazos is ZarekBrazosH:
-		# las mismas manos: la saca con las dos manos (la linterna al pecho), dispara y el retroceso la levanta
+	if j.brazos is ZarekBrazosH or j.brazos is ZarekEnMano:
+		# las mismas manos (o sin manos): la saca con las dos manos (la linterna al pecho), dispara y el retroceso la levanta
 		j.brazos.sacar_escopeta(2.2)
 		j.brazos.accion("escopeta_disparo")
 	# el arma aparece, retrocede y desaparece
