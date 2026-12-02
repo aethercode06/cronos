@@ -1,0 +1,171 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK paso materiales hasta 595 ms
+ZAREK paso casa hasta 1127 ms
+ZAREK     mallas de arboles 96 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 82 ms
+ZAREK     jardin 48 ms
+ZAREK   bosque 451 ms
+ZAREK paso exterior hasta 4288 ms
+ZAREK pasos abiertos sin puerta: 26 de 76
+ZAREK escondites: 27 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 74 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 13 de 38
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (117.6, 4.549913, 72.6095)
+ZAREK   ventana tapiada: (87.6, 0.0, 72.0) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 7
+ZAREK   tablón roto: (92.4, 0.0, 82.8)
+ZAREK terror: 46 calcomanías, 20 tablones que crujen (198 ms)
+ZAREK gore: 255 ms
+ZAREK ruina: 314 cosas (634 ms)
+ZAREK electricidad: 54 interruptores, cuadro sí
+ZAREK paso decorado hasta 7771 ms
+ZAREK oclusores: 725
+ZAREK paso fusion hasta 8556 ms
+ZAREK sacados del muro: 123
+ZAREK cruces resueltos: 111 muebles quitados
+ZAREK mesitas recolocadas: 6 de 12
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK asentar: bajados 189, cuadros pegados 0, quitados 0
+ZAREK: navmesh polígonos 1543
+ZAREK asentar: bajados 102, cuadros pegados 85, quitados 9
+ZAREK cruces resueltos: 119 muebles quitados
+ZAREK colgados en el aire quitados: 7
+ZAREK materiales corregidos: 41  duplicados evitados: 149
+ZAREK registro: 75 muebles para registrar, 18 con ruido
+ZAREK noche: 2 salas cerradas ["Cuarto de lectura", "Comedor formal"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:atizador", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 11586 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 39
+ZAREK objetos inalcanzables recolocados: 2
+ZAREK: mapa de navegación sincronizado tras 0 fotogramas
+ZAREK: navegación lista en 3.0 s
+ZAREK: habitaciones 61, sellos 5, armarios 33, lámparas 84, puertas 76, pasos 13
+  ok   navegación de Elena horneada
+  ok   8 gateras (agachada pasas, Damián no)
+  ok   5 atajos con cerrojo
+  ok   el cerrojo solo se descorre desde su lado
+  ok   conducto de la ropa (solo de bajada)
+  ok   objetos de la noche (5)
+  ok   cada objeto en un sitio con sentido
+  ok   cada noche se bloquea una salida distinta (3)
+  ok   el matadero existe
+  ok   armarios
+  ok   lámparas
+  ok   Damián llega al objeto en dormitorio de los padres
+  ok   Damián llega al objeto en sala de calderas
+  ok   Damián llega al objeto en salida a la cochera
+  ok   Damián llega al objeto en ático (vigas, baúles, muñecos tapados)
+  ok   Damián llega al objeto en cava de vinos
+  ok   Elena llega al Epicentro (primer piso)
+  ok   Elena baja al sótano
+  ok   empiezas en el bosque
+  ok   al entrar se cierra la puerta y el portón con cadena
+  ok   Elena despierta (INVESTIGATE)
+  ok   lámpara ilumina su habitación
+  ok   la sal la ahuyenta
+  ok   tras huir desaparece (o se va si le ves)
+ZAREK FPS 108 draws 0 prims 0 mem 1074 MB estado juego pos (106.0, 0.0, 99.0)
+ZAREK hundidos sacados: 44
+  ok   Elena te atrapa (vidas 2)
+ZAREK tensión: respiro
+  ok   Damián te cuelga en el matadero
+  ok   escondido en el armario no te ve
+ZAREK FPS 185 draws 0 prims 0 mem 1076 MB estado escondido pos (64.0, 0.0, 44.0)
+  ok   escondida no se cae atravesando el suelo
+  ok   sales del armario
+  ok   escondites bajo las camas (11)
+  ok   esconderse debajo de la cama
+  ok   el fonógrafo lo atrae
+  ok   las llaves de la camioneta están en la casa
+  ok   tablones para atrancar puertas
+  ok   sonidos reales y sustos de la historia cargados
+  ok   electricidad: interruptores, corte de luz y cuadro eléctrico
+ZAREK FPS 307 draws 0 prims 0 mem 1076 MB estado juego pos (122.0, 0.0, 73.0)
+  ok   puerta: rendija y luego abierta del todo
+  ok   muebles para registrar (93)
+  ok   registrar un mueble abre el cajón
+  ok   salas cerradas con llave (2) y sus llaves en cajones
+  ok   secretos de la familia escondidos (4)
+  ok   abrir una sala con su llave
+  ok   secreto guardado en el archivo
+  ok   Damián recuerda tus escondites
+  ok   tormenta: el trueno tapa los pasos
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+  ok   tensión: acecho y aparece cerca (19 m)
+ZAREK tensión: respiro
+  ok   tensión: respiro tras escapar
+ZAREK tensión: calma
+  ok   defensas repartidas (3 a la vista, 4 en cajones)
+ZAREK tensión: respiro
+ZAREK FPS 262 draws 0 prims 0 mem 1079 MB estado juego pos (95.0, 4.0, 94.0)
+  ok   forcejeo: se la clava y huye
+ZAREK FPS 273 draws 0 prims 0 mem 1079 MB estado juego pos (95.0, 4.0, 94.0)
+  ok   golpear con el martillo lo aturde (usos 2)
+ZAREK FPS 276 draws 0 prims 0 mem 1080 MB estado juego pos (95.0, 4.0, 94.0)
+  ok   trampa de caza: lo atrapa
+  ok   escopeta: lo derriba
+ZAREK tensión: respiro
+  ok   diario: objetivos, pistas y mapa
+  ok   pistas: vaga y luego exacta
+  ok   todas las noches posibles salen (5)
+ZAREK FPS 261 draws 0 prims 0 mem 1102 MB estado juego pos (95.0, 4.0, 94.0)
+  ok   puerta atrancada: aguanta y la rompe a golpes [true INVESTIGATE barr=0.0 ab=true atur=0.0 quieto=0.0 dist=1.7]
+  ok   celda: encadenada, clavo, argolla y cerradura
+  ok   bolsillos: caben 4 cosas
+  ok   objetos recogidos (5)
+  ok   la llave abre el cuarto de Damián
+  ok   poltergeist: una puerta se mueve sola
+  ok   ruido abajo: la madre grita y Damián acude (furia 0)
+ZAREK FPS 276 draws 0 prims 0 mem 1115 MB estado juego pos (106.0, 0.0, 99.0)
+  ok   con la furia al máximo, la madre se suelta
+  ok   la linterna hace retroceder a la madre (FLEE)
+  ok   la madre te muerde sin forcejeo [true vidas 1/2 damian=true mordida=true d=0.0 estado=juego]
+ZAREK FPS 253 draws 0 prims 0 mem 1115 MB estado juego pos (130.0, -4.0, 112.0)
+  ok   la madre arde en la capilla
+  ok   caja fuerte: solo con la fecha del diario de la madre (3/4)
+  ok   reloj puesto a las tres: el llavero del padre
+  ok   fusibles: el sótano a oscuras hasta ponerlos (8 lámparas)
+  ok   latas: suenan cuando él cruza la puerta
+  ok   palanca: la ventana tapiada se abre al jardín
+  ok   objetos para fabricar repartidos (6)
+  ok   dejar algo en el suelo desde los bolsillos
+  ok   vela encendida con una cerilla
+  ok   vendarse el tobillo
+  ok   empujar un mueble contra la puerta
+  ok   Damián nota la puerta que has dejado abierta
+  ok   escondites nuevos: cortinas y bañera (["armario", "cama", "cortina", "montaplatos", "bañera"])
+  ok   muñecas (6), 2 teléfonos y retratos (71)
+  ok   esconderse en la bañera y salir
+  ok   el flash de la Polaroid le ciega
+  ok   llamar al otro teléfono le atrae allí
+  ok   descolgar el teléfono
+  ok   sabe que Damián está al otro lado de la puerta
+  ok   echarle la llave con él dentro
+  ok   al final revienta la cerradura
+  ok   detrás de un retrato está la fecha de la caja fuerte
+  ok   el mapa de Damián apunta dónde está todo
+  ok   trampas de Damián: 3 cables con campanillas y 3 cepos
+  ok   agachada pasa el cable; de pie suenan las campanillas y él viene
+  ok   un cepo escondido te atrapa el pie y se abre manteniendo USAR
+  ok   romper una ventana abre un paso al jardín
+ZAREK FPS 302 draws 0 prims 0 mem 1105 MB estado juego pos (121.0, 8.0, 96.0)
+  ok   tutorial: se salta lo ya hecho (paso 4) y señala los botones
+  ok   sin gasolina la camioneta no sirve
+ZAREK FPS 266 draws 0 prims 0 mem 1105 MB estado final pos (49.0, 0.0, 120.0)
+  ok   final: FINAL VERDADERO: EL FUEGO
+ZAREK: tiempo de juego simulado 44.6 s
+ZAREK OK
+WARNING: 43 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
