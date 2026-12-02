@@ -3737,10 +3737,20 @@ func _cauce(r: Rect2, es_rio: bool) -> void:
 ## Reparte instancias en trozos de 16 m: cada trozo se recorta fuera de cámara, elige su nivel de detalle (LOD)
 ## según su distancia y desaparece más allá de «hasta» metros (la niebla lo tapa). Un solo MultiMesh gigante
 ## obligaba a dibujar todo el bosque con el detalle máximo.
+## ¿Cae este punto dentro de una sala de la casa o de la torre (planta baja o más arriba)? La vegetación del
+## bosque y del jardín no se pone ahí (antes salían helechos dentro de la torre, que sobresale de la casa).
+func _en_edificio(o: Vector3) -> bool:
+	for r in rooms:
+		if int(r.level) >= 0 and r.type != "jardin" and absf(o.y - float(r.y)) < 2.5 and (r.rect as Rect2).grow(-0.2).has_point(Vector2(o.x, o.z)):
+			return true
+	return false
+
 func _mm_trozos(malla: Mesh, xs: Array, sombra: bool, hasta: float, desde := 0.0) -> void:
 	var trozos := {}
 	for x in xs:
 		var o: Vector3 = (x as Transform3D).origin
+		if _en_edificio(o):
+			continue
 		var k := Vector2i(floori(o.x / 28.0), floori(o.z / 28.0))
 		if not trozos.has(k):
 			trozos[k] = []
@@ -5965,7 +5975,7 @@ func _iluminar_salas() -> void:
 			rel.position = Vector3(rc.get_center().x, y + 2.0, rc.get_center().y)
 			rel.omni_range = clampf(rc.size.length() * 0.95, 6.0, 18.0)
 			rel.omni_attenuation = 0.9
-			rel.light_energy = 1.5 if zona == "clara" else 0.4
+			rel.light_energy = 1.3 if zona == "clara" else 0.4
 			rel.light_color = Color(1.0, 0.86, 0.66)
 			rel.light_specular = 0.0
 			rel.shadow_enabled = false

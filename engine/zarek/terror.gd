@@ -53,6 +53,10 @@ static func _mat(nombre: String, rugosidad := 0.92) -> StandardMaterial3D:
 		mt.albedo_texture = load(ruta)
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mt.roughness = rugosidad
+	if nombre.begins_with("sangre_charco"):
+		# sangre fresca en el suelo: brilla con la linterna
+		mt.roughness = 0.22
+		mt.metallic_specular = 0.75
 	mt.cull_mode = BaseMaterial3D.CULL_BACK
 	mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_mats[nombre] = mt

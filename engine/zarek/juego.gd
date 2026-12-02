@@ -1422,7 +1422,7 @@ func _update_niebla(delta: float) -> void:
 		var ri := mansion.room_at(player.global_position)
 		if ri >= 0:
 			var z := String(mansion.rooms[ri].get("zona_luz", "penumbra"))
-			_amb_obj = {"clara": 1.0, "penumbra": 0.55, "oscura": 0.24}.get(z, 0.55)
+			_amb_obj = {"clara": 0.9, "penumbra": 0.55, "oscura": 0.24}.get(z, 0.55)
 	if dentro:
 		amb_sala = _amb_obj
 	_amb_sala = move_toward(_amb_sala, amb_sala, delta * 0.6)
