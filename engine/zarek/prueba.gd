@@ -197,10 +197,10 @@ func _ready() -> void:
 	pz["vel"] = 0.0
 	m.entreabrir(pz)
 	await _wait(2.5)
-	var rendija: bool = absf(float(pz.ang) - ZarekMansion.PUERTA_RENDIJA) < 0.08 and not pz.open and not pz.shape.disabled
+	var rendija: bool = absf(absf(float(pz.ang)) - ZarekMansion.PUERTA_RENDIJA) < 0.08 and not pz.open and not pz.shape.disabled
 	m.set_door(pz, true)
 	await _wait(2.5)
-	_check(rendija and absf(float(pz.ang) - 1.6) < 0.08, "puerta: rendija y luego abierta del todo")
+	_check(rendija and absf(absf(float(pz.ang)) - 1.6) < 0.08, "puerta: rendija y luego abierta del todo")
 	# registrar un mueble
 	_check(g.muebles_reg.size() >= 20, "muebles para registrar (%d)" % g.muebles_reg.size())
 	var mx: Dictionary = g.muebles_reg.filter(func(x): return String(x.tipo) != "")[0]
@@ -215,12 +215,20 @@ func _ready() -> void:
 		var sc: Dictionary = g.salas_cerradas[0]
 		var dl: Dictionary = sc.puerta
 		g.player.global_position = (dl.pos as Vector3) + Vector3(0, 0.05, 0)
+		# (los objetos que caigan junto a esa puerta se apartan un momento: el que esté más cerca se elige antes)
+		var apartados: Array = []
+		for so in m.seals:
+			if not so.taken and (so.pos as Vector3).distance_to(dl.pos) < 3.0:
+				apartados.append([so, so.pos])
+				so.pos = (so.pos as Vector3) + Vector3(500, 0, 0)
 		var sin_llave: String = g._target().get("kind", "")
 		g.llaves_salas.append(String(sc.nombre))
 		var con: String = g._target().get("kind", "")
 		g._use()
 		await _wait(1.5)
-		_check(sin_llave == "cerrada" and con == "abrir_llave" and not dl.locked and dl.open, "abrir una sala con su llave")
+		for ap in apartados:
+			ap[0].pos = ap[1]
+		_check(sin_llave == "cerrada" and con == "abrir_llave" and not dl.locked and dl.open, "abrir una sala con su llave (%s, %s, cerrada %s, abierta %s)" % [sin_llave, con, dl.locked, dl.open])
 	var antes_sec: Array = Aether.save.get_value(ZarekSecretos.CLAVE, []).duplicate()
 	Aether.save.set_value(ZarekSecretos.CLAVE, [])
 	g._secreto("k2")

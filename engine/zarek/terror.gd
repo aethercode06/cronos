@@ -78,6 +78,8 @@ static func _calco(m: ZarekMansion, nombre: String, centro: Vector3, normal: Vec
 	_n_calco = (_n_calco + 1) % 8
 	mi.transform = Transform3D(b, centro + z * (0.008 + _n_calco * 0.0018))
 	mi.sorting_offset = _n_calco * 0.01
+	if absf(z.y) < 0.5:
+		mi.set_meta("calco_pared", tam)   # se comprueba al final que tiene pared detrás (mansion.quitar_calcos_al_aire)
 	(padre if padre else m._house).add_child(mi)
 	return mi
 

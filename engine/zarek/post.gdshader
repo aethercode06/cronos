@@ -37,11 +37,11 @@ void fragment() {
 	float salto = step(0.985 - miedo * 0.05, hash1(floor(t * 24.0))) * miedo;
 	uv.x += (hash1(floor(t * 24.0) + 3.0) - 0.5) * 0.02 * salto;
 	// ondulación tipo calor/mareo con el miedo
-	uv += vec2(sin(uv.y * 18.0 + t * 2.3), cos(uv.x * 14.0 + t * 1.7)) * 0.0025 * miedo;
+	// (quitada: con la cordura baja las paredes salían onduladas y parecía un fallo del juego)
 	// distorsión de barril
 	vec2 c = uv - 0.5;
 	float r2 = dot(c, c);
-	uv = 0.5 + c * (1.0 + (distorsion + miedo * 0.05) * r2);
+	uv = 0.5 + c * (1.0 + (distorsion + miedo * 0.008) * r2);
 	c = uv - 0.5;
 	r2 = dot(c, c);
 	// aberración cromática en los bordes

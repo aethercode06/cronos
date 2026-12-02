@@ -160,7 +160,7 @@ func al_abrir_puerta(d: Dictionary) -> void:
 		e.quieto = 1.3
 		await get_tree().create_timer(1.3).timeout
 		if is_instance_valid(e):
-			m.set_door(d, true, true)
+			m.set_door(d, true, true, e.global_position)
 			e.last_seen = j.player.global_position
 			e._start_chase()
 			j.player.adrenalina = 3.5

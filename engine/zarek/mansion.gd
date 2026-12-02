@@ -1584,11 +1584,18 @@ func _door(c: Vector3, horiz: bool, level: int, ids: Array) -> void:
 			if pieza:
 				for mi in (pieza as Node3D).find_children("*", "MeshInstance3D", true, false):
 					(mi as MeshInstance3D).material_override = _mat.laton_viejo
+	var cadenas: Node3D = null
 	if locked:
-		# cerrada con cadenas y un candado viejo
-		box(Vector3(gap * 0.9, 0.06, 0.12), Vector3(gap * 0.5, 1.2, 0.05), _mat.metal, false, pivot)
-		box(Vector3(gap * 0.9, 0.06, 0.12), Vector3(gap * 0.5, 1.45, 0.05), _mat.metal, false, pivot)
-		_prop("candado_viejo", Vector3(gap * 0.5, 1.22, 0.12), 0.0, 1.4, false, pivot)
+		# cerrada con dos cadenas en aspa pegadas a la hoja y un candado viejo; se quitan al abrirla
+		# (antes eran dos barras de 12 cm de grueso que, con la puerta abierta, parecían tablones en el aire)
+		cadenas = Node3D.new()
+		cadenas.set_meta("no_fusionar", true)
+		pivot.add_child(cadenas)
+		for lado in [1.0, -1.0]:
+			for k in 2:
+				var b := box(Vector3(gap * 0.95, 0.022, 0.022), Vector3(gap * 0.5, 1.33, 0.045 * lado), _mat.metal, false, cadenas, false)
+				b.rotation.z = 0.22 if k == 0 else -0.22
+		_prop("candado_viejo", Vector3(gap * 0.5, 1.2, 0.07), 0.0, 1.4, false, cadenas)
 	# toda la hoja (madera, paneles, herrajes) en una malla por material: de ~12 llamadas de dibujo a 3
 	_fusionar_hijos(pivot)
 	# la hoja cerrada tapa lo que hay al otro lado: el teléfono no dibuja la sala de detrás
@@ -1615,10 +1622,11 @@ func _door(c: Vector3, horiz: bool, level: int, ids: Array) -> void:
 	var start_open := (not locked) and _rng.randf() < 0.65
 	var d := {"pivot": pivot, "shape": cs, "pos": c, "open": start_open, "locked": locked, "ang": 0.0, "target": 0.0,
 		"base": pivot.rotation.y, "snd": snd, "level": level, "horiz": horiz, "ids": ids, "gap": gap}
+	if cadenas:
+		d["cadenas"] = cadenas
 	if start_open:
 		d.ang = 1.6
 		d.target = 1.6
-		cs.disabled = true
 		pivot.rotation.y = d.base + d.ang
 	doors.append(d)
 
@@ -1714,28 +1722,175 @@ func door_near(p: Vector3, dist := 2.3, solo_puertas := false) -> Dictionary:
 ## llegan con un leve rebote y se asientan). `force` = de una patada: muy rápida y rebota contra la pared.
 ## Entreabierta (0,45 rad) sigue teniendo colisión: deja una rendija para asomarse, no para pasar.
 const PUERTA_RENDIJA := 0.45
-func set_door(d: Dictionary, open: bool, force := false) -> void:
+## `desde`: quién la abre. La hoja gira siempre hacia el lado contrario (antes giraba siempre hacia el mismo lado y,
+## la mitad de las veces, la puerta atravesaba a Sofía o a Damián al abrirse). Sin `desde`, se aparta de Sofía si
+## está cerca; si no, gira hacia donde giró la última vez.
+func set_door(d: Dictionary, open: bool, force := false, desde := Vector3.INF) -> void:
 	if d.is_empty() or d.get("arco", false) or (d.locked and open) or (open and float(d.get("barricada", 0.0)) > 0.0):
 		return
 	if open and d.get("echado", false):
 		descorrer(d)  # quien la abre (Damián, la madre) se lleva el cerrojo por delante
+	var lado := _lado_apertura(d, desde) if open else float(d.get("lado", 1.0))
 	d.open = open
 	d["entre"] = false
-	d.target = (1.6 if open else 0.0)
-	d.shape.disabled = open
+	d.target = (1.6 * lado if open else 0.0)
+	# la hoja abierta sigue siendo sólida (pegada a la pared): antes se apagaba su colisión y Sofía y Damián
+	# la atravesaban al pasar rozando
+	d.shape.disabled = false
 	d["speed"] = 9.0 if force else 3.2
 	d["rigidez"] = 70.0 if force else 9.0
 	d["freno"] = 7.0 if force else 5.2
 	if force:
-		d["vel"] = 7.0
+		d["vel"] = 7.0 * (lado if open else -signf(float(d.ang)) if absf(float(d.ang)) > 0.01 else 1.0)
+
+## +1 o −1: el sentido en que la hoja se aleja de `desde` (con ángulo positivo la hoja barre el lado −Z de la
+## puerta, en sus ejes de cerrada).
+func _lado_apertura(d: Dictionary, desde: Vector3) -> float:
+	if desde == Vector3.INF:
+		var pl = Aether.get("player")
+		if pl is Node3D and is_instance_valid(pl) and (pl as Node3D).global_position.distance_to(d.pos) < 3.5:
+			desde = (pl as Node3D).global_position
+	var lado := float(d.get("lado", 1.0))
+	if desde != Vector3.INF:
+		var piv := d.pivot as Node3D
+		var lp := (desde - piv.global_position).rotated(Vector3.UP, -float(d.base))
+		if absf(lp.z) > 0.05:
+			lado = 1.0 if lp.z > 0.0 else -1.0
+	# como en una casa de verdad, las puertas que dan a un pasillo o a un sitio estrecho se abren hacia la sala, no
+	# hacia el pasillo (si no, la hoja abierta tapa medio pasillo). Si alguien está en ese lado, la hoja lo aparta
+	# al abrirse (`_empujar_con_hojas`).
+	var paso := _lado_paso(d)
+	if paso != 0.0:
+		lado = paso   # (con lado +1 la hoja barre el lado −Z): se abre hacia el lado contrario al pasillo
+	else:
+		var fondo := _fondo_lados(d)
+		if fondo.x < 3.0 and fondo.y > fondo.x + 1.0:
+			lado = -1.0   # lado −Z (local) más estrecho: se abre hacia +Z
+		elif fondo.y < 3.0 and fondo.x > fondo.y + 1.0:
+			lado = 1.0
+	# si por ese lado la hoja chocaría con una pared o un mueble al abrirse, se abre hacia el otro
+	if not _barrido_libre(d, lado) and _barrido_libre(d, -lado):
+		lado = -lado
+	d["lado"] = lado
+	return lado
+
+## Las puertas que empiezan abiertas se colocan hacia el lado bueno (hacia la sala y no hacia el pasillo, y sin
+## atravesar paredes ni muebles): al construir la casa aún no había física para mirarlo.
+func orientar_puertas_abiertas() -> int:
+	var n := 0
+	for d in doors:
+		if d.get("arco", false) or not d.open or d.has("pivot2"):
+			continue
+		var lado := _lado_apertura(d, Vector3.INF)
+		if OS.get_environment("VER_PUERTAS") != "":
+			print("PUERTA_ABIERTA ", d.pos, " fondo ", _fondo_lados(d), " lado ", lado, " libre+ ", _barrido_libre(d, 1.0), " libre- ", _barrido_libre(d, -1.0), " base ", d.base)
+		if signf(float(d.ang)) != lado:
+			n += 1
+		d.ang = 1.6 * lado
+		d.target = d.ang
+		d["vel"] = 0.0
+		(d.pivot as Node3D).rotation.y = float(d.base) + float(d.ang)
+	return n
+
+## Si a un lado de la puerta hay un pasillo, una escalera o un rellano: +1 si está en el lado +Z local de la puerta,
+## −1 si en el −Z, 0 si no hay pasillo (o lo hay a los dos lados).
+const PASOS_ESTRECHOS := ["pasillo", "galería", "escalera", "rellano", "bajada", "recibidor", "antecomedor", "antecocina"]
+func _lado_paso(d: Dictionary) -> float:
+	if d.has("lado_paso"):
+		return float(d.lado_paso)
+	var res := 0.0
+	var n := Vector3(0, 0, 1).rotated(Vector3.UP, float(d.base))
+	var cuenta := 0
+	for k in [-1.0, 1.0]:
+		var p: Vector3 = (d.pos as Vector3) + n * k * 1.0 + Vector3(0, 0.5, 0)
+		var ri := room_at(p)
+		if ri < 0:
+			continue
+		var nom := String(rooms[ri].name).to_lower()
+		var es := String(rooms[ri].type) == "pasillo"
+		for w in PASOS_ESTRECHOS:
+			if nom.begins_with(w):
+				es = true
+		if es:
+			res = k
+			cuenta += 1
+	if cuenta != 1:
+		res = 0.0
+	d["lado_paso"] = res
+	return res
+
+## Cuánto sitio libre hay delante de la puerta a cada lado (x: lado −Z local, y: lado +Z), hasta 4 m.
+func _fondo_lados(d: Dictionary) -> Vector2:
+	if not is_inside_tree():
+		return Vector2(4, 4)
+	if d.has("fondo"):
+		return d.fondo
+	var esp := get_world_3d().direct_space_state
+	var n := Vector3(0, 0, 1).rotated(Vector3.UP, float(d.base))
+	var o: Vector3 = (d.pos as Vector3) + Vector3(0, 1.0, 0)
+	var res := Vector2(4, 4)
+	for k in 2:
+		var dir := n * (-1.0 if k == 0 else 1.0)
+		var q := PhysicsRayQueryParameters3D.create(o + dir * 0.2, o + dir * 4.0, 1)
+		var h := esp.intersect_ray(q)
+		var fd := 4.0 if h.is_empty() else (h.position as Vector3).distance_to(o)
+		if k == 0:
+			res.x = fd
+		else:
+			res.y = fd
+	d["fondo"] = res
+	return res
+
+## Mientras una hoja se mueve, aparta a Sofía y a quien la persiga si les va a pasar por encima (antes la puerta
+## les atravesaba el cuerpo al abrirse hacia ellos).
+func _empujar_con_hojas(d: Dictionary, v: float) -> void:
+	var piv := d.pivot as Node3D
+	var h := piv.global_position
+	var eje := Vector3(1, 0, 0).rotated(Vector3.UP, float(d.base) + float(d.ang))
+	var barre := Vector3(0, 0, -1).rotated(Vector3.UP, float(d.base) + float(d.ang)) * signf(v)
+	var quienes: Array = get_tree().get_nodes_in_group("zarek_cazador")
+	var pl = Aether.get("player")
+	if pl is Node3D:
+		quienes.append(pl)
+	for q in quienes:
+		var n := q as Node3D
+		if not is_instance_valid(n) or absf(n.global_position.y - h.y) > 1.5:
+			continue
+		var rel := n.global_position - h
+		rel.y = 0.0
+		var t := clampf(rel.dot(eje), 0.0, float(d.get("gap", 1.5)))
+		if t < 0.15:
+			continue
+		var c := eje * t
+		var fuera := rel - c
+		var dist := fuera.length()
+		if dist < 0.42 and fuera.dot(barre) > -0.05:
+			n.global_position += barre * (0.43 - dist)
+
+## ¿Puede la hoja girar hasta abierta del todo hacia `lado` sin atravesar nada sólido? (rayos desde la bisagra a
+## 30°, 60° y 90°, a dos alturas)
+func _barrido_libre(d: Dictionary, lado: float) -> bool:
+	if not is_inside_tree():
+		return true
+	var piv := d.pivot as Node3D
+	var esp := get_world_3d().direct_space_state
+	var largo := float(d.get("gap", 1.5)) - 0.1
+	for a in [0.52, 1.05, 1.6]:
+		var dir := Vector3(1, 0, 0).rotated(Vector3.UP, float(d.base) + a * lado)
+		for alto in [0.4, 1.6]:
+			var o := piv.global_position + Vector3(0, alto, 0) + dir * 0.15
+			var q := PhysicsRayQueryParameters3D.create(o, o + dir * (largo - 0.15), 1)
+			if not esp.intersect_ray(q).is_empty():
+				return false
+	return true
 
 ## Abre una rendija (despacio, con el crujido de las bisagras).
-func entreabrir(d: Dictionary) -> void:
+func entreabrir(d: Dictionary, desde := Vector3.INF) -> void:
 	if d.is_empty() or d.get("arco", false) or d.locked or float(d.get("barricada", 0.0)) > 0.0:
 		return
 	d.open = false
 	d["entre"] = true
-	d.target = PUERTA_RENDIJA
+	d.target = PUERTA_RENDIJA * _lado_apertura(d, desde)
 	d.shape.disabled = false
 	d["rigidez"] = 4.5
 	d["freno"] = 4.2
@@ -6081,45 +6236,45 @@ func _pickup(pos: Vector3, kind: String) -> void:
 # ---------------- pasos especiales ----------------
 func _portals() -> void:
 	print("ZAREK pasos abiertos sin puerta: %d de %d" % [arcos, doors.size()])
-	# escaleras de caracol: una sola escalera entera por tramo; arriba se llega al borde del hueco
+	# escaleras de caracol: una sola escalera de verdad (columna, peldaños en abanico, pasamanos) que sube de planta
+	# en planta; en cada planta el último peldaño queda justo delante del lado abierto de la barandilla, por donde
+	# se sale. Al usarla, Sofía sube o baja andando por los peldaños (juego.gd `_subir_caracol`).
 	var textos := [["subir por la escalera de caracol", "bajar por la escalera de caracol"], ["subir al mirador de la torre", "bajar de la torre"], ["subir al ático", "bajar del ático"]]
+	var tramos: Array = []   # por tramo: {abajo, y0, y1, a0, a1, eje_ab, eje_ar, hacia}
 	for i in CARACOLES.size():
 		var c: Array = CARACOLES[i]
 		var abajo := _caracol_centro(c)
 		var y_arriba := lvl_y(int(plan[c[3]].nivel))
-		# las dos de la torre van una encima de otra: se dibuja UNA escalera que sube del todo (planta baja → primer
-		# piso → mirador) atravesando el hueco del primer piso. Antes la de arriba arrancaba flotando sobre el hueco.
-		var sigue: bool = i + 1 < CARACOLES.size() and CARACOLES[i + 1][0] == c[3] and is_equal_approx(float(CARACOLES[i + 1][1]), float(c[1])) and is_equal_approx(float(CARACOLES[i + 1][2]), float(c[2]))
+		var eje := _salida_caracol(abajo, y_arriba)
+		# por dónde se entra abajo: si este tramo sigue a otro, por donde salía el de abajo
 		var continua: bool = i > 0 and CARACOLES[i - 1][3] == c[0] and is_equal_approx(float(CARACOLES[i - 1][1]), float(c[1])) and is_equal_approx(float(CARACOLES[i - 1][2]), float(c[2]))
-		if not continua:
-			var tope := lvl_y(int(plan[CARACOLES[i + 1][3]].nivel)) if sigue else y_arriba
-			_caracol(abajo, tope - abajo.y)
-		# punto de llegada arriba: junto al hueco, hacia el interior de la sala de arriba
-		var sala := room_at(Vector3(abajo.x, y_arriba + 0.5, abajo.z))
-		var hacia := Vector3(1, 0, 0)
-		if sala >= 0:
-			var cr: Vector2 = (rooms[sala].rect as Rect2).get_center()
-			var hc := Vector3(cr.x - abajo.x, 0, cr.y - abajo.z)
-			if hc.length() > 0.3:
-				hacia = hc.normalized()
-			else:
-				# la escalera está en el centro de la sala (la torre): se sale hacia la puerta más cercana.
-				# Antes la dirección quedaba en cero y la llegada caía en medio del hueco: Sofía volvía a caer abajo.
-				var mejor := INF
-				for d in doors:
-					var dp: Vector3 = d.pos
-					if absf(dp.y - y_arriba) < 1.0 and (rooms[sala].rect as Rect2).grow(0.4).has_point(Vector2(dp.x, dp.z)):
-						var dd := Vector2(dp.x - abajo.x, dp.z - abajo.z)
-						if dd.length() < mejor:
-							mejor = dd.length()
-							hacia = Vector3(dd.x, 0, dd.y).normalized()
-		# la llegada sale por el lado abierto de la barandilla, bien fuera del hueco (2,4 × 2,4 m): antes iba en
-		# diagonal a 1,8 m, justo en la esquina del hueco, y Sofía se caía otra vez abajo
-		var eje := Vector3(signf(hacia.x), 0, 0) if absf(hacia.x) >= absf(hacia.z) else Vector3(0, 0, signf(hacia.z))
-		var llegada := Vector3(abajo.x, y_arriba, abajo.z) + eje * 2.0
+		var eje_ab: Vector3 = (tramos[i - 1].eje_ar as Vector3) if continua else _salida_caracol(abajo, abajo.y)
+		var a0 := atan2(eje_ab.z, eje_ab.x)
+		var a1 := atan2(eje.z, eje.x)
+		# una vuelta entera más lo que falte para acabar mirando a la salida (entre 0,9 y 1,15 vueltas: cómoda)
+		var barrido := wrapf(a1 - a0, 0.0, TAU)
+		if barrido < TAU * 0.0 + 0.2:
+			barrido += TAU
+		while barrido < TAU * 0.9:
+			barrido += TAU
+		while barrido > TAU * 1.2:
+			barrido -= TAU
+		tramos.append({"abajo": abajo, "y0": abajo.y, "y1": y_arriba, "a0": a0, "a1": a0 + barrido, "eje_ab": eje_ab, "eje_ar": eje, "continua": continua})
+	for i in tramos.size():
+		var t: Dictionary = tramos[i]
+		var abajo: Vector3 = t.abajo
+		var y_arriba: float = t.y1
+		var eje: Vector3 = t.eje_ar
+		var eje_ab: Vector3 = t.eje_ab
+		var sigue: bool = i + 1 < tramos.size() and bool(tramos[i + 1].continua)
+		_caracol_tramo(abajo, t.y0, t.y1, t.a0, t.a1, i == 0 or not bool(t.continua), not sigue)
+		_caracoles.append(abajo)
+		var llegada := Vector3(abajo.x, y_arriba, abajo.z) + eje * 1.75
+		var entrada := Vector3(abajo.x, t.y0, abajo.z) + eje_ab * 1.6
 		_barandilla_hueco(Vector3(abajo.x, y_arriba, abajo.z), eje)
-		portals.append({"pos": abajo + hacia * 1.5, "to": llegada, "text": textos[i][0]})
-		portals.append({"pos": llegada, "to": abajo + hacia * 1.7, "text": textos[i][1]})
+		var hel := {"c": abajo, "y0": t.y0, "y1": t.y1, "a0": t.a0, "a1": t.a1, "r": 0.62}
+		portals.append({"pos": entrada, "to": llegada, "text": textos[i][0], "helice": hel, "sube": true})
+		portals.append({"pos": llegada, "to": entrada, "text": textos[i][1], "helice": hel, "sube": false})
 	# conducto de la ropa: de la ropa blanca (arriba) al cuarto de servicio (abajo); solo de bajada y solo Sofía
 	var ca := cell_to_world("alta", 16.5, 0.1)
 	var cb := cell_to_world("baja", 16.5, 1.4)
@@ -6150,7 +6305,7 @@ func _portals() -> void:
 					if Vector2(cc.x - p.x, cc.z - p.z).length() < 1.6 and absf(cc.y - p.y) < 1.0:
 						hay = true
 				if not hay:
-					_caracol(p)
+					_caracol_tramo(p, p.y, p.y + LEVEL_H, 0.0, TAU, true, true)
 					_caracoles.append(p)
 				vis.append(p)  # el punto de uso sigue siendo el suyo (subir y bajar no se pisan)
 		# el punto de uso queda junto a lo que se ve (librero o escalera), un paso por delante de la pared
@@ -6173,45 +6328,124 @@ var _caracoles: Array[Vector3] = []
 var _mat_hueco: StandardMaterial3D
 var chimeneas: Array = []
 
-## Escalera de caracol de hierro con peldaños de madera: sube «alto» metros (hasta el suelo de la planta de
-## arriba, a través del hueco del techo), con pasamanos en espiral.
-func _caracol(p: Vector3, alto := LEVEL_H) -> void:
-	var n := int(round(alto / 0.27))
+## Hacia dónde se sale de una escalera de caracol en la planta de altura `y`: hacia el centro de la sala, o (si
+## está en medio, como en la torre) hacia la puerta más cercana. Siempre uno de los cuatro ejes (el hueco es cuadrado).
+func _salida_caracol(c: Vector3, y: float) -> Vector3:
+	var sala := room_at(Vector3(c.x, y + 0.5, c.z))
+	var hacia := Vector3(1, 0, 0)
+	if sala >= 0:
+		var cr: Vector2 = (rooms[sala].rect as Rect2).get_center()
+		var hc := Vector3(cr.x - c.x, 0, cr.y - c.z)
+		if hc.length() > 0.3:
+			hacia = hc.normalized()
+		else:
+			var mejor := INF
+			for d in doors:
+				var dp: Vector3 = d.pos
+				if absf(dp.y - y) < 1.0 and (rooms[sala].rect as Rect2).grow(0.4).has_point(Vector2(dp.x, dp.z)):
+					var dd := Vector2(dp.x - c.x, dp.z - c.z)
+					if dd.length() < mejor:
+						mejor = dd.length()
+						hacia = Vector3(dd.x, 0, dd.y).normalized()
+	return Vector3(signf(hacia.x), 0, 0) if absf(hacia.x) >= absf(hacia.z) else Vector3(0, 0, signf(hacia.z))
+
+## Un tramo de escalera de caracol de y0 a y1 girando de a0 a a1 (radianes, sentido de las agujas vistas desde
+## arriba): peldaños de madera en abanico (todos en una sola malla), una ménsula de hierro bajo cada uno, columna,
+## balaustres y pasamanos en espiral. El último peldaño queda a la altura del suelo de arriba, mirando a la salida.
+const CARACOL_R := 1.0
+func _caracol_tramo(p: Vector3, y0: float, y1: float, a0: float, a1: float, pie: bool, remate: bool) -> void:
+	var alto := y1 - y0
+	var n := int(round(alto / 0.25))
 	var sube := alto / n
-	var giro := TAU * 1.05 / n
-	cyl(0.08, 0.1, alto + 0.1, p + Vector3(0, alto * 0.5, 0), _mat.metal, self, 12)
-	# un cilindro sólido del tamaño de la escalera: no se puede andar por dentro de los peldaños (se sube con USAR),
-	# y la navegación la rodea
+	var paso := (a1 - a0) / n
+	# columna de hierro de este tramo (con un anillo de remate arriba si es el último)
+	cyl(0.075, 0.075, alto + (1.0 if remate else 0.0), Vector3(p.x, y0 + (alto + (1.0 if remate else 0.0)) * 0.5, p.z), _mat.metal, self, 14)
+	if pie:
+		cyl(0.2, 0.24, 0.06, Vector3(p.x, y0 + 0.03, p.z), _mat.metal, self, 14)
+	if remate:
+		cyl(0.11, 0.09, 0.12, Vector3(p.x, y1 + 1.04, p.z), _mat.metal, self, 12)
+	# un cilindro sólido del tamaño de la escalera: no se anda por dentro de los peldaños (se sube con USAR) y la
+	# navegación la rodea
 	var cuerpo := StaticBody3D.new()
 	var forma := CollisionShape3D.new()
 	var cil := CylinderShape3D.new()
-	cil.radius = 1.08
-	cil.height = alto
+	cil.radius = CARACOL_R + 0.06
+	cil.height = alto - 0.05
 	forma.shape = cil
 	cuerpo.add_child(forma)
-	cuerpo.position = p + Vector3(0, alto * 0.5, 0)
+	cuerpo.position = Vector3(p.x, y0 + alto * 0.5 - 0.05, p.z)
 	add_child(cuerpo)
-	var mano_prev := Vector3.ZERO
+	# peldaños en abanico: cuña de 0,09 a 1,0 m de radio, 5 cm de grueso, que pisa un poco al siguiente
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ri := 0.09
+	var ro := CARACOL_R
+	var gr := 0.05
+	var mano_prev := Vector3.INF
 	for k in n:
-		var ang := k * giro
-		var y := (k + 1) * sube
-		var dir := Vector3(cos(ang), 0, sin(ang))
-		# peldaño en abanico: más ancho por fuera
-		var st := box(Vector3(0.98, 0.05, 0.3), p + dir * 0.55 + Vector3(0, y - 0.025, 0), _mat.madera, false, self)
-		st.rotation.y = -ang
-		var tab := box(Vector3(0.9, 0.012, 0.36), p + dir * 0.58 + Vector3(0, y + 0.005, 0), _mat.madera_clara, false, self, false)
-		tab.rotation.y = -ang
-		# balaustre y tramo de pasamanos
-		var bp := p + dir * 1.02 + Vector3(0, y, 0)
-		var bal := cyl(0.012, 0.012, 0.92, bp + Vector3(0, 0.46, 0), _mat.metal, self, 5)
+		var y := y0 + (k + 1) * sube
+		var ac := a0 + (k + 1) * paso
+		var aa := ac - paso * 0.62
+		var ab := ac + paso * 0.62
+		var subdiv := 4
+		for sd in subdiv:
+			var t0 := lerpf(aa, ab, float(sd) / subdiv)
+			var t1 := lerpf(aa, ab, float(sd + 1) / subdiv)
+			var o0 := Vector3(cos(t0) * ro, 0, sin(t0) * ro)
+			var o1 := Vector3(cos(t1) * ro, 0, sin(t1) * ro)
+			var i0 := Vector3(cos(t0) * ri, 0, sin(t0) * ri)
+			var i1 := Vector3(cos(t1) * ri, 0, sin(t1) * ri)
+			var top := Vector3(p.x, y, p.z)
+			var bot := Vector3(p.x, y - gr, p.z)
+			# arriba
+			_tri(st, top + i0, top + o1, top + o0)
+			_tri(st, top + i0, top + i1, top + o1)
+			# abajo
+			_tri(st, bot + i0, bot + o0, bot + o1)
+			_tri(st, bot + i0, bot + o1, bot + i1)
+			# canto exterior
+			_tri(st, bot + o0, top + o0, top + o1)
+			_tri(st, bot + o0, top + o1, bot + o1)
+		# frente y fondo de la cuña
+		for lado in [[aa, -1.0], [ab, 1.0]]:
+			var tt: float = lado[0]
+			var oo := Vector3(cos(tt) * ro, 0, sin(tt) * ro)
+			var ii := Vector3(cos(tt) * ri, 0, sin(tt) * ri)
+			var top := Vector3(p.x, y, p.z)
+			var bot := Vector3(p.x, y - gr, p.z)
+			if float(lado[1]) < 0.0:
+				_tri(st, bot + ii, top + ii, top + oo)
+				_tri(st, bot + ii, top + oo, bot + oo)
+			else:
+				_tri(st, bot + ii, top + oo, top + ii)
+				_tri(st, bot + ii, bot + oo, top + oo)
+		# ménsula de hierro bajo el peldaño
+		var dir := Vector3(cos(ac), 0, sin(ac))
+		var men := box(Vector3(0.72, 0.035, 0.03), Vector3(p.x, y - gr - 0.018, p.z) + dir * 0.45, _mat.metal, false, self, false)
+		men.rotation.y = -ac
+		men.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# balaustre en el borde de fuera y tramo del pasamanos
+		var bp := Vector3(p.x, y, p.z) + dir * (ro - 0.05)
+		var bal := cyl(0.011, 0.011, 0.9, bp + Vector3(0, 0.45, 0), _mat.metal, self, 5)
 		bal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mano := bp + Vector3(0, 0.93, 0)
-		if k > 0:
-			var seg := cyl(0.018, 0.018, mano.distance_to(mano_prev), (mano + mano_prev) * 0.5, _mat.metal, self, 6)
+		var mano := bp + Vector3(0, 0.92, 0)
+		if mano_prev != Vector3.INF:
+			var seg := cyl(0.02, 0.02, mano.distance_to(mano_prev) + 0.02, (mano + mano_prev) * 0.5, _mat.madera, self, 6)
 			seg.look_at_from_position(seg.position, mano, Vector3.UP if absf((mano - mano_prev).normalized().y) < 0.99 else Vector3.RIGHT)
 			seg.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 			seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mano_prev = mano
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = _mat.madera
+	add_child(mi)
+
+## (Godot toma como cara de delante la que se ve en sentido horario: se añaden a, c, b)
+func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	st.add_vertex(a)
+	st.add_vertex(c)
+	st.add_vertex(b)
 
 ## Barandilla de madera alrededor del hueco de una escalera de caracol en la planta de arriba, con el lado que da a
 ## «hacia» abierto (por ahí se sale de la escalera). Paredes invisibles para no caer por el hueco.
@@ -6234,6 +6468,10 @@ func _barandilla_hueco(c: Vector3, hacia: Vector3) -> void:
 		# canto del suelo alrededor del hueco
 		box(Vector3(lg, 0.2, 0.06) if horiz else Vector3(0.06, 0.2, lg), md + Vector3(0, -0.1, 0), _mat.madera, false, null, false)
 		if i == abierto:
+			# por el lado abierto se sube con USAR: una pared invisible impide caer por las esquinas del hueco
+			var c2 := box(Vector3(lg, 1.1, 0.1) if horiz else Vector3(0.1, 1.1, lg), md + Vector3(0, 0.55, 0), _mat.madera, true)
+			c2.visible = false
+			c2.set_meta("dyn", true)
 			continue
 		box(Vector3(lg, 0.07, 0.09) if horiz else Vector3(0.09, 0.07, lg), md + Vector3(0, 0.98, 0), _mat.madera, false)
 		var nb := int(lg / 0.22)
@@ -7125,6 +7363,11 @@ func _merge_static() -> void:
 		var fusionable := m.owner != null and (m.owner as Node).scene_file_path.get_file().get_basename() in FUSIONABLES
 		if _is_dyn(m) or m.mesh == null or (m.owner != null and not fusionable) or (m.visibility_range_end > 0.0 and not fusionable):
 			continue
+		if m.has_meta("calco_pared"):
+			# las manchas de pared no se fusionan: al terminar de cargar se comprueba que tengan pared detrás
+			# (quitar_calcos_al_aire) y se quitan las que caen sobre un hueco; se dejan de dibujar de lejos
+			m.visibility_range_end = 22.0
+			continue
 		if not (m.mesh is PrimitiveMesh or m.mesh is ArrayMesh) or (m.mesh is ArrayMesh and (m.mesh as ArrayMesh).get_blend_shape_count() > 0) or m.skeleton != NodePath("") and m.get_node_or_null(m.skeleton) is Skeleton3D:
 			continue
 		var movil := false
@@ -7426,6 +7669,46 @@ const COLGABLES := ["frame", "portrait", "painting", "mirror", "wall_clock", "cu
 	"mosquete", "towel", "ropa_robe", "ropa_apron", "ropa_wooden_tool", "hanger", "biblical", "icon", "torment",
 	"craneo", "cabeza_ciervo", "wall_lamp", "plaque", "calendar", "map"]
 var colgados_quitados := 0
+## Las calcomanías de pared (sangre, escritos, arañazos, humedad…) que no tienen pared detrás en toda su
+## superficie (caen sobre un hueco de puerta, una gatera, una ventana o el borde de un muro) se quitan: si no,
+## la mancha queda flotando en el aire. Se mira con rayos en una rejilla de 5 × 4 puntos de la calcomanía.
+func quitar_calcos_al_aire() -> int:
+	var esp := get_world_3d().direct_space_state
+	var n_q := 0
+	for c in find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if not mi.has_meta("calco_pared") or not mi.is_inside_tree():
+			continue
+		var tam: Vector2 = mi.get_meta("calco_pared")
+		var T := mi.global_transform
+		var z := T.basis.z.normalized()
+		var mal := false
+		for iy in 4:
+			for ix in 5:
+				var lp := Vector3((ix / 4.0 - 0.5) * tam.x * 0.92, (iy / 3.0 - 0.5) * tam.y * 0.92, 0.0)
+				var p := T.origin + T.basis.x.normalized() * lp.x + T.basis.y.normalized() * lp.y
+				var q := PhysicsRayQueryParameters3D.create(p + z * 0.25, p - z * 0.3)
+				q.collision_mask = 1
+				var h := esp.intersect_ray(q)
+				if h.is_empty():
+					mal = true
+					break
+				var d := ((h.position as Vector3) - p).dot(z)
+				# (los muros entre salas solo tienen colisión en una de sus dos mitades: por la otra cara el
+				# choque llega a 12,5 cm de la superficie; más allá de 20 cm ya es un hueco)
+				if d < -0.2:
+					mal = true   # la pared está muy por detrás: hueco
+					break
+			if mal:
+				break
+		if mal:
+			if OS.get_environment("VER_CALCOS") != "":
+				var tx: Texture2D = (mi.material_override as StandardMaterial3D).albedo_texture if mi.material_override is StandardMaterial3D else null
+				print("CALCO_AIRE ", tx.resource_path.get_file() if tx else "?", " ", T.origin, " normal ", z, " sala ", rooms[room_at(T.origin)].name if room_at(T.origin) >= 0 else "-")
+			mi.queue_free()
+			n_q += 1
+	return n_q
+
 func quitar_colgados_al_aire() -> int:
 	if OS.get_environment("SIN_COLGADOS") != "":
 		return 0
@@ -7878,11 +8161,18 @@ func _process(delta: float) -> void:
 			v = clampf(v, -8.0, 8.0)
 			d["vel"] = v
 			d.ang += v * delta
-			d.ang = clampf(d.ang, -0.05, 1.75)
+			d.ang = clampf(d.ang, -1.75, 1.75)
+			if absf(v) > 0.05:
+				_empujar_con_hojas(d, v)
 			if absf(d.ang - d.target) < 0.002 and absf(v) < 0.01:
 				d.ang = d.target
 				d["vel"] = 0.0
 			d.pivot.rotation.y = d.base + d.ang
+			if d.has("cadenas") and is_instance_valid(d.cadenas):
+				# abierta (con la llave o por Damián): las cadenas ya no están
+				if not d.locked or absf(d.ang) > 0.15:
+					(d.cadenas as Node3D).queue_free()
+					d.erase("cadenas")
 			if d.has("pivot2"):
 				d.pivot2.rotation.y = d.base2 - d.ang
 	var t := Time.get_ticks_msec() / 1000.0

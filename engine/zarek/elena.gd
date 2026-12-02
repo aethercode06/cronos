@@ -154,6 +154,7 @@ func setup(m: ZarekMansion, p: AetherPlayerFP) -> void:
 	add_child(_snd_one)
 
 func _ready() -> void:
+	add_to_group("zarek_cazador")
 	build_body()
 	ZarekMateriales.arreglar(self, true)
 
@@ -809,7 +810,7 @@ func _physics_process(delta: float) -> void:
 				play_anim("golpe", 1.3)
 		if float(db.barricada) <= 0.0:
 			mansion.desatrancar(db)
-			mansion.set_door(db, true, true)
+			mansion.set_door(db, true, true, global_position)
 			db.snd.stream = ZarekSonido.uno("madera_rota" if ZarekSonido.hay("madera_rota") else "portazo")
 			db.snd.play()
 			player.shake(10.0)
@@ -915,7 +916,7 @@ func _puerta_delante() -> Dictionary:
 		return {}
 	dir = dir.normalized()
 	for d in mansion.doors:
-		if d.open and float(d.ang) > 1.0:
+		if d.open and absf(float(d.ang)) > 1.0:
 			continue
 		var dp: Vector3 = d.pos
 		if absf(dp.y - global_position.y) > 1.6:
@@ -977,7 +978,7 @@ func _abrir_puerta(delta: float) -> bool:
 			_puerta_fase = 1
 			_puerta_t = 0.0
 			var fuerte := _puerta_modo == "patada"
-			mansion.set_door(d, true, fuerte)
+			mansion.set_door(d, true, fuerte, global_position)
 			if _puerta_modo == "suave":
 				# se abre sola, despacio, con su crujido
 				d["rigidez"] = 3.2
@@ -995,7 +996,7 @@ func _abrir_puerta(delta: float) -> bool:
 				player.shake(2.0)
 	else:
 		# pasa cuando la hoja ya está abierta (o si algo la frena demasiado rato)
-		if float(d.ang) > 1.05 or _puerta_t > 2.5 or not d.open:
+		if absf(float(d.ang)) > 1.05 or _puerta_t > 2.5 or not d.open:
 			_puerta = {}
 			return false
 	if not es_damian:
@@ -1009,20 +1010,71 @@ func _abrir_puerta(delta: float) -> bool:
 			_intentar_atrapar()
 	return true
 
+## Si el paso que va a cruzar es una escalera de caracol, empieza a subirla (o bajarla) por los peldaños.
+func _empezar_caracol(wp: Vector3) -> bool:
+	var pt: Dictionary = mansion.portal_near(global_position, 2.4)
+	if pt.is_empty() or not pt.has("helice") or (pt.to as Vector3).distance_to(wp) > 2.2:
+		return false
+	var h: Dictionary = pt.helice
+	var alto := absf(float(h.y1) - float(h.y0))
+	_caracol = {"h": h, "sube": bool(pt.sube), "t": 0.0, "dur": alto / (1.6 if state == S.CHASE else 0.95), "fin": wp}
+	return true
+
 ## ¿Va a cruzar un paso especial (pasadizo, escalera de mano)? El final del paso está lejos en horizontal (el
 ## pasadizo de la biblioteca sale 18 m más allá, en el sótano): sin esto bajaba en diagonal atravesando el suelo.
 func _es_paso(wp: Vector3) -> bool:
 	var pt: Dictionary = mansion.portal_near(global_position, 2.2)
 	return not pt.is_empty() and (pt.to as Vector3).distance_to(wp) < 2.0
 
+## Subida o bajada por la escalera de caracol en curso: Damián sube peldaño a peldaño por la espiral (antes
+## aparecía arriba de golpe). {h, sube, t, dur, fin}
+var _caracol := {}
+func _por_caracol(delta: float) -> bool:
+	if _caracol.is_empty():
+		return false
+	if _caracol.has("ult") and global_position.distance_to(_caracol.ult) > 1.0:
+		_caracol = {}   # lo han movido (desaparece, aparece en otro sitio): deja la escalera
+		return false
+	var h: Dictionary = _caracol.h
+	var sube: bool = _caracol.sube
+	_caracol.t = float(_caracol.t) + delta
+	var k := clampf(float(_caracol.t) / float(_caracol.dur), 0.0, 1.0)
+	var aa: float = h.a0 if sube else h.a1
+	var ab: float = h.a1 if sube else h.a0
+	var ya: float = h.y0 if sube else h.y1
+	var yb: float = h.y1 if sube else h.y0
+	var a := lerpf(aa, ab, k)
+	var c: Vector3 = h.c
+	var r := 0.6
+	global_position = Vector3(c.x + cos(a) * r, lerpf(ya, yb, k), c.z + sin(a) * r)
+	var tg := Vector3(-sin(a), 0, cos(a)) * signf(ab - aa)
+	rotation.y = lerp_angle(rotation.y, atan2(-tg.x, -tg.z), minf(1.0, delta * 10.0))
+	_dist_paso += delta * 2.0
+	if _snd_paso and _dist_paso > 0.6:
+		_dist_paso = 0.0
+		_snd_paso.stream = ZarekSonido.uno("damian_paso" if es_damian else "paso_alfombra")
+		_snd_paso.play()
+	_animate(delta, _speed * 0.7)
+	_caracol["ult"] = global_position
+	if k >= 1.0:
+		global_position = _caracol.fin
+		_caracol = {}
+		if not path.is_empty():
+			path.remove_at(0)
+	return true
+
 func _move(delta: float) -> void:
 	var moving := 0.0
+	if _por_caracol(delta):
+		return
 	if not path.is_empty():
 		var wp: Vector3 = path[0]
 		var to := wp - global_position
 		var flat := Vector3(to.x, 0, to.z)
 		if flat.length() < 0.35 and absf(to.y) < 0.6:
 			path.remove_at(0)
+		elif absf(to.y) > 1.5 and (flat.length() < absf(to.y) or _es_paso(wp)) and _empezar_caracol(wp):
+			pass
 		elif absf(to.y) > 1.5 and (flat.length() < absf(to.y) or _es_paso(wp)):
 			# un paso especial (escalera de mano, de caracol, pozo, pasadizo): lo cruza entero, sin atravesar el suelo
 			ZarekSonido.en(self, "crujido", global_position + Vector3(0, 1.0, 0), -6.0, 16.0, 0.6)
@@ -1153,7 +1205,7 @@ func _paso_fisico(step: Vector3) -> Vector3:
 			if hit.is_empty():
 				continue
 			var col: Object = hit.collider
-			if col and _puertas_por_cuerpo.has(col.get_instance_id()):
+			if col and _puertas_por_cuerpo.has(col.get_instance_id()) and not bool(_puertas_por_cuerpo[col.get_instance_id()].open):
 				var d: Dictionary = _puertas_por_cuerpo[col.get_instance_id()]
 				if _puerta.is_empty() and float(d.get("barricada", 0.0)) <= 0.0:
 					_puerta = d
@@ -1161,6 +1213,20 @@ func _paso_fisico(step: Vector3) -> Vector3:
 					_puerta_t = 0.0
 					_puerta_modo = "llave" if bool(d.locked) else ("patada" if state == S.CHASE else ("rapido" if state in [S.INVESTIGATE, S.SEARCH] else "suave"))
 				return Vector3.ZERO
+			if col and _puertas_por_cuerpo.has(col.get_instance_id()):
+				# hoja de una puerta abierta en medio: la rodea por su canto libre (no la atraviesa)
+				var dab: Dictionary = _puertas_por_cuerpo[col.get_instance_id()]
+				var piv := dab.pivot as Node3D
+				var eje: Vector3 = piv.global_transform.basis.x
+				eje.y = 0.0
+				eje = eje.normalized()
+				var canto: Vector3 = piv.global_position + eje * float(dab.gap)
+				var hacia := eje * signf((canto - global_position).dot(eje))
+				var desl := flat - (hit.normal as Vector3) * flat.dot(hit.normal)
+				desl.y = 0.0
+				if desl.length() < largo * 0.5:
+					desl = hacia * largo
+				return Vector3(desl.x, step.y, desl.z)
 			if alto < 1.0 and (col is RigidBody3D):
 				continue  # cosas sueltas por el suelo: las aparta al pasar
 			# muro: resbala a lo largo

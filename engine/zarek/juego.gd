@@ -193,6 +193,8 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	# cuadros, espejos y perchas que quedaron colgando del aire (sin pared detrás) se quitan
 	print("ZAREK colgados en el aire quitados: ", mansion.quitar_colgados_al_aire())
+	print("ZAREK manchas sin pared quitadas: ", mansion.quitar_calcos_al_aire())
+	print("ZAREK puertas abiertas giradas al lado bueno: ", mansion.orientar_puertas_abiertas())
 	# lo suelto que la física hunda un poco en el suelo al caer se vuelve a sacar cuando ya está quieto
 	get_tree().create_timer(5.0).timeout.connect(func(): if is_instance_valid(mansion): print("ZAREK hundidos sacados: ", mansion.sacar_hundidos()))
 	# materiales importados que parpadeaban (transparencias mal puestas): se corrigen una vez
@@ -1937,7 +1939,7 @@ func _target() -> Dictionary:
 	if is_instance_valid(llevado):
 		return {"kind": "lanzar", "text": "USAR: lanzar"}
 	for s in mansion.seals:
-		if not s.taken and Vector2(pp.x - s.pos.x, pp.z - s.pos.z).length() < 1.7:
+		if not s.taken and Vector2(pp.x - s.pos.x, pp.z - s.pos.z).length() < 1.7 and absf(pp.y + 0.8 - float(s.pos.y)) < 1.6:
 			return {"kind": "sello", "obj": s, "text": "USAR: tomar " + String(ZarekMansion.NOMBRE_OBJETO.get(s.get("tipo", ""), "el objeto"))}
 	var rs := huida.objetivo(pp)
 	if not rs.is_empty():
@@ -1964,7 +1966,7 @@ func _target() -> Dictionary:
 	if not arma_s.is_empty():
 		return {"kind": "arma_suelo", "obj": arma_s, "text": "USAR: coger " + String(ZarekDefensa.ARMAS[arma_s.tipo].nombre)}
 	for k in mansion.pickups:
-		if not k.taken and Vector2(pp.x - k.pos.x, pp.z - k.pos.z).length() < 1.6:
+		if not k.taken and Vector2(pp.x - k.pos.x, pp.z - k.pos.z).length() < 1.6 and absf(pp.y + 0.8 - float(k.pos.y)) < 1.6:
 			return {"kind": "pick", "obj": k, "text": "USAR: tomar " + {"pila": "las pilas", "tablon": "los tablones", "llaves": "las llaves de la camioneta"}.get(k.kind, "las bengalas")}
 	var pt := mansion.portal_near(pp, 1.7)
 	if not pt.is_empty():
@@ -2369,6 +2371,11 @@ func _use() -> void:
 			get_tree().create_timer(0.4).timeout.connect(func(): if is_instance_valid(lanzado): player.remove_collision_exception_with(lanzado))
 
 func _use_portal(pt: Dictionary) -> void:
+	if en_caracol or player.frozen:
+		return   # (pulsar USAR dos veces seguidas lanzaba dos subidas a la vez y Sofía se quedaba sin colisión)
+	if pt.has("helice") and not autotest:
+		await _subir_caracol(pt)
+		return
 	player.frozen = true
 	_black_target = 1.0
 	black.color.a = 0.6
@@ -2389,6 +2396,83 @@ func _use_portal(pt: Dictionary) -> void:
 	await get_tree().create_timer(0.25).timeout
 	_black_target = 0.0
 	player.frozen = false
+	if state == "juego":
+		message(ZarekDiario.may(mansion.room_name(player.global_position)), 1.8)
+
+## Subir o bajar por la escalera de caracol andando de verdad por los peldaños: la vista sigue la espiral (mirando
+## hacia donde se va, un poco arriba al subir y abajo al bajar), suena cada peldaño y al final se sale por el lado
+## abierto de la barandilla. Mientras dura no se controla a Sofía (como al esconderse).
+var en_caracol := false
+func _subir_caracol(pt: Dictionary) -> void:
+	var h: Dictionary = pt.helice
+	var sube: bool = pt.sube
+	var c: Vector3 = h.c
+	var r: float = h.r
+	var ya: float = h.y0 if sube else h.y1
+	var yb: float = h.y1 if sube else h.y0
+	var aa: float = h.a0 if sube else h.a1
+	var ab: float = h.a1 if sube else h.a0
+	var destino: Vector3 = pt.to
+	en_caracol = true
+	player.frozen = true
+	player.altura_fija = true
+	var mascara: int = player.collision_mask
+	player.collision_mask = 0   # va por dentro del cilindro sólido de la escalera
+	player.velocity = Vector3.ZERO
+	var desde := player.global_position
+	var inicio := c + Vector3(cos(aa) * r, 0.0, sin(aa) * r)
+	inicio.y = ya
+	var dur := absf(yb - ya) / 1.25 + 0.6   # ~1,25 m de subida por segundo
+	var pasos := int(round(absf(yb - ya) / 0.25))
+	var paso_ant := -1
+	var yaw0: float = player.rotation.y
+	var t := 0.0
+	var total := 0.35 + dur + 0.45
+	while t < total:
+		var dt := get_physics_process_delta_time()
+		await get_tree().physics_frame
+		t += dt
+		var pos: Vector3
+		var mira: Vector3
+		var incl := 0.0
+		if t < 0.35:
+			# al pie de la escalera
+			var k := t / 0.35
+			pos = desde.lerp(inicio, ease(k, -2.0))
+			mira = (inicio - desde)
+		elif t < 0.35 + dur:
+			var k := (t - 0.35) / dur
+			var a := lerpf(aa, ab, k)
+			pos = c + Vector3(cos(a) * r, 0.0, sin(a) * r)
+			pos.y = lerpf(ya, yb, k)
+			var sentido := signf(ab - aa)
+			mira = Vector3(-sin(a), 0, cos(a)) * sentido
+			incl = 0.22 if sube else -0.38
+			var n_paso := int(k * pasos)
+			if n_paso != paso_ant:
+				paso_ant = n_paso
+				sound_at("paso_escalera" if ZarekSonido.hay("paso_escalera") else "crujido", pos + Vector3(0, 0.1, 0), -6.0)
+				if player.has_signal("step"):
+					player.step.emit(3.5)
+		else:
+			# del último peldaño a la salida
+			var k := (t - 0.35 - dur) / 0.45
+			var fin := c + Vector3(cos(ab) * r, 0.0, sin(ab) * r)
+			fin.y = yb
+			pos = fin.lerp(destino, ease(k, -2.0))
+			mira = destino - fin
+		pos.y += 0.02
+		player.global_position = pos
+		player.velocity = Vector3.ZERO
+		mira.y = 0.0
+		if mira.length() > 0.01:
+			var yaw_obj := atan2(-mira.x, -mira.z)
+			yaw0 = lerp_angle(yaw0, yaw_obj, minf(1.0, dt * 6.0))
+			player.set_look(yaw0, lerpf(player.head.rotation.x, incl, minf(1.0, dt * 4.0)))
+	player.collision_mask = mascara
+	player.altura_fija = false
+	player.frozen = false
+	en_caracol = false
 	if state == "juego":
 		message(ZarekDiario.may(mansion.room_name(player.global_position)), 1.8)
 

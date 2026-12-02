@@ -251,6 +251,8 @@ func _probar_pasos() -> void:
 		g._use_portal(pt)
 		for f in 90:
 			await _paso()
+		while g.en_caracol:
+			await _paso()
 		var pp := g.player.global_position
 		var dentro := not m.get_world_3d().direct_space_state.intersect_point(_punto(pp + Vector3(0, 1.0, 0))).is_empty()
 		var lejos := pp.distance_to(pt.to) > 2.0
@@ -312,6 +314,8 @@ func _ir_a_sala(r: Dictionary) -> void:
 				g.player.move_override = Vector2.ZERO
 				g._use_portal(pt)
 				for f in 90:
+					await _paso()
+				while g.en_caracol:
 					await _paso()
 				break
 			# mirar hacia el punto y andar
@@ -448,6 +452,8 @@ func _vigilar(dt: float) -> void:
 	qp.collide_with_bodies = true
 	for hit in space.intersect_point(qp, 2):
 		var o: Node = hit.collider
+		if not e._caracol.is_empty():
+			break   # subiendo la escalera de caracol va por dentro de su cilindro (es lo esperado)
 		if not (o is RigidBody3D):
 			_fallo("DAMIAN_MURO", "Damián dentro de algo sólido en %s" % _donde(dp))
 			break
