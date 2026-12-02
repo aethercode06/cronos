@@ -1,0 +1,16 @@
+NAV salas sin camino: 1 de 61
+NAV   Túnel este (nivel -1, se queda a 4 m) fin=(141.6, 0.3, 100.8) en los jardines, objetivo (141.6, -3.9, 100.8)
+NAV portales: 13
+NAV   paso subir por la escalera de caracol: torre -> torre
+NAV   paso bajar por la escalera de caracol: torre -> torre
+NAV   paso subir al mirador de la torre: torre -> mirador de la torre
+NAV   paso bajar de la torre: mirador de la torre -> torre
+NAV   paso tirarte por el conducto de la ropa (solo de bajada): cuarto de la ropa blanca -> cuarto de servicio
+NAV   paso empujar el librero (pasadizo): estudio del padre -> galería de servicio
+NAV   paso volver por el pasadizo: galería de servicio -> estudio del padre
+NAV   paso bajar por el pozo: los jardines -> pozo (sale al jardín)
+NAV   paso subir por la escalera del pozo: pozo (sale al jardín) -> los jardines
+NAV   paso bajar al túnel: los jardines -> salida a la cochera
+NAV   paso subir a la superficie: salida a la cochera -> los jardines
+NAV   paso subir al ático por la escalera de mano: escalera de servicio -> rellano del ático
+NAV   paso bajar por la trampilla: rellano del ático -> escalera de servicio

@@ -1,0 +1,141 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK paso materiales hasta 627 ms
+ZAREK paso casa hasta 1135 ms
+ZAREK     mallas de arboles 93 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 77 ms
+ZAREK     jardin 50 ms
+ZAREK   bosque 441 ms
+ZAREK paso exterior hasta 4277 ms
+ZAREK pasos abiertos sin puerta: 26 de 76
+ZAREK escondites: 27 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 74 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 13 de 38
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (117.6, 4.549913, 72.6095)
+ZAREK   ventana tapiada: (87.6, 0.0, 72.0) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 7
+ZAREK   tablón roto: (92.4, 0.0, 82.8)
+ZAREK   mirilla: (91.4, 2.0, 73.2) frente (1.0, 0.0, 0.0)
+ZAREK terror: 46 calcomanías, 20 tablones que crujen (186 ms)
+ZAREK gore: 256 ms
+ZAREK ruina: 318 cosas (671 ms)
+ZAREK electricidad: 54 interruptores, cuadro sí
+ZAREK paso decorado hasta 7675 ms
+ZAREK oclusores: 725
+ZAREK paso fusion hasta 8421 ms
+ZAREK sacados del muro: 122
+ZAREK cruces resueltos: 111 muebles quitados
+ZAREK mesitas recolocadas: 6 de 12
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK asentar: bajados 194, cuadros pegados 0, quitados 0
+ZAREK: navmesh polígonos 1542
+ZAREK asentar: bajados 104, cuadros pegados 86, quitados 9
+ZAREK cruces resueltos: 119 muebles quitados
+ZAREK colgados en el aire quitados: 7
+ZAREK manchas sin pared quitadas: 3
+ZAREK puertas abiertas giradas al lado bueno: 9
+ZAREK materiales corregidos: 40  duplicados evitados: 151
+ZAREK registro: 75 muebles para registrar, 18 con ruido
+ZAREK noche: 2 salas cerradas ["Cuarto de lectura", "Comedor formal"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:atizador", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 11424 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 39
+ZAREK objetos inalcanzables recolocados: 3
+NAV salas sin camino: 1 de 61
+NAV   Túnel este (nivel -1, se queda a 4 m) fin=(141.6, 0.3, 100.8) en los jardines, objetivo (141.6, -3.9, 100.8)
+NAV portales: 13
+NAV   paso subir por la escalera de caracol: torre -> torre
+NAV   paso bajar por la escalera de caracol: torre -> torre
+NAV   paso subir al mirador de la torre: torre -> mirador de la torre
+NAV   paso bajar de la torre: mirador de la torre -> torre
+NAV   paso tirarte por el conducto de la ropa (solo de bajada): cuarto de la ropa blanca -> cuarto de servicio
+NAV   paso empujar el librero (pasadizo): estudio del padre -> galería de servicio
+NAV   paso volver por el pasadizo: galería de servicio -> estudio del padre
+NAV   paso bajar por el pozo: los jardines -> pozo (sale al jardín)
+NAV   paso subir por la escalera del pozo: pozo (sale al jardín) -> los jardines
+NAV   paso bajar al túnel: los jardines -> salida a la cochera
+NAV   paso subir a la superficie: salida a la cochera -> los jardines
+NAV   paso subir al ático por la escalera de mano: escalera de servicio -> rellano del ático
+NAV   paso bajar por la trampilla: rellano del ático -> escalera de servicio
+WARNING: 173 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 34 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK paso materiales hasta 638 ms
+ZAREK paso casa hasta 1159 ms
+ZAREK     mallas de arboles 93 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 78 ms
+ZAREK     jardin 49 ms
+ZAREK   bosque 443 ms
+ZAREK paso exterior hasta 4265 ms
+ZAREK pasos abiertos sin puerta: 26 de 76
+ZAREK escondites: 27 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 74 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 13 de 38
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (117.6, 4.549913, 72.6095)
+ZAREK   ventana tapiada: (87.6, 0.0, 72.0) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 7
+ZAREK   tablón roto: (92.4, 0.0, 82.8)
+ZAREK   mirilla: (91.4, 2.0, 73.4) frente (1.0, 0.0, 0.0)
+ZAREK terror: 46 calcomanías, 20 tablones que crujen (179 ms)
+ZAREK gore: 254 ms
+ZAREK ruina: 318 cosas (672 ms)
+ZAREK electricidad: 54 interruptores, cuadro sí
+ZAREK paso decorado hasta 7670 ms
+ZAREK oclusores: 725
+ZAREK paso fusion hasta 8403 ms
+ZAREK sacados del muro: 122
+ZAREK cruces resueltos: 116 muebles quitados
+ZAREK mesitas recolocadas: 6 de 12
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK asentar: bajados 190, cuadros pegados 0, quitados 0
+ZAREK: navmesh polígonos 1526
+ZAREK asentar: bajados 102, cuadros pegados 88, quitados 9
+ZAREK cruces resueltos: 123 muebles quitados
+ZAREK colgados en el aire quitados: 7
+ZAREK manchas sin pared quitadas: 2
+ZAREK puertas abiertas giradas al lado bueno: 9
+ZAREK materiales corregidos: 40  duplicados evitados: 144
+ZAREK registro: 73 muebles para registrar, 18 con ruido
+ZAREK noche: 2 salas cerradas ["Cuarto de lectura", "Comedor formal"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:martillo", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 11064 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 39
+ZAREK objetos inalcanzables recolocados: 2
+PUERTA SIN SENTIDO @87.6,0.0,84.0 arco=true  Salón con chimenea | Pasillo principal  suelo a 99.00 m
+PUERTA SIN SENTIDO @100.8,0.0,82.8 arco=true  Vestíbulo y gran escalera | Pasillo principal  suelo a 99.00 m
+PUERTA SIN SENTIDO @114.0,0.0,84.0 arco=true  Cocina | Pasillo de servicio  suelo a 99.00 m
+PUERTA SIN SENTIDO @118.8,0.0,84.0 arco=true  Antecocina | Pasillo de servicio  suelo a 99.00 m
+PUERTA SIN SENTIDO @123.6,0.0,84.0 arco=true  Escalera de servicio | Pasillo de servicio  suelo a 99.00 m
+PUERTA SIN SENTIDO @104.4,0.0,72.0 arco=false  Salón de baile | NADA  suelo a 99.00 m
+PUERTA SIN SENTIDO @106.8,0.0,100.8 arco=false  NADA | Vestíbulo y gran escalera  suelo a 99.00 m
+PUERTA MAL   (lados a 0.5/0.3, ruta 2.1 m)  cerca: @Node3D@25@109.2,100.7, @Node3D@25@107.9,100.7, @Node3D@25@106.8,101.2, @Node3D@25@105.7,100.7, @Node3D@25@104.4,100.7
+PUERTA SIN SENTIDO @100.8,0.0,92.4 arco=true  Vestíbulo y gran escalera | Pasillo de la torre  suelo a 99.00 m
+PUERTA MAL Cocina / Antecocina  (lados a 0.3/0.4, ruta 13.3 m)  cerca: @Node3D@25@117.5,90.0, @Node3D@25@117.5,88.6, @Node3D@25@117.5,86.6, @Node3D@25@117.5,85.2, painted_wooden_table.glb@116.2,89.4
+PUERTA SIN SENTIDO @122.4,0.0,87.6 arco=true  Escalera de servicio | Antecocina  suelo a 99.00 m
+PUERTA SIN SENTIDO @100.8,4.2,82.8 arco=true  Galería de retratos | Pasillo  suelo a 0.50 m
+PUERTA SIN SENTIDO @114.0,4.2,84.0 arco=false  Cuarto de plancha | Pasillo  suelo a 0.50 m
+PUERTA SIN SENTIDO @110.4,4.2,75.6 arco=false  Cuarto del hermano | Cuarto de niños  suelo a 0.50 m
+PUERTA SIN SENTIDO @87.6,4.2,93.6 arco=true  Torre | Pasillo de la torre  suelo a 0.50 m
+PUERTA SIN SENTIDO @110.4,8.4,78.0 arco=false  Trastero de los muebles | Ático (vigas, baúles, muñecos tapados)  suelo a 0.50 m
+PUERTAS MAL: 2 de 76
+WARNING: 43 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
