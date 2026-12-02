@@ -1,0 +1,13 @@
+starting download of 6 objects with 4 processes
+Downloaded 1 / 6 objects
+Downloaded 3 / 6 objects
+Downloaded 4 / 6 objects
+Downloaded 2 / 6 objects
+Downloaded 6 / 6 objects
+Downloaded 5 / 6 objects
+OK pu_madera_static 2964480
+OK pu_madera_arco 2612828
+OK pu_madera_oscura 1838100
+OK pu_paneles 4644116
+OK pu_cristal 5916936
+OK pu_vieja_scan 2043004

@@ -1,0 +1,604 @@
+{
+ "puertas": [
+  {
+   "uid": "8726b6c219a54ed585e096f267c2a35e",
+   "nombre": "Wooden door",
+   "caras": 3728,
+   "licencia": "by",
+   "autor": "7ASSAN",
+   "url": "https://sketchfab.com/3d-models/8726b6c219a54ed585e096f267c2a35e",
+   "mini": "https://media.sketchfab.com/models/8726b6c219a54ed585e096f267c2a35e/thumbnails/33d859fc004d4b59a1958265c159891d/6c88bdf5fc33471798c6a641364c0ad2.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "622d302c8229405c968242c40adf798e",
+   "nombre": "Doors and Windows in Pripyat 3D",
+   "caras": 4187,
+   "licencia": "by",
+   "autor": "xrooshka",
+   "url": "https://sketchfab.com/3d-models/622d302c8229405c968242c40adf798e",
+   "mini": "https://media.sketchfab.com/models/622d302c8229405c968242c40adf798e/thumbnails/08b494c42b92429980034c5c80baffac/677bdeb8a7724004b2ed3423e211459c.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "2f2f149f3ec44d658a02c1f924dfa449",
+   "nombre": "Door with frame",
+   "caras": 10154,
+   "licencia": "by",
+   "autor": "witnessk",
+   "url": "https://sketchfab.com/3d-models/2f2f149f3ec44d658a02c1f924dfa449",
+   "mini": "https://media.sketchfab.com/models/2f2f149f3ec44d658a02c1f924dfa449/thumbnails/8f860bdf6fd747789c890cb3b6d88071/3f95da18320246eb83e5b87fefe1b616.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "0c183eb640234ab38bd64980458d65e3",
+   "nombre": "Marble Bathroom Sink (FREE)",
+   "caras": 6461,
+   "licencia": "by",
+   "autor": "dr.badass2142",
+   "url": "https://sketchfab.com/3d-models/0c183eb640234ab38bd64980458d65e3",
+   "mini": "https://media.sketchfab.com/models/0c183eb640234ab38bd64980458d65e3/thumbnails/cf58f94c33a34f19928b4aacd3861a41/589eb654708e4bd4a109c079f9154212.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "b1a2328c3af342adae6da2acc45ee3fb",
+   "nombre": "Simple Door",
+   "caras": 1450,
+   "licencia": "by",
+   "autor": "r.hessens",
+   "url": "https://sketchfab.com/3d-models/b1a2328c3af342adae6da2acc45ee3fb",
+   "mini": "https://media.sketchfab.com/models/b1a2328c3af342adae6da2acc45ee3fb/thumbnails/bfd800de7a5242e19df8ea2c35d56a33/3e599be2bf0a4496a0bd97e62be97f7d.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "d880f319b85848fc8f7b45463fb9a86a",
+   "nombre": "Old fashioned wooden door",
+   "caras": 916,
+   "licencia": "by",
+   "autor": "Olexandr.Dotsenko",
+   "url": "https://sketchfab.com/3d-models/d880f319b85848fc8f7b45463fb9a86a",
+   "mini": "https://media.sketchfab.com/models/d880f319b85848fc8f7b45463fb9a86a/thumbnails/a061b7649a9f425b85b5252259e22231/26616e903c6f4a899636c5247ceb819a.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "958136efb5bc48c6b1bf20dd444a4b84",
+   "nombre": "Simple Desk (FREE)",
+   "caras": 1076,
+   "licencia": "by",
+   "autor": "dr.badass2142",
+   "url": "https://sketchfab.com/3d-models/958136efb5bc48c6b1bf20dd444a4b84",
+   "mini": "https://media.sketchfab.com/models/958136efb5bc48c6b1bf20dd444a4b84/thumbnails/b836338b207b4ffca9eac217dd29a196/a01c210147de402a878731aff20e61bb.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "f2f77bd326c9486eaee65b87e84e9be9",
+   "nombre": "Old Door",
+   "caras": 1512,
+   "licencia": "by",
+   "autor": "jesperbj",
+   "url": "https://sketchfab.com/3d-models/f2f77bd326c9486eaee65b87e84e9be9",
+   "mini": "https://media.sketchfab.com/models/f2f77bd326c9486eaee65b87e84e9be9/thumbnails/4cdeb22bdc2c456aa46205c6153c8dcd/6bc92a8c511d428fb721313710e08910.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "1cec090cd02142b094802d242e03ee7c",
+   "nombre": "Old wooden Door",
+   "caras": 7219,
+   "licencia": "by",
+   "autor": "Ellie3D",
+   "url": "https://sketchfab.com/3d-models/1cec090cd02142b094802d242e03ee7c",
+   "mini": "https://media.sketchfab.com/models/1cec090cd02142b094802d242e03ee7c/thumbnails/0016aa6341ce49c1ae84c2b4a2e13ffd/7d08264e30ca40e6be1197c2fb2070b4.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "c31f74412c884fe0b3d92faadaec3356",
+   "nombre": "Medieval Arched Wooden Door",
+   "caras": 1466,
+   "licencia": "by",
+   "autor": "Kigha",
+   "url": "https://sketchfab.com/3d-models/c31f74412c884fe0b3d92faadaec3356",
+   "mini": "https://media.sketchfab.com/models/c31f74412c884fe0b3d92faadaec3356/thumbnails/19045f5c38e54e1bbfae0b73d2228ff8/019daa9f4fe948c188b8f11a3ba3c1d0.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "524fb36768e54ed8b3ac8722843b54ff",
+   "nombre": "Embellished front door 2",
+   "caras": 13884,
+   "licencia": "by",
+   "autor": "anDDDres",
+   "url": "https://sketchfab.com/3d-models/524fb36768e54ed8b3ac8722843b54ff",
+   "mini": "https://media.sketchfab.com/models/524fb36768e54ed8b3ac8722843b54ff/thumbnails/fb665715931c425d860e0b6b2e6f8b57/9f06d29573b2490688dd10cf1a66e487.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "720c98140848429c985fbd7c77eac70e",
+   "nombre": "Interior Wooden Door",
+   "caras": 6308,
+   "licencia": "by",
+   "autor": "joshtmc",
+   "url": "https://sketchfab.com/3d-models/720c98140848429c985fbd7c77eac70e",
+   "mini": "https://media.sketchfab.com/models/720c98140848429c985fbd7c77eac70e/thumbnails/3c1c1117341045e190a7eee3f678a059/066413bf78e0427bb9ce107605481d28.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "ae11104237314463a61251fd46ded4b4",
+   "nombre": "Residential Window",
+   "caras": 2760,
+   "licencia": "by",
+   "autor": "AleixoAlonso",
+   "url": "https://sketchfab.com/3d-models/ae11104237314463a61251fd46ded4b4",
+   "mini": "https://media.sketchfab.com/models/ae11104237314463a61251fd46ded4b4/thumbnails/70b043a0e7994cde834b5f5fdd6a33b5/87ed0319047446e59b0b19e7ab5361e8.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "1e5369c7bee349478117b30a6b5842d9",
+   "nombre": "Embellished front door 1",
+   "caras": 7244,
+   "licencia": "by",
+   "autor": "anDDDres",
+   "url": "https://sketchfab.com/3d-models/1e5369c7bee349478117b30a6b5842d9",
+   "mini": "https://media.sketchfab.com/models/1e5369c7bee349478117b30a6b5842d9/thumbnails/d91eef4d71f442b2a7651a958be29682/8cdee8c9b27c4c058466c2c9dfaabbe8.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "74d956efa44e430785a247e34c9ef599",
+   "nombre": "Door",
+   "caras": 596,
+   "licencia": "by",
+   "autor": "venik42",
+   "url": "https://sketchfab.com/3d-models/74d956efa44e430785a247e34c9ef599",
+   "mini": "https://media.sketchfab.com/models/74d956efa44e430785a247e34c9ef599/thumbnails/5732b50808364007a9d40261a3afef09/9b14c634d8c346688a2d0b023f8a6dd6.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "29cf049c163b4c52b84ed7d3ce967a6a",
+   "nombre": "Simple Wood Door",
+   "caras": 9452,
+   "licencia": "by",
+   "autor": "AleixoAlonso",
+   "url": "https://sketchfab.com/3d-models/29cf049c163b4c52b84ed7d3ce967a6a",
+   "mini": "https://media.sketchfab.com/models/29cf049c163b4c52b84ed7d3ce967a6a/thumbnails/a3b6473b4a774d289de1af36b808a57a/8c6de8ef1c09434d85963487ac41c6ca.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "b17802a127954b868a1250f55597142d",
+   "nombre": "Door Handle",
+   "caras": 4416,
+   "licencia": "by",
+   "autor": "Helindu",
+   "url": "https://sketchfab.com/3d-models/b17802a127954b868a1250f55597142d",
+   "mini": "https://media.sketchfab.com/models/b17802a127954b868a1250f55597142d/thumbnails/34675ec7815e4474802b9c37ca9cd178/8353b017551d4197b690eb2e10a8888c.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "25c899e4a6494bf483c081c1f6b2caf9",
+   "nombre": "Interior door 001",
+   "caras": 1760,
+   "licencia": "by",
+   "autor": "eriks.indesign",
+   "url": "https://sketchfab.com/3d-models/25c899e4a6494bf483c081c1f6b2caf9",
+   "mini": "https://media.sketchfab.com/models/25c899e4a6494bf483c081c1f6b2caf9/thumbnails/9a991720467342a2b923246c394cc675/256x144.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "6dc7928d6f6b475abced6ccf88ccf912",
+   "nombre": "Embellished front door 3",
+   "caras": 11904,
+   "licencia": "by",
+   "autor": "anDDDres",
+   "url": "https://sketchfab.com/3d-models/6dc7928d6f6b475abced6ccf88ccf912",
+   "mini": "https://media.sketchfab.com/models/6dc7928d6f6b475abced6ccf88ccf912/thumbnails/7c876f0f00654549a886193d6d9f681a/9bd490d0b841420389c5648f30f7aead.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7ddd76d5b98e4eb18c4ea433ebed976c",
+   "nombre": "Medieval Door",
+   "caras": 108,
+   "licencia": "by",
+   "autor": "unspirations",
+   "url": "https://sketchfab.com/3d-models/7ddd76d5b98e4eb18c4ea433ebed976c",
+   "mini": "https://media.sketchfab.com/models/7ddd76d5b98e4eb18c4ea433ebed976c/thumbnails/cd18f0ade7aa44fb9b3c4b104d30057c/ee2e4cca2d0e47d69b0e53f160b70c1e.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "e1773e5177454abea4410b442cd51bc3",
+   "nombre": "Wooden door.",
+   "caras": 1276,
+   "licencia": "by",
+   "autor": "rawpuwnzl",
+   "url": "https://sketchfab.com/3d-models/e1773e5177454abea4410b442cd51bc3",
+   "mini": "https://media.sketchfab.com/models/e1773e5177454abea4410b442cd51bc3/thumbnails/2e99b75798e746d6b8bc7820fb5cbf2c/5106451d553a43b1ae0271de83fd9e18.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "76e655440c5345bd813ff38681576e5f",
+   "nombre": "Bunker Door",
+   "caras": 6772,
+   "licencia": "by",
+   "autor": "shedmon",
+   "url": "https://sketchfab.com/3d-models/76e655440c5345bd813ff38681576e5f",
+   "mini": "https://media.sketchfab.com/models/76e655440c5345bd813ff38681576e5f/thumbnails/8cc540db042b426195641dd468c88d56/c9612ace0b544b0296ca83b6f53c5ccd.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "ea0815a578db412389bd57d945b1d6bf",
+   "nombre": "wooden door",
+   "caras": 44090,
+   "licencia": "by",
+   "autor": "pavansalam",
+   "url": "https://sketchfab.com/3d-models/ea0815a578db412389bd57d945b1d6bf",
+   "mini": "https://media.sketchfab.com/models/ea0815a578db412389bd57d945b1d6bf/thumbnails/feb7bc8719564e73b2d7be998f586946/61d86c1bfcbb4b60bca1b88dff74c33d.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "62069c425046436e9c9a4f88b484383a",
+   "nombre": "Old Locker",
+   "caras": 2254,
+   "licencia": "by",
+   "autor": "shedmon",
+   "url": "https://sketchfab.com/3d-models/62069c425046436e9c9a4f88b484383a",
+   "mini": "https://media.sketchfab.com/models/62069c425046436e9c9a4f88b484383a/thumbnails/348e055eb62c4da3a711c25984090235/e188351c98c84b7ba1871d80fa967ac1.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "c9c8894a1c2e4e7daa5f89ca60b81a69",
+   "nombre": "Japanese Sliding Panel Door",
+   "caras": 3692,
+   "licencia": "by",
+   "autor": "FinnyInTheBinny",
+   "url": "https://sketchfab.com/3d-models/c9c8894a1c2e4e7daa5f89ca60b81a69",
+   "mini": "https://media.sketchfab.com/models/c9c8894a1c2e4e7daa5f89ca60b81a69/thumbnails/124679bd12de4990a4c76003307fc03a/9992dcf7c5424726bfb20359338ccf38.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "205f23c5c9bd4f5fab13cb38ff2e3306",
+   "nombre": "Static Wood Door",
+   "caras": 1312,
+   "licencia": "by",
+   "autor": "KurtSteiner",
+   "url": "https://sketchfab.com/3d-models/205f23c5c9bd4f5fab13cb38ff2e3306",
+   "mini": "https://media.sketchfab.com/models/205f23c5c9bd4f5fab13cb38ff2e3306/thumbnails/501dfbb8d478463a90c52f166aeed378/0d1e6b1f168942c9b51ce37e478bd8da.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "ddd1c24620814c2eb022b97c90c7df2f",
+   "nombre": "Handles",
+   "caras": 52618,
+   "licencia": "by",
+   "autor": "KarinaOz",
+   "url": "https://sketchfab.com/3d-models/ddd1c24620814c2eb022b97c90c7df2f",
+   "mini": "https://media.sketchfab.com/models/ddd1c24620814c2eb022b97c90c7df2f/thumbnails/575768043122403687edc0412318aa13/b0df386b3ea74ef7b9f7577137234401.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "832bf2c9d228406dbfbd9af267f8aa20",
+   "nombre": "Bunker Door",
+   "caras": 2614,
+   "licencia": "by",
+   "autor": "shedmon",
+   "url": "https://sketchfab.com/3d-models/832bf2c9d228406dbfbd9af267f8aa20",
+   "mini": "https://media.sketchfab.com/models/832bf2c9d228406dbfbd9af267f8aa20/thumbnails/ce27b3c7c3544b04a616fdaa2fcc5873/195d3022caac4848b2aea812c1bc9e1e.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7012f137bab14f93aa12bd33f18c5cb6",
+   "nombre": "Wooden gate",
+   "caras": 7750,
+   "licencia": "by",
+   "autor": "asiam",
+   "url": "https://sketchfab.com/3d-models/7012f137bab14f93aa12bd33f18c5cb6",
+   "mini": "https://media.sketchfab.com/models/7012f137bab14f93aa12bd33f18c5cb6/thumbnails/5e8b8577e4cb4eba97eb4957b3926304/964795386f41401ea90630b75cc33172.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "8cfaa0375a6a4862a06848c8113d7236",
+   "nombre": "Gromit - Living Room",
+   "caras": 57955,
+   "licencia": "by",
+   "autor": "danielvicente97cesur",
+   "url": "https://sketchfab.com/3d-models/8cfaa0375a6a4862a06848c8113d7236",
+   "mini": "https://media.sketchfab.com/models/8cfaa0375a6a4862a06848c8113d7236/thumbnails/fb892db25f454b9285773cb67666a387/60cb42d8c3d242149c555f5aad74d487.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "d32b423c29dd4555ae89d5e8ddda3c59",
+   "nombre": "House",
+   "caras": 13255,
+   "licencia": "by",
+   "autor": "mendesviana",
+   "url": "https://sketchfab.com/3d-models/d32b423c29dd4555ae89d5e8ddda3c59",
+   "mini": "https://media.sketchfab.com/models/d32b423c29dd4555ae89d5e8ddda3c59/thumbnails/afdc25868b524616a58866730b3109b0/256x144.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "ae5d8c03d54744df9a60041852cacd0b",
+   "nombre": "Medieval door",
+   "caras": 1928,
+   "licencia": "by",
+   "autor": "Doriguen",
+   "url": "https://sketchfab.com/3d-models/ae5d8c03d54744df9a60041852cacd0b",
+   "mini": "https://media.sketchfab.com/models/ae5d8c03d54744df9a60041852cacd0b/thumbnails/4bc11255bfb347b3999e915cbcf80b15/b4346dd887f34cb7a65a5cf0edb3f43e.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "aa29a5142ba74cb6901f91e74240865f",
+   "nombre": "Door in Annecy from 1819",
+   "caras": 24402,
+   "licencia": "by",
+   "autor": "alban",
+   "url": "https://sketchfab.com/3d-models/aa29a5142ba74cb6901f91e74240865f",
+   "mini": "https://media.sketchfab.com/models/aa29a5142ba74cb6901f91e74240865f/thumbnails/e56e168b719f44358ce8c58660d47bd6/c225dac455d0400b8b3ea16c5a3bde78.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "a8ca46f26b454acc9a9707d9ae3406a0",
+   "nombre": "Damaged Wooden Door",
+   "caras": 408,
+   "licencia": "by",
+   "autor": "DylanLowe",
+   "url": "https://sketchfab.com/3d-models/a8ca46f26b454acc9a9707d9ae3406a0",
+   "mini": "https://media.sketchfab.com/models/a8ca46f26b454acc9a9707d9ae3406a0/thumbnails/dcc4698df3b34039aeb72b3a7f781118/767948ac537141a4b890bbf60ee0fded.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "2837dcca0e7b4bcd8d8944895671f0a2",
+   "nombre": "Simple Double Door",
+   "caras": 58524,
+   "licencia": "by",
+   "autor": "indoeditor7",
+   "url": "https://sketchfab.com/3d-models/2837dcca0e7b4bcd8d8944895671f0a2",
+   "mini": "https://media.sketchfab.com/models/2837dcca0e7b4bcd8d8944895671f0a2/thumbnails/96c1a0e78e044e1ebad80aa749eb9df5/82b5f8ca839847289190b289593ab8f0.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "d25283e6dc7c4af9858db4b33b2cd898",
+   "nombre": "Old latch",
+   "caras": 8980,
+   "licencia": "by",
+   "autor": "aliosa123",
+   "url": "https://sketchfab.com/3d-models/d25283e6dc7c4af9858db4b33b2cd898",
+   "mini": "https://media.sketchfab.com/models/d25283e6dc7c4af9858db4b33b2cd898/thumbnails/8c69c5f4ff534f219848f890e7e3881e/952eb08c8217442c8c816e406b2c18cf.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "5ac3a6a66ca8427e8fc3c75a58af0193",
+   "nombre": "Doors",
+   "caras": 3292,
+   "licencia": "by",
+   "autor": "Patricia.Schad",
+   "url": "https://sketchfab.com/3d-models/5ac3a6a66ca8427e8fc3c75a58af0193",
+   "mini": "https://media.sketchfab.com/models/5ac3a6a66ca8427e8fc3c75a58af0193/thumbnails/21428c9333c645fa845f99eeb1c7761a/8c4c5fbd8fa246b88254c3e996b859cb.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7d7a98ce8efd463baa5d4dacc802b0fa",
+   "nombre": "21st - Investigate // Police Investigation",
+   "caras": 2616,
+   "licencia": "by",
+   "autor": "ringogunther",
+   "url": "https://sketchfab.com/3d-models/7d7a98ce8efd463baa5d4dacc802b0fa",
+   "mini": "https://media.sketchfab.com/models/7d7a98ce8efd463baa5d4dacc802b0fa/thumbnails/87bd602d5f4f46ffa42e7d39b0ead96f/19add8dcd411432787728018d6f0f0d2.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "2f1197a2c9f5405dabcc731d84036951",
+   "nombre": "Old Wood Door",
+   "caras": 45818,
+   "licencia": "by",
+   "autor": "photonmammoth",
+   "url": "https://sketchfab.com/3d-models/2f1197a2c9f5405dabcc731d84036951",
+   "mini": "https://media.sketchfab.com/models/2f1197a2c9f5405dabcc731d84036951/thumbnails/96ee11ae2ce64a4c98be4bc187eb5e12/200x200.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "2e08dd120c6d4455822b8706b74b9682",
+   "nombre": "Old Door",
+   "caras": 1389,
+   "licencia": "by",
+   "autor": "M3Drender",
+   "url": "https://sketchfab.com/3d-models/2e08dd120c6d4455822b8706b74b9682",
+   "mini": "https://media.sketchfab.com/models/2e08dd120c6d4455822b8706b74b9682/thumbnails/e6302b2fe9a147cbaa3a57bedd557f73/cdfcbd0d3de6443495da04322ab8b43d.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "f5604870420e44599c99db85e719698f",
+   "nombre": "antique cabinet",
+   "caras": 17682,
+   "licencia": "by",
+   "autor": "tornike.ch",
+   "url": "https://sketchfab.com/3d-models/f5604870420e44599c99db85e719698f",
+   "mini": "https://media.sketchfab.com/models/f5604870420e44599c99db85e719698f/thumbnails/7b448c539a1445b79f1c062745c18c14/af2214431e204738820baf99e5f88058.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "3f56e02a3bb64c6aaa50380fc8f9b451",
+   "nombre": "The Old Door",
+   "caras": 49629,
+   "licencia": "by",
+   "autor": "captainlowpoly",
+   "url": "https://sketchfab.com/3d-models/3f56e02a3bb64c6aaa50380fc8f9b451",
+   "mini": "https://media.sketchfab.com/models/3f56e02a3bb64c6aaa50380fc8f9b451/thumbnails/6f8bba28a39f4c9284e0d30eb6505f3a/61150bdea84944ff855253bc0f1620e6.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "2a4625509a70450b9a3d7386c7b76ae7",
+   "nombre": "Puerta de madera",
+   "caras": 155,
+   "licencia": "by",
+   "autor": "ceju",
+   "url": "https://sketchfab.com/3d-models/2a4625509a70450b9a3d7386c7b76ae7",
+   "mini": "https://media.sketchfab.com/models/2a4625509a70450b9a3d7386c7b76ae7/thumbnails/cec49b8afd9844e79e6d8d5df3e080a7/256x144.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "9f492a4136614c078b0080161ff0c33b",
+   "nombre": "House",
+   "caras": 13191,
+   "licencia": "by",
+   "autor": "ZoeyK",
+   "url": "https://sketchfab.com/3d-models/9f492a4136614c078b0080161ff0c33b",
+   "mini": "https://media.sketchfab.com/models/9f492a4136614c078b0080161ff0c33b/thumbnails/f716bb8cd24c47bf929894519c1fcf31/5517b24b090b4baebe0f8093121c4de0.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "dd108905e36440e3842024a39a87de08",
+   "nombre": "Medieval Wooden Door",
+   "caras": 11412,
+   "licencia": "by",
+   "autor": "Planetrix23",
+   "url": "https://sketchfab.com/3d-models/dd108905e36440e3842024a39a87de08",
+   "mini": "https://media.sketchfab.com/models/dd108905e36440e3842024a39a87de08/thumbnails/d116937044b44921a3e244d7eb299b53/70ad3dff73e54b1ab3be1e7b850d53fc.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "9bf4a9a2dedd46af98e310a4b5951e23",
+   "nombre": "Old Door low-poly",
+   "caras": 1424,
+   "licencia": "by",
+   "autor": "romullus",
+   "url": "https://sketchfab.com/3d-models/9bf4a9a2dedd46af98e310a4b5951e23",
+   "mini": "https://media.sketchfab.com/models/9bf4a9a2dedd46af98e310a4b5951e23/thumbnails/6b50bd90fd144d429ee87ec27db94136/104ad121880b459bb4a7ac5588373e13.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "841ff612eaca4245b3634b331020a0f3",
+   "nombre": "The green house",
+   "caras": 19905,
+   "licencia": "by",
+   "autor": "albert_sierra",
+   "url": "https://sketchfab.com/3d-models/841ff612eaca4245b3634b331020a0f3",
+   "mini": "https://media.sketchfab.com/models/841ff612eaca4245b3634b331020a0f3/thumbnails/fda708aceea14ccb9ec62d05506b0a77/78bc99ae64794e898e73bea83cb01dbf.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "22c55dcf1eb349e19e5848f0df6f713f",
+   "nombre": "Old Wooden Door - Photoscanned",
+   "caras": 9967,
+   "licencia": "by",
+   "autor": "Lazanja",
+   "url": "https://sketchfab.com/3d-models/22c55dcf1eb349e19e5848f0df6f713f",
+   "mini": "https://media.sketchfab.com/models/22c55dcf1eb349e19e5848f0df6f713f/thumbnails/cb3d85da13f845e7a523514e39e02cbb/12307171a38d4656bc178e207517dc73.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "872263fe766148b08a772ceaa80a7e65",
+   "nombre": "Wooden Door",
+   "caras": 2288,
+   "licencia": "by",
+   "autor": "pxdrosilva",
+   "url": "https://sketchfab.com/3d-models/872263fe766148b08a772ceaa80a7e65",
+   "mini": "https://media.sketchfab.com/models/872263fe766148b08a772ceaa80a7e65/thumbnails/5d92ef8754a14233b70032d578c17e0a/1f08215f093244ae98fa7baf4e619855.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "d2a9c09fd57b4bd5b61de0bdbeb68019",
+   "nombre": "Wood Door",
+   "caras": 820,
+   "licencia": "by",
+   "autor": "michaelroe",
+   "url": "https://sketchfab.com/3d-models/d2a9c09fd57b4bd5b61de0bdbeb68019",
+   "mini": "https://media.sketchfab.com/models/d2a9c09fd57b4bd5b61de0bdbeb68019/thumbnails/571330515b8d488a9e22bb3657a5305e/ab2d983c6932489fa51be2747befb5ad.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "ce37b0027a1f469a9c621866087d7936",
+   "nombre": "ouroboros",
+   "caras": 52728,
+   "licencia": "by",
+   "autor": "kiselevmiki",
+   "url": "https://sketchfab.com/3d-models/ce37b0027a1f469a9c621866087d7936",
+   "mini": "https://media.sketchfab.com/models/ce37b0027a1f469a9c621866087d7936/thumbnails/91fea70020d645ff90cd8b6367abc05b/daa58c8691c745f6a629b7fc5a9db8de.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "9c57939b448b417fba2a1d06d2760402",
+   "nombre": "Infinivator Room",
+   "caras": 7736,
+   "licencia": "by",
+   "autor": "Javier_Da_Rosa",
+   "url": "https://sketchfab.com/3d-models/9c57939b448b417fba2a1d06d2760402",
+   "mini": "https://media.sketchfab.com/models/9c57939b448b417fba2a1d06d2760402/thumbnails/4af9d99dcded45fb98be1c939b2a722a/9dbad89e02814b5aab825e8fb59365fa.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "80f75da2717341d1a3745389baaaa9b1",
+   "nombre": "Wooden door",
+   "caras": 28834,
+   "licencia": "by",
+   "autor": "alixbaur",
+   "url": "https://sketchfab.com/3d-models/80f75da2717341d1a3745389baaaa9b1",
+   "mini": "https://media.sketchfab.com/models/80f75da2717341d1a3745389baaaa9b1/thumbnails/138e6239889948dc80d95402917da036/0f4728be6ea74567ad79a12cfbeed880.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "1a720687cb1f4747ade741508cd505bc",
+   "nombre": "Medieval viking house",
+   "caras": 1270,
+   "licencia": "by",
+   "autor": "vlad_design228",
+   "url": "https://sketchfab.com/3d-models/1a720687cb1f4747ade741508cd505bc",
+   "mini": "https://media.sketchfab.com/models/1a720687cb1f4747ade741508cd505bc/thumbnails/56d84fecef7d40528f652545e03621ff/02a8adde0d40444e832e6605bfe9be6e.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "ddf31012163b41c4812620bc094d4a8c",
+   "nombre": "A suspicious old door",
+   "caras": 1394,
+   "licencia": "by",
+   "autor": "EmilioPa",
+   "url": "https://sketchfab.com/3d-models/ddf31012163b41c4812620bc094d4a8c",
+   "mini": "https://media.sketchfab.com/models/ddf31012163b41c4812620bc094d4a8c/thumbnails/a54da1c9469f4fc58d66c50c9ae68b3d/4831e96012014ee2a9b441cecb0b25ed.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "0cfb41bb1ba344ea8ce18a6ec9ade3d6",
+   "nombre": "Parametric Cavity Sliding Door",
+   "caras": 730,
+   "licencia": "by",
+   "autor": "IsolatedVertex",
+   "url": "https://sketchfab.com/3d-models/0cfb41bb1ba344ea8ce18a6ec9ade3d6",
+   "mini": "https://media.sketchfab.com/models/0cfb41bb1ba344ea8ce18a6ec9ade3d6/thumbnails/13b4735d1eb54180a3e39119bd00d1ac/338bddb89c024ecab1202d46cec8bfa3.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "4726dfe2da9e44f6b9ce7c4b9d7a2e15",
+   "nombre": "Lantian Door",
+   "caras": 640,
+   "licencia": "by",
+   "autor": "dradnon",
+   "url": "https://sketchfab.com/3d-models/4726dfe2da9e44f6b9ce7c4b9d7a2e15",
+   "mini": "https://media.sketchfab.com/models/4726dfe2da9e44f6b9ce7c4b9d7a2e15/thumbnails/e381ce7bcf3d42a6bb25ee57c2b4c730/ebea04c0968b46be80266fa9250d4285.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "0494f56f1c7b4d88b96382d75285afd6",
+   "nombre": "Adobe House Wooden Door Frame",
+   "caras": 1880,
+   "licencia": "by",
+   "autor": "RubaQewar",
+   "url": "https://sketchfab.com/3d-models/0494f56f1c7b4d88b96382d75285afd6",
+   "mini": "https://media.sketchfab.com/models/0494f56f1c7b4d88b96382d75285afd6/thumbnails/2ff8b10278d04b08be61ac87d52959b9/ed25511e47e84bb78715cbf760719e77.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "79d5b56670b047849b77af8f26e59351",
+   "nombre": "Wood Door",
+   "caras": 596,
+   "licencia": "by",
+   "autor": "suskunbilgetr",
+   "url": "https://sketchfab.com/3d-models/79d5b56670b047849b77af8f26e59351",
+   "mini": "https://media.sketchfab.com/models/79d5b56670b047849b77af8f26e59351/thumbnails/ab5fd087b705477da7ef48e729236c76/200x200.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "04e9f51b92a24b0c8546963bf7fa91bf",
+   "nombre": "Hobbit house door",
+   "caras": 4686,
+   "licencia": "by",
+   "autor": "narwha",
+   "url": "https://sketchfab.com/3d-models/04e9f51b92a24b0c8546963bf7fa91bf",
+   "mini": "https://media.sketchfab.com/models/04e9f51b92a24b0c8546963bf7fa91bf/thumbnails/7231a5873f7c4db4878a3948ca5d3acb/41e22778ff154e5ca17f28f8da766597.jpeg",
+   "anim": 0
+  }
+ ]
+}
