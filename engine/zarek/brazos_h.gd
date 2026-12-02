@@ -160,7 +160,7 @@ func _montar(cam: Camera3D) -> void:
 		raiz.add_child(linterna)
 		_capa(linterna)
 		# la linterna apunta al frente (un poco hacia el centro de la pantalla)
-		retarget.agarre["L"] = {"mango": _mango_l, "max_cruce": 90.0, "eje": func() -> Basis:
+		retarget.agarre["L"] = {"mango": _mango_l, "max_cruce": 90.0, "ref": ZarekBrazosH.ref("ak", "L"), "invertir_ref": true, "eje": func() -> Basis:
 			var cb := cam.global_basis
 			var x := (cb * Vector3(0.12, 0.04, -1.0)).normalized()
 			return Basis(x, cb.y, x.cross(cb.y))}
@@ -329,6 +329,14 @@ const ESC_GUARDA := Vector3(0.635, 0.17, 0.024)  # la corredera de madera bajo e
 var ESC_CULATA := _vec_env("ESC_CULATA", Vector3(0.2, -0.22, -0.05))    # la culata, en la cámara
 var ESC_APUNTA := _vec_env("ESC_APUNTA", Vector3(-0.07, 0.06, -1.0))    # hacia dónde apunta (al centro de la pantalla)
 var _esc_mg: ZarekMango
+# agarres de animador (tests/agarre_ref_dump.tscn): una_mano (cuchillo), escopeta, ak
+static var REF := {}
+static func ref(nombre: String, lado: String) -> Dictionary:
+	if REF.is_empty():
+		var t := FileAccess.get_file_as_string("res://zarek/modelos/agarres_ref.json")
+		var d = JSON.parse_string(t) if t != "" else null
+		REF = d if d is Dictionary else {"_": 1}
+	return (REF.get(nombre, {}) as Dictionary).get(lado, {})
 var ESC_CRUCE := float(OS.get_environment("ESC_CRUCE")) if OS.get_environment("ESC_CRUCE") != "" else 35.0
 
 func _tick_escopeta(cam: Camera3D, con: bool) -> void:
@@ -355,8 +363,8 @@ func _tick_escopeta(cam: Camera3D, con: bool) -> void:
 	# como los tiradores: la de atrás «dando la mano» a la garganta de la culata (palma en el costado, no por encima;
 	# el índice en el gatillo y el pulgar rodeándola) y la de delante con el guardamanos en diagonal por la palma y
 	# el índice estirado a lo largo, señalando
-	retarget.mano_obj["R"] = {"punto": pt.call(ESC_EMPU), "eje": x, "arriba": (z * 0.95 - y * 0.3).normalized(), "radio": ESC_EMPU.z, "codo": ct.basis * Vector3(0.6, -0.8, 0.1), "indice": "gatillo", "holgura": 0.012}
-	retarget.mano_obj["L"] = {"punto": pt.call(ESC_GUARDA), "eje": x, "arriba": (-y * 0.8 - z * 0.6).normalized(), "radio": ESC_GUARDA.z, "codo": ct.basis * Vector3(-0.3, -1.0, 0.1), "indice": "recto", "cruce": ESC_CRUCE}
+	retarget.mano_obj["R"] = {"punto": pt.call(ESC_EMPU), "eje": x, "arriba": (z * 0.95 - y * 0.3).normalized(), "radio": ESC_EMPU.z, "codo": ct.basis * Vector3(0.6, -0.8, 0.1), "indice": "gatillo", "holgura": 0.012, "ref": ZarekBrazosH.ref("escopeta", "R")}
+	retarget.mano_obj["L"] = {"punto": pt.call(ESC_GUARDA), "eje": x, "arriba": (-y * 0.8 - z * 0.6).normalized(), "radio": ESC_GUARDA.z, "codo": ct.basis * Vector3(-0.3, -1.0, 0.1), "indice": "recto", "cruce": ESC_CRUCE, "ref": ZarekBrazosH.ref("escopeta", "L")}
 	retarget.hombro_w["R"] = ct * (Vector3(0.2, -0.24, 0.0) + raiz.position)
 	# (el izquierdo más afuera: el brazo cruza desde la izquierda hasta la corredera, sin tapar el centro)
 	retarget.hombro_w["L"] = ct * (Vector3(-0.27, -0.27, 0.04) + raiz.position)
@@ -425,7 +433,7 @@ func poner_arma(tipo: String, mod: Node3D) -> void:
 		raiz.add_child(_mango_r.nodo)
 		_capa(_mango_r.nodo)
 		var ib := skel.find_bone(_hueso("Tomahawk_Bone"))
-		retarget.agarre["R"] = {"mango": _mango_r, "eje": func() -> Basis:
+		retarget.agarre["R"] = {"mango": _mango_r, "ref": ZarekBrazosH.ref("una_mano", "R"), "eje": func() -> Basis:
 			var bb := (skel.global_transform * skel.get_bone_global_pose(ib)).basis.orthonormalized()
 			# el hueso del hacha: z hacia la cabeza, x hacia el filo
 			return Basis(bb.z, bb.x, bb.z.cross(bb.x))}

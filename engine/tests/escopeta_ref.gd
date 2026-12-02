@@ -57,7 +57,11 @@ func _ready() -> void:
 				if caja.size.z > caja.size.x:
 					v = [str(caja.get_center().x + lado * 0.9), str(caja.get_center().y + lado * 0.25), str(caja.get_center().z + lado * 0.15)]
 			cam.global_position = Vector3(float(v[0]), float(v[1]), float(v[2]))
-			cam.look_at(caja.get_center())
+			if OS.get_environment("MIRA") != "":
+				var mi := OS.get_environment("MIRA").split(",")
+				cam.look_at(Vector3(float(mi[0]), float(mi[1]), float(mi[2])))
+			else:
+				cam.look_at(caja.get_center())
 			for f in 3:
 				await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("/tmp/ref_%d.png" % n)

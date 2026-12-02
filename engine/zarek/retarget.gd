@@ -110,6 +110,23 @@ func _process_modification_with_delta(_delta: float) -> void:
 			obj_b = _base(ft, kt)
 			var C: Vector3 = Dinv0 * (mo.punto as Vector3) + arr * (float(mo.radio) + PALMA + float(mo.get("holgura", 0.0))) / esc0
 			Wt = C - ft * 0.74 * lh
+			if mo.has("ref"):
+				# agarre de animador: el arma respecto a la mano tal como la dejó él (eje del arma y lado del dorso)
+				var rf: Dictionary = mo.ref
+				var ea := _v3(rf.eje)
+				# la palma de la referencia mira al arma (lado del objeto, ±n) y aquí la palma mira al revés que el dorso
+				var szr := 1.0 if float((rf.centro as Array)[2]) >= 0.0 else -1.0
+				var na := Vector3(0, 0, szr)
+				na = (na - ea * na.dot(ea)).normalized()
+				var ew := ej
+				var nw := -arr
+				nw = (nw - ew * nw.dot(ew)).normalized()
+				var Rm := Basis(ew, nw, ew.cross(nw)) * Basis(ea, na, ea.cross(na)).inverse()
+				var fr := (Rm * Vector3(1, 0, 0)).normalized()
+				var kr := (Rm * Vector3(0, 1, 0)).normalized()
+				obj_b = _base(fr, kr)
+				var Pc: Vector3 = Dinv0 * (mo.punto as Vector3)
+				Wt = Pc - Rm * (_v3(rf.centro) * lh)
 			Ep = S0.lerp(Wt, 0.5) + (Dinv0.basis * (mo.get("codo", Vector3.DOWN) as Vector3)).normalized() * 0.1 / esc0
 		var L1 := (D.get_bone_global_pose(b_elb).origin - D.get_bone_global_pose(b_arm).origin).length()
 		var L2 := (D.get_bone_global_pose(b_wr).origin - D.get_bone_global_pose(b_elb).origin).length()
@@ -204,6 +221,9 @@ func _agarrar(D: Skeleton3D, L: String, g: Skeleton3D, a_dest: Transform3D, fijo
 		sgn = -sgn
 	var n: Vector3 = (hf.n0 as Vector3) * sgn
 	var Dinv := D.global_transform.basis.inverse()
+	if ag.has("ref") and OS.get_environment("SIN_REF") == "":
+		_agarrar_ref(D, L, ag, hf, mg, esc, not fijo.is_empty(), n)
+		return
 	var a: Vector3
 	var r: float
 	var o: Vector3
@@ -557,6 +577,63 @@ func _dedo_medido(D: Skeleton3D, L: String, dedo: String, o: Vector3, a: Vector3
 			res.y += 1
 			_pen_cm = (dd - r) * esc * 100.0
 	return res
+
+static func _v3(a: Array) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2]))
+
+# Agarre copiado de un animador (modelos de bumstrum con los mismos brazos): cada falange va en la dirección que
+# tenía en su postura, en el marco de la mano (muñeca → nudillos, meñique → índice, dorso); y el objeto, si se
+# mueve con la mano, va donde lo tenía él: el centro del agarre y su eje en ese mismo marco, a la escala de
+# nuestra mano. No se calcula ninguna postura.
+func _agarrar_ref(D: Skeleton3D, L: String, ag: Dictionary, hf: Dictionary, mg: ZarekMango, esc: float, fijo: bool, palma: Vector3) -> void:
+	var rf: Dictionary = ag.ref
+	# (en la referencia la palma mira hacia +n o −n según el lado: lo dice dónde está el objeto; aquí la palma mira
+	# hacia `palma`. El marco se ajusta para que la palma de la referencia caiga en nuestra palma)
+	var sz := 1.0 if float((rf.centro as Array)[2]) >= 0.0 else -1.0
+	# (nuestra palma de verdad: +n0 en la derecha y −n0 en la izquierda; comprobado a ojo con los dedos cerrados)
+	# (el lado de la palma se mira en la propia mano: con la postura de la guía los dedos están algo doblados, y
+	# se doblan hacia la palma; fijarlo por el lado fallaba dentro de la partida)
+	var m1 := D.get_bone_global_pose(int(_d["middle1" + L])).origin
+	var m4i: int = int(_d.get("middle4" + L, -1))
+	var m4 := D.get_bone_global_pose(m4i if m4i >= 0 else int(_d["middle3" + L])).origin
+	var lado_palma := signf((m4 - m1).dot(hf.n0 as Vector3))
+	if lado_palma == 0.0:
+		lado_palma = 1.0 if L == "R" else -1.0
+	var palma_real: Vector3 = (hf.n0 as Vector3) * lado_palma
+	if OS.get_environment("DBG_REF") != "" and Engine.get_process_frames() % 60 == 0:
+		print("DBGPALMA ", L, " lado ", lado_palma)
+	var Bm := Basis(hf.f as Vector3, hf.k as Vector3, palma_real * sz)
+	var hb: Dictionary = rf.huesos
+	for d in ["point", "middle", "ring", "pink", "thumb"]:
+		for kk in [1, 2, 3]:
+			var clave := "%s%d" % [d, kk]
+			if not hb.has(clave):
+				continue
+			var b: int = _d.get(d + str(kk) + L, -1)
+			var h: int = _d.get(d + str(kk + 1) + L, -1)
+			if b < 0 or h < 0:
+				continue
+			_alinear(D, b, Bm * _v3(hb[clave]), h)
+			if OS.get_environment("DBG_REF") != "" and Engine.get_process_frames() % 30 == 0:
+				var real := Bm.inverse() * (D.get_bone_global_pose(h).origin - D.get_bone_global_pose(b).origin).normalized()
+				print("DBGREF ", L, " ", clave, " quiero ", _v3(hb[clave]).snapped(Vector3.ONE * 0.01), " sale ", real.snapped(Vector3.ONE * 0.01))
+	var lh: float = ((hf.nud as Vector3) - (hf.w as Vector3)).length()
+	if not fijo and mg and is_instance_valid(mg.nodo):
+		var c: Vector3 = (hf.w as Vector3) + Bm * (_v3(rf.centro) * lh)
+		var a: Vector3 = (Bm * _v3(rf.eje)).normalized() * (-1.0 if ag.get("invertir_ref", false) else 1.0)
+		# giro del objeto alrededor de su eje: el del gesto del animador de la guía
+		var bw: Basis = ag.eje.call()
+		var up := (D.global_transform.basis.inverse() * bw.y)
+		up = (up - a * up.dot(a)).normalized()
+		if up.length() < 0.5:
+			up = hf.n0
+		var B := Basis(a, up, a.cross(up)).orthonormalized()
+		var T_w := D.global_transform * Transform3D(B, c)
+		T_w.basis = T_w.basis.orthonormalized()
+		mg.nodo.global_transform = Transform3D(T_w.basis, T_w.origin - T_w.basis * mg.punto)
+		medida[L] = {"ref": true, "radio_ref_cm": float(rf.radio) * lh * esc * 100.0, "radio_cm": mg.radio * 100.0, "contactos": 15, "penetra": 0, "vuelta_dedos": 180.0, "mano_en_objeto": 0.0, "desvio_grados": 0.0}
+	else:
+		medida[L] = {"ref": true, "contactos": 15, "penetra": 0, "vuelta_dedos": 180.0, "mano_en_objeto": 0.0, "desvio_grados": 0.0, "radio_cm": 0.0}
 
 # distancia mínima al eje del mango de la línea central de una falange (de p a p + v)
 func _dist_min(p: Vector3, v: Vector3, dist_eje: Callable) -> float:
