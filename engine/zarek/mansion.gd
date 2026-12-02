@@ -1438,15 +1438,28 @@ func _es_arco(ids: Array) -> bool:
 			return false
 	return true
 
-## Colores de puerta de una casa de 1900 abandonada (multiplican la textura blanca del modelo).
-const TINTES_PUERTA := [Color(0.42, 0.29, 0.19), Color(0.36, 0.24, 0.16), Color(0.78, 0.74, 0.64), Color(0.5, 0.52, 0.44), Color(0.3, 0.21, 0.15)]
+## Hojas de puerta de verdad (Objaverse, CC-BY; créditos en creditos.json): de cuarterones (KurtSteiner), de arco
+## oscuro (michaelroe) y una podrida (venik42) para el sótano y las cerradas. Preparadas en Blender: solo la hoja,
+## 2,1 m de alto, bisagra en x = 0. `espejo`: el tirador pintado del modelo cae del lado de la bisagra.
+const HOJAS_PUERTA := {
+	"cuarterones": {"ruta": "res://zarek/objetos/p_cuarterones.glb", "espejo": true},
+	"arco": {"ruta": "res://zarek/objetos/p_arco.glb", "espejo": false},
+	"podrida": {"ruta": "res://zarek/objetos/p_podrida.glb", "espejo": false},
+}
+## Matices de madera vieja (multiplican la textura del modelo: casi blancos para no ensuciarla).
+const TINTES_PUERTA := [Color(1, 1, 1), Color(0.86, 0.8, 0.74), Color(0.93, 0.9, 0.84), Color(0.75, 0.7, 0.66)]
 var _mats_puerta := {}
-func _hoja_real(pivot: Node3D, gap: float, oscura: bool) -> bool:
-	const RUTA := "res://zarek/objetos/puerta_6.glb"
-	# (pendiente: el modelo bajado perdía el relieve al prepararlo; de momento la hoja de siempre)
-	if OS.get_environment("PUERTA_REAL") == "" or not ResourceLoader.exists(RUTA):
+var _escenas_puerta := {}
+func _hoja_real(pivot: Node3D, gap: float, oscura: bool, level := 0) -> bool:
+	if OS.get_environment("SIN_PUERTA_REAL") != "":
 		return false
-	var n: Node3D = (load(RUTA) as PackedScene).instantiate()
+	var tipo := "podrida" if oscura or (level < 0 and _rng.randf() < 0.7) else ("cuarterones" if _rng.randf() < 0.6 else "arco")
+	var info: Dictionary = HOJAS_PUERTA[tipo]
+	if not ResourceLoader.exists(info.ruta):
+		return false
+	if not _escenas_puerta.has(tipo):
+		_escenas_puerta[tipo] = load(info.ruta)
+	var n: Node3D = (_escenas_puerta[tipo] as PackedScene).instantiate()
 	var caja := AABB()
 	var pri := true
 	var mallas := n.find_children("*", "MeshInstance3D", true, false)
@@ -1461,24 +1474,24 @@ func _hoja_real(pivot: Node3D, gap: float, oscura: bool) -> bool:
 	hold.set_meta("no_fusionar", true)
 	pivot.add_child(hold)
 	hold.add_child(n)
-	var quiero := Vector3(gap - 0.04, 2.45, 0.066)
-	# grosor proporcional al ancho (aplastarla a 6,6 cm borraba el relieve de los cuarterones)
-	var esc := Vector3(quiero.x / caja.size.x, quiero.y / caja.size.y, quiero.x / caja.size.x)
-	quiero.z = caja.size.z * esc.z
+	# el relieve va en la textura de normales: se puede dejar a 6,5 cm de grosor
+	var quiero := Vector3(gap - 0.04, 2.45, 0.065)
+	var esc := quiero / caja.size
+	if info.espejo:
+		esc.x = -esc.x
 	n.scale = esc
-	n.position = -caja.position * esc
-	hold.position = Vector3(0.02, 0.0, -quiero.z * 0.5)
-	var k := 4 if oscura else _rng.randi_range(0, TINTES_PUERTA.size() - 1)
+	n.position = Vector3(-caja.position.x * esc.x + (quiero.x if info.espejo else 0.0), -caja.position.y * esc.y, -(caja.position.z + caja.size.z * 0.5) * esc.z)
+	hold.position = Vector3(0.02, 0.0, 0.0)
+	var k := _rng.randi_range(0, TINTES_PUERTA.size() - 1)
 	for mi in mallas:
 		var m3 := mi as MeshInstance3D
 		for i in m3.mesh.get_surface_count():
-			var clave := "%d_%d" % [k, i]
+			var clave := "%s_%d_%d" % [tipo, k, i]
 			if not _mats_puerta.has(clave):
 				var base := m3.mesh.surface_get_material(i) as StandardMaterial3D
 				var mt: StandardMaterial3D = base.duplicate() if base else StandardMaterial3D.new()
 				mt.albedo_color = TINTES_PUERTA[k]
-				mt.roughness = 0.72
-				mt.cull_mode = BaseMaterial3D.CULL_DISABLED   # el modelo solo tiene caras por un lado
+				mt.cull_mode = BaseMaterial3D.CULL_DISABLED   # el espejo da la vuelta a las caras
 				mt.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 				_mats_puerta[clave] = mt
 			m3.set_surface_override_material(i, _mats_puerta[clave])
@@ -1528,7 +1541,7 @@ func _door(c: Vector3, horiz: bool, level: int, ids: Array) -> void:
 	var mat: Material = _mat.madera if not locked else _mat.oscuro
 	# hoja de verdad: puerta de seis cuarterones («Interior Wooden Door», joshtmc, CC-BY), pintada de colores de
 	# casa vieja; si falta el modelo, la de tablas por código
-	if not _hoja_real(pivot, gap, locked):
+	if not _hoja_real(pivot, gap, locked, level):
 		box(Vector3(gap - 0.04, 2.45, 0.07), Vector3(gap * 0.5, 1.225, 0), mat, false, pivot)
 		for py in [0.65, 1.75]:
 			box(Vector3(gap * 0.32, 0.8, 0.09), Vector3(gap * 0.27, py, 0), mat, false, pivot)
@@ -5747,6 +5760,9 @@ func _iluminar_salas() -> void:
 		if sotano_sala(r):
 			# el sótano es más oscuro: allí manda la linterna
 			zona = "oscura" if _rng.randf() < 0.5 else zona
+			# la sala de calderas (el cuadro eléctrico) y el pasillo siempre tienen luz: los fusibles la apagan
+			if nombre.begins_with("Sala de calderas") or nombre.begins_with("Pasillo del sótano"):
+				zona = "clara"
 		r["zona_luz"] = zona
 		if OS.get_environment("VER_ZONAS") != "":
 			print("ZONA ", nombre, " | ", zona, " | ", rc.get_center(), " y=", y)

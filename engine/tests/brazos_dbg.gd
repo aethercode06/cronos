@@ -22,15 +22,21 @@ func _ready() -> void:
 	if OS.get_environment("FOTO_PUERTAS") != "":
 		# delante de varias puertas cerradas (no arcos), a 1,8 m, mirándolas
 		var n_f := 0
+		var salto := int(OS.get_environment("FOTO_SALTO")) if OS.get_environment("FOTO_SALTO") != "" else 1
+		var idx := -1
 		for d in g.mansion.doors:
 			if d.get("arco", false) or n_f >= int(OS.get_environment("FOTO_PUERTAS")):
+				continue
+			idx += 1
+			if idx % salto != 0 or (d.get("locked", false)):
 				continue
 			if absf((d.pos as Vector3).y - g.player.global_position.y) > 4.0 and n_f > 0:
 				pass
 			g.mansion.set_door(d, false, false)
 			var hor: bool = d.horiz
 			var dp: Vector3 = d.pos
-			var off := Vector3(0, 0, 1.8) if hor else Vector3(1.8, 0, 0)
+			var fd := float(OS.get_environment("FOTO_DIST")) if OS.get_environment("FOTO_DIST") != "" else 1.8
+			var off := Vector3(0, 0, fd) if hor else Vector3(fd, 0, 0)
 			var sitio: Vector3 = dp + off
 			if g.mansion.room_at(sitio + Vector3(0, 0.5, 0)) < 0:
 				sitio = dp - off
