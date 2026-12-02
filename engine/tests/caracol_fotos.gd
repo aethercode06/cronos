@@ -38,6 +38,23 @@ func _ready() -> void:
 			(x as Node).set_process(false)
 	for k in 30:
 		await get_tree().physics_frame
+	for mm in m.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := mm as MultiMeshInstance3D
+		var ab := mmi.global_transform * mmi.get_aabb()
+		if ab.grow(0.5).has_point(Vector3(86.0, 0.5, 97.5)):
+			var n_dentro := 0
+			for i in mmi.multimesh.instance_count:
+				var o := (mmi.global_transform * mmi.multimesh.get_instance_transform(i)).origin
+				if Rect2(84.0, 93.6, 7.2, 7.2).has_point(Vector2(o.x, o.z)):
+					n_dentro += 1
+					if n_dentro < 4:
+						print("CARACOL mm dentro ", mmi.name, " ", mmi.multimesh.mesh.resource_name if mmi.multimesh.mesh else "?", " ", o)
+			print("CARACOL mm ", mmi.get_path(), " instancias ", mmi.multimesh.instance_count, " dentro ", n_dentro, " aabb ", ab)
+	if OS.get_environment("OCULTAR_MM") != "":
+		for mm in m.find_children("*", "MultiMeshInstance3D", true, false):
+			(mm as Node3D).visible = false
+	if OS.get_environment("SOLO_1") != "":
+		pass
 	var sube: Dictionary = {}
 	var baja: Dictionary = {}
 	for pt in m.portals:
@@ -53,6 +70,9 @@ func _ready() -> void:
 	var desde := c + (e - c).normalized() * 3.0
 	desde.y = h.y0
 	await _foto_desde("1_abajo", desde, c + Vector3(0, 1.4, 0))
+	if OS.get_environment("SOLO_1") != "":
+		get_tree().quit()
+		return
 	# 2: arriba junto al hueco, mirando abajo al hueco
 	var ar: Vector3 = sube.to
 	await _foto_desde("2_arriba", ar + (ar - c).normalized() * 0.3, c + Vector3(0, h.y1 - 1.2 - c.y, 0) - Vector3(0, 0, 0), true)

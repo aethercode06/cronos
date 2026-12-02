@@ -2168,7 +2168,7 @@ func _abandono_exterior() -> void:
 		arranques.append([pos, n])
 	for a in arranques:
 		_tallo(a[0], a[1], rng.randf_range(5.0, lvl_y(2) + 3.0), 0, rng, hojas)
-	_mm_trozos(q, hojas, quality >= 2, 50.0)
+	_mm_trozos(q, hojas, quality >= 2, 50.0, 0.0, true)
 	# --- luz roja temblorosa en una ventana del ático ---
 	_luz_atico = OmniLight3D.new()
 	_luz_atico.light_color = Color(1.0, 0.55, 0.25)
@@ -2905,7 +2905,9 @@ func _entorno_casa() -> void:
 	var pon := func(nm: String, p: Vector2, s0: float, s1: float) -> void:
 		# nada que asome por dentro de la casa: las matas grandes pegadas a los cimientos atravesaban los muros y
 		# parecían plantas creciendo en las salas
-		var dentro_m := maxf(0.0, maxf(maxf(r.position.x - p.x, p.x - r.end.x), maxf(r.position.y - p.y, p.y - r.end.y)))
+		# (se mide hasta la casa y hasta la torre, que sobresale: antes solo contaba la casa y por la torre asomaban
+		# helechos dentro)
+		var dentro_m := _dist_edificio(p)
 		var radio_max := 0.45 * s1 if nm.begins_with("shrub") or nm == "fern_02" or nm == "nettle_plant" else 0.3 * s1
 		if r.has_point(p) or dentro_m < radio_max:
 			return
@@ -3737,20 +3739,46 @@ func _cauce(r: Rect2, es_rio: bool) -> void:
 ## Reparte instancias en trozos de 16 m: cada trozo se recorta fuera de cámara, elige su nivel de detalle (LOD)
 ## según su distancia y desaparece más allá de «hasta» metros (la niebla lo tapa). Un solo MultiMesh gigante
 ## obligaba a dibujar todo el bosque con el detalle máximo.
+## Distancia en planta desde `p` hasta la sala de la planta baja más cercana (0 si cae dentro de una).
+func _dist_edificio(p: Vector2) -> float:
+	var dmin := INF
+	for r in rooms:
+		if int(r.level) != 0 or r.type == "jardin":
+			continue
+		var rc: Rect2 = r.rect
+		var dx := maxf(maxf(rc.position.x - p.x, p.x - rc.end.x), 0.0)
+		var dz := maxf(maxf(rc.position.y - p.y, p.y - rc.end.y), 0.0)
+		dmin = minf(dmin, Vector2(dx, dz).length())
+	return dmin
+
 ## ¿Cae este punto dentro de una sala de la casa o de la torre (planta baja o más arriba)? La vegetación del
 ## bosque y del jardín no se pone ahí (antes salían helechos dentro de la torre, que sobresale de la casa).
-func _en_edificio(o: Vector3) -> bool:
+func _en_edificio(o: Vector3, margen := -0.2) -> bool:
 	for r in rooms:
-		if int(r.level) >= 0 and r.type != "jardin" and absf(o.y - float(r.y)) < 2.5 and (r.rect as Rect2).grow(-0.2).has_point(Vector2(o.x, o.z)):
+		if int(r.level) >= 0 and r.type != "jardin" and o.y > float(r.y) - 0.5 and o.y < float(r.y) + WALL_H + 0.3 and (r.rect as Rect2).grow(margen).has_point(Vector2(o.x, o.z)):
 			return true
 	return false
 
-func _mm_trozos(malla: Mesh, xs: Array, sombra: bool, hasta: float, desde := 0.0) -> void:
+func _mm_trozos(malla: Mesh, xs: Array, sombra: bool, hasta: float, desde := 0.0, pegado_ok := false) -> void:
 	var trozos := {}
+	var mab := malla.get_aabb()
 	for x in xs:
 		var o: Vector3 = (x as Transform3D).origin
-		if _en_edificio(o):
+		# (la hiedra va pegada a la cara de fuera de los muros, a más de 22 cm del eje: lo que quede más cerca está
+		# dentro de una sala)
+		if _en_edificio(o, 0.12 if pegado_ok else -0.2):
 			continue
+		# las matas pegadas a la casa o a la torre asomaban por dentro a través del muro
+		if not pegado_ok and o.y < 1.5:
+			# (con lo que mide de verdad la malla: algunos arbustos tienen más de 2 m de ancho)
+			var caja := (x as Transform3D) * mab
+			var cerca := false
+			for r in rooms:
+				if int(r.level) == 0 and r.type != "jardin" and (r.rect as Rect2).grow(0.25).intersects(Rect2(caja.position.x, caja.position.z, caja.size.x, caja.size.z)):
+					cerca = true
+					break
+			if cerca:
+				continue
 		var k := Vector2i(floori(o.x / 28.0), floori(o.z / 28.0))
 		if not trozos.has(k):
 			trozos[k] = []
