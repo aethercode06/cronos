@@ -1,0 +1,35 @@
+OJO /home/runner/work/_temp/out/fotos/Pasillo_principal_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_principal_1
+OJO /home/runner/work/_temp/out/fotos/Pasillo_principal_2
+OJO /home/runner/work/_temp/out/fotos/Biblioteca_0
+OJO /home/runner/work/_temp/out/fotos/Biblioteca_1
+OJO 001_ronda.jpg 66576 ms
+OJO /home/runner/work/_temp/out/fotos/Biblioteca_2
+OJO /home/runner/work/_temp/out/fotos/Salón_de_baile_0
+OJO /home/runner/work/_temp/out/fotos/Salón_de_baile_1
+OJO /home/runner/work/_temp/out/fotos/Salón_de_baile_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_servicio_0
+OJO 002_ronda.jpg 50313 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_servicio_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_servicio_2
+OJO /home/runner/work/_temp/out/fotos/Salón_con_chimenea_0
+OJO /home/runner/work/_temp/out/fotos/Salón_con_chimenea_1
+OJO /home/runner/work/_temp/out/fotos/Salón_con_chimenea_2
+OJO 003_ronda.jpg 48988 ms
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_la_torre_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_la_torre_1
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_la_torre_2
+OJO /home/runner/work/_temp/out/fotos/Sala_de_las_mañanas_0
+OJO /home/runner/work/_temp/out/fotos/Sala_de_las_mañanas_1
+OJO 004_ronda.jpg 50929 ms
+OJO /home/runner/work/_temp/out/fotos/Sala_de_las_mañanas_2
+OJO /home/runner/work/_temp/out/fotos/Antecocina_0
+OJO /home/runner/work/_temp/out/fotos/Antecocina_1
+OJO /home/runner/work/_temp/out/fotos/Antecocina_2
+OJO /home/runner/work/_temp/out/fotos/Despensa_0
+OJO 005_ronda.jpg 49967 ms
+OJO /home/runner/work/_temp/out/fotos/Despensa_1
+OJO /home/runner/work/_temp/out/fotos/Despensa_2
+OJO /home/runner/work/_temp/out/fotos/Bajada_al_sótano_0
+OJO /home/runner/work/_temp/out/fotos/Bajada_al_sótano_1
+OJO /home/runner/work/_temp/out/fotos/Bajada_al_sótano_2
