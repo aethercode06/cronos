@@ -1,5 +1,5 @@
-"""Busca fotos de manos de verdad agarrando cosas (Openverse: solo licencias que permiten uso comercial y
-modificación), detecta la mano con MediaPipe Hands (21 articulaciones en 3D) y guarda los puntos de cada mano, el
+"""Busca fotos de manos de verdad agarrando cosas (Openverse, cualquier licencia: las fotos NO van al juego, solo
+se usan como referencia para medir la postura de los dedos), detecta la mano con MediaPipe Hands (21 articulaciones en 3D) y guarda los puntos de cada mano, el
 autor y la licencia, y hojas con los puntos dibujados para elegir a ojo.
 python3 buscar_fotos.py consultas.json salida/"""
 import json, os, sys, time, urllib.request, urllib.parse, io
@@ -20,8 +20,8 @@ for clave, cfg in consultas.items():
     vistos = set()
     buenos = []
     for q in cfg["q"]:
-        for pagina in (1, 2):
-            url = "https://api.openverse.org/v1/images/?" + urllib.parse.urlencode({"q": q, "license_type": "commercial,modification", "page_size": 20, "page": pagina})
+        for pagina in (1, 2, 3):
+            url = "https://api.openverse.org/v1/images/?" + urllib.parse.urlencode({"q": q, "page_size": 20, "page": pagina})
             try:
                 r = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
             except Exception as e:
