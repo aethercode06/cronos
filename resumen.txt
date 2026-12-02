@@ -1,0 +1,78 @@
+OJO /home/runner/work/_temp/out/fotos/Pasillo_del_sótano_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_del_sótano_1
+OJO /home/runner/work/_temp/out/fotos/Pasillo_del_sótano_2
+OJO /home/runner/work/_temp/out/fotos/Galería_de_servicio_0
+OJO /home/runner/work/_temp/out/fotos/Galería_de_servicio_1
+OJO 001_ronda.jpg 5859 ms
+OJO /home/runner/work/_temp/out/fotos/Galería_de_servicio_2
+OJO /home/runner/work/_temp/out/fotos/Archivo_0
+OJO /home/runner/work/_temp/out/fotos/Archivo_1
+OJO /home/runner/work/_temp/out/fotos/Archivo_2
+OJO /home/runner/work/_temp/out/fotos/Sala_de_calderas_0
+OJO 002_ronda.jpg 4761 ms
+OJO /home/runner/work/_temp/out/fotos/Sala_de_calderas_1
+OJO /home/runner/work/_temp/out/fotos/Sala_de_calderas_2
+OJO /home/runner/work/_temp/out/fotos/Cava_de_vinos_0
+OJO /home/runner/work/_temp/out/fotos/Cava_de_vinos_1
+OJO /home/runner/work/_temp/out/fotos/Cava_de_vinos_2
+OJO 003_ronda.jpg 1561 ms
+OJO /home/runner/work/_temp/out/fotos/Túnel_oeste_0
+OJO /home/runner/work/_temp/out/fotos/Túnel_oeste_1
+OJO /home/runner/work/_temp/out/fotos/Túnel_oeste_2
+OJO /home/runner/work/_temp/out/fotos/Pozo_(sale_al_jardín)_0
+OJO /home/runner/work/_temp/out/fotos/Pozo_(sale_al_jardín)_1
+OJO 004_ronda.jpg 14062 ms
+OJO /home/runner/work/_temp/out/fotos/Pozo_(sale_al_jardín)_2
+OJO /home/runner/work/_temp/out/fotos/Túnel_este_0
+OJO /home/runner/work/_temp/out/fotos/Túnel_este_1
+OJO /home/runner/work/_temp/out/fotos/Túnel_este_2
+OJO /home/runner/work/_temp/out/fotos/Túnel_este_0
+OJO 005_ronda.jpg 6658 ms
+OJO /home/runner/work/_temp/out/fotos/Túnel_este_1
+OJO /home/runner/work/_temp/out/fotos/Túnel_este_2
+OJO /home/runner/work/_temp/out/fotos/Salida_a_la_cochera_0
+OJO /home/runner/work/_temp/out/fotos/Salida_a_la_cochera_1
+OJO /home/runner/work/_temp/out/fotos/Salida_a_la_cochera_2
+OJO 006_ronda.jpg 7391 ms
+OJO /home/runner/work/_temp/out/fotos/Túnel_profundo_0
+OJO /home/runner/work/_temp/out/fotos/Túnel_profundo_1
+OJO /home/runner/work/_temp/out/fotos/Túnel_profundo_2
+OJO /home/runner/work/_temp/out/fotos/Cámara_de_la_roca_madre_0
+OJO /home/runner/work/_temp/out/fotos/Cámara_de_la_roca_madre_1
+OJO /home/runner/work/_temp/out/fotos/Cámara_de_la_roca_madre_2
+OJO 007_ronda.jpg 16289 ms
+OJO /home/runner/work/_temp/out/fotos/Capilla_de_la_madre_0
+OJO /home/runner/work/_temp/out/fotos/Capilla_de_la_madre_1
+OJO /home/runner/work/_temp/out/fotos/Capilla_de_la_madre_2
+OJO /home/runner/work/_temp/out/fotos/Pasillo_del_ático_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_del_ático_1
+OJO 008_ronda.jpg 49544 ms
+OJO /home/runner/work/_temp/out/fotos/Pasillo_del_ático_2
+OJO /home/runner/work/_temp/out/fotos/Ático_(vigas,_baúles,_muñecos_tapados)_0
+OJO /home/runner/work/_temp/out/fotos/Ático_(vigas,_baúles,_muñecos_tapados)_1
+OJO /home/runner/work/_temp/out/fotos/Ático_(vigas,_baúles,_muñecos_tapados)_2
+OJO /home/runner/work/_temp/out/fotos/Escondite_de_Damián_niño_0
+OJO 009_ronda.jpg 28882 ms
+OJO /home/runner/work/_temp/out/fotos/Escondite_de_Damián_niño_1
+OJO /home/runner/work/_temp/out/fotos/Escondite_de_Damián_niño_2
+OJO /home/runner/work/_temp/out/fotos/Trastero_de_los_muebles_0
+OJO /home/runner/work/_temp/out/fotos/Trastero_de_los_muebles_1
+OJO /home/runner/work/_temp/out/fotos/Trastero_de_los_muebles_2
+OJO 010_ronda.jpg 36328 ms
+OJO /home/runner/work/_temp/out/fotos/Trastero_de_los_juguetes_0
+OJO /home/runner/work/_temp/out/fotos/Trastero_de_los_juguetes_1
+OJO /home/runner/work/_temp/out/fotos/Trastero_de_los_juguetes_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_criada_vieja_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_criada_vieja_1
+OJO 011_ronda.jpg 39494 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_criada_vieja_2
+OJO /home/runner/work/_temp/out/fotos/Rellano_del_ático_0
+OJO /home/runner/work/_temp/out/fotos/Rellano_del_ático_1
+OJO /home/runner/work/_temp/out/fotos/Rellano_del_ático_2
+OJO /home/runner/work/_temp/out/fotos/Palomar_0
+OJO 012_ronda.jpg 18575 ms
+OJO /home/runner/work/_temp/out/fotos/Palomar_1
+OJO /home/runner/work/_temp/out/fotos/Palomar_2
+OJO /home/runner/work/_temp/out/fotos/Mirador_de_la_torre_0
+OJO /home/runner/work/_temp/out/fotos/Mirador_de_la_torre_1
+OJO /home/runner/work/_temp/out/fotos/Mirador_de_la_torre_2
