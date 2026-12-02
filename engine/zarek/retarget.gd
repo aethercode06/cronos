@@ -284,6 +284,13 @@ func _agarrar(D: Skeleton3D, L: String, g: Skeleton3D, a_dest: Transform3D, fijo
 			penetra += rp.y
 			detalle.append("pulgar_sobre_indice:%.1fcm atraviesa:%d base_fuera:%.1fcm" % [rp.z, int(rp.y), _pulgar_base_cm])
 			continue
+		if OS.get_environment("AGARRE_VIEJO") == "":
+			var rd := _dedo_medido(D, L, d[0], o, a, r, esc, n)
+			contactos += int(rd.x)
+			penetra += int(rd.y)
+			detalle.append("%s:x%.2f/%d/%d/%.1f" % [d[0].substr(0, 2), rd.z, int(rd.x), int(rd.y), _pen_cm])
+			_pen_cm = 0.0
+			continue
 		for i in 3:
 			var b: int = _d[d[0] + str(i + 1) + L]
 			var hijo: int = _d[d[0] + str(i + 2) + L]
@@ -451,6 +458,106 @@ func _pulgar(D: Skeleton3D, L: String, o: Vector3, a: Vector3, r: float, esc: fl
 		res.x += 2
 	return res
 
+# Ángulos de flexión MEDIDOS en manos reales agarrando cilindros (TC de 10 hombres; Tabla 2 de «Measurement of
+# Flexion Angle of the Finger Joint during Cylinder Gripping Using a Three-Dimensional Bone Model Built by X-Ray
+# Computed Tomography», PMC6339738): dedo → [diámetro mm, MP, PIP, DIP]
+const FLEXION_REAL := {
+	"point": [[10.0, 65.6, 105.5, 48.2], [60.0, 39.7, 48.0, 35.2], [120.0, 32.2, 24.2, 18.9]],
+	"middle": [[10.0, 75.9, 104.8, 64.8], [60.0, 46.3, 48.1, 34.5], [120.0, 22.9, 25.9, 20.0]],
+	"ring": [[10.0, 76.6, 110.5, 57.2], [60.0, 38.7, 48.7, 27.1], [120.0, 15.1, 24.7, 16.1]],
+	"pink": [[10.0, 64.1, 93.0, 65.8], [60.0, 35.2, 32.8, 30.0], [120.0, 12.6, 15.2, 11.9]],
+}
+
+static func flexion_real(dedo: String, diametro_mm: float) -> Vector3:
+	var t: Array = FLEXION_REAL[dedo]
+	var dm := clampf(diametro_mm, 10.0, 120.0)
+	for i in t.size() - 1:
+		var a0: Array = t[i]
+		var a1: Array = t[i + 1]
+		if dm <= float(a1[0]):
+			var k := (dm - float(a0[0])) / (float(a1[0]) - float(a0[0]))
+			return Vector3(lerpf(a0[1], a1[1], k), lerpf(a0[2], a1[2], k), lerpf(a0[3], a1[3], k))
+	var u: Array = t[t.size() - 1]
+	return Vector3(u[1], u[2], u[3])
+
+# Un dedo con la forma de una mano real para ese grosor: los ángulos medidos (MP, PIP, DIP) a partir del dedo
+# estirado, alrededor del eje del mango. Como cada mano y cada mango son algo distintos, se prueba la misma
+# forma un poco más abierta o más cerrada (×0,6 … ×1,35, sin cambiar la proporción entre articulaciones) y se
+# queda la que apoya mejor las tres falanges en el mango sin atravesarlo.
+# Devuelve (falanges apoyadas, falanges que atraviesan, factor elegido)
+func _dedo_medido(D: Skeleton3D, L: String, dedo: String, o: Vector3, a: Vector3, r: float, esc: float, n: Vector3) -> Vector3:
+	var bs: Array[int] = []
+	for i in 4:
+		bs.append(int(_d.get(dedo + str(i + 1) + L, -1)))
+	if bs[0] < 0 or bs[1] < 0 or bs[2] < 0 or bs[3] < 0:
+		return Vector3.ZERO
+	var p1 := D.get_bone_global_pose(bs[0]).origin
+	var ls: Array[float] = []
+	for i in 3:
+		ls.append((D.get_bone_global_pose(bs[i + 1]).origin - D.get_bone_global_pose(bs[i]).origin).length())
+	# el dedo estirado: la dirección de la primera falange sin su flexión hacia la palma (conserva la separación)
+	var d0 := D.get_bone_global_pose(bs[1]).origin - p1
+	d0 = (d0 - n * d0.dot(n)).normalized()
+	# hacia dónde se dobla: girando alrededor del mango, hacia la palma
+	var sg := 1.0 if (Quaternion(a, 0.3) * d0).dot(n) > d0.dot(n) else -1.0
+	var ang := flexion_real(dedo, r * esc * 2000.0)
+	var objetivo := r + DEDO / esc
+	var mejor_f := 1.0
+	var mejor_c := INF
+	var f := 0.55
+	while f <= 1.36:
+		var c := absf(f - 1.0) * 0.004 / esc
+		var acum := 0.0
+		var p := p1
+		for i in 3:
+			acum += deg_to_rad(ang[i]) * f
+			var dv: Vector3 = Quaternion(a, acum * sg) * d0 * ls[i]
+			var tm := _tangente(p - o, dv, a)
+			c += absf(tm.x - objetivo)
+			if tm.x < r + DEDO * 0.45 / esc:
+				c += 1.0
+			p += dv
+		if c < mejor_c:
+			mejor_c = c
+			mejor_f = f
+		f += 0.05
+	var res := Vector3(0, 0, mejor_f)
+	# y cada articulación se ajusta como mucho ±15° alrededor del ángulo real, para que la falange se apoye
+	# (la piel de verdad cede un poco; aquí sin esto quedaban huecos de un centímetro)
+	var acum2 := 0.0
+	var p2 := p1
+	for i in 3:
+		var base_ang := acum2 + deg_to_rad(ang[i]) * mejor_f
+		var mejor_a := base_ang
+		var mejor_e := INF
+		var da := deg_to_rad(-25.0)
+		while da <= deg_to_rad(25.01):
+			var dv: Vector3 = Quaternion(a, (base_ang + da) * sg) * d0 * ls[i]
+			var tm := _tangente(p2 - o, dv, a)
+			var e := absf(tm.x - objetivo) + absf(da) * 0.003 / esc
+			if tm.x < r + DEDO * 0.45 / esc:
+				e += 1.0 + (r + DEDO / esc - tm.x) * 20.0
+			if e < mejor_e:
+				mejor_e = e
+				mejor_a = base_ang + da
+			da += deg_to_rad(2.5)
+		acum2 = mejor_a
+		p2 += Quaternion(a, acum2 * sg) * d0 * ls[i]
+		_alinear(D, bs[i], Quaternion(a, acum2 * sg) * d0, bs[i + 1])
+		var q0 := D.get_bone_global_pose(bs[i]).origin
+		# (la articulación misma no cuenta: el nudillo del meñique queda junto al mango, que cruza la palma en
+		# diagonal hasta el talón de la mano, igual que en una mano real)
+		var dist_eje := func(q: Vector3) -> float:
+			var v := q - o
+			return (v - a * v.dot(a)).length()
+		var dd := _dist_min(q0, D.get_bone_global_pose(bs[i + 1]).origin - q0, dist_eje)
+		if absf(dd - objetivo) < 0.005 / esc:
+			res.x += 1
+		if dd < r * 0.85:
+			res.y += 1
+			_pen_cm = (dd - r) * esc * 100.0
+	return res
+
 # distancia mínima al eje del mango de la línea central de una falange (de p a p + v)
 func _dist_min(p: Vector3, v: Vector3, dist_eje: Callable) -> float:
 	var m := INF
@@ -476,6 +583,7 @@ func _angulo_en(u: Vector3, v: Vector3, a: Vector3) -> float:
 
 var _sgn := 0.0
 var _lejos := Vector2.ZERO
+var _pen_cm := 0.0
 var _pulgar_base_cm := 0.0
 func _signo_palma(g: Skeleton3D, a_dest: Transform3D) -> float:
 	# (se calcula cada vez: guardarlo la primera vez fallaba en la partida, porque esa primera vez la guía aún
