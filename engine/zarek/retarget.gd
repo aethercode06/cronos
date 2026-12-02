@@ -587,6 +587,29 @@ static func _v3(a: Array) -> Vector3:
 # nuestra mano. No se calcula ninguna postura.
 func _agarrar_ref(D: Skeleton3D, L: String, ag: Dictionary, hf: Dictionary, mg: ZarekMango, esc: float, fijo: bool, palma: Vector3) -> void:
 	var rf: Dictionary = ag.ref
+	# la muñeca gira para que el arma quede como en el gesto del animador de la guía (el hacha: arriba y hacia
+	# delante) y la mano la sujete como en la referencia: se mueve la mano, no el arma (con el arma fija en la
+	# mano la cabeza del martillo quedaba atravesada)
+	if not fijo and ag.has("eje") and OS.get_environment("CON_GIRO_MUNECA") != "":
+		var bw0: Basis = ag.eje.call()
+		var quiero_a: Vector3 = (D.global_transform.basis.inverse() * bw0.x).normalized() * (-1.0 if ag.get("invertir_ref", false) else 1.0)
+		var sz0 := 1.0 if float((rf.centro as Array)[2]) >= 0.0 else -1.0
+		var m1b := D.get_bone_global_pose(int(_d["middle1" + L])).origin
+		var m3b := D.get_bone_global_pose(int(_d["middle3" + L])).origin
+		var lp := signf((m3b - m1b).dot(hf.n0 as Vector3))
+		if lp == 0.0:
+			lp = 1.0
+		var Bm0 := Basis(hf.f as Vector3, hf.k as Vector3, (hf.n0 as Vector3) * lp * sz0)
+		var a_ahora := (Bm0 * _v3(rf.eje)).normalized()
+		var q := Quaternion(a_ahora, quiero_a)
+		var ang := q.get_angle()
+		if ang > deg_to_rad(70.0):
+			q = Quaternion(q.get_axis(), deg_to_rad(70.0))
+		var bwr: int = _d["wrist" + L]
+		var gw := D.get_bone_global_pose(bwr)
+		var piv: Vector3 = (hf.w as Vector3).lerp(hf.nud, 0.74)
+		D.set_bone_global_pose(bwr, Transform3D(Basis(q) * gw.basis, piv + q * (gw.origin - piv)))
+		hf = _hand_frame(D, L)
 	# (en la referencia la palma mira hacia +n o −n según el lado: lo dice dónde está el objeto; aquí la palma mira
 	# hacia `palma`. El marco se ajusta para que la palma de la referencia caiga en nuestra palma)
 	var sz := 1.0 if float((rf.centro as Array)[2]) >= 0.0 else -1.0

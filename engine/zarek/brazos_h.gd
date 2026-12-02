@@ -160,7 +160,7 @@ func _montar(cam: Camera3D) -> void:
 		raiz.add_child(linterna)
 		_capa(linterna)
 		# la linterna apunta al frente (un poco hacia el centro de la pantalla)
-		retarget.agarre["L"] = {"mango": _mango_l, "max_cruce": 90.0, "ref": ZarekBrazosH.ref("ak", "L"), "invertir_ref": true, "eje": func() -> Basis:
+		retarget.agarre["L"] = {"mango": _mango_l, "max_cruce": 90.0, "ref": ZarekBrazosH.ref(OS.get_environment("REF_L") if OS.get_environment("REF_L") != "" else "ak", "L"), "invertir_ref": OS.get_environment("REF_L") in ["", "ak"], "eje": func() -> Basis:
 			var cb := cam.global_basis
 			var x := (cb * Vector3(0.12, 0.04, -1.0)).normalized()
 			return Basis(x, cb.y, x.cross(cb.y))}
@@ -433,7 +433,7 @@ func poner_arma(tipo: String, mod: Node3D) -> void:
 		raiz.add_child(_mango_r.nodo)
 		_capa(_mango_r.nodo)
 		var ib := skel.find_bone(_hueso("Tomahawk_Bone"))
-		retarget.agarre["R"] = {"mango": _mango_r, "ref": ZarekBrazosH.ref("una_mano", "R"), "eje": func() -> Basis:
+		retarget.agarre["R"] = {"mango": _mango_r, "ref": ZarekBrazosH.ref(OS.get_environment("REF_R") if OS.get_environment("REF_R") != "" else "una_mano", "R"), "eje": func() -> Basis:
 			var bb := (skel.global_transform * skel.get_bone_global_pose(ib)).basis.orthonormalized()
 			# el hueso del hacha: z hacia la cabeza, x hacia el filo
 			return Basis(bb.z, bb.x, bb.z.cross(bb.x))}
