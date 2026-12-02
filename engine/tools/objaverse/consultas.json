@@ -1,5 +1,39 @@
 {
- "_nota": "puertas reales y brazos más realistas (dic 2026)",
- "puertas": {"k": ["victorian door", "wooden door", "old door", "panel door", "interior door", "antique door", "door with frame"], "no": ["garage", "sliding", "glass", "modern", "car", "fridge", "cabinet", "metal", "scifi", "sci-fi", "steel", "prison"], "n": 42, "max_caras": 60000},
- "brazos_reales": {"k": ["realistic arms", "realistic hands", "female arms", "woman arms", "female hands", "fps arms", "first person arms", "arms rigged", "hands rigged"], "no": ["robot", "mech", "zombie", "monster", "cartoon"], "n": 42, "max_caras": 120000}
+ "_nota": "escopetas reales para la de Zarek (dic 2026): el usuario pide una escopeta real",
+ "escopetas": {
+  "k": [
+   "double barrel shotgun",
+   "double-barrel shotgun",
+   "side by side shotgun",
+   "side-by-side shotgun",
+   "break action shotgun",
+   "hunting shotgun",
+   "shotgun",
+   "pump shotgun",
+   "remington 870",
+   "mossberg 500",
+   "winchester 1897",
+   "sawed off shotgun",
+   "lupara",
+   "coach gun"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "scifi",
+   "sci-fi",
+   "futuristic",
+   "toy",
+   "nerf",
+   "fortnite",
+   "cartoon",
+   "stylized",
+   "minecraft",
+   "pixel",
+   "fps arms",
+   "hands"
+  ],
+  "n": 48,
+  "max_caras": 150000
+ }
 }
