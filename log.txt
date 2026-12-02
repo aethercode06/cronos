@@ -1,0 +1,796 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK paso materiales hasta 626 ms
+ZAREK paso casa hasta 1137 ms
+ZAREK     mallas de arboles 92 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 77 ms
+ZAREK     jardin 48 ms
+ZAREK   bosque 437 ms
+ZAREK paso exterior hasta 4270 ms
+ZAREK pasos abiertos sin puerta: 26 de 76
+ZAREK escondites: 27 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 74 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 13 de 38
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (117.6, 4.549913, 72.6095)
+ZAREK   ventana tapiada: (87.6, 0.0, 72.0) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 7
+ZAREK   tablón roto: (92.4, 0.0, 82.8)
+ZAREK   mirilla: (91.4, 2.0, 73.4) frente (1.0, 0.0, 0.0)
+ZAREK terror: 46 calcomanías, 20 tablones que crujen (184 ms)
+ZAREK gore: 263 ms
+ZAREK ruina: 321 cosas (664 ms)
+ZAREK electricidad: 54 interruptores, cuadro sí
+ZAREK paso decorado hasta 7679 ms
+ZAREK oclusores: 725
+ZAREK paso fusion hasta 8401 ms
+ZAREK sacados del muro: 121
+ZAREK cruces resueltos: 108 muebles quitados
+ZAREK mesitas recolocadas: 6 de 12
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK asentar: bajados 194, cuadros pegados 0, quitados 0
+ZAREK: navmesh polígonos 1558
+ZAREK asentar: bajados 105, cuadros pegados 86, quitados 9
+ZAREK cruces resueltos: 114 muebles quitados
+ZAREK colgados en el aire quitados: 7
+ZAREK manchas sin pared quitadas: 2
+ZAREK puertas abiertas giradas al lado bueno: 9
+ZAREK materiales corregidos: 40  duplicados evitados: 151
+ZAREK registro: 75 muebles para registrar, 18 con ruido
+ZAREK noche: 2 salas cerradas ["Comedor formal", "Cuarto de lectura"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:cuchillo", "cepo", "cepo"]
+ZAREK CARGA 11176 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 39
+ZAREK FPS 175 draws 0 prims 0 mem 1075 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK hundidos sacados: 58
+ZAREK FPS 284 draws 0 prims 0 mem 1075 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 339 draws 0 prims 0 mem 1075 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 340 draws 0 prims 0 mem 1075 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 340 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 350 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 348 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 335 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 358 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 358 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 358 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 359 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 357 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 358 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 357 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 360 draws 0 prims 0 mem 1074 MB estado intro pos (89.0, 4.0, 91.0)
+BOT VIVO t=0 estado=juego pos=(88.5, 4.2, 90.6) sala=cuarto de huéspedes damian=WANDER forc=0.0
+ZAREK objetos inalcanzables recolocados: 1
+ZAREK FPS 360 draws 0 prims 0 mem 1075 MB estado juego pos (88.0, 4.0, 91.0)
+ZAREK FPS 354 draws 0 prims 0 mem 1075 MB estado juego pos (88.0, 5.0, 86.0)
+ZAREK FPS 315 draws 0 prims 0 mem 1075 MB estado juego pos (88.0, 5.0, 85.0)
+ZAREK FPS 326 draws 0 prims 0 mem 1075 MB estado juego pos (95.0, 5.0, 91.0)
+ZAREK FPS 291 draws 0 prims 0 mem 1075 MB estado juego pos (88.0, 3.0, 95.0)
+ZAREK FPS 297 draws 0 prims 0 mem 1075 MB estado juego pos (91.0, 0.0, 88.0)
+ZAREK FPS 260 draws 0 prims 0 mem 1076 MB estado juego pos (96.0, 0.0, 80.0)
+ZAREK FPS 287 draws 0 prims 0 mem 1078 MB estado juego pos (103.0, -4.0, 78.0)
+ZAREK FPS 282 draws 0 prims 0 mem 1079 MB estado juego pos (106.0, -4.0, 87.0)
+ZAREK FPS 293 draws 0 prims 0 mem 1079 MB estado juego pos (96.0, -4.0, 88.0)
+ZAREK FPS 294 draws 0 prims 0 mem 1079 MB estado juego pos (88.0, -4.0, 89.0)
+ZAREK FPS 296 draws 0 prims 0 mem 1080 MB estado juego pos (97.0, -4.0, 88.0)
+ZAREK FPS 289 draws 0 prims 0 mem 1080 MB estado forcejeo pos (105.0, -4.0, 87.0)
+ZAREK tensión: respiro
+BOT VIVO t=61 estado=juego pos=(104.7, -3.9, 87.3) sala=pasillo del sótano damian=FLEE forc=0.0
+ZAREK FPS 294 draws 0 prims 0 mem 1081 MB estado escondido pos (94.0, -4.0, 101.0)
+ZAREK FPS 337 draws 0 prims 0 mem 1081 MB estado escondido pos (94.0, -4.0, 101.0)
+ZAREK FPS 313 draws 0 prims 0 mem 1081 MB estado juego pos (100.0, -4.0, 107.0)
+ZAREK FPS 312 draws 0 prims 0 mem 1081 MB estado juego pos (100.0, -4.0, 99.0)
+ZAREK FPS 304 draws 0 prims 0 mem 1081 MB estado juego pos (102.0, -4.0, 90.0)
+ZAREK FPS 295 draws 0 prims 0 mem 1081 MB estado juego pos (105.0, -4.0, 82.0)
+ZAREK FPS 299 draws 0 prims 0 mem 1081 MB estado juego pos (100.0, -1.0, 76.0)
+ZAREK FPS 308 draws 0 prims 0 mem 1081 MB estado juego pos (94.0, 0.0, 82.0)
+ZAREK FPS 301 draws 0 prims 0 mem 1081 MB estado juego pos (88.0, 0.0, 88.0)
+ZAREK FPS 296 draws 0 prims 0 mem 1081 MB estado juego pos (88.0, 4.0, 95.0)
+ZAREK FPS 300 draws 0 prims 0 mem 1081 MB estado juego pos (93.0, 9.0, 94.0)
+ZAREK FPS 296 draws 0 prims 0 mem 1081 MB estado juego pos (100.0, 9.0, 86.0)
+ZAREK FPS 302 draws 0 prims 0 mem 1081 MB estado juego pos (110.0, 9.0, 86.0)
+ZAREK tensión: calma
+ZAREK FPS 302 draws 0 prims 0 mem 1081 MB estado juego pos (115.0, 9.0, 91.0)
+BOT VIVO t=132 estado=juego pos=(114.9, 8.8, 91.0) sala=cuarto de la criada vieja damian=WANDER forc=0.0
+ZAREK tensión: respiro
+ZAREK FPS 314 draws 0 prims 0 mem 1081 MB estado escondido pos (112.0, 8.0, 93.0)
+ZAREK FPS 314 draws 0 prims 0 mem 1081 MB estado escondido pos (112.0, 8.0, 93.0)
+ZAREK FPS 346 draws 0 prims 0 mem 1081 MB estado juego pos (117.0, 9.0, 86.0)
+ZAREK FPS 311 draws 0 prims 0 mem 1081 MB estado juego pos (124.0, 9.0, 91.0)
+ZAREK FPS 297 draws 0 prims 0 mem 1081 MB estado juego pos (124.0, 9.0, 92.0)
+ZAREK FPS 311 draws 0 prims 0 mem 1081 MB estado juego pos (119.0, 9.0, 84.0)
+ZAREK FPS 304 draws 0 prims 0 mem 1081 MB estado juego pos (116.0, 9.0, 80.0)
+ZAREK FPS 309 draws 0 prims 0 mem 1081 MB estado juego pos (106.0, 9.0, 79.0)
+ZAREK FPS 300 draws 0 prims 0 mem 1081 MB estado juego pos (102.0, 9.0, 80.0)
+ZAREK FPS 324 draws 0 prims 0 mem 1081 MB estado juego pos (99.0, 9.0, 90.0)
+ZAREK FPS 308 draws 0 prims 0 mem 1081 MB estado juego pos (90.0, 9.0, 96.0)
+ZAREK FPS 306 draws 0 prims 0 mem 1081 MB estado juego pos (88.0, 1.0, 95.0)
+ZAREK FPS 312 draws 0 prims 0 mem 1081 MB estado juego pos (93.0, 0.0, 86.0)
+ZAREK tensión: calma
+ZAREK FPS 298 draws 0 prims 0 mem 1081 MB estado juego pos (97.0, 0.0, 77.0)
+ZAREK FPS 311 draws 0 prims 0 mem 1081 MB estado juego pos (104.0, -4.0, 80.0)
+ZAREK FPS 287 draws 0 prims 0 mem 1081 MB estado juego pos (110.0, -4.0, 87.0)
+ZAREK FPS 274 draws 0 prims 0 mem 1081 MB estado juego pos (121.0, -4.0, 87.0)
+ZAREK FPS 275 draws 0 prims 0 mem 1081 MB estado juego pos (131.0, -4.0, 88.0)
+BOT VIVO t=225 estado=juego pos=(135.3, -3.9, 88.6) sala=túnel este damian=WANDER forc=0.0
+ZAREK FPS 284 draws 0 prims 0 mem 1081 MB estado juego pos (136.0, -4.0, 90.0)
+ZAREK FPS 257 draws 0 prims 0 mem 1093 MB estado juego pos (141.0, -4.0, 99.0)
+ZAREK FPS 273 draws 0 prims 0 mem 1093 MB estado juego pos (141.0, -4.0, 106.0)
+ZAREK FPS 288 draws 0 prims 0 mem 1093 MB estado juego pos (141.0, -4.0, 111.0)
+ZAREK FPS 288 draws 0 prims 0 mem 1093 MB estado juego pos (140.0, -2.0, 112.0)
+ZAREK tensión: respiro
+ZAREK FPS 270 draws 0 prims 0 mem 1094 MB estado final pos (140.0, -2.0, 112.0)
+ZAREK FPS 308 draws 0 prims 0 mem 1093 MB estado final pos (140.0, -2.0, 112.0)
+BOT {"armas_cogidas":0,"atascos":0,"bloqueada":"coche","capturas_damian":0,"carreras":1,"contactos":3,"cordura_min":48.3500000000011,"final":"FINAL: ESCAPÉ","forcejeos":0,"furia_max":100.0,"furia_por":{"lento":0.0,"ruido":62.7,"ruido fuerte":40.0,"ruido sotano":21.8},"golpes":0,"golpes_acierto":0,"madre_suelta_t":234.0,"mordiscos":0,"noche":"niebla","notas":0,"objetos":["llave","gasolina","bateria","cuerda","garfio"],"partida":0,"persecuciones":0,"poltergeist":5,"primer_contacto_t":55.0,"ritmo":10.0,"salas_objetos":["estudio del padre","cuarto de servicio","galería de servicio","ático (vigas, baúles, muñecos tapados)","salida a la cochera"],"salas_visitadas":26,"salida":"muro","secretos":0,"semilla":407948972,"sin_avance_max":164.0,"sin_tension_max":144.0,"t_celda":11.0,"t_escondida":12.0,"t_objetos":{"cuerda":176.0,"garfio":242.0},"t_total":258.0}
+ZAREK paso materiales hasta 604 ms
+ZAREK paso casa hasta 1131 ms
+ZAREK     mallas de arboles 77 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 65 ms
+ZAREK     jardin 46 ms
+ZAREK   bosque 373 ms
+ZAREK paso exterior hasta 2888 ms
+ZAREK pasos abiertos sin puerta: 26 de 76
+ZAREK escondites: 27 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 76 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 13 de 38
+ZAREK   retratos rayados: 11
+ZAREK   bañera: (117.6, 4.549913, 72.6095)
+ZAREK   ventana tapiada: (97.2, 0.0, 72.0) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 10
+ZAREK   tablón roto: (96.2, 0.0, 82.5)
+ZAREK   mirilla: (91.4, 2.0, 73.6) frente (1.0, 0.0, 0.0)
+ZAREK terror: 45 calcomanías, 20 tablones que crujen (156 ms)
+ZAREK gore: 246 ms
+ZAREK ruina: 312 cosas (626 ms)
+ZAREK electricidad: 54 interruptores, cuadro sí
+ZAREK paso decorado hasta 5711 ms
+ZAREK oclusores: 725
+ZAREK paso fusion hasta 6455 ms
+ZAREK sacados del muro: 122
+ZAREK cruces resueltos: 110 muebles quitados
+ZAREK mesitas recolocadas: 3 de 11
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK asentar: bajados 195, cuadros pegados 0, quitados 0
+ZAREK: navmesh polígonos 1547
+ZAREK asentar: bajados 102, cuadros pegados 88, quitados 9
+ZAREK cruces resueltos: 115 muebles quitados
+ZAREK colgados en el aire quitados: 7
+ZAREK manchas sin pared quitadas: 5
+ZAREK puertas abiertas giradas al lado bueno: 9
+ZAREK materiales corregidos: 90  duplicados evitados: 148
+ZAREK registro: 71 muebles para registrar, 18 con ruido
+ZAREK noche: 2 salas cerradas ["Cuarto de lectura", "Comedor formal"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:martillo", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 9462 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 39
+ZAREK FPS 130 draws 0 prims 0 mem 1080 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK hundidos sacados: 52
+ZAREK FPS 259 draws 0 prims 0 mem 1080 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 342 draws 0 prims 0 mem 1080 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 334 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 350 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 354 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 354 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 352 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 351 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 353 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 353 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 349 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 354 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 354 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 356 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 354 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1079 MB estado intro pos (89.0, 4.0, 89.0)
+BOT VIVO t=0 estado=juego pos=(89.2, 4.2, 89.2) sala=cuarto de huéspedes damian=WANDER forc=0.0
+ZAREK objetos inalcanzables recolocados: 2
+ZAREK FPS 354 draws 0 prims 0 mem 1079 MB estado juego pos (89.0, 4.0, 89.0)
+ZAREK FPS 321 draws 0 prims 0 mem 1079 MB estado juego pos (88.0, 5.0, 85.0)
+ZAREK FPS 324 draws 0 prims 0 mem 1079 MB estado juego pos (88.0, 5.0, 87.0)
+ZAREK FPS 285 draws 0 prims 0 mem 1079 MB estado juego pos (93.0, 5.0, 92.0)
+ZAREK FPS 295 draws 0 prims 0 mem 1079 MB estado juego pos (89.0, 8.0, 97.0)
+ZAREK FPS 297 draws 0 prims 0 mem 1079 MB estado juego pos (96.0, 9.0, 90.0)
+ZAREK FPS 298 draws 0 prims 0 mem 1079 MB estado juego pos (97.0, 9.0, 82.0)
+ZAREK FPS 307 draws 0 prims 0 mem 1079 MB estado juego pos (99.0, 9.0, 85.0)
+ZAREK FPS 298 draws 0 prims 0 mem 1079 MB estado juego pos (93.0, 9.0, 93.0)
+ZAREK FPS 297 draws 0 prims 0 mem 1079 MB estado juego pos (88.0, 4.0, 96.0)
+ZAREK FPS 298 draws 0 prims 0 mem 1079 MB estado juego pos (90.0, 0.0, 89.0)
+ZAREK FPS 289 draws 0 prims 0 mem 1079 MB estado juego pos (95.0, 0.0, 81.0)
+ZAREK FPS 295 draws 0 prims 0 mem 1079 MB estado juego pos (102.0, -3.0, 77.0)
+BOT VIVO t=65 estado=juego pos=(104.5, -3.9, 79.4) sala=galería de servicio damian=WANDER forc=0.0
+ZAREK FPS 294 draws 0 prims 0 mem 1079 MB estado juego pos (105.0, -4.0, 81.0)
+ZAREK FPS 291 draws 0 prims 0 mem 1080 MB estado juego pos (110.0, -4.0, 88.0)
+ZAREK FPS 270 draws 0 prims 0 mem 1080 MB estado juego pos (112.0, -4.0, 95.0)
+ZAREK FPS 261 draws 0 prims 0 mem 1080 MB estado juego pos (112.0, -4.0, 92.0)
+ZAREK FPS 273 draws 0 prims 0 mem 1080 MB estado juego pos (106.0, -4.0, 84.0)
+ZAREK tensión: acecho
+ZAREK FPS 289 draws 0 prims 0 mem 1080 MB estado juego pos (101.0, -3.0, 76.0)
+ZAREK FPS 300 draws 0 prims 0 mem 1080 MB estado juego pos (95.0, 0.0, 81.0)
+ZAREK FPS 297 draws 0 prims 0 mem 1080 MB estado juego pos (95.0, 0.0, 91.0)
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK FPS 289 draws 0 prims 0 mem 1080 MB estado juego pos (104.0, 0.0, 96.0)
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK FPS 287 draws 0 prims 0 mem 1080 MB estado juego pos (102.0, 0.0, 104.0)
+ZAREK FPS 276 draws 0 prims 0 mem 1080 MB estado juego pos (92.0, 0.0, 107.0)
+ZAREK FPS 281 draws 0 prims 0 mem 1080 MB estado juego pos (82.0, 0.0, 110.0)
+ZAREK FPS 282 draws 0 prims 0 mem 1080 MB estado juego pos (72.0, 0.0, 113.0)
+ZAREK tensión: calma
+ZAREK FPS 277 draws 0 prims 0 mem 1080 MB estado juego pos (62.0, 0.0, 116.0)
+ZAREK FPS 278 draws 0 prims 0 mem 1080 MB estado juego pos (52.0, 0.0, 119.0)
+ZAREK tensión: respiro
+ZAREK FPS 302 draws 0 prims 0 mem 1080 MB estado juego pos (51.0, 0.0, 119.0)
+ZAREK FPS 333 draws 0 prims 0 mem 1080 MB estado final pos (51.0, 0.0, 119.0)
+BOT {"armas_cogidas":0,"atascos":0,"bloqueada":"camioneta","capturas_damian":0,"carreras":1,"contactos":3,"cordura_min":80.4625000000041,"final":"FINAL: ESCAPÉ","forcejeos":0,"furia_max":6.0,"furia_por":{"lento":0.0,"ruido":20.9,"ruido sotano":6.3},"golpes":0,"golpes_acierto":0,"madre_suelta_t":-1.0,"mordiscos":0,"noche":"normal","notas":0,"objetos":["cizalla","rueda","gato","cuerda","garfio"],"partida":1,"persecuciones":0,"poltergeist":2,"primer_contacto_t":107.0,"ritmo":10.0,"salas_objetos":["cuarto de servicio","ático (vigas, baúles, muñecos tapados)","galería de servicio","escondite de damián niño","sala de calderas"],"salas_visitadas":20,"salida":"muro","secretos":0,"semilla":476905459,"sin_avance_max":70.0,"sin_tension_max":196.0,"t_celda":10.0,"t_escondida":0.0,"t_objetos":{"cuerda":34.0,"garfio":80.0},"t_total":150.0}
+ZAREK FPS 360 draws 0 prims 0 mem 1080 MB estado final pos (51.0, 0.0, 119.0)
+ZAREK paso materiales hasta 598 ms
+ZAREK paso casa hasta 1130 ms
+ZAREK     mallas de arboles 78 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 66 ms
+ZAREK     jardin 45 ms
+ZAREK   bosque 374 ms
+ZAREK paso exterior hasta 2886 ms
+ZAREK pasos abiertos sin puerta: 26 de 76
+ZAREK escondites: 27 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 74 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 13 de 38
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (117.6, 4.549913, 72.6095)
+ZAREK   ventana tapiada: (87.6, 0.0, 72.0) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 7
+ZAREK   tablón roto: (92.4, 0.0, 82.8)
+ZAREK   mirilla: (91.4, 2.0, 73.4) frente (1.0, 0.0, 0.0)
+ZAREK terror: 46 calcomanías, 20 tablones que crujen (168 ms)
+ZAREK gore: 266 ms
+ZAREK ruina: 321 cosas (651 ms)
+ZAREK electricidad: 54 interruptores, cuadro sí
+ZAREK paso decorado hasta 5812 ms
+ZAREK oclusores: 725
+ZAREK paso fusion hasta 6584 ms
+ZAREK sacados del muro: 124
+ZAREK cruces resueltos: 109 muebles quitados
+ZAREK mesitas recolocadas: 3 de 12
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK asentar: bajados 187, cuadros pegados 0, quitados 0
+ZAREK: navmesh polígonos 1564
+ZAREK asentar: bajados 105, cuadros pegados 88, quitados 9
+ZAREK cruces resueltos: 114 muebles quitados
+ZAREK colgados en el aire quitados: 7
+ZAREK manchas sin pared quitadas: 2
+ZAREK puertas abiertas giradas al lado bueno: 9
+ZAREK materiales corregidos: 142  duplicados evitados: 150
+ZAREK registro: 75 muebles para registrar, 18 con ruido
+ZAREK noche: 2 salas cerradas ["Cuarto de la criada vieja", "Cuarto de lectura"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:atizador", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 9435 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 39
+ZAREK FPS 94 draws 0 prims 0 mem 1085 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK hundidos sacados: 48
+ZAREK FPS 228 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 330 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 332 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 339 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 348 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 349 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 358 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 357 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 354 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 354 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 349 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1084 MB estado intro pos (89.0, 4.0, 89.0)
+BOT VIVO t=0 estado=juego pos=(89.2, 4.2, 89.2) sala=cuarto de huéspedes damian=WANDER forc=0.0
+ZAREK objetos inalcanzables recolocados: 1
+ZAREK FPS 355 draws 0 prims 0 mem 1084 MB estado juego pos (89.0, 4.0, 89.0)
+ZAREK FPS 333 draws 0 prims 0 mem 1084 MB estado juego pos (88.0, 5.0, 85.0)
+ZAREK FPS 324 draws 0 prims 0 mem 1084 MB estado juego pos (87.0, 5.0, 85.0)
+ZAREK FPS 289 draws 0 prims 0 mem 1084 MB estado juego pos (88.0, 5.0, 79.0)
+ZAREK FPS 290 draws 0 prims 0 mem 1084 MB estado juego pos (96.0, 5.0, 82.0)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK paso materiales hasta 624 ms
+ZAREK paso casa hasta 1138 ms
+ZAREK     mallas de arboles 92 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 78 ms
+ZAREK     jardin 48 ms
+ZAREK   bosque 440 ms
+ZAREK paso exterior hasta 4244 ms
+ZAREK pasos abiertos sin puerta: 26 de 76
+ZAREK escondites: 27 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 76 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 13 de 38
+ZAREK   retratos rayados: 11
+ZAREK   bañera: (117.6, 4.549913, 72.6095)
+ZAREK   ventana tapiada: (97.2, 0.0, 72.0) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 10
+ZAREK   tablón roto: (96.2, 0.0, 82.5)
+ZAREK terror: 45 calcomanías, 20 tablones que crujen (166 ms)
+ZAREK gore: 234 ms
+ZAREK ruina: 305 cosas (651 ms)
+ZAREK electricidad: 54 interruptores, cuadro sí
+ZAREK paso decorado hasta 7575 ms
+ZAREK oclusores: 725
+ZAREK paso fusion hasta 8333 ms
+ZAREK sacados del muro: 124
+ZAREK cruces resueltos: 109 muebles quitados
+ZAREK mesitas recolocadas: 5 de 11
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK asentar: bajados 195, cuadros pegados 0, quitados 0
+ZAREK: navmesh polígonos 1548
+ZAREK asentar: bajados 105, cuadros pegados 86, quitados 9
+ZAREK cruces resueltos: 117 muebles quitados
+ZAREK colgados en el aire quitados: 7
+ZAREK manchas sin pared quitadas: 2
+ZAREK puertas abiertas giradas al lado bueno: 9
+ZAREK materiales corregidos: 38  duplicados evitados: 151
+ZAREK registro: 71 muebles para registrar, 18 con ruido
+ZAREK noche: 2 salas cerradas ["Cuarto de la criada vieja", "Sala de costura"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:atizador", "cepo", "cepo"]
+ZAREK CARGA 11301 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 39
+ZAREK FPS 147 draws 0 prims 0 mem 1071 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK hundidos sacados: 49
+ZAREK FPS 281 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 344 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 344 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 354 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 357 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 358 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 361 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 361 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 342 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 342 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 356 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 363 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 365 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 361 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 366 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 366 draws 0 prims 0 mem 1070 MB estado intro pos (89.0, 4.0, 91.0)
+BOT VIVO t=0 estado=juego pos=(88.5, 4.2, 90.6) sala=cuarto de huéspedes damian=WANDER forc=0.0
+ZAREK objetos inalcanzables recolocados: 1
+ZAREK FPS 360 draws 0 prims 0 mem 1070 MB estado juego pos (89.0, 5.0, 88.0)
+ZAREK FPS 322 draws 0 prims 0 mem 1070 MB estado juego pos (88.0, 5.0, 85.0)
+ZAREK FPS 332 draws 0 prims 0 mem 1070 MB estado juego pos (93.0, 5.0, 89.0)
+ZAREK FPS 294 draws 0 prims 0 mem 1070 MB estado juego pos (88.0, 5.0, 94.0)
+ZAREK FPS 300 draws 0 prims 0 mem 1070 MB estado juego pos (93.0, 9.0, 93.0)
+ZAREK FPS 302 draws 0 prims 0 mem 1070 MB estado juego pos (99.0, 9.0, 85.0)
+ZAREK FPS 306 draws 0 prims 0 mem 1070 MB estado juego pos (97.0, 9.0, 80.0)
+ZAREK FPS 300 draws 0 prims 0 mem 1071 MB estado juego pos (99.0, 9.0, 87.0)
+ZAREK FPS 307 draws 0 prims 0 mem 1071 MB estado juego pos (91.0, 9.0, 95.0)
+ZAREK FPS 296 draws 0 prims 0 mem 1071 MB estado juego pos (88.0, 2.0, 96.0)
+ZAREK FPS 308 draws 0 prims 0 mem 1071 MB estado juego pos (96.0, 0.0, 93.0)
+ZAREK FPS 290 draws 0 prims 0 mem 1072 MB estado juego pos (99.0, 0.0, 93.0)
+BOT VIVO t=62 estado=escondido pos=(92.4, 0.0, 100.1) sala=sala de las mañanas damian=CHASE forc=0.0
+ZAREK tensión: respiro
+ZAREK FPS 297 draws 0 prims 0 mem 1072 MB estado escondido pos (92.0, 0.0, 100.0)
+ZAREK FPS 326 draws 0 prims 0 mem 1073 MB estado juego pos (94.0, 0.0, 96.0)
+ZAREK FPS 313 draws 0 prims 0 mem 1073 MB estado juego pos (102.0, 0.0, 94.0)
+ZAREK FPS 308 draws 0 prims 0 mem 1073 MB estado juego pos (112.0, 0.0, 97.0)
+ZAREK FPS 286 draws 0 prims 0 mem 1073 MB estado juego pos (118.0, 0.0, 97.0)
+ZAREK FPS 306 draws 0 prims 0 mem 1073 MB estado juego pos (120.0, 0.0, 91.0)
+ZAREK FPS 294 draws 0 prims 0 mem 1073 MB estado juego pos (125.0, 0.0, 91.0)
+ZAREK FPS 313 draws 0 prims 0 mem 1073 MB estado juego pos (125.0, 0.0, 95.0)
+ZAREK FPS 318 draws 0 prims 0 mem 1073 MB estado juego pos (125.0, 0.0, 88.0)
+ZAREK FPS 295 draws 0 prims 0 mem 1074 MB estado atrapado pos (125.0, 0.0, 75.0)
+ZAREK tensión: respiro
+ZAREK FPS 326 draws 0 prims 0 mem 1076 MB estado juego pos (100.0, -1.0, 76.0)
+ZAREK FPS 314 draws 0 prims 0 mem 1076 MB estado juego pos (105.0, 0.0, 77.0)
+ZAREK FPS 306 draws 0 prims 0 mem 1076 MB estado juego pos (116.0, 0.0, 76.0)
+BOT VIVO t=129 estado=juego pos=(124.2, 0.3, 78.4) sala=cuarto de servicio damian=DORMANT forc=0.0
+ZAREK FPS 286 draws 0 prims 0 mem 1076 MB estado juego pos (124.0, 0.0, 79.0)
+ZAREK FPS 301 draws 0 prims 0 mem 1076 MB estado juego pos (116.0, 0.0, 83.0)
+ZAREK FPS 286 draws 0 prims 0 mem 1076 MB estado juego pos (110.0, 0.0, 88.0)
+ZAREK FPS 285 draws 0 prims 0 mem 1076 MB estado juego pos (106.0, 0.0, 98.0)
+ZAREK FPS 289 draws 0 prims 0 mem 1076 MB estado juego pos (100.0, 0.0, 104.0)
+ZAREK FPS 283 draws 0 prims 0 mem 1076 MB estado juego pos (90.0, 0.0, 107.0)
+ZAREK FPS 288 draws 0 prims 0 mem 1076 MB estado juego pos (80.0, 0.0, 110.0)
+ZAREK FPS 286 draws 0 prims 0 mem 1077 MB estado juego pos (70.0, 0.0, 114.0)
+ZAREK FPS 271 draws 0 prims 0 mem 1077 MB estado juego pos (60.0, 0.0, 117.0)
+ZAREK tensión: calma
+ZAREK FPS 274 draws 0 prims 0 mem 1077 MB estado juego pos (51.0, 0.0, 119.0)
+ZAREK tensión: respiro
+ZAREK FPS 304 draws 0 prims 0 mem 1077 MB estado juego pos (51.0, 0.0, 119.0)
+ZAREK FPS 304 draws 0 prims 0 mem 1077 MB estado final pos (51.0, 0.0, 119.0)
+BOT {"armas_cogidas":1,"atascos":0,"bloqueada":"camioneta","capturas_damian":1,"carreras":1,"contactos":35,"cordura_min":85.1041666666694,"final":"FINAL: ESCAPÉ","forcejeos":0,"furia_max":29.0,"furia_por":{"atrapada":15.0,"lento":0.0,"ruido":35.2,"ruido fuerte":15.0,"ruido sotano":0.5},"golpes":0,"golpes_acierto":0,"madre_suelta_t":-1.0,"mordiscos":0,"noche":"normal","notas":0,"objetos":["cizalla","rueda","gato","cuerda","garfio"],"partida":0,"persecuciones":2,"poltergeist":2,"primer_contacto_t":53.0,"ritmo":10.0,"salas_objetos":["salida a la cochera","galería de servicio","despensa","escondite de damián niño","cuarto de servicio"],"salas_visitadas":24,"salida":"muro","secretos":0,"semilla":1098247750,"sin_avance_max":76.0,"sin_tension_max":144.0,"t_celda":11.0,"t_escondida":6.0,"t_objetos":{"cuerda":36.0,"garfio":130.0},"t_total":188.0}
+ZAREK paso materiales hasta 603 ms
+ZAREK paso casa hasta 1131 ms
+ZAREK     mallas de arboles 77 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 65 ms
+ZAREK     jardin 52 ms
+ZAREK   bosque 381 ms
+ZAREK paso exterior hasta 2914 ms
+ZAREK pasos abiertos sin puerta: 26 de 76
+ZAREK escondites: 27 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 74 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 13 de 38
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (117.6, 4.549913, 72.6095)
+ZAREK   ventana tapiada: (87.6, 0.0, 72.0) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 7
+ZAREK   tablón roto: (92.4, 0.0, 82.8)
+ZAREK   mirilla: (91.4, 2.0, 73.4) frente (1.0, 0.0, 0.0)
+ZAREK terror: 46 calcomanías, 20 tablones que crujen (163 ms)
+ZAREK gore: 281 ms
+ZAREK ruina: 316 cosas (651 ms)
+ZAREK electricidad: 54 interruptores, cuadro sí
+ZAREK paso decorado hasta 5842 ms
+ZAREK oclusores: 725
+ZAREK paso fusion hasta 6586 ms
+ZAREK sacados del muro: 122
+ZAREK cruces resueltos: 115 muebles quitados
+ZAREK mesitas recolocadas: 5 de 12
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK asentar: bajados 189, cuadros pegados 0, quitados 0
+ZAREK: navmesh polígonos 1555
+ZAREK asentar: bajados 103, cuadros pegados 87, quitados 9
+ZAREK cruces resueltos: 124 muebles quitados
+ZAREK colgados en el aire quitados: 7
+ZAREK manchas sin pared quitadas: 2
+ZAREK puertas abiertas giradas al lado bueno: 9
+ZAREK materiales corregidos: 90  duplicados evitados: 143
+ZAREK registro: 74 muebles para registrar, 18 con ruido
+ZAREK noche: 2 salas cerradas ["Cocina", "Cuarto de lectura"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:atizador", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 9416 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 39
+ZAREK FPS 169 draws 0 prims 0 mem 1083 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK hundidos sacados: 47
+ZAREK FPS 284 draws 0 prims 0 mem 1083 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 334 draws 0 prims 0 mem 1083 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 332 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 347 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 347 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 330 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 352 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 351 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 353 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 353 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 357 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 357 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 352 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1082 MB estado intro pos (89.0, 4.0, 91.0)
+BOT VIVO t=0 estado=juego pos=(88.5, 4.2, 90.6) sala=cuarto de huéspedes damian=WANDER forc=0.0
+ZAREK objetos inalcanzables recolocados: 2
+ZAREK FPS 348 draws 0 prims 0 mem 1082 MB estado juego pos (88.0, 4.0, 91.0)
+ZAREK FPS 327 draws 0 prims 0 mem 1082 MB estado juego pos (88.0, 5.0, 85.0)
+ZAREK FPS 327 draws 0 prims 0 mem 1082 MB estado juego pos (88.0, 5.0, 87.0)
+ZAREK FPS 334 draws 0 prims 0 mem 1082 MB estado juego pos (93.0, 5.0, 92.0)
+ZAREK FPS 297 draws 0 prims 0 mem 1082 MB estado juego pos (88.0, 1.0, 95.0)
+ZAREK FPS 312 draws 0 prims 0 mem 1082 MB estado juego pos (93.0, 0.0, 87.0)
+ZAREK FPS 299 draws 0 prims 0 mem 1082 MB estado juego pos (97.0, 0.0, 77.0)
+ZAREK FPS 310 draws 0 prims 0 mem 1082 MB estado juego pos (104.0, -4.0, 80.0)
+ZAREK FPS 291 draws 0 prims 0 mem 1082 MB estado juego pos (104.0, -4.0, 88.0)
+ZAREK FPS 294 draws 0 prims 0 mem 1082 MB estado juego pos (100.0, -4.0, 96.0)
+ZAREK FPS 306 draws 0 prims 0 mem 1082 MB estado juego pos (101.0, -4.0, 90.0)
+ZAREK FPS 291 draws 0 prims 0 mem 1082 MB estado juego pos (97.0, -4.0, 96.0)
+BOT VIVO t=60 estado=atrapado pos=(95.2, -4.2, 100.8) sala=archivo damian=GHOST forc=0.0
+ZAREK tensión: respiro
+ZAREK FPS 291 draws 0 prims 0 mem 1083 MB estado juego pos (105.0, -4.0, 82.0)
+ZAREK FPS 340 draws 0 prims 0 mem 1082 MB estado juego pos (106.0, -4.0, 81.0)
+ZAREK FPS 320 draws 0 prims 0 mem 1082 MB estado juego pos (110.0, -4.0, 88.0)
+ZAREK FPS 309 draws 0 prims 0 mem 1082 MB estado juego pos (106.0, -4.0, 83.0)
+ZAREK FPS 316 draws 0 prims 0 mem 1082 MB estado juego pos (101.0, -2.0, 76.0)
+ZAREK FPS 329 draws 0 prims 0 mem 1082 MB estado juego pos (103.0, 0.0, 78.0)
+ZAREK FPS 322 draws 0 prims 0 mem 1082 MB estado juego pos (111.0, 0.0, 83.0)
+ZAREK FPS 313 draws 0 prims 0 mem 1082 MB estado juego pos (114.0, 0.0, 87.0)
+ZAREK FPS 306 draws 0 prims 0 mem 1082 MB estado juego pos (119.0, 0.0, 85.0)
+ZAREK FPS 321 draws 0 prims 0 mem 1082 MB estado juego pos (123.0, 0.0, 88.0)
+ZAREK FPS 329 draws 0 prims 0 mem 1083 MB estado juego pos (125.0, 0.0, 92.0)
+ZAREK FPS 308 draws 0 prims 0 mem 1083 MB estado juego pos (124.0, 0.0, 95.0)
+ZAREK tensión: calma
+ZAREK FPS 314 draws 0 prims 0 mem 1083 MB estado juego pos (122.0, 0.0, 88.0)
+ZAREK FPS 306 draws 0 prims 0 mem 1083 MB estado juego pos (120.0, 0.0, 96.0)
+BOT VIVO t=128 estado=atrapado pos=(119.6, 0.3, 95.8) sala=despensa de la carne damian=GHOST forc=0.0
+BOT {"armas_cogidas":0,"atascos":0,"bloqueada":"muro","capturas_damian":2,"contactos":2,"cordura_min":40.9316666666651,"final":"AHORA ERES LA CENA","forcejeos":0,"furia_max":48.0,"furia_por":{"atrapada":30.0,"lento":0.0,"ruido":12.9,"ruido fuerte":5.0,"ruido sotano":12.3},"golpes":0,"golpes_acierto":0,"madre_suelta_t":-1.0,"mordiscos":0,"noche":"apagon","notas":0,"objetos":["llave","gasolina","bateria","cizalla","rueda","gato"],"partida":1,"persecuciones":1,"poltergeist":2,"primer_contacto_t":52.0,"ritmo":8.0,"salas_objetos":["cuarto de servicio","galería de servicio","sala de calderas","cava de vinos","ático (vigas, baúles, muñecos tapados)","salida a la cochera"],"salas_visitadas":20,"salida":"","secretos":0,"semilla":459838816,"sin_avance_max":67.0,"sin_tension_max":140.0,"t_celda":11.0,"t_escondida":1.0,"t_objetos":{"gasolina":64.0},"t_total":131.0}
+ZAREK FPS 335 draws 0 prims 0 mem 1083 MB estado muerte pos (120.0, 0.0, 96.0)
+BOT FIN
