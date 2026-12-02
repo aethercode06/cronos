@@ -1,1 +1,37 @@
-[]
+[
+ {
+  "clave": "g_cuchillo_anim",
+  "uid": "f3140db917cc43389c14b5b2536c1dc8",
+  "nombre": "knife Animated",
+  "autor": "bumstrum",
+  "licencia": "by"
+ },
+ {
+  "clave": "g_carabina_anim",
+  "uid": "62977bb4c53047a185b9f3a0cdf56b87",
+  "nombre": "fps animated carbine",
+  "autor": "bumstrum",
+  "licencia": "by"
+ },
+ {
+  "clave": "g_ak_anim",
+  "uid": "b0b1bae40337449189483f6187cf7af7",
+  "nombre": "fps AK animated",
+  "autor": "bumstrum",
+  "licencia": "by"
+ },
+ {
+  "clave": "g_fp_arms2",
+  "uid": "8416c380544949bb9b224278819cbe6b",
+  "nombre": "FP Arms",
+  "autor": "bumstrum",
+  "licencia": "by"
+ },
+ {
+  "clave": "g_fps_arms",
+  "uid": "08ec4403a47645d8ad80633abf13d39d",
+  "nombre": "fps arms",
+  "autor": "bumstrum",
+  "licencia": "by"
+ }
+]
