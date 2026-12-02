@@ -1392,6 +1392,8 @@ func _process(delta: float) -> void:
 
 var niebla: ZarekNiebla
 var aves: ZarekAves
+var _amb_obj := 0.55
+var _amb_sala := 0.55
 var _fuera := 1.0
 ## Fuera de la casa: niebla espesa azulada de luna, más densa a ras de suelo, y bancos de niebla que se mueven.
 ## Dentro: la niebla fina de siempre. Se pasa de una a otra poco a poco al cruzar la puerta.
@@ -1411,7 +1413,18 @@ func _update_niebla(delta: float) -> void:
 	# dentro de la casa la luz de ambiente baja mucho: lo que alumbra son las lámparas (charcos de luz cálida)
 	# y la linterna; los rincones quedan en penumbra. Fuera manda la luna.
 	# (antes 0,32: en el teléfono casi no se veía nada fuera del haz; ahora la penumbra deja ver las formas)
-	env.ambient_light_energy = lerpf(0.55, 0.9, _fuera)
+	# cada sala tiene su luz (mansion._iluminar_salas): las claras se ven bien sin linterna, las oscuras piden
+	# la linterna. El ambiente sigue a la sala en la que estás, con transición suave al cruzar la puerta.
+	var amb_sala := 0.55
+	if dentro and Engine.get_physics_frames() % 10 == 0:
+		var ri := mansion.room_at(player.global_position)
+		if ri >= 0:
+			var z := String(mansion.rooms[ri].get("zona_luz", "penumbra"))
+			_amb_obj = {"clara": 1.0, "penumbra": 0.55, "oscura": 0.24}.get(z, 0.55)
+	if dentro:
+		amb_sala = _amb_obj
+	_amb_sala = move_toward(_amb_sala, amb_sala, delta * 0.6)
+	env.ambient_light_energy = lerpf(_amb_sala, 0.9, _fuera)
 	env.ambient_light_color = Color(0.32, 0.33, 0.39).lerp(Color(0.36, 0.37, 0.42), _fuera)
 	if _exp_base == 0.0:
 		_exp_base = env.tonemap_exposure

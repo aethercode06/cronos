@@ -188,6 +188,8 @@ func _ojo_salas(nombres: PackedStringArray) -> void:
 		var c := NavigationServer3D.map_get_closest_point(map, Vector3(rc.get_center().x, float(r.y), rc.get_center().y))
 		g.player.global_position = Vector3(c.x, float(r.y) + 0.05, c.z)
 		var vistas := int(OS.get_environment("OJO_VISTAS")) if OS.get_environment("OJO_VISTAS") != "" else 4
+		if OS.get_environment("OJO_SIN_LINTERNA") != "":
+			g.flash_on = false
 		for k in vistas:
 			g.player.set_look(k * TAU / vistas + 0.4, -0.3)
 			for f in 70:

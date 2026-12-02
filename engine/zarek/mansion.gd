@@ -5454,6 +5454,9 @@ func _bombilla_real(padre: Node3D, pos: Vector3, mats: Array) -> Node3D:
 
 ## Brillo del filamento y del cristal de las bombillas reales de una lámpara (0 apagada, 1 encendida).
 func _brillo(l: Dictionary, e: float) -> void:
+	if l.has("relleno"):
+		var rl: OmniLight3D = l.relleno
+		rl.light_energy = float(rl.get_meta("e")) * e
 	for c in l.get("cristales", []):
 		(c as StandardMaterial3D).emission_energy_multiplier = float((c as StandardMaterial3D).get_meta("brillo", 1.0)) * e * e
 ## Halo alrededor de una bombilla encendida (se ve brillar aunque el móvil no tenga resplandor).
@@ -5661,6 +5664,9 @@ func _pared_libre(r: Dictionary, p: Vector3, fuera: Vector3) -> bool:
 	var otra := room_at(p + fuera * 0.4 + Vector3(0, 0.5, 0))
 	return otra != int(r.id)
 
+func sotano_sala(r: Dictionary) -> bool:
+	return int(r.level) < 0
+
 func _iluminar_salas() -> void:
 	for r in rooms:
 		var t := String(r.type)
@@ -5723,19 +5729,49 @@ func _iluminar_salas() -> void:
 						nuevas.append(_luz_electrica(q - fuera * _sep_pared(q, fuera), "aplique", -fuera, alc * 0.8))
 			if nuevas.is_empty():
 				nuevas.append(_luz_electrica(Vector3(c.x + 0.3, y, c.y + 0.3), tipo, Vector3.ZERO, alc))
-		# modo de cada luz: lo fija la historia o, si no, el azar (la mayoría parpadean)
+		# cada sala es CLARA, en PENUMBRA u OSCURA (el usuario: «no toda la casa con la misma luz; partes claras y
+		# partes oscuras para alumbrar con la linterna»). Lo fija la historia o el azar de la partida:
+		# clara 45 % (todas las luces fijas y una luz de relleno que llena la sala), penumbra 25 % (parpadean, relleno
+		# débil) y oscura 30 % (bombillas fundidas: solo la linterna)
 		var modo_sala := String(ZarekHistoria.LUZ_MODO.get(nombre, ""))
+		var zona := "clara"
+		if modo_sala == "apagada":
+			zona = "oscura"
+		elif modo_sala == "fija":
+			zona = "clara"
+		elif modo_sala == "parpadea":
+			zona = "penumbra" if _rng.randf() < 0.7 else "clara"
+		else:
+			var dz := _rng.randf()
+			zona = "clara" if dz < 0.45 else ("penumbra" if dz < 0.7 else "oscura")
+		if sotano_sala(r):
+			# el sótano es más oscuro: allí manda la linterna
+			zona = "oscura" if _rng.randf() < 0.5 else zona
+		r["zona_luz"] = zona
+		if OS.get_environment("VER_ZONAS") != "":
+			print("ZONA ", nombre, " | ", zona, " | ", rc.get_center(), " y=", y)
 		var todas: Array = r.get("lamps", [])
+		if not todas.is_empty() and zona != "oscura":
+			var l0: Dictionary = todas[0]
+			var rel := OmniLight3D.new()
+			rel.position = Vector3(rc.get_center().x, y + 2.0, rc.get_center().y)
+			rel.omni_range = clampf(rc.size.length() * 0.95, 6.0, 18.0)
+			rel.omni_attenuation = 0.9
+			rel.light_energy = 1.5 if zona == "clara" else 0.4
+			rel.light_color = Color(1.0, 0.86, 0.66)
+			rel.light_specular = 0.0
+			rel.shadow_enabled = false
+			rel.visible = false
+			rel.set_meta("e", rel.light_energy)
+			add_child(rel)
+			l0["relleno"] = rel
 		for i in todas.size():
 			var l: Dictionary = todas[i]
-			var modo := modo_sala
-			if modo == "tramos":
-				modo = ["fija", "parpadea", "apagada", "parpadea"][int(i / 2) % 4]
-			elif modo == "":
-				var dado := _rng.randf()
-				modo = "parpadea" if dado < 0.35 else ("fija" if dado < 0.55 else "apagada")
-			elif modo == "parpadea" and _rng.randf() < 0.15:
-				modo = "apagada"
+			var modo := "fija" if zona == "clara" else ("parpadea" if zona == "penumbra" else "apagada")
+			if modo_sala == "tramos":
+				modo = ["fija", "fija", "parpadea", "apagada"][int(i / 2) % 4]
+			elif zona == "clara" and _rng.randf() < 0.12:
+				modo = "parpadea"
 			l.modo = modo
 			if modo == "apagada":
 				l.broken = true
@@ -5798,6 +5834,8 @@ func set_lamp(l: Dictionary, on: bool) -> void:
 		return
 	l.on = on
 	l.light.visible = on
+	if l.has("relleno"):
+		(l.relleno as OmniLight3D).visible = on
 	l.bulb.emission_energy_multiplier = 3.5 if on else 0.0
 	_brillo(l, 1.0 if on else 0.0)
 	if l.has("halo") and is_instance_valid(l.halo):
