@@ -1,0 +1,35 @@
+OJO /home/runner/work/_temp/out/fotos/Pasillo_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_1
+OJO /home/runner/work/_temp/out/fotos/Pasillo_2
+OJO /home/runner/work/_temp/out/fotos/Galería_de_retratos_0
+OJO /home/runner/work/_temp/out/fotos/Galería_de_retratos_1
+OJO 001_ronda.jpg 27373 ms
+OJO /home/runner/work/_temp/out/fotos/Galería_de_retratos_2
+OJO /home/runner/work/_temp/out/fotos/Tocador_de_la_madre_0
+OJO /home/runner/work/_temp/out/fotos/Tocador_de_la_madre_1
+OJO /home/runner/work/_temp/out/fotos/Tocador_de_la_madre_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_Damián_0
+OJO 002_ronda.jpg 27378 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_Damián_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_Damián_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_del_hermano_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_del_hermano_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_del_hermano_2
+OJO 003_ronda.jpg 48126 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_ropa_blanca_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_ropa_blanca_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_ropa_blanca_2
+OJO /home/runner/work/_temp/out/fotos/Sala_de_costura_0
+OJO /home/runner/work/_temp/out/fotos/Sala_de_costura_1
+OJO 004_ronda.jpg 29093 ms
+OJO /home/runner/work/_temp/out/fotos/Sala_de_costura_2
+OJO /home/runner/work/_temp/out/fotos/Torre_0
+OJO /home/runner/work/_temp/out/fotos/Torre_1
+OJO /home/runner/work/_temp/out/fotos/Torre_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_plancha_0
+OJO 005_ronda.jpg 42768 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_plancha_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_plancha_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_institutriz_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_institutriz_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_institutriz_2

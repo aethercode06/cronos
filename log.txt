@@ -1,0 +1,113 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+     at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1028)
+ZAREK paso materiales hasta 387 ms
+ZAREK paso casa hasta 1029 ms
+ZAREK     mallas de arboles 76 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 90 ms
+ZAREK     jardin 48 ms
+ZAREK   bosque 446 ms
+ZAREK paso exterior hasta 3217 ms
+ZAREK pasos abiertos sin puerta: 26 de 76
+ZAREK escondites: 27 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 74 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 13 de 38
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (117.6, 4.549913, 72.6095)
+ZAREK   ventana tapiada: (87.6, 0.0, 72.0) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 7
+ZAREK   tablón roto: (92.4, 0.0, 82.8)
+ZAREK   mirilla: (91.4, 2.0, 73.4) frente (1.0, 0.0, 0.0)
+ZAREK terror: 46 calcomanías, 20 tablones que crujen (121 ms)
+ZAREK gore: 157 ms
+ZAREK ruina: 308 cosas (364 ms)
+ZAREK electricidad: 54 interruptores, cuadro sí
+ZAREK paso decorado hasta 5456 ms
+ZAREK oclusores: 725
+ZAREK paso fusion hasta 6257 ms
+ZAREK sacados del muro: 122
+ZAREK cruces resueltos: 108 muebles quitados
+ZAREK mesitas recolocadas: 6 de 12
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK asentar: bajados 186, cuadros pegados 0, quitados 0
+ZAREK: navmesh polígonos 1558
+ZAREK asentar: bajados 103, cuadros pegados 87, quitados 9
+ZAREK cruces resueltos: 117 muebles quitados
+ZAREK colgados en el aire quitados: 7
+ZAREK manchas sin pared quitadas: 2
+ZAREK puertas abiertas giradas al lado bueno: 9
+ZAREK materiales corregidos: 39  duplicados evitados: 154
+ZAREK impostores: 16 tipos en 2447 ms
+ZAREK registro: 74 muebles para registrar, 18 con ruido
+ZAREK noche: 2 salas cerradas ["Comedor formal", "Cocina"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:cuchillo", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 10933 ms (calidad 2, Linux, gl_compatibility)
+ZAREK fauna 40
+ZAREK objetos inalcanzables recolocados: 2
+OJO /home/runner/work/_temp/out/fotos/Pasillo_0
+ZAREK hundidos sacados: 51
+OJO /home/runner/work/_temp/out/fotos/Pasillo_1
+ZAREK FPS 1 draws 952 prims 539902 mem 593 MB estado juego pos (92.0, 4.0, 83.0)
+OJO /home/runner/work/_temp/out/fotos/Pasillo_2
+OJO /home/runner/work/_temp/out/fotos/Galería_de_retratos_0
+OJO /home/runner/work/_temp/out/fotos/Galería_de_retratos_1
+OJO 001_ronda.jpg 27373 ms
+OJO /home/runner/work/_temp/out/fotos/Galería_de_retratos_2
+ZAREK FPS 1 draws 1998 prims 1257079 mem 574 MB estado juego pos (94.0, 4.0, 76.0)
+OJO /home/runner/work/_temp/out/fotos/Tocador_de_la_madre_0
+OJO /home/runner/work/_temp/out/fotos/Tocador_de_la_madre_1
+OJO /home/runner/work/_temp/out/fotos/Tocador_de_la_madre_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_Damián_0
+ZAREK FPS 1 draws 887 prims 434688 mem 594 MB estado juego pos (100.0, 4.0, 78.0)
+OJO 002_ronda.jpg 27378 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_Damián_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_Damián_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_del_hermano_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_del_hermano_1
+ZAREK FPS 1 draws 2056 prims 1386639 mem 595 MB estado juego pos (113.0, 4.0, 77.0)
+OJO /home/runner/work/_temp/out/fotos/Cuarto_del_hermano_2
+OJO 003_ronda.jpg 48126 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_ropa_blanca_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_ropa_blanca_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_ropa_blanca_2
+ZAREK FPS 1 draws 972 prims 566312 mem 575 MB estado juego pos (96.0, 4.0, 88.0)
+OJO /home/runner/work/_temp/out/fotos/Sala_de_costura_0
+OJO /home/runner/work/_temp/out/fotos/Sala_de_costura_1
+OJO 004_ronda.jpg 29093 ms
+OJO /home/runner/work/_temp/out/fotos/Sala_de_costura_2
+OJO /home/runner/work/_temp/out/fotos/Torre_0
+ZAREK FPS 1 draws 1367 prims 1280046 mem 595 MB estado juego pos (86.0, 0.0, 98.0)
+OJO /home/runner/work/_temp/out/fotos/Torre_1
+OJO /home/runner/work/_temp/out/fotos/Torre_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_plancha_0
+OJO 005_ronda.jpg 42768 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_plancha_1
+ZAREK FPS 1 draws 1534 prims 1033309 mem 596 MB estado juego pos (115.0, 4.0, 89.0)
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_plancha_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_institutriz_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_institutriz_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_institutriz_2

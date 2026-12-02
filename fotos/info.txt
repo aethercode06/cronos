@@ -1,0 +1,5 @@
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":14.1,"estado":"juego","foto":"001_ronda.jpg","furia":6.0,"linterna":true,"pos":[105.6,3.0,90.5],"render_ms":27373,"sala":"galería de retratos","t":6.0}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":0.2,"estado":"juego","foto":"002_ronda.jpg","furia":4.0,"linterna":true,"pos":[99.6,4.2,78.0],"render_ms":27378,"sala":"cuarto de damián","t":12.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":24.0,"estado":"juego","foto":"003_ronda.jpg","furia":2.0,"linterna":true,"pos":[123.6,4.2,76.8],"render_ms":48126,"sala":"cuarto de la ropa blanca","t":18.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"INVESTIGATE","damian_m":36.7,"estado":"juego","foto":"004_ronda.jpg","furia":0.0,"linterna":true,"pos":[96.0,4.2,87.7],"render_ms":29093,"sala":"sala de costura","t":24.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"INVESTIGATE","damian_m":18.6,"estado":"juego","foto":"005_ronda.jpg","furia":0.0,"linterna":true,"pos":[115.2,4.2,88.8],"render_ms":42768,"sala":"cuarto de plancha","t":30.1}
