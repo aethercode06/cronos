@@ -186,6 +186,8 @@ func _ready() -> void:
 	# las mesitas metidas en un mueble se apartan ANTES de hornear la navegación (si no, el camino pasaba por
 	# donde quedaron y Sofía o Damián se topaban con ellas)
 	mansion.recolocar_mesitas()
+	# lo que se atravesaba tiene ahora choque (y cuenta para los caminos de Damián)
+	mansion.dar_choque()
 	mansion.bake_nav()
 	lc.text = "LA SOMBRA DE ZAREK\n\nCargando…  95 %"
 	await get_tree().process_frame

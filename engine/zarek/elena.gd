@@ -782,7 +782,9 @@ func _physics_process(delta: float) -> void:
 			elif path.is_empty():
 				path = _safe_path(last_seen + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5)))
 		S.FLEE:
-			global_position += _paso_fisico(_vel * delta)
+			var paso_v := _paso_fisico(_vel * delta)
+			_apartar_sueltos(paso_v, delta)
+			global_position += paso_v
 			_vel = _vel.lerp(Vector3.ZERO, delta * 2.0)
 			if timer <= 0.0:
 				vanish(16.0 + randf() * 6.0)
@@ -1039,6 +1041,7 @@ func _move(delta: float) -> void:
 			if step.length() > to.length():
 				step = to
 			step = _paso_fisico(step)
+			_apartar_sueltos(step, delta)
 			global_position += step
 			_dist_paso += step.length()
 			if _snd_paso and _dist_paso > (1.05 if state == S.CHASE else 0.85):
@@ -1142,6 +1145,38 @@ func _al_suelo(delta: float) -> void:
 				global_position = Vector3(fuera.x, global_position.y, fuera.z)
 				repath = 0.0
 
+## Las cosas sueltas del suelo (sillas, botellas, libros, cajas con física) no las atraviesa: las aparta de una
+## patada al pasar (más fuerte persiguiendo), y suenan.
+var _t_apartar := 0.0
+var _q_apartar: PhysicsShapeQueryParameters3D
+func _apartar_sueltos(step: Vector3, delta: float) -> void:
+	_t_apartar -= delta
+	var flat := Vector3(step.x, 0, step.z)
+	if _t_apartar > 0.0 or flat.length() < 0.0005 or state in [S.GHOST, S.DORMANT] or not visible:
+		return
+	_t_apartar = 0.08
+	if _q_apartar == null:
+		_q_apartar = PhysicsShapeQueryParameters3D.new()
+		var sh := CapsuleShape3D.new()
+		sh.radius = 0.42
+		sh.height = 1.5
+		_q_apartar.shape = sh
+		_q_apartar.collision_mask = 8
+	var dir := flat.normalized()
+	_q_apartar.transform = Transform3D(Basis(), global_position + Vector3(0, 0.8, 0) + dir * 0.25)
+	for r in get_world_3d().direct_space_state.intersect_shape(_q_apartar, 6):
+		var rb := r.collider as RigidBody3D
+		if rb == null or rb.freeze or rb.mass > 60.0:
+			continue
+		var rel := rb.global_position - global_position
+		rel.y = 0.0
+		var lado := rel - dir * rel.dot(dir)
+		var hacia := (dir + (lado.normalized() * 0.9 if lado.length() > 0.02 else dir.cross(Vector3.UP) * 0.6)).normalized()
+		var v := 3.2 if state == S.CHASE else 1.8
+		if rb.linear_velocity.dot(hacia) < v * 0.6:
+			rb.sleeping = false
+			rb.apply_central_impulse((hacia * v + Vector3(0, 0.6, 0)) * rb.mass * 0.6)
+
 func _paso_fisico(step: Vector3) -> Vector3:
 	var flat := Vector3(step.x, 0, step.z)
 	var largo := flat.length()
@@ -1158,7 +1193,8 @@ func _paso_fisico(step: Vector3) -> Vector3:
 	var excl: Array[RID] = []
 	if player is CollisionObject3D:
 		excl.append((player as CollisionObject3D).get_rid())
-	for alto in [1.5, 0.95]:
+	# (y a 45 cm, para lo bajo: cajas, sacos, mesitas, que antes atravesaba si se salía un poco del camino)
+	for alto in [1.5, 0.95, 0.45]:
 		for off in [Vector3.ZERO, lado, -lado]:
 			var a: Vector3 = global_position + Vector3(0, alto, 0) + off
 			var q := PhysicsRayQueryParameters3D.create(a, a + dir * (largo + 0.32), 3)

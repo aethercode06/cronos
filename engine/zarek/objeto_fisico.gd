@@ -14,6 +14,9 @@ func _ready() -> void:
 	collision_mask = 1 | 2 | 8
 	contact_monitor = true
 	max_contacts_reported = 2
+	# choque continuo: lanzado o empujado deprisa atravesaba los muros entre salas (solo tienen 12 cm de choque
+	# por cada lado); dormido no cuesta nada
+	continuous_cd = true
 	can_sleep = true
 	body_entered.connect(_al_chocar)
 	# solo cuenta cada fotograma mientras se mueve (dormido no hace falta: había ~750 a la vez gastando tiempo)

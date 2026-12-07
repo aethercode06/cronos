@@ -8250,15 +8250,31 @@ var sacados_muro := 0
 func sacar_de_muros() -> void:
 	var lista := _raices_glb(false)
 	var dentro := house_rect.grow(-0.235)
-	var fijos := _sitios_historia()
+	var fijos := _sitios_historia(false)
 	for i in lista.size():
 		var ab: AABB = lista[i][1]
 		if ab.size == Vector3.ZERO or ab.size.x > dentro.size.x * 0.5 or _cerca_de(fijos, ab.get_center(), 0.8):
 			continue
 		var d := _empuje_dentro(Rect2(ab.position.x, ab.position.z, ab.size.x, ab.size.z), dentro)
 		if d != Vector2.ZERO and d.length() < 0.5:
+			_mover_escondite(ab, Vector3(d.x, 0, d.y))
 			_mover_con_jinetes(lista, i, Vector3(d.x, 0, d.y), fijos)
 			sacados_muro += 1
+
+func _es_escondite(ab: AABB) -> bool:
+	var caja := ab.grow(0.25)
+	for w in wardrobes:
+		if caja.has_point(w.inside) or caja.has_point((w.inside as Vector3) + Vector3(0, 0.4, 0)):
+			return true
+	return false
+
+## Si el mueble que se mueve es un escondite (armario, cama…), su sitio apuntado se mueve con él.
+func _mover_escondite(ab: AABB, d: Vector3) -> void:
+	var caja := ab.grow(0.25)
+	for w in wardrobes:
+		if caja.has_point(w.inside) or caja.has_point((w.inside as Vector3) + Vector3(0, 0.4, 0)):
+			w.pos = (w.pos as Vector3) + d
+			w.inside = (w.inside as Vector3) + d
 	print("ZAREK sacados del muro: ", sacados_muro)
 
 ## Los modelos sueltos de dentro de la casa (no los que van dentro de otro modelo): [nodo, caja, nombre, fijo].
@@ -8298,7 +8314,7 @@ func _raices_glb(solo_visibles := true) -> Array:
 
 ## Sitios de la historia (objetos de la huida, recogibles, notas, escondites): lo que hay cerca no se mueve (sus
 ## posiciones están apuntadas y el juego las usa).
-func _sitios_historia() -> Array:
+func _sitios_historia(con_escondites := true) -> Array:
 	var r := []
 	for s0 in seals:
 		r.append(s0.pos)
@@ -8306,8 +8322,9 @@ func _sitios_historia() -> Array:
 		r.append(k.pos)
 	for nt in notas:
 		r.append(nt.pos)
-	for w in wardrobes:
-		r.append(w.pos)
+	if con_escondites:
+		for w in wardrobes:
+			r.append(w.pos)
 	return r
 
 func _cerca_de(sitios: Array, p: Vector3, d: float) -> bool:
@@ -8383,7 +8400,7 @@ func sacar_de_salas() -> void:
 	if OS.get_environment("SIN_SACAR_SALAS") != "":
 		return
 	var lista := _raices_glb(false)
-	var fijos := _sitios_historia()
+	var fijos := _sitios_historia(false)
 	var casa := house_rect.grow(-0.235)
 	var quitar := {}
 	for i in lista.size():
@@ -8446,7 +8463,8 @@ func sacar_de_salas() -> void:
 				cabe = false
 			if cabe and not portal_near(c1, rad + 1.0).is_empty() and portal_near(c0, rad + 1.0).is_empty():
 				cabe = false
-		if not cabe or d.length() > 0.8:
+		# (un escondite, que no se puede quitar, se mete aunque haya que moverlo más)
+		if not cabe or d.length() > (1.2 if _es_escondite(ab) else 0.8):
 			if bool(lista[i][3]):
 				continue
 			quitar[i] = true
@@ -8454,6 +8472,7 @@ func sacar_de_salas() -> void:
 				if not bool(lista[j][3]):
 					quitar[j] = true
 			continue
+		_mover_escondite(ab, Vector3(d.x, 0, d.y))
 		_mover_con_jinetes(lista, i, Vector3(d.x, 0, d.y), fijos)
 		sacados_sala += 1
 	for i in quitar:
@@ -8461,6 +8480,174 @@ func sacar_de_salas() -> void:
 		(n.get_parent() if n.get_parent() is RigidBody3D else n).queue_free()
 		quitados_sala += 1
 	print("ZAREK fuera de los muros entre salas: %d metidos en su sala, %d quitados" % [sacados_sala, quitados_sala])
+
+## Todo mueble u objeto de pie que no tenía choque (cajas, sacos, barriles, una estantería, la máquina de coser,
+## piedras de la cueva…) se atravesaba: Sofía pasaba por dentro y Damián también (no estaba en la navegación).
+## Se le pone una caja de choque a su medida (un poco más estrecha, para poder arrimarse). Se hace antes de hornear
+## la navegación, así Damián los rodea. No a las hojas de las puertas, cortinas, luces, ni a lo de la historia
+## (objetos que se cogen, notas, escondites). SIN_DAR_CHOQUE=1 lo desactiva.
+var choques_dados := 0
+func dar_choque() -> void:
+	if OS.get_environment("SIN_DAR_CHOQUE") != "":
+		return
+	var fijos := _sitios_historia()
+	# (los que ya se han hecho sólidos en esta pasada todavía no están en la física: se miran aparte)
+	var nuevos: Array[Rect2] = []
+	for e in _raices_glb(true):
+		var n: Node3D = e[0]
+		var ab: AABB = e[1]
+		var nombre: String = e[2]
+		if n.get_parent() is RigidBody3D or nombre.begins_with("p_") or nombre.begins_with("pomo") or nombre.begins_with("picaporte") \
+				or nombre.begins_with("luz_") or nombre.to_lower().contains("cortina") or nombre.contains("cobweb") or n.has_meta("colgado"):
+			continue
+		var pl := planta_de(ab.position.y + 0.05)
+		# (lo muy bajo y pequeño —velas, botas— se puede pisar por encima: no estorba)
+		if ab.position.y > lvl_y(pl) + 0.35 or ab.size.y < 0.25 or ab.size.x * ab.size.z < 0.05 or (ab.size.y < 0.45 and ab.size.x * ab.size.z < 0.25):
+			continue
+		if not n.find_children("*", "CollisionObject3D", true, false).is_empty():
+			continue
+		# en los túneles y la cueva (paredes de roca que no son rectas: un choque fijo podía cerrar el paso) lo suelto
+		# pasa a tener física: Sofía lo empuja y Damián lo aparta de una patada, pero ya no se atraviesa
+		var rid0 := room_at(Vector3(ab.get_center().x, lvl_y(pl) + 0.3, ab.get_center().z))
+		if rid0 >= 0 and String(rooms[rid0].type) in ["tunel", "roca", "agua"]:
+			if not bool(e[3]) and _con_fisica(n):
+				fisicos_dados += 1
+			continue
+		# lo que se coge (o una nota) dentro de la caja: sin choque, para poder cogerlo
+		var tapa := false
+		var caja := ab.grow(0.15)
+		for q in fijos:
+			if caja.has_point(q) or caja.has_point((q as Vector3) + Vector3(0, 0.3, 0)):
+				tapa = true
+				break
+		if tapa:
+			continue
+		# si con choque taparía el paso (en un túnel, en el anillo del ático, en un pasillo: menos de 0,9 m libres
+		# a los dos lados) se quita en vez de hacerlo sólido; si es de la historia, se deja como estaba
+		var c := ab.get_center()
+		var rid := room_at(Vector3(c.x, lvl_y(pl) + 0.3, c.z))
+		var fp := Rect2(ab.position.x, ab.position.z, ab.size.x, ab.size.z)
+		if rid >= 0 and String(rooms[rid].type) != "jardin" and (_tapa_paso(rid, fp, nuevos) or _tapa_paso_rayos(Vector3(c.x, lvl_y(pl), c.z), fp, nuevos)):
+			if not bool(e[3]):
+				(n.get_parent() if n.get_parent() is RigidBody3D else n).queue_free()
+				quitados_paso += 1
+			continue
+		# caja en el espacio del propio modelo (con su giro y su escala)
+		var inv := n.global_transform.affine_inverse()
+		var loc := AABB()
+		var primero := true
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = (inv * (mi as MeshInstance3D).global_transform) * (mi as MeshInstance3D).get_aabb()
+			loc = b if primero else loc.merge(b)
+			primero = false
+		if primero or loc.size.length() < 0.01:
+			continue
+		var sb := StaticBody3D.new()
+		sb.collision_layer = 1
+		sb.collision_mask = 0
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		var esc := n.global_transform.basis.get_scale().abs()
+		var hueco := Vector3(0.08 / maxf(esc.x, 0.01), 0.0, 0.08 / maxf(esc.z, 0.01))
+		bx.size = (loc.size - hueco).max(loc.size * 0.6)
+		cs.shape = bx
+		cs.position = loc.get_center()
+		sb.add_child(cs)
+		n.add_child(sb)
+		choques_dados += 1
+		nuevos.append(fp)
+		if OS.get_environment("VER_CHOQUES") != "":
+			print("CHOQUE_DADO %s %s %s %s" % [nombre, str(ab.get_center().snapped(Vector3.ONE * 0.1)), str(ab.size.snapped(Vector3.ONE * 0.01)), rooms[rid].name if rid >= 0 else "-"])
+	print("ZAREK choque dado a %d muebles y objetos que se atravesaban (%d quitados por tapar el paso, %d con física en los túneles)" % [choques_dados, quitados_paso, fisicos_dados])
+
+var quitados_paso := 0
+var fisicos_dados := 0
+## Mete el modelo en un cuerpo con física (caja a su medida, masa según su tamaño), dormido hasta que lo toquen.
+func _con_fisica(n: Node3D) -> bool:
+	var inv := n.global_transform.affine_inverse()
+	var loc := AABB()
+	var primero := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (inv * (mi as MeshInstance3D).global_transform) * (mi as MeshInstance3D).get_aabb()
+		loc = b if primero else loc.merge(b)
+		primero = false
+	if primero:
+		return false
+	var esc := n.global_transform.basis.get_scale().abs()
+	var vol := loc.size.x * esc.x * loc.size.y * esc.y * loc.size.z * esc.z
+	var rb := ZarekObjetoFisico.new()
+	rb.mass = clampf(vol * 260.0, 4.0, 45.0)
+	var nombre := n.scene_file_path.get_file().get_basename()
+	if nombre.contains("barrel") or nombre.contains("Barrel") or nombre.contains("crate") or nombre.contains("box"):
+		rb.sonido = "impacto_madera" if ZarekSonido.hay("impacto_madera") else "golpe_madera"
+	var xf := n.global_transform
+	var padre := n.get_parent()
+	padre.remove_child(n)
+	rb.global_transform = Transform3D(Basis(), xf.origin)
+	_house.add_child(rb)
+	rb.global_transform = Transform3D(Basis(), xf.origin)
+	rb.add_child(n)
+	n.global_transform = xf
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = (loc.size * esc).max(Vector3.ONE * 0.05)
+	cs.shape = bx
+	# la caja, girada como el modelo
+	cs.transform = Transform3D(xf.basis.orthonormalized(), xf.basis * loc.get_center())
+	rb.add_child(cs)
+	rb.sleeping = true
+	return true
+
+## Lo mismo mirando con rayos a 0,5 m del suelo hasta lo que ya choca (las paredes de roca de los túneles, que no
+## son rectas, y los muebles que ya había).
+func _tapa_paso_rayos(base: Vector3, f: Rect2, nuevos: Array[Rect2]) -> bool:
+	if not is_inside_tree():
+		return false
+	var esp := get_world_3d().direct_space_state
+	var o := base + Vector3(0, 0.5, 0)
+	var g := {}
+	for d in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		var q := PhysicsRayQueryParameters3D.create(o, o + d * 3.0, 1)
+		var h := esp.intersect_ray(q)
+		var dist := 3.0 if h.is_empty() else o.distance_to(h.position)
+		var gap := dist - (f.size.x * 0.5 if absf(d.x) > 0.5 else f.size.y * 0.5)
+		# y hasta lo que se acaba de hacer sólido
+		for r in nuevos:
+			if absf(d.x) > 0.5:
+				if r.position.y < f.end.y and r.end.y > f.position.y:
+					gap = minf(gap, (r.position.x - f.end.x) if d.x > 0.0 and r.position.x >= f.end.x - 0.01 else (f.position.x - r.end.x if d.x < 0.0 and r.end.x <= f.position.x + 0.01 else gap))
+			else:
+				if r.position.x < f.end.x and r.end.x > f.position.x:
+					gap = minf(gap, (r.position.y - f.end.y) if d.z > 0.0 and r.position.y >= f.end.y - 0.01 else (f.position.y - r.end.y if d.z < 0.0 and r.end.y <= f.position.y + 0.01 else gap))
+		g[d] = gap
+	var hueco := 0.9
+	return (g[Vector3(1, 0, 0)] < hueco and g[Vector3(-1, 0, 0)] < hueco) or (g[Vector3(0, 0, 1)] < hueco and g[Vector3(0, 0, -1)] < hueco)
+
+## ¿Deja menos de 0,9 m a los dos lados (en x o en z) hasta los muros de su sala o de una sala metida en ella?
+func _tapa_paso(rid: int, f: Rect2, nuevos: Array[Rect2] = []) -> bool:
+	var r: Dictionary = rooms[rid]
+	var dentro: Rect2 = (r.rect as Rect2).grow(-0.13)
+	var obst: Array[Rect2] = nuevos.duplicate()
+	for r2 in rooms:
+		if int(r2.id) != rid and int(r2.level) == int(r.level) and (r.rect as Rect2).grow(0.01).encloses(r2.rect):
+			obst.append((r2.rect as Rect2).grow(0.13))
+	var izq := dentro.position.x
+	var der := dentro.end.x
+	var arr := dentro.position.y
+	var aba := dentro.end.y
+	for o in obst:
+		if o.position.y < f.end.y and o.end.y > f.position.y:
+			if o.end.x <= f.position.x:
+				izq = maxf(izq, o.end.x)
+			elif o.position.x >= f.end.x:
+				der = minf(der, o.position.x)
+		if o.position.x < f.end.x and o.end.x > f.position.x:
+			if o.end.y <= f.position.y:
+				arr = maxf(arr, o.end.y)
+			elif o.position.y >= f.end.y:
+				aba = minf(aba, o.position.y)
+	var hueco := 0.9
+	return (f.position.x - izq < hueco and der - f.end.x < hueco) or (f.position.y - arr < hueco and aba - f.end.y < hueco)
 
 ## Lo que va colgado de una pared (cuadros, espejos, relojes, trofeos, toalleros, perchas y lo que cuelga de ellas)
 ## tiene que tener una pared detrás: si quedó en el aire (en un paso abierto, delante de un mueble, o se quitó la
