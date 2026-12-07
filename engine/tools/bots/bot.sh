@@ -34,7 +34,7 @@ case $N in
   13) echo "Partidas completas de principio a fin (normal y difícil)" > "$OUT/tarea.txt"
       $H res://tests/zarek_bot.tscn -- partidas=3 dif=1 escala=4 limite=1200 > "$OUT/log.txt" 2>&1
       $H res://tests/zarek_bot.tscn -- partidas=2 dif=2 escala=4 limite=1200 >> "$OUT/log.txt" 2>&1 ;;
-  14) echo "Escaleras, escaleras de caracol y pasos especiales: subir, bajar y llegar a suelo libre" > "$OUT/tarea.txt"
+  14) echo "Escaleras (rectas y en L de la torre) y pasos especiales: subir, bajar y llegar a suelo libre" > "$OUT/tarea.txt"
       QA_FOTOS="$OUT/fotos" QA_PASOS=1 vista res://tests/zarek_qa.tscn > "$OUT/log.txt" 2>&1 ;;
 esac
 grep -E "^(QA|AUD|NAV|BOT|PASO|LAG|OJO|FALLO)|ZAREK OK|SCRIPT ERROR|Parse Error|handle_crash" "$OUT/log.txt" > "$OUT/resumen.txt" 2>/dev/null

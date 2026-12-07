@@ -763,14 +763,21 @@ static func _cementerio(m: ZarekMansion) -> void:
 	var y := 0.0
 	# tierra removida y hierba seca
 	m.box(Vector3(r.size.x, 0.04, r.size.y), Vector3(r.get_center().x, 0.035, r.get_center().y), m._mat.tierra, false, m, false)
+	# panteón al fondo (oeste), ángeles y lápidas viejas; los modelos son más grandes de lo que parecen: se meten
+	# dentro del cementerio para que la verja no los atraviese
+	for q in [["t_cripta", Vector3(r.position.x + 2.6, y, r.get_center().y), PI * 0.5],
+			["t_angel_pedestal", Vector3(r.position.x + 5.2, y, r.position.y + 1.6), PI * 0.5 + 0.3],
+			["t_angel_reza", Vector3(r.position.x + 5.2, y, r.end.y - 1.6), PI * 0.5 - 0.3],
+			["t_lap_coleccion", Vector3(r.end.x - 2.2, y, r.position.y + 1.6), -PI * 0.5],
+			["t_lap_cruces", Vector3(r.end.x - 2.0, y, r.end.y - 1.7), -PI * 0.5]]:
+		var pr := m._prop(q[0], q[1], q[2], 1.0, true, m)
+		if pr:
+			var ab := m._caja_mallas(pr)
+			if ab.size != Vector3.ZERO:
+				var d := ZarekMansion._empuje_dentro(Rect2(ab.position.x, ab.position.z, ab.size.x, ab.size.z), r.grow(-0.35))
+				pr.global_position += Vector3(d.x, 0, d.y)
 	# verja de hierro alrededor, con la puerta abierta al norte (hacia el jardín trasero)
 	_verja(m, r)
-	# panteón al fondo (oeste), ángeles y lápidas viejas
-	m._prop("t_cripta", Vector3(r.position.x + 2.6, y, r.get_center().y), PI * 0.5, 1.0, true, m)
-	m._prop("t_angel_pedestal", Vector3(r.position.x + 5.2, y, r.position.y + 1.6), PI * 0.5 + 0.3, 1.0, true, m)
-	m._prop("t_angel_reza", Vector3(r.position.x + 5.2, y, r.end.y - 1.6), PI * 0.5 - 0.3, 1.0, true, m)
-	m._prop("t_lap_coleccion", Vector3(r.end.x - 2.2, y, r.position.y + 1.6), -PI * 0.5, 1.0, true, m)
-	m._prop("t_lap_cruces", Vector3(r.end.x - 2.0, y, r.end.y - 1.7), -PI * 0.5, 1.0, true, m)
 	# las tumbas de la familia, con nombre: en fila, mirando al este
 	var x := r.position.x + 8.0
 	for k in TUMBAS.size():

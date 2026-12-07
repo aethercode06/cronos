@@ -1541,7 +1541,9 @@ func _pasillo_sotano(r: Dictionary) -> void:
 		if m.door_near(ps, 1.8).is_empty() and k % 2 == 1:
 			_en(r, "wooden_crate_01", x + 0.6, D - 0.35, 0.3)
 		if k % 3 == 0:
-			_en(r, "wooden_lantern_01", x, 0.3, 0.0, 0.8, 2.2, false)
+			var fl := _en(r, "wooden_lantern_01", x, 0.3, 0.0, 0.8, 2.2, false)
+			if fl:
+				_soporte_pared(fl, (r.rect as Rect2).position.y)
 		x += 2.6
 		k += 1
 	_telas(r)
@@ -1828,9 +1830,17 @@ func _atico(r: Dictionary) -> void:
 	# cuadros apoyados contra las paredes, de cara a la pared alguno
 	for q in [[0.35, 6.0, PI * 0.5], [0.35, 7.1, PI * 0.5], [W - 0.35, 5.0, -PI * 0.5], [17.0, D - 0.35, PI], [18.2, D - 0.35, 0.0]]:
 		var aq := _ajustar(r, q[0], q[1])
-		var cu := m._prop("fancy_picture_frame_02", Vector3(r.rect.position.x + aq.x, float(r.y), r.rect.position.y + aq.y), q[2], 1.6, false)
+		var pc := Vector3(r.rect.position.x + aq.x, float(r.y), r.rect.position.y + aq.y)
+		# no dentro del escondite (es una sala metida en el ático) ni en un paso
+		if m.room_at(pc + Vector3(0, 0.3, 0)) != int(r.id) or m.en_paso(pc, 0.5) or not m.door_near(pc, 1.2).is_empty():
+			continue
+		var cu := m._prop("fancy_picture_frame_02", pc, q[2], 1.6, false)
 		if cu:
 			cu.rotation.x = -0.2
+			# apoyado en el suelo (el modelo tiene el origen en el centro: quedaba medio metro hundido)
+			var ab := m._caja_mallas(cu)
+			if ab.size != Vector3.ZERO:
+				cu.global_position.y += float(r.y) + 0.01 - ab.position.y
 	_en(r, "terr_creepy_lady_bust_statue_scan", 25.0, 12.0, 2.0)
 	_en(r, "coti_simple_bookstack", 23.0, 10.4, 0.4)
 	_en(r, "vict_old_books___free_download", 7.0, 9.0, 1.0, 0.8)
@@ -1838,6 +1848,21 @@ func _atico(r: Dictionary) -> void:
 	for x in [2.0, 9.0, 16.0, 23.0, 30.0]:
 		for z in [0.5, D - 0.5]:
 			_en(r, "terr_cobwebs", x, z, 0.0 if z < 1.0 else PI, 1.2, 2.4, false)
+
+## Escuadra de hierro clavada en la pared norte (z del muro) de la que cuelga un farol (si no, flotaba en el aire).
+func _soporte_pared(n: Node3D, z_muro: float) -> void:
+	var ab := m._caja_mallas(n)
+	if ab.size == Vector3.ZERO:
+		return
+	var c := ab.get_center()
+	var z0 := z_muro + 0.08
+	var largo := maxf(0.1, c.z - z0)
+	var y := ab.end.y + 0.05
+	m.box(Vector3(0.025, 0.025, largo), Vector3(c.x, y, z0 + largo * 0.5), m._mat.hierro, false, null, false)
+	m.box(Vector3(0.012, 0.06, 0.012), Vector3(c.x, y - 0.035, c.z), m._mat.hierro, false, null, false)
+	# tornapunta en diagonal, como una escuadra de verdad
+	var dg := m.box(Vector3(0.02, 0.02, largo * 1.25), Vector3(c.x, y - largo * 0.35, z0 + largo * 0.4), m._mat.hierro, false, null, false)
+	dg.rotation.x = 0.68
 
 ## Escondite de Damián niño (en el ático, 7,2 × 4,8): donde se escondía a escribir. El diario va en el centro.
 func _rincon_elena(r: Dictionary) -> void:

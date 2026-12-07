@@ -177,6 +177,7 @@ func _ready() -> void:
 	elif false:
 		mansion.partida_seed = int(OS.get_environment("ZAREK_SEMILLA"))  # pruebas con otra casa
 	add_child(mansion)
+	print("ZAREK semilla de la casa: ", mansion.partida_seed)
 	# en el teléfono, densidad media de bosque y objetos (la alta va a tirones)
 	await mansion.build_por_pasos(mini(Aether.quality, 1) if ZarekJuego.movil() else Aether.quality,
 		func(p: float): lc.text = "LA SOMBRA DE ZAREK\n\nCargando…  %d %%" % int(p * 90.0))
@@ -198,9 +199,14 @@ func _ready() -> void:
 	# segunda pasada: lo que la física y asentar() han movido a sitios ocupados
 	mansion.resolver_cruces()
 	await get_tree().physics_frame
+	await get_tree().physics_frame
+	# lo que quedó en el aire al quitar un mueble cruzado (lo de la historia que tenía encima) baja a su apoyo
+	mansion.asentar(2)
+	await get_tree().physics_frame
 	# cuadros, espejos y perchas que quedaron colgando del aire (sin pared detrás) se quitan
 	print("ZAREK colgados en el aire quitados: ", mansion.quitar_colgados_al_aire())
 	print("ZAREK manchas sin pared quitadas: ", mansion.quitar_calcos_al_aire())
+	mansion.preparar_huellas()
 	print("ZAREK puertas abiertas giradas al lado bueno: ", mansion.orientar_puertas_abiertas())
 	# lo suelto que la física hunda un poco en el suelo al caer se vuelve a sacar cuando ya está quieto
 	get_tree().create_timer(5.0).timeout.connect(func(): if is_instance_valid(mansion): print("ZAREK hundidos sacados: ", mansion.sacar_hundidos()))
@@ -1399,6 +1405,7 @@ func _process(delta: float) -> void:
 	_eventos_sala(delta)
 	if lbl_sala and _t_lbl_sala > 0.0:
 		_t_lbl_sala -= delta
+		_colocar_lbl_sala()
 		lbl_sala.modulate.a = clampf(_t_lbl_sala / 0.8, 0.0, 1.0) * clampf((3.3 - _t_lbl_sala) / 0.4, 0.0, 1.0)
 		if state != "juego":
 			_t_lbl_sala = 0.0
@@ -2190,6 +2197,8 @@ func _nombre_sala(id: int) -> void:
 		return
 	var ahora := Time.get_ticks_msec() / 1000.0
 	if ahora - float(_lbl_sala_t.get(id, -100.0)) < 10.0:
+		# no se repite, pero tampoco se queda puesto el nombre de la sala de antes
+		_t_lbl_sala = minf(_t_lbl_sala, 0.4)
 		return
 	_lbl_sala_t[id] = ahora
 	var r: Dictionary = mansion.rooms[id]
@@ -2198,12 +2207,16 @@ func _nombre_sala(id: int) -> void:
 		if int(p[0]) == int(r.level):
 			planta = String(p[1]).to_lower()
 	lbl_sala.text = String(r.name).get_slice(" (", 0) + ("  ·  " + planta if planta != "" else "")
-	# debajo del objetivo si se está viendo (puede tener 1-3 líneas); si no, arriba del todo
-	var y := 22.0
-	if lbl_obj and lbl_obj.visible and lbl_obj.modulate.a > 0.1 and lbl_obj.text != "":
-		y = lbl_obj.position.y + lbl_obj.get_line_count() * (lbl_obj.get_line_height() + 3) + 6.0
-	lbl_sala.position.y = y
 	_t_lbl_sala = 3.3
+	_colocar_lbl_sala()
+
+## Debajo del objetivo si se está viendo (puede tener 1-3 líneas y aparecer o irse mientras sale el nombre); si no,
+## arriba del todo.
+func _colocar_lbl_sala() -> void:
+	var y := 22.0
+	if lbl_obj and lbl_obj.visible and lbl_obj.modulate.a > 0.05 and lbl_obj.text != "":
+		y = lbl_obj.position.y + lbl_obj.get_line_count() * (lbl_obj.get_line_height() + 3) + 6.0
+	lbl_sala.position.y = lerpf(lbl_sala.position.y, y, 0.35) if lbl_sala.modulate.a > 0.05 else y
 
 func _interact_prompt() -> void:
 	var t := _target()
@@ -3079,7 +3092,7 @@ func _lose(por_madre := false) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_hud_visible(false)
 	lbl_end_t.text = "AHORA ERES LA CENA"
-	var como := "Ella no esperó a que Damián me bajara a la capilla." if por_madre else "La tercera vez no me colgó en el matadero. Me bajó directamente a la capilla."
+	var como := "Ella no esperó a que Damián me bajara a la capilla." if por_madre else "Esta vez no me colgó en el matadero. Me bajó directamente a la capilla."
 	lbl_end_s.text = "%s\nEsa noche, la luz de la ventana volvió a encenderse. Para el siguiente.\nTiempo: %s · Objetos: %d/%d" % [como, _fmt(play_time), seals, mansion.seals.size()]
 	end_box.visible = true
 	snd_heart.volume_db = -60.0
@@ -3127,7 +3140,7 @@ func _escapar(ruta: String) -> void:
 		lbl_end_s.text = "La capilla ardió con ella dentro y, bajo la casa, el latido se paró. Zarek ha muerto.\n" + ("La mordedura de mi brazo dejó de arder en el mismo momento. " if huida.mordida else "") + "Pero Damián sigue ahí fuera. Y ha visto mi cara."
 	else:
 		lbl_end_t.text = "FINAL: ESCAPÉ"
-		lbl_end_s.text = "Salí viva. Al amanecer volví con ayuda: la mansión estaba vacía.\nPero bajo la tierra algo seguía latiendo. (Pista: «solo el fuego lo devuelve a la piedra».)"
+		lbl_end_s.text = "Salí viva. Desde la carretera miré atrás: la luz de la ventana seguía encendida, esperando al siguiente.\nY bajo la tierra algo seguía latiendo. (Pista: «solo el fuego lo devuelve a la piedra».)"
 	lbl_end_s.text = "Tiempo: %s · Veces atrapada: %d · Salida: %s\n" % [_fmt(play_time), deaths, {"camioneta": "la camioneta", "coche": "tu coche", "muro": "el muro"}.get(ruta, ruta)] + lbl_end_s.text
 	if archivo:
 		lbl_end_s.text += "\nEPÍLOGO — Lo sé todo de los Varela. El fundador no construyó la casa para vivir en ella: la construyó encima de la roca para que nadie la encontrara. Y la roca tiene más hijos. NOCHE II: próximamente."

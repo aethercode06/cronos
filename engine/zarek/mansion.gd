@@ -1425,9 +1425,21 @@ func _level(key: String) -> void:
 	# ninguna recuperan la del centro de sus candidatas
 	var ventana_ok := {}
 	var cand_sala := {}
+	# ni detrás de una chimenea (salía una ventana tapiada asomando por encima de la repisa)
+	var chim: Array[Vector2] = []
+	for mk in p.get("marcas", []):
+		if String(mk[0]) == "chimenea":
+			chim.append(Vector2(float(mk[1]), float(mk[2])))
 	for k in edges:
 		var pk: PackedStringArray = k.split(":")
 		var ids0: Array = edges[k]
+		var cen_k := Vector2(int(pk[1]) + 0.5, int(pk[2])) if pk[0] == "h" else Vector2(int(pk[1]), int(pk[2]) + 0.5)
+		var junto_chimenea := false
+		for cc in chim:
+			if cen_k.distance_to(cc) < 1.05:
+				junto_chimenea = true
+		if junto_chimenea:
+			continue
 		var ak := Vector3((float(o[0]) + int(pk[1])) * CELL, y, (float(o[1]) + int(pk[2])) * CELL)
 		var libre_v := _segs_libres(_cortes_escalera(ak, pk[0] == "h", level, true), 0.8, 3.0, CELL)
 		var ventana_libre := false
@@ -2383,21 +2395,29 @@ func _lado_apertura(d: Dictionary, desde: Vector3) -> float:
 	# Si por ese lado la hoja chocaría con una pared o un mueble antes de abrirse del todo, se abre solo hasta
 	# donde puede: con 80° o más el hueco ya queda libre (antes se abría hacia el otro lado, el pasillo, y la hoja
 	# estorbaba al pasar). Solo si no llega a 80° se abre hacia el otro lado, si allí cabe más.
-	var a_lado := _angulo_libre(d, lado)
-	if a_lado < 1.4:
-		var a_otro := _angulo_libre(d, -lado)
+	# entre dos salas también cuentan los muebles sin choque para elegir el lado (una máquina de coser junto a la
+	# puerta dejaba un paso de medio metro entre ella y la hoja)
+	var con_m := not _huellas.is_empty() and paso == 0.0
+	var a_lado := _angulo_libre(d, lado, con_m)
+	# hacia el pasillo nunca por un mueble de la sala: la hoja taparía el paso (mejor que roce el mueble)
+	if a_lado < 1.4 and not (paso != 0.0 and lado == paso):
+		var a_otro := _angulo_libre(d, -lado, con_m)
 		if a_otro > a_lado:
 			lado = -lado
 			a_lado = a_otro
+	# los muebles sin choque (una mesilla, un aplique) solo frenan la hoja antes, nunca le cambian el lado: si la
+	# puerta se abriera hacia el pasillo por un mueble de la sala, la hoja taparía el paso
+	if not _huellas.is_empty():
+		a_lado = minf(a_lado, _angulo_libre(d, lado, true))
 	d["abre"] = maxf(a_lado, 1.4)
 	d["lado"] = lado
 	return lado
 
 ## Hasta qué ángulo puede girar la hoja hacia `lado` sin chocar (0,7 rad si ni eso).
-func _angulo_libre(d: Dictionary, lado: float) -> float:
+func _angulo_libre(d: Dictionary, lado: float, con_muebles := false) -> float:
 	var res := 0.7
 	for a in [1.4, 2.1, 2.5, PUERTA_ABIERTA]:
-		if not _barrido_hasta(d, lado, float(a)):
+		if not _barrido_hasta(d, lado, float(a), con_muebles):
 			break
 		res = float(a)
 	return res
@@ -2522,7 +2542,7 @@ func _barrido_libre(d: Dictionary, lado: float) -> bool:
 	return _barrido_hasta(d, lado, PUERTA_ABIERTA)
 
 ## ¿Puede girar la hoja hacia `lado` hasta el ángulo `hasta` sin chocar? (rayos desde la bisagra cada 0,7 rad)
-func _barrido_hasta(d: Dictionary, lado: float, hasta: float) -> bool:
+func _barrido_hasta(d: Dictionary, lado: float, hasta: float, con_muebles := false) -> bool:
 	if not is_inside_tree():
 		return true
 	var piv := d.pivot as Node3D
@@ -2540,7 +2560,38 @@ func _barrido_hasta(d: Dictionary, lado: float, hasta: float) -> bool:
 			var q := PhysicsRayQueryParameters3D.create(o, o + dir * (largo - 0.15), 1)
 			if not esp.intersect_ray(q).is_empty():
 				return false
+		if con_muebles and not _huellas.is_empty() and _hoja_choca(bisagra, dir, largo):
+			return false
 	return true
+
+## Cajas de los modelos (muebles, apliques, lámparas de pie…) para que la hoja no los atraviese al abrirse: muchos
+## no tienen choque (una máquina de coser, una mesilla, un aplique de pared) y los rayos de antes no los veían.
+var _huellas: Array = []   # [Rect2 en xz, y0, y1]
+func preparar_huellas() -> void:
+	_huellas.clear()
+	for e in _raices_glb(true):
+		var nombre: String = e[2]
+		if nombre.begins_with("p_") or nombre.begins_with("pomo") or nombre.begins_with("picaporte"):
+			continue
+		var ab: AABB = e[1]
+		if ab.size.y < 0.05:
+			continue
+		_huellas.append([Rect2(ab.position.x, ab.position.z, ab.size.x, ab.size.z), ab.position.y, ab.end.y])
+
+func _hoja_choca(b: Vector3, dir: Vector3, largo: float) -> bool:
+	for h in _huellas:
+		if float(h[2]) < b.y + 0.08 or float(h[1]) > b.y + 2.0:
+			continue
+		var r: Rect2 = h[0]
+		if absf(r.get_center().x - b.x) > 4.0 or absf(r.get_center().y - b.z) > 4.0:
+			continue
+		var t := 0.25
+		while t <= largo:
+			var p := b + dir * t
+			if r.has_point(Vector2(p.x, p.z)):
+				return true
+			t += 0.12
+	return false
 
 ## Abre una rendija (despacio, con el crujido de las bisagras).
 func entreabrir(d: Dictionary, desde := Vector3.INF) -> void:
@@ -5925,8 +5976,10 @@ const SITIOS_POR_OBJETO := {
 	"llave": ["Dormitorio de los padres", "Estudio del padre", "Tocador de la madre", "Cuarto de servicio", "Guardarropa"],
 	"rueda": ["Salida a la cochera", "Galería de servicio", "Ático (vigas, baúles, muñecos tapados)", "Guardarropa"],
 	"gato": ["Salida a la cochera", "Galería de servicio", "Ático (vigas, baúles, muñecos tapados)", "Cuarto de servicio", "Despensa"],
-	"cuerda": ["Ático (vigas, baúles, muñecos tapados)", "Escondite de Damián niño", "Cuarto de plancha", "Galería de servicio"],
-	"garfio": ["Sala de calderas", "Cava de vinos", "Salida a la cochera", "Cuarto de servicio"],
+	# (el muro solo pide dos cosas: las dos lejos de la celda —ático o sótano—; con la cuerda en el cuarto de plancha
+	# y el garfio en el cuarto de servicio el bot escapaba en dos minutos y medio)
+	"cuerda": ["Ático (vigas, baúles, muñecos tapados)", "Galería de servicio"],
+	"garfio": ["Sala de calderas", "Cava de vinos", "Salida a la cochera"],
 	"bateria": ["Salida a la cochera", "Sala de calderas", "Galería de servicio"]}
 ## Salas de reserva (y para los tablones).
 const SITIOS_OBJETOS := ["Cocina", "Biblioteca", "Estudio del padre", "Sala de calderas", "Cuarto del hermano", "Despensa",
@@ -8187,7 +8240,7 @@ const COLGADOS := ["chandelier", "lamp", "lantern", "curtain", "cortina", "frame
 ## sofá): de cada pareja que se cruza de verdad (más del 30 % del pequeño y más de 12 cm de alto en común) se quita
 ## uno. Nunca lo importante (cortinas, luces, interruptores, objetos de la historia, gore, muñecas, escondites, lo
 ## que va dentro de otro); entre dos normales se va el más pequeño. Se hace antes de hornear la navegación.
-const NO_QUITAR_EMPIEZA := ["cortina", "luz_", "e_", "s_", "x_", "t_", "pomo", "picaporte", "w_", "objetos_"]
+const NO_QUITAR_EMPIEZA := ["cortina", "luz_", "e_", "s_", "x_", "t_", "pomo", "picaporte", "w_", "objetos_", "p_"]
 const NO_QUITAR_CONTIENE := ["cortina"]
 var cruces_quitados := 0
 ## Los muros de fuera miden 0,45 m (los de dentro, menos) y el decorado colocaba lo pegado a la pared como si
@@ -8195,36 +8248,224 @@ var cruces_quitados := 0
 ## el muro. Se empujan hacia dentro hasta la cara del muro.
 var sacados_muro := 0
 func sacar_de_muros() -> void:
+	var lista := _raices_glb(false)
 	var dentro := house_rect.grow(-0.235)
-	for c in find_children("*", "Node3D", true, false):
-		var n := c as Node3D
-		if not n.scene_file_path.ends_with(".glb") or not inside_house(n.global_position):
+	var fijos := _sitios_historia()
+	for i in lista.size():
+		var ab: AABB = lista[i][1]
+		if ab.size == Vector3.ZERO or ab.size.x > dentro.size.x * 0.5 or _cerca_de(fijos, ab.get_center(), 0.8):
 			continue
-		var p := n.get_parent()
-		if p is Node3D and (p as Node3D).scene_file_path.ends_with(".glb"):
-			continue
-		var ab := _caja_mallas(n)
-		if ab.size == Vector3.ZERO or ab.size.x > dentro.size.x * 0.5:
-			continue
-		var d := Vector3.ZERO
-		if ab.position.x < dentro.position.x:
-			d.x = dentro.position.x - ab.position.x
-		elif ab.end.x > dentro.end.x:
-			d.x = dentro.end.x - ab.end.x
-		if ab.position.z < dentro.position.y:
-			d.z = dentro.position.y - ab.position.z
-		elif ab.end.z > dentro.end.y:
-			d.z = dentro.end.y - ab.end.z
-		if d != Vector3.ZERO and d.length() < 0.5:
-			var mover: Node3D = n.get_parent() as Node3D if n.get_parent() is RigidBody3D else n
-			mover.global_position += d
+		var d := _empuje_dentro(Rect2(ab.position.x, ab.position.z, ab.size.x, ab.size.z), dentro)
+		if d != Vector2.ZERO and d.length() < 0.5:
+			_mover_con_jinetes(lista, i, Vector3(d.x, 0, d.y), fijos)
 			sacados_muro += 1
 	print("ZAREK sacados del muro: ", sacados_muro)
+
+## Los modelos sueltos de dentro de la casa (no los que van dentro de otro modelo): [nodo, caja, nombre, fijo].
+## fijo = lo que no se quita nunca (historia, gore, luces, cortinas, puertas, escondites).
+func _raices_glb(solo_visibles := true) -> Array:
+	var lista := []
+	for c in find_children("*", "Node3D", true, false):
+		var n := c as Node3D
+		if not n.scene_file_path.ends_with(".glb") or (solo_visibles and not n.visible) or not inside_house(n.global_position):
+			continue
+		var dueño := n.get_parent()
+		var anidado := false
+		while dueño and dueño != self:
+			if dueño is Node3D and (dueño as Node3D).scene_file_path.ends_with(".glb"):
+				anidado = true
+				break
+			dueño = dueño.get_parent()
+		if anidado:
+			continue
+		var ab := _caja_mallas(n)
+		if ab.size == Vector3.ZERO:
+			continue
+		var nombre := n.scene_file_path.get_file().get_basename()
+		var fijo := false
+		for k in NO_QUITAR_EMPIEZA:
+			if nombre.begins_with(k):
+				fijo = true
+		for k in NO_QUITAR_CONTIENE:
+			if nombre.to_lower().contains(k):
+				fijo = true
+		if not fijo:
+			for w in wardrobes:
+				if (w.pos as Vector3).distance_to(n.global_position) < 0.9:
+					fijo = true
+		lista.append([n, ab, nombre, fijo])
+	return lista
+
+## Sitios de la historia (objetos de la huida, recogibles, notas, escondites): lo que hay cerca no se mueve (sus
+## posiciones están apuntadas y el juego las usa).
+func _sitios_historia() -> Array:
+	var r := []
+	for s0 in seals:
+		r.append(s0.pos)
+	for k in pickups:
+		r.append(k.pos)
+	for nt in notas:
+		r.append(nt.pos)
+	for w in wardrobes:
+		r.append(w.pos)
+	return r
+
+func _cerca_de(sitios: Array, p: Vector3, d: float) -> bool:
+	for q in sitios:
+		if absf((q as Vector3).y - p.y) < 2.5 and Vector2(q.x - p.x, q.z - p.z).length() < d:
+			return true
+	return false
+
+## Lo que está apoyado encima (una vela en una mesa, las fotos en una cómoda): base a la altura de su techo y su
+## centro dentro de su huella. Con lo de encima de lo de encima.
+func _jinetes(lista: Array, i: int) -> Array:
+	var res := []
+	var pila := [i]
+	var vistos := {i: true}
+	while not pila.is_empty():
+		var k: int = pila.pop_back()
+		var ab: AABB = lista[k][1]
+		var fp := Rect2(ab.position.x, ab.position.z, ab.size.x, ab.size.z).grow(0.03)
+		for j in lista.size():
+			if vistos.has(j):
+				continue
+			var b: AABB = lista[j][1]
+			if b.position.y < ab.end.y - 0.25 or b.position.y > ab.end.y + 0.12 or b.size.x * b.size.z > ab.size.x * ab.size.z:
+				continue
+			var cb := b.get_center()
+			if fp.has_point(Vector2(cb.x, cb.z)):
+				vistos[j] = true
+				res.append(j)
+				pila.append(j)
+	return res
+
+func _mover_raiz(n: Node3D, d: Vector3) -> void:
+	var mover: Node3D = n.get_parent() as Node3D if n.get_parent() is RigidBody3D else n
+	mover.global_position += d
+
+## Mueve un modelo y lo que lleva encima (salvo lo de la historia) y apunta sus cajas nuevas.
+func _mover_con_jinetes(lista: Array, i: int, d: Vector3, fijos: Array) -> void:
+	for j in [i] + _jinetes(lista, i):
+		var ab: AABB = lista[j][1]
+		if j != i and _cerca_de(fijos, ab.get_center(), 0.5):
+			continue
+		_mover_raiz(lista[j][0], d)
+		lista[j][1] = AABB(ab.position + d, ab.size)
+
+static func _empuje_dentro(fp: Rect2, dentro: Rect2) -> Vector2:
+	var d := Vector2.ZERO
+	if fp.position.x < dentro.position.x:
+		d.x = dentro.position.x - fp.position.x
+	elif fp.end.x > dentro.end.x:
+		d.x = dentro.end.x - fp.end.x
+	if fp.position.y < dentro.position.y:
+		d.y = dentro.position.y - fp.position.y
+	elif fp.end.y > dentro.end.y:
+		d.y = dentro.end.y - fp.end.y
+	return d
+
+## Lo mínimo para sacar una huella de un rectángulo (por el lado más cercano).
+static func _empuje_fuera(fp: Rect2, r: Rect2) -> Vector2:
+	var op := [Vector2(r.position.x - fp.end.x, 0), Vector2(r.end.x - fp.position.x, 0), Vector2(0, r.position.y - fp.end.y), Vector2(0, r.end.y - fp.position.y)]
+	var mejor: Vector2 = op[0]
+	for o in op:
+		if (o as Vector2).length() < mejor.length():
+			mejor = o
+	return mejor
+
+## Los muebles de pie que asoman por un muro entre salas (un armario del ático que salía al otro lado, cajas del
+## archivo, cuadros apoyados) se meten en su sala, y fuera de las salas metidas dentro de otra (el escondite de
+## Damián niño, dentro del ático); con lo que llevan encima. Si no caben, se quitan (con lo de encima). Se hace antes
+## de hornear la navegación. SIN_SACAR_SALAS=1 lo desactiva.
+var sacados_sala := 0
+var quitados_sala := 0
+func sacar_de_salas() -> void:
+	if OS.get_environment("SIN_SACAR_SALAS") != "":
+		return
+	var lista := _raices_glb(false)
+	var fijos := _sitios_historia()
+	var casa := house_rect.grow(-0.235)
+	var quitar := {}
+	for i in lista.size():
+		if quitar.has(i):
+			continue
+		var ab: AABB = lista[i][1]
+		var nombre: String = lista[i][2]
+		if nombre.begins_with("p_") or nombre.begins_with("x_") or nombre.begins_with("luz_") or nombre.begins_with("e_") or nombre.to_lower().contains("cortina") or nombre.begins_with("pomo"):
+			continue
+		var pl := planta_de(ab.position.y + 0.05)
+		var suelo := lvl_y(pl)
+		# solo lo que está de pie en el suelo (lo de encima va con su mueble; lo colgado tiene su propia limpieza)
+		if ab.position.y > suelo + 0.35 or ab.size.y < 0.04 or _cerca_de(fijos, ab.get_center(), 0.8):
+			continue
+		var c := ab.get_center()
+		var rid := room_at(Vector3(c.x, suelo + 0.3, c.z))
+		if rid < 0 or String(rooms[rid].type) == "jardin":
+			continue
+		var sala_r: Rect2 = rooms[rid].rect
+		var dentro := sala_r.grow(-0.13)
+		if casa.encloses(sala_r.grow(-0.3)):
+			dentro = dentro.intersection(casa) if dentro.intersects(casa) else dentro
+		var fp := Rect2(ab.position.x, ab.position.z, ab.size.x, ab.size.z)
+		var d := Vector2.ZERO
+		var cabe := fp.size.x <= dentro.size.x and fp.size.y <= dentro.size.y
+		if cabe:
+			d = _empuje_dentro(fp, dentro)
+			var fp2 := Rect2(fp.position + d, fp.size)
+			for r2 in rooms:
+				if int(r2.id) == rid or int(r2.level) != int(rooms[rid].level):
+					continue
+				var rr2: Rect2 = r2.rect
+				if not sala_r.grow(0.01).encloses(rr2):
+					continue
+				var muro := rr2.grow(0.13)
+				if fp2.intersects(muro):
+					var e := _empuje_fuera(fp2, muro)
+					d += e
+					fp2.position += e
+			cabe = dentro.grow(0.01).encloses(Rect2(fp.position + d, fp.size))
+		if cabe and d.length() < 0.03:
+			continue
+		# que al meterlo en su sala no quede delante de una puerta ni en un camino entre puertas
+		if cabe:
+			var rad := maxf(ab.size.x, ab.size.z) * 0.5
+			var c0 := Vector3(c.x, suelo, c.z)
+			var c1 := Vector3(c.x + d.x, suelo, c.z + d.y)
+			var pu0 := door_near(c0, 4.0)
+			var pu1 := door_near(c1, rad + 0.7)
+			if not pu1.is_empty():
+				var d1 := Vector2((pu1.pos as Vector3).x - c1.x, (pu1.pos as Vector3).z - c1.z).length()
+				var d0 := Vector2((pu1.pos as Vector3).x - c0.x, (pu1.pos as Vector3).z - c0.z).length()
+				if d1 < d0 - 0.05:
+					cabe = false
+			if cabe and en_paso(c1, rad * 0.6) and not en_paso(c0, rad * 0.6):
+				cabe = false
+			# ni sobre una escalera (o su rellano) ni al pie de una escalera de mano o un pasadizo
+			var tam := Vector3(ab.size.x, ab.size.y, ab.size.z)
+			if cabe and _huella_en_escalera(c1, tam, 0.0) and not _huella_en_escalera(c0, tam, 0.0):
+				cabe = false
+			if cabe and not portal_near(c1, rad + 1.0).is_empty() and portal_near(c0, rad + 1.0).is_empty():
+				cabe = false
+		if not cabe or d.length() > 0.8:
+			if bool(lista[i][3]):
+				continue
+			quitar[i] = true
+			for j in _jinetes(lista, i):
+				if not bool(lista[j][3]):
+					quitar[j] = true
+			continue
+		_mover_con_jinetes(lista, i, Vector3(d.x, 0, d.y), fijos)
+		sacados_sala += 1
+	for i in quitar:
+		var n: Node3D = lista[i][0]
+		(n.get_parent() if n.get_parent() is RigidBody3D else n).queue_free()
+		quitados_sala += 1
+	print("ZAREK fuera de los muros entre salas: %d metidos en su sala, %d quitados" % [sacados_sala, quitados_sala])
 
 ## Lo que va colgado de una pared (cuadros, espejos, relojes, trofeos, toalleros, perchas y lo que cuelga de ellas)
 ## tiene que tener una pared detrás: si quedó en el aire (en un paso abierto, delante de un mueble, o se quitó la
 ## percha de la que colgaba) se quita. Devuelve cuántos se quitaron.
-const COLGABLES := ["frame", "portrait", "painting", "mirror", "wall_clock", "cuckoo", "crucifix", "cross", "deer",
+const COLGABLES := ["frame", "portrait", "painting", "mirror", "wall_clock", "cuckoo", "crucifix", "cross", "deer", "lion_head",
 	"mosquete", "towel", "ropa_robe", "ropa_apron", "ropa_wooden_tool", "hanger", "biblical", "icon", "torment",
 	"craneo", "cabeza_ciervo", "wall_lamp", "plaque", "calendar", "map"]
 var colgados_quitados := 0
@@ -8338,37 +8579,13 @@ func resolver_cruces() -> void:
 		return
 	if sacados_muro == 0:
 		sacar_de_muros()
+		sacar_de_salas()
+	# (el modelo de dentro de otro —envoltorio, pieza de un mueble— va con su dueño)
+	var todos := _raices_glb(true)
 	var lista := []
-	for c in find_children("*", "Node3D", true, false):
-		var n := c as Node3D
-		if not n.scene_file_path.ends_with(".glb") or not n.visible or not inside_house(n.global_position):
-			continue
-		# el modelo de dentro de otro (envoltorio, pieza de un mueble) va con su dueño
-		var dueño := n.get_parent()
-		var anidado := false
-		while dueño and dueño != self:
-			if dueño is Node3D and (dueño as Node3D).scene_file_path.ends_with(".glb"):
-				anidado = true
-				break
-			dueño = dueño.get_parent()
-		if anidado:
-			continue
-		var ab := _caja_mallas(n)
-		if ab.size == Vector3.ZERO or ab.get_volume() < 0.01:
-			continue
-		var nombre := n.scene_file_path.get_file().get_basename()
-		var fijo := false
-		for k in NO_QUITAR_EMPIEZA:
-			if nombre.begins_with(k):
-				fijo = true
-		for k in NO_QUITAR_CONTIENE:
-			if nombre.to_lower().contains(k):
-				fijo = true
-		if not fijo:
-			for w in wardrobes:
-				if (w.pos as Vector3).distance_to(n.global_position) < 0.9:
-					fijo = true
-		lista.append([n, ab, fijo, nombre])
+	for e in todos:
+		if (e[1] as AABB).get_volume() >= 0.01:
+			lista.append([e[0], e[1], e[3], e[2]])
 	# rejilla de 2 m para no comparar todo con todo
 	var rej := {}
 	for i in lista.size():
@@ -8407,14 +8624,31 @@ func resolver_cruces() -> void:
 					continue
 				var quita := j if fa else (i if fb else (i if a.get_volume() < b.get_volume() else j))
 				fuera[quita] = true
+	# con lo que llevaba encima (si no, las fotos o las velas de un mueble quitado quedaban flotando)
+	var jin := 0
+	var quitar_nodos := {}
 	for i in fuera:
-		var n: Node3D = lista[i][0]
+		quitar_nodos[lista[i][0]] = true
+		var idx := -1
+		for t in todos.size():
+			if todos[t][0] == lista[i][0]:
+				idx = t
+				break
+		if idx >= 0:
+			for j in _jinetes(todos, idx):
+				if not bool(todos[j][3]) and not quitar_nodos.has(todos[j][0]):
+					quitar_nodos[todos[j][0]] = true
+					jin += 1
+	for nd in quitar_nodos:
+		var n: Node3D = nd
+		if not is_instance_valid(n):
+			continue
 		var raiz: Node = n
 		if n.get_parent() is RigidBody3D:
 			raiz = n.get_parent()
 		raiz.queue_free()
-		cruces_quitados += 1
-	print("ZAREK cruces resueltos: %d muebles quitados" % cruces_quitados)
+	cruces_quitados += fuera.size()
+	print("ZAREK cruces resueltos: %d muebles quitados (y %d cosas que tenían encima)" % [cruces_quitados, jin])
 
 func _caja_mallas(n: Node3D) -> AABB:
 	var ab := AABB()

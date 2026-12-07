@@ -92,14 +92,35 @@ static func _elige() -> Array:
 	return TIRADO[0]
 
 ## Pone un modelo en el suelo (volcado si toca): de lado, apoyado sobre su costado.
-static func _tirar(m: ZarekMansion, nombre: String, p: Vector3, volcado: bool, escala := 1.0) -> Node3D:
+const SILLAS := ["WoodenChair_01", "vict_dining_chair", "dining_chair_02", "folding_wooden_stool"]
+
+static func _tirar(m: ZarekMansion, nombre: String, p: Vector3, volcado: bool, escala := 1.0, quieto := false) -> Node3D:
 	if not m._props_info.has(nombre):
 		return null
-	var nd := m._prop(nombre, p, _rng.randf() * TAU, escala, false)
+	var nd := m._prop(nombre, p, _rng.randf() * TAU, escala, quieto, m._house if quieto else null)
 	if nd and volcado:
 		var tam := m._prop_size(nombre) * escala
 		nd.rotate_object_local(Vector3.FORWARD, PI * 0.5 * (1.0 if _rng.randf() < 0.5 else -1.0))
-		nd.position.y += tam.x * 0.5 - 0.02
+		# tumbado y apoyado de verdad en el suelo (con la medida del catálogo quedaba 12 cm en el aire); la sombra de
+		# contacto de debajo, que al tumbarlo quedaba de pie a un lado, se quita
+		var modelo: Node3D = nd.get_child(0) as Node3D if nd is RigidBody3D and nd.get_child_count() > 0 else nd
+		for c in nd.get_children():
+			if c is MeshInstance3D and (c as MeshInstance3D).material_override == m._sombra_mat:
+				nd.remove_child(c)
+				c.queue_free()
+		var ab := m._caja_mallas(modelo)
+		if ab.size != Vector3.ZERO:
+			# la caja de choque, a la medida del objeto tumbado (con la del catálogo, de pie, al tocarlo la física
+			# lo dejaba otra vez 12 cm en el aire)
+			if nd is RigidBody3D:
+				var abl: AABB = nd.global_transform.affine_inverse() * ab
+				for c in nd.get_children():
+					if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+						((c as CollisionShape3D).shape as BoxShape3D).size = abl.size.max(Vector3.ONE * 0.04)
+						(c as CollisionShape3D).position = abl.get_center()
+			nd.global_position.y += p.y + 0.005 - ab.position.y
+		else:
+			nd.position.y += tam.x * 0.5 - 0.02
 	return nd
 
 static func _suelo(m: ZarekMansion, r: Dictionary) -> int:
@@ -119,10 +140,15 @@ static func _suelo(m: ZarekMansion, r: Dictionary) -> int:
 			puestas += 1
 	for k in cuantas:
 		var x := _elige()
-		var p := _sitio(m, r, 0.45)
+		var silla: bool = String(x[0]) in SILLAS
+		# las sillas y taburetes tirados son muebles quietos con su choque (sueltos con física, al rozarlos
+		# acababan atravesados en los pasillos y las puertas): solo en salas holgadas y lejos de los caminos
+		if silla and (minf(rc.size.x, rc.size.y) < 3.6 or String(r.type) == "pasillo"):
+			continue
+		var p := _sitio(m, r, 0.9 if silla else 0.45)
 		if p == Vector3.INF:
 			continue
-		if _tirar(m, String(x[0]), p, _rng.randf() < float(x[2]), float(x[3])):
+		if _tirar(m, String(x[0]), p, _rng.randf() < float(x[2]), float(x[3]), silla):
 			puestas += 1
 	# polvo y suciedad en el suelo
 	for k in clampi(int(area / 25.0), 1, 4):
