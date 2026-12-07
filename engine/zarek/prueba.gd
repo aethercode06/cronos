@@ -212,7 +212,9 @@ func _ready() -> void:
 	var rendija: bool = absf(absf(float(pz.ang)) - ZarekMansion.PUERTA_RENDIJA) < 0.08 and not pz.open and not pz.shape.disabled
 	m.set_door(pz, true)
 	await _wait(2.5)
-	_check(rendija and absf(absf(float(pz.ang)) - ZarekMansion.PUERTA_ABIERTA) < 0.08, "puerta: rendija y luego abierta del todo (%.2f)" % float(pz.ang))
+	# del todo = hasta donde cabe la hoja (mínimo 80°, el hueco libre)
+	var del_todo := float(pz.get("abre", ZarekMansion.PUERTA_ABIERTA))
+	_check(rendija and del_todo >= 1.39 and absf(absf(float(pz.ang)) - del_todo) < 0.08, "puerta: rendija y luego abierta del todo (%.2f de %.2f)" % [float(pz.ang), del_todo])
 	# registrar un mueble
 	_check(g.muebles_reg.size() >= 20, "muebles para registrar (%d)" % g.muebles_reg.size())
 	var mx: Dictionary = g.muebles_reg.filter(func(x): return String(x.tipo) != "")[0]
