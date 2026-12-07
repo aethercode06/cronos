@@ -21,6 +21,12 @@ static func movil() -> bool:
 	return OS.get_name() == "Android" or OS.get_environment("ZAREK_MOVIL") != ""
 
 var autotest := false
+## Modo EXPLORAR LA CASA (botón del título, para buscar fallos): sin Damián ni la madre, sin morir, sin trampas ni
+## sustos, todas las puertas abiertas, linterna sin gastar, el mapa entero (tocar una sala lleva a ella) y abajo la
+## sala, la planta y la posición, para que las capturas del teléfono digan dónde está cada fallo.
+var explorar := false
+var lbl_pos: Label
+var _t_lbl_pos := 0.0
 var shots := false
 var mansion: ZarekMansion
 var player: AetherPlayerFP
@@ -200,6 +206,8 @@ func _ready() -> void:
 	# las mesitas metidas en un mueble se apartan ANTES de hornear la navegación (si no, el camino pasaba por
 	# donde quedaron y Sofía o Damián se topaban con ellas)
 	mansion.recolocar_mesitas()
+	# mesas, mesitas y mesillas quietas: si Sofía las empujaba al pasar, lo que tenían encima se quedaba en el aire
+	print("ZAREK mesas quietas: ", mansion.mesas_quietas())
 	# lo que se atravesaba tiene ahora choque (y cuenta para los caminos de Damián)
 	mansion.dar_choque()
 	# (con las cajas nuevas ya en la física) lo suelto que quedó dentro de algo sólido se queda quieto
@@ -338,7 +346,7 @@ func _ready() -> void:
 		["golpear", "GOLPEAR", Vector2(-470, -300), 64.0],
 		# segundo botón con nombre que sale solo cuando hay otra cosa que hacer con lo que tienes delante
 		# (ATRANCAR una puerta, colgar LATAS, ROMPER un cristal): antes era «mantén USAR» y no se entendía
-		["extra", "", Vector2(-330, -420), 56.0],
+		["extra", "", Vector2(-300, -400), 52.0],
 	]
 	add_child(touch)
 	touch.set_visible_button("extra", false)
@@ -889,6 +897,13 @@ void fragment() {
 	lbl_sala.size = Vector2(600, 30)
 	lbl_sala.modulate.a = 0.0
 	ui.add_child(lbl_sala)
+	lbl_pos = _label("", 15, Color(0.75, 0.95, 1.0))
+	lbl_pos.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	lbl_pos.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_pos.position = Vector2(-380, -30)
+	lbl_pos.size = Vector2(760, 24)
+	lbl_pos.visible = false
+	ui.add_child(lbl_pos)
 	lbl_prompt = _label("", 22, Color(1, 0.92, 0.75))
 	lbl_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	lbl_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -918,6 +933,27 @@ void fragment() {
 	title_box = _menu_box(["LA SOMBRA DE ZAREK", _resumen_titulo()], [["JUGAR", _jugar.bind(1)], ["FÁCIL", _jugar.bind(0)], ["PESADILLA", _jugar.bind(2)], ["ARCHIVO", _abrir_archivo], ["CÓMO SE JUEGA", func():
 		Aether.save.set_value("zarek_tutorial_hecho", false)
 		_jugar(1)]], "Usa auriculares. Juega a oscuras." + _version_txt())
+	# modo EXPLORAR LA CASA, arriba a la derecha (para probar la casa sin peligro y buscar fallos)
+	var bex := Button.new()
+	bex.text = "EXPLORAR LA CASA"
+	bex.add_theme_font_size_override("font_size", 19)
+	var sbx := StyleBoxFlat.new()
+	sbx.bg_color = Color(0.04, 0.07, 0.1, 0.88)
+	sbx.border_color = Color(0.35, 0.6, 0.8)
+	sbx.set_border_width_all(2)
+	sbx.set_corner_radius_all(6)
+	bex.add_theme_stylebox_override("normal", sbx)
+	var sbx2 := sbx.duplicate()
+	sbx2.bg_color = Color(0.08, 0.16, 0.24, 0.95)
+	bex.add_theme_stylebox_override("hover", sbx2)
+	bex.add_theme_stylebox_override("pressed", sbx2)
+	bex.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	bex.offset_left = -270
+	bex.offset_right = -18
+	bex.offset_top = 16
+	bex.offset_bottom = 66
+	bex.pressed.connect(_explorar)
+	title_box.add_child(bex)
 	# en el título se ve la mansión detrás: fondo más claro y botones más compactos
 	(title_box.get_child(0) as ColorRect).color = Color(0, 0, 0, 0.5)
 	var vbt := title_box.get_child(1) as VBoxContainer
@@ -1082,7 +1118,17 @@ func message(text: String, sec := 4.0) -> void:
 var _hud_clave := ""
 var _hud_t := 5.0
 func _update_hud() -> void:
-	lbl_lives.text = "♥ ".repeat(lives).strip_edges()
+	lbl_lives.text = "" if explorar else "♥ ".repeat(lives).strip_edges()
+	if explorar and lbl_pos and player:
+		_t_lbl_pos -= get_process_delta_time()
+		if _t_lbl_pos <= 0.0:
+			_t_lbl_pos = 0.2
+			var pp := player.global_position
+			var ri := mansion.room_at(pp + Vector3(0, 0.3, 0))
+			var sala := String(mansion.rooms[ri].name) if ri >= 0 else mansion.room_name(pp).capitalize()
+			var pl: String = ZarekDiario.NOMBRE_PLANTA.get(mansion.level_of(pp.y + 0.5), "fuera") if ri >= 0 else "fuera"
+			var f := player.look_dir()
+			lbl_pos.text = "MODO EXPLORAR · %s · %s · x %.1f  y %.1f  z %.1f · mira %d°" % [sala, pl, pp.x, pp.y, pp.z, int(fposmod(rad_to_deg(atan2(f.x, -f.z)), 360.0))]
 	bar_san.value = sanity
 	bar_bat.value = battery
 	lbl_salt.text = "Bengalas: %d   Tablones: %d   Objetos: %d/%d   Secretos: %d/%d" % [salt, tablones, seals, mansion.seals.size(), ZarekSecretos.cuantos(), ZarekSecretos.TOTAL]
@@ -1142,7 +1188,10 @@ func texto_objetivo() -> String:
 			continue
 		var f := hu.faltan(r)
 		var nom: String = {"camioneta": "Camioneta", "coche": "Tu coche", "muro": "Muro"}[r]
-		sal.append(nom + (": lista" if f.is_empty() else ": falta " + String(f[0]).get_slice(" (", 0)))
+		var f0 := String(f[0]).get_slice(" (", 0) if not f.is_empty() else ""
+		# («faltan sus llaves», no «falta sus llaves»)
+		var plural := f0.begins_with("sus ") or f0.begins_with("las ") or f0.begins_with("los ")
+		sal.append(nom + (": lista" if f.is_empty() else (": faltan " if plural else ": falta ") + f0))
 	t += " — " + " · ".join(sal)
 	if hu.madre_muerta:
 		t += "\nLa madre ha ardido."
@@ -1172,8 +1221,10 @@ func _resumen_titulo() -> String:
 	var hechos: Array = Aether.save.get_value("zarek_finales", [])
 	var t := "Noche I · La casa Varela\nEsta noche: " + String(ZarekNoches.SUCESOS[suceso][0]).substr(0, 1) + String(ZarekNoches.SUCESOS[suceso][0]).substr(1).to_lower()
 	t += "\nSecretos de la familia: %d/%d" % [ZarekSecretos.cuantos(), ZarekSecretos.TOTAL]
-	if not hechos.is_empty():
-		t += "\nFinales: %d/%d" % [hechos.size(), FINALES.size()]
+	# (solo los finales que existen ahora: las partidas de versiones viejas guardaban otros y salía «4/3»)
+	var hechos_ya := hechos.filter(func(k): return FINALES.has(String(k)))
+	if not hechos_ya.is_empty():
+		t += "\nFinales: %d/%d" % [hechos_ya.size(), FINALES.size()]
 		var mejor: float = Aether.save.get_value("zarek_mejor", 0.0)
 		if mejor > 0.0:
 			t += " · Mejor tiempo: " + _fmt(mejor)
@@ -1190,6 +1241,113 @@ func _jugar(d: int) -> void:
 	if d == 2:
 		elena.aggro = 2
 	start_game(false)
+
+func _explorar() -> void:
+	explorar = true
+	dif = 0
+	lives = 99
+	salt = 3
+	suceso = "normal"
+	entered = true
+	if huida:
+		huida.cerrar_porton()
+	start_game(true)
+	elena.sacar_de_juego()
+	_t_corte_azar = 1e9
+	# todas las puertas abiertas: sin llave, sin cerrojo echado, sin tablones ni muebles delante
+	for d in mansion.doors:
+		d["locked"] = false
+		d["barricada"] = 0.0
+		if d.get("echado", false):
+			mansion.descorrer(d)
+	if inter:
+		inter.fusibles = false
+		inter.fusibles_puestos = true
+	if mansion.electricidad:
+		mansion.electricidad.sin_fusibles = false
+		mansion.electricidad.devolver()
+	# el mapa entero y los objetos de la noche a la vista
+	for r in mansion.rooms:
+		_salas_vistas[r.id] = true
+	for s in mansion.seals:
+		s["revelado"] = true
+	battery = 100.0
+	sanity = 100.0
+	player.global_position = respawn_pos + Vector3(0, 0.2, 0)
+	player.velocity = Vector3.ZERO
+	player.set_look(0.0, -0.05)
+	_pos_segura = player.global_position
+	lbl_pos.visible = true
+	print("ZAREK modo explorar")
+	message("MODO EXPLORAR: Damián y la madre no están y no se puede morir.\nAbre el DIARIO → MAPA y toca una sala para ir a ella. Si ves un fallo, haz una captura de pantalla.", 8.0)
+
+## Modo EXPLORAR: lleva a Sofía al punto tocado en el mapa: dentro de una sala, al sitio andable más cercano de esa
+## sala (si no, a uno cualquiera de ella); fuera, al suelo (con la navegación si la hay, si no con un rayo).
+func ir_a_punto(p: Vector3, sala := -1) -> void:
+	var mapa := mansion.get_world_3d().navigation_map
+	if sala >= 0:
+		var r: Dictionary = mansion.rooms[sala]
+		var n := NavigationServer3D.map_get_closest_point(mapa, Vector3(p.x, float(r.y) + 0.3, p.z))
+		if mansion.room_at(n + Vector3(0, 0.3, 0)) == sala and Vector2(n.x - p.x, n.z - p.z).length() < 2.0:
+			player.global_position = n + Vector3(0, 0.2, 0)
+			player.velocity = Vector3.ZERO
+			_pos_segura = player.global_position
+			message("→ " + String(r.name), 2.0)
+			return
+		ir_a(r.rect, float(r.y), String(r.name), sala)
+		return
+	var dentro := mansion.house_rect.has_point(Vector2(p.x, p.z))
+	if dentro:
+		var ri := mansion.room_at(Vector3(p.x, 0.3, p.z))
+		if ri >= 0:
+			ir_a_punto(p, ri)
+			return
+	var n2 := NavigationServer3D.map_get_closest_point(mapa, Vector3(p.x, 0.0, p.z))
+	var dest := Vector3.INF
+	if Vector2(n2.x - p.x, n2.z - p.z).length() < 1.5 and n2.y > -2.0:
+		dest = n2
+	else:
+		var space := mansion.get_world_3d().direct_space_state
+		for alto in [3.0, 40.0]:
+			var c := Vector3(p.x, alto, p.z)
+			var q := PhysicsRayQueryParameters3D.create(c, c - Vector3(0, alto + 30.0, 0), 1)
+			var h := space.intersect_ray(q)
+			if not h.is_empty():
+				dest = h.position
+				break
+	if dest == Vector3.INF:
+		dest = Vector3(p.x, 0.0, p.z)
+	player.global_position = dest + Vector3(0, 0.3, 0)
+	player.velocity = Vector3.ZERO
+	_pos_segura = player.global_position
+
+## Modo EXPLORAR: lleva a Sofía a un sitio andable de la sala (o de la zona de fuera) tocada en el mapa.
+func ir_a(rc: Rect2, y: float, nombre := "", sala := -1) -> void:
+	var mapa := mansion.get_world_3d().navigation_map
+	var dest := Vector3.INF
+	for f: Vector2 in [Vector2(0.5, 0.5), Vector2(0.35, 0.5), Vector2(0.65, 0.5), Vector2(0.5, 0.35), Vector2(0.5, 0.65),
+			Vector2(0.25, 0.25), Vector2(0.75, 0.75), Vector2(0.25, 0.75), Vector2(0.75, 0.25), Vector2(0.15, 0.5),
+			Vector2(0.85, 0.5), Vector2(0.5, 0.15), Vector2(0.5, 0.85), Vector2(0.12, 0.12), Vector2(0.88, 0.88),
+			Vector2(0.12, 0.88), Vector2(0.88, 0.12)]:
+		var q := Vector3(rc.position.x + rc.size.x * f.x, y + 0.3, rc.position.y + rc.size.y * f.y)
+		var n := NavigationServer3D.map_get_closest_point(mapa, q)
+		# (de esa sala y no de una metida dentro: el escondite de Damián niño está en medio del ático)
+		if sala >= 0 and mansion.room_at(n + Vector3(0, 0.3, 0)) != sala:
+			continue
+		if Vector2(n.x - q.x, n.z - q.z).length() < 1.0 and absf(n.y - y) < 1.2:
+			dest = n
+			break
+	if dest == Vector3.INF:
+		# fuera puede no haber navegación: el suelo bajo el centro de la zona
+		var c := Vector3(rc.get_center().x, y + 30.0, rc.get_center().y)
+		var q2 := PhysicsRayQueryParameters3D.create(c, c - Vector3(0, 60.0, 0), 1)
+		var h := mansion.get_world_3d().direct_space_state.intersect_ray(q2)
+		dest = (h.position as Vector3) if not h.is_empty() else Vector3(c.x, y, c.z)
+	player.global_position = dest + Vector3(0, 0.2, 0)
+	player.velocity = Vector3.ZERO
+	_pos_segura = player.global_position
+	if nombre != "":
+		message("→ " + nombre, 2.0)
 
 func _final(clave: String) -> void:
 	var hechos: Array = Aether.save.get_value("zarek_finales", [])
@@ -1487,7 +1645,8 @@ func _process(delta: float) -> void:
 	if state in ["juego", "escondido", "ritual"]:
 		_play(delta)
 		_suceso_tick(delta)
-		tension.tick(delta)
+		if not explorar:
+			tension.tick(delta)
 		_consejos_tick(delta)
 	_update_hud()
 	_update_audio(delta)
@@ -1761,6 +1920,9 @@ func _empujar_puerta(delta: float) -> void:
 func _play(delta: float) -> void:
 	_empujar_puerta(delta)
 	play_time += delta
+	if explorar:
+		battery = 100.0
+		sanity = 100.0
 	var pp := player.global_position
 	var lit := mansion.is_lit(pp)
 	var on := flash_on and battery > 0.0 and hidden_in.is_empty()
@@ -1876,7 +2038,10 @@ func _events(pp: Vector3) -> void:
 		message("La puerta se cerró detrás de mí. Y a lo lejos, el ruido de una cadena:\nalguien ha cerrado el portón de la finca. No he venido a pedir ayuda. Me han cazado.", 5.0)
 		huida.cerrar_porton()
 		elena.timer = 30.0
-	# sustos del bosque: una sola vez cada uno
+	# sustos del bosque: una sola vez cada uno (en el modo explorar, ninguno)
+	if explorar:
+		for k0 in ["puente", "columpio", "porton", "cuervos"]:
+			_forest_events[k0] = true
 	var pts := {"puente": mansion.cell_to_world("exterior", 31.0, 87.0), "columpio": mansion.cell_to_world("exterior", 12.0, 61.0),
 		"porton": mansion.cell_to_world("exterior", 44.0, 71.0), "cuervos": mansion.cell_to_world("exterior", 79.0, 21.0)}
 	for k in pts:
@@ -3078,7 +3243,7 @@ func _throw_salt() -> void:
 
 # ---------------- atrapado / muerte ----------------
 func _on_caught() -> void:
-	if state in ["atrapado", "final", "muerte", "forcejeo"] or (autotest and get_meta("no_catch", false)):
+	if state in ["atrapado", "final", "muerte", "forcejeo"] or (autotest and get_meta("no_catch", false)) or explorar:
 		return
 	# con un arma en la mano, todavía se puede pelear
 	if defensa and defensa.puede_forcejear():
@@ -3209,6 +3374,15 @@ func _morir_atrapada(quien: ZarekElena = null) -> void:
 		elena.can_catch = true
 		sound_at("cadenas", player.global_position + Vector3(0, 1.8, 0), -4.0)
 		txt = "Desperté en el matadero, colgada de un gancho por las muñecas. La cuerda estaba podrida: me solté.\nMe guarda para ella. Está muy cerca: tengo que salir del sótano sin hacer ruido. %s" % quedan
+	# nada de lo de antes la sigue sujetando: si la atraparon con el pie en un cepo, al despertar seguía con los pies
+	# quietos y para andar había que abrir el cepo (el usuario: «aparezco como frisado y para soltarme tengo que hacer
+	# algo»); y una acción a medias (forzar, registrar) se cancela
+	if sig and sig.atrapada:
+		sig.atrapada = false
+		sig._cepo_actual = {}
+	player.pies_quietos = false
+	player.velocity = Vector3.ZERO
+	accion_fin()
 	await get_tree().create_timer(0.6).timeout
 	message(txt, 5.0)
 	_black_target = 0.0
@@ -3310,7 +3484,7 @@ func _fmt(t: float) -> String:
 
 # ---------------- director de sustos ----------------
 func _director(delta: float) -> void:
-	if elena.state == ZarekElena.S.CHASE or state == "ritual":
+	if elena.state == ZarekElena.S.CHASE or state == "ritual" or explorar:
 		return
 	_scare_t -= delta
 	if _scare_t > 0.0:

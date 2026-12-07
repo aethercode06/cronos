@@ -426,7 +426,9 @@ func tick(delta: float) -> void:
 					j.message("La cadena no da más. Tengo el tobillo encadenado.\nNecesito algo fino y duro para forzar el candado.", 3.0)
 	_t_grito -= delta
 	_t_aviso -= delta
-	if not madre_suelta and not madre_muerta:
+	if j.explorar:
+		furia = 0.0
+	elif not madre_suelta and not madre_muerta:
 		_furia_tick(delta, pp)
 		if j.entered:
 			_t_poltergeist -= delta
@@ -463,6 +465,8 @@ var congelar_furia := false
 var _ver_furia := OS.get_environment("VER_FURIA") != ""
 var furia_por := {}  # para el bot de pruebas: de dónde viene la furia
 func subir_furia(cuanto: float, motivo: String) -> void:
+	if j and j.explorar:
+		return
 	if madre_suelta or madre_muerta or congelar_furia:
 		return
 	var antes := furia

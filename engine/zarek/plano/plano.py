@@ -407,13 +407,17 @@ PLANTAS["baja"]["puertas"] = _conectar(Z, [
     # delante de la chimenea (con las puertas en medio de cada pared, la mesa no cabía y el comedor salía sin mesa)
     ("Biblioteca", "Estudio del padre", None, "O"), ("Estudio del padre", "Salón de baile"), ("Salón de baile", "Comedor formal", 2),
     ("Salón de baile", "Vestíbulo y gran escalera"), ("Comedor formal", "Cuarto de servicio", 2, "E"), ("Comedor formal", "Pasillo de servicio", 9),
-    ("Pasillo de servicio", "Vestíbulo y gran escalera"), ("Pasillo de servicio", "Cocina"), ("Pasillo de servicio", "Cuarto de servicio"),
+    # la cocina con las puertas en su lado este: el paso va por ahí y queda sitio para la mesa, el fregadero y los
+    # armarios (con las puertas en medio, el camino reservado cruzaba la sala y la cocina salía vacía)
+    ("Pasillo de servicio", "Vestíbulo y gran escalera"), ("Pasillo de servicio", "Cocina", 11), ("Pasillo de servicio", "Cuarto de servicio", 13),
     ("Pasillo de servicio", "Escalera de servicio"),
     ("Salón con chimenea", "Sala de música"), ("Salón con chimenea", "Pasillo de la torre"), ("Sala de música", "Pasillo de la torre"),
     ("Pasillo de la torre", "Torre"), ("Pasillo de la torre", "Sala de las mañanas"), ("Pasillo de la torre", "Vestíbulo y gran escalera"),
     ("Torre", "Sala de las mañanas", None, "O"), ("Sala de las mañanas", "Recibidor"), ("Vestíbulo y gran escalera", "Recibidor"),
-    ("Cocina", "Antecocina"), ("Cocina", "Escalera de servicio"), ("Antecocina", "Despensa"), ("Antecocina", "Despensa de la carne"),
-    ("Antecocina", "Escalera de servicio"), ("Escalera de servicio", "Bajada al sótano"), ("Despensa", "Despensa de la carne"),
+    # (sin puerta antecocina-despensa: quedaba en la misma esquina que la del vestíbulo y las hojas se chocaban)
+    # (sin paso antecocina-escalera: caía en la esquina de la puerta de la carne y de la bajada)
+    ("Cocina", "Antecocina", 11), ("Cocina", "Escalera de servicio"), ("Antecocina", "Despensa de la carne"),
+    ("Escalera de servicio", "Bajada al sótano"), ("Despensa", "Despensa de la carne"),
     ("Despensa", "Vestíbulo y gran escalera"),
 ], extra=[("h", 7, 11), ("h", 8, 0)])
 PLANTAS["baja"]["gateras"] = [("v", 5, 5), ("v", 9, 6)]
@@ -455,16 +459,16 @@ PLANTAS["alta"]["w"] = 14; PLANTAS["alta"]["h"] = 11
 PLANTAS["alta"]["puertas"] = _conectar(_ZA, [
     ("Pasillo O", "Dormitorio de los padres"), ("Pasillo O", "Tocador de la madre"), ("Pasillo O", "Cuarto de huéspedes"),
     ("Pasillo O", "Sala de costura"), ("Pasillo O", "Galería de retratos"),
+    # (ninguna puerta en la misma esquina que otra: las hojas abiertas se chocaban y tapaban el paso; lo vio el bot)
     ("Dormitorio de los padres", "Tocador de la madre"), ("Cuarto de Damián", "Trofeos de Damián"),
-    ("Galería de retratos", "Cuarto de Damián"), ("Galería de retratos", "Cuarto de niños"), ("Galería de retratos", "Pasillo E"),
+    ("Galería de retratos", "Cuarto de Damián"), ("Pasillo E", "Cuarto de niños"), ("Galería de retratos", "Pasillo E"),
     ("Galería de retratos", "Pasillo de la torre"), ("Galería de retratos", "Cuarto de la institutriz"), ("Galería de retratos", "Pasillo de las criadas"),
-    ("Pasillo E", "Cuarto del hermano"), ("Pasillo E", "Baño"), ("Pasillo E", "Cuarto de plancha"), ("Pasillo E", "Escalera de servicio"),
-    ("Cuarto de niños", "Cuarto del hermano"), ("Cuarto del hermano", "Baño", None, "E"), ("Baño", "Cuarto de la ropa blanca"),
+    ("Pasillo E", "Cuarto del hermano"), ("Pasillo E", "Baño", 13), ("Pasillo E", "Cuarto de plancha"), ("Pasillo E", "Escalera de servicio"),
+    ("Cuarto de niños", "Cuarto del hermano"), ("Cuarto del hermano", "Baño", 2, "E"), ("Baño", "Cuarto de la ropa blanca"),
     ("Cuarto de huéspedes", "Sala de costura"), ("Sala de costura", "Pasillo de la torre"), ("Pasillo de la torre", "Torre"),
     ("Pasillo de la torre", "Cuarto de lectura"), ("Torre", "Cuarto de lectura", None, "E"), ("Cuarto de lectura", "Cuarto de la institutriz"),
     ("Cuarto de plancha", "Pasillo de las criadas"), ("Cuarto de plancha", "Escalera de servicio"), ("Pasillo de las criadas", "Escalera de servicio"),
-    ("Pasillo de las criadas", "Cuarto de las criadas"), ("Cuarto de las criadas", "Cuarto de la doncella", None, "E"),
-    ("Escalera de servicio", "Cuarto de la doncella"),
+    ("Pasillo de las criadas", "Cuarto de las criadas"), ("Cuarto de las criadas", "Cuarto de la doncella"),
 ])
 PLANTAS["alta"]["gateras"] = [("v", 5, 5), ("v", 9, 5)]
 PLANTAS["alta"]["marcas"] = [("escalera", 7, 6.8, "Gran escalera"), ("escalera", 13.5, 4.4, "Ático ↑"), ("escalera", 1.5, 9.5, ""),

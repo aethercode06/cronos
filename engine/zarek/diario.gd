@@ -29,6 +29,10 @@ var _bolsas: VBoxContainer
 var _pestana := "objetivos"
 var _planta := 0
 var _botones_planta: HBoxContainer
+var _btn_fuera: Button  # modo EXPLORAR: plano de fuera (la finca de cerca)
+var _btn_bosque: Button  # y el plano entero (caminos, arroyo, cabaña del cazador)
+const PLANTA_FUERA := 9
+const PLANTA_BOSQUE := 10
 var _sin_avance := 0.0
 
 func _ready() -> void:
@@ -67,6 +71,14 @@ func _ready() -> void:
 		var b := _boton(p[1], 190)
 		b.pressed.connect(func(): _planta = p[0]; refrescar())
 		_botones_planta.add_child(b)
+	_btn_fuera = _boton("FUERA", 150)
+	_btn_fuera.pressed.connect(func(): _planta = PLANTA_FUERA; refrescar())
+	_btn_fuera.visible = false
+	_botones_planta.add_child(_btn_fuera)
+	_btn_bosque = _boton("BOSQUE", 150)
+	_btn_bosque.pressed.connect(func(): _planta = PLANTA_BOSQUE; refrescar())
+	_btn_bosque.visible = false
+	_botones_planta.add_child(_btn_bosque)
 	_texto = RichTextLabel.new()
 	_texto.bbcode_enabled = true
 	_texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -81,6 +93,7 @@ func _ready() -> void:
 	raiz.add_child(_bolsas)
 	_mapa = Mapa.new()
 	_mapa.d = self
+	_mapa.clip_contents = true
 	_mapa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	raiz.add_child(_mapa)
 
@@ -106,6 +119,12 @@ func abrir(pestana := "") -> void:
 		_pestana = pestana
 	var lv: int = j.mansion.level_of(j.player.global_position.y + 0.5)
 	_planta = clampi(lv, -1, 2)
+	_btn_fuera.visible = bool(j.explorar)
+	_btn_bosque.visible = bool(j.explorar)
+	if j.explorar and j.mansion.room_at(j.player.global_position + Vector3(0, 0.3, 0)) < 0 and lv >= 0:
+		_planta = PLANTA_FUERA
+	if j.explorar and pestana == "":
+		_pestana = "mapa"
 	visible = true
 	j._hud_visible(false)
 	j._obj_t = 9.0  # al cerrar el diario, el objetivo se ve un rato
@@ -214,7 +233,7 @@ func texto_objetivos() -> String:
 			t += "      [color=#a06050]✖ %s — bloqueada: %s[/color]\n" % [ZarekDiario.may(ZarekHuida.NOMBRE_SALIDA[r]), ZarekHuida.BLOQUEO[r]]
 			continue
 		var f := rs.faltan(r)
-		t += "      %s %s%s\n" % [_check(f.is_empty()), ZarekDiario.may(ZarekHuida.NOMBRE_SALIDA[r]), "" if f.is_empty() else " — falta: " + ", ".join(f)]
+		t += "      %s %s%s\n" % [_check(f.is_empty()), ZarekDiario.may(ZarekHuida.NOMBRE_SALIDA[r]), "" if f.is_empty() else " — me falta: " + ", ".join(f)]
 	t += "      Lo largo (cortar la cadena, cambiar la rueda, trepar, rociar) empieza con [b]USAR[/b] y se hace solo: tarda, hace ruido y, si me muevo, lo dejo a medias.\n"
 	t += "\n[b]OBJETOS DE LA NOCHE[/b] (%d/%d)\n" % [j.seals, m.seals.size()]
 	for s in m.seals:
@@ -307,11 +326,113 @@ func texto_objetivos() -> String:
 ## Plano de una planta: salas como rectángulos (con nombre si ya has entrado), marcas y tu posición.
 class Mapa extends Control:
 	var d: ZarekDiario
+	# lo dibujado, para saber qué se toca en el modo EXPLORAR: [caja del mundo, escala, desplazamiento]
+	var _marco := []
+	var _zonas := []  # [rectángulo en pantalla, id de la sala]
+
+	func _gui_input(ev: InputEvent) -> void:
+		var j: Node = d.j
+		if not j.explorar or _marco.is_empty():
+			return
+		var toque := Vector2.INF
+		if ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed:
+			toque = (ev as InputEventScreenTouch).position
+		elif ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			toque = (ev as InputEventMouseButton).position
+		if toque == Vector2.INF:
+			return
+		var caja: Rect2 = _marco[0]
+		var esc: float = _marco[1]
+		var off: Vector2 = _marco[2]
+		var w := caja.position + (toque - off) / esc
+		accept_event()
+		if d._planta >= ZarekDiario.PLANTA_FUERA:
+			d.cerrar_diario()
+			j.ir_a_punto(Vector3(w.x, 0.0, w.y))
+			return
+		# la sala más pequeña que contiene el toque (un escondite dentro del ático, por ejemplo)
+		var mejor := -1
+		var area := INF
+		for z in _zonas:
+			var pr: Rect2 = z[0]
+			if pr.has_point(toque) and pr.get_area() < area:
+				area = pr.get_area()
+				mejor = int(z[1])
+		if mejor < 0:
+			return
+		d.cerrar_diario()
+		j.ir_a_punto(Vector3(w.x, 0.0, w.y), mejor)
+
+	func _dibujar_fuera(entero: bool) -> void:
+		var j: Node = d.j
+		var m: ZarekMansion = j.mansion
+		var zonas: Array = m.plan.exterior.zonas
+		var C := ZarekMansion.CELL
+		var caja := Rect2()
+		var hay := false
+		for z in zonas:
+			var r := Rect2(float(z[2]) * C, float(z[3]) * C, float(z[4]) * C, float(z[5]) * C)
+			# FUERA: la finca de cerca (los terrenos y un poco más); BOSQUE: todo el plano
+			if not entero and not String(z[0]).begins_with("Terrenos"):
+				continue
+			caja = r if not hay else caja.merge(r)
+			hay = true
+		if not hay:
+			return
+		if not entero:
+			caja = caja.grow(10.0)
+		var vista := Rect2(Vector2.ZERO, size)
+		var margen := 20.0
+		var esc := minf((size.x - margen * 2) / caja.size.x, (size.y - margen * 2) / caja.size.y)
+		var off := Vector2(margen, margen) + (size - Vector2(margen, margen) * 2 - caja.size * esc) * 0.5
+		_marco = [caja, esc, off]
+		var a_pantalla := func(p: Vector2) -> Vector2: return off + (p - caja.position) * esc
+		var fuente := get_theme_default_font()
+		var colores := {"bosque": Color(0.09, 0.16, 0.09), "jardin": Color(0.15, 0.24, 0.12), "edificio": Color(0.38, 0.28, 0.18),
+			"agua": Color(0.12, 0.22, 0.34), "camino": Color(0.36, 0.31, 0.22), "cementerio": Color(0.3, 0.3, 0.33)}
+		var orden := zonas.duplicate()
+		orden.sort_custom(func(a, b): return float(a[4]) * float(a[5]) > float(b[4]) * float(b[5]))
+		for z in orden:
+			var r := Rect2(float(z[2]) * C, float(z[3]) * C, float(z[4]) * C, float(z[5]) * C)
+			# (recortado a la vista: el bosque entero tapaba los botones del diario)
+			var pr := Rect2(a_pantalla.call(r.position), r.size * esc).intersection(vista)
+			if pr.size.x <= 0.0 or pr.size.y <= 0.0:
+				continue
+			draw_rect(pr, colores.get(String(z[1]), Color(0.2, 0.2, 0.2)))
+			draw_rect(pr, Color(0.6, 0.5, 0.36, 0.5), false, 1.0)
+		for z in orden:
+			var nm := String(z[0])
+			if nm.begins_with("Bosque") or nm.begins_with("Terrenos") or nm.begins_with("MANSIÓN"):
+				continue
+			var r2 := Rect2(float(z[2]) * C, float(z[3]) * C, float(z[4]) * C, float(z[5]) * C)
+			var pr2 := Rect2(a_pantalla.call(r2.position), r2.size * esc)
+			if not vista.grow(-4.0).has_point(pr2.position + Vector2(2, 13)):
+				continue
+			if pr2.size.x > 34.0:
+				draw_string(fuente, pr2.position + Vector2(2, 13), nm.get_slice(" (", 0), HORIZONTAL_ALIGNMENT_LEFT, maxf(pr2.size.x, 90.0), 12 if entero else 14, Color(0.95, 0.9, 0.8))
+		var hr: Rect2 = m.house_rect
+		var ph := Rect2(a_pantalla.call(hr.position), hr.size * esc).intersection(vista)
+		draw_rect(ph, Color(0.45, 0.18, 0.13))
+		draw_string(fuente, ph.get_center() - Vector2(22, -5), "CASA", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.92, 0.8))
+		var pp: Vector3 = j.player.global_position
+		var q2: Vector2 = a_pantalla.call(Vector2(pp.x, pp.z))
+		var f: Vector3 = j.player.look_dir()
+		var dir := Vector2(f.x, f.z).normalized()
+		var lado := Vector2(-dir.y, dir.x)
+		if vista.has_point(q2):
+			draw_colored_polygon(PackedVector2Array([q2 + dir * 14.0, q2 - dir * 8.0 + lado * 8.0, q2 - dir * 8.0 - lado * 8.0]), Color(0.95, 0.2, 0.15))
+		draw_rect(Rect2(Vector2(4, size.y - 26), Vector2(520, 24)), Color(0.07, 0.055, 0.04, 0.85))
+		draw_string(fuente, Vector2(10, size.y - 8), ("BOSQUE" if entero else "FUERA (la finca)") + "   ·   toca cualquier sitio para ir allí", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.75, 0.68, 0.55))
 
 	func _draw() -> void:
 		var j: Node = d.j
 		var m: ZarekMansion = j.mansion
 		var lv := d._planta
+		_marco = []
+		_zonas = []
+		if lv >= ZarekDiario.PLANTA_FUERA:
+			_dibujar_fuera(lv == ZarekDiario.PLANTA_BOSQUE)
+			return
 		var salas: Array = m.rooms.filter(func(r): return int(r.level) == lv and r.type != "jardin")
 		if salas.is_empty():
 			return
@@ -322,6 +443,7 @@ class Mapa extends Control:
 		var esc := minf((size.x - margen * 2) / caja.size.x, (size.y - margen * 2) / caja.size.y)
 		var off := Vector2(margen, margen) + (size - Vector2(margen, margen) * 2 - caja.size * esc) * 0.5
 		var a_pantalla := func(p: Vector2) -> Vector2: return off + (p - caja.position) * esc
+		_marco = [caja, esc, off]
 		var fuente := get_theme_default_font()
 		var cerradas := {}
 		for c in j.salas_cerradas:
@@ -330,6 +452,7 @@ class Mapa extends Control:
 		for r in salas:
 			var rc: Rect2 = r.rect
 			var pr := Rect2(a_pantalla.call(rc.position), rc.size * esc)
+			_zonas.append([pr, int(r.id)])
 			var vista: bool = j._salas_vistas.has(r.id)
 			var col := Color(0.32, 0.26, 0.19) if vista else Color(0.12, 0.1, 0.08)
 			if r.type == "epicentro":
@@ -411,4 +534,6 @@ class Mapa extends Control:
 		for p in ZarekDiario.PLANTAS:
 			if p[0] == lv:
 				titulo = p[1]
+		if j.explorar:
+			titulo += "   ·   toca una sala para ir"
 		draw_string(fuente, Vector2(10, size.y - 8), titulo + "   ·   ⇅ escaleras   ☠ Damián   ● objeto   ⚡ cuadro   ▬ puerta   ▬ rojo: cerrojo   ▬ azul: gatera", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.75, 0.68, 0.55))

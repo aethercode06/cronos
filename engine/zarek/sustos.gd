@@ -22,7 +22,7 @@ func setup(juego: Node) -> void:
 	j = juego
 
 func _process(delta: float) -> void:
-	if j == null or j.player == null or not (j.state in ["juego", "ritual"]):
+	if j == null or j.player == null or not (j.state in ["juego", "ritual"]) or j.explorar:
 		return
 	var pp: Vector3 = j.player.global_position
 	var m: ZarekMansion = j.mansion

@@ -143,7 +143,7 @@ static func _norm(s: String) -> String:
 ## Medidas que tenían las salas antes de rehacer el plano con tamaños reales. Los montajes hechos a mano se
 ## escribieron para esas medidas: lo pegado a una pared sigue pegado a la misma pared y lo del medio se reparte
 ## en proporción (ver `_ajustar`); lo que ya no cabe, `_en` no lo pone.
-const TAM_ANTES := {"Pasillo principal": Vector2(43.2, 2.4), "Biblioteca": Vector2(9.6, 9.6), "Estudio del padre": Vector2(4.8, 9.6), "Salón de baile": Vector2(14.4, 9.6), "Sala de fumar y billar": Vector2(7.2, 9.6), "Cuarto de servicio": Vector2(7.2, 9.6), "Salón con chimenea": Vector2(12.0, 9.6), "Sala de las mañanas": Vector2(4.8, 9.6), "Sala de música": Vector2(9.6, 7.2), "Vestíbulo y gran escalera": Vector2(9.6, 16.8), "Comedor formal": Vector2(9.6, 9.6), "Guardarropa": Vector2(4.8, 7.2), "Antecocina": Vector2(4.8, 7.2), "Despensa": Vector2(7.2, 7.2), "Pasillo": Vector2(43.2, 2.4), "Dormitorio de los padres": Vector2(9.6, 9.6), "Tocador de la madre": Vector2(4.8, 9.6), "Cuarto de Damián": Vector2(9.6, 9.6), "Cuarto del hermano": Vector2(7.2, 9.6), "Baño": Vector2(4.8, 9.6), "Cuarto de huéspedes azul": Vector2(7.2, 9.6), "Sala de costura": Vector2(9.6, 9.6), "Cuarto de la institutriz": Vector2(9.6, 7.2), "Galería de retratos": Vector2(9.6, 12.0), "Cuarto de huéspedes": Vector2(9.6, 9.6), "Escalera de servicio": Vector2(7.2, 9.6), "Cuarto de lectura": Vector2(9.6, 7.2), "Cuarto de plancha": Vector2(7.2, 7.2), "Ático (vigas, baúles, muñecos tapados)": Vector2(36.0, 24.0)}
+const TAM_ANTES := {"Pasillo principal": Vector2(43.2, 2.4), "Biblioteca": Vector2(9.6, 9.6), "Estudio del padre": Vector2(4.8, 9.6), "Salón de baile": Vector2(14.4, 9.6), "Sala de fumar y billar": Vector2(7.2, 9.6), "Cuarto de servicio": Vector2(7.2, 9.6), "Salón con chimenea": Vector2(12.0, 9.6), "Sala de las mañanas": Vector2(4.8, 9.6), "Sala de música": Vector2(9.6, 7.2), "Vestíbulo y gran escalera": Vector2(9.6, 16.8), "Comedor formal": Vector2(9.6, 9.6), "Cocina": Vector2(9.6, 9.6), "Guardarropa": Vector2(4.8, 7.2), "Antecocina": Vector2(4.8, 7.2), "Despensa": Vector2(7.2, 7.2), "Pasillo": Vector2(43.2, 2.4), "Dormitorio de los padres": Vector2(9.6, 9.6), "Tocador de la madre": Vector2(4.8, 9.6), "Cuarto de Damián": Vector2(9.6, 9.6), "Cuarto del hermano": Vector2(7.2, 9.6), "Baño": Vector2(4.8, 9.6), "Cuarto de huéspedes azul": Vector2(7.2, 9.6), "Sala de costura": Vector2(9.6, 9.6), "Cuarto de la institutriz": Vector2(9.6, 7.2), "Galería de retratos": Vector2(9.6, 12.0), "Cuarto de huéspedes": Vector2(9.6, 9.6), "Escalera de servicio": Vector2(7.2, 9.6), "Cuarto de lectura": Vector2(9.6, 7.2), "Cuarto de plancha": Vector2(7.2, 7.2), "Ático (vigas, baúles, muñecos tapados)": Vector2(36.0, 24.0)}
 var _sin_ajuste := false
 var DBG_CAMA := OS.get_environment("DBG_CAMA") != ""
 var DBG_SALA := OS.get_environment("DBG_SALA")
@@ -495,12 +495,16 @@ func _cuadro(r: Dictionary, nombre: String, x: float, z: float, yaw: float, esca
 	var q := Vector3(rect.position.x + x, float(r.y) + alto, rect.position.y + z)
 	var media := m._prop_size(_real(nombre)).x * escala * 0.5
 	var radio_v := 1.0 + media
-	if m.ventana_cerca(Vector3(q.x, float(r.y), q.z), radio_v) or not _pared_libre(Vector3(q.x, float(r.y), q.z), media + 0.5):
+	# ni junto a una puerta: con las salas a tamaño real, el sitio pensado para la sala grande caía en el hueco de una
+	# puerta y el cuadro quedaba colgando en el aire (lo vio la auditoría en el comedor)
+	var radio_p := media + 0.95
+	if m.ventana_cerca(Vector3(q.x, float(r.y), q.z), radio_v) or not _pared_libre(Vector3(q.x, float(r.y), q.z), media + 0.5) \
+			or not m.door_near(Vector3(q.x, float(r.y), q.z), radio_p).is_empty():
 		var eje := Vector3(0, 0, 1) if (dmin == x or dmin == W - x) else Vector3(1, 0, 0)
 		var hecho := false
-		for paso in [1.2, -1.2, 2.0, -2.0]:
+		for paso in [1.2, -1.2, 2.0, -2.0, 2.8, -2.8]:
 			var q2: Vector3 = q + eje * paso
-			if rect.grow(-0.5).has_point(Vector2(q2.x, q2.z)) and not m.ventana_cerca(Vector3(q2.x, float(r.y), q2.z), radio_v) and m.door_near(Vector3(q2.x, float(r.y), q2.z), 1.3).is_empty() and _pared_libre(Vector3(q2.x, float(r.y), q2.z), media + 0.5):
+			if rect.grow(-0.5).has_point(Vector2(q2.x, q2.z)) and not m.ventana_cerca(Vector3(q2.x, float(r.y), q2.z), radio_v) and m.door_near(Vector3(q2.x, float(r.y), q2.z), radio_p).is_empty() and _pared_libre(Vector3(q2.x, float(r.y), q2.z), media + 0.5):
 				q = q2
 				hecho = true
 				break

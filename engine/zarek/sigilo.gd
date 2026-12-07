@@ -228,7 +228,7 @@ func tick(delta: float) -> void:
 		return
 	var pp: Vector3 = j.player.global_position
 	_hold_tick(delta, pp)
-	if j.state != "juego":
+	if j.state != "juego" or j.explorar:
 		return
 	var lint: bool = j.flash_on and j.battery > 0.0
 	# campanillas: rozarlas sin agacharse

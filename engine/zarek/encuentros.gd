@@ -32,7 +32,7 @@ func _contar(k: String) -> void:
 	hechos[k] = int(hechos.get(k, 0)) + 1
 
 func tick(delta: float) -> void:
-	if j == null or j.elena == null:
+	if j == null or j.elena == null or j.explorar:
 		return
 	_t_puerta = maxf(0.0, _t_puerta - delta)
 	_detras_tick(delta)
@@ -123,6 +123,8 @@ func _cruce() -> bool:
 # ---------------- tras la puerta ----------------
 ## Lo llama juego.gd al abrir del todo una puerta cerrada.
 func al_abrir_puerta(d: Dictionary) -> void:
+	if j.explorar:
+		return
 	if not _libre() or _t_puerta > 0.0 or randf() > 0.14:
 		return
 	var e: ZarekElena = j.elena

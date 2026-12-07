@@ -1930,25 +1930,37 @@ func _window(c: Vector3, horiz: bool, thick: float, inward: Vector3) -> void:
 	var giro := 0.0 if horiz else PI * 0.5
 	var floral := t_sala == "dormitorio" and (sala % 3) == 0
 	var hecho := false
+	# sitio libre a cada lado de la ventana hasta la pared de la esquina (en las salas pequeñas a tamaño real, una
+	# cortina de 2,6 m junto a una esquina se metía en la otra pared: lo vio la auditoría en la ropa blanca)
+	var media_libre := 99.0
+	if sala >= 0:
+		var rsl: Rect2 = rooms[sala].rect
+		if horiz:
+			media_libre = minf(dentro.x - rsl.position.x, rsl.end.x - dentro.x) - 0.28
+		else:
+			media_libre = minf(dentro.z - rsl.position.y, rsl.end.y - dentro.z) - 0.28
+	var ancho_k := clampf(media_libre / 1.3, 0.0, 1.0)
 	# una ventana junto al hueco de una escalera no lleva cortinas (colgarían dentro del hueco, sobre los peldaños)
 	var franja := Rect2(dentro.x - 1.3, dentro.z - 0.3, 2.6, 0.6) if horiz else Rect2(dentro.x - 0.3, dentro.z - 1.3, 0.6, 2.6)
 	for hr in _hole.get(level_of(c.y + 0.5), []):
 		if (hr as Rect2).intersects(franja):
 			hecho = true
+	if ancho_k < 0.62:
+		hecho = true  # no cabe una cortina: la ventana se queda sin ella
 	if hecho:
 		pass
 	elif floral:
 		for s2 in [-1.0, 1.0]:
-			var pf := _prop("cortina_floral", dentro + eje * s2 * 0.8, giro, 1.0, false)
+			var pf := _prop("cortina_floral", dentro + eje * s2 * 0.8 * ancho_k, giro, 1.0, false)
 			if pf:
-				pf.scale = Vector3(0.3, 1.07, 0.6)
+				pf.scale = Vector3(0.3 * ancho_k, 1.07, 0.6)
 				hecho = true
 		if hecho:
-			box(Vector3(2.5, 0.035, 0.035) if horiz else Vector3(0.035, 0.035, 2.5), dentro + Vector3(0, 3.12, 0), _mat.laton_viejo, false, null, false)
+			box(Vector3(2.5 * ancho_k, 0.035, 0.035) if horiz else Vector3(0.035, 0.035, 2.5 * ancho_k), dentro + Vector3(0, 3.12, 0), _mat.laton_viejo, false, null, false)
 	else:
 		var pg := _prop("cortina_gris", dentro, giro, 1.0, false)
 		if pg:
-			pg.scale = Vector3(0.78, 1.07, 0.6)
+			pg.scale = Vector3(0.78 * ancho_k, 1.07, 0.6)
 			var tela := _tela_cortina(String(ZarekHistoria.CORTINA.get(nombre_sala, ["salvia", "botella", "marino", "mostaza", "gris", "crema"][(sala if sala >= 0 else 0) % 6])))
 			for g in pg.find_children("*", "MeshInstance3D", true, false):
 				(g as MeshInstance3D).material_override = tela
@@ -2045,7 +2057,7 @@ var arcos := 0
 ## puertas quedan donde tienen sentido (dormitorios, baños, cuartos de servicio, sótano, el cuarto de Damián) y en
 ## los atajos con cerrojo.
 const PUBLICAS := ["pasillo", "galería", "vestíbulo", "recibidor", "salón", "sala de", "salita", "comedor", "antecomedor",
-	"cocina", "antecocina", "biblioteca", "torre", "rellano", "escalera"]
+	"cocina", "antecocina", "biblioteca", "torre", "rellano", "escalera", "bajada"]
 func _es_arco(ids: Array) -> bool:
 	if _con_cerrojo or OS.get_environment("SIN_ARCOS") != "":
 		return false
@@ -6110,7 +6122,8 @@ func _seal(pos: Vector3, tipo: String) -> void:
 	var alto := 0.0
 	if not (tipo in EN_EL_SUELO and REAL_HUIDA.has(tipo) and ResourceLoader.exists("res://zarek/objetos/s_%s.glb" % tipo)):
 		alto = 0.9
-		var mesa := _prop("side_table_tall_01", pos, 0.4, 1.15)
+		# (sin física: empujada, el objeto se quedaba flotando donde estaba la mesita)
+		var mesa := _prop("side_table_tall_01", pos, 0.4, 1.15, true, _house)
 		if mesa:
 			alto = 0.761 * 1.15
 		else:
@@ -8298,6 +8311,9 @@ const COLGADOS := ["chandelier", "lamp", "lantern", "curtain", "cortina", "frame
 ## que va dentro de otro); entre dos normales se va el más pequeño. Se hace antes de hornear la navegación.
 const NO_QUITAR_EMPIEZA := ["cortina", "luz_", "e_", "s_", "x_", "t_", "pomo", "picaporte", "w_", "objetos_", "p_"]
 const NO_QUITAR_CONTIENE := ["cortina"]
+## Lo que define una sala y es un escondite que se crea después de la limpieza (la bañera): nunca se quita. Antes, en
+## el baño a tamaño real la cortina de la ventana cruzaba la bañera y salía la bañera (y con ella el escondite).
+const SIEMPRE_FIJOS := ["bathtub", "bathtube"]
 var cruces_quitados := 0
 ## Los muros de fuera miden 0,45 m (los de dentro, menos) y el decorado colocaba lo pegado a la pared como si
 ## fueran finos: armarios, camas, chimeneas y sillas de las salas del borde de la casa quedaban 23 cm metidos en
@@ -8358,7 +8374,7 @@ func _raices_glb(solo_visibles := true) -> Array:
 		for k in NO_QUITAR_EMPIEZA:
 			if nombre.begins_with(k):
 				fijo = true
-		for k in NO_QUITAR_CONTIENE:
+		for k in NO_QUITAR_CONTIENE + SIEMPRE_FIJOS:
 			if nombre.to_lower().contains(k):
 				fijo = true
 		# (el mueble que ES el escondite: cama, bañera… no unas botas que quedan al lado de la cama)
@@ -8802,7 +8818,9 @@ func quitar_colgados_al_aire() -> int:
 			var dp: Vector3 = dpu.pos
 			var a_lo_largo := absf(cen.x - dp.x) if hor else absf(cen.z - dp.z)
 			var de_frente := absf(cen.z - dp.z) if hor else absf(cen.x - dp.x)
-			if a_lo_largo < float(dpu.gap) * 0.5 + 0.25 and de_frente < 0.6:
+			# (con su ancho: un cuadro medio encima del hueco también cuelga del aire)
+			var media_l := (ab.size.x if hor else ab.size.z) * 0.5
+			if a_lo_largo - media_l < float(dpu.gap) * 0.5 + 0.05 and de_frente < 0.6:
 				n.queue_free()
 				n_q += 1
 				continue
@@ -9209,6 +9227,32 @@ func _caja_cerca_percha(ab: AABB) -> bool:
 	return false
 
 ## Al final, con todo ya quieto: lo que se haya hundido en el suelo por la física vuelve a la superficie.
+## Las mesas pequeñas, mesitas y mesillas dejan de tener física y pasan a ser muebles quietos (con su choque, que les
+## da dar_choque, y en los caminos de Damián). Con física, al pasar Sofía las empujaba (o la madre las lanzaba) y lo
+## que tenían encima —velas, teles, fotos, el objeto de la noche— se quedaba flotando donde estaba la mesa.
+func mesas_quietas() -> int:
+	var n_q := 0
+	for c in _house.get_children():
+		var rb := c as RigidBody3D
+		if rb == null or not (rb is ZarekObjetoFisico):
+			continue
+		var glb: Node3D = null
+		for h in rb.get_children():
+			if h is Node3D and (h as Node3D).scene_file_path.ends_with(".glb"):
+				glb = h
+		if glb == null:
+			continue
+		var nm := glb.scene_file_path.get_file().get_basename().to_lower()
+		if not (nm.contains("table") or nm.contains("nightstand")):
+			continue
+		var xf := glb.global_transform
+		rb.remove_child(glb)
+		_house.add_child(glb)
+		glb.global_transform = xf
+		rb.queue_free()
+		n_q += 1
+	return n_q
+
 func sacar_hundidos() -> int:
 	var esp := get_world_3d().direct_space_state
 	var n_out := 0
@@ -9282,12 +9326,7 @@ func curar_caminos() -> bool:
 	if OS.get_environment("SIN_CURAR") != "":
 		return false
 	var mapa := get_world_3d().navigation_map
-	var vest := _sala_por_nombre("Vestíbulo y gran escalera")
-	var ref := start_pos
-	if not vest.is_empty():
-		var vr: Rect2 = vest.rect
-		ref = Vector3(vr.get_center().x, float(vest.y), vr.get_center().y)
-	ref = NavigationServer3D.map_get_closest_point(mapa, ref)
+	var ref := _ref_caminos(mapa)
 	var raices := _raices_glb(true)
 	var sitios := _sitios_historia(false)
 	var quitar := {}
@@ -9342,6 +9381,46 @@ func curar_caminos() -> bool:
 		(n.get_parent() if n.get_parent() is RigidBody3D else n).queue_free()
 	caminos_curados += quitar.size()
 	return not quitar.is_empty()
+
+## Punto de partida para la cura de caminos: el punto andable de la entrada desde el que se llega a más salas.
+## (Con la casa a tamaño real, el centro del vestíbulo cae debajo de la gran escalera, dentro de la alacena cerrada:
+## desde ahí no se llegaba a ninguna sala y la cura quitaba muebles delante de las puertas de casi toda la casa —el
+## piano del salón, la cocina económica, el escritorio del estudio—.)
+var caminos_ref_salas := Vector2i.ZERO
+func _ref_caminos(mapa: RID) -> Vector3:
+	var cands: Array[Vector3] = []
+	for nombre in ["Recibidor", "Vestíbulo y gran escalera", "Pasillo principal", "Galería de retratos"]:
+		var s := _sala_por_nombre(nombre)
+		if s.is_empty():
+			continue
+		var pts := _puntos_andables(mapa, s)
+		for k in mini(pts.size(), 4):
+			cands.append(pts[k])
+	if cands.is_empty():
+		return NavigationServer3D.map_get_closest_point(mapa, start_pos)
+	var objetivos: Array[Vector3] = []
+	for r in rooms:
+		if String(r.type) in ["jardin", "tunel", "roca", "agua"]:
+			continue
+		var q := _punto_andable(mapa, r)
+		if q != Vector3.INF:
+			objetivos.append(q)
+	var mejor: Vector3 = cands[0]
+	var mejor_n := -1
+	for c in cands:
+		var n := 0
+		for o in objetivos:
+			var ruta := _ruta(mapa, c, o)
+			if ruta.size() > 0 and ruta[ruta.size() - 1].distance_to(o) <= 1.5:
+				n += 1
+		if n > mejor_n:
+			mejor_n = n
+			mejor = c
+		if n >= objetivos.size():
+			break
+	caminos_ref_salas = Vector2i(mejor_n, objetivos.size())
+	print("ZAREK cura de caminos: desde la entrada se llega a %d de %d salas" % [mejor_n, objetivos.size()])
+	return mejor
 
 ## Los puntos andables de la sala (de una rejilla de 3 × 3), sin repetir.
 func _puntos_andables(mapa: RID, r: Dictionary) -> Array[Vector3]:

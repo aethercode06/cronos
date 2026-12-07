@@ -21,6 +21,18 @@ var aggro := 0                 # sube con cada sello
 var player_hidden := false
 var flashlight_on := false
 var can_catch := true
+## Modo EXPLORAR LA CASA: no está (invisible, sin choque, quieto lejos) y nada lo despierta.
+var fuera_de_juego := false
+func sacar_de_juego() -> void:
+	fuera_de_juego = true
+	can_catch = false
+	state = S.DORMANT
+	path.clear()
+	visible = false
+	global_position = Vector3(0, -300, 0)
+	process_mode = Node.PROCESS_MODE_DISABLED
+	if _snd_loop:
+		_snd_loop.stop()
 var sees_player := false
 var seen_t := 0.0              # tiempo que lleva viéndote
 var _speed := 1.6
@@ -539,6 +551,8 @@ func _arm(side: float, skin: Material) -> Node3D:
 
 # ---------------- IA ----------------
 func set_state(s: S, t := 0.0) -> void:
+	if fuera_de_juego:
+		return
 	if state == s:
 		return
 	state = s
@@ -566,6 +580,8 @@ func state_name() -> String:
 var _vanish_id := 0
 var saliendo := false  # se aleja para desaparecer: ni ve ni atrapa
 func vanish(sec: float) -> void:
+	if fuera_de_juego:
+		return
 	_vanish_id += 1
 	var mi_id := _vanish_id
 	# si Sofía le está viendo, no desaparece delante de ella: se aleja andando y desaparece cuando ya no se le vea
@@ -594,6 +610,8 @@ func vanish(sec: float) -> void:
 	global_position = sitio_oculto(func(): return mansion.random_floor(player.global_position, 18.0))
 
 func wake_far() -> void:
+	if fuera_de_juego:
+		return
 	_vanish_id += 1
 	saliendo = false
 	global_position = sitio_oculto(func(): return mansion.random_floor(player.global_position, 16.0, mansion.room_at(player.global_position)))
@@ -652,6 +670,8 @@ func sitio_valido(p: Vector3, tolera := 0.8) -> Vector3:
 	return suelo
 
 func hear(pos: Vector3, loud: float) -> void:
+	if fuera_de_juego:
+		return
 	if state in [S.DORMANT, S.FLEE, S.GHOST] or player_hidden or saliendo:
 		return
 	var d := global_position.distance_to(pos)
@@ -1198,6 +1218,7 @@ func _paso_fisico(step: Vector3) -> Vector3:
 	if player is CollisionObject3D:
 		excl.append((player as CollisionObject3D).get_rid())
 	# (y a 45 cm, para lo bajo: cajas, sacos, mesitas, que antes atravesaba si se salía un poco del camino)
+	var desvio := Vector3.ZERO
 	for alto in [1.5, 0.95, 0.45]:
 		for off in [Vector3.ZERO, lado, -lado]:
 			var a: Vector3 = global_position + Vector3(0, alto, 0) + off
@@ -1237,9 +1258,29 @@ func _paso_fisico(step: Vector3) -> Vector3:
 			if n.length() < 0.1:
 				continue
 			n = n.normalized()
+			if off != Vector3.ZERO:
+				# solo roza con un costado (el canto del marco de una puerta, la esquina de un mueble): se aparta hacia
+				# el otro lado en vez de pararse. Antes, si la ruta giraba justo antes de una puerta, se quedaba clavado
+				# contra el marco para siempre (el deslizamiento salía casi nulo y volvía a pedir la misma ruta).
+				desvio -= off.normalized()
+				continue
 			var desliz := flat - n * flat.dot(n)
 			if desliz.length() < largo * 0.25:
-				repath = 0.0
-				return Vector3.ZERO
+				if desliz.length() < largo * 0.03:
+					repath = 0.0
+					return Vector3.ZERO
+				# casi de frente contra la pared: resbala igual hacia el lado bueno, más deprisa
+				desliz = desliz.normalized() * largo * 0.6
 			return Vector3(desliz.x, step.y, desliz.z)
+	if desvio != Vector3.ZERO:
+		var s2 := (dir * 0.55 + desvio.normalized() * 0.6).normalized() * largo
+		# (sin meterse en otra cosa por el otro lado)
+		for alto2 in [1.5, 0.95, 0.45]:
+			var a2: Vector3 = global_position + Vector3(0, alto2, 0)
+			var q2 := PhysicsRayQueryParameters3D.create(a2, a2 + s2.normalized() * (largo + 0.32), 3)
+			q2.exclude = excl
+			var h2 := space.intersect_ray(q2)
+			if not h2.is_empty() and not (alto2 < 1.0 and h2.collider is RigidBody3D):
+				return step * 0.3
+		return Vector3(s2.x, step.y, s2.z)
 	return step
