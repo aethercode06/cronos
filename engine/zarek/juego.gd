@@ -2460,7 +2460,8 @@ func _interact_prompt() -> void:
 var lbl_consejo: Label
 var _t_consejo := 0.0
 func _consejo(clave: String, texto: String) -> void:
-	if autotest or shots:
+	# (en el modo explorar no se gastan: saldrán en la partida de verdad)
+	if autotest or shots or explorar:
 		return
 	var vistos: Array = Aether.save.get_value("zarek_consejos", [])
 	if clave in vistos or _t_consejo > 0.0:
@@ -3129,7 +3130,8 @@ func _poner_fonografo() -> void:
 	var h := _habitos()
 	var usos := int(h.get("fono", 0))
 	h["fono"] = usos + 1
-	Aether.save.set_value("zarek_habitos", h)
+	if not explorar:
+		Aether.save.set_value("zarek_habitos", h)
 	_fono_ignora = randf() < clampf((usos - 2) * 0.1, 0.0, 0.55)
 	_t_fono = 25.0
 	snd_radio.stream = _s("caja_musica")
@@ -3456,6 +3458,9 @@ func _escapar(ruta: String) -> void:
 	var hechos: Array = Aether.save.get_value("zarek_finales", [])
 	lbl_end_s.text += "\nFinales: %d/%d" % [hechos.size() + (0 if clave in hechos else 1), FINALES.size()]
 	end_box.visible = true
+	if explorar:
+		lbl_end_s.text += "\n(Modo explorar: este final no se guarda.)"
+		return
 	_final(clave)
 	_final("escapar")
 	Aether.save.set_value("zarek_noche1", true)
@@ -3475,7 +3480,7 @@ func _rango() -> String:
 	var mejor := String(Aether.save.get_value("zarek_rango", ""))
 	var orden := "SABC"
 	var nuevo := mejor == "" or orden.find(String(r[1])) < orden.find(mejor)
-	if nuevo:
+	if nuevo and not explorar:
 		Aether.save.set_value("zarek_rango", r[1])
 	return "RANGO %s · %s%s" % [r[1], r[2], "  ¡NUEVO RÉCORD!" if nuevo and mejor != "" else ""]
 
@@ -3753,7 +3758,8 @@ func _secreto(id: String) -> void:
 	var s := ZarekSecretos.dato(id)
 	if s.is_empty():
 		return
-	var nuevo := ZarekSecretos.guardar(id)
+	# (en el modo explorar se lee pero no se guarda en el ARCHIVO)
+	var nuevo := ZarekSecretos.guardar(id) if not explorar else not (id in ZarekSecretos.encontrados())
 	if not id in secretos_noche:
 		secretos_noche.append(id)
 	sound_at("pagina" if ZarekSonido.hay("pagina") else "recoger", player.global_position, -4.0)
@@ -3861,6 +3867,8 @@ func _habitos() -> Dictionary:
 	return Aether.save.get_value("zarek_habitos", {"esc": {}, "fono": 0})
 
 func _anotar_escondite(wd: Dictionary) -> void:
+	if explorar:
+		return  # Damián no aprende nada del modo explorar
 	var h := _habitos()
 	var esc: Dictionary = h.get("esc", {})
 	var k := _clave_escondite(wd)
