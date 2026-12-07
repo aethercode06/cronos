@@ -234,7 +234,7 @@ func _herida(delta: float, pp: Vector3) -> void:
 			gotas.append(g)
 			if gotas.size() > 40:
 				gotas.remove_at(0)
-			j._consejo("herida", "La argolla te dejó el tobillo herido: al correr cojeas y dejas gotas de sangre que Damián puede seguir. Véndalo con un trapo (MANTÉN USAR con un trapo en los bolsillos).")
+			j._consejo("herida", "La argolla te dejó el tobillo herido: al correr cojeas y dejas gotas de sangre que Damián puede seguir. Véndalo con un trapo (toca USAR con un trapo en los bolsillos).")
 	# Damián sigue el rastro si pasa por encima
 	var e: ZarekElena = j.elena
 	if e.visible and e.state in [ZarekElena.S.WANDER, ZarekElena.S.SEARCH]:
@@ -317,14 +317,10 @@ func objetivo(pp: Vector3) -> Dictionary:
 		var dentro := c + (w.inward as Vector3) * 0.7
 		if Vector2(pp.x - dentro.x, pp.z - dentro.z).length() < 1.1 and absf(pp.y - c.y) < 1.5 and j.player.look_dir().dot(-(w.inward as Vector3)) > 0.6:
 			return {"kind": "sup", "que": "ventana", "obj": w, "text": "USAR: asomarme a la ventana"}
-	# un mueble pesado cerca de una puerta cerrada: empujarlo contra ella
-	var d: Dictionary = m.door_near(pp + j.player.forward() * 0.6, 1.8, true)
-	if not d.is_empty() and not d.open and float(d.get("barricada", 0.0)) <= 0.0 and not d.locked:
-		var mueble := _mueble_cerca(pp)
-		if mueble:
-			return {"kind": "hold_sup", "que": "empujar", "obj": [d, mueble], "text": "MANTÉN USAR: empujar el mueble contra la puerta"}
+	# (empujar un mueble pesado contra una puerta cerrada es ahora el botón EMPUJAR de la puerta: antes este
+	# objetivo tapaba al de la puerta y, con un mueble cerca, USAR no la abría)
 	if herida and j.inter.trapos > 0 and not j.huida.encadenada:
-		return {"kind": "hold_sup", "que": "vendar", "text": "MANTÉN USAR: vendarme el tobillo con el trapo", "debil": true}
+		return {"kind": "hold_sup", "que": "vendar", "text": "USAR: vendarme el tobillo con el trapo", "debil": true}
 	return {}
 
 func _mueble_cerca(pp: Vector3) -> RigidBody3D:
@@ -364,27 +360,37 @@ func empezar_hold(t: Dictionary) -> void:
 	hold_kind = String(t.que)
 	hold_obj = t.get("obj", null)
 	hold_t = 0.0
+	var mira := Vector3.INF
+	if hold_kind == "empujar" and hold_obj is Array and is_instance_valid(hold_obj[1]):
+		mira = (hold_obj[1] as Node3D).global_position + Vector3(0, 0.6, 0)
+	elif hold_kind == "vendar":
+		mira = j.player.global_position + j.player.forward() * 0.35 + Vector3(0, 0.05, 0)
+	j.accion_empieza({"empujar": "Empujando el mueble contra la puerta…", "vendar": "Vendándome el tobillo…"}.get(hold_kind, "…"), mira)
 
-const DUR := {"empujar": 1.6, "vendar": 3.0}
+const DUR := {"empujar": 1.4, "vendar": 2.5}
 func _hold_tick(delta: float, pp: Vector3) -> void:
 	if hold_kind == "":
 		return
-	var sigue: bool = Input.is_action_pressed("usar") and j.state == "juego" and str(objetivo(pp).get("que", "")) == hold_kind
+	# empujar el mueble: hay que ir con él (se mira que la puerta siga cerca, no que no te muevas)
+	var sigue: bool = j.accion_sigue() if hold_kind != "empujar" else (j.accion_txt != "" and j.state == "juego" and hold_obj is Array \
+		and ((hold_obj[0] as Dictionary).pos as Vector3).distance_to(pp) < 3.0)
 	if not sigue:
 		hold_kind = ""
-		j.bar_rit.visible = false
+		j.accion_fin()
 		return
 	hold_t += delta
 	var dur: float = DUR.get(hold_kind, 2.0)
-	j.bar_rit.visible = true
-	j.bar_rit.value = hold_t / dur * 100.0
 	if hold_t >= dur:
 		var k := hold_kind
 		hold_kind = ""
-		j.bar_rit.visible = false
+		j.accion_fin()
 		completar(k, hold_obj)
 
 func completar(k: String, obj = null) -> void:
+	# (si se completa desde fuera, como hacen las pruebas, la acción en curso termina aquí)
+	if hold_kind == k and hold_kind != "":
+		hold_kind = ""
+		j.accion_fin()
 	match k:
 		"empujar":
 			var d: Dictionary = obj[0]

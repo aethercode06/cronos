@@ -19,6 +19,8 @@ signal step(noise: float)
 var head: Node3D
 var camera: Camera3D
 var frozen := false
+## Los pies no se mueven pero se puede mirar (un cepo en el pie, la cadena del tobillo).
+var pies_quietos := false
 var running := false
 var stamina := 6.0
 var move_override := Vector2.ZERO   # lo escribe AetherTouchFP
@@ -174,7 +176,7 @@ func _physics_process(delta: float) -> void:
 	var inp := move_override
 	if inp == Vector2.ZERO:
 		inp = Vector2(Input.get_axis("left", "right"), Input.get_axis("up", "down"))
-	if frozen:
+	if frozen or pies_quietos:
 		inp = Vector2.ZERO
 	var want_run := (run_override or Input.is_action_pressed("dash")) and inp.length() > 0.3
 	if stamina <= 0.05:

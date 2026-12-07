@@ -111,7 +111,7 @@ func _ready() -> void:
 	var vistas := {"inicio": [m.start_pos + Vector3(0, 1.6, 0), m.start_pos + Vector3(0, 1.6, -5)],
 		"fachada": [Vector3(hr.get_center().x, 1.7, hr.end.y + 20.0), Vector3(hr.get_center().x, 4, hr.end.y)],
 		"bosque": [m.cell_to_world("exterior", 20.0, 80.0) + Vector3(0, 1.7, 0), m.cell_to_world("exterior", 40.0, 80.0) + Vector3(0, 1.5, 0)],
-		"salon": [m.cell_to_world("baja", 9.0, 11.2) + Vector3(0, 1.6, 0), m.cell_to_world("baja", 14.0, 11.2) + Vector3(0, 1.6, 0)]}
+		"salon": [m.cell_to_world("baja", 7.5, 10.2) + Vector3(0, 1.6, 0), m.cell_to_world("baja", 10.5, 5.5) + Vector3(0, 1.6, 0)]}
 	for k in vistas:
 		cam.look_at_from_position(vistas[k][0], vistas[k][1])
 		fl.shadow_caster_mask = (0xFFFFF & ~4) if k == "salon" else (0xFFFFF & ~2)

@@ -215,7 +215,7 @@ func texto_objetivos() -> String:
 			continue
 		var f := rs.faltan(r)
 		t += "      %s %s%s\n" % [_check(f.is_empty()), ZarekDiario.may(ZarekHuida.NOMBRE_SALIDA[r]), "" if f.is_empty() else " — falta: " + ", ".join(f)]
-	t += "      Lo largo (cortar la cadena, cambiar la rueda, trepar, rociar) se hace con [b]MANTÉN USAR[/b], y hace ruido.\n"
+	t += "      Lo largo (cortar la cadena, cambiar la rueda, trepar, rociar) empieza con [b]USAR[/b] y se hace solo: tarda, hace ruido y, si me muevo, lo dejo a medias.\n"
 	t += "\n[b]OBJETOS DE LA NOCHE[/b] (%d/%d)\n" % [j.seals, m.seals.size()]
 	for s in m.seals:
 		if s.taken:
@@ -233,13 +233,15 @@ func texto_objetivos() -> String:
 	t += "%s Los fusibles del sótano: él los quitó. Con ellos en el cuadro, el sótano tiene luz.\n" % _check(it.fusibles_puestos)
 	t += "%s La nana de la madre al piano (hay que leer la partitura): la calma, pero Damián lo oye.\n" % _check(it.nana_leida)
 	t += "Fabricar: botella + trapo + gasolina = cóctel incendiario (se lanza con BENGALA). Latas con cordel en una puerta abierta: suenan si alguien la cruza. Palanca: arranca las tablas de una ventana tapiada de abajo.\n"
-	t += "Sigilo: quieta junto a una puerta cerrada, escucho. Agachada + USAR, miro por la cerradura. Un grifo abierto tapa mis pasos un rato.\n"
+	t += "Puertas: USAR las abre y las cierra; AGACHADA, despacio y sin ruido. Si ando contra una cerrada, se abre de un empujón.\n"
+	t += "Lo demás que se puede hacer con una puerta sale en el segundo botón, con su nombre: ATRANCAR (tablones), EMPUJAR (un mueble pesado), LATAS, y agachada MIRAR por la cerradura.\n"
+	t += "Sigilo: quieta junto a una puerta cerrada, escucho. Un grifo abierto tapa mis pasos un rato.\n"
 	t += "Bolsillos: caben 4 cosas (la rueda ocupa 2). Si no me cabe algo, DIARIO → BOLSILLOS y dejo otra cosa en el suelo.\n"
 	t += "Damián conoce su casa: si dejo puertas abiertas, luces encendidas o cajones revueltos, lo nota y viene a mirar.\n"
-	t += "Puedo empujar un mueble pesado contra una puerta cerrada (MANTÉN USAR): lo frena, pero acaba tirándolo.\n"
+	t += "Puedo empujar un mueble pesado contra una puerta cerrada (botón EMPUJAR): lo frena, pero acaba tirándolo.\n"
 	t += "Velas y cerillas: sin pilas, LUZ enciende una vela. A la madre le asusta el fuego, pero a Damián le dice dónde estoy.\n"
-	t += "El tobillo herido: si corro, sangro y dejo gotas que él sigue. Con un trapo me vendo (MANTÉN USAR).\n"
-	t += "Ventanas: USAR para asomarme y ver si está fuera.\n"
+	t += "El tobillo herido: si corro, sangro y dejo gotas que él sigue. Con un trapo me vendo (USAR).\n"
+	t += "Ventanas: USAR para asomarme y ver si está fuera. Abajo, el botón ROMPER rompe el cristal para salir (lo oye toda la casa).\n"
 	t += "Encerrarle: con el llavero del padre, si él está al otro lado de una puerta cerrada, le echo la llave. La revienta, pero tarda.\n"
 	t += "Los dos teléfonos de la casa: desde uno hago sonar el otro y él va a ver. Si suena el que tengo cerca, descuelgo.\n"
 	t += "Escondites: armarios, bajo las camas, tras las cortinas largas, el montaplatos y la bañera.\n"

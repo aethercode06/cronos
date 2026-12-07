@@ -84,6 +84,10 @@ static func _calco(m: ZarekMansion, nombre: String, centro: Vector3, normal: Vec
 	mi.sorting_offset = _n_calco * 0.01
 	if absf(z.y) < 0.5:
 		mi.set_meta("calco_pared", tam)   # se comprueba al final que tiene pared detrás (mansion.quitar_calcos_al_aire)
+	elif z.y > 0.9 and padre == null and centro.y - m.lvl_y(m.level_of(centro.y + 0.1)) > 0.15:
+		# mancha encima de un mueble (sangre sobre una mesa, una cama…): si la limpieza quita el mueble, no puede
+		# quedarse en el aire; se comprueba al final que tenga algo debajo
+		mi.set_meta("calco_alto", tam)
 	(padre if padre else m._house).add_child(mi)
 	return mi
 

@@ -698,6 +698,9 @@ func _materials() -> void:
 ## Detector de superficies superpuestas (parpadeos): con ZFIGHT=1 se guardan todas las cajas que se crean.
 var ZF_ON := OS.get_environment("ZFIGHT") != ""
 var zf_cajas: Array = []
+## (ZFIGHT=1) piezas de código que se fusionaron: ya no existen como nodo, pero siguen donde se pusieron
+var zf_fusionadas := {}
+var zf_idx := {}   # id de la pieza → su sitio en zf_cajas
 
 func box(size: Vector3, pos: Vector3, mat: Material, collide := true, parent: Node3D = null, shadow := true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -710,7 +713,8 @@ func box(size: Vector3, pos: Vector3, mat: Material, collide := true, parent: No
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	(parent if parent else _house).add_child(mi)
 	if ZF_ON and mi.is_inside_tree():
-		zf_cajas.append([mi.global_transform, size, mat])
+		zf_idx[mi.get_instance_id()] = zf_cajas.size()
+		zf_cajas.append([mi.global_transform, size, mat, mi, mi.get_instance_id()])
 	if collide:
 		var sb := StaticBody3D.new()
 		sb.collision_layer = 1
@@ -734,20 +738,29 @@ func cyl(r_top: float, r_bot: float, h: float, pos: Vector3, mat: Material, pare
 	mi.material_override = mat
 	mi.position = pos
 	(parent if parent else _house).add_child(mi)
+	if ZF_ON and mi.is_inside_tree():
+		var dia := maxf(r_top, r_bot) * 2.0
+		zf_idx[mi.get_instance_id()] = zf_cajas.size()
+		zf_cajas.append([mi.global_transform, Vector3(dia, h, dia), mat, mi, mi.get_instance_id()])
 	return mi
 
 # ---------------- escaleras ----------------
+## (casa a tamaño real, dic 2026) gran escalera en medio del vestíbulo: se ve al entrar desde el recibidor y sube
+## hacia el norte; la de servicio va pegada al muro este de su sala y arranca junto a la puerta del pasillo de
+## servicio; la del sótano baja hacia el sur, pegada al mismo muro, y llega a la cava.
 var stairs_spec := [
-	{"key": "baja", "r": [8.0, 7.0, 10.0, 9.4], "low": "s", "from": 0, "to": 1},
-	{"key": "baja", "r": [16.0, 5.6, 17.0, 8.0], "low": "s", "from": 0, "to": 1, "encajonada": true},
-	{"key": "baja", "r": [16.0, 9.9, 17.0, 12.0], "low": "s", "from": -1, "to": 0},
+	# 3 m de ancho (antes 4,8: una escalera de palacio en una casa de tamaño real); debajo, cerrada con tableros y
+	# una puertecita: la alacena de la escalera, que es un escondite
+	{"key": "baja", "r": [6.375, 5.6, 7.625, 8.0], "low": "s", "from": 0, "to": 1, "cerrar_debajo": true, "alacena": true},
+	{"key": "baja", "r": [13.0, 4.8, 14.0, 7.2], "low": "n", "from": 0, "to": 1, "encajonada": true},
+	{"key": "baja", "r": [13.0, 8.9, 14.0, 11.0], "low": "s", "from": -1, "to": 0, "cerrar_debajo": true},
 ]
 
 ## Escalera de la torre: de madera, de tramos rectos pegados a los muros oeste y sur (en L, con descansillo en la
 ## esquina), la misma en cada planta y una encima de otra, como en las torres de verdad. Se sube andando (sin USAR) y
 ## Damián también (la navegación la cruza). Debajo de la de la planta baja hay un hueco cerrado con puertecita: escondite.
 ## (antes eran dos escaleras de caracol que se subían con USAR: no encajaban con la casa y daban problemas)
-const TORRE := {"key": "baja", "celdas": [0.0, 9.0, 3.0, 12.0], "plantas": [0, 1]}
+const TORRE := {"key": "baja", "celdas": [0.0, 8.0, 3.0, 11.0], "plantas": [0, 1]}
 const ESC_ANCHO := 1.7   # (con menos, la navegación —que deja 0,5 m a cada lado— no cabía y Damián no la usaba)
 const ESC_HUELLA := 0.26   # (con 0,28 el rellano de llegada arriba quedaba tan estrecho que la navegación no pasaba)
 const ESC_CONTRAHUELLA := 0.19
@@ -1327,6 +1340,17 @@ func _build_stairs() -> void:
 			muro2 = -muro
 		var cx := (x0 + x1) * 0.5
 		_tramo_l({"ini": Vector3(cx, y0, lo_z), "fin": Vector3(cx, y1, hi_z), "muro": muro, "muro2": muro2, "ancho": x1 - x0}, steps)
+		if s.get("cerrar_debajo", false):
+			# el hueco de debajo, cerrado con tableros como en las casas de verdad: abierto, desde la parte alta se veía
+			# la tripa de la escalera como una vela oscura colgada del techo, y por debajo parecía que se podía pasar
+			var techo_d := y1 - 0.45
+			for lado in [[float(ma.m_o), x0 + 0.03], [float(ma.m_e), x1 - 0.03]]:
+				if float(lado[0]) <= 0.0:
+					_panel_v(Vector3(float(lado[1]), 0, lo_z), Vector3(float(lado[1]), 0, hi_z), y0, y0 + 0.05, y0, techo_d, 0.06, _mat.revestimiento, true)
+			if s.get("alacena", false) and low_south:
+				_alacena_escalera(x0, x1 - x0, hi_z + 0.03, y0, techo_d)
+			else:
+				box(Vector3(x1 - x0, techo_d - y0, 0.06), Vector3(cx, y0 + (techo_d - y0) * 0.5, hi_z - sube * 0.03), _mat.revestimiento, true)
 		# postes de arranque en cada lado abierto
 		for lado in [[float(ma.m_o), x0 + 0.06], [float(ma.m_e), x1 - 0.06]]:
 			if float(lado[0]) <= 0.0 and muro2 == Vector3.ZERO:
@@ -2908,11 +2932,11 @@ func _roof() -> void:
 	add_child(main)
 	var cross := MeshInstance3D.new()
 	var pm2 := PrismMesh.new()
-	pm2.size = Vector3(18.0, 9.0, r.size.y + 3.0)
+	pm2.size = Vector3(14.0, 9.0, r.size.y + 3.0)   # (casa de 34 m: antes 18 m de ancho a 6 m del centro)
 	cross.mesh = pm2
 	cross.material_override = _mat.tejado
 	cross.rotation.y = 0.0
-	cross.position = Vector3(c.x + 6.0, y + 4.5, c.y)
+	cross.position = Vector3(c.x + 4.7, y + 4.5, c.y)
 	cross.rotation.y = PI * 0.5
 	add_child(cross)
 	box(Vector3(r.size.x + 1.5, 0.3, r.size.y + 1.5), Vector3(c.x, y + 0.15, c.y), _mat.tejado, false, self)
@@ -2935,17 +2959,18 @@ func _roof() -> void:
 		var m := (a + b) * 0.5
 		box(Vector3(l, 3.5, 0.4) if absf(a.y - b.y) < 0.01 else Vector3(0.4, 3.5, l), Vector3(m.x, lvl_y(2) + 1.7, m.y), _mat.fachada, false, self)
 	# hastiales delanteros con ventana redonda
-	for sx in [-r.size.x * 0.22, r.size.x * 0.2]:
+	# a los dos lados del cuerpo central (que ocupa 4,8 m a cada lado del centro), sin pisarlo
+	for sx in [-9.8, 9.8]:
 		var g := MeshInstance3D.new()
 		var gp := PrismMesh.new()
-		gp.size = Vector3(13.0, 7.0, 4.0)
+		gp.size = Vector3(9.0, 7.0, 4.0)
 		g.mesh = gp
 		g.material_override = _mat.fachada
 		g.position = Vector3(c.x + sx, y + 3.5, r.end.y - 1.0)
 		add_child(g)
 		var gr := MeshInstance3D.new()
 		var gr_m := PrismMesh.new()
-		gr_m.size = Vector3(14.5, 7.8, 5.0)
+		gr_m.size = Vector3(10.4, 7.8, 5.0)
 		gr.mesh = gr_m
 		gr.material_override = _mat.tejado
 		gr.position = Vector3(c.x + sx, y + 3.9, r.end.y - 1.6)
@@ -2973,7 +2998,7 @@ func _roof() -> void:
 		for k in 3:
 			cyl(0.13, 0.17, 0.5, Vector3(cp.x - 0.48 + k * 0.48, y + 13.09, cp.y), _mat.terracota, self, 8)
 	# torre redonda con techo cónico (esquina delantera oeste)
-	var t0 := cell_to_world("baja", 0, 9)
+	var t0 := cell_to_world("baja", 0, 8)
 	# tambor de la torre: toca la pared de la sala de música sin entrar en ella y sobresale hacia el oeste y el sur
 	var rt := 4.2
 	var tc := t0 + Vector3(3.0, 0, 5.0)
@@ -3066,7 +3091,7 @@ func _decoracion_victoriana() -> void:
 			var p := Vector3(c.x + t, yd, (r.position.y - 0.33) if lado == 0 else (r.end.y + 0.33)) if horiz else Vector3((r.position.x - 0.33) if lado == 2 else (r.end.x + 0.33), yd, c.y + t)
 			box(Vector3(0.14, 0.16, 0.12) if horiz else Vector3(0.12, 0.16, 0.14), p, tr, false, self, false)
 	# --- torre: banda de escamas en lo alto, moldura, ménsulas bajo el alero y remate con bola ---
-	var t0 := cell_to_world("baja", 0, 9)
+	var t0 := cell_to_world("baja", 0, 8)
 	var tc := t0 + Vector3(3.0, 0, 5.0)
 	var rt := 4.2
 	var th := lvl_y(3) + 1.0
@@ -3099,7 +3124,7 @@ func _tablas_rotas() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1987
 	var fach: Material = _mat.fachada
-	var torre := Rect2(r.position.x - 1.5, cell_to_world("baja", 0, 9).z - 1.5, 3 * CELL + 3.0, 3 * CELL + 4.5)
+	var torre := Rect2(r.position.x - 1.5, cell_to_world("baja", 0, 8).z - 1.5, 3 * CELL + 3.0, 3 * CELL + 4.5)
 	for lado in 4:
 		var horiz := lado < 2
 		var l := r.size.x if horiz else r.size.y
@@ -3376,8 +3401,8 @@ func _frente_balcon() -> void:
 	var c := r.get_center()
 	var tr: Material = _mat.piedra_clara
 	var esc := _fachada_mat("Escamas", 0.5, Color(0.95, 0.95, 0.95))
-	var x7 := cell_to_world("alta", 7, 0).x
-	var x11 := cell_to_world("alta", 11, 0).x
+	var x7 := cell_to_world("alta", 5, 0).x     # el cuerpo central abarca el recibidor (antes celdas 7-11)
+	var x11 := cell_to_world("alta", 9, 0).x
 	var cx := (x7 + x11) * 0.5
 	var sal := 2.1                       # cuánto sobresale el cuerpo central
 	var zf := r.end.y + sal
@@ -3560,7 +3585,7 @@ func _entorno_casa() -> void:
 	rng.seed = 1888
 	var cx := _portada.x if _portada != Vector3.INF else r.get_center().x
 	var veranda := Rect2(cell_to_world("baja", 3, 0).x + 0.6, r.end.y, r.end.x - 3.1 - cell_to_world("baja", 3, 0).x - 0.6, 2.8)
-	var torre := Rect2(r.position.x - 1.3, cell_to_world("baja", 0, 9).z - 1.3, 3 * CELL + 2.6, 3 * CELL + 2.6)
+	var torre := Rect2(r.position.x - 1.3, cell_to_world("baja", 0, 8).z - 1.3, 3 * CELL + 2.6, 3 * CELL + 2.6)
 	# zonas que no se tocan: caminos, agua, edificios y la propia casa
 	var evitar: Array[Rect2] = [r.grow(0.35), veranda.grow(0.3), Rect2(cx - 2.6, r.end.y, 5.2, 40.0)]
 	for z in plan.exterior.zonas:
@@ -3623,7 +3648,7 @@ func _entorno_casa() -> void:
 			for k in 2:
 				pon.call("grass_medium_01", p + Vector2(rng.randf_range(-0.8, 0.8), rng.randf_range(-0.8, 0.8)), 1.5, 2.6)
 	# alrededor de la torre: arbustos siguiendo el círculo
-	var tc := cell_to_world("baja", 0, 9) + Vector3(3.0, 0, 5.0)
+	var tc := cell_to_world("baja", 0, 8) + Vector3(3.0, 0, 5.0)
 	for k in 9:
 		var ang := PI * 0.35 + PI * 1.1 * k / 8.0
 		var p := Vector2(tc.x, tc.z) + Vector2(cos(ang), sin(ang)) * rng.randf_range(5.0, 5.6)
@@ -5908,7 +5933,7 @@ func _markers() -> void:
 						front_door = pos
 	var azar := RandomNumberGenerator.new()
 	azar.seed = partida_seed
-	var spots := [["baja", 2.0, 2.6, "pila"], ["baja", 13.8, 11.4, "sal"], ["alta", 13.0, 11.0, "pila"], ["sotano", 10.5, 10.5, "pila"],
+	var spots := [["baja", 2.0, 2.6, "pila"], ["baja", 10.4, 10.4, "sal"], ["alta", 10.5, 10.4, "pila"], ["sotano", 10.5, 10.5, "pila"],
 		["exterior", 26.0, 43.0, "sal"], ["exterior", 26.5, 17.0, "pila"], ["atico", 10.0, 6.0, "sal"], ["alta", 1.5, 6.5, "sal"]]
 	if partida_seed != 0:
 		# cada partida reparte de otra forma pilas y bengalas entre los mismos sitios
@@ -5964,7 +5989,7 @@ func _car(p: Vector3) -> void:
 ## gasolina para su camioneta; cizalla para el portón, rueda y gato para tu coche; cuerda con garfio para el muro).
 const NOMBRE_OBJETO := {"cizalla": "la cizalla", "gasolina": "la lata de gasolina", "llave": "la llave del cuarto de Damián",
 	"rueda": "la rueda de repuesto", "gato": "el gato del coche", "cuerda": "la cuerda", "garfio": "el garfio de hierro",
-	"bateria": "la batería de la camioneta"}
+	"bateria": "la batería de la camioneta", "manta": "la manta de lana"}
 var objetos_noche: Array = []
 
 ## Dónde tiene sentido cada objeto: la gasolina y la cizalla con las herramientas; la llave de repuesto de su
@@ -5980,6 +6005,8 @@ const SITIOS_POR_OBJETO := {
 	# y el garfio en el cuarto de servicio el bot escapaba en dos minutos y medio)
 	"cuerda": ["Ático (vigas, baúles, muñecos tapados)", "Galería de servicio"],
 	"garfio": ["Sala de calderas", "Cava de vinos", "Salida a la cochera"],
+	# la manta, en un cuarto con camas o mantas guardadas (lejos de la celda del principio)
+	"manta": ["Cuarto de la ropa blanca", "Cuarto de las criadas", "Cuarto de la doncella", "Trastero de los muebles"],
 	"bateria": ["Salida a la cochera", "Sala de calderas", "Galería de servicio"]}
 ## Salas de reserva (y para los tablones).
 const SITIOS_OBJETOS := ["Cocina", "Biblioteca", "Estudio del padre", "Sala de calderas", "Cuarto del hermano", "Despensa",
@@ -6104,6 +6131,18 @@ func _seal(pos: Vector3, tipo: String) -> void:
 
 func _seal_codigo(n: Node3D, tipo: String, alto: float) -> void:
 	match tipo:
+		"manta":
+			# manta de lana doblada (el modelo de sábanas dobladas, teñido de lana parda; o por código)
+			var lana := Color(0.42, 0.22, 0.16)
+			var mr := objeto_real("ropa_frosted_sheets", n, Vector3.ZERO, _rng.randf() * TAU)
+			if mr:
+				mr.scale = Vector3(0.85, 1.4, 0.85)
+				_tenir(mr, lana)
+			else:
+				var mt := _plain(lana, 0.95)
+				for k in 4:
+					var cap := box(Vector3(0.62, 0.05, 0.44), Vector3(0.0, 0.025 + k * 0.05, 0.0), mt, false, n, false)
+					cap.rotation.y = 0.05 * k
 		"cizalla":
 			# cizalla grande: dos mangos largos de hierro con puños de goma y las mandíbulas cortas
 			var goma := _plain(Color(0.45, 0.08, 0.05), 0.7)
@@ -7045,17 +7084,17 @@ func _pickup(pos: Vector3, kind: String) -> void:
 func _portals() -> void:
 	print("ZAREK pasos abiertos sin puerta: %d de %d" % [arcos, doors.size()])
 	# conducto de la ropa: de la ropa blanca (arriba) al cuarto de servicio (abajo); solo de bajada y solo Sofía
-	var ca := cell_to_world("alta", 16.5, 0.1)
-	var cb := cell_to_world("baja", 16.5, 1.4)
+	var ca := cell_to_world("alta", 13.3, 0.1)
+	var cb := cell_to_world("baja", 13.0, 1.2)
 	_conducto(ca, cb)
 	despejar.append(cb)
 	despejar.append(ca + Vector3(0, 0, 0.7))
 	portals.append({"pos": ca + Vector3(0, 0, 0.75), "to": cb, "text": "tirarte por el conducto de la ropa (solo de bajada)", "solo_sofia": true, "conducto": true})
 	var links := [
-		[["baja", 5.6, 1.5], ["sotano", 13.0, 2.5], "empujar el librero (pasadizo)", "volver por el pasadizo"],
+		[["baja", 4.6, 2.5], ["sotano", 11.5, 3.5], "empujar el librero (pasadizo)", "volver por el pasadizo"],
 		[["exterior", 30.5, 36.5], ["sotano", 1.5, 6.5], "bajar por el pozo", "subir por la escalera del pozo"],
 		[["exterior", 58.0, 47.0], ["sotano", 29.0, 17.0], "bajar al túnel", "subir a la superficie"],
-		[["alta", 17.6, 8.75], ["atico", 17.6, 8.6], "subir al ático por la escalera de mano", "bajar por la trampilla"],
+		[["alta", 13.75, 4.35], ["atico", 13.75, 4.5], "subir al ático por la escalera de mano", "bajar por la trampilla"],
 	]
 	for l in links:
 		var a := cell_to_world(l[0][0], l[0][1], l[0][2])
@@ -7236,7 +7275,7 @@ func _decorate() -> void:
 		if t in ["sala", "dormitorio"] and rect.size.x > 6 and not ("baile" in lname) and not ("vestíbulo" in lname) and not (name in SALAS_A_MANO):
 			for k in 2:
 				var sp := Vector3(_rng.randf_range(rect.position.x + 2, rect.end.x - 2), y, _rng.randf_range(rect.position.y + 2, rect.end.y - 2))
-				if door_near(sp, 3.6).is_empty() and portal_near(sp, 2.5).is_empty() and not _sobre_escalera(sp, 1.2) and sp.distance_to(cell_to_world("baja", 9.0, 11.2)) > 3.0:
+				if door_near(sp, 3.6).is_empty() and portal_near(sp, 2.5).is_empty() and not _sobre_escalera(sp, 1.2) and sp.distance_to(cell_to_world("baja", 7.5, 10.2)) > 3.0:
 					var cubierto := _prop(["ArmChair_01", "Sofa_01", "GothicCommode_01"][_rng.randi_range(0, 2)], sp, _rng.randf() * TAU)
 					if cubierto:
 						# sábana polvorienta encima del mueble
@@ -7975,6 +8014,9 @@ func _merge_static() -> void:
 		var fusionable := m.owner != null and (m.owner as Node).scene_file_path.get_file().get_basename() in FUSIONABLES
 		if _is_dyn(m) or m.mesh == null or (m.owner != null and not fusionable) or (m.visibility_range_end > 0.0 and not fusionable):
 			continue
+		if m.has_meta("calco_alto"):
+			m.visibility_range_end = 18.0
+			continue
 		if m.has_meta("calco_pared"):
 			# las manchas de pared no se fusionan: al terminar de cargar se comprueba que tengan pared detrás
 			# (quitar_calcos_al_aire) y se quitan las que caen sobre un hueco; se dejan de dibujar de lejos
@@ -8059,6 +8101,12 @@ func _merge_static() -> void:
 	var fusionados := {}
 	for m in nodes:
 		fusionados[m] = true
+		if ZF_ON:
+			# se guarda dónde quedó de verdad (algunas piezas se giran después de crearlas: barras, brazos)
+			var idf := (m as Node).get_instance_id()
+			zf_fusionadas[idf] = true
+			if zf_idx.has(idf):
+				zf_cajas[zf_idx[idf]][0] = (m as Node3D).global_transform
 	for m in nodes:
 		var mi := m as MeshInstance3D
 		for c in mi.get_children():
@@ -8671,6 +8719,24 @@ func quitar_calcos_al_aire() -> int:
 	var n_q := 0
 	for c in find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
+		if mi.has_meta("calco_alto") and mi.is_inside_tree():
+			# la mancha de encima de un mueble: algo sólido justo debajo en el centro o en alguna esquina interior
+			var ta: Vector2 = mi.get_meta("calco_alto")
+			var To := mi.global_transform
+			var apoyo := false
+			for off: Vector2 in [Vector2.ZERO, Vector2(0.3, 0.3), Vector2(-0.3, 0.3), Vector2(0.3, -0.3), Vector2(-0.3, -0.3)]:
+				var pq: Vector3 = To.origin + To.basis.x.normalized() * ta.x * off.x + To.basis.y.normalized() * ta.y * off.y
+				var qa := PhysicsRayQueryParameters3D.create(pq + Vector3(0, 0.06, 0), pq - Vector3(0, 0.14, 0))
+				qa.collision_mask = 1 | 8
+				if not esp.intersect_ray(qa).is_empty():
+					apoyo = true
+					break
+			if not apoyo:
+				if OS.get_environment("VER_CALCOS") != "":
+					print("CALCO_ALTO_AIRE ", To.origin, " sala ", rooms[room_at(To.origin)].name if room_at(To.origin) >= 0 else "-")
+				mi.queue_free()
+				n_q += 1
+			continue
 		if not mi.has_meta("calco_pared") or not mi.is_inside_tree():
 			continue
 		var tam: Vector2 = mi.get_meta("calco_pared")

@@ -230,11 +230,11 @@ func _avisos(pp: Vector3) -> void:
 	if piano_pos != Vector3.INF and pp.distance_to(piano_pos) < 3.0:
 		j._consejo("piano", "El piano de la madre. Si lees la partitura de su nana (está en esta casa), podrás tocarla: la calma, pero Damián lo oye.")
 	if botellas > 0 or trapos > 0:
-		j._consejo("coctel", "Botella + trapo + gasolina = cóctel incendiario. Cuando tengas las tres cosas, MANTÉN USAR donde no haya nada delante para prepararlo. Se lanza con el botón BENGALA.")
+		j._consejo("coctel", "Botella + trapo + gasolina = cóctel incendiario. Cuando tengas las tres cosas, toca USAR donde no haya nada delante para prepararlo. Se lanza con el botón BENGALA.")
 	if palanca:
-		j._consejo("palanca", "Con la palanca, MANTÉN USAR frente a una ventana tapiada de la planta baja: arrancas las tablas y tienes un atajo al jardín.")
+		j._consejo("palanca", "Con la palanca, toca USAR frente a una ventana tapiada de la planta baja: arrancas las tablas y tienes un atajo al jardín.")
 	if latas > 0:
-		j._consejo("latas", "Las latas: en una puerta ABIERTA, MANTÉN USAR para colgarlas. Si alguien cruza esa puerta, sonarán y lo sabrás.")
+		j._consejo("latas", "Las latas: en una puerta ABIERTA, pulsa el botón LATAS para colgarlas. Si alguien cruza esa puerta, sonarán y lo sabrás.")
 
 ## Quieta junto a una puerta cerrada un momento: pega la oreja.
 func _escuchar(delta: float, pp: Vector3) -> void:
@@ -300,24 +300,21 @@ func objetivo(pp: Vector3) -> Dictionary:
 	if reloj_pos != Vector3.INF and not reloj_abierto and pp.distance_to(reloj_pos) < 1.7:
 		return {"kind": "inter", "que": "reloj", "text": "USAR: mover la aguja de las horas (marca las %d)" % reloj_hora}
 	if piano_pos != Vector3.INF and nana_leida and pp.distance_to(piano_pos) < 2.0 and _nana_cd <= 0.0 and not j.huida.madre_muerta:
-		return {"kind": "hold_inter", "que": "nana", "text": "MANTÉN USAR: tocar la nana de la madre (la calma… y Damián lo oirá)"}
+		return {"kind": "hold_inter", "que": "nana", "text": "USAR: tocar la nana de la madre (la calma… y Damián lo oirá)"}
 	var el: ZarekElectricidad = m.electricidad
 	if el and fusibles and not fusibles_puestos and el.cuadro_cerca(pp):
-		return {"kind": "hold_inter", "que": "fusibles", "text": "MANTÉN USAR: poner los fusibles del sótano"}
-	# agachada en una puerta cerrada: mirar por la cerradura
-	var d: Dictionary = m.door_near(pp + j.player.forward() * 0.6, 1.5, true)
-	if not d.is_empty() and not d.open and j.player.crouching and not d.has("pivot2"):
-		return {"kind": "inter", "que": "cerradura", "obj": d, "text": "USAR: mirar por la cerradura"}
+		return {"kind": "hold_inter", "que": "fusibles", "text": "USAR: poner los fusibles del sótano"}
+	# (mirar por la cerradura agachada es ahora el botón MIRAR de la puerta: USAR, agachada, la abre sin ruido)
 	# ventana tapiada de la planta baja con la palanca
 	if palanca:
 		for w in m.ventanas_info:
 			if w.get("tapiada", false) and not w.get("abierta", false) and m.level_of((w.c as Vector3).y + 0.3) == 0:
 				var dentro: Vector3 = (w.c as Vector3) + (w.inward as Vector3) * 0.8
 				if Vector2(pp.x - dentro.x, pp.z - dentro.z).length() < 1.4:
-					return {"kind": "hold_inter", "que": "ventana", "obj": w, "text": "MANTÉN USAR: arrancar las tablas con la palanca (hace ruido)"}
+					return {"kind": "hold_inter", "que": "ventana", "obj": w, "text": "USAR: arrancar las tablas con la palanca (hace ruido)"}
 	# fabricar: el cóctel
 	if botellas > 0 and trapos > 0 and j.huida.tiene.get("gasolina", false) and not j.huida.gasolina_usada:
-		return {"kind": "hold_inter", "que": "coctel", "text": "MANTÉN USAR: preparar un cóctel incendiario (gasta la gasolina: la camioneta ya no servirá)", "debil": true}
+		return {"kind": "hold_inter", "que": "coctel", "text": "USAR: preparar un cóctel incendiario (gasta la gasolina: la camioneta ya no servirá)", "debil": true}
 	return {}
 
 func usar(t: Dictionary) -> void:
@@ -339,7 +336,7 @@ func usar(t: Dictionary) -> void:
 				"fusibles":
 					fusibles = true
 			j.message({"botella": "Una botella vacía. Con un trapo y gasolina… ardería.", "trapo": "Un trapo viejo. Empapado en gasolina, en una botella…",
-				"latas": "Latas atadas con cordel. Colgadas en una puerta, sonarán si alguien la cruza (MANTÉN USAR en una puerta abierta).",
+				"latas": "Latas atadas con cordel. Colgadas en una puerta, sonarán si alguien la cruza (botón LATAS en una puerta abierta).",
 				"palanca": "Una palanca. Puedo arrancar las tablas de una ventana tapiada de abajo y salir al jardín.",
 				"fusibles": "Los fusibles del sótano. Él los quitó para dejarlo a oscuras. El cuadro eléctrico está en la sala de calderas."}.get(String(it.kind), ""), 3.5)
 		"caja":
@@ -362,30 +359,35 @@ func usar(t: Dictionary) -> void:
 			_mirar_cerradura(t.obj)
 
 # ---------------- acciones mantenidas ----------------
+const HACIENDO := {"nana": "Tocando la nana de la madre…", "fusibles": "Poniendo los fusibles…", "ventana": "Arrancando las tablas con la palanca…",
+	"coctel": "Preparando el cóctel…", "latas": "Colgando las latas en la puerta…"}
 func empezar_hold(t: Dictionary) -> void:
 	hold_kind = String(t.que)
 	hold_obj = t.get("obj", null)
 	hold_t = 0.0
+	var mira := Vector3.INF
+	match hold_kind:
+		"nana":
+			mira = piano_pos + Vector3(0, 0.9, 0)
+		"fusibles":
+			if m.electricidad and not m.electricidad.cuadro.is_empty():
+				mira = m.electricidad.cuadro.pos
+		"ventana":
+			mira = (hold_obj.c as Vector3) if hold_obj is Dictionary else Vector3.INF
+		"latas":
+			mira = (hold_obj.pos as Vector3) + Vector3(0, 1.4, 0) if hold_obj is Dictionary else Vector3.INF
+	j.accion_empieza(String(HACIENDO.get(hold_kind, "…")), mira)
 
-const DUR := {"nana": 6.0, "fusibles": 2.5, "ventana": 3.0, "coctel": 2.5, "latas": 1.2}
+const DUR := {"nana": 6.0, "fusibles": 2.0, "ventana": 3.0, "coctel": 2.0, "latas": 1.0}
 func _hold_tick(delta: float, pp: Vector3) -> void:
 	if hold_kind == "":
 		return
-	var sigue: bool = Input.is_action_pressed("usar") and j.state == "juego"
-	if hold_kind == "latas":
-		sigue = sigue and hold_obj is Dictionary and (hold_obj.pos as Vector3).distance_to(pp) < 2.4
-	else:
-		sigue = sigue and str(objetivo(pp).get("que", "")) == hold_kind
-	if not sigue:
-		if hold_kind == "latas" and hold_t < 0.4 and hold_obj is Dictionary:
-			j._mover_puerta(hold_obj)  # un toque: la puerta se cierra como siempre
+	if not j.accion_sigue():
 		hold_kind = ""
-		j.bar_rit.visible = false
+		j.accion_fin()
 		return
 	hold_t += delta
 	var dur: float = DUR.get(hold_kind, 2.0)
-	j.bar_rit.visible = true
-	j.bar_rit.value = hold_t / dur * 100.0
 	if hold_kind == "nana" and fmod(hold_t, 1.0) < delta:
 		j.sound_at("piano", piano_pos + Vector3(0, 1.0, 0), -2.0)
 	if hold_kind == "ventana" and fmod(hold_t, 0.6) < delta:
@@ -394,10 +396,14 @@ func _hold_tick(delta: float, pp: Vector3) -> void:
 	if hold_t >= dur:
 		var k := hold_kind
 		hold_kind = ""
-		j.bar_rit.visible = false
+		j.accion_fin()
 		completar(k, hold_obj)
 
 func completar(k: String, obj = null) -> void:
+	# (si se completa desde fuera, como hacen las pruebas, la acción en curso termina aquí)
+	if hold_kind == k and hold_kind != "":
+		hold_kind = ""
+		j.accion_fin()
 	match k:
 		"nana":
 			_nana_cd = 90.0

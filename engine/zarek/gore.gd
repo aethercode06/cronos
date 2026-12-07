@@ -143,8 +143,13 @@ static func _hueso(m: ZarekMansion, c: Vector3, largo: float, giro: float) -> vo
 		e.rotation = b.rotation
 
 static func _cubo_sangre(m: ZarekMansion, c: Vector3) -> void:
-	m._prop("wooden_bucket_01", c, _rng.randf() * TAU, 1.0, false)
-	var s := m.cyl(0.13, 0.13, 0.01, c + Vector3(0, 0.25, 0), _sangre_liquida(), m._house, 16)
+	var cubo := m._prop("wooden_bucket_01", c, _rng.randf() * TAU, 1.0, false)
+	if cubo == null:
+		return
+	# la sangre va dentro del cubo (hija suya, sin fusionarse): si la limpieza quita o mueve el cubo, se va con él
+	# (antes quedaba un disco de sangre flotando a 25 cm del suelo)
+	cubo.set_meta("dyn", true)
+	var s := m.cyl(0.13, 0.13, 0.01, Vector3(0, 0.25, 0), _sangre_liquida(), cubo, 16)
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static func _sangre_liquida() -> StandardMaterial3D:
@@ -626,3 +631,8 @@ static func matadero(m: ZarekMansion, r: Dictionary) -> void:
 	luz.position = L.call(9.5, 6.0, 3.2)
 	m._house.add_child(luz)
 	m.cyl(0.06, 0.06, 0.12, luz.position, m._mat.ventana_luz, m._house, 8)
+	# colgada de su cable hasta el techo (antes la bombilla flotaba sola)
+	var techo_m: float = float(r.y) + ZarekMansion.WALL_H
+	var largo_c: float = techo_m - (luz.position.y + 0.06)
+	if largo_c > 0.05:
+		m.cyl(0.006, 0.006, largo_c, Vector3(luz.position.x, luz.position.y + 0.06 + largo_c * 0.5, luz.position.z), m._mat.oscuro, m._house, 4)

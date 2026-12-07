@@ -81,7 +81,7 @@ func _parte1() -> void:
 	g.message("Valdeoscuro, 3:00 de la madrugada.", 3.0)
 	await _andar(4.5)
 	# dentro: el vestíbulo
-	var v: Vector3 = m.cell_to_world("baja", 9.0, 11.4)
+	var v: Vector3 = m.cell_to_world("baja", 7.5, 10.4)
 	_poner(v, 0.0, 0.05)
 	g.entered = true
 	g.sound_behind("portazo", 3.0, 4.0)
@@ -136,11 +136,11 @@ func _parte1() -> void:
 			pp = cp - fw * 1.3
 		_poner(Vector3(pp.x, cp.y + 0.05, pp.z), _yaw_hacia(pp, cp), -0.5)
 		await _espera(1.0)
-		g.bar_rit.visible = true
+		# registrar: un toque y se hace solo (sin barra)
+		g.accion_empieza("Registrando los cajones…", cp + Vector3(0, 0.6, 0))
 		for i in 33:
-			g.bar_rit.value = float(i) / 33.0 * 100.0
 			await get_tree().process_frame
-		g.bar_rit.visible = false
+		g.accion_fin()
 		ZarekRegistro.abrir(m, cajon)
 		g.sound_at("cajon_abrir", cp + Vector3(0, 0.6, 0), -4.0)
 		await _espera(0.6)
@@ -231,7 +231,7 @@ func _parte2() -> void:
 
 # ---------------- parte 3 ----------------
 func _parte3() -> void:
-	var v: Vector3 = m.cell_to_world("baja", 9.0, 11.4)
+	var v: Vector3 = m.cell_to_world("baja", 7.5, 10.4)
 	_poner(v, PI, 0.0)
 	g.defensa.arma = "cuchillo"
 	g.message("Cojo el cuchillo de la cocina. Si me atrapa, puedo defenderme… una vez.", 3.0)

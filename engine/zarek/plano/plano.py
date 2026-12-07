@@ -370,9 +370,146 @@ PLANTAS["atico"]["gateras"] = [("v", 15, 10), ("v", 11, 3)]
 PLANTAS["atico"]["marcas"] = [("escalera", 15.5, 7.5, "Escalera de servicio"), ("armario", 9, 10.5, ""), ("armario", 16.5, 2, ""),
     ("nota", 5.5, 3, "Diario de Elena (1974)"), ("escalera", 1.5, 10.5, "")]
 
-PLANTAS["baja"]["origen"] = [35, 30]; PLANTAS["baja"]["nivel"] = 0
-PLANTAS["alta"]["origen"] = [35, 30]; PLANTAS["alta"]["nivel"] = 1
-PLANTAS["atico"]["origen"] = [35, 30]; PLANTAS["atico"]["nivel"] = 2
+# ==== CASA A TAMAÑO REAL (dic 2026) =================================================================================
+# El usuario: «¿todo tiene sus medidas correctas?». La casa pequeña mantenía la planta de 43 × 29 m con la mitad de
+# salas: dormitorios de 46-69 m², un baño de 46, un ropero de 69, el vestíbulo de 184. Eligió la opción B: la casa
+# más pequeña por fuera (14 × 11 casillas = 34 × 26 m), centrada donde estaba, con la fachada sur en el mismo sitio
+# (el porche y el camino de entrada no se mueven) y las mismas salas a tamaño de juego (algo más grandes que las
+# reales). Se mueven la torre, las escaleras, el conducto de la ropa, el pasadizo y la bajada al sótano.
+Z = [
+    ("Pasillo principal", "pasillo", 0, 3, 5, 1),
+    ("Pasillo de servicio", "pasillo", 9, 3, 5, 1),
+    ("Biblioteca", "sala", 0, 0, 3, 3),
+    ("Estudio del padre", "sala", 3, 0, 2, 3),
+    ("Salón de baile", "sala", 5, 0, 4, 3),
+    ("Comedor formal", "sala", 9, 0, 3, 3),
+    ("Cuarto de servicio", "servicio", 12, 0, 2, 3),
+    ("Vestíbulo y gran escalera", "sala", 5, 3, 4, 6),
+    ("Salón con chimenea", "sala", 0, 4, 3, 3),
+    ("Sala de música", "sala", 3, 4, 2, 3),
+    ("Pasillo de la torre", "pasillo", 0, 7, 5, 1),
+    ("Torre", "sala", 0, 8, 3, 3),
+    ("Sala de las mañanas", "sala", 3, 8, 2, 3),
+    ("Cocina", "servicio", 9, 4, 3, 3),
+    ("Antecocina", "servicio", 9, 7, 3, 1),
+    ("Escalera de servicio", "servicio", 12, 4, 2, 4),
+    ("Despensa", "servicio", 9, 8, 2, 3),
+    ("Despensa de la carne", "servicio", 11, 8, 1, 3),
+    ("Bajada al sótano", "servicio", 12, 8, 2, 3),
+    ("Recibidor", "sala", 5, 9, 4, 2),
+]
+PLANTAS["baja"]["zonas"] = Z
+PLANTAS["baja"]["w"] = 14; PLANTAS["baja"]["h"] = 11
+PLANTAS["baja"]["puertas"] = _conectar(Z, [
+    ("Pasillo principal", "Biblioteca"), ("Pasillo principal", "Estudio del padre"), ("Pasillo principal", "Salón con chimenea"),
+    ("Pasillo principal", "Sala de música"), ("Pasillo principal", "Vestíbulo y gran escalera"),
+    # el comedor con las tres puertas en su mitad sur: el camino que las une no pasa por el centro y cabe la mesa
+    # delante de la chimenea (con las puertas en medio de cada pared, la mesa no cabía y el comedor salía sin mesa)
+    ("Biblioteca", "Estudio del padre", None, "O"), ("Estudio del padre", "Salón de baile"), ("Salón de baile", "Comedor formal", 2),
+    ("Salón de baile", "Vestíbulo y gran escalera"), ("Comedor formal", "Cuarto de servicio", 2, "E"), ("Comedor formal", "Pasillo de servicio", 9),
+    ("Pasillo de servicio", "Vestíbulo y gran escalera"), ("Pasillo de servicio", "Cocina"), ("Pasillo de servicio", "Cuarto de servicio"),
+    ("Pasillo de servicio", "Escalera de servicio"),
+    ("Salón con chimenea", "Sala de música"), ("Salón con chimenea", "Pasillo de la torre"), ("Sala de música", "Pasillo de la torre"),
+    ("Pasillo de la torre", "Torre"), ("Pasillo de la torre", "Sala de las mañanas"), ("Pasillo de la torre", "Vestíbulo y gran escalera"),
+    ("Torre", "Sala de las mañanas", None, "O"), ("Sala de las mañanas", "Recibidor"), ("Vestíbulo y gran escalera", "Recibidor"),
+    ("Cocina", "Antecocina"), ("Cocina", "Escalera de servicio"), ("Antecocina", "Despensa"), ("Antecocina", "Despensa de la carne"),
+    ("Antecocina", "Escalera de servicio"), ("Escalera de servicio", "Bajada al sótano"), ("Despensa", "Despensa de la carne"),
+    ("Despensa", "Vestíbulo y gran escalera"),
+], extra=[("h", 7, 11), ("h", 8, 0)])
+PLANTAS["baja"]["gateras"] = [("v", 5, 5), ("v", 9, 6)]
+PLANTAS["baja"]["marcas"] = [("escalera", 7, 6.8, "Gran escalera"), ("escalera", 13.5, 6.0, "Servicio ↑"), ("escalera", 13.5, 10.0, "Sótano ↓"),
+    ("escalera", 1.5, 9.5, ""), ("pasadizo", 4.6, 2.5, "Pasadizo secreto"), ("sello", 8.2, 2.3, "Sello 1"),
+    ("piano", 6.0, 1.1, "Piano"), ("armario", 0.5, 1.5, ""), ("armario", 13.5, 1.5, ""), ("armario", 3.5, 10.5, ""),
+    ("armario", 11.5, 10.5, ""), ("lampara", 1.5, 5.5, ""), ("lampara", 7.0, 1.5, ""), ("lampara", 10.5, 5.5, ""), ("lampara", 10.5, 7.5, ""),
+    ("lampara", 10.0, 9.5, ""), ("lampara", 7.0, 4.2, ""), ("lampara", 1.5, 1.5, ""), ("lampara", 10.5, 1.5, ""), ("lampara", 7.0, 10.0, ""),
+    ("radio", 4.0, 9.5, "Radio"), ("chimenea", 0.4, 5.5, "Chimenea"), ("chimenea", 1.5, 0.35, "Chimenea"), ("chimenea", 10.5, 0.35, "Chimenea"),
+    ("conducto", 12.5, 0.5, "Sale el conducto")]
+
+Z = [
+    ("Pasillo", "pasillo", 0, 3, 5, 1),
+    ("Pasillo", "pasillo", 9, 3, 5, 1),
+    ("Galería de retratos", "sala", 5, 3, 4, 6),
+    ("Dormitorio de los padres", "dormitorio", 0, 0, 3, 3),
+    ("Tocador de la madre", "dormitorio", 3, 0, 2, 3),
+    ("Trofeos de Damián", "epicentro", 5, 0, 3, 1),
+    ("Cuarto de Damián", "epicentro", 5, 1, 3, 2),
+    ("Cuarto de niños", "dormitorio", 8, 0, 2, 3),
+    ("Cuarto del hermano", "dormitorio", 10, 0, 2, 3),
+    ("Cuarto de la ropa blanca", "servicio", 12, 0, 2, 1),
+    ("Baño", "servicio", 12, 1, 2, 2),
+    ("Cuarto de huéspedes", "dormitorio", 0, 4, 3, 3),
+    ("Sala de costura", "sala", 3, 4, 2, 3),
+    ("Pasillo de la torre", "pasillo", 0, 7, 5, 1),
+    ("Torre", "sala", 0, 8, 3, 3),
+    ("Cuarto de lectura", "sala", 3, 8, 2, 3),
+    ("Cuarto de la institutriz", "dormitorio", 5, 9, 4, 2),
+    ("Cuarto de plancha", "servicio", 9, 4, 3, 3),
+    ("Pasillo de las criadas", "pasillo", 9, 7, 3, 1),
+    ("Escalera de servicio", "servicio", 12, 4, 2, 4),
+    ("Cuarto de las criadas", "dormitorio", 9, 8, 3, 3),
+    ("Cuarto de la doncella", "dormitorio", 12, 8, 2, 3),
+]
+_ZA = [(z[0] + (" O" if z[0] == "Pasillo" and z[2] == 0 else (" E" if z[0] == "Pasillo" else "")),) + tuple(z[1:]) for z in Z]
+PLANTAS["alta"]["zonas"] = Z
+PLANTAS["alta"]["w"] = 14; PLANTAS["alta"]["h"] = 11
+PLANTAS["alta"]["puertas"] = _conectar(_ZA, [
+    ("Pasillo O", "Dormitorio de los padres"), ("Pasillo O", "Tocador de la madre"), ("Pasillo O", "Cuarto de huéspedes"),
+    ("Pasillo O", "Sala de costura"), ("Pasillo O", "Galería de retratos"),
+    ("Dormitorio de los padres", "Tocador de la madre"), ("Cuarto de Damián", "Trofeos de Damián"),
+    ("Galería de retratos", "Cuarto de Damián"), ("Galería de retratos", "Cuarto de niños"), ("Galería de retratos", "Pasillo E"),
+    ("Galería de retratos", "Pasillo de la torre"), ("Galería de retratos", "Cuarto de la institutriz"), ("Galería de retratos", "Pasillo de las criadas"),
+    ("Pasillo E", "Cuarto del hermano"), ("Pasillo E", "Baño"), ("Pasillo E", "Cuarto de plancha"), ("Pasillo E", "Escalera de servicio"),
+    ("Cuarto de niños", "Cuarto del hermano"), ("Cuarto del hermano", "Baño", None, "E"), ("Baño", "Cuarto de la ropa blanca"),
+    ("Cuarto de huéspedes", "Sala de costura"), ("Sala de costura", "Pasillo de la torre"), ("Pasillo de la torre", "Torre"),
+    ("Pasillo de la torre", "Cuarto de lectura"), ("Torre", "Cuarto de lectura", None, "E"), ("Cuarto de lectura", "Cuarto de la institutriz"),
+    ("Cuarto de plancha", "Pasillo de las criadas"), ("Cuarto de plancha", "Escalera de servicio"), ("Pasillo de las criadas", "Escalera de servicio"),
+    ("Pasillo de las criadas", "Cuarto de las criadas"), ("Cuarto de las criadas", "Cuarto de la doncella", None, "E"),
+    ("Escalera de servicio", "Cuarto de la doncella"),
+])
+PLANTAS["alta"]["gateras"] = [("v", 5, 5), ("v", 9, 5)]
+PLANTAS["alta"]["marcas"] = [("escalera", 7, 6.8, "Gran escalera"), ("escalera", 13.5, 4.4, "Ático ↑"), ("escalera", 1.5, 9.5, ""),
+    ("sello", 1.5, 1.5, "Sello 2"), ("circulo", 6.5, 2.0, ""), ("armario", 2.5, 2.5, ""), ("armario", 0.5, 5.5, ""),
+    ("armario", 13.5, 10.5, ""), ("armario", 6.5, 10.5, ""), ("armario", 9.5, 10.5, ""), ("lampara", 4.0, 5.5, ""), ("lampara", 10.5, 5.5, ""),
+    ("lampara", 7.0, 4.2, ""), ("lampara", 1.5, 1.5, ""), ("lampara", 9.0, 1.5, ""), ("lampara", 11.0, 1.5, ""),
+    ("espejo", 4.0, 0.4, "Espejo"), ("caja", 9.0, 1.0, "Caja de música"), ("chimenea", 0.4, 1.5, "Chimenea"),
+    ("conducto", 12.5, 0.5, "Conducto de la ropa ↓")]
+
+Z = [
+    ("Pasillo del ático", "pasillo", 3, 4, 8, 1),
+    ("Ático (vigas, baúles, muñecos tapados)", "servicio", 3, 0, 6, 4),
+    ("Escondite de Damián niño", "epicentro", 4, 1, 3, 2),
+    ("Trastero de los muebles", "servicio", 9, 0, 5, 4),
+    ("Trastero de los juguetes", "servicio", 3, 5, 4, 6),
+    ("Cuarto de la criada vieja", "servicio", 7, 5, 4, 6),
+    ("Rellano del ático", "servicio", 11, 4, 3, 4),
+    ("Palomar", "servicio", 11, 8, 3, 3),
+    ("Mirador de la torre", "sala", 0, 8, 3, 3),
+]
+PLANTAS["atico"]["zonas"] = Z
+PLANTAS["atico"]["w"] = 14; PLANTAS["atico"]["h"] = 11
+PLANTAS["atico"]["puertas"] = _conectar(Z, [
+    ("Pasillo del ático", "Ático (vigas, baúles, muñecos tapados)"), ("Pasillo del ático", "Trastero de los muebles"),
+    ("Pasillo del ático", "Trastero de los juguetes"), ("Pasillo del ático", "Cuarto de la criada vieja"),
+    ("Pasillo del ático", "Rellano del ático"), ("Rellano del ático", "Palomar"), ("Trastero de los juguetes", "Mirador de la torre"),
+    ("Ático (vigas, baúles, muñecos tapados)", "Trastero de los muebles"), ("Trastero de los juguetes", "Cuarto de la criada vieja"),
+    ("Cuarto de la criada vieja", "Palomar", None, "E"),
+], extra=[("h", 5, 3)])
+PLANTAS["atico"]["gateras"] = [("v", 7, 9), ("v", 11, 6)]
+PLANTAS["atico"]["marcas"] = [("escalera", 13.5, 4.6, "Escalera de mano"), ("armario", 8, 10.5, ""), ("armario", 13.5, 1.5, ""),
+    ("nota", 5.5, 2.0, "Diario de Elena (1974)"), ("escalera", 1.5, 9.5, "")]
+
+# el sótano no se mueve: solo llegan a otro sitio la escalera de la despensa (ahora junto a la pared oeste de la
+# cava) y el pasadizo del estudio (bajo el estudio nuevo); el sello 3 deja libre el pie de la escalera
+PLANTAS["sotano"]["marcas"] = [m for m in PLANTAS["sotano"]["marcas"] if m[0] not in ("escalera", "pasadizo", "sello")] + [
+    ("escalera", 20.5, 11.0, "Despensa ↑"), ("pasadizo", 11.5, 3.5, "Pasadizo al estudio del padre"), ("sello", 22.5, 9.5, "Sello 3")]
+# por fuera: la casa ocupa 14 × 11 casillas centrada en su sitio de antes; el porche sigue en la fachada sur
+PLANTAS["exterior"]["zonas"] = [(("MANSIÓN VICTORIANA", "edificio", 37, 31, 14, 11) if z[0] == "MANSIÓN VICTORIANA" else
+    (("Porche", "camino", 37, 42, 14, 2) if z[0] == "Porche" else z)) for z in PLANTAS["exterior"]["zonas"]]
+PLANTAS["exterior"]["marcas"] = [(("puerta", 45.5, 31, "Puerta trasera") if (m[0] == "puerta" and "trasera" in m[3]) else m) for m in PLANTAS["exterior"]["marcas"]]
+
+PLANTAS["baja"]["origen"] = [37, 31]; PLANTAS["baja"]["nivel"] = 0
+PLANTAS["alta"]["origen"] = [37, 31]; PLANTAS["alta"]["nivel"] = 1
+PLANTAS["atico"]["origen"] = [37, 31]; PLANTAS["atico"]["nivel"] = 2
 PLANTAS["sotano"]["origen"] = [30, 30]; PLANTAS["sotano"]["nivel"] = -1
 json.dump(PLANTAS, open(os.path.join(OUT, "plano.json"), "w"), ensure_ascii=False, indent=1)
 

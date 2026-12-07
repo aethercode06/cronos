@@ -722,8 +722,22 @@ func _comedor(r: Dictionary) -> void:
 	var W: float = r.rect.size.x
 	var D: float = r.rect.size.y
 	var mz := 4.5
-	_en(r, "dining_table", 3.7, mz, 0.0)
-	_en(r, "dining_table", 5.95, mz, 0.0)
+	var mesa1 := _en(r, "dining_table", 3.7, mz, 0.0)
+	var mesa2 := _en(r, "dining_table", 5.95, mz, 0.0)
+	if mesa1 == null and mesa2 == null:
+		# en una sala más pequeña o con las puertas en otro sitio, la mesa va donde quepa (un comedor sin mesa no
+		# tiene sentido): se prueba por la sala, de más centrado a menos
+		_sin_ajuste = true
+		var W0: float = r.rect.size.x
+		var D0: float = r.rect.size.y
+		for fz in [0.45, 0.4, 0.55, 0.35, 0.6, 0.3, 0.65]:
+			for fx in [0.5, 0.42, 0.58, 0.35, 0.65]:
+				mesa1 = _en(r, "dining_table", W0 * fx, D0 * fz, 0.0)
+				if mesa1:
+					break
+			if mesa1:
+				break
+		_sin_ajuste = false
 	for k in 4:
 		var x := 2.95 + k * 1.12
 		_en(r, "dining_chair_02", x, mz - 1.05, 0.0)
@@ -743,15 +757,14 @@ func _comedor(r: Dictionary) -> void:
 	_en(r, "tea_set_01", 4.85, mz, 0.0, 0.8, t, false)
 	_en(r, "coti_bread_in_basket", 4.2, mz + 0.15, 0.4, 1.0, t, false)
 	_en(r, "wine_bottles_01", 5.6, mz - 0.1, 0.3, 0.8, t, false)
-	# mantel blanco sobre las dos mesas y un cubierto completo en cada sitio (también donde falta la silla)
-	_mantel(Vector3(r.rect.position.x + 4.825, float(r.y) + t, r.rect.position.y + mz), Vector2(4.75, 1.62))
+	# mantel blanco y un cubierto completo en cada sitio: van COLGANDO de cada mesa (son hijos suyos). Antes se ponían
+	# en el sitio de la mesa en la sala grande de antes, y si la mesa no cabía o la limpieza la movía o la quitaba,
+	# el mantel y los platos se quedaban flotando en el aire (lo vio el usuario).
 	var tt := t + 0.004
-	for k in 4:
-		var x := 2.95 + k * 1.12
-		_cubierto(Vector3(r.rect.position.x + x, float(r.y) + tt, r.rect.position.y + mz - 0.45), Vector3(0, 0, 1))
-		_cubierto(Vector3(r.rect.position.x + x, float(r.y) + tt, r.rect.position.y + mz + 0.45), Vector3(0, 0, -1))
-	_cubierto(Vector3(r.rect.position.x + 2.8, float(r.y) + tt, r.rect.position.y + mz), Vector3(1, 0, 0))
-	_cubierto(Vector3(r.rect.position.x + 6.9, float(r.y) + tt, r.rect.position.y + mz), Vector3(-1, 0, 0))
+	if mesa1:
+		_vestir_mesa(mesa1, [-1.0] if mesa2 else [-1.0, 1.0])
+	if mesa2:
+		_vestir_mesa(mesa2, [1.0] if mesa1 else [-1.0, 1.0])
 	# fuentes en el centro
 	_en(r, "obj_elegant_victorian_porcelan_t", 4.1, mz - 0.05, 0.6, 1.0, tt, false)
 	_en(r, "obj_cup_and_plate", 5.25, mz + 0.12, 0.0, 1.0, tt, false)
@@ -2273,38 +2286,62 @@ func _mats_mesa() -> void:
 	_m_copa.rim = 0.6
 	_m_copa.cull_mode = BaseMaterial3D.CULL_DISABLED
 
-## Mantel de hilo: tapa y faldones que caen por los cuatro lados.
-func _mantel(c: Vector3, tam: Vector2) -> void:
+## Mantel de hilo: tapa y faldones que caen por los cuatro lados. Con «padre», en su espacio (va con él).
+func _mantel(c: Vector3, tam: Vector2, padre: Node3D = null) -> void:
 	var caida := 0.32
-	m.box(Vector3(tam.x, 0.006, tam.y), c + Vector3(0, 0.003, 0), m._mat.sabana, false, null, false)
+	m.box(Vector3(tam.x, 0.006, tam.y), c + Vector3(0, 0.003, 0), m._mat.sabana, false, padre, false)
 	for sgn in [-1.0, 1.0]:
-		m.box(Vector3(tam.x, caida, 0.008), c + Vector3(0, -caida * 0.5, sgn * tam.y * 0.5), m._mat.sabana, false, null, false)
-		m.box(Vector3(0.008, caida, tam.y), c + Vector3(sgn * tam.x * 0.5, -caida * 0.5, 0), m._mat.sabana, false, null, false)
+		m.box(Vector3(tam.x, caida, 0.008), c + Vector3(0, -caida * 0.5, sgn * tam.y * 0.5), m._mat.sabana, false, padre, false)
+		m.box(Vector3(0.008, caida, tam.y), c + Vector3(sgn * tam.x * 0.5, -caida * 0.5, 0), m._mat.sabana, false, padre, false)
+
+## Mantel y cubiertos de una mesa de comedor, como hijos de la mesa (se mueven y se quitan con ella).
+## «cabeceras»: en qué extremos (−1 / +1 a lo largo de la mesa) se pone también un cubierto.
+func _vestir_mesa(mesa: Node3D, cabeceras: Array) -> void:
+	# lo que cuelga de la mesa no se fusiona con lo estático: si la mesa se mueve o se quita, se va con ella
+	mesa.set_meta("dyn", true)
+	var tam := m._prop_size("dining_table")
+	# el lado largo de la mesa (el modelo puede venir a lo largo de x o de z)
+	var largo_x := tam.x >= tam.z
+	var lx := tam.x if largo_x else tam.z
+	var lz := tam.z if largo_x else tam.x
+	var ej := Vector3(1, 0, 0) if largo_x else Vector3(0, 0, 1)
+	var tr := Vector3(0, 0, 1) if largo_x else Vector3(1, 0, 0)
+	var arriba := tam.y
+	_mantel(Vector3(0, arriba, 0), Vector2(lx + 0.06, lz + 0.06) if largo_x else Vector2(lz + 0.06, lx + 0.06), mesa)
+	var y := arriba + 0.004
+	var n := maxi(1, int(lx / 1.0))
+	for k in n:
+		var u := (float(k) + 0.5) / float(n) - 0.5
+		_cubierto(ej * u * lx + tr * (lz * 0.5 - 0.3) + Vector3(0, y, 0), -tr, mesa)
+		_cubierto(ej * u * lx - tr * (lz * 0.5 - 0.3) + Vector3(0, y, 0), tr, mesa)
+	for c in cabeceras:
+		_cubierto(ej * float(c) * (lx * 0.5 - 0.25) + Vector3(0, y, 0), -ej * float(c), mesa)
 
 ## Un cubierto completo: bajoplato dorado, plato de porcelana, tenedor a la izquierda, cuchillo y cuchara a la derecha,
 ## servilleta doblada, copa de vino y vaso de agua de cristal. «hacia» apunta del comensal al centro de la mesa.
-func _cubierto(p: Vector3, hacia: Vector3) -> void:
+## Con «padre», todo va en su espacio.
+func _cubierto(p: Vector3, hacia: Vector3, padre: Node3D = null) -> void:
 	_mats_mesa()
 	var der := Vector3(-hacia.z, 0, hacia.x)
 	var yaw := atan2(hacia.x, hacia.z)
-	m.cyl(0.155, 0.155, 0.008, p + Vector3(0, 0.004, 0), m._mat.oro, null, 24)
-	m.cyl(0.125, 0.1, 0.018, p + Vector3(0, 0.017, 0), _m_porcelana, null, 24)
+	m.cyl(0.155, 0.155, 0.008, p + Vector3(0, 0.004, 0), m._mat.oro, padre, 24)
+	m.cyl(0.125, 0.1, 0.018, p + Vector3(0, 0.017, 0), _m_porcelana, padre, 24)
 	if rng.randf() < 0.5:
-		m.cyl(0.085, 0.07, 0.03, p + Vector3(0, 0.041, 0), _m_porcelana, null, 20)
+		m.cyl(0.085, 0.07, 0.03, p + Vector3(0, 0.041, 0), _m_porcelana, padre, 20)
 	for piezas in [[-0.19, 0.17, 0.016], [0.19, 0.2, 0.014], [0.235, 0.17, 0.02]]:
-		var b := m.box(Vector3(float(piezas[2]), 0.005, float(piezas[1])), p + der * float(piezas[0]) + Vector3(0, 0.003, 0), _m_plata, false, null, false)
+		var b := m.box(Vector3(float(piezas[2]), 0.005, float(piezas[1])), p + der * float(piezas[0]) + Vector3(0, 0.003, 0), _m_plata, false, padre, false)
 		b.rotation.y = yaw
-	var serv := m.box(Vector3(0.11, 0.03, 0.15), p - der * 0.31 + Vector3(0, 0.015, 0), m._mat.sabana, false, null, false)
+	var serv := m.box(Vector3(0.11, 0.03, 0.15), p - der * 0.31 + Vector3(0, 0.015, 0), m._mat.sabana, false, padre, false)
 	serv.rotation.y = yaw + rng.randf_range(-0.1, 0.1)
 	for vaso in [[0.17, 0.2, true], [0.06, 0.24, false]]:
 		var q: Vector3 = p + der * float(vaso[0]) + hacia * float(vaso[1])
 		var piezas_copa: Array[MeshInstance3D] = []
 		if vaso[2]:
-			piezas_copa.append(m.cyl(0.032, 0.034, 0.004, q + Vector3(0, 0.002, 0), _m_copa, null, 16))
-			piezas_copa.append(m.cyl(0.004, 0.004, 0.085, q + Vector3(0, 0.046, 0), _m_copa, null, 8))
-			piezas_copa.append(m.cyl(0.036, 0.022, 0.075, q + Vector3(0, 0.125, 0), _m_copa, null, 16))
+			piezas_copa.append(m.cyl(0.032, 0.034, 0.004, q + Vector3(0, 0.002, 0), _m_copa, padre, 16))
+			piezas_copa.append(m.cyl(0.004, 0.004, 0.085, q + Vector3(0, 0.046, 0), _m_copa, padre, 8))
+			piezas_copa.append(m.cyl(0.036, 0.022, 0.075, q + Vector3(0, 0.125, 0), _m_copa, padre, 16))
 		else:
-			piezas_copa.append(m.cyl(0.034, 0.03, 0.1, q + Vector3(0, 0.05, 0), _m_copa, null, 16))
+			piezas_copa.append(m.cyl(0.034, 0.03, 0.1, q + Vector3(0, 0.05, 0), _m_copa, padre, 16))
 		for pc in piezas_copa:
 			pc.set_meta("dyn", true)
 			pc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

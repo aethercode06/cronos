@@ -226,9 +226,9 @@ func empezar_forcejeo() -> void:
 		_forcejeo = 2.8
 	_toques = 0
 	_forcejeo = maxf(_forcejeo, 2.4)
-	j.bar_rit.visible = true
-	j.bar_rit.value = 0.0
-	j.message("¡FORCEJEA! ¡MACHACA USAR!", 2.4)
+	# sin barra: el rojo de los bordes se va apagando a medida que te zafas
+	j.vig_mat.set_shader_parameter("red", 1.0)
+	j.message("¡FORCEJEA! ¡TOCA USAR SIN PARAR!", 2.4)
 	if arma != "":
 		_ver_arma(true)
 
@@ -353,12 +353,11 @@ func tick(delta: float) -> void:
 				_mano.position.z = -0.6
 		if _mano:
 			_mano.position.z = lerpf(_mano.position.z, -0.45, minf(1.0, delta * 10.0))
-		j.bar_rit.value = float(_toques) / float(_necesarios) * 100.0
+		j.vig_mat.set_shader_parameter("red", 1.0 - 0.85 * clampf(float(_toques) / float(_necesarios), 0.0, 1.0))
 		if _toques >= _necesarios:
 			_forcejeo = 0.0
 			_ganar_forcejeo()
 		elif _forcejeo <= 0.0:
-			j.bar_rit.visible = false
 			_ver_arma(false)
 			j._morir_atrapada()
 		return
@@ -393,7 +392,7 @@ func tick(delta: float) -> void:
 
 func _ganar_forcejeo() -> void:
 	var e: ZarekElena = j.elena
-	j.bar_rit.visible = false
+	j.vig_mat.set_shader_parameter("red", 0.0)
 	j.sound_at("carne" if ZarekSonido.hay("carne") else "aplastar", e.global_position + Vector3(0, 1.3, 0), 2.0)
 	j.sound_at("damian_rugido", e.global_position + Vector3(0, 1.6, 0), 4.0)
 	Aether.flash(Color(0.5, 0.0, 0.0), 0.3)

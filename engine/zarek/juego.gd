@@ -244,7 +244,7 @@ func _ready() -> void:
 	await mansion.crear_impostores()
 	for l in mansion.lamps:
 		mansion.set_lamp(l, true)
-	respawn_pos = mansion.cell_to_world("baja", 9.0, 11.2)
+	respawn_pos = mansion.cell_to_world("baja", 7.5, 10.2)
 	player = AetherPlayerFP.new()
 	add_child(player)
 	player.collision_mask = 3 | 8 | ZarekMansion.CAPA_BORDE  # suelo/paredes + puertas + objetos con física + bordes de escalera
@@ -336,8 +336,12 @@ func _ready() -> void:
 		["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
 		["disparar", "DISPARAR", Vector2(-470, -150), 60.0],
 		["golpear", "GOLPEAR", Vector2(-470, -300), 64.0],
+		# segundo botón con nombre que sale solo cuando hay otra cosa que hacer con lo que tienes delante
+		# (ATRANCAR una puerta, colgar LATAS, ROMPER un cristal): antes era «mantén USAR» y no se entendía
+		["extra", "", Vector2(-330, -420), 56.0],
 	]
 	add_child(touch)
+	touch.set_visible_button("extra", false)
 	tut = ZarekTutorial.new()
 	tut.j = self
 	add_child(tut)
@@ -360,7 +364,7 @@ func _ready() -> void:
 
 # ---------------- preparación ----------------
 func _inputs() -> void:
-	var map := {"usar": [KEY_E, KEY_ENTER], "linterna": [KEY_F], "sal": [KEY_Q], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "disparar": [KEY_R], "golpear": [KEY_G, KEY_V], "diario": [KEY_TAB, KEY_M]}
+	var map := {"usar": [KEY_E, KEY_ENTER], "extra": [KEY_X], "linterna": [KEY_F], "sal": [KEY_Q], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "disparar": [KEY_R], "golpear": [KEY_G, KEY_V], "diario": [KEY_TAB, KEY_M]}
 	for a in map:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
@@ -1249,14 +1253,19 @@ func start_game(quick := false) -> void:
 	_empezar_suceso()
 	sup.foto_inicial()
 	var con_tutorial := ZarekTutorial.toca(self) and not autotest and not shots and not has_meta("bot")
+	if huida.encadenada and huida.ancla != Vector3.INF:
+		# lo primero que ve: la cadena del tobillo (antes no se decía hasta pasados 5 s y, al no poder andar, parecía
+		# que el juego se había trabado)
+		mirar_hacia(huida.ancla + Vector3(0, 0.1, 0), 1.2)
+		sound_at("cadenas", huida.ancla + Vector3(0, 0.2, 0), -4.0)
+		player.shake(1.5)
+		message("Tengo el tobillo encadenado a una argolla del suelo.\nTengo que soltarme… sin hacer ruido.", 4.0)
+		await get_tree().create_timer(4.3).timeout
 	if con_tutorial:
 		tut.empezar()
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.3).timeout
 	var sc: Array = ZarekNoches.SUCESOS[suceso]
 	message(String(sc[0]) + "\n" + String(sc[1]), 4.5)
-	await get_tree().create_timer(4.8).timeout
-	if not con_tutorial:
-		message("Tengo el tobillo encadenado al suelo. Tengo que soltarme… sin hacer ruido.", 3.5)
 
 func _restart() -> void:
 	get_tree().paused = false
@@ -1812,8 +1821,11 @@ func _play(delta: float) -> void:
 	_hallucinations(delta)
 	_ghost_update(delta)
 	_interact_prompt()
+	_accion_tick(delta)
 	if Input.is_action_just_pressed("usar"):
 		_use()
+	if Input.is_action_just_pressed("extra"):
+		_use_extra()
 	if Input.is_action_just_pressed("linterna") and hidden_in.is_empty() and state == "juego":
 		# sin pilas (o con la vela ya encendida), el botón LUZ es la vela
 		if (battery <= 0.0 or sup.vela_encendida > 0.0) and sup.encender_vela():
@@ -2093,22 +2105,29 @@ func _target() -> Dictionary:
 			return {"kind": "nada", "text": "Le he encerrado ahí dentro. Ni se me ocurre abrir."}
 		if float(d.get("barricada", 0.0)) > 0.0:
 			return {"kind": "atrancada", "obj": d, "text": "USAR: quitar los tablones"}
+		# USAR siempre abre o cierra (agachada, sin ruido); lo demás que se puede hacer con la puerta va en el
+		# segundo botón, con su nombre (antes era «mantén USAR» y otros objetivos le quitaban el sitio a la puerta)
+		var accion_p := ("cerrar" if d.open else "abrir") + (" sin ruido" if player.crouching else " la puerta")
+		if not d.open and player.crouching and not d.has("pivot2"):
+			return {"kind": "puerta", "obj": d, "text": "USAR: %s  ·  MIRAR: por la cerradura" % accion_p, "extra": "mirar", "extra_txt": "MIRAR"}
 		if not d.open and tablones > 0:
-			return {"kind": "puerta", "obj": d, "text": "USAR: abrir · MANTÉN USAR: atrancar (tablones: %d)" % tablones}
-		if d.get("entre", false):
-			return {"kind": "puerta", "obj": d, "text": "USAR: abrir de golpe (cruje) · MANTÉN USAR: abrir despacio, sin ruido"}
+			return {"kind": "puerta", "obj": d, "text": "USAR: %s  ·  ATRANCAR: clavar tablones (%d)" % [accion_p, tablones], "extra": "atrancar", "extra_txt": "ATRANCAR"}
+		if not d.open and not d.locked:
+			var mueble := sup._mueble_cerca(pp)
+			if mueble:
+				return {"kind": "puerta", "obj": d, "mueble": mueble, "text": "USAR: %s  ·  EMPUJAR: el mueble contra la puerta" % accion_p, "extra": "empujar", "extra_txt": "EMPUJAR"}
 		if d.open and inter.latas > 0:
-			return {"kind": "puerta", "obj": d, "text": "USAR: cerrar la puerta · MANTÉN USAR: colgar latas (%d)" % inter.latas}
-		return {"kind": "puerta", "obj": d, "text": "USAR: " + ("cerrar la puerta" if d.open else "abrir la puerta · mantén: sin ruido")}
+			return {"kind": "puerta", "obj": d, "text": "USAR: %s  ·  LATAS: colgarlas en la puerta (%d)" % [accion_p, inter.latas], "extra": "latas", "extra_txt": "LATAS"}
+		return {"kind": "puerta", "obj": d, "text": "USAR: " + accion_p}
 	var el: ZarekElectricidad = mansion.electricidad
 	if el and el.cuadro_cerca(pp):
 		if not el.corriente:
-			return {"kind": "cuadro", "text": "MANTÉN USAR: subir la palanca general del cuadro eléctrico"}
+			return {"kind": "cuadro", "text": "USAR: subir la palanca general del cuadro eléctrico"}
 		return {"kind": "nada", "text": "El cuadro eléctrico de la casa. Zumba y huele a quemado."}
 	var mr := ZarekRegistro.cerca(muebles_reg, pp, player.look_dir())
 	if not mr.is_empty():
 		if String(mr.tipo) != "" and not mr.hecho:
-			return {"kind": "registrar", "obj": mr, "text": "MANTÉN USAR: registrar " + {"cajon": "los cajones", "puerta": "el armario", "tapa": "el baúl"}.get(String(mr.tipo), "")}
+			return {"kind": "registrar", "obj": mr, "text": "USAR: registrar " + {"cajon": "los cajones", "puerta": "el armario", "tapa": "el baúl"}.get(String(mr.tipo), "")}
 		if String(mr.ruido) != "":
 			return {"kind": "ruido_obj", "obj": mr, "text": "USAR: " + {"grifo": "abrir el grifo", "cisterna": "tirar de la cadena", "piano": "tocar una tecla del piano"}.get(String(mr.ruido), "") + " (hace ruido)"}
 	if el:
@@ -2247,15 +2266,28 @@ func _colocar_lbl_sala() -> void:
 	lbl_sala.position.y = lerpf(lbl_sala.position.y, y, 0.35) if lbl_sala.modulate.a > 0.05 else y
 
 func _interact_prompt() -> void:
+	if accion_txt != "":
+		# haciendo algo: se dice qué (sin barra de progreso)
+		lbl_prompt.text = accion_txt
+		if touch:
+			touch.set_visible_button("extra", false)
+		return
 	var t := _target()
 	lbl_prompt.text = str(t.get("text", ""))
+	if touch:
+		var ex := str(t.get("extra", ""))
+		touch.set_visible_button("extra", ex != "" and state == "juego")
+		if ex != "":
+			touch.set_label("extra", str(t.get("extra_txt", "")))
 	match str(t.get("kind", "")):
 		"armario":
 			_consejo("esconder", "Pulsa USAR para esconderte.\nSi se acerca mientras estás dentro, MANTÉN LUZ para contener la respiración (sin pasarte: acabarás jadeando).")
 		"registrar":
-			_consejo("registrar", "MANTÉN USAR para registrar muebles: hay pilas, bengalas, llaves de salas cerradas… y secretos de la familia que se guardan para siempre.")
+			_consejo("registrar", "Toca USAR para registrar muebles: hay pilas, bengalas, llaves de salas cerradas… y secretos de la familia que se guardan para siempre.")
 		"puerta":
-			_consejo("puerta2", "USAR abre la puerta de golpe (cruje). MANTÉN USAR para abrirla despacio, sin ruido.\nCon tablones, MANTÉN USAR para atrancarla.")
+			_consejo("puerta3", "Un toque en USAR abre o cierra la puerta. De pie cruje y él lo oye; AGACHADA se abre despacio, sin ruido.\nTambién se abre si andas contra ella.")
+			if str(t.get("extra", "")) == "atrancar":
+				_consejo("atrancar", "Con tablones, el botón ATRANCAR clava la puerta cerrada. Aguanta un rato… no mucho.")
 		"fonografo":
 			_consejo("fonografo", "El fonógrafo lo atrae hasta aquí. Ponlo y vete a otra parte… pero no abuses: aprende.")
 
@@ -2302,6 +2334,9 @@ func _consejos_tick(delta: float) -> void:
 		_consejo("bengala", "Si está a punto de alcanzarte, una BENGALA lo aparta unos segundos.")
 
 func _use() -> void:
+	# mientras se hace algo (forzar un candado, registrar un cajón…) los toques no lo reinician
+	if accion_txt != "":
+		return
 	var t := _target()
 	match str(t.get("kind", "")):
 		"salir":
@@ -2354,7 +2389,7 @@ func _use() -> void:
 				message("Las llaves de su camioneta. Está en la cochera, junto a la casa.\n" + ("Me falta gasolina." if not huida.tiene.get("gasolina", false) else "Tengo gasolina: podemos irnos."), 4.0)
 			elif k.kind == "tablon":
 				tablones += 1
-				message("Tablones y clavos. Puedo atrancar una puerta (mantén USAR en una puerta cerrada).", 3.5)
+				message("Tablones y clavos. Puedo atrancar una puerta cerrada (botón ATRANCAR).", 3.5)
 			else:
 				salt += 1
 				message("Una bengala. Su luz lo ciega.", 2.0)
@@ -2364,21 +2399,10 @@ func _use() -> void:
 		"armario":
 			_enter_wardrobe(t.obj)
 		"puerta":
-			if t.obj.open and inter.latas > 0:
-				# toque: cerrar; mantener: colgar las latas (lo resuelve ZarekInteraccion)
-				inter.empezar_hold({"que": "latas", "obj": t.obj})
-			elif not t.obj.open and (t.obj.get("entre", false) or tablones <= 0):
-				# cerrada: un toque la abre del todo (cruje), mantener la abre despacio sin ruido
-				_puerta_hold = t.obj
-				_puerta_modo = "despacio"
-				_t_hold = 0.0
-			elif not t.obj.open and tablones > 0:
-				# cerrada y con tablones: un toque la abre, mantener la atranca (se resuelve en _puerta_tick)
-				_puerta_hold = t.obj
-				_puerta_modo = "atrancar"
-				_t_hold = 0.0
-			else:
-				_mover_puerta(t.obj)
+			# un toque y se abre (o se cierra) al momento; agachada, despacio y sin ruido. Antes, dejar el dedo un
+			# poco más de 0,4 s sacaba una barra («abrir despacio») y, si se soltaba antes de 2 s, no pasaba nada:
+			# las puertas parecían rotas.
+			_mover_puerta(t.obj)
 		"atrancada":
 			var tenia_tablas: bool = not t.obj.has("mueble")
 			mansion.desatrancar(t.obj)
@@ -2461,10 +2485,13 @@ func _use() -> void:
 		"cuadro":
 			_cuadro_hold = true
 			_t_cuadro = 0.0
+			var cpos: Vector3 = mansion.electricidad.cuadro.pos if not mansion.electricidad.cuadro.is_empty() else Vector3.INF
+			accion_empieza("Subiendo la palanca general…", cpos)
 		"registrar":
 			_reg_hold = t.obj
 			_t_reg = 0.0
 			sound_at("cajon_abrir", (t.obj.pos as Vector3) + Vector3(0, 0.6, 0), -10.0)
+			accion_empieza({"cajon": "Registrando los cajones…", "puerta": "Registrando el armario…", "tapa": "Registrando el baúl…"}.get(String(t.obj.tipo), "Registrando…"), (t.obj.pos as Vector3) + Vector3(0, 0.6, 0))
 		"ruido_obj":
 			var ro: Dictionary = t.obj
 			var k := str(ro.pos)
@@ -2558,6 +2585,7 @@ func _take_seal(s: Dictionary) -> void:
 		"rueda": "Una rueda de repuesto. Puede valer para mi coche.",
 		"gato": "Un gato. Con la rueda, puedo cambiar la que me rajó.",
 		"cuerda": "Una cuerda gruesa. Con algo que se agarre arriba, podría trepar el muro.",
+		"manta": "Una manta de lana gruesa. Echada sobre el alambre de espino de lo alto del muro, podré pasar sin rajarme.",
 		"garfio": "Un garfio de hierro. Atado a una cuerda, me subiría al muro.",
 		"bateria": "La batería de su camioneta. Por eso no la dejaba aparcada sin más."}.get(tipo, _obj_msg(s))
 	message(txt, 3.5)
@@ -2575,43 +2603,107 @@ func _obj_msg(s: Dictionary) -> String:
 	var n := String(ZarekMansion.NOMBRE_OBJETO.get(s.get("tipo", ""), "otro objeto"))
 	return "Tengo " + n + "."
 
-## Toque en una puerta cerrada: se abre. Mantener 1,4 s: se clava con tablones (gasta uno).
+## Atrancar una puerta cerrada con tablones (botón ATRANCAR): empieza con un toque y se clava sola en 1,4 s, a
+## martillazos que se oyen; alejarse lo deja a medias.
 func _puerta_tick(delta: float) -> void:
 	if _puerta_hold.is_empty():
 		return
 	var d := _puerta_hold
-	if _puerta_modo == "despacio" and Input.is_action_pressed("usar") and d.pos.distance_to(player.global_position) < 2.4:
-		_t_hold += delta
-		if _t_hold > 0.4:
-			bar_rit.visible = true
-			bar_rit.value = (_t_hold - 0.4) / 1.8 * 100.0
-		if _t_hold >= 2.2:
-			_puerta_hold = {}
-			bar_rit.visible = false
-			mansion.set_door(d, true)
-			d["rigidez"] = 1.2
-			d["freno"] = 2.0
-			sound_at("puerta_crujido", d.pos + Vector3(0, 1.1, 0), -24.0)
-			enc.al_abrir_puerta(d)
-			_consejo("despacio", "Mantener USAR en una puerta la abre despacio, sin hacer ruido. De un toque se abre rápido, pero cruje y él lo oye.")
+	if not accion_sigue() or d.open:
+		_puerta_hold = {}
+		accion_fin()
 		return
-	if Input.is_action_pressed("usar") and d.pos.distance_to(player.global_position) < 2.4:
-		_t_hold += delta
-		bar_rit.visible = true
-		bar_rit.value = _t_hold / 1.4 * 100.0
-		if _t_hold >= 1.4:
-			_puerta_hold = {}
-			bar_rit.visible = false
-			tablones -= 1
-			mansion.atrancar(d, 7.0)
-			sound_at("golpe_madera", d.pos + Vector3(0, 1.2, 0), 2.0)
-			elena.hear(player.global_position, 9.0)
-			message("Puerta atrancada. Aguantará un poco… no mucho.", 2.5)
+	_t_hold += delta
+	if fmod(_t_hold, 0.35) < delta:
+		sound_at("golpe_madera", d.pos + Vector3(0, 1.2, 0), -6.0)
+		player.shake(0.6)
+	if _t_hold >= 1.4:
+		_puerta_hold = {}
+		accion_fin()
+		tablones -= 1
+		mansion.atrancar(d, 7.0)
+		sound_at("golpe_madera", d.pos + Vector3(0, 1.2, 0), 2.0)
+		elena.hear(player.global_position, 9.0)
+		message("Puerta atrancada. Aguantará un poco… no mucho.", 2.5)
+
+## El segundo botón (con nombre): lo que se puede hacer además de USAR con lo que se tiene delante.
+func _use_extra() -> void:
+	if accion_txt != "" or state != "juego" or not hidden_in.is_empty():
 		return
-	_puerta_hold = {}
-	bar_rit.visible = false
-	if _t_hold < 0.4:
-		_mover_puerta(d)
+	var t := _target()
+	match str(t.get("extra", "")):
+		"atrancar":
+			if tablones > 0 and not t.obj.open:
+				_puerta_hold = t.obj
+				_t_hold = 0.0
+				accion_empieza("Clavando tablones en la puerta…", (t.obj.pos as Vector3) + Vector3(0, 1.2, 0))
+		"latas":
+			inter.empezar_hold({"que": "latas", "obj": t.obj})
+		"romper":
+			sig.empezar_hold({"que": "romper", "obj": t.obj})
+		"mirar":
+			inter.usar({"que": "cerradura", "obj": t.obj})
+		"empujar":
+			if is_instance_valid(t.get("mueble")):
+				sup.empezar_hold({"que": "empujar", "obj": [t.obj, t.mueble]})
+
+## ---------------- acciones de un toque (sin barras) ----------------
+## (dic 2026) Lo que antes había que hacer MANTENIENDO USAR mientras se llenaba una barra (forzar el candado,
+## registrar un cajón, cambiar la rueda, abrir un cepo…) ahora empieza con un toque y se hace solo, con su sonido y
+## la vista yendo hacia lo que se toca, como una animación corta. Alejarse lo deja a medias (otro toque lo empieza
+## de nuevo). El usuario veía la barra como una pantalla de «cargando» y no entendía qué pasaba.
+var accion_txt := ""
+var _acc_pos := Vector3.INF
+var _acc_mira := Vector3.INF
+var _t_acc := 0.0
+func accion_empieza(txt: String, mira := Vector3.INF) -> void:
+	accion_txt = txt
+	_acc_pos = player.global_position
+	_acc_mira = mira
+	_t_acc = 0.0
+	if touch:
+		touch.set_visible_button("extra", false)
+
+## ¿Sigue haciéndolo? Sí mientras no se aleje (el cepo y la cadena no dejan moverse: siguen).
+func accion_sigue() -> bool:
+	if accion_txt == "" or state != "juego":
+		return false
+	var pp := player.global_position
+	return Vector2(pp.x - _acc_pos.x, pp.z - _acc_pos.z).length() < 0.75
+
+func accion_fin() -> void:
+	accion_txt = ""
+	_acc_pos = Vector3.INF
+	_acc_mira = Vector3.INF
+
+## La vista va sola hacia un punto durante un momento (al despertar encadenada, al pisar un cepo…).
+var _mira_libre := Vector3.INF
+var _t_mira_libre := 0.0
+func mirar_hacia(p: Vector3, dur := 0.8) -> void:
+	_mira_libre = p
+	_t_mira_libre = dur
+
+func _accion_tick(delta: float) -> void:
+	if _t_mira_libre > 0.0:
+		_t_mira_libre -= delta
+		_girar_vista(_mira_libre, delta, 5.0)
+	if accion_txt == "":
+		return
+	_t_acc += delta
+	# los primeros instantes la vista va sola hacia lo que se toca (el candado del tobillo, el cajón, la rueda…)
+	if _acc_mira != Vector3.INF and _t_acc < 0.55:
+		_girar_vista(_acc_mira, delta, 8.0)
+
+func _girar_vista(p: Vector3, delta: float, rapidez: float) -> void:
+	if player.frozen or p == Vector3.INF:
+		return
+	var d := p - player.camera.global_position
+	if Vector2(d.x, d.z).length() < 0.05:
+		return
+	var yaw := atan2(-d.x, -d.z)
+	var pitch := clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.25, 1.0)
+	var k := minf(1.0, delta * rapidez)
+	player.set_look(lerp_angle(player._yaw, yaw, k), lerpf(player._pitch, pitch, k))
 
 ## ---------------- electricidad: cortes de luz, el cuadro del sótano y Damián apagando salas ----------------
 var _cuadro_hold := false
@@ -2644,13 +2736,11 @@ func _registro_tick(delta: float) -> void:
 	if _reg_hold.is_empty():
 		return
 	var x := _reg_hold
-	if Input.is_action_pressed("usar") and (x.pos as Vector3).distance_to(player.global_position) < 2.6:
+	if accion_sigue() and (x.pos as Vector3).distance_to(player.global_position) < 2.6:
 		_t_reg += delta
-		bar_rit.visible = true
-		bar_rit.value = _t_reg / 1.1 * 100.0
-		if _t_reg >= 1.1:
+		if _t_reg >= 0.9:
 			_reg_hold = {}
-			bar_rit.visible = false
+			accion_fin()
 			ZarekRegistro.abrir(mansion, x)
 			if brazos:
 				brazos.accion("cajon")
@@ -2691,21 +2781,22 @@ func _registro_tick(delta: float) -> void:
 						message(NADA_CAJON[randi() % NADA_CAJON.size()], 2.5)
 		return
 	_reg_hold = {}
-	bar_rit.visible = false
+	accion_fin()
 
 func _electricidad(delta: float) -> void:
 	var el: ZarekElectricidad = mansion.electricidad
 	if el == null:
 		return
-	# subir la palanca general: 2 s manteniendo USAR, chispas y ruido (te puede oír)
+	# subir la palanca general: un toque y 1,6 s forcejeando con ella, chispas y ruido (te puede oír)
 	if _cuadro_hold:
-		if Input.is_action_pressed("usar") and el.cuadro_cerca(player.global_position, 2.2):
+		if accion_sigue() and el.cuadro_cerca(player.global_position, 2.2):
 			_t_cuadro += delta
-			bar_rit.visible = true
-			bar_rit.value = _t_cuadro / 2.0 * 100.0
-			if _t_cuadro >= 2.0:
+			if fmod(_t_cuadro, 0.5) < delta:
+				sound_at("impacto_metal" if ZarekSonido.hay("impacto_metal") else "golpe_madera", (el.cuadro.pos as Vector3), -10.0)
+				player.shake(0.5)
+			if _t_cuadro >= 1.6:
 				_cuadro_hold = false
-				bar_rit.visible = false
+				accion_fin()
 				el.devolver()
 				var cp: Vector3 = el.cuadro.pos
 				sound_at("golpe_madera", cp, 0.0)
@@ -2715,7 +2806,7 @@ func _electricidad(delta: float) -> void:
 				message("La luz volvió… pero el golpe de la palanca se oyó en toda la casa.", 3.0)
 		else:
 			_cuadro_hold = false
-			bar_rit.visible = false
+			accion_fin()
 	# a veces, él vuelve a cortar la luz (una vez por partida, además del corte del tercer objeto)
 	if el.corriente and state == "juego" and entered:
 		_t_corte_azar -= delta
@@ -2763,20 +2854,29 @@ func _mover_puerta(d: Dictionary) -> void:
 	var cerca: Vector3 = d.pos + Vector3(0, 1.1, 0)
 	if brazos and not brazos.ocupada():
 		brazos.accion("empujar")
+	# agachada: despacio y sin ruido (antes había que mantener USAR 2 s con una barra)
+	var sigilo: bool = player.crouching
 	if d.open:
 		mansion.set_door(d, false)
-		d["rigidez"] = 6.0
-		sound_at("puerta_cerrar", cerca, -6.0)
-		elena.hear(player.global_position, 3.0)
+		d["rigidez"] = 1.6 if sigilo else 6.0
+		if sigilo:
+			d["freno"] = 2.2
+		sound_at("puerta_cerrar", cerca, -22.0 if sigilo else -6.0)
+		elena.hear(player.global_position, 0.6 if sigilo else 3.0)
 	else:
 		# un toque y se abre del todo (antes el primero solo dejaba una rendija y había que volver a tocar:
-		# incómodo y te quedabas pegada a la hoja). Para abrir sin ruido: MANTÉN USAR (abrir despacio).
-		sound_at("pomo", cerca, -6.0)
+		# incómodo y te quedabas pegada a la hoja)
 		mansion.set_door(d, true)
-		d["rigidez"] = 7.0
-		d["freno"] = 4.8
-		sound_at("puerta_crujido", cerca, -4.0)
-		elena.hear(player.global_position, 6.0)
+		if sigilo:
+			d["rigidez"] = 1.2
+			d["freno"] = 2.0
+			sound_at("puerta_crujido", cerca, -24.0)
+		else:
+			sound_at("pomo", cerca, -6.0)
+			d["rigidez"] = 7.0
+			d["freno"] = 4.8
+			sound_at("puerta_crujido", cerca, -4.0)
+			elena.hear(player.global_position, 6.0)
 		enc.al_abrir_puerta(d)
 
 func _aliento_visible() -> bool:

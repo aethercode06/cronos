@@ -3,7 +3,7 @@ extends Node
 ## Tanda 4: moverse sin ruido (todo con su porqué, un consejo la primera vez y en el DIARIO):
 ## - LAS TRAMPAS DE DAMIÁN: él caza en su casa. Cables con campanillas a ras de suelo en algunos umbrales (si los
 ##   rozas, suenan y viene; agachada pasas por encima) y cepos escondidos entre la basura (te atrapan el pie: hay
-##   que abrirlos manteniendo USAR, gritas y te deja herida). Con la linterna se ven a tiempo; se pueden desarmar.
+##   que abrirlos con USAR, gritas y te deja herida). Con la linterna se ven a tiempo; se pueden desarmar.
 ## - ROMPER UNA VENTANA para salir al jardín: rápido, pero lo oye toda la casa (y a ella le enfurece) y, sin un arma
 ##   para golpear el cristal, te cortas.
 ## (Abrir puertas despacio y las escaleras que crujen están en juego.gd: `_puerta_tick` y `_on_step`.)
@@ -72,7 +72,9 @@ func _cepos(rng: RandomNumberGenerator, n: int) -> void:
 	var salas: Array = []
 	for r in m.rooms:
 		var lv := m.level_of(float(r.y) + 0.5)
-		if lv < -1 or lv > 2 or String(r.name) in ["Cuarto de huéspedes", "Capilla de la madre"] or not m.inside_house(Vector3((r.rect as Rect2).get_center().x, float(r.y), (r.rect as Rect2).get_center().y)):
+		# ni en la celda del principio ni en el matadero, donde despiertas cuando Damián te atrapa (el usuario
+		# «reaparecía» y se quedaba trabado en un cepo sin entender qué pasaba)
+		if lv < -1 or lv > 2 or String(r.name) in ["Cuarto de huéspedes", "Capilla de la madre", "Galería de servicio"] or not m.inside_house(Vector3((r.rect as Rect2).get_center().x, float(r.y), (r.rect as Rect2).get_center().y)):
 			continue
 		salas.append(r)
 	salas.shuffle()
@@ -81,6 +83,8 @@ func _cepos(rng: RandomNumberGenerator, n: int) -> void:
 			break
 		var p := ZarekTerror._sitio_libre(m, r, 0.6)
 		if p == Vector3.INF or p.distance_to(j.huida.ancla) < 8.0:
+			continue
+		if j.huida.matadero_pos != Vector3.INF and p.distance_to(j.huida.matadero_pos) < 10.0:
 			continue
 		var nodo: Node3D = _modelo_cepo(p, rng.randf() * TAU)
 		# medio tapado: hojas secas y trapos alrededor
@@ -108,10 +112,10 @@ func _modelo_cepo(p: Vector3, yaw: float) -> Node3D:
 # ---------------- qué se puede hacer aquí ----------------
 func objetivo(pp: Vector3) -> Dictionary:
 	if atrapada:
-		return {"kind": "hold_sig", "que": "abrir_cepo", "text": "MANTÉN USAR: abrir el cepo con las manos"}
+		return {"kind": "hold_sig", "que": "abrir_cepo", "text": "USAR: abrir el cepo con las manos"}
 	for cp in cepos:
 		if cp.armado and Vector2(pp.x - cp.pos.x, pp.z - cp.pos.z).length() < 1.3 and absf(pp.y - (cp.pos as Vector3).y) < 1.0 and cp.visto:
-			return {"kind": "hold_sig", "que": "desarmar", "obj": cp, "text": "MANTÉN USAR: desarmar el cepo (me lo quedo)"}
+			return {"kind": "hold_sig", "que": "desarmar", "obj": cp, "text": "USAR: desarmar el cepo (me lo quedo)"}
 	for w in m.ventanas_info:
 		if w.get("tapiada", false) or w.get("abierta", false) or w.get("rota", false):
 			continue
@@ -121,37 +125,49 @@ func objetivo(pp: Vector3) -> Dictionary:
 			continue
 		var dentro := c + inward * 0.7
 		if Vector2(pp.x - dentro.x, pp.z - dentro.z).length() < 1.1 and absf(pp.y - c.y) < 1.5 and j.player.look_dir().dot(-inward) > 0.6:
-			return {"kind": "hold_sig", "que": "romper", "obj": w, "text": "USAR: asomarme · MANTÉN USAR: romper el cristal para salir (mucho ruido)"}
+			# USAR: asomarse (como en cualquier ventana); el botón ROMPER, romper el cristal
+			return {"kind": "sup", "que": "ventana", "obj": w, "text": "USAR: asomarme  ·  ROMPER: romper el cristal y salir (mucho ruido)", "extra": "romper", "extra_txt": "ROMPER"}
 	return {}
 
+const HACIENDO := {"abrir_cepo": "Abriendo los dientes del cepo…", "desarmar": "Desarmando el cepo…", "romper": "Rompiendo el cristal…"}
 func empezar_hold(t: Dictionary) -> void:
 	hold_kind = String(t.que)
 	hold_obj = t.get("obj", null)
 	hold_t = 0.0
+	var mira := Vector3.INF
+	if hold_kind == "abrir_cepo" and not _cepo_actual.is_empty():
+		mira = (_cepo_actual.pos as Vector3) + Vector3(0, 0.1, 0)
+	elif hold_obj is Dictionary and (hold_obj as Dictionary).has("pos"):
+		mira = (hold_obj.pos as Vector3) + Vector3(0, 0.1, 0)
+	elif hold_obj is Dictionary and (hold_obj as Dictionary).has("c"):
+		mira = hold_obj.c
+	j.accion_empieza(String(HACIENDO.get(hold_kind, "…")), mira)
 
 const DUR := {"abrir_cepo": 2.5, "desarmar": 2.0, "romper": 1.4}
 func _hold_tick(delta: float, pp: Vector3) -> void:
 	if hold_kind == "":
 		return
-	var sigue: bool = Input.is_action_pressed("usar") and j.state == "juego" and str(objetivo(pp).get("que", "")) == hold_kind
-	if not sigue:
-		if hold_kind == "romper" and hold_t < 0.4 and hold_obj is Dictionary:
-			j.sup._asomarse(hold_obj)  # un toque: asomarse, como en cualquier ventana
+	if not j.accion_sigue():
 		hold_kind = ""
-		j.bar_rit.visible = false
+		j.accion_fin()
 		return
 	hold_t += delta
 	var dur: float = DUR.get(hold_kind, 2.0)
-	if hold_t > 0.4 or hold_kind != "romper":
-		j.bar_rit.visible = true
-		j.bar_rit.value = hold_t / dur * 100.0
+	if fmod(hold_t, 0.6) < delta:
+		j.player.shake(0.5)
+		if hold_kind in ["abrir_cepo", "desarmar"]:
+			j.sound_at("cadenas", pp + Vector3(0, 0.2, 0), -12.0)
 	if hold_t >= dur:
 		var k := hold_kind
 		hold_kind = ""
-		j.bar_rit.visible = false
+		j.accion_fin()
 		completar(k, hold_obj)
 
 func completar(k: String, obj = null) -> void:
+	# (si se completa desde fuera, como hacen las pruebas, la acción en curso termina aquí)
+	if hold_kind == k and hold_kind != "":
+		hold_kind = ""
+		j.accion_fin()
 	var pp: Vector3 = j.player.global_position
 	match k:
 		"abrir_cepo":
@@ -252,7 +268,7 @@ func tick(delta: float) -> void:
 		if not cp.visto and dd < 3.0 and lint and j._in_view(cpp):
 			cp.visto = true
 			j.message("Algo brilla entre la basura del suelo… dientes de metal. Un cepo.", 2.5)
-			j._consejo("cepos", "Damián esconde cepos entre la basura del suelo. Con la linterna se ven brillar. Si pisas uno, te atrapa el pie: MANTÉN USAR para abrirlo. Puedes desarmarlos y quedártelos.")
+			j._consejo("cepos", "Damián esconde cepos entre la basura del suelo. Con la linterna se ven brillar. Si pisas uno, te atrapa el pie: toca USAR para abrirlo. Puedes desarmarlos y quedártelos.")
 		if dd < 0.32 and not atrapada:
 			_atrapar(cp)
 	if atrapada:
@@ -266,7 +282,9 @@ func _atrapar(cp: Dictionary) -> void:
 	atrapada = true
 	_t_atrapada = 0.0
 	_cepo_actual = cp
-	j.player.frozen = true
+	# el pie queda atrapado pero se puede seguir mirando (antes se congelaba también la vista y parecía un fallo)
+	j.player.pies_quietos = true
+	j.mirar_hacia((cp.pos as Vector3) + Vector3(0, 0.1, 0), 0.9)
 	j.sound_at("cepo_salta" if ZarekSonido.hay("cepo_salta") else "golpe_madera", (cp.pos as Vector3) + Vector3(0, 0.2, 0), 4.0)
 	j.sound_at("grito", j.player.global_position + Vector3(0, 1.5, 0), 0.0)
 	j.elena.hear(cp.pos, 999.0)
@@ -274,12 +292,12 @@ func _atrapar(cp: Dictionary) -> void:
 	Aether.flash(Color(0.6, 0.05, 0.05), 0.3)
 	j.sup.herida = true
 	j.sanity = maxf(0.0, j.sanity - 10.0)
-	j.message("¡AAAH! ¡Un cepo! Me ha atrapado el pie. ¡Tengo que abrirlo YA!", 3.0)
-	j._consejo("cepos", "Damián esconde cepos entre la basura del suelo. Con la linterna se ven brillar. Si pisas uno, te atrapa el pie: MANTÉN USAR para abrirlo. Puedes desarmarlos y quedártelos.")
+	j.message("¡AAAH! ¡Un cepo! Me ha atrapado el pie.\nToca USAR para abrirlo. ¡YA!", 3.5)
+	j._consejo("cepos", "Damián esconde cepos entre la basura del suelo. Con la linterna se ven brillar. Si pisas uno, te atrapa el pie: toca USAR para abrirlo. Puedes desarmarlos y quedártelos.")
 
 func _soltar() -> void:
 	atrapada = false
-	j.player.frozen = false
+	j.player.pies_quietos = false
 	if not _cepo_actual.is_empty() and is_instance_valid(_cepo_actual.nodo):
 		j.sound_at("llaves", (_cepo_actual.pos as Vector3) + Vector3(0, 0.3, 0), -4.0)
 	_cepo_actual = {}

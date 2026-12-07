@@ -44,9 +44,17 @@ func _ready() -> void:
 	print("ZAREK: navegación lista en %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	print("ZAREK: habitaciones %d, sellos %d, armarios %d, lámparas %d, puertas %d, pasos %d" % [m.rooms.size(), m.seals.size(), m.wardrobes.size(), m.lamps.size(), m.doors.size(), m.portals.size()])
 	_check(m.nav_ready, "navegación de Elena horneada")
-	_check(m.gateras.size() == 8, "8 gateras (agachada pasas, Damián no)")
+	var n_gat := 0
+	for kp in ["baja", "alta", "atico"]:
+		n_gat += (m.plan[kp].get("gateras", []) as Array).size()
+	_check(m.gateras.size() == n_gat and n_gat >= 6, "%d gateras (agachada pasas, Damián no)" % n_gat)
 	var echados := m.doors.filter(func(d): return d.get("echado", false))
-	_check(echados.size() == 5, "5 atajos con cerrojo")
+	var n_cerr := 0
+	for kp in ["baja", "alta", "atico"]:
+		for dd in m.plan[kp].get("puertas", []):
+			if (dd as Array).size() > 3:
+				n_cerr += 1
+	_check(echados.size() == n_cerr and n_cerr >= 5, "%d atajos con cerrojo" % n_cerr)
 	if echados.size() > 0:
 		var dc: Dictionary = echados[0]
 		var n: Vector3 = dc.cerrojo
@@ -149,8 +157,8 @@ func _ready() -> void:
 	_check(g.state == "juego", "sales del armario")
 	# el hueco bajo la escalera de la torre
 	var esc := m.wardrobes.filter(func(w): return String(w.get("tipo", "")) == "escalera")
-	_check(esc.size() == 1, "escondite en el hueco de la escalera de la torre")
-	if esc.size() == 1:
+	_check(esc.size() >= 1, "escondites en el hueco de la escalera (%d)" % esc.size())
+	if esc.size() >= 1:
 		g.elena.global_position = (esc[0].pos as Vector3) + Vector3(0, -40.0, 0)
 		g.player.global_position = esc[0].pos
 		g._enter_wardrobe(esc[0])
@@ -312,6 +320,8 @@ func _ready() -> void:
 	var en_forcejeo: bool = g.state == "forcejeo"
 	await _wait(3.2)
 	_check(en_forcejeo and g.state == "juego" and df.arma == "" and g.lives == vidas0 and g.elena.heridas == 1, "forcejeo: se la clava y huye")
+	# que no la vuelva a atrapar mientras se espera (con otra casa volvía a por ella y empezaba otro forcejeo)
+	g.elena.can_catch = false
 	# golpear con el arma en la mano: lo aturde y el arma se gasta
 	await _wait(3.5)
 	df.arma = "martillo"
@@ -354,6 +364,8 @@ func _ready() -> void:
 	df.escopeta = true
 	df.cartuchos = 1
 	var her0: int = g.elena.heridas
+	g.elena.visible = true
+	g.elena.saliendo = false
 	g.elena.set_state(ZarekElena.S.WANDER)
 	g.elena.global_position = pp_t + dir_libre * 5.0
 	g.player.set_look(atan2(-dir_libre.x, -dir_libre.z), 0.0)
@@ -374,7 +386,7 @@ func _ready() -> void:
 	g.diario.refrescar()
 	await _wait(0.2)
 	g.diario.cerrar_diario()
-	_check(pausado and not get_tree().paused and "SALIR VIVA DE LA FINCA" in txt_obj and "LA MADRE" in txt_obj and "FINALES" in txt_obj and "MANTÉN USAR" in txt_obj, "diario: objetivos, pistas y mapa")
+	_check(pausado and not get_tree().paused and "SALIR VIVA DE LA FINCA" in txt_obj and "LA MADRE" in txt_obj and "FINALES" in txt_obj and "empieza con [b]USAR[/b]" in txt_obj, "diario: objetivos, pistas y mapa")
 	var s0: Dictionary = m.seals[0]
 	var pista_vaga: String = g.diario.pista(s0)
 	s0["visto"] = true
@@ -649,6 +661,8 @@ func _ready() -> void:
 	_check(sg.campanas.size() > 0 and sg.cepos.size() > 0, "trampas de Damián: %d cables con campanillas y %d cepos" % [sg.campanas.size(), sg.cepos.size()])
 	if sg.campanas.size() > 0:
 		g.elena.visible = true
+		g.elena.saliendo = false   # (el vanish de antes podía dejarle «saliendo»: así no oye nada)
+		g.elena.player_hidden = false
 		g.elena.set_state(ZarekElena.S.WANDER)
 		var cb: Dictionary = sg.campanas[0]
 		var medio: Vector3 = ((cb.a as Vector3) + (cb.b as Vector3)) * 0.5
@@ -658,14 +672,16 @@ func _ready() -> void:
 		var agachada_ok: bool = not cb.sonada
 		g.player.crouching = false
 		sg.tick(0.05)
+		if not (agachada_ok and cb.sonada and g.elena.state == ZarekElena.S.INVESTIGATE):
+			print("  CAMPANA_DBG agachada_ok=", agachada_ok, " sonada=", cb.sonada, " estado=", g.elena.state, " pos=", medio, " jug=", g.player.global_position)
 		_check(agachada_ok and cb.sonada and g.elena.state == ZarekElena.S.INVESTIGATE, "agachada pasa el cable; de pie suenan las campanillas y él viene")
 	if sg.cepos.size() > 0:
 		var cp0: Dictionary = sg.cepos[0]
 		g.player.global_position = cp0.pos
 		sg.tick(0.05)
-		var pillada: bool = sg.atrapada and g.player.frozen
+		var pillada: bool = sg.atrapada and g.player.pies_quietos and not g.player.frozen   # atrapada, pero puede mirar
 		sg.completar("abrir_cepo")
-		_check(pillada and not sg.atrapada and not g.player.frozen, "un cepo escondido te atrapa el pie y se abre manteniendo USAR")
+		_check(pillada and not sg.atrapada and not g.player.pies_quietos, "un cepo escondido te atrapa el pie y se abre con USAR")
 	g.elena.vanish(60.0)
 	var wr: Dictionary = {}
 	for w in m.ventanas_info:
@@ -739,17 +755,17 @@ func _capturas() -> void:
 	await _shot("2_mansion_fachada")
 	await _cam(m.cell_to_world("exterior", 28.0, 58.0), -0.55, 0.16)
 	await _shot("3_mansion_lateral")
-	await _cam(m.cell_to_world("baja", 9.0, 11.4), 0.0, 0.08)
+	await _cam(m.cell_to_world("baja", 7.5, 10.4), 0.0, 0.08)
 	await _shot("4_vestibulo_escalera")
-	await _cam(m.cell_to_world("baja", 11.3, 3.4), 0.9, 0.05)
+	await _cam(m.cell_to_world("baja", 8.5, 2.6), 0.9, 0.05)
 	await _shot("5_salon_de_baile")
-	await _cam(m.cell_to_world("baja", 3.3, 3.4), 0.6, 0.0)
+	await _cam(m.cell_to_world("baja", 2.6, 2.6), 0.8, 0.0)
 	await _shot("6_biblioteca")
-	await _cam(m.cell_to_world("alta", 9.5, 3.6), 0.4, -0.25)
+	await _cam(m.cell_to_world("alta", 6.5, 4.2), 0.0, -0.25)
 	await _shot("7_epicentro")
 	await _cam(m.cell_to_world("sotano", 8.5, 7.0), PI * 0.5, 0.0)
 	await _shot("8_tunel")
-	var pos := m.cell_to_world("baja", 1.0, 4.5)
+	var pos := m.cell_to_world("baja", 0.6, 3.5)
 	await _cam(pos, -PI * 0.5, 0.0)
 	g.elena.set_state(ZarekElena.S.GHOST)
 	g.elena.visible = true

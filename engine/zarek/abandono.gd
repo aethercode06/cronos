@@ -22,6 +22,8 @@ static func aplicar(m: ZarekMansion) -> void:
 	rng.seed = 1974
 	_materiales(m)
 	var por_sala := {}
+	# lo suelto con física (mesitas, sillas ligeras, libros…) también cuenta para no tapar nada con una sábana encima
+	var fisicos_sala := {}
 	for n in m._house.get_children():
 		if n is Node3D and (n as Node3D).scene_file_path != "" and not (n is RigidBody3D):
 			var id := m.room_at((n as Node3D).global_position + Vector3(0, 0.3, 0))
@@ -29,6 +31,12 @@ static func aplicar(m: ZarekMansion) -> void:
 				if not por_sala.has(id):
 					por_sala[id] = []
 				por_sala[id].append(n)
+		elif n is RigidBody3D:
+			var id2 := m.room_at((n as Node3D).global_position + Vector3(0, 0.3, 0))
+			if id2 >= 0:
+				if not fisicos_sala.has(id2):
+					fisicos_sala[id2] = []
+				fisicos_sala[id2].append(n)
 	for r in m.rooms:
 		var t := String(r.type)
 		var nombre := String(r.name)
@@ -51,8 +59,8 @@ static func aplicar(m: ZarekMansion) -> void:
 						vale = true
 						break
 				if vale and rng.randf() < prob and _tiene_sabana(n):
-					_sabana(m, n, rng)
-					tapados += 1
+					if _sabana(m, n, rng, cosas + (fisicos_sala.get(int(r.id), []) as Array)):
+						tapados += 1
 		# 2) papel despegado
 		if String(r.paper).begins_with("p_") or String(r.paper).begins_with("papel"):
 			for k in rng.randi_range(1, 3):
@@ -128,7 +136,7 @@ static func _materiales(m: ZarekMansion) -> void:
 
 ## Sábana sobre un mueble. Si hay una simulada en Blender para ese modelo (sabanas/<modelo>.glb, tools/sabanas),
 ## se pone esa, en el espacio del propio modelo; si no, se aproxima con la tela por código.
-static func _sabana(m: ZarekMansion, n: Node3D, rng: RandomNumberGenerator) -> void:
+static func _sabana(m: ZarekMansion, n: Node3D, rng: RandomNumberGenerator, vecinos: Array = []) -> bool:
 	var interior := n
 	if n.scene_file_path == "":
 		for h in n.get_children():
@@ -141,6 +149,18 @@ static func _sabana(m: ZarekMansion, n: Node3D, rng: RandomNumberGenerator) -> v
 		if ps:
 			var tela := ps.instantiate() as Node3D
 			interior.add_child(tela)
+			# la tela simulada cae alrededor del mueble hasta el suelo: si ahí hay otra cosa (una mesita con su vela,
+			# un taburete), la atraviesa o queda colgando por encima («sábanas flotando encima de la mesa»): así no
+			# se tapa ese mueble
+			var zona := m._caja_mallas(tela).grow(-0.06)
+			for v in vecinos:
+				if not is_instance_valid(v) or v == n or (v as Node).is_ancestor_of(n) or n.is_ancestor_of(v):
+					continue
+				var av := m._caja_mallas(v as Node3D)
+				if av.size != Vector3.ZERO and zona.intersects(av):
+					interior.remove_child(tela)
+					tela.queue_free()
+					return false
 			for g in tela.find_children("*", "MeshInstance3D", true, false):
 				(g as MeshInstance3D).material_override = _mat_sabana
 			# el mueble de debajo encoge un 4 %: donde la tela simulada lo tocaba, las dos superficies estaban en el
@@ -154,8 +174,9 @@ static func _sabana(m: ZarekMansion, n: Node3D, rng: RandomNumberGenerator) -> v
 				var ab0 := mg.mesh.get_aabb()
 				var c := Vector3(ab0.get_center().x, ab0.position.y, ab0.get_center().z)   # sin despegarlo del suelo
 				mg.transform = mg.transform * Transform3D(Basis.IDENTITY, c) * Transform3D(Basis.IDENTITY.scaled(Vector3(0.96, 0.96, 0.96)), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -c)
-			return
+			return true
 	# sin simulación para ese modelo: se queda sin tapar (mejor que una tela falsa)
+	return false
 
 static func _tiene_sabana(n: Node3D) -> bool:
 	var interior := n
@@ -539,6 +560,9 @@ static func _sobre_mesa(m: ZarekMansion, r: Dictionary, objeto: String, rng: Ran
 				libre = false
 		# ni delante de un escondite (el armario de la pared es de código: tampoco cuelga de _house)
 		if not m.wardrobe_near(donde, 1.3).is_empty():
+			libre = false
+		# ni donde barre la hoja de una puerta (una tele de madera quedaba dentro de la puerta abierta)
+		if not m.door_near(donde, 1.7).is_empty():
 			libre = false
 		for n in m._house.get_children():
 			if n is Node3D and (n as Node3D).scene_file_path != "" and ((n as Node3D).global_position - donde).length() < 1.0:

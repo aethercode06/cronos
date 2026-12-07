@@ -25,10 +25,10 @@ const PASOS := [
 	["mirar", "MIRA A TU ALREDEDOR", "Arrastra el dedo por la mitad derecha de la pantalla", "Mueve el ratón", "@mirar"],
 	["mover", "MUÉVETE", "Pon el dedo en la mitad izquierda y deslízalo", "W A S D", "@mover"],
 	["clavo", "BUSCA ALGO PARA ABRIR EL CANDADO", "Acércate a lo que brilla en el suelo y toca USAR", "Acércate y pulsa E", "usar"],
-	["argolla", "FUERZA EL CANDADO", "MANTÉN pulsado USAR", "MANTÉN pulsada E", "usar"],
+	["argolla", "FUERZA EL CANDADO", "Toca USAR: lo fuerzas tú sola (si te mueves, lo dejas)", "Pulsa E: lo fuerzas tú sola", "usar"],
 	["luz", "LA LINTERNA", "LUZ la apaga y la enciende. Apagada, él no te ve de lejos… ni tú a él", "F apaga y enciende", "linterna"],
 	["agachar", "AGÁCHATE", "AGACHAR: pasos casi sin ruido. Úsalo siempre que esté cerca", "C para agacharte", "agachar"],
-	["cerradura", "LA PUERTA ESTÁ CERRADA POR FUERA", "Ve a la puerta y MANTÉN USAR para forzar la cerradura (hace ruido)", "Ve a la puerta y MANTÉN E", "usar"],
+	["cerradura", "LA PUERTA ESTÁ CERRADA POR FUERA", "Ve a la puerta y toca USAR para forzar la cerradura (hace ruido)", "Ve a la puerta y pulsa E", "usar"],
 	["diario", "TU DIARIO", "Arriba a la derecha: qué hacer, el mapa y lo que llevas", "TAB abre el diario", "@diario"],
 ]
 

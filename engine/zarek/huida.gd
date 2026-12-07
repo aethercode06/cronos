@@ -20,14 +20,15 @@ extends Node
 
 const SALIDAS := ["camioneta", "coche", "muro"]
 const NOMBRE_SALIDA := {"camioneta": "la camioneta de Damián (en la cochera)", "coche": "tu coche (al otro lado del portón)",
-	"muro": "el muro de piedra (cuerda y garfio)"}
+	"muro": "el muro de piedra (cuerda, garfio y manta)"}
 const BLOQUEO := {
 	"camioneta": "Le ha arrancado los cables del motor a hachazos. Esta camioneta no arrancará esta noche.",
 	"coche": "Ha rajado las cuatro ruedas de mi coche. Por aquí no saldré.",
-	"muro": "Ha clavado alambre de espino en todo lo alto del muro. Imposible trepar."}
+	"muro": "Ha puesto rollos de cuchillas nuevos en todo lo alto del muro. Ni con una manta se puede pasar."}
 ## Objetos de la casa que pide cada salida (las llaves de la camioneta se recogen en el cuarto de Damián).
-## Las tres cuestan lo mismo (3 pasos), cada una a su manera; el bot vio que con una sola cuerda se escapaba en 1 minuto.
-const PIDE := {"camioneta": ["llave", "gasolina", "bateria"], "coche": ["cizalla", "rueda", "gato"], "muro": ["cuerda", "garfio"]}
+## Las tres cuestan lo mismo (3 objetos), cada una a su manera; el bot vio que con una sola cuerda se escapaba en 1 minuto
+## y con cuerda y garfio en 2-3: lo alto del muro tiene alambre de espino viejo y hace falta una manta para pasarlo.
+const PIDE := {"camioneta": ["llave", "gasolina", "bateria"], "coche": ["cizalla", "rueda", "gato"], "muro": ["cuerda", "garfio", "manta"]}
 const CORTAR := 3.0
 const ROCIAR := 2.0
 const RUEDA := 5.0
@@ -72,10 +73,12 @@ var muro_pos := Vector3.INF
 # la celda del principio: el cuarto de huéspedes
 const SALA_CELDA := "Cuarto de huéspedes"
 const CADENA := 1.7          # lo que da de sí la cadena del tobillo
-const ARGOLLA := 3.0
-const CERRADURA := 4.0
+const ARGOLLA := 2.4
+const CERRADURA := 3.0
 var en_celda := false
 var encadenada := false
+var _t_tiron := 0.0
+var _brillo_clavo: OmniLight3D
 var tiene_clavo := false
 var ancla := Vector3.INF
 var clavo_pos := Vector3.INF
@@ -136,11 +139,25 @@ func _marca_muro() -> void:
 	for k in 4:
 		var b := m.box(Vector3(0.5, 0.3, 0.4), Vector3(0.3 + k * 0.25, 0.15, -1.2 + k * 0.8), piedra, false, n, false)
 		b.rotation.y = k * 0.7
+	# alambre de espino viejo en lo alto (sin una manta encima, te rajas las manos): dos hilos con sus púas
+	var oxido := m._plain(Color(0.33, 0.24, 0.17), 0.6, 0.6)
+	for hilo in [2.48, 2.62]:
+		var largo := 9.0
+		var e := m.cyl(0.004, 0.004, largo, Vector3(-0.9, hilo, 0.0), oxido, n, 4)
+		e.rotation.x = PI * 0.5
+		for k in int(largo / 0.3):
+			var z := -largo * 0.5 + 0.15 + k * 0.3
+			var pu := m.cyl(0.0025, 0.0025, 0.07, Vector3(-0.9, hilo, z), oxido, n, 3)
+			pu.rotation = Vector3(0.6, float(k % 3), 0.9)
 	if salida_cerrada == "muro":
+		# esta noche: rollos de cuchillas nuevos (ni con manta)
 		for k in 12:
 			var e := m.cyl(0.006, 0.006, 1.3, Vector3(-0.9, 2.5, -6.0 + k), m._mat.metal, n, 4)
 			e.rotation.x = PI * 0.5
 			e.rotation.z = 0.3 * (k % 2 * 2 - 1)
+		for k in 9:
+			var ar := m.cyl(0.32, 0.32, 0.012, Vector3(-0.9, 2.85, -4.0 + k), m._mat.metal, n, 14)
+			ar.rotation.z = PI * 0.5
 
 ## Que todo objeto de la noche se pueda alcanzar andando (el bot encontró objetos encerrados entre los trasteros
 ## del ático): si el camino no llega, se mueve al punto alcanzable más cercano de la misma sala.
@@ -287,6 +304,13 @@ func _preparar_celda() -> void:
 		var cl := m.cyl(0.004, 0.004, 0.11, Vector3(0, 0.006, 0), m._mat.hierro, _clavo, 5)
 		cl.rotation.z = PI * 0.5
 		m.cyl(0.009, 0.009, 0.004, Vector3(0.055, 0.006, 0), m._mat.hierro, _clavo, 6).rotation.z = PI * 0.5
+	# un brillo pequeño encima (la luz de la ventana en el metal): se ve el clavo sin buscarlo a ciegas
+	_brillo_clavo = OmniLight3D.new()
+	_brillo_clavo.light_color = Color(1.0, 0.85, 0.6)
+	_brillo_clavo.omni_range = 0.7
+	_brillo_clavo.light_energy = 0.9
+	_brillo_clavo.position = Vector3(0, 0.18, 0)
+	_clavo.add_child(_brillo_clavo)
 	for d in m.doors:
 		if int(r.id) in (d.get("ids", []) as Array):
 			celda_puertas.append(d)
@@ -380,14 +404,26 @@ func tick(delta: float) -> void:
 		if not _susto_puerta and _t_celda > 16.0 and j.state == "juego":
 			_susto_puerta = true
 			_pasa_por_la_puerta()
+	_t_tiron -= delta
 	if encadenada:
 		var off := Vector2(pp.x - ancla.x, pp.z - ancla.z)
 		if off.length() > CADENA:
 			var lim := Vector2(ancla.x, ancla.z) + off.normalized() * CADENA
 			j.player.global_position = Vector3(lim.x, pp.y, lim.y)
 			j.player.velocity = Vector3.ZERO
-			if randf() < 0.05:
-				j.sound_at("cadenas", ancla + Vector3(0, 0.2, 0), -12.0)
+			# el tirón se nota: suena la cadena, la vista da un respingo y se dice por qué no se puede seguir
+			# (antes solo frenaba en seco, sin más, y parecía un fallo del juego)
+			if _t_tiron <= 0.0:
+				_t_tiron = 4.5
+				j.sound_at("cadenas", ancla + Vector3(0, 0.2, 0), -3.0)
+				j.player.shake(2.5)
+				j.mirar_hacia(ancla + Vector3(0, 0.1, 0), 0.5)
+				if tiene_clavo:
+					j.message("La cadena no da más.\nCon el clavo puedo forzar el candado: toca USAR.", 3.0)
+				elif Vector2(clavo_pos.x - ancla.x, clavo_pos.z - ancla.z).length() < CADENA + 1.3:
+					j.message("La cadena no da más. Tengo el tobillo encadenado.\nAhí en el suelo brilla un clavo… me llega.", 3.0)
+				else:
+					j.message("La cadena no da más. Tengo el tobillo encadenado.\nNecesito algo fino y duro para forzar el candado.", 3.0)
 	_t_grito -= delta
 	_t_aviso -= delta
 	if not madre_suelta and not madre_muerta:
@@ -458,6 +494,10 @@ func ruido(pos: Vector3, fuerza: float) -> void:
 		madre.hear(pos, fuerza * 1.3)
 		return
 	if madre_muerta or _silencio_ruido > 0.0:
+		return
+	# solo enfada lo que pasa cerca de Sofía (lo que hace ella). Lejos, en el bosque o en los túneles, los objetos
+	# sueltos caen a su sitio al despertar y en un instante subían la furia de 0 a 95: la madre se soltaba sola.
+	if pos.distance_to(j.player.global_position) > 18.0:
 		return
 	if _ver_furia and not congelar_furia:
 		print("FURIA_DBG ruido ", pos.snapped(Vector3(0.1, 0.1, 0.1)), " fuerza ", snappedf(fuerza, 0.1), " sala ", m.room_name(pos + Vector3(0, 0.5, 0)), " t ", Time.get_ticks_msec(), " furia ", snappedf(furia, 0.1))
@@ -774,21 +814,21 @@ func objetivo(pp: Vector3) -> Dictionary:
 		if not tiene_clavo and Vector2(pp.x - clavo_pos.x, pp.z - clavo_pos.z).length() < 1.4:
 			return {"kind": "celda", "que": "clavo", "text": "USAR: coger el clavo del suelo"}
 		if tiene_clavo:
-			return {"kind": "hold", "que": "argolla", "text": "MANTÉN USAR: forzar el candado de la argolla con el clavo"}
+			return {"kind": "hold", "que": "argolla", "text": "USAR: forzar el candado de la cadena con el clavo"}
 		return {"kind": "nada", "text": "Una cadena del tobillo a una argolla del suelo. El candado es viejo… si tuviera algo fino y duro."}
 	if en_celda:
 		for d in celda_puertas:
 			if (d.pos as Vector3).distance_to(pp) < 2.0:
-				return {"kind": "hold", "que": "cerradura", "text": "MANTÉN USAR: forzar la cerradura con el clavo (hace ruido)"}
+				return {"kind": "hold", "que": "cerradura", "text": "USAR: forzar la cerradura con el clavo (hace ruido)"}
 	if not madre_muerta and not capilla_rociada and tiene.get("gasolina", false) and not gasolina_usada and capilla_pos != Vector3.INF \
 			and pp.distance_to(capilla_pos) < 3.5:
-		return {"kind": "hold", "que": "rociar", "text": "MANTÉN USAR: rociar la capilla con gasolina (no podré usarla en la camioneta)"}
+		return {"kind": "hold", "que": "rociar", "text": "USAR: rociar la capilla con gasolina (no podré usarla en la camioneta)"}
 	# el portón (camino de tu coche)
 	if porton_cerrado and not porton_abierto and Vector2(pp.x - m.porton_pos.x, pp.z - m.porton_pos.z).length() < 3.0:
 		if salida_cerrada == "coche":
 			return {"kind": "nada", "text": "Una cadena gruesa y un candado. Al otro lado está mi coche… con las cuatro ruedas rajadas."}
 		if tiene.get("cizalla", false):
-			return {"kind": "hold", "que": "porton", "text": "MANTÉN USAR: cortar la cadena del portón (se oirá en toda la finca)"}
+			return {"kind": "hold", "que": "porton", "text": "USAR: cortar la cadena del portón (se oirá en toda la finca)"}
 		return {"kind": "nada", "text": "Cerrado con una cadena gruesa. Necesito una cizalla."}
 	for s in SALIDAS:
 		var sp := _pos_salida(s)
@@ -801,10 +841,10 @@ func objetivo(pp: Vector3) -> Dictionary:
 			return {"kind": "nada", "text": "Para salir por aquí me falta: " + ", ".join(falta) + "."}
 		match s:
 			"coche":
-				return {"kind": "hold", "que": "rueda", "text": "MANTÉN USAR: cambiar la rueda y huir (tarda y hace ruido)"}
+				return {"kind": "hold", "que": "rueda", "text": "USAR: cambiar la rueda y huir (tarda y hace ruido)"}
 			"muro":
-				return {"kind": "hold", "que": "trepar", "text": "MANTÉN USAR: atar el garfio, lanzarlo y trepar el muro (tarda y hace ruido)"}
-		return {"kind": "hold", "que": "arrancar", "text": "MANTÉN USAR: arrancar la camioneta (el motor tose… y se oye en toda la finca)"}
+				return {"kind": "hold", "que": "trepar", "text": "USAR: lanzar el garfio, echar la manta sobre el alambre y trepar (tarda y hace ruido)"}
+		return {"kind": "hold", "que": "arrancar", "text": "USAR: arrancar la camioneta (el motor tose… y se oye en toda la finca)"}
 	return {}
 
 func _pos_salida(s: String) -> Vector3:
@@ -840,13 +880,43 @@ func faltan(s: String) -> Array[String]:
 				f.append("una cuerda")
 			if not tiene.get("garfio", false):
 				f.append("un garfio")
+			if not tiene.get("manta", false):
+				f.append("una manta (para el alambre de espino de arriba)")
 	return f
 
+## Lo que dice la pantalla mientras se hace (sin barra: un toque y se hace solo; alejarse lo deja a medias).
+const HACIENDO := {"argolla": "Forzando el candado con el clavo…", "cerradura": "Forzando la cerradura con el clavo…",
+	"rociar": "Rociando la capilla con gasolina…", "porton": "Cortando la cadena del portón…", "rueda": "Cambiando la rueda…",
+	"trepar": "Lanzando el garfio, echando la manta sobre el alambre…", "arrancar": "Arrancando la camioneta…"}
 func empezar_hold(que: String) -> void:
 	hold_kind = que
 	hold_t = 0.0
+	j.accion_empieza(String(HACIENDO.get(que, "…")), _mira_de(que))
 	if que in ["arrancar", "rueda", "trepar"] and not _carrera:
 		_carrera_final(que)
+
+## Hacia dónde mira Sofía mientras lo hace: el candado del tobillo, la cerradura, la cadena, la rueda…
+func _mira_de(que: String) -> Vector3:
+	var pp: Vector3 = j.player.global_position
+	match que:
+		"argolla":
+			return ancla + Vector3(0, 0.12, 0) if ancla != Vector3.INF else Vector3.INF
+		"cerradura":
+			var mejor := Vector3.INF
+			for d in celda_puertas:
+				if mejor == Vector3.INF or (d.pos as Vector3).distance_to(pp) < mejor.distance_to(pp):
+					mejor = d.pos
+			return mejor + Vector3(0, 1.0, 0) if mejor != Vector3.INF else Vector3.INF
+		"rociar":
+			return capilla_pos + Vector3(0, 0.4, 0) if capilla_pos != Vector3.INF else Vector3.INF
+		"porton":
+			return m.porton_pos + Vector3(0, 1.3, 0)
+	for s in SALIDAS:
+		if s == que or {"rueda": "coche", "trepar": "muro", "arrancar": "camioneta"}.get(que, "") == s:
+			var sp := _pos_salida(s)
+			if sp != Vector3.INF:
+				return sp + Vector3(0, 0.7 if que == "rueda" else 1.6, 0)
+	return Vector3.INF
 
 ## El último paso de cualquier salida se oye en toda la finca: Damián sale corriendo de la casa a por ti (y la madre,
 ## si está suelta). Una carrera: o terminas antes de que llegue, o te atrapa (y vuelves a empezar ese paso).
@@ -867,7 +937,7 @@ func _carrera_final(que: String) -> void:
 	e.set_state(ZarekElena.S.CHASE)
 	ZarekSonido.en(m, "damian_rugido", salida_casa + Vector3(0, 1.7, 0), 8.0, 80.0)
 	j.player.shake(6.0)
-	j.message({"arrancar": "¡El motor tose! Un rugido en la casa: viene corriendo.\n¡NO SUELTES! ¡ARRANCA!", "rueda": "Cada golpe de la llave de cruz retumba en el bosque. Le oigo correr hacia aquí.\n¡NO SUELTES!",
+	j.message({"arrancar": "¡El motor tose! Un rugido en la casa: viene corriendo.\n¡Aguanta aquí! ¡ARRANCA!", "rueda": "Cada golpe de la llave de cruz retumba en el bosque. Le oigo correr hacia aquí.\n¡No te muevas, ya casi está!",
 		"trepar": "El garfio choca contra la piedra. Le oigo venir a la carrera.\n¡SUBE!"}.get(que, ""), 3.0)
 	if madre_suelta and is_instance_valid(madre):
 		madre.last_seen = pp
@@ -876,28 +946,32 @@ func _carrera_final(que: String) -> void:
 func _hold_tick(delta: float, pp: Vector3) -> void:
 	if hold_kind == "":
 		return
-	var t := objetivo(pp)
-	if not Input.is_action_pressed("usar") or str(t.get("que", "")) != hold_kind or j.state != "juego":
+	if not j.accion_sigue():
 		hold_kind = ""
-		j.bar_rit.visible = false
+		j.accion_fin()
 		return
 	hold_t += delta
 	var dur := {"rociar": ROCIAR, "porton": CORTAR, "rueda": RUEDA, "trepar": TREPAR, "argolla": ARGOLLA, "cerradura": CERRADURA, "arrancar": ARRANCAR}.get(hold_kind, 2.0) as float
-	j.bar_rit.visible = true
-	j.bar_rit.value = hold_t / dur * 100.0
 	if fmod(hold_t, 0.7) < delta:
+		j.player.shake(0.5)
 		j.oir_ruido(pp, {"rociar": 3.0, "porton": 14.0, "rueda": 10.0, "trepar": 8.0, "argolla": 2.0, "cerradura": 5.0, "arrancar": 14.0}.get(hold_kind, 6.0))
 		j.sound_at({"rociar": "chapoteo", "porton": "cadenas", "rueda": "impacto_metal", "trepar": "crujido", "argolla": "cadenas", "cerradura": "pomo_cerrado", "arrancar": "coche_puerta"}.get(hold_kind, "golpe_madera"), pp + j.player.forward() * 0.8, -6.0)
 	if hold_t >= dur:
 		var k := hold_kind
 		hold_kind = ""
-		j.bar_rit.visible = false
+		j.accion_fin()
 		completar(k)
 
 func completar(que: String) -> void:
+	# (si se completa desde fuera, como hacen las pruebas, la acción en curso termina aquí)
+	if hold_kind == que and hold_kind != "":
+		hold_kind = ""
+		j.accion_fin()
 	match que:
 		"clavo":
 			tiene_clavo = true
+			if is_instance_valid(_brillo_clavo):
+				_brillo_clavo.queue_free()
 			if _clavo:
 				j._a_la_mano(_clavo)
 			j.message("Un clavo largo y oxidado. Puede servir para forzar el candado.", 3.0)

@@ -36,10 +36,10 @@ static func preparar(m: ZarekMansion, muebles: Array, seed: int, n_salas: int, n
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (seed if seed != 0 else 777) + 31
 	# puertas de cada sala
+	# (los pasos abiertos sin hoja también cuentan como salida: una sala con un arco y una puerta no es «sin salida»;
+	# con la casa nueva salía el comedor «cerrado con llave» con dos arcos abiertos, y su puerta era la del cerrojo)
 	var puertas_de := {}
 	for d in m.doors:
-		if d.get("arco", false):
-			continue  # un paso abierto no se puede cerrar con llave
 		for id in d.get("ids", []):
 			if int(id) < 0:
 				continue
@@ -57,14 +57,26 @@ static func preparar(m: ZarekMansion, muebles: Array, seed: int, n_salas: int, n
 		ocupadas[m.room_at(pt.to)] = true
 	ocupadas[m.room_at(m.circle_pos)] = true
 	ocupadas[m.room_at(m.radio_pos)] = true
+	# salas con una o dos puertas de verdad (con hoja, sin cerrojo) y ninguna otra entrada: sin arcos, sin gateras, sin
+	# escalera ni paso especial dentro. Se cierran todas sus puertas con la misma llave. (Con la casa nueva casi todas
+	# las salas tienen dos salidas: con «una sola puerta» no quedaba ninguna.)
+	var con_gatera := {}
+	for gt in m.gateras:
+		var gp: Vector3 = gt.pos
+		var ej := Vector3(0, 0, 0.6) if gt.horiz else Vector3(0.6, 0, 0)
+		for lado in [gp + ej + Vector3(0, 0.3, 0), gp - ej + Vector3(0, 0.3, 0)]:
+			con_gatera[m.room_at(lado)] = true
 	var candidatas: Array = []
 	for r in m.rooms:
-		if r.type == "epicentro" or r.type == "jardin" or ocupadas.has(r.id):
+		if r.type == "epicentro" or r.type == "jardin" or ocupadas.has(r.id) or con_gatera.has(r.id) or m.sala_con_escalera(r):
 			continue
-		if not puertas_de.has(r.id) or (puertas_de[r.id] as Array).size() != 1:
+		if not puertas_de.has(r.id) or (puertas_de[r.id] as Array).size() > 2:
 			continue
-		var d: Dictionary = puertas_de[r.id][0]
-		if d.locked or d.get("principal", false):
+		var valida := true
+		for d in puertas_de[r.id]:
+			if d.locked or d.get("principal", false) or d.get("arco", false) or d.has("cerrojo") or d.get("echado", false):
+				valida = false
+		if not valida:
 			continue
 		var vetada := false
 		for w in NUNCA:
@@ -90,17 +102,24 @@ static func preparar(m: ZarekMansion, muebles: Array, seed: int, n_salas: int, n
 	for r in candidatas:
 		if cerradas.size() >= n_salas:
 			break
-		var d: Dictionary = puertas_de[r.id][0]
-		m.set_door(d, false, true)
-		d.ang = 0.0
-		d.target = 0.0
-		d["vel"] = 0.0
-		(d.pivot as Node3D).rotation.y = d.base
-		d.shape.disabled = false
-		d.open = false
-		d.locked = true
-		d["llave"] = String(r.name)
-		cerradas.append({"nombre": String(r.name), "puerta": d, "id": r.id})
+		# (una puerta puede ser la de otra sala ya cerrada: dos salas cerradas juntas no, que la llave sería de las dos)
+		var compartida := false
+		for d in puertas_de[r.id]:
+			if String(d.get("llave", "")) != "":
+				compartida = true
+		if compartida:
+			continue
+		for d in puertas_de[r.id]:
+			m.set_door(d, false, true)
+			d.ang = 0.0
+			d.target = 0.0
+			d["vel"] = 0.0
+			(d.pivot as Node3D).rotation.y = d.base
+			d.shape.disabled = false
+			d.open = false
+			d.locked = true
+			d["llave"] = String(r.name)
+		cerradas.append({"nombre": String(r.name), "puerta": puertas_de[r.id][0], "id": r.id})
 	var ids_cerradas := cerradas.map(func(c): return c.id)
 	# muebles dentro de las salas cerradas: provisiones seguras
 	var dentro: Array = []
