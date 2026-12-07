@@ -1157,17 +1157,21 @@ func _apartar_sueltos(step: Vector3, delta: float) -> void:
 	_t_apartar = 0.08
 	if _q_apartar == null:
 		_q_apartar = PhysicsShapeQueryParameters3D.new()
+		# solo a ras de suelo (hasta la rodilla): lo que está encima de una mesa no lo toca al pasar (antes tiraba
+		# las botellas de las mesas, se rompían y la madre se enfurecía por un ruido que no era de Sofía)
 		var sh := CapsuleShape3D.new()
 		sh.radius = 0.42
-		sh.height = 1.5
+		sh.height = 0.84
 		_q_apartar.shape = sh
 		_q_apartar.collision_mask = 8
 	var dir := flat.normalized()
-	_q_apartar.transform = Transform3D(Basis(), global_position + Vector3(0, 0.8, 0) + dir * 0.25)
+	_q_apartar.transform = Transform3D(Basis(), global_position + Vector3(0, 0.42, 0) + dir * 0.25)
 	for r in get_world_3d().direct_space_state.intersect_shape(_q_apartar, 6):
 		var rb := r.collider as RigidBody3D
-		if rb == null or rb.freeze or rb.mass > 60.0:
+		if rb == null or rb.freeze or rb.mass > 60.0 or rb.global_position.y > global_position.y + 0.6:
 			continue
+		# lo que patea Damián suena, pero no cuenta como ruido de Sofía (ni la madre se enfurece ni él acude)
+		rb.set_meta("pateado", Time.get_ticks_msec())
 		var rel := rb.global_position - global_position
 		rel.y = 0.0
 		var lado := rel - dir * rel.dot(dir)

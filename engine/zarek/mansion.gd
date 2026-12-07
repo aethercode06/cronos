@@ -7329,6 +7329,7 @@ func _oclusores() -> void:
 var _puestos := {}
 var duplicados_evitados := 0
 
+var _ver_quien := OS.get_environment("VER_QUIEN") != ""
 func _prop(nombre: String, p: Vector3, yaw := 0.0, escala := 1.0, choca := true, parent: Node3D = null) -> Node3D:
 	_load_props_info()
 	var path := "res://zarek/muebles/%s.glb" % nombre
@@ -7367,6 +7368,13 @@ func _prop(nombre: String, p: Vector3, yaw := 0.0, escala := 1.0, choca := true,
 				primera = b
 		return primera
 	var n: Node3D = ps.instantiate()
+	# VER_QUIEN=1: cada modelo guarda quién lo puso (archivo y línea), para las pruebas que buscan qué estorba
+	if _ver_quien:
+		var pila := get_stack()
+		var q := ""
+		for k in range(1, mini(pila.size(), 4)):
+			q += "%s:%d " % [String(pila[k].source).get_file(), int(pila[k].line)]
+		n.set_meta("quien", q)
 	if GIRO.has(nombre):
 		var w := Node3D.new()
 		n.rotation.y = GIRO[nombre]
@@ -8260,6 +8268,7 @@ func sacar_de_muros() -> void:
 			_mover_escondite(ab, Vector3(d.x, 0, d.y))
 			_mover_con_jinetes(lista, i, Vector3(d.x, 0, d.y), fijos)
 			sacados_muro += 1
+	print("ZAREK sacados del muro: ", sacados_muro)
 
 func _es_escondite(ab: AABB) -> bool:
 	var caja := ab.grow(0.25)
@@ -8275,7 +8284,6 @@ func _mover_escondite(ab: AABB, d: Vector3) -> void:
 		if caja.has_point(w.inside) or caja.has_point((w.inside as Vector3) + Vector3(0, 0.4, 0)):
 			w.pos = (w.pos as Vector3) + d
 			w.inside = (w.inside as Vector3) + d
-	print("ZAREK sacados del muro: ", sacados_muro)
 
 ## Los modelos sueltos de dentro de la casa (no los que van dentro de otro modelo): [nodo, caja, nombre, fijo].
 ## fijo = lo que no se quita nunca (historia, gore, luces, cortinas, puertas, escondites).
@@ -8305,10 +8313,9 @@ func _raices_glb(solo_visibles := true) -> Array:
 		for k in NO_QUITAR_CONTIENE:
 			if nombre.to_lower().contains(k):
 				fijo = true
-		if not fijo:
-			for w in wardrobes:
-				if (w.pos as Vector3).distance_to(n.global_position) < 0.9:
-					fijo = true
+		# (el mueble que ES el escondite: cama, bañera… no unas botas que quedan al lado de la cama)
+		if not fijo and ab.size.y > 0.3 and ab.size.x * ab.size.z > 0.35 and _es_escondite(ab):
+			fijo = true
 		lista.append([n, ab, nombre, fijo])
 	return lista
 
@@ -8773,16 +8780,51 @@ func resolver_cruces() -> void:
 	for e in todos:
 		if (e[1] as AABB).get_volume() >= 0.01:
 			lista.append([e[0], e[1], e[3], e[2]])
-	# rejilla de 2 m para no comparar todo con todo
+	# rejilla de 2 m para no comparar todo con todo; en altura, todas las franjas de 3 m que ocupa la caja (antes
+	# solo la de la base: un mueble que empezaba 1 mm bajo el suelo caía en otra franja y nunca se comparaba con
+	# lo que empezaba en el suelo: un armario delante de la chimenea del comedor, un globo dentro de la de la
+	# biblioteca o un cofre atravesando una cortina seguían ahí)
 	var rej := {}
 	for i in lista.size():
 		var ab: AABB = lista[i][1]
+		var gy0 := int(floor((ab.position.y + 0.05) / 3.0))
+		var gy1 := maxi(gy0, int(floor((ab.end.y - 0.05) / 3.0)))
 		for gx in range(int(floor(ab.position.x / 2.0)), int(floor(ab.end.x / 2.0)) + 1):
 			for gz in range(int(floor(ab.position.z / 2.0)), int(floor(ab.end.z / 2.0)) + 1):
-				var k := Vector3i(gx, int(floor(ab.position.y / 3.0)), gz)
-				if not rej.has(k):
-					rej[k] = []
-				rej[k].append(i)
+				for gy in range(gy0, gy1 + 1):
+					var k := Vector3i(gx, gy, gz)
+					if not rej.has(k):
+						rej[k] = []
+					rej[k].append(i)
+	# lo que sostiene algo de la historia (una nota, un objeto que se coge, algo fijo encima) no se quita
+	var sitios := _sitios_historia(false)
+	var protegido := {}
+	var es_protegido := func(i: int) -> bool:
+		if bool(lista[i][2]):
+			return true
+		if not protegido.has(i):
+			var ab: AABB = lista[i][1]
+			var caja := ab.grow(0.15)
+			var p := false
+			for st in sitios:
+				var sp: Vector3 = st
+				if caja.has_point(sp) or caja.has_point(sp - Vector3(0, 0.3, 0)):
+					p = true
+					break
+			if not p:
+				var idx := -1
+				for t in todos.size():
+					if todos[t][0] == lista[i][0]:
+						idx = t
+						break
+				if idx >= 0:
+					for jn in _jinetes(todos, idx):
+						if bool(todos[jn][3]):
+							p = true
+							break
+			protegido[i] = p
+		return protegido[i]
+	var ver := OS.get_environment("VER_CRUCES") != ""
 	var fuera := {}
 	var vistos := {}
 	for k in rej:
@@ -8805,11 +8847,25 @@ func resolver_cruces() -> void:
 				var menor := minf(a.get_volume(), b.get_volume())
 				if inter.get_volume() < menor * 0.3:
 					continue
-				var fa: bool = lista[i][2]
-				var fb: bool = lista[j][2]
+				# una banqueta o una silla metida bajo el piano, la mesa o el escritorio no es un cruce
+				if _asiento_bajo_mesa(String(lista[i][3]), String(lista[j][3])) or _asiento_bajo_mesa(String(lista[j][3]), String(lista[i][3])):
+					continue
+				var fa: bool = es_protegido.call(i)
+				var fb: bool = es_protegido.call(j)
+				# una cortina de ventana que atraviesa algo que no se puede quitar (un lavabo con cosas encima): fuera
+				# la cortina (las que sirven de escondite se eligen después, en salones y dormitorios)
+				var ca := String(lista[i][3]).contains("cortina")
+				var cb := String(lista[j][3]).contains("cortina")
+				if fa and fb and ca != cb:
+					fa = not ca
+					fb = not cb
 				if fa and fb:
+					if ver:
+						print("CRUCE sin quitar (los dos fijos): ", lista[i][3], " ↔ ", lista[j][3], " @", a.intersection(b).get_center())
 					continue
 				var quita := j if fa else (i if fb else (i if a.get_volume() < b.get_volume() else j))
+				if ver:
+					print("CRUCE quitado ", lista[quita][3], " (", lista[i][3], " ↔ ", lista[j][3], ") @", a.intersection(b).get_center())
 				fuera[quita] = true
 	# con lo que llevaba encima (si no, las fotos o las velas de un mueble quitado quedaban flotando)
 	var jin := 0
@@ -8837,10 +8893,55 @@ func resolver_cruces() -> void:
 	cruces_quitados += fuera.size()
 	print("ZAREK cruces resueltos: %d muebles quitados (y %d cosas que tenían encima)" % [cruces_quitados, jin])
 
+static func _asiento_bajo_mesa(asiento: String, mesa: String) -> bool:
+	var a := asiento.to_lower()
+	var b := mesa.to_lower()
+	var es_asiento := a.contains("stool") or a.contains("chair") or a.contains("bench") or a.contains("banqueta")
+	var es_mesa := b.contains("piano") or b.contains("table") or b.contains("desk") or b.contains("escritorio") or b.contains("secreter") or b.contains("tocador")
+	return es_asiento and es_mesa and not b.contains("chair")
+
+## Lo que tiene física y quedó dentro de algo sólido (objetos en las baldas de un mueble macizo, cosas a las que
+## `dar_choque` dejó dentro de una caja nueva): al despertarse salían disparados a 20-25 m/s, se rompían y el
+## ruido enfurecía a la madre nada más empezar la partida. Se quedan quietos en su sitio, como adorno.
+var encajados := 0
+func congelar_encajados() -> int:
+	var esp := get_world_3d().direct_space_state
+	var q := PhysicsPointQueryParameters3D.new()
+	q.collision_mask = 1
+	var n := 0
+	for c in find_children("*", "RigidBody3D", true, false):
+		var rb := c as RigidBody3D
+		if rb.freeze or not (rb is ZarekObjetoFisico or rb is ZarekBotella):
+			continue
+		var centro := rb.global_position
+		for cs in rb.get_children():
+			if cs is CollisionShape3D:
+				centro = (cs as CollisionShape3D).global_position
+				break
+		q.position = centro
+		q.exclude = [rb.get_rid()]
+		for h in esp.intersect_point(q, 4):
+			if h.collider is StaticBody3D:
+				rb.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+				rb.freeze = true
+				n += 1
+				break
+	encajados += n
+	return n
+
+## Las cajas de los muebles que guarda ZarekTerror._cajas_muebles (para buscar sitios libres) se calcularon antes
+## de sacar muebles de los muros y quitar los cruzados: se vuelven a calcular la próxima vez que se pidan.
+func olvidar_cajas() -> void:
+	for k in ["cajas_muebles", "cajas_vistos"]:
+		if has_meta(k):
+			remove_meta(k)
+
 func _caja_mallas(n: Node3D) -> AABB:
 	var ab := AABB()
 	var primero := true
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		if _sombra_mat != null and (mi as MeshInstance3D).material_override == _sombra_mat:
+			continue
 		var b: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
 		ab = b if primero else ab.merge(b)
 		primero = false
@@ -8914,7 +9015,10 @@ func asentar(fase := 0) -> Dictionary:
 		# fase 1: primero los muebles con física; fase 2: lo de encima, ya con la física al día
 		if (fase == 1 and not es_rb) or (fase == 2 and es_rb):
 			continue
-		if not hr.has_point(Vector2(n.global_position.x, n.global_position.z)):
+		# (las salas del sótano —calderas, cava, capilla— salen fuera de la planta de la casa: ahí solo se saca lo
+		# hundido en el suelo; lo que cuelga, como los candados de las cadenas de la madre, se deja como está)
+		var fuera_planta := not hr.has_point(Vector2(n.global_position.x, n.global_position.z))
+		if fuera_planta and not (n.global_position.y < -1.0 and inside_house(n.global_position + Vector3(0, 0.6, 0))):
 			continue
 		# lo que cuelga a propósito (canales y cuerpos de los ganchos del matadero y la despensa) no se baja al suelo
 		if n.has_meta("colgado"):
@@ -8938,7 +9042,7 @@ func asentar(fase := 0) -> Dictionary:
 		if colgado and nombre.begins_with("ropa_") and not _pegado_a_pared(ab, ex, esp) and _caja_cerca_percha(ab) == false:
 			colgado = false
 		if colgado:
-			if not (nombre.contains("frame") or nombre.contains("picture") or nombre.contains("mirror") or nombre.contains("portrait") or nombre.contains("biblical")):
+			if fuera_planta or not (nombre.contains("frame") or nombre.contains("picture") or nombre.contains("mirror") or nombre.contains("portrait") or nombre.contains("biblical")):
 				continue
 			if nombre.contains("bed"):
 				continue
@@ -8977,6 +9081,8 @@ func asentar(fase := 0) -> Dictionary:
 		for k2 in ["aplique", "sconce", "clock", "shel", "frame", "picture", "mirror", "head", "trophy", "mosquete", "rifle", "sword", "hanger", "rack", "hook", "gancho", "cortina", "curtain", "lamp", "luz_", "bombilla", "chandelier", "candle_wall", "wall"]:
 			if nombre.contains(k2):
 				de_pared = true
+		if fuera_planta and hueco != 99.0:
+			continue
 		if hueco >= 0.95 and hueco < 2.6 and not (de_pared and _pegado_a_pared(ab, ex, esp)):
 			n.global_position.y -= hueco - 0.003
 			bajados += 1
@@ -8993,6 +9099,23 @@ func asentar(fase := 0) -> Dictionary:
 			if h2 and h2.position.y > ab.position.y + 0.02 and h2.position.y - ab.position.y < 0.3:
 				n.global_position.y += h2.position.y - ab.position.y + 0.002
 				bajados += 1
+			else:
+				# muy hundido (la pala de la sala de calderas tiene el origen en medio del mango y quedaba medio
+				# metro bajo el suelo): se busca el suelo de la sala desde más arriba y se sube si lo hundido es
+				# menos de dos tercios de lo que mide
+				var id_s := room_at(Vector3(ab.get_center().x, ab.position.y + minf(ab.size.y, 1.2), ab.get_center().z))
+				if id_s >= 0 and not (String(rooms[id_s].type) in ["agua", "tunel", "roca"]):
+					var suelo := float(rooms[id_s].y)
+					var hundido := suelo - ab.position.y
+					if hundido > 0.04 and hundido < ab.size.y * 0.66:
+						var desde3 := Vector3(ab.get_center().x, suelo + 0.5, ab.get_center().z)
+						var q3 := PhysicsRayQueryParameters3D.create(desde3, desde3 - Vector3(0, 0.7, 0))
+						q3.exclude = ex
+						q3.collision_mask = 1
+						var h3 := esp.intersect_ray(q3)
+						if h3 and absf(h3.position.y - suelo) < 0.12:
+							n.global_position.y += h3.position.y - ab.position.y + 0.002
+							bajados += 1
 	print("ZAREK asentar: bajados %d, cuadros pegados %d, quitados %d" % [bajados, pegados, quitados])
 	return {"bajados": bajados, "pegados": pegados, "quitados": quitados}
 
@@ -9078,6 +9201,117 @@ func bake_nav() -> void:
 		NavigationServer3D.map_force_update(get_world_3d().navigation_map)
 		print("ZAREK: navmesh polígonos ", nav_region.navigation_mesh.get_polygon_count()))
 	nav_region.bake_navigation_mesh(true)
+
+## Otra vez la misma navmesh (sin volver a poner los enlaces de las escaleras de mano y pasadizos).
+func rehornear() -> void:
+	nav_ready = false
+	nav_region.bake_navigation_mesh(true)
+
+## Tras hornear: si una sala con puerta se ha quedado sin camino desde el vestíbulo (algo puesto al azar —una
+## silla tirada, una caja apilada— tapa el paso de su puerta: pasaba con el escondite de Damián niño, en el
+## ático, una de cada tres casas), se quita lo suelto que estorba delante de sus puertas. Devuelve si quitó algo
+## (entonces hay que volver a hornear). SIN_CURAR=1 lo desactiva.
+var caminos_curados := 0
+func curar_caminos() -> bool:
+	if OS.get_environment("SIN_CURAR") != "":
+		return false
+	var mapa := get_world_3d().navigation_map
+	var vest := _sala_por_nombre("Vestíbulo y gran escalera")
+	var ref := start_pos
+	if not vest.is_empty():
+		var vr: Rect2 = vest.rect
+		ref = Vector3(vr.get_center().x, float(vest.y), vr.get_center().y)
+	ref = NavigationServer3D.map_get_closest_point(mapa, ref)
+	var raices := _raices_glb(true)
+	var sitios := _sitios_historia(false)
+	var quitar := {}
+	for r in rooms:
+		if String(r.type) in ["jardin", "tunel", "roca", "agua"]:
+			continue
+		var rc: Rect2 = r.rect
+		var puertas := []
+		for d in doors:
+			var dp: Vector3 = d.pos
+			if absf(dp.y - float(r.y)) < 1.0 and rc.grow(0.6).has_point(Vector2(dp.x, dp.z)):
+				puertas.append(d)
+		if puertas.is_empty():
+			continue
+		# la sala tiene camino si se llega a alguno de sus puntos andables (una bolsa junto al hueco de una
+		# escalera no cuenta como sala sin camino)
+		var puntos := _puntos_andables(mapa, r)
+		if puntos.is_empty():
+			continue
+		var llega := false
+		for c in puntos:
+			var ruta := _ruta(mapa, ref, c)
+			if ruta.size() > 0 and ruta[ruta.size() - 1].distance_to(c) <= 1.5:
+				llega = true
+				break
+		if OS.get_environment("VER_CURAR") != "":
+			print("CURAR ", r.name, " puntos ", puntos.size(), " llega ", llega)
+		if llega:
+			continue
+		for d in puertas:
+			var dp: Vector3 = d.pos
+			var media := float(d.get("gap", 1.2)) * 0.5 + 0.45
+			var zona := Rect2(dp.x - media, dp.z - 1.5, media * 2.0, 3.0) if bool(d.get("horiz", true)) else Rect2(dp.x - 1.5, dp.z - media, 3.0, media * 2.0)
+			for e in raices:
+				var ab: AABB = e[1]
+				if bool(e[3]) or ab.position.y > dp.y + 1.2 or ab.end.y < dp.y + 0.2:
+					continue
+				if not zona.intersects(Rect2(ab.position.x, ab.position.z, ab.size.x, ab.size.z)):
+					continue
+				var lleva_historia := false
+				for st in sitios:
+					if ab.grow(0.15).has_point(st):
+						lleva_historia = true
+						break
+				if not lleva_historia:
+					quitar[e[0]] = String(r.name)
+	for nd in quitar:
+		var n: Node3D = nd
+		if not is_instance_valid(n):
+			continue
+		print("ZAREK camino curado: quitado ", n.scene_file_path.get_file(), " delante de la puerta de ", quitar[nd])
+		(n.get_parent() if n.get_parent() is RigidBody3D else n).queue_free()
+	caminos_curados += quitar.size()
+	return not quitar.is_empty()
+
+## Los puntos andables de la sala (de una rejilla de 3 × 3), sin repetir.
+func _puntos_andables(mapa: RID, r: Dictionary) -> Array[Vector3]:
+	var rc: Rect2 = r.rect
+	var y := float(r.y)
+	var out: Array[Vector3] = []
+	for fx in [0.5, 0.25, 0.75]:
+		for fz in [0.5, 0.25, 0.75]:
+			var c := NavigationServer3D.map_get_closest_point(mapa, Vector3(rc.position.x + rc.size.x * fx, y, rc.position.y + rc.size.y * fz))
+			if absf(c.y - y) < 0.7 and rc.grow(0.2).has_point(Vector2(c.x, c.z)) and room_at(c + Vector3(0, 0.5, 0)) == int(r.id):
+				var nuevo := true
+				for o in out:
+					if o.distance_to(c) < 0.5:
+						nuevo = false
+				if nuevo:
+					out.append(c)
+	return out
+
+## El servidor de navegación ya tiene la casa: un punto andable del vestíbulo cae en el vestíbulo.
+func mapa_listo() -> bool:
+	var vest := _sala_por_nombre("Vestíbulo y gran escalera")
+	if vest.is_empty():
+		return true
+	return _punto_andable(get_world_3d().navigation_map, vest) != Vector3.INF
+
+## Un punto andable dentro de la sala (el más cercano a su centro, o a otros puntos si el centro tiene un mueble).
+func _punto_andable(mapa: RID, r: Dictionary) -> Vector3:
+	var rc: Rect2 = r.rect
+	var y := float(r.y)
+	for fx in [0.5, 0.3, 0.7]:
+		for fz in [0.5, 0.3, 0.7]:
+			var q := Vector3(rc.position.x + rc.size.x * fx, y, rc.position.y + rc.size.y * fz)
+			var c := NavigationServer3D.map_get_closest_point(mapa, q)
+			if absf(c.y - y) < 0.7 and rc.grow(0.2).has_point(Vector2(c.x, c.z)) and room_at(c + Vector3(0, 0.5, 0)) == int(r.id):
+				return c
+	return Vector3.INF
 
 var _nav_forzado := false
 var _q_ruta: NavigationPathQueryParameters3D

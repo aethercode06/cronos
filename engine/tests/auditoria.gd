@@ -106,6 +106,9 @@ func _caja(n: Node3D) -> AABB:
 		var x := mi as MeshInstance3D
 		if x.mesh == null or not x.is_visible_in_tree():
 			continue
+		# (la sombra de contacto es un 35 % más grande que el mueble: no cuenta)
+		if m and m._sombra_mat != null and x.material_override == m._sombra_mat:
+			continue
 		var b := x.global_transform * x.get_aabb()
 		ab = b if primero else ab.merge(b)
 		primero = false

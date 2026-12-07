@@ -85,7 +85,7 @@ func _al_chocar(_otro: Node) -> void:
 	elif v > 0.9 and _sonar_t <= 0.0:
 		_sonar_t = 0.25
 		_sonido("tintineo", -14.0 + v * 4.0)
-		get_tree().call_group("zarek_oyentes", "oir_ruido", global_position, 3.0 + v * 2.0)
+		if not _de_damian(): get_tree().call_group("zarek_oyentes", "oir_ruido", global_position, 3.0 + v * 2.0)
 
 ## Rompe la botella: fragmentos con física, charco si tenía líquido y un estruendo que se oye lejos.
 func romper() -> void:
@@ -112,7 +112,7 @@ func romper() -> void:
 	if lleno > 0.0:
 		_charco(padre, pos, rng)
 	_sonido("rotura_vidrio" if ZarekSonido.hay("rotura_vidrio") else "vidrio", 2.0, padre, pos)
-	get_tree().call_group("zarek_oyentes", "oir_ruido", pos, 14.0)
+	if not _de_damian(): get_tree().call_group("zarek_oyentes", "oir_ruido", pos, 14.0)
 	queue_free()
 
 func _charco(padre: Node, pos: Vector3, rng: RandomNumberGenerator) -> void:
@@ -326,3 +326,7 @@ static func _mat_etiqueta(semilla: int) -> StandardMaterial3D:
 
 func _al_dormir() -> void:
 	set_physics_process(not sleeping and not freeze)
+
+## Si lo acaba de patear Damián al pasar, su ruido no cuenta (suena igual, pero ni la madre ni él reaccionan).
+func _de_damian() -> bool:
+	return has_meta("pateado") and Time.get_ticks_msec() - int(get_meta("pateado")) < 4000

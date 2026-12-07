@@ -52,6 +52,17 @@ func _init(mansion: ZarekMansion) -> void:
 		(_ocupado_nivel[int(e.abajo)] as Array).append(Rect2(xw - 0.3, zs - w - 0.15, w + run1 + 1.6, w + 0.5))
 		for nv in [int(e.abajo), int(e.arriba)]:
 			(_ocupado_nivel[nv] as Array).append(Rect2(xw - 0.3, zs - w - run2 - 1.4, w + 0.35, run2 + w + 1.8))
+	# las chimeneas (se ponen antes, con las marcas del plano) y el hogar libre delante: antes un armario podía
+	# quedar plantado delante de la del comedor y un globo terráqueo dentro de la de la biblioteca
+	for c in m.chimeneas:
+		var cp: Vector3 = c.pos
+		var atras: Vector3 = c.back
+		var lado := Vector3(-atras.z, 0, atras.x)
+		var a := cp + atras * 0.5 + lado * 1.35
+		var b := cp - atras * 1.15 - lado * 1.35
+		var nv := m.level_of(cp.y + 0.5)
+		if _ocupado_nivel.has(nv):
+			(_ocupado_nivel[nv] as Array).append(Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z))))
 
 func _nivel_de(r: Dictionary) -> void:
 	var nv := int(r.level)
@@ -276,7 +287,27 @@ func _reservar_pasos(r: Dictionary) -> void:
 			continue
 		var a := Vector2(dp.x, dp.z)
 		var dentro := (cen - a)
-		if absf(dentro.x) > absf(dentro.y):
+		# hacia dentro de la sala: perpendicular a la pared de la puerta y hacia el lado que es de esta sala (con el
+		# centro de la sala, una puerta de rincón «entraba» a lo largo de la pared, y la del escondite de Damián
+		# niño —una sala metida en medio del ático— «entraba» hacia el escondite: el rellano no tapaba nada y se
+		# ponían cajas apiladas justo delante de su puerta)
+		var lados: Array[Vector2] = []
+		if d.has("horiz"):
+			if bool(d.horiz):
+				lados.append(Vector2(0, 1))
+				lados.append(Vector2(0, -1))
+			else:
+				lados.append(Vector2(1, 0))
+				lados.append(Vector2(-1, 0))
+		var elegido := Vector2.ZERO
+		for ld in lados:
+			var q := a + ld * 0.7
+			if m.room_at(Vector3(q.x, float(r.y) + 0.5, q.y)) == int(r.id):
+				elegido = ld
+				break
+		if elegido != Vector2.ZERO:
+			dentro = elegido
+		elif absf(dentro.x) > absf(dentro.y):
 			dentro = Vector2(signf(dentro.x), 0)
 		else:
 			dentro = Vector2(0, signf(dentro.y))
@@ -1723,14 +1754,13 @@ func _botellero(r: Dictionary, x: float, z: float, en_pared_x: bool) -> void:
 	var c := Vector3(rect.position.x + x, float(r.y), rect.position.y + z)
 	var largo := Vector3(0, 0, 1) if en_pared_x else Vector3(1, 0, 0)
 	var sz := Vector3(0.42, 0.04, 1.6) if en_pared_x else Vector3(1.6, 0.04, 0.42)
-	var col := m.box(Vector3(0.42, 2.0, 1.6) if en_pared_x else Vector3(1.6, 2.0, 0.42), c + Vector3(0, 1.0, 0), m._mat.madera, true)
-	col.visible = false
-	col.set_meta("dyn", true)
+	# las baldas y los laterales chocan (antes era un bloque macizo invisible con las botellas DENTRO: al
+	# despertarse salían disparadas, se rompían todas y la madre se enfurecía nada más empezar)
 	for k in 6:
-		m.box(sz, c + Vector3(0, 0.12 + k * 0.36, 0), m._mat.madera, false, null, true)
+		m.box(sz, c + Vector3(0, 0.12 + k * 0.36, 0), m._mat.madera, true, null, true)
 	for sgn in [-1.0, 0.0, 1.0]:
 		var lat := Vector3(0.42, 2.0, 0.05) if en_pared_x else Vector3(0.05, 2.0, 0.42)
-		m.box(lat, c + largo * sgn * 0.78 + Vector3(0, 1.0, 0), m._mat.madera, false, null, true)
+		m.box(lat, c + largo * sgn * 0.78 + Vector3(0, 1.0, 0), m._mat.madera, true, null, true)
 	# botellas de vidrio sueltas en las cuatro baldas de abajo: cada una distinta y rompible
 	for k in 4:
 		for sgn in [-0.4, 0.4]:

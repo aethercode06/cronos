@@ -57,7 +57,13 @@ func _ready() -> void:
 	var con_sentido := true
 	for so in m.seals:
 		var salas: Array = ZarekMansion.SITIOS_POR_OBJETO.get(String(so.tipo), [])
-		if not m.room_name(so.pos) in salas.map(func(x): return String(x).to_lower()):
+		# (una sala metida en otra —el escondite de Damián niño, dentro del ático— cuenta como esa otra)
+		var dentro_de_una := false
+		for nm in salas:
+			var sr := m._sala_por_nombre(String(nm))
+			if not sr.is_empty() and (sr.rect as Rect2).has_point(Vector2((so.pos as Vector3).x, (so.pos as Vector3).z)) and m.level_of((so.pos as Vector3).y + 0.5) == int(sr.level):
+				dentro_de_una = true
+		if not dentro_de_una and not m.room_name(so.pos) in salas.map(func(x): return String(x).to_lower()):
 			con_sentido = false
 			print("  objeto fuera de sitio: %s en %s" % [so.tipo, m.room_name(so.pos)])
 	_check(con_sentido, "cada objeto en un sitio con sentido")
@@ -187,6 +193,10 @@ func _ready() -> void:
 			sw = it
 			break
 	var lamparas_sala: Array = m.rooms[int(sw.room)].lamps
+	# (a los pocos minutos de partida hay un corte de luz al azar: si ya pasó, se devuelve antes de probar)
+	el.devolver()
+	if not sw.on:
+		el.pulsar(sw)
 	el.pulsar(sw)
 	var apagada := lamparas_sala.all(func(lz): return not lz.on)
 	el.pulsar(sw)
@@ -197,7 +207,11 @@ func _ready() -> void:
 	el.pulsar(sw)
 	var sigue_negro := lamparas_sala.all(func(lz): return not lz.on)
 	el.devolver()
-	_check(el.interruptores.size() >= 20 and not el.cuadro.is_empty() and apagada and encendida and todo_negro and sigue_negro and lamparas_sala.any(func(lz): return lz.on), "electricidad: interruptores, corte de luz y cuadro eléctrico")
+	var vuelve := lamparas_sala.any(func(lz): return lz.on)
+	if not (apagada and encendida and todo_negro and sigue_negro and vuelve):
+		var encendidas := m.lamps.filter(func(lz): return lz.on)
+		print("ELEC_DBG sala=", m.rooms[int(sw.room)].name, " apagada=", apagada, " encendida=", encendida, " todo_negro=", todo_negro, " sigue_negro=", sigue_negro, " vuelve=", vuelve, " encendidas_tras_corte=", encendidas.size())
+	_check(el.interruptores.size() >= 20 and not el.cuadro.is_empty() and apagada and encendida and todo_negro and sigue_negro and vuelve, "electricidad: interruptores, corte de luz y cuadro eléctrico")
 	# puertas con peso: primero una rendija (sigue cerrando el paso), luego del todo
 	var pz: Dictionary = {}
 	for d in m.doors:
@@ -449,6 +463,8 @@ func _ready() -> void:
 	rs.furia = 0.0
 	var f0: float = rs.furia
 	rs.ruido(en_sotano, 12.0)
+	if not (rs.furia > f0 and g.elena.state == ZarekElena.S.INVESTIGATE):
+		print("RUIDO_DBG en_sotano=", en_sotano, " sala=", m.room_name(en_sotano + Vector3(0, 0.5, 0)), " furia=", rs.furia, " estado=", g.elena.state, " last_seen=", g.elena.last_seen, " juego.state=", g.state, " suelta=", rs.madre_suelta, " muerta=", rs.madre_muerta, " silencio=", rs._silencio_ruido, " furia_por=", rs.furia_por)
 	_check(rs.furia > f0 and g.elena.state == ZarekElena.S.INVESTIGATE and g.elena.last_seen.distance_to(en_sotano) < 0.5, "ruido abajo: la madre grita y Damián acude (furia %d)" % int(rs.furia))
 	g.elena.vanish(60.0)
 	# al 100 % rompe las cadenas

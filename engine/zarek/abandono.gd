@@ -532,8 +532,14 @@ static func _sobre_mesa(m: ZarekMansion, r: Dictionary, objeto: String, rng: Ran
 		var donde := p - fuera * (m._sep_pared(p, fuera) + 0.32)
 		if m._huella_en_escalera(donde, Vector3(0.7, 0.1, 0.7), 0.0) or m.room_at(donde + Vector3(0, 0.3, 0)) != int(r.id):
 			continue
-		# que no caiga encima de otro mueble
+		# que no caiga encima de otro mueble (ni delante de la chimenea, que no cuelga de _house)
 		var libre := true
+		for ch in m.chimeneas:
+			if Vector2((ch.pos as Vector3).x - donde.x, (ch.pos as Vector3).z - donde.z).length() < 1.7 and absf((ch.pos as Vector3).y - donde.y) < 1.0:
+				libre = false
+		# ni delante de un escondite (el armario de la pared es de código: tampoco cuelga de _house)
+		if not m.wardrobe_near(donde, 1.3).is_empty():
+			libre = false
 		for n in m._house.get_children():
 			if n is Node3D and (n as Node3D).scene_file_path != "" and ((n as Node3D).global_position - donde).length() < 1.0:
 				libre = false

@@ -5,6 +5,18 @@ extends Node3D
 ## queda atrapada; tiene que salir viva (ZarekHuida) mientras la cazan Damián y su madre, que domina la casa.
 
 ## En el teléfono (o con ZAREK_MOVIL=1, para medir en el ordenador lo que hace el teléfono): ajustes ligeros.
+## Espera a que la navegación esté horneada y el servidor ya responda con ella (monta el mapa en otro hilo: justo
+## después de hornear, las consultas daban un mapa vacío y la comprobación de caminos no veía nada).
+func _esperar_navegacion() -> void:
+	var t0 := Time.get_ticks_msec()
+	while not mansion.nav_ready and Time.get_ticks_msec() - t0 < 60000:
+		await get_tree().process_frame
+	for k in 240:
+		await get_tree().physics_frame
+		NavigationServer3D.map_force_update(mansion.get_world_3d().navigation_map)
+		if mansion.mapa_listo():
+			break
+
 static func movil() -> bool:
 	return OS.get_name() == "Android" or OS.get_environment("ZAREK_MOVIL") != ""
 
@@ -183,12 +195,24 @@ func _ready() -> void:
 		func(p: float): lc.text = "LA SOMBRA DE ZAREK\n\nCargando…  %d %%" % int(p * 90.0))
 	mansion.resolver_cruces()
 	await get_tree().physics_frame
+	# (los muebles se acaban de mover y quitar: los sitios libres se vuelven a medir)
+	mansion.olvidar_cajas()
 	# las mesitas metidas en un mueble se apartan ANTES de hornear la navegación (si no, el camino pasaba por
 	# donde quedaron y Sofía o Damián se topaban con ellas)
 	mansion.recolocar_mesitas()
 	# lo que se atravesaba tiene ahora choque (y cuenta para los caminos de Damián)
 	mansion.dar_choque()
+	# (con las cajas nuevas ya en la física) lo suelto que quedó dentro de algo sólido se queda quieto
+	await get_tree().physics_frame
+	print("ZAREK objetos encajados congelados: ", mansion.congelar_encajados())
 	mansion.bake_nav()
+	# con la navegación hecha, toda sala con puerta tiene que tener camino: si algo puesto al azar tapa una
+	# puerta, se quita y se vuelve a hornear (una vez)
+	await _esperar_navegacion()
+	if mansion.nav_ready and mansion.curar_caminos():
+		await get_tree().process_frame
+		mansion.rehornear()
+		await _esperar_navegacion()
 	lc.text = "LA SOMBRA DE ZAREK\n\nCargando…  95 %"
 	await get_tree().process_frame
 	# con la física ya en marcha, los objetos que quedaron en el aire bajan a su sitio
@@ -210,6 +234,8 @@ func _ready() -> void:
 	print("ZAREK manchas sin pared quitadas: ", mansion.quitar_calcos_al_aire())
 	mansion.preparar_huellas()
 	print("ZAREK puertas abiertas giradas al lado bueno: ", mansion.orientar_puertas_abiertas())
+	# los objetos de la partida (trapo, botellas, armas, trampas…) buscan sitio con los muebles ya en su sitio
+	mansion.olvidar_cajas()
 	# lo suelto que la física hunda un poco en el suelo al caer se vuelve a sacar cuando ya está quieto
 	get_tree().create_timer(5.0).timeout.connect(func(): if is_instance_valid(mansion): print("ZAREK hundidos sacados: ", mansion.sacar_hundidos()))
 	# materiales importados que parpadeaban (transparencias mal puestas): se corrigen una vez

@@ -50,7 +50,7 @@ func _al_chocar(_otro: Node) -> void:
 		a.global_position = global_position
 		a.play()
 		a.finished.connect(a.queue_free)
-		get_tree().call_group("zarek_oyentes", "oir_ruido", global_position, 2.0 + v * 2.5 + mass * 0.1)
+		if not _de_damian(): get_tree().call_group("zarek_oyentes", "oir_ruido", global_position, 2.0 + v * 2.5 + mass * 0.1)
 
 ## Se hace añicos: trozos con el material del objeto que saltan por el suelo, sonido de cerámica rota y ruido
 ## que Elena oye desde lejos.
@@ -83,8 +83,12 @@ func _romper(v: float) -> void:
 	a.global_position = global_position
 	a.play()
 	a.finished.connect(a.queue_free)
-	get_tree().call_group("zarek_oyentes", "oir_ruido", global_position, 15.0)
+	if not _de_damian(): get_tree().call_group("zarek_oyentes", "oir_ruido", global_position, 15.0)
 	queue_free()
 
 func _al_dormir() -> void:
 	set_physics_process(not sleeping and not freeze)
+
+## Si lo acaba de patear Damián al pasar, su ruido no cuenta (suena igual, pero ni la madre ni él reaccionan).
+func _de_damian() -> bool:
+	return has_meta("pateado") and Time.get_ticks_msec() - int(get_meta("pateado")) < 4000

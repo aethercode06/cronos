@@ -210,11 +210,33 @@ func _preparar_celda() -> void:
 	if r.is_empty():
 		return
 	ZarekTerror._rng.seed = 4711
-	ancla = ZarekTerror._sitio_libre(m, r, 1.2)
-	if ancla == Vector3.INF:
-		var rc: Rect2 = r.rect
-		ancla = Vector3(rc.get_center().x, float(r.y), rc.get_center().y)
 	var rc2: Rect2 = r.rect
+	# el colchón (2 m de largo, a lo largo de la sala) tiene que caber entero sin tocar nada: en esta sala está
+	# también el cuerpo tapado con la sábana, y quedaba medio encima del colchón
+	var a_lo_x := rc2.size.x > rc2.size.y
+	var cajas := ZarekTerror._cajas_muebles(m)
+	ancla = Vector3.INF
+	for intento in 10:
+		var p := ZarekTerror._sitio_libre(m, r, 1.2)
+		if p == Vector3.INF:
+			break
+		var hu := Rect2(p.x - 1.15, p.z - 0.5, 2.3, 1.0) if a_lo_x else Rect2(p.x - 0.5, p.z - 1.15, 1.0, 2.3)
+		var libre := true
+		for c in cajas:
+			var b: AABB = c
+			# (el hueco que el propio _sitio_libre acaba de reservar no cuenta)
+			if b.end.y < p.y + 0.06 or b.position.y > p.y + 1.3 or Vector2(b.get_center().x - p.x, b.get_center().z - p.z).length() < 0.01:
+				continue
+			if hu.intersects(Rect2(b.position.x, b.position.z, b.size.x, b.size.z)):
+				libre = false
+				break
+		if libre:
+			ancla = p
+			break
+		if ancla == Vector3.INF and intento == 0:
+			ancla = p
+	if ancla == Vector3.INF:
+		ancla = Vector3(rc2.get_center().x, float(r.y), rc2.get_center().y)
 	var n := Node3D.new()
 	n.position = ancla
 	m._house.add_child(n)
@@ -402,6 +424,7 @@ func _furia_tick(delta: float, pp: Vector3) -> void:
 ## Un error de Sofía enfurece a la madre. Avisa al cruzar el 50 % y el 80 %.
 ## Solo para la prueba automática: la furia no cambia (para probar cada cosa por separado).
 var congelar_furia := false
+var _ver_furia := OS.get_environment("VER_FURIA") != ""
 var furia_por := {}  # para el bot de pruebas: de dónde viene la furia
 func subir_furia(cuanto: float, motivo: String) -> void:
 	if madre_suelta or madre_muerta or congelar_furia:
@@ -436,6 +459,8 @@ func ruido(pos: Vector3, fuerza: float) -> void:
 		return
 	if madre_muerta or _silencio_ruido > 0.0:
 		return
+	if _ver_furia and not congelar_furia:
+		print("FURIA_DBG ruido ", pos.snapped(Vector3(0.1, 0.1, 0.1)), " fuerza ", snappedf(fuerza, 0.1), " sala ", m.room_name(pos + Vector3(0, 0.5, 0)), " t ", Time.get_ticks_msec(), " furia ", snappedf(furia, 0.1))
 	if fuerza >= 13.0:
 		subir_furia(5.0, "ruido fuerte")  # algo roto, un portazo, un disparo: lo oye toda la casa
 	if m.level_of(pos.y + 0.5) != -1:

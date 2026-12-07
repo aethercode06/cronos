@@ -796,7 +796,12 @@ static func _cementerio(m: ZarekMansion) -> void:
 	m.add_child(l)
 
 static func _verja(m: ZarekMansion, r: Rect2) -> void:
-	var paso := 2.0
+	# el modelo de la verja va a lo largo de su eje Z local (2,33 m): se giraba como si fuera a lo largo de X y
+	# quedaba un peine de trozos perpendiculares a la linde (se veía raro y se podía pasar entre ellos)
+	var largo := 2.333
+	if m._props_info.has("t_verja_hierro"):
+		largo = float((m._props_info["t_verja_hierro"].tam as Array)[2])
+	var paso := largo
 	var lados := [[Vector2(r.position.x, r.position.y), Vector2(r.end.x, r.position.y)], [Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.end.y)],
 		[Vector2(r.position.x, r.position.y), Vector2(r.position.x, r.end.y)], [Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y)]]
 	for i in 4:
@@ -804,14 +809,14 @@ static func _verja(m: ZarekMansion, r: Rect2) -> void:
 		var b: Vector2 = lados[i][1]
 		var l := a.distance_to(b)
 		var dir := (b - a) / l
-		var n := int(l / paso)
+		var n := maxi(1, int(round(l / paso)))
 		for k in n:
 			var mid := a + dir * (k + 0.5) * (l / n)
 			# hueco de la puerta en el lado este (hacia la casa)
 			if i == 3 and absf(mid.y - r.get_center().y) < 1.6:
 				continue
-			var yaw := atan2(dir.x, dir.y) - PI * 0.5
-			var v := m._prop("t_verja_hierro", Vector3(mid.x, 0, mid.y), yaw, 1.0, true, m)
+			var yaw := atan2(dir.x, dir.y)
+			var v := m._prop("t_verja_hierro", Vector3(mid.x, 0, mid.y), yaw, (l / n) / largo, true, m)
 			if v == null:
 				m.box(Vector3(l / n, 1.3, 0.05) if absf(dir.x) > 0.5 else Vector3(0.05, 1.3, l / n), Vector3(mid.x, 0.65, mid.y), m._mat.metal, true, m)
 
