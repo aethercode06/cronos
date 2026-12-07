@@ -147,6 +147,21 @@ const TAM_ANTES := {"Pasillo principal": Vector2(43.2, 2.4), "Biblioteca": Vecto
 var _sin_ajuste := false
 var DBG_CAMA := OS.get_environment("DBG_CAMA") != ""
 var DBG_SALA := OS.get_environment("DBG_SALA")
+## Tamaño con el que se escribió el montaje a mano de la sala (el de la casa grande de antes, TAM_ANTES): las
+## coordenadas que se pasan a _en/_cuadro se adaptan con _ajustar desde este tamaño. Antes los montajes medían con
+## el tamaño nuevo (W - 0,4 para la pared del fondo) y _ajustar lo volvía a escalar como si fuera del de antes: lo de
+## las paredes del fondo quedaba 1-2,5 m dentro de la sala (cómodas en medio, cuadros colgados de un armario, los
+## cuchillos de Damián flotando lejos de su mesa).
+func _tam_montaje(r: Dictionary) -> Vector2:
+	if _sin_ajuste:
+		return (r.rect as Rect2).size
+	return TAM_ANTES.get(String(r.name), (r.rect as Rect2).size)
+
+## Punto del mundo para unas coordenadas de montaje (del tamaño de antes), adaptadas a la sala de ahora.
+func _mundo(r: Dictionary, x: float, z: float, alto := 0.0) -> Vector3:
+	var aj := _ajustar(r, x, z)
+	return Vector3((r.rect as Rect2).position.x + aj.x, float(r.y) + alto, (r.rect as Rect2).position.y + aj.y)
+
 func _ajustar(r: Dictionary, x: float, z: float) -> Vector2:
 	if _sin_ajuste:
 		return Vector2(x, z)
@@ -548,8 +563,8 @@ func _colgar(r: Dictionary, nombre: String) -> void:
 ## puertas al norte (x 4,8-7,2) y al este (z 4,8-7,2); armario-escondite en la pared sur (x≈10,5).
 ## Giros: los modelos que miran a +Z usan N=PI, S=0, E=PI/2, O=-PI/2; los que miran a +X (sofás vict_, pianos) usan O=PI, E=0, N=PI/2, S=-PI/2.
 func _salon_chimenea(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	# --- repisa de la chimenea (1,54 m) ---
 	_en(r, "mantel_clock_01", 0.42, 3.6, PI * 0.5, 1.0, 1.55, false)
 	_en(r, "wooden_candlestick", 0.42, 3.05, 0.0, 1.0, 1.55, false)
@@ -626,8 +641,8 @@ func _salon_chimenea(r: Dictionary) -> void:
 ## puerta principal al sur (x 4,8-7,2), puertas laterales a z 4,8-7,2 y 12-14,4 en ambos lados y al norte (x 4,8-7,2).
 ## Se deja libre el paso de la puerta principal a la escalera y a las puertas laterales.
 func _vestibulo(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	var rect: Rect2 = r.rect
 	var y := float(r.y)
 	# alfombra de la entrada hasta el pie de la escalera
@@ -667,8 +682,8 @@ func _vestibulo(r: Dictionary) -> void:
 ## Cocina (7,2 × 9,6 m): la escalera de servicio ocupa x 2,4-4,8, z 1,4-7,2. Puertas: norte (x 2,4-4,8) y oeste (z 4,8-7,2).
 ## Pared este exterior con ventanas; al sur, la pared de la despensa. Cocina de servicio de 1900 dejada a medio hacer.
 func _cocina(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	# rincón NE: estufa de azulejos con olla y cazo encima
 	_en(r, "scandinavian_masonry_heater", W - 0.75, 0.8, -PI * 0.5)
 	# pared este: alacena azul con loza; mesa de trabajo en el centro de la franja este
@@ -723,8 +738,8 @@ func _cocina(r: Dictionary) -> void:
 ## Comedor formal (9,6 × 9,6 m): chimenea al sur (x 4,8), puertas al oeste (z 4,8-7,2) y al norte (x 2,4-4,8).
 ## La cena quedó servida y nadie volvió a sentarse.
 func _comedor(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	var mz := 4.5
 	var mesa1 := _en(r, "dining_table", 3.7, mz, 0.0)
 	var mesa2 := _en(r, "dining_table", 5.95, mz, 0.0)
@@ -805,8 +820,8 @@ func _tumbar(n: Node3D) -> void:
 ## Biblioteca (9,6 × 9,6 m): chimenea al norte (x 4,8), puertas al sur (x 4,8-7,2) y al este (z 4,8-7,2),
 ## armario-escondite en la pared oeste (z 4,8). Estanterías hasta el techo en todas las paredes libres.
 func _biblioteca(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	var est := "vict_antique_wooden_bookcase___ga"
 	for z in [1.05, 2.9, 6.7, 8.5]:
 		_en(r, est, 0.17, z, PI * 0.5)
@@ -847,8 +862,8 @@ func _biblioteca(r: Dictionary) -> void:
 ## Estudio del padre (4,8 × 9,6 m): puertas al sur (x 2,4-4,8), oeste (z 4,8-7,2) y este (z 2,4-4,8);
 ## pasadizo secreto en (2,4; 8,4), que hay que dejar libre.
 func _estudio(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "vict_antique_desk", 2.4, 1.55, 0.0)
 	_en(r, "vict_antique_chair", 2.4, 0.85, 0.0)
 	var t := 0.8
@@ -871,8 +886,8 @@ func _estudio(r: Dictionary) -> void:
 ## Dormitorio de los padres (9,6 × 9,6, primer piso): puertas al sur (x 4,8-7,2) y este (z 4,8-7,2);
 ## sello 2 en (3,6; 3,6) libre; armario-escondite en (8,4; 8,4); chimenea en la pared oeste.
 func _dormitorio_padres(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "GothicBed_01", 5.2, 1.15, 0.0)
 	_en(r, "throw_pillows_01", 5.2, 0.6, 0.0, 0.9, 0.62, false)
 	_en(r, "ClassicNightstand_01", 3.95, 0.33, 0.0)
@@ -902,8 +917,8 @@ func _dormitorio_padres(r: Dictionary) -> void:
 ## Cuarto de Damián (9,6 × 9,6): una sola puerta al sur (x 4,8-7,2). En el centro, su colchón (lo pone la mansión:
 ## ahí se prepara la trampa, radio 1,9 libre). Su ropa de niño, los trofeos de sus víctimas, la pared de fotos.
 func _cuarto_elena(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	# trofeos: mochilas, maletas, chaquetas, botas y zapatos apilados contra la pared oeste
 	for q in [[0.5, 1.2, "vintage_suitcase", 0.0], [0.45, 2.1, "obj_sack_v1", 0.4], [0.5, 2.9, "obj_sack_v2", 1.2], [0.9, 1.6, "ropa_leather_bag", 0.7],
 			[0.5, 3.8, "ropa_heavy_worn_jacket", 1.4], [1.2, 3.4, "ropa_boots", 0.3], [1.0, 4.4, "ropa_old_shoes", 2.0], [1.4, 2.4, "ropa_old_dirty_boots", 4.0],
@@ -914,10 +929,10 @@ func _cuarto_elena(r: Dictionary) -> void:
 		ZarekTerror._en_pared(m, r, "fotos_victimas", Vector2(2.0, 1.5), 1.7)
 	# mesa de trabajo con cuchillos, la cuchilla y una calavera; el hacha colgada encima
 	_en(r, "WoodenTable_03", W - 1.0, 2.2, -PI * 0.5)
-	ZarekGore._x(m, "carnicero_knife_collection", Vector3(r.rect.position.x + W - 1.0, float(r.y) + 0.83, r.rect.position.y + 1.8), PI * 0.5, 0.8)
-	ZarekGore._x(m, "carnicero_cleaver___butcher_s_best", Vector3(r.rect.position.x + W - 0.9, float(r.y) + 0.83, r.rect.position.y + 2.7), 1.2)
-	ZarekGore._x(m, "huesos_human_skull", Vector3(r.rect.position.x + W - 1.1, float(r.y) + 0.83, r.rect.position.y + 3.1), -PI * 0.5)
-	ZarekGore._x(m, "restos_bloody_axe", Vector3(r.rect.position.x + W - 0.12, float(r.y) + 1.1, r.rect.position.y + 2.2), -PI * 0.5)
+	ZarekGore._x(m, "carnicero_knife_collection", _mundo(r, W - 1.0, 1.8, 0.83), PI * 0.5, 0.8)
+	ZarekGore._x(m, "carnicero_cleaver___butcher_s_best", _mundo(r, W - 0.9, 2.7, 0.83), 1.2)
+	ZarekGore._x(m, "huesos_human_skull", _mundo(r, W - 1.1, 3.1, 0.83), -PI * 0.5)
+	ZarekGore._x(m, "restos_bloody_axe", _mundo(r, W - 0.12, 2.2, 1.1), -PI * 0.5)
 	# su infancia: el oso de peluche, el caballito y una foto de su madre en la mesilla
 	_en(r, "painted_wooden_nightstand", 2.4, D - 0.4, PI)
 	_en(r, "obj_craft_teddy_bear_photogramme", 2.4, D - 0.4, PI + 0.3, 0.9, 0.62, false)
@@ -925,8 +940,8 @@ func _cuarto_elena(r: Dictionary) -> void:
 	_en(r, "jugu_rocking_horse", W - 1.4, D - 1.4, -2.4, 0.9)
 	# delantal de carnicero colgado, cadenas y un cubo
 	_en(r, "ropa_apron", W - 0.15, 5.4, -PI * 0.5, 1.0, 0.9, false)
-	ZarekGore._x(m, "tortura_rusty_chains", Vector3(r.rect.position.x + W - 1.6, float(r.y), r.rect.position.y + 6.4), 0.4)
-	ZarekGore._cubo_sangre(m, Vector3(r.rect.position.x + 1.4, float(r.y), r.rect.position.y + D - 1.2))
+	ZarekGore._x(m, "tortura_rusty_chains", _mundo(r, W - 1.6, 6.4), 0.4)
+	ZarekGore._cubo_sangre(m, _mundo(r, 1.4, D - 1.2))
 	_en(r, "GothicCabinet_01", 0.6, D - 1.6, PI * 0.5)
 	for esq in [Vector2(0.4, 0.4), Vector2(W - 0.4, 0.4), Vector2(0.4, D - 0.4), Vector2(W - 0.4, D - 0.4)]:
 		_en(r, "terr_cobwebs", esq.x, esq.y, atan2(W * 0.5 - esq.x, D * 0.5 - esq.y), 1.0, ZarekMansion.WALL_H - 0.9, false)
@@ -934,8 +949,8 @@ func _cuarto_elena(r: Dictionary) -> void:
 ## Cuarto de niños (7,2 × 9,6): puertas al sur (x 2,4-4,8) y oeste (z 4,8-7,2); armario en (6,0; 8,4);
 ## la caja de música del juego va en (3,6; 3,6).
 func _cuarto_ninos(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_cama_hierro(r, 1.2, 1.1, 0.0, 0.85)
 	_cama_hierro(r, 6.0, 1.1, 0.0, 0.85)
 	_en(r, "painted_wooden_nightstand", 3.6, 0.35, 0.0)
@@ -971,8 +986,8 @@ func _cuarto_ninos(r: Dictionary) -> void:
 
 ## Sala de música (9,6 × 7,2): puertas al oeste y al este (z 2,4-4,8); el piano de cola va en el centro (marca).
 func _sala_musica(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	# sillas para el público en arco, mirando al piano (al norte de él)
 	for k in 5:
 		var a := lerpf(-0.9, 0.9, k / 4.0)
@@ -991,8 +1006,8 @@ func _sala_musica(r: Dictionary) -> void:
 ## Salón de baile (14,4 × 9,6): puertas norte y sur (x 7,2-9,6) y oeste (z 2,4-4,8); sello 1 en (7,2; 3,6),
 ## piano en (3,6; 2,4), chimenea al norte. El centro queda despejado para bailar; sillas contra las paredes.
 func _salon_baile(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	for z in [6.0, 7.0, 8.0]:
 		_en(r, "vict_antique_chair", 0.35, z, PI * 0.5)
 	for z in [1.2, 2.2, 3.2, 6.0, 7.0, 8.0]:
@@ -1019,8 +1034,8 @@ func _salon_baile(r: Dictionary) -> void:
 
 ## Telarañas en las esquinas altas indicadas (0 NO, 1 NE, 2 SO, 3 SE).
 func _telas(r: Dictionary, esquinas := [0, 1, 2, 3]) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	var e := [Vector2(0.4, 0.4), Vector2(W - 0.4, 0.4), Vector2(0.4, D - 0.4), Vector2(W - 0.4, D - 0.4)]
 	for i in esquinas:
 		var q: Vector2 = e[i]
@@ -1088,8 +1103,8 @@ func _billar(r: Dictionary) -> void:
 
 ## Sala de las mañanas (4,8 × 9,6): puertas norte (x 2,4-4,8), oeste y este (z 4,8-7,2). Desayuno a media luz.
 func _mananas(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "round_wooden_table_01", 2.4, 2.9, 0.0, 0.75)
 	for k in 3:
 		var a := TAU * k / 3.0 + 0.4
@@ -1105,8 +1120,8 @@ func _mananas(r: Dictionary) -> void:
 
 ## Tocador de la madre (4,8 × 9,6): puertas sur (x 2,4-4,8) y oeste (z 4,8-7,2); tocador con espejo al norte.
 func _tocador(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "GothicCommode_01", 2.4, 0.33, 0.0)
 	_en(r, "vict_ornate_mirror", 2.4, 0.1, 0.0, 0.62, 1.25, false)
 	_en(r, "vict_antique_chair", 2.4, 1.1, PI)
@@ -1122,8 +1137,8 @@ func _tocador(r: Dictionary) -> void:
 
 ## Cuarto del hermano (7,2 × 9,6): puertas sur (x 2,4-4,8) y este (z 4,8-7,2); armario en (6,0; 1,2).
 func _hermano(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_cama_hierro(r, 0.6, 1.3, 0.0)
 	_en(r, "painted_wooden_nightstand", 1.5, 0.35, 0.0)
 	_en(r, "wooden_candlestick", 1.5, 0.35, 0.0, 1.0, 0.62, false)
@@ -1140,8 +1155,8 @@ func _hermano(r: Dictionary) -> void:
 
 ## Baño (4,8 × 9,6): una puerta al sur (x 2,4-4,8). Bañera de patas, lavabo de pie con espejo.
 func _bano(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_banera_donde_quepa(r)
 	_en(r, "bano_washbasin_model", 0.35, 3.6, PI * 0.5)
 	_en(r, "ornate_mirror_01", 0.12, 3.6, PI * 0.5, 1.2, 1.45, false)
@@ -1161,8 +1176,8 @@ func _bano(r: Dictionary) -> void:
 
 ## Huéspedes azul (7,2 × 9,6): puertas norte y sur (x 2,4-4,8); armario en (1,2; 7,2).
 func _huespedes_azul(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "GothicBed_01", W - 1.15, 4.6, -PI * 0.5)
 	_en(r, "ClassicNightstand_01", W - 0.3, 3.1, -PI * 0.5)
 	_en(r, "vintage_oil_lamp", W - 0.3, 3.1, 0.0, 0.5, 0.7, false)
@@ -1176,8 +1191,8 @@ func _huespedes_azul(r: Dictionary) -> void:
 
 ## Sala de costura (9,6 × 9,6): puertas norte y sur (x 4,8-7,2).
 func _costura(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "vict_singer_15___old_sewing_machi", 0.4, 2.4, PI * 0.5)
 	_en(r, "painted_wooden_chair_01", 1.15, 2.4, -PI * 0.5)
 	_en(r, "coti_willoughsby_sewing_machine", 0.55, 5.6, PI * 0.5)
@@ -1195,8 +1210,8 @@ func _costura(r: Dictionary) -> void:
 
 ## Cuarto de la institutriz (9,6 × 7,2): una puerta al norte (x 4,8-7,2); armario en (8,4; 6,0).
 func _institutriz(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_cama_hierro(r, 0.6, 4.6, 0.0)
 	_en(r, "painted_wooden_nightstand", 1.4, 6.8, 0.0)
 	_en(r, "wooden_candlestick", 1.4, 6.8, 0.0, 1.0, 0.62, false)
@@ -1213,8 +1228,8 @@ func _institutriz(r: Dictionary) -> void:
 ## Galería de retratos (9,6 × 12): llega la gran escalera (hueco x 2,4-7,2, z 4,8-10,6); puertas norte y sur.
 ## Retratos en todas las paredes y bustos en el extremo norte.
 func _galeria(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	for z in [1.6, 4.0, 6.4, 8.8]:
 		_cuadro(r, "fancy_picture_frame_02" if int(z) % 2 == 0 else "fancy_picture_frame_01", 0.09, z, PI * 0.5, 1.5, 1.9)
 		_cuadro(r, "fancy_picture_frame_01" if int(z) % 2 == 0 else "fancy_picture_frame_02", W - 0.09, z, -PI * 0.5, 1.5, 1.9)
@@ -1229,8 +1244,8 @@ func _galeria(r: Dictionary) -> void:
 
 ## Cuarto de huéspedes (9,6 × 9,6): puertas norte y sur (x 4,8-7,2); armario en (8,4; 8,4).
 func _huespedes(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "GothicBed_01", 1.15, 4.8, PI * 0.5)
 	_en(r, "throw_pillows_01", 0.6, 4.8, PI * 0.5, 0.9, 0.62, false)
 	_en(r, "ClassicNightstand_01", 0.3, 3.3, PI * 0.5)
@@ -1245,8 +1260,8 @@ func _huespedes(r: Dictionary) -> void:
 
 ## Cuarto de lectura (9,6 × 7,2): una puerta al norte (x 4,8-7,2).
 func _lectura(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	for x in [1.2, 3.1, 6.5, 8.4]:
 		_en(r, "vict_antique_wooden_bookcase___ga", x, D - 0.17, PI)
 	_en(r, "sofa_03", 0.5, 3.4, PI * 0.5, 0.85)
@@ -1260,6 +1275,13 @@ func _lectura(r: Dictionary) -> void:
 
 ## Pasillos (43,2 × 2,4): alfombra corrida, consolas con candelabros y retratos entre las puertas de la pared norte.
 func _pasillo(r: Dictionary) -> void:
+	# (escrito a lo largo del pasillo de verdad: sin adaptar desde el tamaño de antes)
+	var previo := _sin_ajuste
+	_sin_ajuste = true
+	_pasillo0(r)
+	_sin_ajuste = previo
+
+func _pasillo0(r: Dictionary) -> void:
 	var W: float = r.rect.size.x
 	var D: float = r.rect.size.y
 	var rect: Rect2 = r.rect
@@ -1463,8 +1485,8 @@ func _manta(tam: Vector2, base: Vector2, caida: float, semilla: float) -> ArrayM
 
 ## Despensa (7,2 × 7,2): baja la escalera al sótano por x 2,4-4,8; puerta al oeste (z 2,4-4,8).
 func _despensa(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "wine_barrel_01", W - 0.5, 0.6, 0.0, 0.9)
 	_en(r, "wine_barrel_01", W - 0.5, 1.5, 0.7, 0.9)
 	_en(r, "wooden_crate_02", W - 0.4, 3.3, 0.0)
@@ -1486,8 +1508,8 @@ func _despensa(r: Dictionary) -> void:
 
 ## Antecocina (4,8 × 7,2): se cruza de oeste a este por z 2,4-4,8. Vajilla y la mesa de emplatar.
 func _antecocina(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "vintage_cabinet_01", 2.4, 0.38, 0.0)
 	_en(r, "painted_wooden_table", 2.4, 6.3, 0.0, 0.8)
 	_en(r, "tea_set_01", 2.1, 6.3, 0.2, 0.5, 0.77, false)
@@ -1502,8 +1524,8 @@ func _antecocina(r: Dictionary) -> void:
 
 ## Guardarropa (4,8 × 7,2): puertas al oeste y este (z 2,4-4,8); armario-escondite en (2,4; 6,0).
 func _guardarropa(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "GothicCabinet_01", 1.2, 0.6, 0.0)
 	_en(r, "vintage_wooden_drawer_01", 3.5, 0.55, 0.0)
 	_en(r, "vintage_suitcase", 3.5, 0.55, 0.3, 0.8, 1.09, false)
@@ -1514,8 +1536,8 @@ func _guardarropa(r: Dictionary) -> void:
 
 ## Cuarto de servicio (7,2 × 9,6): puertas sur (x 2,4-4,8) y oeste (z 4,8-7,2); armario en (6,0; 6,0).
 func _servicio(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_cama_hierro(r, 0.6, 1.3, 0.0, 0.9)
 	_cama_hierro(r, 2.6, 1.3, 0.0, 0.9)
 	_en(r, "painted_wooden_nightstand", 1.6, 0.35, 0.0)
@@ -1529,8 +1551,8 @@ func _servicio(r: Dictionary) -> void:
 
 ## Cuarto de plancha (7,2 × 7,2): una puerta al norte (x 2,4-4,8). Ropa por planchar y la estufa de los hierros.
 func _plancha(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_en(r, "painted_wooden_table", 3.6, 4.0, 0.0, 0.9)
 	_en(r, "wicker_basket_01", 3.2, 4.0, 0.3, 1.0, 0.86, false)
 	_en(r, "wicker_basket_02", 4.1, 3.9, 0.8, 1.0, 0.86, false)
@@ -1844,14 +1866,14 @@ func _cerchas(r: Dictionary) -> void:
 ## Ático (36 × 24): vigas, baúles, muebles tapados, cuadros apoyados contra la pared y juguetes viejos.
 ## Escalera de servicio en (30; 15,6), armarios en (14,4; 22,8) y (32,4; 2,4); el diario de Elena en (6; 4,8).
 func _atico(r: Dictionary) -> void:
-	var W: float = r.rect.size.x
-	var D: float = r.rect.size.y
+	var W: float = _tam_montaje(r).x
+	var D: float = _tam_montaje(r).y
 	_cerchas(r)
 	var tapados := [["GothicCabinet_01", 12.0, 3.0, 0.4], ["Sofa_01", 16.5, 6.0, 1.9], ["ArmChair_01", 18.4, 4.6, 2.6], ["GothicCommode_01", 22.0, 1.0, 0.0],
 		["vintage_cabinet_01", 26.0, 8.0, 1.2], ["dining_table", 14.0, 11.5, 0.2], ["ArmChair_01", 20.5, 12.4, -0.8], ["GothicBed_01", 8.0, 15.5, 1.57],
 		["vict_victorian_lounge_sofa", 24.0, 17.0, 0.3], ["Rockingchair_01", 5.0, 20.5, 2.2], ["vict_dusty_antique_mirror__free", 33.5, 9.0, -1.2]]
 	# el ático de verdad es un anillo de 2,4 m alrededor del escondite: la mitad de trastos, para poder rodearlo
-	var poco := W < 20.0
+	var poco: bool = r.rect.size.x < 20.0
 	for i in tapados.size():
 		if poco and i % 2 == 1:
 			continue

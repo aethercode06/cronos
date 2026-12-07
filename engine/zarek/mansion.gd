@@ -2618,7 +2618,9 @@ func _hoja_choca(b: Vector3, dir: Vector3, largo: float) -> bool:
 	for h in _huellas:
 		if float(h[2]) < b.y + 0.08 or float(h[1]) > b.y + 2.0:
 			continue
-		var r: Rect2 = h[0]
+		# (con el grosor de la hoja: lo que está pegado a la pared —un aplique, un espejo, una mesilla— es muy fino y la
+		# hoja abierta del todo, casi contra la pared, lo atravesaba; lo vio la auditoría)
+		var r: Rect2 = (h[0] as Rect2).grow(0.07)
 		if absf(r.get_center().x - b.x) > 4.0 or absf(r.get_center().y - b.z) > 4.0:
 			continue
 		var t := 0.25
@@ -2626,7 +2628,7 @@ func _hoja_choca(b: Vector3, dir: Vector3, largo: float) -> bool:
 			var p := b + dir * t
 			if r.has_point(Vector2(p.x, p.z)):
 				return true
-			t += 0.12
+			t += 0.08
 	return false
 
 ## Abre una rendija (despacio, con el crujido de las bisagras).
@@ -9236,13 +9238,25 @@ func mesas_quietas() -> int:
 		var rb := c as RigidBody3D
 		if rb == null or not (rb is ZarekObjetoFisico):
 			continue
+		# el modelo (a veces dentro de un envoltorio que lo endereza: antes esos no se encontraban y seguían con física)
 		var glb: Node3D = null
+		var nm := ""
 		for h in rb.get_children():
-			if h is Node3D and (h as Node3D).scene_file_path.ends_with(".glb"):
-				glb = h
+			if not (h is Node3D) or h is CollisionShape3D:
+				continue
+			var hn := h as Node3D
+			var ruta := hn.scene_file_path
+			if not ruta.ends_with(".glb"):
+				for dd in hn.find_children("*", "Node3D", true, false):
+					if (dd as Node3D).scene_file_path.ends_with(".glb"):
+						ruta = (dd as Node3D).scene_file_path
+						break
+			if ruta.ends_with(".glb"):
+				glb = hn
+				nm = ruta.get_file().get_basename().to_lower()
+				break
 		if glb == null:
 			continue
-		var nm := glb.scene_file_path.get_file().get_basename().to_lower()
 		if not (nm.contains("table") or nm.contains("nightstand")):
 			continue
 		var xf := glb.global_transform

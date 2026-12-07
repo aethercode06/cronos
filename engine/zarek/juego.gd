@@ -1325,10 +1325,13 @@ func ir_a_punto(p: Vector3, sala := -1) -> void:
 func ir_a(rc: Rect2, y: float, nombre := "", sala := -1) -> void:
 	var mapa := mansion.get_world_3d().navigation_map
 	var dest := Vector3.INF
-	for f: Vector2 in [Vector2(0.5, 0.5), Vector2(0.35, 0.5), Vector2(0.65, 0.5), Vector2(0.5, 0.35), Vector2(0.5, 0.65),
-			Vector2(0.25, 0.25), Vector2(0.75, 0.75), Vector2(0.25, 0.75), Vector2(0.75, 0.25), Vector2(0.15, 0.5),
-			Vector2(0.85, 0.5), Vector2(0.5, 0.15), Vector2(0.5, 0.85), Vector2(0.12, 0.12), Vector2(0.88, 0.88),
-			Vector2(0.12, 0.88), Vector2(0.88, 0.12)]:
+	# puntos de la sala de más centrados a menos (una rejilla de 7 × 7)
+	var fr: Array[Vector2] = []
+	for fx in [0.5, 0.36, 0.64, 0.22, 0.78, 0.08, 0.92]:
+		for fz in [0.5, 0.36, 0.64, 0.22, 0.78, 0.08, 0.92]:
+			fr.append(Vector2(fx, fz))
+	fr.sort_custom(func(a, b): return a.distance_to(Vector2(0.5, 0.5)) < b.distance_to(Vector2(0.5, 0.5)))
+	for f: Vector2 in fr:
 		var q := Vector3(rc.position.x + rc.size.x * f.x, y + 0.3, rc.position.y + rc.size.y * f.y)
 		var n := NavigationServer3D.map_get_closest_point(mapa, q)
 		# (de esa sala y no de una metida dentro: el escondite de Damián niño está en medio del ático)
@@ -1338,11 +1341,16 @@ func ir_a(rc: Rect2, y: float, nombre := "", sala := -1) -> void:
 			dest = n
 			break
 	if dest == Vector3.INF:
-		# fuera puede no haber navegación: el suelo bajo el centro de la zona
-		var c := Vector3(rc.get_center().x, y + 30.0, rc.get_center().y)
-		var q2 := PhysicsRayQueryParameters3D.create(c, c - Vector3(0, 60.0, 0), 1)
+		# sin navegación a mano: el suelo bajo el centro (dentro de la casa, desde debajo del techo: desde arriba del
+		# todo caía en el tejado)
+		var alto := 1.7 if sala >= 0 else 30.0
+		var c := Vector3(rc.get_center().x, y + alto, rc.get_center().y)
+		var q2 := PhysicsRayQueryParameters3D.create(c, c - Vector3(0, alto + 1.5, 0), 1)
 		var h := mansion.get_world_3d().direct_space_state.intersect_ray(q2)
 		dest = (h.position as Vector3) if not h.is_empty() else Vector3(c.x, y, c.z)
+		# (dentro de la casa, siempre a la altura de su suelo: no encima de una tubería o de un mueble)
+		if sala >= 0 and (dest.y < y - 0.4 or dest.y > y + 0.9):
+			dest = Vector3(c.x, y + 0.05, c.z)
 	player.global_position = dest + Vector3(0, 0.2, 0)
 	player.velocity = Vector3.ZERO
 	_pos_segura = player.global_position
