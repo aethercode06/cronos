@@ -8,16 +8,18 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	while (g.mansion == null or not g.mansion.nav_ready) and Time.get_ticks_msec() - t0 < 300000:
 		await get_tree().process_frame
-	while g.title_box and not g.title_box.visible:
-		await get_tree().process_frame
 	while g.elena == null or g.player == null:
 		await get_tree().process_frame
+	# sin dibujar mientras no se hace una foto (con el dibujo por software cada fotograma tarda segundos)
+	RenderingServer.render_loop_enabled = false
+	print("PF jugar")
 	g._jugar(1)
 	while g.state == "intro":
 		g._saltar_intro = true
 		await get_tree().physics_frame
 	for i in 40:
 		await get_tree().physics_frame
+	print("PF en juego")
 	var m: ZarekMansion = g.mansion
 	g.elena.visible = false
 	if OS.get_environment("DAMIAN") != "":
@@ -26,9 +28,16 @@ func _ready() -> void:
 		g.elena.set_physics_process(false)
 		g.elena.global_position = Vector3(float(dv[0]), float(dv[1]), float(dv[2]))
 		g.elena.rotation.y = float(dv[3])
+	# PF_LIGERO=1: sin sombras (con el dibujo por software, en salas con muchas luces se quedaba sin memoria)
+	if OS.get_environment("PF_LIGERO") != "":
+		for l in g.find_children("*", "Light3D", true, false):
+			(l as Light3D).shadow_enabled = false
+		get_viewport().positional_shadow_atlas_size = 1024
 	var cam := Camera3D.new()
 	m.add_child(cam)
 	cam.fov = 70
+	if OS.get_environment("PF_LIGERO") != "":
+		cam.far = 14.0   # menos cosas a la vista: menos sombreadores que compilar
 	var luz := OmniLight3D.new()
 	luz.omni_range = 8.0
 	luz.light_energy = 2.0
@@ -42,9 +51,11 @@ func _ready() -> void:
 		cam.look_at(Vector3(float(v[4]), float(v[5]), float(v[6])), Vector3.UP)
 		cam.make_current()
 		luz.global_position = cam.global_position + Vector3(0, 0.3, 0)
+		RenderingServer.render_loop_enabled = true
 		for f in 4:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("/tmp/pf/%s.png" % v[0])
+		RenderingServer.render_loop_enabled = false
 		print("FOTO ", v[0])
 	print("FOTOS OK")
 	get_tree().quit()

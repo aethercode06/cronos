@@ -1,6 +1,6 @@
 extends Node3D
 ## Capturas de puntos concretos de la casa con la luz del juego (lámparas encendidas y linterna).
-## VISTAS=caracol|camas|... godot --path . res://tests/vista.tscn -- <carpeta>
+## VISTAS=escalera|camas|... godot --path . res://tests/vista.tscn -- <carpeta>
 var m: ZarekMansion
 func _ready() -> void:
 	var out := OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "/tmp"
@@ -17,18 +17,13 @@ func _ready() -> void:
 	var fl := SpotLight3D.new(); fl.light_color = Color(1, 0.9, 0.72); fl.light_energy = 5.0; fl.spot_range = 20.0; fl.spot_angle = 40.0; fl.shadow_enabled = true; cam.add_child(fl)
 	var vistas: Array = []
 	var modo := OS.get_environment("VISTAS")
-	if modo == "caracol":
-		for c in m.CARACOLES:
-			var p := m._caracol_centro(c)
-			var ya := m.lvl_y(int(m.plan[c[3]].nivel))
-			for nivel_y in [p.y, ya]:
-				var sala := m.room_at(Vector3(p.x, nivel_y + 0.5, p.z))
-				var cr: Vector2 = (m.rooms[sala].rect as Rect2).get_center() if sala >= 0 else Vector2(p.x + 3, p.z + 3)
-				var desde := Vector3(cr.x, nivel_y + 1.6, cr.y)
-				if desde.distance_to(Vector3(p.x, desde.y, p.z)) < 2.5:
-					desde += (desde - Vector3(p.x, desde.y, p.z)).normalized() * 2.5
-				vistas.append([desde, Vector3(p.x, nivel_y + (2.4 if nivel_y == p.y else -0.3), p.z)])
-				print("SALA ", m.rooms[sala].name if sala >= 0 else "?", " ", p)
+	if modo == "escalera":
+		# escalera en L de la torre: desde el otro rincón de la sala, en cada planta
+		for e in m.escaleras_l:
+			var xw: float = e.xw
+			var zs: float = e.zs
+			for y in [float(e.y0), float(e.y1)]:
+				vistas.append([Vector3(xw + 6.2, y + 1.6, zs - 6.2), Vector3(xw + 1.0, y + 1.0, zs - 1.0)])
 	elif modo == "camas":
 		var n := 0
 		for c in m.find_children("*", "Node3D", true, false):

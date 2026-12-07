@@ -247,8 +247,8 @@ func _escondites() -> void:
 		if id < 0 or not (String(m.rooms[id].type) in ["salon", "dormitorio", "comedor", "biblioteca", "estudio"]):
 			continue
 		var fuera := c + inward * 1.25
-		if m.wardrobe_near(fuera, 1.5).size() > 0:
-			continue
+		if m.wardrobe_near(fuera, 1.5).size() > 0 or m._sobre_escalera(c + inward * 0.6, 0.3):
+			continue   # (junto a una escalera la ventana no lleva cortinas)
 		# delante de la cortina tiene que haber sitio para ponerse (y detrás, para meterse)
 		if ZarekTerror._choca_caja(m, fuera, 0.32) or ZarekTerror._choca_caja(m, c + inward * 0.6, 0.25):
 			continue

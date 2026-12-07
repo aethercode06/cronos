@@ -129,7 +129,7 @@ func _ready() -> void:
 		t += 0.2
 	_check(g.state == "juego" and g.player.global_position.distance_to(g.huida.matadero_pos) < 2.0, "Damián te cuelga en el matadero")
 	# esconderse: no te ve
-	var wd: Dictionary = m.wardrobes[0]
+	var wd: Dictionary = m.wardrobes.filter(func(w): return String(w.get("tipo", "")) in ["", "armario"])[0]
 	g.player.global_position = wd.pos
 	g._enter_wardrobe(wd)
 	g.elena.global_position = wd.pos + Vector3(0, 0, 2.0)
@@ -141,6 +141,18 @@ func _ready() -> void:
 	_check(absf(g.player.global_position.y - (wd.inside as Vector3).y) < 0.2, "escondida no se cae atravesando el suelo")
 	g._exit_wardrobe(true)
 	_check(g.state == "juego", "sales del armario")
+	# el hueco bajo la escalera de la torre
+	var esc := m.wardrobes.filter(func(w): return String(w.get("tipo", "")) == "escalera")
+	_check(esc.size() == 1, "escondite en el hueco de la escalera de la torre")
+	if esc.size() == 1:
+		g.elena.global_position = (esc[0].pos as Vector3) + Vector3(0, -40.0, 0)
+		g.player.global_position = esc[0].pos
+		g._enter_wardrobe(esc[0])
+		await _wait(0.3)
+		var dentro_ok: bool = g.state == "escondido" and absf(g.player.global_position.y - (esc[0].inside as Vector3).y) < 0.2
+		g._exit_wardrobe(true)
+		await _wait(0.3)
+		_check(dentro_ok and g.state == "juego" and g.player.global_position.distance_to(esc[0].pos) < 0.6, "esconderse en el hueco de la escalera y salir")
 	# debajo de la cama: la vista baja a ras de suelo y vuelve al salir
 	var camas := m.wardrobes.filter(func(w): return w.get("tipo", "") == "cama")
 	_check(camas.size() >= 5, "escondites bajo las camas (%d)" % camas.size())

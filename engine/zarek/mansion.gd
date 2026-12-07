@@ -684,26 +684,236 @@ func cyl(r_top: float, r_bot: float, h: float, pos: Vector3, mat: Material, pare
 # ---------------- escaleras ----------------
 var stairs_spec := [
 	{"key": "baja", "r": [8.0, 7.0, 10.0, 9.4], "low": "s", "from": 0, "to": 1},
-	{"key": "baja", "r": [16.0, 5.6, 17.0, 8.0], "low": "s", "from": 0, "to": 1},
+	{"key": "baja", "r": [16.0, 5.6, 17.0, 8.0], "low": "s", "from": 0, "to": 1, "encajonada": true},
 	{"key": "baja", "r": [16.0, 9.9, 17.0, 12.0], "low": "s", "from": -1, "to": 0},
 ]
 
-## Escaleras de caracol: [planta de abajo, x, y (celdas), planta de arriba]. Se ven enteras: suben por un
-## hueco en el techo de la planta de abajo y llegan a un rellano con barandilla en la de arriba.
-## (la tercera, junto a la escalera de servicio, no cabía: medio hueco encima del de la escalera y la barandilla le
-## cerraba el paso; ahora es una escalera de mano con trampilla, en «links» de _portals)
-const CARACOLES := [["baja", 1.5, 10.5, "alta"], ["alta", 1.5, 10.5, "atico"]]
+## Escalera de la torre: de madera, de tramos rectos pegados a los muros oeste y sur (en L, con descansillo en la
+## esquina), la misma en cada planta y una encima de otra, como en las torres de verdad. Se sube andando (sin USAR) y
+## Damián también (la navegación la cruza). Debajo de la de la planta baja hay un hueco cerrado con puertecita: escondite.
+## (antes eran dos escaleras de caracol que se subían con USAR: no encajaban con la casa y daban problemas)
+const TORRE := {"key": "baja", "celdas": [0.0, 9.0, 3.0, 12.0], "plantas": [0, 1]}
+const ESC_ANCHO := 1.7   # (con menos, la navegación —que deja 0,5 m a cada lado— no cabía y Damián no la usaba)
+const ESC_HUELLA := 0.26   # (con 0,28 el rellano de llegada arriba quedaba tan estrecho que la navegación no pasaba)
+const ESC_CONTRAHUELLA := 0.19
+## Capa de choque de las paredes invisibles de los bordes de las escaleras (fuera de la navegación).
+const CAPA_BORDE := 64
+## Por escalera en L: {abajo, arriba, y0, ym, y1, t1, t2, rellano, hueco, xw, zs, run1, run2}. t1 y t2 son los
+## tramos: {ini, fin} en el centro del ancho (ini abajo, fin arriba), «muro» (hacia dónde queda la pared) y n (peldaños).
+## El primer tramo es corto (8 peldaños) para que al subirlo quede bien de alto bajo el techo; el segundo, largo,
+## va entero bajo el hueco.
+var escaleras_l: Array = []
 
-func _caracol_centro(c: Array) -> Vector3:
-	return cell_to_world(c[0], c[1], c[2])
+func _plan_escaleras_l() -> void:
+	escaleras_l.clear()
+	var c: Array = TORRE.celdas
+	var a := cell_to_world(TORRE.key, float(c[0]), float(c[1]))
+	var b := cell_to_world(TORRE.key, float(c[2]), float(c[3]))
+	var xw := a.x + 0.225   # cara de dentro del muro oeste (exterior, de 0,45 m)
+	var zs := b.z - 0.225   # cara de dentro del muro sur (exterior)
+	var w := ESC_ANCHO
+	for nv in TORRE.plantas:
+		var y0 := lvl_y(int(nv))
+		var y1 := lvl_y(int(nv) + 1)
+		var nt := int(round((y1 - y0) / ESC_CONTRAHUELLA))
+		var n1 := int(round(nt * 0.36))
+		var n2 := nt - n1
+		var ym := y0 + (y1 - y0) * n1 / nt
+		var run1 := n1 * ESC_HUELLA
+		var run2 := n2 * ESC_HUELLA
+		escaleras_l.append({
+			"abajo": int(nv), "arriba": int(nv) + 1, "y0": y0, "ym": ym, "y1": y1, "xw": xw, "zs": zs, "run1": run1, "run2": run2,
+			# tramo 1: junto al muro sur, sube hacia el oeste hasta el descansillo de la esquina
+			"t1": {"ini": Vector3(xw + w + run1, y0, zs - w * 0.5), "fin": Vector3(xw + w, ym, zs - w * 0.5), "muro": Vector3(0, 0, 1), "n": n1},
+			# tramo 2: junto al muro oeste, sube hacia el norte hasta la planta de arriba
+			"t2": {"ini": Vector3(xw + w * 0.5, ym, zs - w), "fin": Vector3(xw + w * 0.5, y1, zs - w - run2), "muro": Vector3(-1, 0, 0), "n": n2},
+			"rellano": Rect2(xw, zs - w, w, w),
+			# hueco en el suelo de arriba: encima del tramo 2 y del descansillo (hasta el eje de los muros)
+			"hueco": Rect2(a.x, zs - w - run2, xw + w - a.x, b.z - (zs - w - run2)),
+		})
+
+## Tramos de pared por donde pasa una escalera en L o su hueco en esta planta: [desde, hasta (m a lo largo del muro
+## desde a), franja de alturas al principio (mín, máx) y al final (mín, máx), sobre el suelo de la planta; la franja
+## sigue la inclinación del tramo]. Ahí no van el arrimadero ni las molduras horizontales que cortarían los peldaños
+## o quedarían colgando sobre el hueco, ni ventanas.
+func _cortes_escalera(a: Vector3, horiz: bool, level: int, para_ventana := false) -> Array:
+	var out: Array = []
+	if escaleras_l.is_empty() and stairs_spec.is_empty():
+		return out
+	var yl := lvl_y(level)
+	# [horizontal, línea del muro, desde, hasta, altura del peldaño al principio, al final, bajo, sobre, lado de la
+	# escalera (hacia dónde queda, visto desde el muro)]
+	var segs: Array = []
+	for e in escaleras_l:
+		var xw: float = e.xw
+		var zs: float = e.zs
+		var w := ESC_ANCHO
+		var run1: float = e.run1
+		var run2: float = e.run2
+		var h0: float = float(e.y0) - yl
+		var hm: float = float(e.ym) - yl
+		var h1: float = float(e.y1) - yl
+		var z_sur := zs + 0.225     # eje del muro sur
+		var x_oeste := xw - 0.225   # eje del muro oeste
+		var al_n := Vector3(0, 0, -1)
+		var al_e := Vector3(1, 0, 0)
+		if int(e.abajo) == level:
+			segs.append([true, z_sur, xw + w, xw + w + run1, hm, h0, 0.5, 1.25, al_n])
+			segs.append([false, x_oeste, zs - w - run2, zs - w, h1, hm, 0.5, 1.25, al_e])
+			segs.append([true, z_sur, x_oeste, xw + w, hm, hm, 0.35, 1.25, al_n])
+			segs.append([false, x_oeste, zs - w, z_sur, hm, hm, 0.35, 1.25, al_e])
+			# bajo el hueco del techo (la caja de la escalera) no hay cornisa ni riel de cuadros
+			if not para_ventana:
+				segs.append([true, z_sur, x_oeste, xw + w, WALL_H - 0.75, WALL_H - 0.75, 0.0, 1.75, al_n])
+				segs.append([false, x_oeste, zs - w - run2, z_sur, WALL_H - 0.75, WALL_H - 0.75, 0.0, 1.75, al_e])
+		if int(e.arriba) == level and not para_ventana:
+			# sobre el hueco no hay suelo: nada pegado al suelo
+			segs.append([true, z_sur, x_oeste, xw + w, 0.0, 0.0, 1.0, 1.4, al_n])
+			segs.append([false, x_oeste, zs - w - run2, z_sur, 0.0, 0.0, 1.0, 1.4, al_e])
+	# escaleras rectas: a lo largo del muro que tengan al lado y de los bordes del hueco que den a un muro
+	for i in stairs_spec.size():
+		var st: Dictionary = stairs_spec[i]
+		if int(st.from) != level and int(st.to) != level:
+			continue
+		var ea := cell_to_world(st.key, st.r[0], st.r[1])
+		var eb := cell_to_world(st.key, st.r[2], st.r[3])
+		var low_south: bool = st.low == "s"
+		var lo_z := eb.z if low_south else ea.z
+		var hl := lvl_y(int(st.to)) - yl
+		var za := minf(lo_z, ea.z if low_south else eb.z)
+		var zb := maxf(lo_z, ea.z if low_south else eb.z)
+		var ha := 0.0 if za == lo_z else hl
+		var hb := hl if za == lo_z else 0.0
+		if int(st.from) == level:
+			var ma := _muros_abajo(i)
+			for lado in [[float(ma.m_o), ea.x, Vector3(1, 0, 0)], [float(ma.m_e), eb.x, Vector3(-1, 0, 0)]]:
+				if float(lado[0]) <= 0.0:
+					continue
+				segs.append([false, float(lado[1]), za, zb, ha, hb, 0.5, 1.25, lado[2]])
+				if not para_ventana:
+					segs.append([false, float(lado[1]), za, zb, WALL_H - 0.75, WALL_H - 0.75, 0.0, 1.75, lado[2]])
+		if int(st.to) == level and not para_ventana:
+			var mr := _muros_arriba(i)
+			if mr.h_o:
+				segs.append([false, ea.x, ea.z, eb.z, 0.0, 0.0, 1.0, 1.4, Vector3(1, 0, 0)])
+			if mr.h_e:
+				segs.append([false, eb.x, ea.z, eb.z, 0.0, 0.0, 1.0, 1.4, Vector3(-1, 0, 0)])
+			if mr.h_f:
+				segs.append([true, lo_z, ea.x, eb.x, 0.0, 0.0, 1.0, 1.4, Vector3(0, 0, -1) if low_south else Vector3(0, 0, 1)])
+	for sg in segs:
+		if bool(sg[0]) != horiz:
+			continue
+		if absf((a.z if horiz else a.x) - float(sg[1])) > 0.05:
+			continue
+		var base := a.x if horiz else a.z
+		var d0 := float(sg[2]) - base
+		var d1 := float(sg[3]) - base
+		var u0 := maxf(d0, 0.0)
+		var u1 := minf(d1, CELL)
+		if u1 <= u0 + 0.01:
+			continue
+		var hu := func(u: float) -> float: return lerpf(float(sg[4]), float(sg[5]), (u - d0) / (d1 - d0))
+		out.append([u0, u1, float(hu.call(u0)) - float(sg[6]), float(hu.call(u0)) + float(sg[7]), float(hu.call(u1)) - float(sg[6]), float(hu.call(u1)) + float(sg[7]), sg[8]])
+	return out
+
+## Grosor del muro que hay a lo largo de la línea p0-p1 en la planta `nivel` («fuera»: hacia dónde queda el otro
+## lado), o 0 si no hay (la misma sala a los dos lados): se mira en tres puntos.
+func _muro_lado(p0: Vector3, p1: Vector3, fuera: Vector3, nivel: int) -> float:
+	var y := lvl_y(nivel) + 0.5
+	var ext := false
+	for k in [0.25, 0.5, 0.75]:
+		var q := p0.lerp(p1, k)
+		q.y = y
+		var dentro := room_at(q - fuera * 0.35)
+		var otra := room_at(q + fuera * 0.35)
+		if dentro < 0 or otra == dentro:
+			return 0.0
+		if otra < 0 or String(rooms[otra].type) == "jardin":
+			ext = true
+	return 0.225 if ext else 0.125
+
+## Muros a los lados de una escalera recta en su planta de abajo: {m_o, m_e} (grosor o 0). Se guarda la primera vez
+## (cuando ya están hechas las salas de esa planta).
+var _esc_abajo := {}
+func _muros_abajo(i: int) -> Dictionary:
+	if not _esc_abajo.has(i):
+		var st: Dictionary = stairs_spec[i]
+		var a := cell_to_world(st.key, st.r[0], st.r[1])
+		var b := cell_to_world(st.key, st.r[2], st.r[3])
+		_esc_abajo[i] = {"m_o": _muro_lado(Vector3(a.x, 0, a.z), Vector3(a.x, 0, b.z), Vector3(-1, 0, 0), int(st.from)),
+			"m_e": _muro_lado(Vector3(b.x, 0, a.z), Vector3(b.x, 0, b.z), Vector3(1, 0, 0), int(st.from))}
+	return _esc_abajo[i]
+
+## ¿Qué bordes del hueco de una escalera recta dan a un muro en la planta de arriba? {h_o, h_e, h_f (el del fondo)}.
+var _esc_arriba := {}
+func _muros_arriba(i: int) -> Dictionary:
+	if not _esc_arriba.has(i):
+		var st: Dictionary = stairs_spec[i]
+		var a := cell_to_world(st.key, st.r[0], st.r[1])
+		var b := cell_to_world(st.key, st.r[2], st.r[3])
+		var low_south: bool = st.low == "s"
+		var lo_z := b.z if low_south else a.z
+		_esc_arriba[i] = {"h_o": _muro_lado(Vector3(a.x, 0, a.z), Vector3(a.x, 0, b.z), Vector3(-1, 0, 0), int(st.to)) > 0.0,
+			"h_e": _muro_lado(Vector3(b.x, 0, a.z), Vector3(b.x, 0, b.z), Vector3(1, 0, 0), int(st.to)) > 0.0,
+			"h_f": _muro_lado(Vector3(a.x, 0, lo_z), Vector3(b.x, 0, lo_z), Vector3(0, 0, 1 if low_south else -1), int(st.to)) > 0.0}
+	return _esc_arriba[i]
+
+## Parte de [u0, u1] donde la función lineal (f0 en u0, f1 en u1) es menor que c (o mayor, si `mayor`).
+func _donde_lineal(u0: float, u1: float, f0: float, f1: float, c: float, mayor: bool) -> Vector2:
+	var g0 := (f0 - c) * (-1.0 if mayor else 1.0)
+	var g1 := (f1 - c) * (-1.0 if mayor else 1.0)
+	if g0 < 0.0 and g1 < 0.0:
+		return Vector2(u0, u1)
+	if g0 >= 0.0 and g1 >= 0.0:
+		return Vector2(1.0, 0.0)
+	var uc := u0 + (u1 - u0) * g0 / (g0 - g1)
+	return Vector2(u0, uc) if g0 < 0.0 else Vector2(uc, u1)
+
+## Lo que queda libre de [0, largo] quitando los cortes cuya franja pisa las alturas [hb, ht].
+func _segs_libres(cortes: Array, hb: float, ht: float, largo: float) -> Array:
+	var libres: Array = [[0.0, largo]]
+	for c in cortes:
+		# donde la franja del corte va de hmin(u) a hmax(u): pisa [hb, ht] si hmin < ht y hmax > hb
+		var i1 := _donde_lineal(float(c[0]), float(c[1]), float(c[2]), float(c[4]), ht, false)
+		var i2 := _donde_lineal(float(c[0]), float(c[1]), float(c[3]), float(c[5]), hb, true)
+		var c0 := maxf(i1.x, i2.x)
+		var c1 := minf(i1.y, i2.y)
+		if c1 <= c0:
+			continue
+		var nx: Array = []
+		for sg in libres:
+			var u0: float = sg[0]
+			var u1: float = sg[1]
+			if c1 <= u0 or c0 >= u1:
+				nx.append(sg)
+				continue
+			if c0 > u0 + 0.02:
+				nx.append([u0, c0])
+			if c1 < u1 - 0.02:
+				nx.append([c1, u1])
+		libres = nx
+	return libres
+
+## ¿Hay una escalera en esta sala? (para el mapa del diario)
+func sala_con_escalera(r: Dictionary) -> bool:
+	var rc: Rect2 = r.rect
+	for e in escaleras_l:
+		if int(r.level) in [int(e.abajo), int(e.arriba)] and rc.intersects(e.hueco):
+			return true
+	for st in stairs_spec:
+		var a := cell_to_world(st.key, st.r[0], st.r[1])
+		var b := cell_to_world(st.key, st.r[2], st.r[3])
+		if int(r.level) in [int(st.from), int(st.to)] and rc.intersects(Rect2(a.x, a.z, b.x - a.x, b.z - a.z)):
+			return true
+	return false
 
 func _stairs_plan() -> void:
-	for c in CARACOLES:
-		var p := _caracol_centro(c)
-		var nivel := int(plan[c[3]].nivel)
+	_plan_escaleras_l()
+	for e in escaleras_l:
+		var nivel: int = e.arriba
 		if not _hole.has(nivel):
 			_hole[nivel] = []
-		_hole[nivel].append(Rect2(p.x - 1.2, p.z - 1.2, 2.4, 2.4))
+		_hole[nivel].append(e.hueco)
 	for s in stairs_spec:
 		var a := cell_to_world(s.key, s.r[0], s.r[1])
 		var b := cell_to_world(s.key, s.r[2], s.r[3])
@@ -720,92 +930,366 @@ func stair_rects() -> Array[Rect2]:
 		var b := cell_to_world(st.key, st.r[2], st.r[3])
 		# la escalera y un rellano de 1,4 m en cada extremo (a lo largo de la escalera)
 		out.append(Rect2(a.x - 0.3, a.z - 1.4, b.x - a.x + 0.6, b.z - a.z + 2.8))
-	# escaleras de caracol: su sitio abajo y el hueco con rellano arriba
-	for c in CARACOLES:
-		var p := _caracol_centro(c)
-		out.append(Rect2(p.x - 1.9, p.z - 1.9, 3.8, 3.8))
+	# escaleras en L de la torre: los dos tramos, el descansillo y 1,3 m libres al pie y al llegar arriba
+	for e in escaleras_l:
+		var xw: float = e.xw
+		var zs: float = e.zs
+		out.append(Rect2(xw, zs - ESC_ANCHO, ESC_ANCHO + float(e.run1) + 1.3, ESC_ANCHO))
+		out.append(Rect2(xw, zs - ESC_ANCHO - float(e.run2) - 1.3, ESC_ANCHO, float(e.run2) + 1.3 + ESC_ANCHO))
 	return out
 
+# ---- escalera en L (torre) ----
+func _sz(en_x: bool, largo: float, alto: float, ancho: float) -> Vector3:
+	return Vector3(largo, alto, ancho) if en_x else Vector3(ancho, alto, largo)
+
+## Base con el eje z a lo largo de `eje` (que puede ir inclinado) y el y hacia arriba, perpendicular a él.
+func _base_eje(eje: Vector3) -> Basis:
+	var z := eje.normalized()
+	var x := Vector3.UP.cross(z).normalized()
+	return Basis(x, z.cross(x), z)
+
+## Caja alargada a lo largo de `eje` (size.z es el largo).
+func _caja_eje(size: Vector3, pos: Vector3, eje: Vector3, mat: Material, collide := false, shadow := true) -> MeshInstance3D:
+	var mi := box(size, pos, mat, collide, null, shadow)
+	mi.basis = _base_eje(eje)
+	return mi
+
+## Cilindro de `a` a `b`.
+func _cyl_eje(r: float, a: Vector3, b: Vector3, mat: Material, seg := 8) -> MeshInstance3D:
+	var mi := cyl(r, r, a.distance_to(b), (a + b) * 0.5, mat, null, seg)
+	var y := (b - a).normalized()
+	var x := y.cross(Vector3.UP)
+	x = (x if x.length() > 0.01 else Vector3.RIGHT).normalized()
+	mi.basis = Basis(x, y, x.cross(y))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+## Triángulo con la cara de delante hacia `fuera` (en Godot la de delante es la que se ve en sentido horario).
+func _tri_n(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, fuera: Vector3) -> void:
+	if (b - a).cross(c - a).dot(fuera) > 0.0:
+		st.add_vertex(a)
+		st.add_vertex(c)
+		st.add_vertex(b)
+	else:
+		st.add_vertex(a)
+		st.add_vertex(b)
+		st.add_vertex(c)
+
+func _quad_n(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, fuera: Vector3) -> void:
+	_tri_n(st, a, b, c, fuera)
+	_tri_n(st, a, c, d, fuera)
+
+## Panel vertical de `grosor` entre p0 y p1 (en planta) que va de b0 a t0 (alturas) en p0 y de b1 a t1 en p1: los
+## tabiques que cierran el hueco bajo un tramo y el arrimadero inclinado que acompaña a los peldaños.
+func _panel_v(p0: Vector3, p1: Vector3, b0: float, t0: float, b1: float, t1: float, grosor: float, mat: Material, choca: bool) -> MeshInstance3D:
+	var along := Vector3(p1.x - p0.x, 0, p1.z - p0.z).normalized()
+	var nrm := Vector3(-along.z, 0, along.x)
+	var h := nrm * (grosor * 0.5)
+	var q := [Vector3(p0.x, b0, p0.z), Vector3(p1.x, b1, p1.z), Vector3(p1.x, t1, p1.z), Vector3(p0.x, t0, p0.z)]
+	var f: Array[Vector3] = []
+	var t: Array[Vector3] = []
+	for v in q:
+		f.append(v + h)
+		t.append(v - h)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	_quad_n(st, f[0], f[1], f[2], f[3], nrm)
+	_quad_n(st, t[0], t[1], t[2], t[3], -nrm)
+	_quad_n(st, f[3], f[2], t[2], t[3], Vector3.UP)
+	_quad_n(st, f[0], f[1], t[1], t[0], Vector3.DOWN)
+	_quad_n(st, f[0], f[3], t[3], t[0], -along)
+	_quad_n(st, f[1], f[2], t[2], t[1], along)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	_house.add_child(mi)
+	if choca:
+		var sb := StaticBody3D.new()
+		sb.collision_layer = 1
+		var cs := CollisionShape3D.new()
+		if OS.get_environment("PANEL_CONVEXO") != "":
+			var cp := ConvexPolygonShape3D.new()
+			cp.points = PackedVector3Array(f + t)
+			cs.shape = cp
+		else:
+			cs.shape = mi.mesh.create_trimesh_shape()
+		sb.add_child(cs)
+		mi.add_child(sb)
+	return mi
+
+## Un tramo recto: peldaños macizos con huella de madera clara que vuela un poco, alfombra con varillas de latón,
+## zanca y balaustres torneados por cada lado abierto, pasamanos, techo inclinado por debajo, la rampa invisible por
+## la que se anda y una pared invisible por cada lado abierto para no caerse. Contra la pared («muro», hacia dónde
+## queda; Vector3.ZERO si los dos lados están abiertos): zanca, arrimadero y guardasilla inclinados.
+## t: {ini, fin (centro del ancho, abajo y arriba), muro, ancho (opcional)}.
+func _tramo_l(t: Dictionary, n: int) -> void:
+	var ini: Vector3 = t.ini
+	var fin: Vector3 = t.fin
+	var muro: Vector3 = t.muro
+	var hz := Vector3(fin.x - ini.x, 0, fin.z - ini.z)
+	var run := hz.length()
+	var d := hz / run
+	var en_x := absf(d.x) > 0.5
+	var lat := Vector3(-d.z, 0, d.x)
+	var muro2: Vector3 = t.get("muro2", Vector3.ZERO)
+	var abiertos: Array = [-muro] if muro != Vector3.ZERO else [lat, -lat]
+	if muro2 != Vector3.ZERO:
+		abiertos = []
+	var w: float = float(t.get("ancho", ESC_ANCHO))
+	var alto := fin.y - ini.y
+	var rise := alto / n
+	var dep := run / n
+	var rail := func(s: float) -> float: return ini.y + 0.95 + alto * clampf(s / run, 0.0, 1.0)
+	for i in n:
+		var c := ini + d * dep * (i + 0.5)
+		var y := ini.y + rise * (i + 1)
+		# cuerpo del peldaño, huella con vuelo y alfombra (huella y tabica)
+		box(_sz(en_x, dep + 0.01, rise, w - 0.1), Vector3(c.x, y - rise * 0.5, c.z), _mat.madera, false, null, true)
+		var hu := Vector3(c.x, y - 0.0175, c.z) - d * 0.02
+		box(_sz(en_x, dep + 0.05, 0.035, w - 0.06), hu, _mat.madera_clara, false, null, false)
+		var alf := minf(w * 0.58, 1.3)
+		box(_sz(en_x, dep + 0.06, 0.012, alf), Vector3(c.x, y + 0.006, c.z) - d * 0.02, _mat.cortina, false, null, false)
+		var fr := c - d * (dep * 0.5 + 0.011)
+		box(_sz(en_x, 0.012, rise - 0.035, alf), Vector3(fr.x, y - 0.035 - (rise - 0.035) * 0.5, fr.z), _mat.cortina, false, null, false)
+		if i > 0:
+			var vr := c - d * (dep * 0.5 + 0.03) + Vector3(0, y - rise - c.y + 0.02, 0)
+			_cyl_eje(0.007, vr - lat * (alf * 0.53), vr + lat * (alf * 0.53), _mat.oro, 6)
+		# dos balaustres torneados por peldaño y lado abierto, con su dado
+		for ab in abiertos:
+			for fx in [0.27, 0.73]:
+				var sb: float = dep * (i + float(fx))
+				var bp := ini + d * sb + (ab as Vector3) * (w * 0.5 - 0.06)
+				var alto_b: float = float(rail.call(sb)) - y
+				var bal := cyl(0.013, 0.02, alto_b - 0.12, Vector3(bp.x, y + 0.12 + (alto_b - 0.12) * 0.5, bp.z), _mat.madera, null, 6)
+				bal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				box(Vector3(0.045, 0.12, 0.045), Vector3(bp.x, y + 0.06, bp.z), _mat.madera, false, null, false)
+	var dir3 := (fin - ini).normalized()
+	var largo := ini.distance_to(fin)
+	var mid := (ini + fin) * 0.5
+	var bs := _base_eje(dir3)
+	# techo inclinado por debajo
+	_caja_eje(Vector3(w, 0.05, largo), mid + Vector3(0, -0.38, 0), dir3, _mat.revestimiento)
+	# rampa invisible (por ella se anda y la cruza la navegación)
+	var rampa := StaticBody3D.new()
+	rampa.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(w, 0.1, largo)
+	cs.shape = bx
+	rampa.add_child(cs)
+	_house.add_child(rampa)
+	rampa.transform = Transform3D(bs, mid - bs.y * 0.05)
+	for ab in abiertos:
+		var av := ab as Vector3
+		# zanca del lado abierto (los peldaños se apoyan en ella) y pasamanos
+		_caja_eje(Vector3(0.07, 0.40, largo + 0.2), mid + av * (w * 0.5 - 0.035) + Vector3(0, -0.13, 0), dir3, _mat.madera)
+		var pa := av * (w * 0.5 - 0.06) + Vector3(0, 0.98, 0)
+		_cyl_eje(0.034, ini + pa, fin + pa, _mat.madera, 8)
+		# pared invisible (con los extremos verticales: una caja inclinada asomaba por encima del descansillo y
+		# cortaba el paso)
+		# (en cajas rectas a tramos de 0,6 m: con un panel inclinado la navegación unía la planta de abajo con la de
+		# arriba junto a la escalera de servicio)
+		# Cuenta para la navegación (sin ella, mandaba a subir por el costado del primer peldaño). Con «bordes_nav»
+		# falso, el primer metro va sin pared y el resto en su propia capa de choque (CAPA_BORDE), que la navegación
+		# no mira: hizo falta con la partición de cuencas, que unía las plantas junto a la escalera de servicio.
+		var bordes_nav: bool = t.get("bordes_nav", true)
+		var pi_ := av * (w * 0.5 - 0.04)
+		var nseg := maxi(1, int(ceil(run / 0.6)))
+		for k in nseg:
+			var s0 := run * k / nseg
+			var s1 := run * (k + 1) / nseg
+			var ya := ini.y + alto * s0 / run + 0.06
+			var yb := ini.y + alto * s1 / run + 1.2
+			if not bordes_nav and alto * s1 / run <= 1.0:
+				continue
+			var cpos := ini + d * ((s0 + s1) * 0.5) + pi_
+			var mi_inv := box(_sz(en_x, s1 - s0 + 0.02, yb - ya, 0.08), Vector3(cpos.x, (ya + yb) * 0.5, cpos.z), _mat.madera, true)
+			mi_inv.visible = false
+			mi_inv.set_meta("dyn", true)
+			if not bordes_nav:
+				for c in mi_inv.get_children():
+					if c is StaticBody3D:
+						(c as StaticBody3D).collision_layer = CAPA_BORDE
+	for mv in [muro, muro2]:
+		var mu := mv as Vector3
+		if mu == Vector3.ZERO:
+			continue
+		# zanca contra la pared, arrimadero inclinado (sigue al de la sala) y su guardasilla
+		_caja_eje(Vector3(0.035, 0.30, largo + 0.1), mid + mu * (w * 0.5 - 0.0175) + Vector3(0, 0.12, 0), dir3, _mat.madera, false, false)
+		var pm := mu * (w * 0.5 - 0.016)
+		_panel_v(ini + pm, fin + pm, ini.y + 0.2, ini.y + 1.08, fin.y + 0.2, fin.y + 1.08, 0.03, _mat.revestimiento, false)
+		var gs := mu * (w * 0.5 - 0.05)
+		_cyl_eje(0.035, ini + gs + Vector3(0, 1.13, 0), fin + gs + Vector3(0, 1.13, 0), _mat.madera, 6)
+
+## Poste de arranque, de esquina o de llegada: cuadrado, con moldura y bola arriba (y una perilla colgando si
+## baja de la planta).
+func _poste_l(p: Vector3, y_pie: float, y_alto: float, colgante := false) -> void:
+	var h := y_alto - y_pie
+	box(Vector3(0.14, h, 0.14), Vector3(p.x, y_pie + h * 0.5, p.z), _mat.madera, false)
+	box(Vector3(0.2, 0.05, 0.2), Vector3(p.x, y_alto + 0.025, p.z), _mat.madera, false, null, false)
+	cyl(0.065, 0.05, 0.11, Vector3(p.x, y_alto + 0.105, p.z), _mat.madera, null, 8)
+	if colgante:
+		cyl(0.03, 0.06, 0.16, Vector3(p.x, y_pie - 0.08, p.z), _mat.madera, null, 8)
+
+## Barandilla recta de p0 a p1 en el borde del hueco (pasamano, zócalo, balaustres y pared invisible).
+func _barandilla_l(p0: Vector3, p1: Vector3) -> void:
+	var lg := p0.distance_to(p1)
+	if lg < 0.1:
+		return
+	var md := (p0 + p1) * 0.5
+	var eje := p1 - p0
+	_caja_eje(Vector3(0.09, 0.07, lg), md + Vector3(0, 0.98, 0), eje, _mat.madera)
+	_caja_eje(Vector3(0.12, 0.06, lg), md + Vector3(0, 0.03, 0), eje, _mat.madera, false, false)
+	var nb := maxi(1, int(lg / 0.2))
+	for i in nb:
+		var bp := p0.lerp(p1, (i + 0.5) / nb)
+		var bal := cyl(0.013, 0.02, 0.86, bp + Vector3(0, 0.49, 0), _mat.madera, null, 6)
+		bal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var col := _caja_eje(Vector3(0.1, 1.1, lg), md + Vector3(0, 0.55, 0), eje, _mat.madera, true)
+	col.visible = false
+	col.set_meta("dyn", true)
+
+func _build_escaleras_l() -> void:
+	var w := ESC_ANCHO
+	for e in escaleras_l:
+		var t1: Dictionary = e.t1
+		var t2: Dictionary = e.t2
+		var xw: float = e.xw
+		var zs: float = e.zs
+		var y0: float = e.y0
+		var ym: float = e.ym
+		var y1: float = e.y1
+		var ini1: Vector3 = t1.ini
+		var fin2: Vector3 = t2.fin
+		var encima := false   # ¿sale de un piso al que llega otra escalera en L? (entonces debajo está su hueco)
+		var otra_arriba := false   # ¿sale otra escalera en L del piso al que llega esta?
+		for o in escaleras_l:
+			if int(o.arriba) == int(e.abajo):
+				encima = true
+			if int(o.abajo) == int(e.arriba):
+				otra_arriba = true
+		_tramo_l(t1, int(t1.n))
+		_tramo_l(t2, int(t2.n))
+		# descansillo de la esquina: plataforma maciza con huella y la alfombra que gira
+		var rl: Rect2 = e.rellano
+		var rc := rl.get_center()
+		box(Vector3(rl.size.x, 0.3, rl.size.y), Vector3(rc.x, ym - 0.15, rc.y), _mat.madera, true)
+		box(Vector3(rl.size.x - 0.01, 0.035, rl.size.y - 0.01), Vector3(rc.x, ym - 0.0175, rc.y), _mat.madera_clara, false, null, false)
+		var ca := w * 0.29
+		box(Vector3(xw + w - (rc.x - ca), 0.012, ca * 2.0), Vector3((rc.x - ca + xw + w) * 0.5, ym + 0.006, rc.y), _mat.cortina, false, null, false)
+		box(Vector3(ca * 2.0, 0.012, (rc.y - ca) - (zs - w)), Vector3(rc.x, ym + 0.006, (zs - w + rc.y - ca) * 0.5), _mat.cortina, false, null, false)
+		# arrimadero y guardasilla también en las dos paredes del descansillo
+		for par in [[Vector3(xw, 0, zs - 0.016), Vector3(xw + w, 0, zs - 0.016)], [Vector3(xw + 0.016, 0, zs - w), Vector3(xw + 0.016, 0, zs)]]:
+			var q0: Vector3 = par[0]
+			var q1: Vector3 = par[1]
+			_panel_v(q0, q1, ym + 0.2, ym + 1.08, ym + 0.2, ym + 1.08, 0.03, _mat.revestimiento, false)
+			var hacia := Vector3(0.034, 0, 0) if absf(q1.z - q0.z) > 0.5 else Vector3(0, 0, -0.034)
+			_cyl_eje(0.035, q0 + hacia + Vector3(0, ym + 1.13, 0), q1 + hacia + Vector3(0, ym + 1.13, 0), _mat.madera, 6)
+		# postes: de arranque, de la esquina del descansillo y de llegada (en la esquina del hueco)
+		_poste_l(Vector3(ini1.x - 0.08, 0, zs - w + 0.06), y0, y0 + 1.2)
+		_poste_l(Vector3(xw + w - 0.06, 0, zs - w + 0.06), ym - 0.45, ym + 1.2, true)
+		_poste_l(Vector3(xw + w - 0.02, 0, fin2.z + 0.02), y1 - 0.4, y1 + 1.2, true)
+		# barandilla en la planta de arriba a lo largo del hueco (hasta la otra escalera o hasta el muro)
+		var z_fin := (zs - w) if otra_arriba else zs
+		_barandilla_l(Vector3(xw + w + 0.05, y1, fin2.z + 0.1), Vector3(xw + w + 0.05, y1, z_fin - 0.02))
+		# canto del suelo de arriba a lo largo del hueco
+		box(Vector3(0.05, 0.22, z_fin - fin2.z), Vector3(xw + w - 0.03, y1 - 0.1, (fin2.z + z_fin) * 0.5), _mat.madera, false, null, false)
+		# hueco cerrado bajo el primer tramo (tabiques de madera hasta la cara de abajo de la escalera)
+		var s0: float = 0.3 * float(e.run1) / (ym - y0)
+		_panel_v(Vector3(xw + w, 0, zs - w), Vector3(ini1.x - s0, 0, zs - w), y0, ym - 0.3, y0, y0 + 0.02, 0.05, _mat.revestimiento, true)
+		if encima:
+			# en el piso de arriba, bajo el primer tramo queda un hueco cerrado; el descansillo y el segundo
+			# tramo van sobre el hueco de la escalera de abajo
+			_panel_v(Vector3(xw + w, 0, zs), Vector3(xw + w, 0, zs - w), y0, ym - 0.3, y0, ym - 0.3, 0.05, _mat.revestimiento, true)
+			continue
+		# el frente del hueco, 0,75 m por dentro de la llegada (ahí el tramo ya pasa a más de 3 m: debajo queda un
+		# rincón abierto junto a la ventana)
+		var z_al := fin2.z + 0.75
+		var alto_al := y1 - (z_al - fin2.z) * (y1 - ym) / float(e.run2) - 0.38
+		_panel_v(Vector3(xw + w, 0, zs - w), Vector3(xw + w, 0, z_al), y0, ym - 0.3, y0, alto_al, 0.05, _mat.revestimiento, true)
+		_alacena_escalera(xw, w, z_al, y0, alto_al)
+
+## Frente del hueco bajo la escalera de la torre con una puertecita: escondite («en el hueco de la escalera»).
+func _alacena_escalera(xw: float, w: float, z: float, y0: float, techo: float) -> void:
+	var pw := 0.7
+	var ph := 1.85
+	var lado := (w - pw) * 0.5
+	for k in [0, 1]:
+		var cx := xw + lado * 0.5 if k == 0 else xw + w - lado * 0.5
+		box(Vector3(lado, techo - y0, 0.06), Vector3(cx, y0 + (techo - y0) * 0.5, z), _mat.revestimiento, true)
+	box(Vector3(pw, techo - y0 - ph, 0.06), Vector3(xw + w * 0.5, y0 + ph + (techo - y0 - ph) * 0.5, z), _mat.revestimiento, true)
+	# marco, hoja de cuarterones (cerrada) y pomo
+	for sx in [-1.0, 1.0]:
+		box(Vector3(0.06, ph + 0.06, 0.1), Vector3(xw + w * 0.5 + sx * (pw * 0.5 + 0.02), y0 + (ph + 0.06) * 0.5, z), _mat.madera, false, null, false)
+	box(Vector3(pw + 0.1, 0.06, 0.1), Vector3(xw + w * 0.5, y0 + ph + 0.03, z), _mat.madera, false, null, false)
+	box(Vector3(pw - 0.02, ph - 0.02, 0.04), Vector3(xw + w * 0.5, y0 + ph * 0.5, z), _mat.madera, true)
+	for hy in [0.45, 1.3]:
+		box(Vector3(pw - 0.2, 0.55, 0.012), Vector3(xw + w * 0.5, y0 + hy, z - 0.026), _mat.revestimiento, false, null, false)
+	cyl(0.025, 0.025, 0.05, Vector3(xw + w * 0.5 + pw * 0.32, y0 + 0.95, z - 0.045), _mat.oro, null, 8).rotation.x = PI * 0.5
+	wardrobes.append({"pos": Vector3(xw + w * 0.5, y0, z - 0.8), "inside": Vector3(xw + w * 0.5, y0, z + 0.5), "yaw": 0.0, "tipo": "escalera"})
+
 func _build_stairs() -> void:
-	for s in stairs_spec:
+	_build_escaleras_l()
+	# escaleras rectas (la gran escalera del vestíbulo, la de servicio y la bajada al sótano): las mismas piezas que
+	# la de la torre; contra un muro no llevan balaustres ni pasamanos por ese lado (antes se metían en la pared)
+	for i in stairs_spec.size():
+		var s: Dictionary = stairs_spec[i]
 		var a := cell_to_world(s.key, s.r[0], s.r[1])
 		var b := cell_to_world(s.key, s.r[2], s.r[3])
 		var y0 := lvl_y(s.from)
 		var y1 := lvl_y(s.to)
-		var w := b.x - a.x
-		var run := b.z - a.z
-		var steps := int(run / 0.3)
 		var low_south: bool = s.low == "s"
-		var rise := (y1 - y0) / steps
-		var dep := run / steps
-		var cx := (a.x + b.x) * 0.5
-		for i in steps:
-			var t := (i + 0.5) / steps
-			var z := (b.z - run * t) if low_south else (a.z + run * t)
-			var y := y0 + (y1 - y0) * (i + 1.0) / steps
-			# peldaño macizo con huella saliente y alfombra que baja por el centro
-			box(Vector3(w - 0.1, rise, dep + 0.01), Vector3(cx, y - rise * 0.5, z), _mat.madera, false, null, true)
-			box(Vector3(w - 0.06, 0.035, dep + 0.05), Vector3(cx, y - 0.017, z + (0.02 if low_south else -0.02)), _mat.madera_clara, false, null, false)
-			box(Vector3(w * 0.58, 0.012, dep + 0.06), Vector3(cx, y + 0.006, z), _mat.cortina, false, null, false)
-			var frente := z + dep * 0.5 * (1.0 if low_south else -1.0)
-			box(Vector3(w * 0.58, rise, 0.012), Vector3(cx, y - rise * 0.5, frente + (0.03 if low_south else -0.03)), _mat.cortina, false, null, false)
-			# balaustres torneados a cada lado
-			for sx in [a.x + 0.09, b.x - 0.09]:
-				var bal := cyl(0.016, 0.024, 0.86, Vector3(sx, y + 0.43, z), _mat.madera, null, 6)
-				bal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		var largo := Vector2(run, y1 - y0).length()
-		var incl := atan2(y1 - y0, run) * (1.0 if low_south else -1.0)
-		var mid := Vector3(cx, (y0 + y1) * 0.5, (a.z + b.z) * 0.5)
-		# zancas a los lados y techo inclinado debajo (la escalera no flota)
-		for sx in [a.x + 0.04, b.x - 0.04]:
-			var zan := box(Vector3(0.08, 0.42, largo + 0.3), mid + Vector3(sx - cx, -0.12, 0), _mat.madera, false)
-			zan.rotation.x = incl
-		var bajo := box(Vector3(w, 0.06, largo), mid + Vector3(0, -0.36, 0), _mat.revestimiento, false)
-		bajo.rotation.x = incl
-		# pasamanos y postes de arranque y llegada
 		var lo_z := b.z if low_south else a.z
 		var hi_z := a.z if low_south else b.z
-		for sx in [a.x + 0.09, b.x - 0.09]:
-			var pm := cyl(0.035, 0.035, largo + 0.2, mid + Vector3(sx - cx, 0.92, 0), _mat.madera, null, 8)
-			pm.rotation.x = PI * 0.5 + incl
-			for ext in [[lo_z + (0.15 if low_south else -0.15), y0], [hi_z, y1]]:
-				box(Vector3(0.15, 1.15, 0.15), Vector3(sx, float(ext[1]) + 0.575, float(ext[0])), _mat.madera, false)
-				box(Vector3(0.21, 0.06, 0.21), Vector3(sx, float(ext[1]) + 1.18, float(ext[0])), _mat.madera, false, null, false)
-				var bola := cyl(0.06, 0.05, 0.1, Vector3(sx, float(ext[1]) + 1.26, float(ext[0])), _mat.madera, null, 8)
-				bola.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		# barandilla en la planta de arriba: los dos lados largos del hueco y el extremo que da al vacío
-		if s.to >= 0:
-			var bordes := [[Vector3(a.x, y1, a.z), Vector3(a.x, y1, b.z)], [Vector3(b.x, y1, a.z), Vector3(b.x, y1, b.z)]]
-			var fondo_z := b.z if low_south else a.z
-			bordes.append([Vector3(a.x, y1, fondo_z), Vector3(b.x, y1, fondo_z)])
-			for bd in bordes:
-				var p0: Vector3 = bd[0]
-				var p1: Vector3 = bd[1]
-				var lg := p0.distance_to(p1)
-				var md := (p0 + p1) * 0.5
-				var horiz := absf(p1.x - p0.x) > 0.01
-				box(Vector3(lg, 0.07, 0.09) if horiz else Vector3(0.09, 0.07, lg), md + Vector3(0, 0.98, 0), _mat.madera, false)
-				box(Vector3(lg, 0.06, 0.12) if horiz else Vector3(0.12, 0.06, lg), md + Vector3(0, 0.03, 0), _mat.madera, false, null, false)
-				var nb := int(lg / 0.22)
-				for i in nb:
-					var bp := p0.lerp(p1, (i + 0.5) / nb)
-					var bal := cyl(0.016, 0.024, 0.92, bp + Vector3(0, 0.49, 0), _mat.madera, null, 6)
-					bal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-				# pared invisible para no caer al hueco
-				var col := box(Vector3(lg, 1.1, 0.1) if horiz else Vector3(0.1, 1.1, lg), md + Vector3(0, 0.55, 0), _mat.madera, true)
-				col.visible = false
-				col.set_meta("dyn", true)
-		var sb := StaticBody3D.new()
-		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		var length := Vector2(run, y1 - y0).length()
-		bs.size = Vector3(w, 0.1, length)
-		cs.shape = bs
-		sb.add_child(cs)
-		_house.add_child(sb)
-		sb.position = Vector3((a.x + b.x) * 0.5, (y0 + y1) * 0.5 - 0.05, (a.z + b.z) * 0.5)
-		var ang := atan2(y1 - y0, run)
-		sb.rotation.x = ang if low_south else -ang
+		var sube := -1.0 if low_south else 1.0   # hacia dónde sube (en z)
+		var steps := int((b.z - a.z) / 0.3)
+		var ma := _muros_abajo(i)
+		var mr := _muros_arriba(i)
+		var x0 := a.x + float(ma.m_o)
+		var x1 := b.x - float(ma.m_e)
+		var muro := Vector3.ZERO
+		if float(ma.m_o) > 0.0 and float(ma.m_e) <= 0.0:
+			muro = Vector3(-1, 0, 0)
+		elif float(ma.m_e) > 0.0 and float(ma.m_o) <= 0.0:
+			muro = Vector3(1, 0, 0)
+		var muro2 := Vector3.ZERO
+		if s.get("encajonada", false) and muro != Vector3.ZERO:
+			# escalera de servicio encajonada: un tabique de 12 cm por el lado abierto, del suelo al de arriba (como
+			# las de verdad; con barandilla de balaustres, la navegación unía las dos plantas junto a ella)
+			var xt := x1 - 0.06 if muro.x < 0.0 else x0 + 0.06
+			var sala := room_at(Vector3(xt + (0.4 if muro.x < 0.0 else -0.4), y0 + 0.5, (lo_z + hi_z) * 0.5))
+			var papel: Material = _mat[rooms[sala].paper] if sala >= 0 else _mat.yeso
+			_panel_v(Vector3(xt, 0, lo_z), Vector3(xt, 0, hi_z), y0, y1 - 0.2, y0, y1 - 0.2, 0.12, papel, true)
+			var fuera := 1.0 if muro.x < 0.0 else -1.0
+			box(Vector3(0.03, 0.2, absf(hi_z - lo_z)), Vector3(xt + fuera * 0.075, y0 + 0.1, (lo_z + hi_z) * 0.5), _mat.madera, false, null, false)
+			box(Vector3(0.04, 0.05, absf(hi_z - lo_z)), Vector3(xt + fuera * 0.08, y0 + 1.13, (lo_z + hi_z) * 0.5), _mat.madera, false, null, false)
+			if muro.x < 0.0:
+				x1 = xt - 0.06
+			else:
+				x0 = xt + 0.06
+			muro2 = -muro
+		var cx := (x0 + x1) * 0.5
+		_tramo_l({"ini": Vector3(cx, y0, lo_z), "fin": Vector3(cx, y1, hi_z), "muro": muro, "muro2": muro2, "ancho": x1 - x0}, steps)
+		# postes de arranque en cada lado abierto
+		for lado in [[float(ma.m_o), x0 + 0.06], [float(ma.m_e), x1 - 0.06]]:
+			if float(lado[0]) <= 0.0 and muro2 == Vector3.ZERO:
+				_poste_l(Vector3(float(lado[1]), 0, lo_z + sube * 0.08), y0, y0 + 1.2)
+		# barandilla en la planta de arriba alrededor del hueco, salvo donde el borde da a un muro
+		var fuera_f := Vector3(0, 0, -sube)
+		var z_ar := hi_z - sube * 0.1
+		var z_fondo := lo_z + fuera_f.z * 0.05
+		if not mr.h_o:
+			_barandilla_l(Vector3(a.x - 0.05, y1, z_ar), Vector3(a.x - 0.05, y1, z_fondo))
+			_poste_l(Vector3(a.x, 0, hi_z - sube * 0.02), y1 - 0.4, y1 + 1.2, true)
+		if not mr.h_e:
+			_barandilla_l(Vector3(b.x + 0.05, y1, z_ar), Vector3(b.x + 0.05, y1, z_fondo))
+			_poste_l(Vector3(b.x, 0, hi_z - sube * 0.02), y1 - 0.4, y1 + 1.2, true)
+		if not mr.h_f:
+			_barandilla_l(Vector3(a.x - 0.05, y1, z_fondo), Vector3(b.x + 0.05, y1, z_fondo))
+			for xq in [a.x - 0.05, b.x + 0.05]:
+				_poste_l(Vector3(xq, 0, z_fondo), y1, y1 + 1.2)
 
 # ---------------- plantas ----------------
 func _level(key: String) -> void:
@@ -889,6 +1373,14 @@ func _level(key: String) -> void:
 	for k in edges:
 		var pk: PackedStringArray = k.split(":")
 		var ids0: Array = edges[k]
+		var ak := Vector3((float(o[0]) + int(pk[1])) * CELL, y, (float(o[1]) + int(pk[2])) * CELL)
+		var libre_v := _segs_libres(_cortes_escalera(ak, pk[0] == "h", level, true), 0.8, 3.0, CELL)
+		var ventana_libre := false
+		for sg in libre_v:
+			if float(sg[0]) <= 0.3 and float(sg[1]) >= CELL - 0.3:
+				ventana_libre = true
+		if not ventana_libre:
+			continue   # por ahí pasa la escalera: sin ventana
 		if _unique(ids0).size() == 1 and level >= 0 and level < 2 and not door_set.has(k) and (int(pk[1]) + int(pk[2])) % 2 == 1 and rooms[ids0[0]].type != "tunel":
 			cand_sala[ids0[0]] = cand_sala.get(ids0[0], []) + [k]
 			if (int(pk[1]) + int(pk[2])) % 4 == 1:
@@ -1008,30 +1500,69 @@ func _wall_unit(a: Vector3, horiz: bool, h: float, mat: Material, exterior: bool
 		_gatera(center, horiz, thick, level)
 	if level >= 0 and level < 2 and not is_door and not gatera:
 		# revestimiento interior: en los muros exteriores solo por la cara de dentro (antes atravesaba el muro y
-		# asomaba por la fachada como una barandilla y una cornisa claras)
-		var grosor := func(e: float) -> float: return (thick * 0.5 + e * 0.5) if exterior else thick + e
-		var desp := func(e: float) -> Vector3: return inward * (thick * 0.25 + e * 0.25 + 0.005) if exterior else Vector3.ZERO
-		var rev_h := 1.1 if not window else 0.86
-		var wz := Vector3(len, rev_h, grosor.call(0.05)) if horiz else Vector3(grosor.call(0.05), rev_h, len)
-		box(wz, center + Vector3(0, rev_h * 0.5, 0) + desp.call(0.05), _mat.revestimiento, false, null, false)
-		# paneles del revestimiento: montantes y travesaños en relieve
-		for k in 4:
-			var st := Vector3(0.07, rev_h - 0.3, grosor.call(0.085)) if horiz else Vector3(grosor.call(0.085), rev_h - 0.3, 0.07)
-			box(st, a + along * (len * k / 3.0 + (0.035 if k == 0 else (-0.035 if k == 3 else 0.0))) + Vector3(0, 0.22 + (rev_h - 0.3) * 0.5, 0) + desp.call(0.085), _mat.madera, false, null, false)
-		for hy in [0.25, rev_h - 0.08]:
-			var rl := Vector3(len, 0.04, grosor.call(0.085)) if horiz else Vector3(grosor.call(0.085), 0.04, len)
-			box(rl, center + Vector3(0, hy, 0) + desp.call(0.085), _mat.madera, false, null, false)
-		# zócalo, guardasilla, riel de cuadros y cornisa en dos escalones
-		for mol in [[0.11, 0.22, 0.1, "madera"], [rev_h + 0.03, 0.07, 0.12, "madera"], [h - 0.62, 0.045, 0.07, "madera"], [h - 0.2, 0.1, 0.16, "moldura"], [h - 0.085, 0.13, 0.3, "moldura"]]:
-			if window and float(mol[0]) > 0.5 and float(mol[0]) < 3.0:
-				continue
-			var e := float(mol[2])
-			var ms := Vector3(len, float(mol[1]), grosor.call(e)) if horiz else Vector3(grosor.call(e), float(mol[1]), len)
-			box(ms, center + Vector3(0, float(mol[0]), 0) + desp.call(e), _mat[mol[3]], false, null, false)
+		# asomaba por la fachada como una barandilla y una cornisa claras). Donde pasa una escalera o su hueco se
+		# corta (ver _cortes_escalera); en un muro entre dos salas, solo por la cara de la escalera.
+		var cortes := _cortes_escalera(a, horiz, level)
+		var por_caras := false
+		for c in cortes:
+			if (c[6] as Vector3) != Vector3.ZERO:
+				por_caras = true
+		if exterior:
+			_molduras(a, horiz, h, window, thick, inward, cortes)
+		elif not por_caras:
+			_molduras(a, horiz, h, window, thick, Vector3.ZERO, cortes)
+		else:
+			var nc := Vector3(0, 0, 1) if horiz else Vector3(1, 0, 0)
+			for cara in [nc, -nc]:
+				var mis: Array = []
+				for c in cortes:
+					if (c[6] as Vector3) == Vector3.ZERO or (c[6] as Vector3).dot(cara) > 0.0:
+						mis.append(c)
+				_molduras(a, horiz, h, window, thick, cara, mis)
 	if is_door:
 		_door(center, horiz, level, ids)
 	if window:
 		_window(center, horiz, thick, inward)
+
+## Arrimadero con sus paneles, zócalo, guardasilla, riel de cuadros y cornisa de una celda de muro. `cara`: la cara
+## donde van (Vector3.ZERO = las dos caras de un muro entre salas, de una pieza). Sin los tramos de `cortes`.
+func _molduras(a: Vector3, horiz: bool, h: float, window: bool, thick: float, cara: Vector3, cortes: Array) -> void:
+	var len := CELL
+	var along := Vector3(1, 0, 0) if horiz else Vector3(0, 0, 1)
+	var una := cara != Vector3.ZERO
+	var grosor := func(e: float) -> float: return (thick * 0.5 + e * 0.5) if una else thick + e
+	var desp := func(e: float) -> Vector3: return cara * (thick * 0.25 + e * 0.25 + 0.005) if una else Vector3.ZERO
+	var rev_h := 1.1 if not window else 0.86
+	for sg in _segs_libres(cortes, 0.0, rev_h, len):
+		var l2: float = float(sg[1]) - float(sg[0])
+		var wz := Vector3(l2, rev_h, grosor.call(0.05)) if horiz else Vector3(grosor.call(0.05), rev_h, l2)
+		box(wz, a + along * (float(sg[0]) + l2 * 0.5) + Vector3(0, rev_h * 0.5, 0) + desp.call(0.05), _mat.revestimiento, false, null, false)
+	# paneles del revestimiento: montantes y travesaños en relieve
+	var libres_m := _segs_libres(cortes, 0.22, rev_h - 0.08, len)
+	for k in 4:
+		var uk := len * k / 3.0 + (0.035 if k == 0 else (-0.035 if k == 3 else 0.0))
+		var dentro := false
+		for sg in libres_m:
+			if uk > float(sg[0]) + 0.03 and uk < float(sg[1]) - 0.03:
+				dentro = true
+		if not dentro:
+			continue
+		var st := Vector3(0.07, rev_h - 0.3, grosor.call(0.085)) if horiz else Vector3(grosor.call(0.085), rev_h - 0.3, 0.07)
+		box(st, a + along * uk + Vector3(0, 0.22 + (rev_h - 0.3) * 0.5, 0) + desp.call(0.085), _mat.madera, false, null, false)
+	for hy in [0.25, rev_h - 0.08]:
+		for sg in _segs_libres(cortes, hy - 0.02, hy + 0.02, len):
+			var l2: float = float(sg[1]) - float(sg[0])
+			var rl := Vector3(l2, 0.04, grosor.call(0.085)) if horiz else Vector3(grosor.call(0.085), 0.04, l2)
+			box(rl, a + along * (float(sg[0]) + l2 * 0.5) + Vector3(0, hy, 0) + desp.call(0.085), _mat.madera, false, null, false)
+	# zócalo, guardasilla, riel de cuadros y cornisa en dos escalones
+	for mol in [[0.11, 0.22, 0.1, "madera"], [rev_h + 0.03, 0.07, 0.12, "madera"], [h - 0.62, 0.045, 0.07, "madera"], [h - 0.2, 0.1, 0.16, "moldura"], [h - 0.085, 0.13, 0.3, "moldura"]]:
+		if window and float(mol[0]) > 0.5 and float(mol[0]) < 3.0:
+			continue
+		var e := float(mol[2])
+		for sg in _segs_libres(cortes, float(mol[0]) - float(mol[1]) * 0.5, float(mol[0]) + float(mol[1]) * 0.5, len):
+			var l2: float = float(sg[1]) - float(sg[0])
+			var ms := Vector3(l2, float(mol[1]), grosor.call(e)) if horiz else Vector3(grosor.call(e), float(mol[1]), l2)
+			box(ms, a + along * (float(sg[0]) + l2 * 0.5) + Vector3(0, float(mol[0]), 0) + desp.call(e), _mat[mol[3]], false, null, false)
 
 const GATERA_W := 0.8
 const GATERA_H := 1.25
@@ -1308,7 +1839,14 @@ func _window(c: Vector3, horiz: bool, thick: float, inward: Vector3) -> void:
 	var giro := 0.0 if horiz else PI * 0.5
 	var floral := t_sala == "dormitorio" and (sala % 3) == 0
 	var hecho := false
-	if floral:
+	# una ventana junto al hueco de una escalera no lleva cortinas (colgarían dentro del hueco, sobre los peldaños)
+	var franja := Rect2(dentro.x - 1.3, dentro.z - 0.3, 2.6, 0.6) if horiz else Rect2(dentro.x - 0.3, dentro.z - 1.3, 0.6, 2.6)
+	for hr in _hole.get(level_of(c.y + 0.5), []):
+		if (hr as Rect2).intersects(franja):
+			hecho = true
+	if hecho:
+		pass
+	elif floral:
 		for s2 in [-1.0, 1.0]:
 			var pf := _prop("cortina_floral", dentro + eje * s2 * 0.8, giro, 1.0, false)
 			if pf:
@@ -5904,6 +6442,9 @@ func _sep_pared(p: Vector3, fuera: Vector3) -> float:
 func _pared_libre(r: Dictionary, p: Vector3, fuera: Vector3) -> bool:
 	if not door_near(p, 1.25).is_empty():
 		return false
+	# ni en las paredes por donde sube una escalera (los peldaños y el pasamanos cortarían lo colgado)
+	if _sobre_escalera(p, 0.3):
+		return false
 	var otra := room_at(p + fuera * 0.4 + Vector3(0, 0.5, 0))
 	return otra != int(r.id)
 
@@ -6312,45 +6853,6 @@ func _pickup(pos: Vector3, kind: String) -> void:
 # ---------------- pasos especiales ----------------
 func _portals() -> void:
 	print("ZAREK pasos abiertos sin puerta: %d de %d" % [arcos, doors.size()])
-	# escaleras de caracol: una sola escalera de verdad (columna, peldaños en abanico, pasamanos) que sube de planta
-	# en planta; en cada planta el último peldaño queda justo delante del lado abierto de la barandilla, por donde
-	# se sale. Al usarla, Sofía sube o baja andando por los peldaños (juego.gd `_subir_caracol`).
-	var textos := [["subir por la escalera de caracol", "bajar por la escalera de caracol"], ["subir al mirador de la torre", "bajar de la torre"], ["subir al ático", "bajar del ático"]]
-	var tramos: Array = []   # por tramo: {abajo, y0, y1, a0, a1, eje_ab, eje_ar, hacia}
-	for i in CARACOLES.size():
-		var c: Array = CARACOLES[i]
-		var abajo := _caracol_centro(c)
-		var y_arriba := lvl_y(int(plan[c[3]].nivel))
-		var eje := _salida_caracol(abajo, y_arriba)
-		# por dónde se entra abajo: si este tramo sigue a otro, por donde salía el de abajo
-		var continua: bool = i > 0 and CARACOLES[i - 1][3] == c[0] and is_equal_approx(float(CARACOLES[i - 1][1]), float(c[1])) and is_equal_approx(float(CARACOLES[i - 1][2]), float(c[2]))
-		var eje_ab: Vector3 = (tramos[i - 1].eje_ar as Vector3) if continua else _salida_caracol(abajo, abajo.y)
-		var a0 := atan2(eje_ab.z, eje_ab.x)
-		var a1 := atan2(eje.z, eje.x)
-		# una vuelta entera más lo que falte para acabar mirando a la salida (entre 0,9 y 1,15 vueltas: cómoda)
-		var barrido := wrapf(a1 - a0, 0.0, TAU)
-		if barrido < TAU * 0.0 + 0.2:
-			barrido += TAU
-		while barrido < TAU * 0.9:
-			barrido += TAU
-		while barrido > TAU * 1.2:
-			barrido -= TAU
-		tramos.append({"abajo": abajo, "y0": abajo.y, "y1": y_arriba, "a0": a0, "a1": a0 + barrido, "eje_ab": eje_ab, "eje_ar": eje, "continua": continua})
-	for i in tramos.size():
-		var t: Dictionary = tramos[i]
-		var abajo: Vector3 = t.abajo
-		var y_arriba: float = t.y1
-		var eje: Vector3 = t.eje_ar
-		var eje_ab: Vector3 = t.eje_ab
-		var sigue: bool = i + 1 < tramos.size() and bool(tramos[i + 1].continua)
-		_caracol_tramo(abajo, t.y0, t.y1, t.a0, t.a1, i == 0 or not bool(t.continua), not sigue)
-		_caracoles.append(abajo)
-		var llegada := Vector3(abajo.x, y_arriba, abajo.z) + eje * 1.75
-		var entrada := Vector3(abajo.x, t.y0, abajo.z) + eje_ab * 1.6
-		_barandilla_hueco(Vector3(abajo.x, y_arriba, abajo.z), eje)
-		var hel := {"c": abajo, "y0": t.y0, "y1": t.y1, "a0": t.a0, "a1": t.a1, "r": 0.62}
-		portals.append({"pos": entrada, "to": llegada, "text": textos[i][0], "helice": hel, "sube": true})
-		portals.append({"pos": llegada, "to": entrada, "text": textos[i][1], "helice": hel, "sube": false})
 	# conducto de la ropa: de la ropa blanca (arriba) al cuarto de servicio (abajo); solo de bajada y solo Sofía
 	var ca := cell_to_world("alta", 16.5, 0.1)
 	var cb := cell_to_world("baja", 16.5, 1.4)
@@ -6372,18 +6874,8 @@ func _portals() -> void:
 		for p in [a, b]:
 			if "librero" in txt and p == a:
 				vis.append(_librero_secreto(p))
-			elif "pasadizo" in txt or "pozo" in txt or "túnel" in txt or "escalera de mano" in txt:
-				vis.append(_escalera_mano(p))
 			else:
-				# una sola escalera de caracol por torre: si ya hay una a menos de 1,6 m, se usa esa
-				var hay := false
-				for cc in _caracoles:
-					if Vector2(cc.x - p.x, cc.z - p.z).length() < 1.6 and absf(cc.y - p.y) < 1.0:
-						hay = true
-				if not hay:
-					_caracol_tramo(p, p.y, p.y + LEVEL_H, 0.0, TAU, true, true)
-					_caracoles.append(p)
-				vis.append(p)  # el punto de uso sigue siendo el suyo (subir y bajar no se pisan)
+				vis.append(_escalera_mano(p))
 		# el punto de uso queda junto a lo que se ve (librero o escalera), un paso por delante de la pared
 		var ua: Vector3 = a.lerp(vis[0], 0.7)
 		var ub: Vector3 = b.lerp(vis[1], 0.7)
@@ -6400,163 +6892,8 @@ func _conducto(arriba: Vector3, abajo: Vector3) -> void:
 	if _prop("ropa_frosted_sheets", abajo + Vector3(0.3, 0.0, 0.2), 0.4, 1.3, false) == null:
 		box(Vector3(1.0, 0.3, 0.8), abajo + Vector3(0, 0.15, 0), _mat.tela if _mat.has("tela") else _mat.madera, false, null, false)
 
-var _caracoles: Array[Vector3] = []
 var _mat_hueco: StandardMaterial3D
 var chimeneas: Array = []
-
-## Hacia dónde se sale de una escalera de caracol en la planta de altura `y`: hacia el centro de la sala, o (si
-## está en medio, como en la torre) hacia la puerta más cercana. Siempre uno de los cuatro ejes (el hueco es cuadrado).
-func _salida_caracol(c: Vector3, y: float) -> Vector3:
-	var sala := room_at(Vector3(c.x, y + 0.5, c.z))
-	var hacia := Vector3(1, 0, 0)
-	if sala >= 0:
-		var cr: Vector2 = (rooms[sala].rect as Rect2).get_center()
-		var hc := Vector3(cr.x - c.x, 0, cr.y - c.z)
-		if hc.length() > 0.3:
-			hacia = hc.normalized()
-		else:
-			var mejor := INF
-			for d in doors:
-				var dp: Vector3 = d.pos
-				if absf(dp.y - y) < 1.0 and (rooms[sala].rect as Rect2).grow(0.4).has_point(Vector2(dp.x, dp.z)):
-					var dd := Vector2(dp.x - c.x, dp.z - c.z)
-					if dd.length() < mejor:
-						mejor = dd.length()
-						hacia = Vector3(dd.x, 0, dd.y).normalized()
-	return Vector3(signf(hacia.x), 0, 0) if absf(hacia.x) >= absf(hacia.z) else Vector3(0, 0, signf(hacia.z))
-
-## Un tramo de escalera de caracol de y0 a y1 girando de a0 a a1 (radianes, sentido de las agujas vistas desde
-## arriba): peldaños de madera en abanico (todos en una sola malla), una ménsula de hierro bajo cada uno, columna,
-## balaustres y pasamanos en espiral. El último peldaño queda a la altura del suelo de arriba, mirando a la salida.
-const CARACOL_R := 1.0
-func _caracol_tramo(p: Vector3, y0: float, y1: float, a0: float, a1: float, pie: bool, remate: bool) -> void:
-	var alto := y1 - y0
-	var n := int(round(alto / 0.25))
-	var sube := alto / n
-	var paso := (a1 - a0) / n
-	# columna de hierro de este tramo (con un anillo de remate arriba si es el último)
-	cyl(0.075, 0.075, alto + (1.0 if remate else 0.0), Vector3(p.x, y0 + (alto + (1.0 if remate else 0.0)) * 0.5, p.z), _mat.metal, self, 14)
-	if pie:
-		cyl(0.2, 0.24, 0.06, Vector3(p.x, y0 + 0.03, p.z), _mat.metal, self, 14)
-	if remate:
-		cyl(0.11, 0.09, 0.12, Vector3(p.x, y1 + 1.04, p.z), _mat.metal, self, 12)
-	# un cilindro sólido del tamaño de la escalera: no se anda por dentro de los peldaños (se sube con USAR) y la
-	# navegación la rodea
-	var cuerpo := StaticBody3D.new()
-	var forma := CollisionShape3D.new()
-	var cil := CylinderShape3D.new()
-	cil.radius = CARACOL_R + 0.06
-	cil.height = alto - 0.05
-	forma.shape = cil
-	cuerpo.add_child(forma)
-	cuerpo.position = Vector3(p.x, y0 + alto * 0.5 - 0.05, p.z)
-	add_child(cuerpo)
-	# peldaños en abanico: cuña de 0,09 a 1,0 m de radio, 5 cm de grueso, que pisa un poco al siguiente
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var ri := 0.09
-	var ro := CARACOL_R
-	var gr := 0.05
-	var mano_prev := Vector3.INF
-	for k in n:
-		var y := y0 + (k + 1) * sube
-		var ac := a0 + (k + 1) * paso
-		var aa := ac - paso * 0.62
-		var ab := ac + paso * 0.62
-		var subdiv := 4
-		for sd in subdiv:
-			var t0 := lerpf(aa, ab, float(sd) / subdiv)
-			var t1 := lerpf(aa, ab, float(sd + 1) / subdiv)
-			var o0 := Vector3(cos(t0) * ro, 0, sin(t0) * ro)
-			var o1 := Vector3(cos(t1) * ro, 0, sin(t1) * ro)
-			var i0 := Vector3(cos(t0) * ri, 0, sin(t0) * ri)
-			var i1 := Vector3(cos(t1) * ri, 0, sin(t1) * ri)
-			var top := Vector3(p.x, y, p.z)
-			var bot := Vector3(p.x, y - gr, p.z)
-			# arriba
-			_tri(st, top + i0, top + o1, top + o0)
-			_tri(st, top + i0, top + i1, top + o1)
-			# abajo
-			_tri(st, bot + i0, bot + o0, bot + o1)
-			_tri(st, bot + i0, bot + o1, bot + i1)
-			# canto exterior
-			_tri(st, bot + o0, top + o0, top + o1)
-			_tri(st, bot + o0, top + o1, bot + o1)
-		# frente y fondo de la cuña
-		for lado in [[aa, -1.0], [ab, 1.0]]:
-			var tt: float = lado[0]
-			var oo := Vector3(cos(tt) * ro, 0, sin(tt) * ro)
-			var ii := Vector3(cos(tt) * ri, 0, sin(tt) * ri)
-			var top := Vector3(p.x, y, p.z)
-			var bot := Vector3(p.x, y - gr, p.z)
-			if float(lado[1]) < 0.0:
-				_tri(st, bot + ii, top + ii, top + oo)
-				_tri(st, bot + ii, top + oo, bot + oo)
-			else:
-				_tri(st, bot + ii, top + oo, top + ii)
-				_tri(st, bot + ii, bot + oo, top + oo)
-		# ménsula de hierro bajo el peldaño
-		var dir := Vector3(cos(ac), 0, sin(ac))
-		var men := box(Vector3(0.72, 0.035, 0.03), Vector3(p.x, y - gr - 0.018, p.z) + dir * 0.45, _mat.metal, false, self, false)
-		men.rotation.y = -ac
-		men.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		# balaustre en el borde de fuera y tramo del pasamanos
-		var bp := Vector3(p.x, y, p.z) + dir * (ro - 0.05)
-		var bal := cyl(0.011, 0.011, 0.9, bp + Vector3(0, 0.45, 0), _mat.metal, self, 5)
-		bal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mano := bp + Vector3(0, 0.92, 0)
-		if mano_prev != Vector3.INF:
-			var seg := cyl(0.02, 0.02, mano.distance_to(mano_prev) + 0.02, (mano + mano_prev) * 0.5, _mat.madera, self, 6)
-			seg.look_at_from_position(seg.position, mano, Vector3.UP if absf((mano - mano_prev).normalized().y) < 0.99 else Vector3.RIGHT)
-			seg.rotate_object_local(Vector3.RIGHT, PI * 0.5)
-			seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mano_prev = mano
-	st.generate_normals()
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = _mat.madera
-	add_child(mi)
-
-## (Godot toma como cara de delante la que se ve en sentido horario: se añaden a, c, b)
-func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
-	st.add_vertex(a)
-	st.add_vertex(c)
-	st.add_vertex(b)
-
-## Barandilla de madera alrededor del hueco de una escalera de caracol en la planta de arriba, con el lado que da a
-## «hacia» abierto (por ahí se sale de la escalera). Paredes invisibles para no caer por el hueco.
-func _barandilla_hueco(c: Vector3, hacia: Vector3) -> void:
-	var lados := [[Vector3(-1.2, 0, -1.2), Vector3(1.2, 0, -1.2), Vector3(0, 0, -1)], [Vector3(1.2, 0, -1.2), Vector3(1.2, 0, 1.2), Vector3(1, 0, 0)],
-		[Vector3(1.2, 0, 1.2), Vector3(-1.2, 0, 1.2), Vector3(0, 0, 1)], [Vector3(-1.2, 0, 1.2), Vector3(-1.2, 0, -1.2), Vector3(-1, 0, 0)]]
-	var abierto := 0
-	var mejor := -2.0
-	for i in 4:
-		var d: float = (lados[i][2] as Vector3).dot(hacia)
-		if d > mejor:
-			mejor = d
-			abierto = i
-	for i in 4:
-		var p0: Vector3 = c + lados[i][0]
-		var p1: Vector3 = c + lados[i][1]
-		var lg := p0.distance_to(p1)
-		var md := (p0 + p1) * 0.5
-		var horiz := absf(p1.x - p0.x) > 0.01
-		# canto del suelo alrededor del hueco
-		box(Vector3(lg, 0.2, 0.06) if horiz else Vector3(0.06, 0.2, lg), md + Vector3(0, -0.1, 0), _mat.madera, false, null, false)
-		if i == abierto:
-			# por el lado abierto se sube con USAR: una pared invisible impide caer por las esquinas del hueco
-			var c2 := box(Vector3(lg, 1.1, 0.1) if horiz else Vector3(0.1, 1.1, lg), md + Vector3(0, 0.55, 0), _mat.madera, true)
-			c2.visible = false
-			c2.set_meta("dyn", true)
-			continue
-		box(Vector3(lg, 0.07, 0.09) if horiz else Vector3(0.09, 0.07, lg), md + Vector3(0, 0.98, 0), _mat.madera, false)
-		var nb := int(lg / 0.22)
-		for k in nb:
-			var bal := cyl(0.016, 0.024, 0.92, p0.lerp(p1, (k + 0.5) / nb) + Vector3(0, 0.49, 0), _mat.madera, null, 6)
-			bal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var col := box(Vector3(lg, 1.1, 0.1) if horiz else Vector3(0.1, 1.1, lg), md + Vector3(0, 0.55, 0), _mat.madera, true)
-		col.visible = false
-		col.set_meta("dyn", true)
 
 ## Escalera de mano contra la pared (pozo, túnel, salida del pasadizo).
 func _escalera_mano(p: Vector3) -> Vector3:
@@ -8148,6 +8485,15 @@ func bake_nav() -> void:
 	nm.agent_max_climb = 0.3  # lo mismo que sube Sofía (0,36): antes 0,5 y la ruta pasaba por encima de camas y laterales de escaleras
 	nm.geometry_collision_mask = 1
 	nm.agent_max_slope = 45.0
+	# partición monótona: con la de cuencas (la de Godot por defecto), junto a la escalera de servicio salían
+	# polígonos que unían la planta baja con la de arriba por el aire (Damián cruzaba el hueco y el jugador de
+	# pruebas se quedaba atascado); la de capas daba aún más. NAV_PARTICION=cuencas|capas para comparar
+	# (tests/nav_img.tscn y /tmp/mixtos.py de la sesión los cuentan).
+	nm.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_MONOTONE
+	if OS.get_environment("NAV_PARTICION") == "capas":
+		nm.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_LAYERS
+	elif OS.get_environment("NAV_PARTICION") == "cuencas":
+		nm.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_WATERSHED
 	nm.filter_baking_aabb = AABB(Vector3(house_rect.position.x - 32, lvl_y(-1) - 1.0, house_rect.position.y - 6),
 		Vector3(house_rect.size.x + 64, lvl_y(2) + 4.0 - (lvl_y(-1) - 1.0), house_rect.size.y + 34))  # hasta el ático incluido
 	nav_region.navigation_mesh = nm

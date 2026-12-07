@@ -54,7 +54,7 @@ var sig: ZarekSigilo
 var tut: ZarekTutorial
 var enc: ZarekEncuentros
 var _puerta_modo := ""
-const ESCONDITE_TXT := {"cama": "debajo de la cama", "cortina": "tras la cortina", "montaplatos": "dentro del montaplatos", "bañera": "en la bañera"}
+const ESCONDITE_TXT := {"cama": "debajo de la cama", "cortina": "tras la cortina", "montaplatos": "dentro del montaplatos", "bañera": "en la bañera", "escalera": "en el hueco de la escalera"}
 var _puerta_hold: Dictionary = {}
 var _t_hold := 0.0
 var seals := 0
@@ -206,7 +206,7 @@ func _ready() -> void:
 	respawn_pos = mansion.cell_to_world("baja", 9.0, 11.2)
 	player = AetherPlayerFP.new()
 	add_child(player)
-	player.collision_mask = 3 | 8  # suelo/paredes + puertas + objetos con física
+	player.collision_mask = 3 | 8 | ZarekMansion.CAPA_BORDE  # suelo/paredes + puertas + objetos con física + bordes de escalera
 	# campo de visión de cámara real: 82° en horizontal (el teléfono es muy apaisado, 20:9; con 72° en vertical
 	# se veían ~116° a lo ancho, como un ojo de pez de videojuego)
 	player.camera.keep_aspect = Camera3D.KEEP_WIDTH
@@ -1935,7 +1935,7 @@ func _target() -> Dictionary:
 	if not hidden_in.is_empty():
 		if _aliento_visible():
 			return {"kind": "salir", "text": "¡ESTÁ CERCA! Mantén LUZ para contener la respiración · USAR: salir"}
-		return {"kind": "salir", "text": "USAR: salir" + {"cama": " de debajo de la cama", "cortina": " de detrás de la cortina", "montaplatos": " del montaplatos", "bañera": " de la bañera"}.get(String(hidden_in.get("tipo", "")), " del armario")}
+		return {"kind": "salir", "text": "USAR: salir" + {"cama": " de debajo de la cama", "cortina": " de detrás de la cortina", "montaplatos": " del montaplatos", "bañera": " de la bañera", "escalera": " del hueco de la escalera"}.get(String(hidden_in.get("tipo", "")), " del armario")}
 	if is_instance_valid(llevado):
 		return {"kind": "lanzar", "text": "USAR: lanzar"}
 	for s in mansion.seals:
@@ -2371,11 +2371,8 @@ func _use() -> void:
 			get_tree().create_timer(0.4).timeout.connect(func(): if is_instance_valid(lanzado): player.remove_collision_exception_with(lanzado))
 
 func _use_portal(pt: Dictionary) -> void:
-	if en_caracol or player.frozen:
-		return   # (pulsar USAR dos veces seguidas lanzaba dos subidas a la vez y Sofía se quedaba sin colisión)
-	if pt.has("helice") and not autotest:
-		await _subir_caracol(pt)
-		return
+	if player.frozen:
+		return   # (pulsar USAR dos veces seguidas lanzaba dos pasos a la vez)
 	player.frozen = true
 	_black_target = 1.0
 	black.color.a = 0.6
@@ -2396,83 +2393,6 @@ func _use_portal(pt: Dictionary) -> void:
 	await get_tree().create_timer(0.25).timeout
 	_black_target = 0.0
 	player.frozen = false
-	if state == "juego":
-		message(ZarekDiario.may(mansion.room_name(player.global_position)), 1.8)
-
-## Subir o bajar por la escalera de caracol andando de verdad por los peldaños: la vista sigue la espiral (mirando
-## hacia donde se va, un poco arriba al subir y abajo al bajar), suena cada peldaño y al final se sale por el lado
-## abierto de la barandilla. Mientras dura no se controla a Sofía (como al esconderse).
-var en_caracol := false
-func _subir_caracol(pt: Dictionary) -> void:
-	var h: Dictionary = pt.helice
-	var sube: bool = pt.sube
-	var c: Vector3 = h.c
-	var r: float = h.r
-	var ya: float = h.y0 if sube else h.y1
-	var yb: float = h.y1 if sube else h.y0
-	var aa: float = h.a0 if sube else h.a1
-	var ab: float = h.a1 if sube else h.a0
-	var destino: Vector3 = pt.to
-	en_caracol = true
-	player.frozen = true
-	player.altura_fija = true
-	var mascara: int = player.collision_mask
-	player.collision_mask = 0   # va por dentro del cilindro sólido de la escalera
-	player.velocity = Vector3.ZERO
-	var desde := player.global_position
-	var inicio := c + Vector3(cos(aa) * r, 0.0, sin(aa) * r)
-	inicio.y = ya
-	var dur := absf(yb - ya) / 1.25 + 0.6   # ~1,25 m de subida por segundo
-	var pasos := int(round(absf(yb - ya) / 0.25))
-	var paso_ant := -1
-	var yaw0: float = player.rotation.y
-	var t := 0.0
-	var total := 0.35 + dur + 0.45
-	while t < total:
-		var dt := get_physics_process_delta_time()
-		await get_tree().physics_frame
-		t += dt
-		var pos: Vector3
-		var mira: Vector3
-		var incl := 0.0
-		if t < 0.35:
-			# al pie de la escalera
-			var k := t / 0.35
-			pos = desde.lerp(inicio, ease(k, -2.0))
-			mira = (inicio - desde)
-		elif t < 0.35 + dur:
-			var k := (t - 0.35) / dur
-			var a := lerpf(aa, ab, k)
-			pos = c + Vector3(cos(a) * r, 0.0, sin(a) * r)
-			pos.y = lerpf(ya, yb, k)
-			var sentido := signf(ab - aa)
-			mira = Vector3(-sin(a), 0, cos(a)) * sentido
-			incl = 0.22 if sube else -0.38
-			var n_paso := int(k * pasos)
-			if n_paso != paso_ant:
-				paso_ant = n_paso
-				sound_at("paso_escalera" if ZarekSonido.hay("paso_escalera") else "crujido", pos + Vector3(0, 0.1, 0), -6.0)
-				if player.has_signal("step"):
-					player.step.emit(3.5)
-		else:
-			# del último peldaño a la salida
-			var k := (t - 0.35 - dur) / 0.45
-			var fin := c + Vector3(cos(ab) * r, 0.0, sin(ab) * r)
-			fin.y = yb
-			pos = fin.lerp(destino, ease(k, -2.0))
-			mira = destino - fin
-		pos.y += 0.02
-		player.global_position = pos
-		player.velocity = Vector3.ZERO
-		mira.y = 0.0
-		if mira.length() > 0.01:
-			var yaw_obj := atan2(-mira.x, -mira.z)
-			yaw0 = lerp_angle(yaw0, yaw_obj, minf(1.0, dt * 6.0))
-			player.set_look(yaw0, lerpf(player.head.rotation.x, incl, minf(1.0, dt * 4.0)))
-	player.collision_mask = mascara
-	player.altura_fija = false
-	player.frozen = false
-	en_caracol = false
 	if state == "juego":
 		message(ZarekDiario.may(mansion.room_name(player.global_position)), 1.8)
 
@@ -2879,7 +2799,8 @@ func _enter_wardrobe(wd: Dictionary) -> void:
 	if tipo_e != "" and tipo_e != "cama":
 		_consejo("escondite_" + tipo_e, {"cortina": "Tras las cortinas largas de las ventanas también te puedes esconder. Es rápido, pero si él entra con la luz encendida… se te ven los pies.",
 			"montaplatos": "El montaplatos: un hueco diminuto en la pared de la despensa y del cuarto de plancha. Él casi nunca mira ahí, pero cruje.",
-			"bañera": "La bañera de agua sucia: hundida hasta la nariz no te ve ni te huele. Al meterte y al salir, el agua suena."}.get(tipo_e, ""))
+			"bañera": "La bañera de agua sucia: hundida hasta la nariz no te ve ni te huele. Al meterte y al salir, el agua suena.",
+			"escalera": "El hueco bajo la escalera de la torre: oscuro y estrecho. Desde dentro se oye quién sube y quién baja."}.get(tipo_e, ""))
 
 func _exit_wardrobe(normal: bool) -> void:
 	if hidden_in.is_empty():

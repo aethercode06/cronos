@@ -335,10 +335,11 @@ class Mapa extends Control:
 			draw_rect(pr, col)
 			draw_rect(pr, Color(0.62, 0.5, 0.36), false, 2.0)
 			var nombre := String(r.name)
-			if vista or (r.type == "epicentro" and lv == 1) or "Escalera" in nombre or "Vestíbulo" in nombre:
+			var con_escalera: bool = "Escalera" in nombre or "Vestíbulo" in nombre or j.mansion.sala_con_escalera(r)
+			if vista or (r.type == "epicentro" and lv == 1) or con_escalera:
 				var fs := 13 if pr.size.x < 120 else 15
 				var txt := nombre.get_slice(" (", 0)
-				if "Escalera" in nombre or "Vestíbulo" in nombre:
+				if con_escalera:
 					txt = "⇅ " + txt
 				if r.type == "epicentro" and lv == 1:
 					txt = "☠ " + txt

@@ -42,10 +42,16 @@ func _init(mansion: ZarekMansion) -> void:
 		var rr := Rect2(a.x + 0.05, a.z - 1.4, b.x - a.x - 0.1, b.z - a.z + 2.8)
 		for nv in [int(st.from), int(st.to)]:
 			(_ocupado_nivel[nv] as Array).append(rr)
-	for c in ZarekMansion.CARACOLES:
-		var p := m.cell_to_world(c[0], c[1], c[2])
-		for nv in [int(m.plan[c[0]].nivel), int(m.plan[c[3]].nivel)]:
-			(_ocupado_nivel[nv] as Array).append(Rect2(p.x - 1.9, p.z - 1.9, 3.8, 3.8))
+	# escalera en L de la torre: sus dos tramos con el descansillo y lo que hay que dejar libre al pie y al llegar
+	for e in m.escaleras_l:
+		var w := ZarekMansion.ESC_ANCHO
+		var xw: float = e.xw
+		var zs: float = e.zs
+		var run1: float = e.run1
+		var run2: float = e.run2
+		(_ocupado_nivel[int(e.abajo)] as Array).append(Rect2(xw - 0.3, zs - w - 0.15, w + run1 + 1.6, w + 0.5))
+		for nv in [int(e.abajo), int(e.arriba)]:
+			(_ocupado_nivel[nv] as Array).append(Rect2(xw - 0.3, zs - w - run2 - 1.4, w + 0.35, run2 + w + 1.8))
 
 func _nivel_de(r: Dictionary) -> void:
 	var nv := int(r.level)
@@ -331,6 +337,9 @@ func _en(r: Dictionary, nombre: String, x: float, z: float, yaw := 0.0, escala :
 		x = clampf(x, f[0] + ext.x * 0.5 + 0.01, rect.size.x - f[1] - ext.x * 0.5 - 0.01) if ext.x < rect.size.x * 0.5 else x
 		z = clampf(z, f[2] + ext.z * 0.5 + 0.01, rect.size.y - f[3] - ext.z * 0.5 - 0.01) if ext.z < rect.size.y * 0.5 else z
 	var p := Vector3(rect.position.x + x, float(r.y) + alto, rect.position.y + z)
+	# nada colgado en lo alto encima de una escalera o de su hueco (telarañas de rincón a la altura de la cara)
+	if alto > 1.2 and m._sobre_escalera(p, 0.25):
+		return null
 	# un mueble alto pegado a la pared no puede tapar una ventana: se corre a lo largo de la pared
 	if t.y > 1.3 and alto < 0.5:
 		p = _esquivar_ventana(r, p, ext)
@@ -1839,33 +1848,34 @@ func _rincon_elena(r: Dictionary) -> void:
 	_en(r, "ornate_mirror_01", 6.8, 3.6, -PI * 0.5 + 0.3, 1.0)
 	_en(r, "painted_wooden_stool", 5.0, 1.8, 0.3)
 
-## Torre (planta baja y primer piso, 7,2 × 7,2): escalera de caracol en el centro.
+## Torre (planta baja y primer piso, 7,2 × 7,2): la escalera en L va pegada a los muros oeste y sur; los muebles,
+## en la mitad este (puertas al norte y, abajo, al este).
 func _torre(r: Dictionary) -> void:
 	var W: float = r.rect.size.x
 	var D: float = r.rect.size.y
 	if int(r.level) == 0:
-		_en(r, "vict_victorian_armchair", 1.0, 1.0, 0.7)
-		_en(r, "side_table_tall_01", 1.9, 0.6, 0.0)
-		_en(r, "wooden_candlestick", 1.9, 0.6, 0.0, 1.0, 0.76, false)
-		_en(r, "coti_celestial_globe", 1.0, D - 1.0, 0.3)
-		_en(r, "vict_antique_wooden_bookcase___ga", 3.6, D - 0.17, PI)
+		_en(r, "vict_victorian_armchair", W - 1.0, 1.0, -0.785)
+		_en(r, "side_table_tall_01", W - 1.9, 0.5, 0.0)
+		_en(r, "wooden_candlestick", W - 1.9, 0.5, 0.0, 1.0, 0.76, false)
+		_en(r, "coti_celestial_globe", W - 0.7, D - 2.6, 0.3)
+		_en(r, "vict_antique_wooden_bookcase___ga", W - 0.17, D - 1.3, -PI * 0.5)
 	else:
-		_en(r, "vict_antique_desk", 1.1, 3.6, PI * 0.5)
-		_en(r, "vict_antique_chair", 1.8, 3.6, -PI * 0.5)
-		_en(r, "obj_military_telescope", 1.1, 3.4, PI * 0.5, 1.0, 0.8, false)
-		_en(r, "vintage_suitcase", W - 1.0, D - 0.6, 0.4)
-	_telas(r)
+		_en(r, "vict_antique_desk", W - 0.55, D - 2.2, -PI * 0.5)
+		_en(r, "vict_antique_chair", W - 1.3, D - 2.2, PI * 0.5)
+		_en(r, "obj_military_telescope", W - 0.55, D - 2.0, -PI * 0.5, 1.0, 0.8, false)
+		_en(r, "vintage_suitcase", W - 0.6, 0.6, 0.4)
+	_telas(r, [1, 3])
 
-## Mirador de la torre (7,2 × 7,2, ático): se ve todo el bosque. Escalera de caracol en el centro.
+## Mirador de la torre (7,2 × 7,2, ático): se ve todo el bosque. La escalera llega por el rincón noroeste.
 func _mirador(r: Dictionary) -> void:
 	var W: float = r.rect.size.x
 	var D: float = r.rect.size.y
-	_en(r, "Rockingchair_01", 1.2, 1.2, 0.8)
-	_en(r, "small_wooden_table_01", 1.2, D - 0.8, 0.3, 0.8)
-	_en(r, "vintage_oil_lamp", 1.2, D - 0.8, 0.0, 0.5, 0.43, false)
-	_en(r, "magnifying_glass_01", 1.4, D - 0.7, 0.3, 1.0, 0.43, false)
-	_en(r, "vict_antique_chair", W - 1.0, 1.0, -0.7)
-	_telas(r)
+	_en(r, "Rockingchair_01", W - 1.3, D - 1.3, -2.35)
+	_en(r, "small_wooden_table_01", W - 0.7, D - 0.6, 0.3, 0.8)
+	_en(r, "vintage_oil_lamp", W - 0.7, D - 0.6, 0.0, 0.5, 0.43, false)
+	_en(r, "magnifying_glass_01", W - 0.5, D - 0.5, 0.3, 1.0, 0.43, false)
+	_en(r, "vict_antique_chair", 3.2, D - 0.8, PI)
+	_telas(r, [1, 3])
 
 ## Grupo de sala para elegir qué objetos van en ella.
 func _grupo(r: Dictionary) -> String:

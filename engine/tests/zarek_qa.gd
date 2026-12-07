@@ -209,7 +209,7 @@ func _ojo_salas(nombres: PackedStringArray) -> void:
 			RenderingServer.render_loop_enabled = false
 			print("OJO ", base)
 
-## QA_PASOS=1: sube y baja andando cada escalera (normales y de caracol) y usa cada paso especial (escaleras de
+## QA_PASOS=1: sube y baja andando cada escalera (las rectas y la de la torre) y usa cada paso especial (escaleras de
 ## mano, pasadizos, pozo, conducto): apunta PASO_FALLA si no llega, o si la llegada queda dentro de algo sólido.
 func _probar_pasos() -> void:
 	g.elena.set_physics_process(false)
@@ -224,10 +224,10 @@ func _probar_pasos() -> void:
 		var abajo_z: float = b.z + 1.2 if st.low == "s" else a.z - 1.2
 		var arriba_z: float = a.z - 1.2 if st.low == "s" else b.z + 1.2
 		pruebas.append(["escalera %s→%s" % [st.from, st.to], Vector3(cx, m.lvl_y(st.from), abajo_z), Vector3(cx, m.lvl_y(st.to), arriba_z)])
-	for c in m.CARACOLES:
-		var cc: Vector3 = m._caracol_centro(c)
-		var lv_a := m.level_of(cc.y + 0.5)
-		pruebas.append(["caracol %s→%s" % [c[0], c[3]], Vector3(cc.x + 1.6, m.lvl_y(lv_a), cc.z + 1.6), Vector3(cc.x - 1.6, m.lvl_y(lv_a + 1), cc.z - 1.6)])
+	for e in m.escaleras_l:
+		var ini: Vector3 = e.t1.ini
+		var fin: Vector3 = e.t2.fin
+		pruebas.append(["escalera de la torre %d→%d" % [e.abajo, e.arriba], ini + Vector3(1.0, 0, 0), fin + Vector3(0, 0, -0.9)])
 	for pr in pruebas:
 		for sentido in 2:
 			var desde: Vector3 = pr[1] if sentido == 0 else pr[2]
@@ -250,8 +250,6 @@ func _probar_pasos() -> void:
 			await _paso()
 		g._use_portal(pt)
 		for f in 90:
-			await _paso()
-		while g.en_caracol:
 			await _paso()
 		var pp := g.player.global_position
 		var dentro := not m.get_world_3d().direct_space_state.intersect_point(_punto(pp + Vector3(0, 1.0, 0))).is_empty()
@@ -283,9 +281,6 @@ func _ir_a_sala(r: Dictionary) -> void:
 				var q := NavigationServer3D.map_get_closest_point(map, Vector3(rc.position.x + rc.size.x * fx, float(r.y), rc.position.y + rc.size.y * fz))
 				if absf(q.y - float(r.y)) < 0.6 and rc.has_point(Vector2(q.x, q.z)) and absf(dest.y - float(r.y)) > 0.6:
 					dest = q
-	# en la torre el centro es la escalera de caracol (sólida): se va a un lado de la sala
-	if String(r.name) in ["Torre", "Mirador de la torre"]:
-		dest = NavigationServer3D.map_get_closest_point(map, Vector3(rc.position.x + rc.size.x * 0.2, float(r.y), rc.position.y + rc.size.y * 0.8))
 	if not rc.grow(0.3).has_point(Vector2(dest.x, dest.z)):
 		return
 	var camino: Array = m.path(g.player.global_position, dest)
@@ -314,8 +309,6 @@ func _ir_a_sala(r: Dictionary) -> void:
 				g.player.move_override = Vector2.ZERO
 				g._use_portal(pt)
 				for f in 90:
-					await _paso()
-				while g.en_caracol:
 					await _paso()
 				break
 			# mirar hacia el punto y andar
@@ -452,8 +445,6 @@ func _vigilar(dt: float) -> void:
 	qp.collide_with_bodies = true
 	for hit in space.intersect_point(qp, 2):
 		var o: Node = hit.collider
-		if not e._caracol.is_empty():
-			break   # subiendo la escalera de caracol va por dentro de su cilindro (es lo esperado)
 		if not (o is RigidBody3D):
 			_fallo("DAMIAN_MURO", "Damián dentro de algo sólido en %s" % _donde(dp))
 			break
