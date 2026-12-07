@@ -334,6 +334,9 @@ class Mapa extends Control:
 				col = Color(0.42, 0.1, 0.08) if vista else col
 			draw_rect(pr, col)
 			draw_rect(pr, Color(0.62, 0.5, 0.36), false, 2.0)
+			if int(r.id) == j._sala_actual:
+				# la sala donde estás, recuadrada
+				draw_rect(pr.grow(-3.0), Color(0.95, 0.35, 0.25, 0.9), false, 3.0)
 			var nombre := String(r.name)
 			var con_escalera: bool = "Escalera" in nombre or "Vestíbulo" in nombre or j.mansion.sala_con_escalera(r)
 			if vista or (r.type == "epicentro" and lv == 1) or con_escalera:

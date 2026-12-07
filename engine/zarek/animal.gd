@@ -103,7 +103,7 @@ func _malla_nueva(n: Node3D) -> void:
 ## Pelaje de verdad: la piel horneada del bengalí oscurecida (gato atigrado oscuro) y pelo por capas.
 func _pelaje_real(n: Node3D) -> void:
 	var sh: Shader = load("res://zarek/pelo.gdshader")
-	var capas := 8 if OS.get_name() == "Android" else 14
+	var capas := 8 if ZarekJuego.movil() else 14
 	for g in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := g as MeshInstance3D
 		var tex: Texture2D = null

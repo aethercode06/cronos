@@ -374,7 +374,7 @@ func _farol() -> void:
 	farol_luz.light_energy = 1.5
 	farol_luz.omni_range = 7.5
 	farol_luz.omni_attenuation = 1.6
-	farol_luz.shadow_enabled = OS.get_name() != "Android"
+	farol_luz.shadow_enabled = not ZarekJuego.movil()
 	farol_luz.position = Vector3(0, -0.12, 0.05)
 	farol_pivote.add_child(farol_luz)
 

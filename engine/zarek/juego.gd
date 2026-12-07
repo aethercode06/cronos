@@ -4,6 +4,10 @@ extends Node3D
 ## Una noche corta (10-15 min): Sofía, sola y con el coche pinchado en el bosque, pide ayuda en la mansión Varela y
 ## queda atrapada; tiene que salir viva (ZarekHuida) mientras la cazan Damián y su madre, que domina la casa.
 
+## En el teléfono (o con ZAREK_MOVIL=1, para medir en el ordenador lo que hace el teléfono): ajustes ligeros.
+static func movil() -> bool:
+	return OS.get_name() == "Android" or OS.get_environment("ZAREK_MOVIL") != ""
+
 var autotest := false
 var shots := false
 var mansion: ZarekMansion
@@ -103,6 +107,9 @@ var _cache := {}
 # interfaz
 var ui: CanvasLayer
 var lbl_obj: Label
+var lbl_sala: Label
+var _t_lbl_sala := 0.0
+var _lbl_sala_t := {}   # sala → cuándo se enseñó su nombre
 var _obj_clave := ""
 var _obj_t := 7.0
 var lbl_prompt: Label
@@ -171,7 +178,7 @@ func _ready() -> void:
 		mansion.partida_seed = int(OS.get_environment("ZAREK_SEMILLA"))  # pruebas con otra casa
 	add_child(mansion)
 	# en el teléfono, densidad media de bosque y objetos (la alta va a tirones)
-	await mansion.build_por_pasos(mini(Aether.quality, 1) if OS.get_name() == "Android" else Aether.quality,
+	await mansion.build_por_pasos(mini(Aether.quality, 1) if ZarekJuego.movil() else Aether.quality,
 		func(p: float): lc.text = "LA SOMBRA DE ZAREK\n\nCargando…  %d %%" % int(p * 90.0))
 	mansion.resolver_cruces()
 	await get_tree().physics_frame
@@ -305,6 +312,11 @@ func _ready() -> void:
 	set_process(true)
 	_poblar_fauna()
 	set_physics_process(true)
+	# lo lejano (partículas, bucles de sonido) no gasta
+	if OS.get_environment("SIN_CERCANIA") == "":
+		cercania = ZarekCercania.new()
+		add_child(cercania)
+		cercania.empezar(self)
 	set_process_input(true)
 	set_process_unhandled_input(true)
 	if autotest or shots:
@@ -343,7 +355,7 @@ func _environment() -> void:
 	env.fog_light_color = Color(0.07, 0.065, 0.07)
 	env.fog_density = 0.016
 	env.fog_sky_affect = 0.0
-	env.glow_enabled = Aether.glow_ok() and OS.get_name() != "Android"
+	env.glow_enabled = Aether.glow_ok() and not ZarekJuego.movil()
 	env.glow_intensity = 0.8
 	env.glow_bloom = 0.06
 	env.glow_hdr_threshold = 0.9
@@ -371,7 +383,7 @@ func _environment() -> void:
 		env.ssao_radius = 1.4
 		env.ssao_intensity = 2.2
 		env.ssao_power = 1.6
-		env.ssil_enabled = OS.get_name() != "Android"
+		env.ssil_enabled = not ZarekJuego.movil()
 		env.ssil_intensity = 0.8
 		env.ssr_enabled = true
 		env.ssr_max_steps = 48
@@ -394,13 +406,13 @@ func _environment() -> void:
 	moon.light_energy = 0.45
 	moon.rotation_degrees = Vector3(-38, -55, 0)
 	# en el teléfono la luna no proyecta sombras (cuesta un pase entero); las da la linterna, que es lo que da miedo
-	moon.shadow_enabled = OS.get_name() != "Android"
-	moon.directional_shadow_max_distance = 32.0 if OS.get_name() == "Android" else 60.0
+	moon.shadow_enabled = not ZarekJuego.movil()
+	moon.directional_shadow_max_distance = 32.0 if ZarekJuego.movil() else 60.0
 	moon.shadow_bias = 0.06
 	moon.shadow_normal_bias = 2.5
-	moon.shadow_caster_mask = 0xFFFFF & ~2
+	moon.shadow_caster_mask = 0xFFFFF & ~2 & ~ZarekMansion.MUEBLES_TODAS
 	# en el teléfono, dos cascadas en vez de cuatro (cada cascada vuelve a dibujar todo lo que hace sombra)
-	if OS.get_name() == "Android":
+	if ZarekJuego.movil():
 		moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(moon)
 
@@ -518,7 +530,7 @@ func _flashlight() -> void:
 	add_child(_rebote)
 	# polvo en el aire: motas que solo se ven donde las alumbra la linterna
 	_polvo = GPUParticles3D.new()
-	_polvo.amount = 70 if OS.get_name() == "Android" else 140
+	_polvo.amount = 70 if ZarekJuego.movil() else 140
 	_polvo.lifetime = 9.0
 	_polvo.preprocess = 9.0
 	_polvo.local_coords = false
@@ -647,6 +659,7 @@ func _bar(col: Color, w: float) -> ProgressBar:
 	return b
 
 var lbl_fps: Label
+var cercania: ZarekCercania
 ## Resolución adaptable (en el teléfono): si los fps bajan de 52 se dibuja el 3D un poco más pequeño;
 ## si van sobrados un rato, se recupera. Un juego de terror a tirones no da miedo.
 var _escala_base := 0.0
@@ -680,7 +693,7 @@ func _escala_adaptable(delta: float) -> void:
 		_fps_bien = 0.0
 func _ui() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
-	if OS.get_name() == "Android":
+	if ZarekJuego.movil():
 		Engine.max_fps = 60
 		# resolución 3D por altura de pantalla: ~720 líneas (el S23 Ultra tiene 1440: dibujar a 965 era un 80 %
 		# más de píxeles); la interfaz sigue a resolución completa
@@ -700,11 +713,20 @@ func _ui() -> void:
 	lbl_fps.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6, 0.8))
 	lbl_fps.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	lbl_fps.add_theme_constant_override("outline_size", 4)
-	lbl_fps.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# tocar el contador enseña el detalle (procesador, gráfica y llamadas de dibujo): dice qué frena en el teléfono
+	lbl_fps.mouse_filter = Control.MOUSE_FILTER_STOP
+	lbl_fps.custom_minimum_size = Vector2(110, 34)
+	lbl_fps.gui_input.connect(func(ev: InputEvent) -> void:
+		if (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.pressed):
+			if has_meta("diag"):
+				remove_meta("diag")
+			else:
+				set_meta("diag", true)
+			lbl_fps.accept_event())
 	capa_fps.add_child(lbl_fps)
 	# 2× MSAA: bordes limpios y agujas de los abetos sin dientes (barato en GPU móviles de teselas)
 	# en el teléfono, suavizado FXAA (barato) en vez de MSAA: con tantas hojas recortadas el MSAA cuesta mucho
-	if OS.get_name() == "Android":
+	if ZarekJuego.movil():
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	else:
@@ -730,7 +752,7 @@ func _ui() -> void:
 	pm.shader = load("res://zarek/post.gdshader")
 	cr.material = pm
 	post_mat = pm
-	if OS.get_name() == "Android":
+	if ZarekJuego.movil():
 		pm.set_shader_parameter("brillo", 1.35)
 		pm.set_shader_parameter("vineta", 0.38)
 		pm.set_shader_parameter("contraste", 1.08)
@@ -821,6 +843,14 @@ void fragment() {
 	lbl_obj.size = Vector2(800, 60)
 	lbl_obj.autowrap_mode = TextServer.AUTOWRAP_WORD
 	ui.add_child(lbl_obj)
+	# nombre de la sala al entrar (así se aprende la casa: las pistas y el mapa usan esos nombres)
+	lbl_sala = _label("", 19, Color(0.88, 0.8, 0.64))
+	lbl_sala.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	lbl_sala.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_sala.position = Vector2(-300, 80)
+	lbl_sala.size = Vector2(600, 30)
+	lbl_sala.modulate.a = 0.0
+	ui.add_child(lbl_sala)
 	lbl_prompt = _label("", 22, Color(1, 0.92, 0.75))
 	lbl_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	lbl_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1310,11 +1340,12 @@ func _sombras_cercanas(delta: float) -> void:
 	if _t_sombras > 0.0 or player == null:
 		return
 	_t_sombras = 0.3
-	var n := 1 if OS.get_name() == "Android" else 3
+	var n := 1 if ZarekJuego.movil() else 3
 	var pp := player.global_position
 	var cerca: Array = []
 	for l in mansion.lamps:
-		if l.on and not l.broken and absf(float(l.pos.y) - pp.y) < 2.5:
+		# de su planta: la lámpara cuelga entre el suelo y el techo de donde está Sofía
+		if l.on and not l.broken and float(l.pos.y) > pp.y - 0.6 and float(l.pos.y) < pp.y + ZarekMansion.LEVEL_H - 0.1:
 			var d := Vector2(pp.x - l.pos.x, pp.z - l.pos.z).length()
 			if d < 11.0:
 				cerca.append([d, l.light])
@@ -1328,7 +1359,7 @@ func _sombras_cercanas(delta: float) -> void:
 	for li in nuevas:
 		(li as OmniLight3D).shadow_enabled = true
 		(li as OmniLight3D).shadow_bias = 0.06
-		if OS.get_name() == "Android":
+		if ZarekJuego.movil():
 			# dos pasadas de sombra en vez de seis (cubo)
 			(li as OmniLight3D).omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	_con_sombra = nuevas
@@ -1349,11 +1380,16 @@ func _process(delta: float) -> void:
 		var vp := get_viewport().get_viewport_rid()
 		# en pantalla solo los fps; el detalle (procesador, gráfica, llamadas) con ZAREK_PERF o en diagnóstico
 		if has_meta("diag") or OS.get_environment("ZAREK_PERF") != "":
-			lbl_fps.text = "%d FPS · CPU %.1f · GPU %.1f ms · %d dib" % [Engine.get_frames_per_second(),
+			lbl_fps.add_theme_font_size_override("font_size", 13)
+			lbl_fps.text = "%d FPS · lógica %.1f · física %.1f · dibujo %.1f · gráfica %.1f ms · %d dib · %d obj" % [Engine.get_frames_per_second(),
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 				RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(),
 				RenderingServer.viewport_get_measured_render_time_gpu(vp),
-				int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))]
+				int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+				int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))]
 		else:
+			lbl_fps.add_theme_font_size_override("font_size", 18)
 			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	if _t_fps >= 5.0:
 		_t_fps = 0.0
@@ -1361,6 +1397,12 @@ func _process(delta: float) -> void:
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 			int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1e6), state, player.global_position.snapped(Vector3.ONE) if player else Vector3.ZERO])
 	_eventos_sala(delta)
+	if lbl_sala and _t_lbl_sala > 0.0:
+		_t_lbl_sala -= delta
+		lbl_sala.modulate.a = clampf(_t_lbl_sala / 0.8, 0.0, 1.0) * clampf((3.3 - _t_lbl_sala) / 0.4, 0.0, 1.0)
+		if state != "juego":
+			_t_lbl_sala = 0.0
+			lbl_sala.modulate.a = 0.0
 	_escala_adaptable(delta)
 	if defensa:
 		defensa.tick(delta)
@@ -1376,8 +1418,22 @@ func _process(delta: float) -> void:
 			mansion.salto_pez(player.global_position)
 	# la linterna solo calcula sombras de lo que está del mismo lado de las paredes que el jugador
 	if flash and player:
-		var en_casa := mansion.house_rect.grow(0.3).has_point(Vector2(player.global_position.x, player.global_position.z))
-		flash_foco.shadow_caster_mask = (0xFFFFF & ~4) if en_casa else (0xFFFFF & ~2)
+		var pp := player.global_position
+		var en_casa := mansion.house_rect.grow(0.3).has_point(Vector2(pp.x, pp.z)) or pp.y < -1.0
+		# y dentro de la casa solo lo de su planta; la de abajo o la de arriba si está en una escalera o mira por
+		# el hueco hacia ella (con las tres plantas la sombra costaba el doble)
+		if en_casa:
+			var pl := ZarekMansion.planta_de(pp.y)
+			var mascara := ZarekMansion.mascara_planta(pl)
+			var mira_y := -flash_node.global_transform.basis.z.y
+			if mansion._sobre_escalera(pp, 4.0):
+				var umbral := 0.08 if mansion._sobre_escalera(pp, 1.0) else 0.3
+				if absf(mira_y) > umbral:
+					var otra := pl - 1 if mira_y < 0.0 else pl + 1
+					mascara |= ZarekMansion.capa_estructura(otra) | ZarekMansion.capa_muebles(otra) if otra >= -1 and otra <= 2 else 0
+			flash_foco.shadow_caster_mask = mascara
+		else:
+			flash_foco.shadow_caster_mask = 0xFFFFF & ~2 & ~ZarekMansion.MUEBLES_TODAS
 		if _polvo:
 			_polvo.emitting = en_casa
 			_polvo.visible = en_casa or _polvo.emitting
@@ -1607,7 +1663,9 @@ func _update_flash(delta: float) -> void:
 	flash_foco.visible = on
 	flash_foco.light_energy = e * 0.85
 	flash_foco.light_color = flash.light_color
-	flash_foco.spot_range = flash.spot_range
+	# en el teléfono el haz con sombras llega a 24 m (más allá solo el halo): cada metro de más metía en la
+	# sombra todo lo que hay al fondo de los pasillos
+	flash_foco.spot_range = minf(flash.spot_range, 24.0) if ZarekJuego.movil() else flash.spot_range
 	flash_node.get_node("cerca").visible = on
 	# rebote: donde da el centro del haz sale un poco de luz (más cuanto más cerca está la superficie)
 	if _rebote:
@@ -2109,6 +2167,8 @@ func _eventos_sala(delta: float) -> void:
 	if id == _sala_actual:
 		return
 	_sala_actual = id
+	if id >= 0:
+		_nombre_sala(id)
 	if id < 0 or _salas_vistas.has(id):
 		return
 	_salas_vistas[id] = true
@@ -2122,6 +2182,28 @@ func _eventos_sala(delta: float) -> void:
 				sound_at(ev[0], donde, -2.0)
 				message(ev[1], 3.0)
 				sanity = maxf(0.0, sanity - 4.0))
+
+## Arriba, debajo del objetivo: «Biblioteca · planta baja» durante 2,5 s al entrar (no si vuelves a la misma
+## sala en menos de 10 s, al cruzar una puerta de ida y vuelta).
+func _nombre_sala(id: int) -> void:
+	if lbl_sala == null:
+		return
+	var ahora := Time.get_ticks_msec() / 1000.0
+	if ahora - float(_lbl_sala_t.get(id, -100.0)) < 10.0:
+		return
+	_lbl_sala_t[id] = ahora
+	var r: Dictionary = mansion.rooms[id]
+	var planta := ""
+	for p in ZarekDiario.PLANTAS:
+		if int(p[0]) == int(r.level):
+			planta = String(p[1]).to_lower()
+	lbl_sala.text = String(r.name).get_slice(" (", 0) + ("  ·  " + planta if planta != "" else "")
+	# debajo del objetivo si se está viendo (puede tener 1-3 líneas); si no, arriba del todo
+	var y := 22.0
+	if lbl_obj and lbl_obj.visible and lbl_obj.modulate.a > 0.1 and lbl_obj.text != "":
+		y = lbl_obj.position.y + lbl_obj.get_line_count() * (lbl_obj.get_line_height() + 3) + 6.0
+	lbl_sala.position.y = y
+	_t_lbl_sala = 3.3
 
 func _interact_prompt() -> void:
 	var t := _target()

@@ -10,6 +10,47 @@ const WALL_H := 4.0
 const WT := 0.25
 const PLAN := "res://zarek/plano/plano.json"
 
+## Capas de dibujo por planta (solo lo de dentro de la casa): la sombra de la linterna y de las lámparas solo
+## calcula lo de su planta (con los muebles de las otras plantas el teléfono dibujaba ~20 % más cada fotograma).
+## Estructura (muros, suelos, techos fusionados): bit 10 + planta + 1. Muebles y objetos: bit 14 + planta + 1
+## (la luna no los usa: el tejado ya los tapa).
+const CAPA_ESTRUCTURA := 10
+const CAPA_MUEBLES := 14
+const PLANTAS_TODAS := 0xFF << 10
+const MUEBLES_TODAS := 0xF << 14
+
+## Planta de una altura: el suelo de cada planta (su caja va 0,1 m por debajo) ya es de esa planta y el techo de
+## la de abajo (a 3,94 m) sigue siendo de la de abajo.
+static func planta_de(y: float) -> int:
+	return clampi(floori((y + 0.15) / LEVEL_H), -1, 2)
+
+## Capas de una pieza según lo que ocupa en altura: una chimenea que sube por tres plantas es de las tres.
+static func capas_altura(y0: float, y1: float, muebles: bool) -> int:
+	var lo := planta_de(y0 + 0.3)
+	var hi := planta_de(y1 - 0.3)
+	if hi < lo:
+		lo = planta_de((y0 + y1) * 0.5)
+		hi = lo
+	var c := 0
+	for pl in range(lo, hi + 1):
+		c |= capa_muebles(pl) if muebles else capa_estructura(pl)
+	return c
+
+static func capa_estructura(planta: int) -> int:
+	return 1 << (CAPA_ESTRUCTURA + clampi(planta, -1, 2) + 1)
+
+static func capa_muebles(planta: int) -> int:
+	return 1 << (CAPA_MUEBLES + clampi(planta, -1, 2) + 1)
+
+## Lo que proyecta sombra para una luz de dentro de la casa en esa planta (y las de al lado si está junto a
+## una escalera): todo lo que no es de otra planta ni de fuera.
+static func mascara_planta(planta: int, vecinas := false) -> int:
+	var m := (0xFFFFF & ~4) & ~PLANTAS_TODAS
+	for pl in ([planta - 1, planta, planta + 1] if vecinas else [planta]):
+		if pl >= -1 and pl <= 2:
+			m |= capa_estructura(pl) | capa_muebles(pl)
+	return m
+
 var plan := {}
 var quality := 2
 var rooms: Array = []      # {name, type, level, rect(Rect2 en metros, xz), y, id}
@@ -209,21 +250,22 @@ func _tiempo(paso: String, t0: int) -> void:
 
 func _optimizar() -> void:
 	_oclusores()
-	if OS.get_name() == "Android":
+	if ZarekJuego.movil():
 		_rugosidad_minima()
 	# los muebles y objetos de dentro van en la capa 2: la luna no calcula su sombra (el tejado ya la tapa);
 	# la linterna y las lámparas sí
 	var dentro := house_rect.grow(0.5)
+	var por_planta := OS.get_environment("SIN_CAPAS_PLANTA") == ""
 	for g in find_children("*", "GeometryInstance3D", true, false):
 		var gi := g as GeometryInstance3D
-		var en_casa := dentro.has_point(Vector2(gi.global_position.x, gi.global_position.z))
+		var en_casa := dentro.has_point(Vector2(gi.global_position.x, gi.global_position.z)) or gi.global_position.y < -1.0
 		# piezas sueltas hechas por código (platos, cubiertos, libros, botellas...): alcance según tamaño
 		if gi.visibility_range_end <= 0.0 and gi.get_parent() is RigidBody3D:
 			var lado := gi.get_aabb().size.length() * gi.global_transform.basis.get_scale().x
 			gi.visibility_range_end = 8.0 if lado < 0.4 else (14.0 if lado < 1.0 else 24.0)
 			gi.visibility_range_end_margin = 1.5
 			if en_casa:
-				gi.layers = 2
+				gi.layers = capa_muebles(planta_de((gi.get_parent() as Node3D).global_position.y)) if por_planta else 2
 			continue
 		# muebles y objetos importados: según su tamaño, dejan de dibujarse de lejos (y los pequeños no dan sombra:
 		# la sombra de una taza no se ve y cuesta lo mismo que la de un armario)
@@ -238,9 +280,22 @@ func _optimizar() -> void:
 				if lado > 0.0 and lado < 0.3:
 					gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if gi.owner != null and en_casa:
-			gi.layers = 2
+			gi.layers = capa_muebles(planta_de((gi.owner as Node3D).global_position.y if gi.owner is Node3D else gi.global_position.y)) if por_planta else 2
 		elif not en_casa and (gi.owner != null or gi is MultiMeshInstance3D):
 			gi.layers = 4
+	# cada lámpara de dentro solo alumbra y solo calcula la sombra de lo de su planta (antes la luz de abajo
+	# atravesaba el suelo y alumbraba por debajo los muebles del piso de arriba; y cada mueble sumaba luces de
+	# otras plantas, que en el teléfono cuestan en cada píxel). Lo que queda en la capa 1 (puertas, Damián,
+	# objetos sueltos) lo alumbran todas, como antes.
+	if por_planta:
+		for l in lamps:
+			if int(l.room) < 0 or String(rooms[int(l.room)].type) == "jardin":
+				continue
+			var mascara := mascara_planta(int(rooms[int(l.room)].level), _sobre_escalera(l.pos, 3.0))
+			for li in [l.light, l.get("relleno")]:
+				if li is Light3D:
+					(li as Light3D).shadow_caster_mask = mascara
+					(li as Light3D).light_cull_mask = mascara
 	for l in find_children("*", "Light3D", true, false):
 		if not (l is DirectionalLight3D):
 			(l as Light3D).distance_fade_enabled = true
@@ -436,7 +491,7 @@ func _suelo(a: String, b: String, c: String, escala: float, t1: Color, t2: Color
 			m.set_shader_parameter("h" + cp[1], load(base + "height.jpg"))
 			if cp[1] == "1":
 				m.set_shader_parameter("con_alturas", true)
-				if OS.get_name() == "Android":
+				if ZarekJuego.movil():
 					m.set_shader_parameter("max_pasos", 4.0)
 					m.set_shader_parameter("dist_relieve", 7.0)
 		if cp[1] == "1" and ResourceLoader.exists(base + "ao.jpg"):
@@ -2696,7 +2751,8 @@ func _puerta_principal(c: Vector3, horiz: bool, ids: Array) -> void:
 	snd.max_distance = 30.0
 	cuerpo.add_child(snd)
 	var d := {"pivot": hojas[0], "pivot2": hojas[1], "shape": cs, "pos": c, "open": false, "locked": false, "ang": 0.0, "target": 0.0,
-		"base": hojas[0].rotation.y, "base2": hojas[1].rotation.y, "snd": snd, "level": 0, "principal": true}
+		"base": hojas[0].rotation.y, "base2": hojas[1].rotation.y, "snd": snd, "level": 0, "principal": true,
+		"gap": gap, "horiz": absf(sin(yaw)) < 0.5, "ids": []}
 	doors.append(d)
 
 ## Un siglo de abandono por fuera: hiedra trepando por las esquinas y la torre, ventanas tapiadas con tablas,
@@ -7888,8 +7944,12 @@ func _merge_static() -> void:
 			var mat: Material = _canon_mat(par[1])
 			# celdas más pequeñas dentro de la casa y una por planta: cada malla fusionada recibe solo las luces
 			# cercanas (el renderizador móvil admite 8 por objeto)
-			var tam := 28.0 if house_rect.grow(2.0).has_point(Vector2(gp.x, gp.z)) else 40.0
-			var key := "%d|%d|%d|%d" % [mat.get_instance_id(), int(floor(gp.x / tam)) * 4 + clampi(level_of(gp.y + 0.3) + 1, 0, 3), int(floor(gp.z / tam)), m.cast_shadow]
+			var dentro_casa := house_rect.grow(2.0).has_point(Vector2(gp.x, gp.z))
+			var tam := 28.0 if dentro_casa else 40.0
+			# lo de bajo tierra (sótano y túneles, aunque salgan de la casa) también va por plantas
+			dentro_casa = dentro_casa or gp.y < -1.0
+			var planta := planta_de(gp.y)
+			var key := "%d|%d|%d|%d" % [mat.get_instance_id(), int(floor(gp.x / tam)) * 4 + planta + 1, int(floor(gp.z / tam)), m.cast_shadow]
 			# (prueba: por sala; resultó peor que por celdas, se deja apagado)
 			if OS.get_environment("FUSION_SALA") != "":
 				var sala := room_at(gp + Vector3(0, 0.3, 0)) if (m.mesh.get_aabb().size * m.global_transform.basis.get_scale().abs()).length() < 6.0 else -1
@@ -7898,8 +7958,12 @@ func _merge_static() -> void:
 			if fusionable:
 				key += "|f"
 			if not groups.has(key):
-				groups[key] = {"mat": mat, "items": [], "shadow": m.cast_shadow, "capa": 2 if fusionable else 1}
+				groups[key] = {"mat": mat, "items": [], "shadow": m.cast_shadow, "capa": 2 if fusionable else 1,
+					"plantas": dentro_casa and OS.get_environment("SIN_CAPAS_PLANTA") == "", "bits": 0}
 			groups[key].items.append([m, par[0]])
+			if groups[key].plantas:
+				var ab := m.global_transform * m.mesh.get_aabb()
+				groups[key].bits = int(groups[key].bits) | capas_altura(ab.position.y, ab.end.y, fusionable)
 		nodes.append(m)
 	if OS.get_environment("DEBUG_FUSION") != "":
 		var pm := {}
@@ -7929,7 +7993,7 @@ func _merge_static() -> void:
 		out.mesh = am
 		out.material_override = g.mat
 		out.cast_shadow = g.shadow
-		out.layers = g.capa
+		out.layers = int(g.bits) if bool(g.plantas) and int(g.bits) != 0 else int(g.capa)
 		_house.add_child(out)
 	var fusionados := {}
 	for m in nodes:

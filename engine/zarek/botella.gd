@@ -42,6 +42,9 @@ func _ready() -> void:
 	continuous_cd = true
 	can_sleep = true
 	physics_material_override = _fisica()
+	# solo cuenta cada fotograma mientras se mueve (dormido no hace falta: había ~750 a la vez gastando tiempo)
+	sleeping_state_changed.connect(_al_dormir)
+	_al_dormir.call_deferred()
 	var mi := MeshInstance3D.new()
 	mi.mesh = _malla(forma, lleno, liquido)
 	mi.scale = Vector3.ONE * e
@@ -320,3 +323,6 @@ static func _mat_etiqueta(semilla: int) -> StandardMaterial3D:
 		m.roughness = 0.9
 		_mats[k] = m
 	return _mats[k]
+
+func _al_dormir() -> void:
+	set_physics_process(not sleeping and not freeze)

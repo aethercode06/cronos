@@ -18,6 +18,7 @@ var _polillas: Array = []
 var _susto: Dictionary = {}
 var _susto_hecho := false
 var _t_canto := 8.0
+var _fuera_antes := true
 
 func setup(p_jugador: Node3D, p_juego: Node, p_nido: Vector3, bosque: Rect2, evitar: Array, tejado: Vector3, estanque: Vector3, porche: Vector3) -> void:
 	jugador = p_jugador
@@ -112,6 +113,11 @@ func _process(delta: float) -> void:
 	var jp := jugador.global_position
 	var fuera: bool = juego == null or not juego.mansion.inside_house(jp)
 	visible = fuera
+	# dentro de la casa los pájaros no se ven: sus animaciones y esqueletos se paran (gastaban igual)
+	if fuera != _fuera_antes:
+		_fuera_antes = fuera
+		for c in get_children():
+			c.process_mode = Node.PROCESS_MODE_INHERIT if fuera else Node.PROCESS_MODE_DISABLED
 	if not fuera:
 		return
 	# posados: giran hacia el jugador cuando está cerca (como hacen los búhos), y vuelven poco a poco

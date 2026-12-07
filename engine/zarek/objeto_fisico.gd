@@ -16,6 +16,9 @@ func _ready() -> void:
 	max_contacts_reported = 2
 	can_sleep = true
 	body_entered.connect(_al_chocar)
+	# solo cuenta cada fotograma mientras se mueve (dormido no hace falta: había ~750 a la vez gastando tiempo)
+	sleeping_state_changed.connect(_al_dormir)
+	_al_dormir.call_deferred()
 
 func _physics_process(delta: float) -> void:
 	_v_antes = linear_velocity
@@ -79,3 +82,6 @@ func _romper(v: float) -> void:
 	a.finished.connect(a.queue_free)
 	get_tree().call_group("zarek_oyentes", "oir_ruido", global_position, 15.0)
 	queue_free()
+
+func _al_dormir() -> void:
+	set_physics_process(not sleeping and not freeze)
