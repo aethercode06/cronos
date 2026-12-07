@@ -1,0 +1,149 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+     at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1028)
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+ZAREK semilla de la casa: 0
+ZAREK paso materiales hasta 342 ms
+ZAREK paso casa hasta 997 ms
+ZAREK     mallas de arboles 63 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 623 ms
+ZAREK     jardin 861 ms
+ZAREK   bosque 1880 ms
+ZAREK paso exterior hasta 5639 ms
+ZAREK pasos abiertos sin puerta: 31 de 87
+ZAREK escondites: 29 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 81 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 8 de 31
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (121.7904, 4.549913, 79.2)
+ZAREK   ventana tapiada: (102.0, 0.0, 74.4) dentro (0.0, 0.0, 1.0)
+ZAREK   ventanas tapiadas: 8
+ZAREK   tablón roto: (89.8, 0.0, 82.5)
+ZAREK   mirilla: (100.6, 2.0, 80.6) frente (-1.0, 0.0, 0.0)
+ZAREK terror: 40 calcomanías, 20 tablones que crujen (124 ms)
+ZAREK gore: 189 ms
+ZAREK ruina: 210 cosas (388 ms)
+ZAREK electricidad: 56 interruptores, cuadro sí
+ZAREK paso decorado hasta 7845 ms
+ZAREK oclusores: 648
+ZAREK paso fusion hasta 8570 ms
+ZAREK sacados del muro: 42
+ZAREK fuera de los muros entre salas: 17 metidos en su sala, 0 quitados
+ZAREK cruces resueltos: 70 muebles quitados (y 13 cosas que tenían encima)
+ZAREK mesitas recolocadas: 8 de 12
+ZAREK choque dado a 30 muebles y objetos que se atravesaban (3 quitados por tapar el paso, 23 con física en los túneles)
+ZAREK objetos encajados congelados: 3
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK: navmesh polígonos 1425
+ZAREK camino curado: quitado wooden_crate_01.glb delante de la puerta de Archivo
+ZAREK camino curado: quitado ropa_old_shoes.glb delante de la puerta de Archivo
+ZAREK camino curado: quitado wooden_bucket_01.glb delante de la puerta de Galería de servicio
+ZAREK camino curado: quitado vict_antique_wooden_bookcase___ga.glb delante de la puerta de Biblioteca
+ZAREK camino curado: quitado vict_victorian_armchair.glb delante de la puerta de Salón con chimenea
+ZAREK camino curado: quitado ClassicConsole_01.glb delante de la puerta de Salón con chimenea
+ZAREK camino curado: quitado marble_bust_01.glb delante de la puerta de Salón con chimenea
+ZAREK camino curado: quitado pian_dusty_piano.glb delante de la puerta de Salón con chimenea
+ZAREK camino curado: quitado pian_medieval_candelabra__free_do.glb delante de la puerta de Sala de música
+ZAREK camino curado: quitado obj_old_violin.glb delante de la puerta de Sala de música
+ZAREK camino curado: quitado coci_old_gas_stove_and_oven.glb delante de la puerta de Cocina
+ZAREK camino curado: quitado vict_antique_chair.glb delante de la puerta de Estudio del padre
+ZAREK camino curado: quitado cardboard_box_01.glb delante de la puerta de Estudio del padre
+ZAREK camino curado: quitado vict_antique_desk.glb delante de la puerta de Salón de baile
+ZAREK camino curado: quitado vict_ornate_mirror.glb delante de la puerta de Salón de baile
+ZAREK camino curado: quitado vict_small_antique_table_asset.glb delante de la puerta de Pasillo de la torre
+ZAREK camino curado: quitado vict_antique_chair.glb delante de la puerta de Pasillo de la torre
+ZAREK camino curado: quitado vict_antique_chair.glb delante de la puerta de Pasillo de la torre
+ZAREK camino curado: quitado small_wooden_table_01.glb delante de la puerta de Pasillo de la torre
+ZAREK camino curado: quitado d_radio_capilla.glb delante de la puerta de Pasillo de la torre
+ZAREK camino curado: quitado antique_ceramic_vase_01.glb delante de la puerta de Pasillo de la torre
+ZAREK camino curado: quitado coti_celestial_globe.glb delante de la puerta de Sala de las mañanas
+ZAREK camino curado: quitado painted_wooden_chair_01.glb delante de la puerta de Recibidor
+ZAREK camino curado: quitado pot_enamel_01.glb delante de la puerta de Escalera de servicio
+ZAREK camino curado: quitado wine_barrel_01.glb delante de la puerta de Despensa
+ZAREK camino curado: quitado wine_barrel_01.glb delante de la puerta de Despensa
+ZAREK camino curado: quitado jug_01.glb delante de la puerta de Despensa
+ZAREK camino curado: quitado pot_enamel_01.glb delante de la puerta de Despensa
+ZAREK camino curado: quitado carved_wooden_plate.glb delante de la puerta de Despensa de la carne
+ZAREK camino curado: quitado carved_wooden_plate.glb delante de la puerta de Despensa de la carne
+ZAREK camino curado: quitado wooden_bucket_02.glb delante de la puerta de Despensa de la carne
+ZAREK camino curado: quitado vict_grandfather_clock.glb delante de la puerta de Recibidor
+ZAREK camino curado: quitado GothicCommode_01.glb delante de la puerta de Cuarto de huéspedes
+ZAREK camino curado: quitado obj_shawl_3d_scan.glb delante de la puerta de Sala de costura
+ZAREK camino curado: quitado ropa_mannequin_1900s_m_size.glb delante de la puerta de Sala de costura
+ZAREK camino curado: quitado marble_bust_01.glb delante de la puerta de Cuarto de niños
+ZAREK camino curado: quitado candado_viejo.glb delante de la puerta de Cuarto de Damián
+ZAREK camino curado: quitado painted_wooden_stool.glb delante de la puerta de Cuarto de niños
+ZAREK camino curado: quitado tea_set_01.glb delante de la puerta de Cuarto de niños
+ZAREK camino curado: quitado vict_antique_desk.glb delante de la puerta de Tocador de la madre
+ZAREK camino curado: quitado vict_old_books___free_download.glb delante de la puerta de Tocador de la madre
+ZAREK camino curado: quitado vict_dusty_antique_mirror__free.glb delante de la puerta de Tocador de la madre
+ZAREK camino curado: quitado candado_viejo.glb delante de la puerta de Cuarto de Damián
+ZAREK camino curado: quitado obj_sack_v1.glb delante de la puerta de Cuarto de Damián
+ZAREK camino curado: quitado WoodenTable_03.glb delante de la puerta de Cuarto de Damián
+ZAREK camino curado: quitado coti_celestial_globe.glb delante de la puerta de Cuarto del hermano
+ZAREK camino curado: quitado vict_old_books___free_download.glb delante de la puerta de Cuarto del hermano
+ZAREK camino curado: quitado vict_dusty_antique_mirror__free.glb delante de la puerta de Cuarto del hermano
+ZAREK camino curado: quitado vict_antique_wardrobe.glb delante de la puerta de Baño
+ZAREK camino curado: quitado ornate_mirror_01.glb delante de la puerta de Baño
+ZAREK camino curado: quitado painted_wooden_shelves.glb delante de la puerta de Baño
+ZAREK camino curado: quitado ropa_frosted_sheets.glb delante de la puerta de Baño
+ZAREK camino curado: quitado coti_celestial_globe.glb delante de la puerta de Cuarto de lectura
+ZAREK camino curado: quitado vict_antique_desk.glb delante de la puerta de Cuarto de lectura
+ZAREK camino curado: quitado vict_antique_chair.glb delante de la puerta de Cuarto de lectura
+ZAREK camino curado: quitado vict_antique_chair.glb delante de la puerta de Cuarto de lectura
+ZAREK camino curado: quitado coti_celestial_globe.glb delante de la puerta de Cuarto de lectura
+ZAREK camino curado: quitado vict_victorian_armchair.glb delante de la puerta de Cuarto de la institutriz
+ZAREK camino curado: quitado obj_kerosene_lamp.glb delante de la puerta de Escalera de servicio
+ZAREK camino curado: quitado terr_old_and_dusty_multi_crate_st.glb delante de la puerta de Escondite de Damián niño
+ZAREK camino curado: quitado obj_teddy_bear_2.glb delante de la puerta de Trastero de los muebles
+ZAREK camino curado: quitado vintage_suitcase.glb delante de la puerta de Mirador de la torre
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK: navmesh polígonos 1427
+ZAREK asentar: bajados 63, cuadros pegados 0, quitados 0
+ZAREK asentar: bajados 110, cuadros pegados 88, quitados 8
+ZAREK cruces resueltos: 75 muebles quitados (y 0 cosas que tenían encima)
+ZAREK asentar: bajados 0, cuadros pegados 0, quitados 0
+ZAREK colgados en el aire quitados: 6
+ZAREK manchas sin pared quitadas: 8
+ZAREK puertas abiertas giradas al lado bueno: 14
+ZAREK materiales corregidos: 32  duplicados evitados: 131
+ZAREK impostores: 16 tipos en 2915 ms
+ZAREK registro: 45 muebles para registrar, 10 con ruido
+ZAREK noche: 2 salas cerradas ["Cuarto de la institutriz", "Tocador de la madre"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:atizador", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 16656 ms (calidad 2, Linux, gl_compatibility)
+ZAREK fauna 40
+ZAREK objetos inalcanzables recolocados: 2
+ZAREK hundidos sacados: 16
+ZAREK FPS 1 draws 1013 prims 843998 mem 543 MB estado juego pos (93.0, 4.0, 77.0)
+ZAREK FPS 1 draws 4092 prims 6177767 mem 546 MB estado juego pos (91.0, 0.0, 83.0)
+ZAREK FPS 1 draws 2769 prims 3188132 mem 547 MB estado escondido pos (89.0, 0.0, 78.0)
+ZAREK tensión: respiro
+ZAREK FPS 1 draws 1095 prims 588818 mem 549 MB estado juego pos (103.0, -4.0, 84.0)
+ZAREK FPS 1 draws 2083 prims 1650047 mem 549 MB estado juego pos (103.0, -4.0, 84.0)
+WARNING: 152 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 13 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+--------------------------------------------------------------------------------
+Done recording movie at path: /home/runner/work/cronos/cronos/out/parte.avi
+867 frames at 30 FPS (movie length: 00:00:28:27), recorded in 01:43:43 (0% of real-time speed).
+CPU render time: 6142.50 seconds (average: 7084.78 ms/frame)
+GPU render time: 6148.83 seconds (average: 7092.08 ms/frame)
+Encoding time: 8.68 seconds (average: 10.01 ms/frame)
+--------------------------------------------------------------------------------
