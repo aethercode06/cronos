@@ -71,13 +71,16 @@ def main():
         print("AVISO: estos cambios necesitan un APK nuevo (el parche no los lleva):", ", ".join(avisos))
     if solo_ver or not archivos:
         return
-    # versión del parche
-    v = 1
+    # versión del parche: siempre más alta que cualquiera anterior, aunque cambie el APK. El arranque de los APK hasta
+    # el 135 guarda en user://parche_info.json la versión del último parche y, al cambiar de APK, no la pone a cero:
+    # quien pasó del 134 (actualización 18) al 135 nunca recibía las actualizaciones 1, 2… del 135 (2 > 18 es falso).
+    # Por eso se numera seguido desde el 19 (VERSION_MIN) y nunca se vuelve a empezar.
+    VERSION_MIN = 19
+    v = VERSION_MIN
     pj = gh_asset("zarek-parche", "parche.json")
     if pj:
         viejo = json.loads(pj)
-        if str(viejo.get("base")) == str(base["base"]):
-            v = int(viejo.get("version", 0)) + 1
+        v = max(int(viejo.get("version", 0)) + 1, VERSION_MIN)
     # preset temporal «Parche Zarek» copiado del de Android (mismas texturas, mismas opciones) con solo esos archivos
     ep = os.path.join(ENG, "export_presets.cfg")
     original = open(ep).read()
