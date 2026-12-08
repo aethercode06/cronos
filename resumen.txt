@@ -1,0 +1,29 @@
+QA cerrada con llave: Cuarto de servicio
+QA! ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Mirador de la torre; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA! ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.5, 8.4, 97.2))
+QA! SIN_RUTA | a Vestíbulo y gran escalera desde mirador de la torre (94.4, 8.4, 97.2)
+QA! ATASCO | despensa (114.0, 0.0, 96.2) camino de Recibidor; le frena: dining_chair_02, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51046(objeto_fisico.gd)/@114.6,0.8,95.1 {masa 3 kg, congelado false, hijos coti_simple_bookstack[coti_simple_bookstack.glb],@CollisionShape3D@51045}, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51023(objeto_fisico.gd)/@114.6,-0.0,95.1 {masa 40 kg, congelado false, hijos wine_barrel_012[wine_barrel_01.glb],@CollisionShape3D@51021,@MeshInstance3D@51022}, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Cuarto de la institutriz
+QA! ATASCO | baño (117.9, 4.2, 78.7) camino de Cuarto de lectura; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6140/@AnimatableBody3D@6150/@117.7,4.2,79.6  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Trofeos de Damián
+QA! ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Trastero de los juguetes; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Bajada al sótano
+QA cerrada con llave: Cuarto de las criadas
+QA cerrada con llave: Pasillo del ático
+QA cerrada con llave: Rellano del ático
+QA! ATASCO | despensa (114.0, 0.0, 96.2) camino de Cuarto de huéspedes; le frena: dining_chair_02, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA! ATASCO | galería de retratos (101.2, 4.2, 91.7) camino de Cuarto de huéspedes; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@5247/@100.9,6.2,91.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Cuarto de Damián
+QA! ATASCO | baño (117.9, 4.2, 78.4) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6140/@AnimatableBody3D@6150/@117.7,4.2,79.6, @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Cuarto de niños
+QA salas visitadas: 40  tiempo de juego: 818 s
+QA fallos: { "ATASCO": 8, "SIN_RUTA": 1 }
+QA ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Mirador de la torre; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.5, 8.4, 97.2))
+QA SIN_RUTA | a Vestíbulo y gran escalera desde mirador de la torre (94.4, 8.4, 97.2)
+QA ATASCO | despensa (114.0, 0.0, 96.2) camino de Recibidor; le frena: dining_chair_02, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51046(objeto_fisico.gd)/@114.6,0.8,95.1 {masa 3 kg, congelado false, hijos coti_simple_bookstack[coti_simple_bookstack.glb],@CollisionShape3D@51045}, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51023(objeto_fisico.gd)/@114.6,-0.0,95.1 {masa 40 kg, congelado false, hijos wine_barrel_012[wine_barrel_01.glb],@CollisionShape3D@51021,@MeshInstance3D@51022}, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | baño (117.9, 4.2, 78.7) camino de Cuarto de lectura; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6140/@AnimatableBody3D@6150/@117.7,4.2,79.6  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Trastero de los juguetes; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | despensa (114.0, 0.0, 96.2) camino de Cuarto de huéspedes; le frena: dining_chair_02, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | galería de retratos (101.2, 4.2, 91.7) camino de Cuarto de huéspedes; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@5247/@100.9,6.2,91.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | baño (117.9, 4.2, 78.4) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6140/@AnimatableBody3D@6150/@117.7,4.2,79.6, @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]

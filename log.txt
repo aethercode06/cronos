@@ -1,0 +1,267 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK semilla de la casa: 333
+ZAREK paso materiales hasta 622 ms
+ZAREK paso casa hasta 1229 ms
+ZAREK     mallas de arboles 88 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 956 ms
+ZAREK     jardin 1289 ms
+ZAREK   bosque 2706 ms
+ZAREK paso exterior hasta 8486 ms
+ZAREK pasos abiertos sin puerta: 31 de 84
+ZAREK escondites: 29 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 91 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 7 de 31
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (121.7904, 4.549913, 78.24001)
+ZAREK   ventana tapiada: (88.8, 0.0, 82.8) dentro (1.0, 0.0, 0.0)
+ZAREK   ventanas tapiadas: 7
+ZAREK   tablón roto: (94.9, 0.0, 82.8)
+ZAREK terror: 34 calcomanías, 20 tablones que crujen (227 ms)
+ZAREK gore: 395 ms
+ZAREK ruina: 214 cosas (584 ms)
+ZAREK electricidad: 55 interruptores, cuadro sí
+ZAREK paso decorado hasta 12053 ms
+ZAREK oclusores: 704
+ZAREK paso fusion hasta 12778 ms
+ZAREK sacados del muro: 43
+ZAREK fuera de los muros entre salas: 12 metidos en su sala, 1 quitados
+ZAREK cruces resueltos: 36 muebles quitados (y 3 cosas que tenían encima)
+ZAREK mesitas recolocadas: 4 de 12
+ZAREK mesas quietas: 23
+ZAREK choque dado a 41 muebles y objetos que se atravesaban (4 quitados por tapar el paso, 19 con física en los túneles)
+ZAREK objetos encajados congelados: 7
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK: navmesh polígonos 1446
+ZAREK cura de caminos: desde la entrada se llega a 56 de 57 salas
+ZAREK asentar: bajados 28, cuadros pegados 0, quitados 0
+ZAREK asentar: bajados 108, cuadros pegados 81, quitados 9
+ZAREK cruces resueltos: 41 muebles quitados (y 0 cosas que tenían encima)
+ZAREK asentar: bajados 0, cuadros pegados 0, quitados 0
+ZAREK colgados en el aire quitados: 1
+ZAREK manchas sin pared quitadas: 7
+ZAREK puertas abiertas giradas al lado bueno: 12
+ZAREK materiales corregidos: 35  duplicados evitados: 40
+ZAREK registro: 64 muebles para registrar, 11 con ruido
+ZAREK noche: 2 salas cerradas ["Cuarto de la institutriz", "Cuarto de niños"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:cuchillo", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 18874 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 40
+ZAREK objetos inalcanzables recolocados: 3
+ZAREK FPS 176 draws 0 prims 0 mem 1020 MB estado juego pos (97.0, 4.0, 91.0)
+ZAREK hundidos sacados: 14
+ZAREK FPS 367 draws 0 prims 0 mem 1020 MB estado juego pos (101.0, 4.0, 97.0)
+QA cerrada con llave: Cuarto de servicio
+ZAREK FPS 367 draws 0 prims 0 mem 1021 MB estado juego pos (90.0, 4.0, 96.0)
+ZAREK tensión: respiro
+ZAREK FPS 360 draws 0 prims 0 mem 1021 MB estado juego pos (93.0, 0.0, 93.0)
+ZAREK FPS 418 draws 0 prims 0 mem 1022 MB estado juego pos (95.0, 0.0, 83.0)
+ZAREK FPS 416 draws 0 prims 0 mem 1022 MB estado juego pos (100.0, 0.0, 92.0)
+ZAREK FPS 416 draws 0 prims 0 mem 1022 MB estado juego pos (105.0, 3.0, 89.0)
+ZAREK FPS 387 draws 0 prims 0 mem 1023 MB estado juego pos (97.0, 4.0, 83.0)
+ZAREK FPS 378 draws 0 prims 0 mem 1023 MB estado juego pos (98.0, 4.0, 87.0)
+ZAREK FPS 400 draws 0 prims 0 mem 1023 MB estado juego pos (105.0, 4.0, 85.0)
+ZAREK FPS 366 draws 0 prims 0 mem 1023 MB estado juego pos (114.0, 4.0, 92.0)
+ZAREK FPS 366 draws 0 prims 0 mem 1023 MB estado juego pos (107.0, 4.0, 87.0)
+ZAREK FPS 382 draws 0 prims 0 mem 1023 MB estado juego pos (95.0, 4.0, 82.0)
+ZAREK FPS 396 draws 0 prims 0 mem 1023 MB estado juego pos (93.0, 4.0, 82.0)
+ZAREK FPS 411 draws 0 prims 0 mem 1023 MB estado juego pos (105.0, 4.0, 83.0)
+ZAREK tensión: calma
+ZAREK FPS 411 draws 0 prims 0 mem 1023 MB estado juego pos (118.0, 4.0, 83.0)
+ZAREK FPS 377 draws 0 prims 0 mem 1023 MB estado juego pos (122.0, 8.0, 85.0)
+ZAREK FPS 468 draws 0 prims 0 mem 1023 MB estado juego pos (110.0, 8.0, 86.0)
+QA! ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Mirador de la torre; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+ZAREK FPS 468 draws 0 prims 0 mem 1023 MB estado juego pos (107.0, 8.0, 91.0)
+ZAREK FPS 446 draws 0 prims 0 mem 1023 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 462 draws 0 prims 0 mem 1023 MB estado juego pos (94.0, 8.0, 97.0)
+ZAREK FPS 462 draws 0 prims 0 mem 1023 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 474 draws 0 prims 0 mem 1024 MB estado juego pos (94.0, 8.0, 97.0)
+ZAREK FPS 451 draws 0 prims 0 mem 1024 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 451 draws 0 prims 0 mem 1024 MB estado juego pos (94.0, 8.0, 97.0)
+ZAREK FPS 472 draws 0 prims 0 mem 1024 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 468 draws 0 prims 0 mem 1024 MB estado juego pos (94.0, 8.0, 97.0)
+ZAREK FPS 468 draws 0 prims 0 mem 1024 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 474 draws 0 prims 0 mem 1024 MB estado juego pos (94.0, 8.0, 97.0)
+ZAREK FPS 472 draws 0 prims 0 mem 1024 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 472 draws 0 prims 0 mem 1024 MB estado juego pos (94.0, 8.0, 97.0)
+ZAREK FPS 460 draws 0 prims 0 mem 1024 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 460 draws 0 prims 0 mem 1024 MB estado juego pos (94.0, 8.0, 97.0)
+ZAREK FPS 470 draws 0 prims 0 mem 1024 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 465 draws 0 prims 0 mem 1024 MB estado juego pos (94.0, 8.0, 97.0)
+ZAREK FPS 465 draws 0 prims 0 mem 1024 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 468 draws 0 prims 0 mem 1024 MB estado juego pos (94.0, 8.0, 97.0)
+QA! ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.5, 8.4, 97.2))
+QA! SIN_RUTA | a Vestíbulo y gran escalera desde mirador de la torre (94.4, 8.4, 97.2)
+ZAREK FPS 470 draws 0 prims 0 mem 1024 MB estado juego pos (97.0, 8.0, 94.0)
+ZAREK FPS 470 draws 0 prims 0 mem 1024 MB estado juego pos (103.0, 8.0, 86.0)
+ZAREK FPS 441 draws 0 prims 0 mem 1024 MB estado juego pos (116.0, 8.0, 85.0)
+ZAREK FPS 470 draws 0 prims 0 mem 1024 MB estado juego pos (122.0, 6.0, 85.0)
+ZAREK FPS 470 draws 0 prims 0 mem 1024 MB estado juego pos (120.0, 4.0, 92.0)
+ZAREK FPS 429 draws 0 prims 0 mem 1024 MB estado juego pos (116.0, 0.0, 83.0)
+ZAREK FPS 398 draws 0 prims 0 mem 1024 MB estado juego pos (105.0, 0.0, 79.0)
+ZAREK FPS 360 draws 0 prims 0 mem 1024 MB estado juego pos (93.0, 0.0, 78.0)
+ZAREK FPS 360 draws 0 prims 0 mem 1025 MB estado juego pos (98.0, 0.0, 83.0)
+ZAREK FPS 397 draws 0 prims 0 mem 1024 MB estado juego pos (103.0, 0.0, 92.0)
+ZAREK FPS 359 draws 0 prims 0 mem 1024 MB estado juego pos (106.0, 4.0, 88.0)
+ZAREK FPS 350 draws 0 prims 0 mem 1024 MB estado juego pos (114.0, 4.0, 80.0)
+ZAREK FPS 366 draws 0 prims 0 mem 1024 MB estado juego pos (114.0, 4.0, 86.0)
+ZAREK FPS 346 draws 0 prims 0 mem 1025 MB estado juego pos (121.0, 4.0, 91.0)
+ZAREK FPS 346 draws 0 prims 0 mem 1025 MB estado juego pos (117.0, 0.0, 91.0)
+ZAREK FPS 381 draws 0 prims 0 mem 1025 MB estado juego pos (114.0, 0.0, 96.0)
+QA! ATASCO | despensa (114.0, 0.0, 96.2) camino de Recibidor; le frena: dining_chair_02, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51046(objeto_fisico.gd)/@114.6,0.8,95.1 {masa 3 kg, congelado false, hijos coti_simple_bookstack[coti_simple_bookstack.glb],@CollisionShape3D@51045}, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51023(objeto_fisico.gd)/@114.6,-0.0,95.1 {masa 40 kg, congelado false, hijos wine_barrel_012[wine_barrel_01.glb],@CollisionShape3D@51021,@MeshInstance3D@51022}, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+ZAREK FPS 343 draws 0 prims 0 mem 1025 MB estado juego pos (108.0, 0.0, 95.0)
+ZAREK FPS 350 draws 0 prims 0 mem 1025 MB estado juego pos (106.0, 0.0, 95.0)
+ZAREK FPS 378 draws 0 prims 0 mem 1025 MB estado juego pos (116.0, 0.0, 95.0)
+ZAREK FPS 368 draws 0 prims 0 mem 1025 MB estado juego pos (115.0, 0.0, 87.0)
+ZAREK FPS 368 draws 0 prims 0 mem 1025 MB estado juego pos (121.0, 1.0, 88.0)
+ZAREK tensión: respiro
+ZAREK FPS 390 draws 0 prims 0 mem 1025 MB estado juego pos (114.0, 4.0, 92.0)
+ZAREK FPS 413 draws 0 prims 0 mem 1025 MB estado juego pos (105.0, 4.0, 96.0)
+QA cerrada con llave: Cuarto de la institutriz
+ZAREK FPS 380 draws 0 prims 0 mem 1025 MB estado juego pos (113.0, 4.0, 92.0)
+ZAREK FPS 380 draws 0 prims 0 mem 1025 MB estado juego pos (120.0, 4.0, 83.0)
+ZAREK FPS 400 draws 0 prims 0 mem 1025 MB estado juego pos (118.0, 4.0, 79.0)
+QA! ATASCO | baño (117.9, 4.2, 78.7) camino de Cuarto de lectura; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6140/@AnimatableBody3D@6150/@117.7,4.2,79.6  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+ZAREK tensión: respiro
+ZAREK FPS 423 draws 0 prims 0 mem 1025 MB estado juego pos (111.0, 4.0, 83.0)
+ZAREK FPS 380 draws 0 prims 0 mem 1025 MB estado juego pos (101.0, 4.0, 92.0)
+ZAREK FPS 384 draws 0 prims 0 mem 1025 MB estado juego pos (98.0, 4.0, 95.0)
+ZAREK FPS 384 draws 0 prims 0 mem 1025 MB estado juego pos (98.0, 4.0, 83.0)
+ZAREK FPS 395 draws 0 prims 0 mem 1025 MB estado juego pos (104.0, 4.0, 82.0)
+QA cerrada con llave: Trofeos de Damián
+ZAREK FPS 369 draws 0 prims 0 mem 1025 MB estado juego pos (116.0, 4.0, 83.0)
+ZAREK FPS 402 draws 0 prims 0 mem 1025 MB estado juego pos (122.0, 8.0, 85.0)
+ZAREK FPS 402 draws 0 prims 0 mem 1025 MB estado juego pos (111.0, 8.0, 85.0)
+ZAREK FPS 477 draws 0 prims 0 mem 1025 MB estado juego pos (102.0, 8.0, 81.0)
+ZAREK FPS 454 draws 0 prims 0 mem 1025 MB estado juego pos (105.0, 8.0, 85.0)
+ZAREK FPS 454 draws 0 prims 0 mem 1025 MB estado juego pos (111.0, 8.0, 93.0)
+ZAREK tensión: calma
+ZAREK FPS 445 draws 0 prims 0 mem 1025 MB estado juego pos (113.0, 8.0, 85.0)
+ZAREK FPS 445 draws 0 prims 0 mem 1025 MB estado juego pos (122.0, 8.0, 85.0)
+ZAREK FPS 474 draws 0 prims 0 mem 1025 MB estado juego pos (117.0, 4.0, 87.0)
+ZAREK FPS 429 draws 0 prims 0 mem 1025 MB estado juego pos (121.0, 4.0, 85.0)
+ZAREK FPS 459 draws 0 prims 0 mem 1025 MB estado juego pos (119.0, 8.0, 85.0)
+ZAREK FPS 459 draws 0 prims 0 mem 1025 MB estado juego pos (109.0, 8.0, 88.0)
+QA! ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Trastero de los juguetes; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+ZAREK FPS 463 draws 0 prims 0 mem 1025 MB estado juego pos (104.0, 8.0, 93.0)
+ZAREK FPS 402 draws 0 prims 0 mem 1025 MB estado juego pos (100.0, 8.0, 92.0)
+ZAREK FPS 402 draws 0 prims 0 mem 1025 MB estado juego pos (107.0, 8.0, 86.0)
+ZAREK FPS 448 draws 0 prims 0 mem 1025 MB estado juego pos (119.0, 8.0, 85.0)
+ZAREK FPS 488 draws 0 prims 0 mem 1025 MB estado juego pos (122.0, 4.0, 85.0)
+ZAREK tensión: respiro
+ZAREK FPS 488 draws 0 prims 0 mem 1025 MB estado juego pos (114.0, 4.0, 93.0)
+ZAREK FPS 371 draws 0 prims 0 mem 1025 MB estado juego pos (118.0, 4.0, 97.0)
+ZAREK FPS 444 draws 0 prims 0 mem 1025 MB estado juego pos (109.0, 4.0, 89.0)
+ZAREK FPS 373 draws 0 prims 0 mem 1025 MB estado juego pos (102.0, 0.0, 93.0)
+ZAREK FPS 373 draws 0 prims 0 mem 1025 MB estado juego pos (98.0, 0.0, 89.0)
+ZAREK FPS 405 draws 0 prims 0 mem 1025 MB estado juego pos (105.0, 1.0, 93.0)
+ZAREK FPS 392 draws 0 prims 0 mem 1025 MB estado juego pos (109.0, 4.0, 84.0)
+ZAREK FPS 380 draws 0 prims 0 mem 1025 MB estado juego pos (121.0, 4.0, 85.0)
+ZAREK FPS 380 draws 0 prims 0 mem 1025 MB estado juego pos (119.0, 8.0, 85.0)
+ZAREK FPS 517 draws 0 prims 0 mem 1025 MB estado juego pos (106.0, 8.0, 85.0)
+ZAREK FPS 517 draws 0 prims 0 mem 1025 MB estado juego pos (102.0, 8.0, 80.0)
+ZAREK FPS 477 draws 0 prims 0 mem 1025 MB estado juego pos (111.0, 8.0, 85.0)
+ZAREK tensión: calma
+ZAREK FPS 497 draws 0 prims 0 mem 1025 MB estado juego pos (122.0, 8.0, 85.0)
+ZAREK FPS 497 draws 0 prims 0 mem 1025 MB estado juego pos (118.0, 4.0, 83.0)
+ZAREK FPS 482 draws 0 prims 0 mem 1025 MB estado forcejeo pos (107.0, 4.0, 87.0)
+ZAREK tensión: respiro
+ZAREK FPS 369 draws 0 prims 0 mem 1025 MB estado juego pos (101.0, 0.0, 93.0)
+ZAREK FPS 405 draws 0 prims 0 mem 1025 MB estado juego pos (97.0, 0.0, 95.0)
+ZAREK FPS 405 draws 0 prims 0 mem 1025 MB estado juego pos (92.0, 0.0, 99.0)
+ZAREK FPS 445 draws 0 prims 0 mem 1025 MB estado juego pos (92.0, 4.0, 96.0)
+ZAREK FPS 428 draws 0 prims 0 mem 1025 MB estado juego pos (101.0, 4.0, 97.0)
+QA cerrada con llave: Bajada al sótano
+QA cerrada con llave: Cuarto de las criadas
+ZAREK FPS 428 draws 0 prims 0 mem 1025 MB estado juego pos (101.0, 4.0, 97.0)
+QA cerrada con llave: Pasillo del ático
+QA cerrada con llave: Rellano del ático
+ZAREK FPS 362 draws 0 prims 0 mem 1025 MB estado juego pos (100.0, 4.0, 97.0)
+ZAREK FPS 367 draws 0 prims 0 mem 1025 MB estado juego pos (97.0, 4.0, 85.0)
+ZAREK FPS 358 draws 0 prims 0 mem 1025 MB estado juego pos (97.0, 4.0, 80.0)
+ZAREK FPS 378 draws 0 prims 0 mem 1025 MB estado juego pos (96.0, 4.0, 92.0)
+ZAREK FPS 363 draws 0 prims 0 mem 1025 MB estado juego pos (103.0, 4.0, 89.0)
+ZAREK FPS 363 draws 0 prims 0 mem 1025 MB estado forcejeo pos (104.0, 0.0, 93.0)
+ZAREK tensión: respiro
+ZAREK FPS 364 draws 0 prims 0 mem 1025 MB estado juego pos (105.0, 0.0, 80.0)
+ZAREK FPS 379 draws 0 prims 0 mem 1025 MB estado juego pos (111.0, 0.0, 81.0)
+ZAREK FPS 393 draws 0 prims 0 mem 1025 MB estado juego pos (119.0, 0.0, 88.0)
+ZAREK FPS 393 draws 0 prims 0 mem 1025 MB estado juego pos (121.0, 2.0, 89.0)
+ZAREK FPS 439 draws 0 prims 0 mem 1025 MB estado juego pos (120.0, 4.0, 86.0)
+ZAREK FPS 440 draws 0 prims 0 mem 1025 MB estado juego pos (120.0, 8.0, 85.0)
+ZAREK FPS 440 draws 0 prims 0 mem 1025 MB estado juego pos (113.0, 8.0, 80.0)
+ZAREK FPS 476 draws 0 prims 0 mem 1025 MB estado juego pos (113.0, 8.0, 80.0)
+ZAREK FPS 450 draws 0 prims 0 mem 1025 MB estado juego pos (120.0, 8.0, 85.0)
+ZAREK FPS 450 draws 0 prims 0 mem 1025 MB estado juego pos (121.0, 4.0, 85.0)
+ZAREK tensión: calma
+ZAREK FPS 488 draws 0 prims 0 mem 1025 MB estado juego pos (109.0, 4.0, 84.0)
+ZAREK FPS 362 draws 0 prims 0 mem 1025 MB estado juego pos (106.0, 1.0, 92.0)
+ZAREK FPS 372 draws 0 prims 0 mem 1025 MB estado juego pos (114.0, 0.0, 97.0)
+ZAREK FPS 372 draws 0 prims 0 mem 1025 MB estado juego pos (116.0, 0.0, 87.0)
+ZAREK FPS 386 draws 0 prims 0 mem 1025 MB estado juego pos (116.0, 0.0, 89.0)
+ZAREK FPS 390 draws 0 prims 0 mem 1025 MB estado juego pos (114.0, 0.0, 96.0)
+QA! ATASCO | despensa (114.0, 0.0, 96.2) camino de Cuarto de huéspedes; le frena: dining_chair_02, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+ZAREK FPS 390 draws 0 prims 0 mem 1025 MB estado juego pos (109.0, 0.0, 95.0)
+ZAREK FPS 368 draws 0 prims 0 mem 1025 MB estado juego pos (105.0, 4.0, 88.0)
+ZAREK FPS 351 draws 0 prims 0 mem 1025 MB estado juego pos (101.0, 4.0, 92.0)
+QA! ATASCO | galería de retratos (101.2, 4.2, 91.7) camino de Cuarto de huéspedes; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@5247/@100.9,6.2,91.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+ZAREK FPS 351 draws 0 prims 0 mem 1025 MB estado juego pos (93.0, 4.0, 87.0)
+ZAREK FPS 366 draws 0 prims 0 mem 1025 MB estado juego pos (102.0, 4.0, 84.0)
+ZAREK FPS 350 draws 0 prims 0 mem 1025 MB estado juego pos (104.0, 0.0, 93.0)
+ZAREK FPS 358 draws 0 prims 0 mem 1025 MB estado juego pos (103.0, 0.0, 80.0)
+ZAREK FPS 376 draws 0 prims 0 mem 1025 MB estado juego pos (102.0, 0.0, 79.0)
+ZAREK FPS 376 draws 0 prims 0 mem 1025 MB estado juego pos (104.0, 0.0, 91.0)
+ZAREK tensión: acecho
+ZAREK FPS 365 draws 0 prims 0 mem 1025 MB estado juego pos (105.0, 4.0, 89.0)
+ZAREK FPS 353 draws 0 prims 0 mem 1025 MB estado juego pos (104.0, 4.0, 82.0)
+QA cerrada con llave: Cuarto de Damián
+ZAREK FPS 357 draws 0 prims 0 mem 1025 MB estado juego pos (105.0, 0.0, 94.0)
+ZAREK FPS 362 draws 0 prims 0 mem 1025 MB estado juego pos (94.0, 0.0, 97.0)
+ZAREK FPS 420 draws 0 prims 0 mem 1025 MB estado juego pos (101.0, 0.0, 97.0)
+ZAREK FPS 420 draws 0 prims 0 mem 1025 MB estado juego pos (106.0, 3.0, 90.0)
+ZAREK tensión: calma
+ZAREK FPS 368 draws 0 prims 0 mem 1025 MB estado juego pos (114.0, 4.0, 83.0)
+ZAREK FPS 355 draws 0 prims 0 mem 1025 MB estado juego pos (122.0, 6.0, 85.0)
+ZAREK tensión: respiro
+ZAREK FPS 355 draws 0 prims 0 mem 1025 MB estado juego pos (122.0, 6.0, 85.0)
+ZAREK FPS 501 draws 0 prims 0 mem 1025 MB estado juego pos (119.0, 8.0, 91.0)
+ZAREK tensión: respiro
+ZAREK FPS 531 draws 0 prims 0 mem 1025 MB estado juego pos (119.0, 8.0, 96.0)
+ZAREK FPS 531 draws 0 prims 0 mem 1025 MB estado juego pos (120.0, 8.0, 85.0)
+ZAREK FPS 556 draws 0 prims 0 mem 1025 MB estado juego pos (120.0, 4.0, 85.0)
+ZAREK FPS 556 draws 0 prims 0 mem 1025 MB estado juego pos (115.0, 4.0, 92.0)
+ZAREK FPS 436 draws 0 prims 0 mem 1025 MB estado juego pos (106.0, 4.0, 88.0)
+ZAREK FPS 373 draws 0 prims 0 mem 1025 MB estado juego pos (98.0, 0.0, 92.0)
+ZAREK FPS 365 draws 0 prims 0 mem 1025 MB estado juego pos (93.0, 0.0, 87.0)
+ZAREK FPS 391 draws 0 prims 0 mem 1025 MB estado juego pos (103.0, 0.0, 94.0)
+ZAREK FPS 391 draws 0 prims 0 mem 1025 MB estado juego pos (107.0, 4.0, 87.0)
+ZAREK FPS 356 draws 0 prims 0 mem 1025 MB estado juego pos (116.0, 4.0, 80.0)
+ZAREK FPS 353 draws 0 prims 0 mem 1025 MB estado juego pos (118.0, 4.0, 78.0)
+QA! ATASCO | baño (117.9, 4.2, 78.4) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6140/@AnimatableBody3D@6150/@117.7,4.2,79.6, @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+ZAREK FPS 407 draws 0 prims 0 mem 1025 MB estado juego pos (119.0, 4.0, 79.0)
+ZAREK FPS 412 draws 0 prims 0 mem 1025 MB estado juego pos (113.0, 4.0, 78.0)
+QA cerrada con llave: Cuarto de niños
+ZAREK FPS 412 draws 0 prims 0 mem 1025 MB estado juego pos (118.0, 4.0, 84.0)
+ZAREK FPS 393 draws 0 prims 0 mem 1025 MB estado juego pos (121.0, 1.0, 88.0)
+ZAREK FPS 420 draws 0 prims 0 mem 1025 MB estado juego pos (116.0, 0.0, 80.0)
+QA salas visitadas: 40  tiempo de juego: 818 s
+QA fallos: { "ATASCO": 8, "SIN_RUTA": 1 }
+QA ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Mirador de la torre; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.5, 8.4, 97.2))
+QA SIN_RUTA | a Vestíbulo y gran escalera desde mirador de la torre (94.4, 8.4, 97.2)
+QA ATASCO | despensa (114.0, 0.0, 96.2) camino de Recibidor; le frena: dining_chair_02, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51046(objeto_fisico.gd)/@114.6,0.8,95.1 {masa 3 kg, congelado false, hijos coti_simple_bookstack[coti_simple_bookstack.glb],@CollisionShape3D@51045}, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51023(objeto_fisico.gd)/@114.6,-0.0,95.1 {masa 40 kg, congelado false, hijos wine_barrel_012[wine_barrel_01.glb],@CollisionShape3D@51021,@MeshInstance3D@51022}, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | baño (117.9, 4.2, 78.7) camino de Cuarto de lectura; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6140/@AnimatableBody3D@6150/@117.7,4.2,79.6  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Trastero de los juguetes; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | despensa (114.0, 0.0, 96.2) camino de Cuarto de huéspedes; le frena: dining_chair_02, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | galería de retratos (101.2, 4.2, 91.7) camino de Cuarto de huéspedes; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@5247/@100.9,6.2,91.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | baño (117.9, 4.2, 78.4) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6140/@AnimatableBody3D@6150/@117.7,4.2,79.6, @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+WARNING: 43 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
