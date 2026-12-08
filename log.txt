@@ -1,0 +1,238 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+     at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1028)
+ZAREK semilla de la casa: 555
+ZAREK paso materiales hasta 384 ms
+ZAREK paso casa hasta 1058 ms
+ZAREK     mallas de arboles 72 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 704 ms
+ZAREK     jardin 900 ms
+ZAREK   bosque 2003 ms
+ZAREK paso exterior hasta 6199 ms
+ZAREK pasos abiertos sin puerta: 31 de 84
+ZAREK escondites: 29 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 91 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 7 de 31
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (121.7904, 4.549913, 78.24001)
+ZAREK   ventana tapiada: (88.8, 0.0, 92.39999) dentro (1.0, 0.0, 0.0)
+ZAREK   ventanas tapiadas: 8
+ZAREK   tablón roto: (95.7, 0.0, 82.8)
+ZAREK   mirilla: (99.8, 2.0, 74.7) frente (0.0, 0.0, 1.0)
+ZAREK terror: 35 calcomanías, 20 tablones que crujen (120 ms)
+ZAREK gore: 220 ms
+ZAREK ruina: 229 cosas (351 ms)
+ZAREK electricidad: 55 interruptores, cuadro sí
+ZAREK paso decorado hasta 8604 ms
+ZAREK oclusores: 704
+ZAREK paso fusion hasta 9377 ms
+ZAREK sacados del muro: 41
+ZAREK fuera de los muros entre salas: 13 metidos en su sala, 1 quitados
+ZAREK cruces resueltos: 33 muebles quitados (y 3 cosas que tenían encima)
+ZAREK mesitas recolocadas: 5 de 12
+ZAREK mesas quietas: 23
+ZAREK choque dado a 38 muebles y objetos que se atravesaban (3 quitados por tapar el paso, 23 con física en los túneles)
+ZAREK objetos encajados congelados: 7
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK: navmesh polígonos 1392
+ZAREK cura de caminos: desde la entrada se llega a 56 de 57 salas
+ZAREK asentar: bajados 31, cuadros pegados 0, quitados 0
+ZAREK asentar: bajados 111, cuadros pegados 85, quitados 9
+ZAREK cruces resueltos: 38 muebles quitados (y 0 cosas que tenían encima)
+ZAREK asentar: bajados 0, cuadros pegados 0, quitados 0
+ZAREK colgados en el aire quitados: 1
+ZAREK manchas sin pared quitadas: 6
+ZAREK puertas abiertas giradas al lado bueno: 13
+ZAREK materiales corregidos: 35  duplicados evitados: 39
+ZAREK impostores: 16 tipos en 2098 ms
+ZAREK registro: 64 muebles para registrar, 11 con ruido
+ZAREK noche: 2 salas cerradas ["Cuarto de la institutriz", "Cuarto de la doncella"], 6 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:atizador", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 17624 ms (calidad 2, Linux, gl_compatibility)
+ZAREK fauna 40
+ZAREK objetos inalcanzables recolocados: 1
+ZAREK hundidos sacados: 11
+ZAREK FPS 222 draws 3 prims 58 mem 539 MB estado juego pos (91.0, 4.0, 84.0)
+QA! ATASCO | cuarto de huéspedes (90.8, 4.2, 84.3) camino de Cuarto de servicio; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4482/@91.4,6.2,83.9, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4440/@90.0,6.2,83.9, @NavigationRegion3D@24/@Node3D@25/@Node3D@4494/@AnimatableBody3D@4504/@91.6,4.2,84.1  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 001_ATASCO.jpg 160269 ms
+ZAREK FPS 116 draws 2804 prims 1662206 mem 547 MB estado juego pos (98.0, 4.0, 83.0)
+OJO 002_ronda.jpg 53554 ms
+ZAREK FPS 1 draws 2700 prims 2190320 mem 550 MB estado juego pos (106.0, 1.0, 92.0)
+ZAREK tensión: respiro
+ZAREK FPS 333 draws 2700 prims 2190320 mem 550 MB estado juego pos (110.0, 0.0, 83.0)
+ZAREK FPS 333 draws 2700 prims 2190320 mem 551 MB estado juego pos (120.0, 0.0, 78.0)
+OJO 003_sala_Cuarto_de_servicio.jpg 50650 ms
+OJO 004_ronda.jpg 48191 ms
+ZAREK FPS 1 draws 3108 prims 1792227 mem 551 MB estado juego pos (111.0, 0.0, 83.0)
+ZAREK FPS 235 draws 3108 prims 1792227 mem 551 MB estado juego pos (98.0, 0.0, 83.0)
+OJO 005_sala_Pasillo_principal.jpg 51858 ms
+OJO 006_ronda.jpg 39505 ms
+ZAREK FPS 1 draws 3072 prims 2032549 mem 552 MB estado juego pos (101.0, 0.0, 84.0)
+QA! ATASCO | vestíbulo y gran escalera (102.9, 0.0, 90.2) camino de Pasillo; le frena: side_table_01  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 007_ATASCO.jpg 34180 ms
+ZAREK FPS 1 draws 3182 prims 3067768 mem 552 MB estado juego pos (103.0, 0.0, 93.0)
+ZAREK FPS 1 draws 3182 prims 3067768 mem 552 MB estado juego pos (105.0, 4.0, 88.0)
+OJO 008_ronda.jpg 87610 ms
+ZAREK FPS 214 draws 2630 prims 2004145 mem 552 MB estado juego pos (95.0, 4.0, 83.0)
+OJO 009_sala_Pasillo.jpg 58976 ms
+OJO 010_sala_Sala_de_costura.jpg 87835 ms
+ZAREK FPS 1 draws 2055 prims 1403253 mem 552 MB estado juego pos (98.0, 4.0, 86.0)
+OJO 011_ronda.jpg 42183 ms
+ZAREK FPS 13 draws 3621 prims 2796303 mem 552 MB estado juego pos (107.0, 4.0, 85.0)
+ZAREK FPS 13 draws 3621 prims 2796303 mem 552 MB estado juego pos (114.0, 4.0, 92.0)
+OJO 012_sala_Pasillo_de_las_criadas.jpg 68654 ms
+ZAREK tensión: calma
+OJO 013_ronda.jpg 26030 ms
+ZAREK FPS 1 draws 3998 prims 3820441 mem 552 MB estado juego pos (108.0, 4.0, 85.0)
+ZAREK FPS 1 draws 3998 prims 3820441 mem 552 MB estado juego pos (96.0, 4.0, 83.0)
+OJO 014_sala_Dormitorio_de_los_padres.jpg 63641 ms
+ZAREK FPS 1 draws 2332 prims 2583082 mem 552 MB estado juego pos (93.0, 4.0, 82.0)
+OJO 015_ronda.jpg 52327 ms
+OJO 016_damian_10m.jpg 46764 ms
+ZAREK FPS 145 draws 4167 prims 2909326 mem 553 MB estado forcejeo pos (105.0, 4.0, 83.0)
+ZAREK tensión: respiro
+ZAREK FPS 145 draws 4167 prims 2909326 mem 553 MB estado juego pos (117.0, 4.0, 83.0)
+OJO 017_ronda.jpg 4093 ms
+ZAREK FPS 1 draws 1085 prims 1023281 mem 553 MB estado juego pos (122.0, 8.0, 85.0)
+ZAREK FPS 1 draws 1085 prims 1023281 mem 553 MB estado juego pos (111.0, 8.0, 86.0)
+QA! ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Mirador de la torre; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 018_ATASCO.jpg 34908 ms
+OJO 019_ronda.jpg 31459 ms
+ZAREK FPS 1 draws 2466 prims 2121041 mem 553 MB estado juego pos (107.0, 8.0, 90.0)
+ZAREK FPS 214 draws 2466 prims 2121041 mem 553 MB estado juego pos (96.0, 8.0, 97.0)
+ZAREK FPS 214 draws 2466 prims 2121041 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+OJO 020_ronda.jpg 21998 ms
+ZAREK FPS 68 draws 720 prims 523265 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 68 draws 720 prims 523265 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+OJO 021_ronda.jpg 19955 ms
+ZAREK FPS 1 draws 725 prims 523637 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 1 draws 725 prims 523637 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 521 draws 725 prims 523637 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+OJO 022_ronda.jpg 19840 ms
+ZAREK FPS 1 draws 725 prims 523269 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK tensión: calma
+ZAREK FPS 458 draws 725 prims 523269 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+OJO 023_ronda.jpg 20220 ms
+ZAREK FPS 1 draws 1712 prims 1804817 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 186 draws 1712 prims 1804817 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+OJO 024_ronda.jpg 20819 ms
+ZAREK FPS 1 draws 1733 prims 1752848 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 139 draws 1733 prims 1752848 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 139 draws 1733 prims 1752848 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+OJO 025_ronda.jpg 20695 ms
+ZAREK FPS 171 draws 1294 prims 1222111 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+ZAREK FPS 171 draws 1294 prims 1222111 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+OJO 026_ronda.jpg 16004 ms
+ZAREK FPS 28 draws 710 prims 870446 mem 553 MB estado forcejeo pos (95.0, 8.0, 97.0)
+ZAREK tensión: respiro
+OJO 027_damian_0m.jpg 18812 ms
+ZAREK FPS 63 draws 2110 prims 2232023 mem 553 MB estado juego pos (95.0, 8.0, 97.0)
+QA! ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.9, 8.4, 97.0))
+QA! SIN_RUTA | a Vestíbulo y gran escalera desde mirador de la torre (94.9, 8.4, 97.1)
+OJO 028_ATASCO.jpg 33802 ms
+ZAREK FPS 1 draws 2029 prims 1347485 mem 553 MB estado juego pos (97.0, 8.0, 94.0)
+OJO 029_ronda.jpg 28560 ms
+ZAREK FPS 1 draws 2516 prims 1750944 mem 553 MB estado juego pos (104.0, 8.0, 86.0)
+ZAREK FPS 420 draws 2516 prims 1750944 mem 553 MB estado juego pos (116.0, 8.0, 85.0)
+OJO 030_ronda.jpg 8631 ms
+ZAREK FPS 1 draws 1595 prims 1395751 mem 553 MB estado juego pos (122.0, 6.0, 85.0)
+ZAREK FPS 1 draws 1595 prims 1395751 mem 553 MB estado juego pos (120.0, 4.0, 92.0)
+OJO 031_ronda.jpg 40901 ms
+ZAREK FPS 1 draws 3224 prims 2382904 mem 553 MB estado juego pos (115.0, 0.0, 83.0)
+ZAREK FPS 282 draws 3224 prims 2382904 mem 553 MB estado juego pos (104.0, 0.0, 79.0)
+QA! ATASCO | salón de baile (101.8, 0.0, 77.0) camino de Biblioteca; le frena: pian_grandfather_clock, @NavigationRegion3D@24/@Node3D@25/@Node3D@1945/@AnimatableBody3D@1955/@100.9,0.0,77.2  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+ZAREK FPS 343 draws 3352 prims 2305073 mem 553 MB estado juego pos (100.0, 0.0, 78.0)
+OJO 032_ATASCO.jpg 46058 ms
+OJO 033_ronda.jpg 31957 ms
+OJO 034_sala_Biblioteca.jpg 56821 ms
+ZAREK FPS 1 draws 2827 prims 1946949 mem 553 MB estado juego pos (93.0, 0.0, 80.0)
+ZAREK FPS 1 draws 2827 prims 1946949 mem 553 MB estado juego pos (102.0, 0.0, 85.0)
+OJO 035_ronda.jpg 40600 ms
+ZAREK FPS 1 draws 2689 prims 2674851 mem 553 MB estado juego pos (103.0, 0.0, 90.0)
+QA! ATASCO | vestíbulo y gran escalera (103.0, 0.0, 90.2) camino de Cuarto del hermano; le frena: side_table_01  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 036_ATASCO.jpg 36791 ms
+ZAREK FPS 70 draws 2672 prims 2384555 mem 553 MB estado juego pos (105.0, 4.0, 89.0)
+ZAREK FPS 448 draws 2672 prims 2384555 mem 553 MB estado juego pos (114.0, 4.0, 82.0)
+OJO 037_ronda.jpg 79222 ms
+OJO 038_sala_Cuarto_del_hermano.jpg 45464 ms
+ZAREK tensión: calma
+ZAREK FPS 1 draws 2807 prims 2000966 mem 553 MB estado juego pos (114.0, 4.0, 84.0)
+ZAREK FPS 403 draws 2807 prims 2000966 mem 553 MB estado juego pos (119.0, 4.0, 92.0)
+OJO 039_ronda.jpg 84906 ms
+ZAREK FPS 1 draws 1640 prims 1918030 mem 554 MB estado juego pos (117.0, 0.0, 89.0)
+OJO 040_sala_Antecocina.jpg 38709 ms
+ZAREK FPS 133 draws 1175 prims 615575 mem 554 MB estado juego pos (115.0, 0.0, 97.0)
+OJO 041_ronda.jpg 35565 ms
+ZAREK FPS 1 draws 1639 prims 1264681 mem 554 MB estado juego pos (105.0, 0.0, 98.0)
+OJO 042_sala_Recibidor.jpg 33148 ms
+ZAREK FPS 192 draws 2334 prims 1810240 mem 554 MB estado juego pos (111.0, 0.0, 95.0)
+ZAREK FPS 192 draws 2334 prims 1810240 mem 554 MB estado juego pos (116.0, 0.0, 90.0)
+OJO 043_ronda.jpg 19045 ms
+OJO 044_sala_Cocina.jpg 30768 ms
+ZAREK FPS 64 draws 2409 prims 1635084 mem 554 MB estado juego pos (120.0, 0.0, 86.0)
+ZAREK FPS 64 draws 2409 prims 1635084 mem 554 MB estado juego pos (119.0, 4.0, 92.0)
+OJO 045_ronda.jpg 52126 ms
+ZAREK FPS 1 draws 3397 prims 2875039 mem 554 MB estado juego pos (106.0, 4.0, 95.0)
+QA cerrada con llave: Cuarto de la institutriz
+ZAREK FPS 321 draws 3397 prims 2875039 mem 554 MB estado juego pos (108.0, 4.0, 94.0)
+ZAREK FPS 321 draws 3397 prims 2875039 mem 554 MB estado juego pos (115.0, 4.0, 89.0)
+OJO 046_ronda.jpg 25977 ms
+QA! ATASCO | cuarto de plancha (115.4, 4.2, 88.9) camino de Baño; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51772(objeto_fisico.gd)/@115.9,4.3,89.1 {masa 7 kg, congelado false, hijos vict_antique_chair[vict_antique_chair.glb],@CollisionShape3D@51770,@MeshInstance3D@51771}  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 047_ATASCO.jpg 23887 ms
+ZAREK FPS 66 draws 1271 prims 594036 mem 554 MB estado juego pos (121.0, 4.0, 80.0)
+OJO 048_sala_Baño.jpg 50382 ms
+ZAREK FPS 61 draws 3116 prims 2339450 mem 554 MB estado juego pos (119.0, 4.0, 80.0)
+OJO 049_ronda.jpg 45807 ms
+OJO 050_damian_10m.jpg 37379 ms
+ZAREK FPS 68 draws 2663 prims 1904029 mem 554 MB estado juego pos (107.0, 4.0, 85.0)
+ZAREK tensión: respiro
+ZAREK FPS 68 draws 2663 prims 1904029 mem 554 MB estado juego pos (100.0, 4.0, 92.0)
+OJO 051_sala_Cuarto_de_lectura.jpg 42208 ms
+OJO 052_ronda.jpg 38507 ms
+ZAREK FPS 14 draws 2303 prims 1890902 mem 554 MB estado juego pos (97.0, 4.0, 94.0)
+ZAREK FPS 14 draws 2303 prims 1890902 mem 554 MB estado juego pos (101.0, 4.0, 83.0)
+QA cerrada con llave: Trofeos de Damián
+ZAREK FPS 495 draws 2303 prims 1890902 mem 554 MB estado juego pos (106.0, 4.0, 82.0)
+OJO 053_ronda.jpg 35692 ms
+ZAREK FPS 1 draws 1686 prims 874523 mem 554 MB estado juego pos (119.0, 4.0, 84.0)
+ZAREK FPS 458 draws 1686 prims 874523 mem 554 MB estado juego pos (121.0, 8.0, 85.0)
+OJO 054_ronda.jpg 48218 ms
+ZAREK FPS 1 draws 3623 prims 2684946 mem 554 MB estado juego pos (109.0, 8.0, 85.0)
+ZAREK FPS 180 draws 3623 prims 2684946 mem 554 MB estado juego pos (103.0, 8.0, 79.0)
+OJO 055_sala_Ático_(vigas,_baúles,_mu.jpg 46235 ms
+ZAREK FPS 130 draws 2849 prims 2390477 mem 554 MB estado juego pos (108.0, 8.0, 86.0)
+OJO 056_ronda.jpg 37424 ms
+OJO 057_sala_Cuarto_de_la_criada_viej.jpg 34667 ms
+ZAREK FPS 1 draws 2888 prims 2031809 mem 554 MB estado juego pos (110.0, 8.0, 92.0)
+ZAREK FPS 89 draws 2888 prims 2031809 mem 554 MB estado juego pos (116.0, 8.0, 85.0)
+OJO 058_ronda.jpg 17757 ms
+ZAREK FPS 1 draws 1665 prims 1224757 mem 554 MB estado juego pos (122.0, 6.0, 85.0)
+ZAREK tensión: respiro
+OJO 059_damian_0m.jpg 41625 ms
+ZAREK FPS 1 draws 2970 prims 2745102 mem 554 MB estado juego pos (114.0, 4.0, 88.0)
+OJO 060_sala_Cuarto_de_plancha.jpg 23765 ms
+OJO fin: 60 fotos

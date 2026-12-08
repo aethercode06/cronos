@@ -1,0 +1,71 @@
+QA! ATASCO | cuarto de huéspedes (90.8, 4.2, 84.3) camino de Cuarto de servicio; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4482/@91.4,6.2,83.9, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4440/@90.0,6.2,83.9, @NavigationRegion3D@24/@Node3D@25/@Node3D@4494/@AnimatableBody3D@4504/@91.6,4.2,84.1  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 001_ATASCO.jpg 160269 ms
+OJO 002_ronda.jpg 53554 ms
+OJO 003_sala_Cuarto_de_servicio.jpg 50650 ms
+OJO 004_ronda.jpg 48191 ms
+OJO 005_sala_Pasillo_principal.jpg 51858 ms
+OJO 006_ronda.jpg 39505 ms
+QA! ATASCO | vestíbulo y gran escalera (102.9, 0.0, 90.2) camino de Pasillo; le frena: side_table_01  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 007_ATASCO.jpg 34180 ms
+OJO 008_ronda.jpg 87610 ms
+OJO 009_sala_Pasillo.jpg 58976 ms
+OJO 010_sala_Sala_de_costura.jpg 87835 ms
+OJO 011_ronda.jpg 42183 ms
+OJO 012_sala_Pasillo_de_las_criadas.jpg 68654 ms
+OJO 013_ronda.jpg 26030 ms
+OJO 014_sala_Dormitorio_de_los_padres.jpg 63641 ms
+OJO 015_ronda.jpg 52327 ms
+OJO 016_damian_10m.jpg 46764 ms
+OJO 017_ronda.jpg 4093 ms
+QA! ATASCO | cuarto de la criada vieja (109.1, 8.4, 87.8) camino de Mirador de la torre; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 018_ATASCO.jpg 34908 ms
+OJO 019_ronda.jpg 31459 ms
+OJO 020_ronda.jpg 21998 ms
+OJO 021_ronda.jpg 19955 ms
+OJO 022_ronda.jpg 19840 ms
+OJO 023_ronda.jpg 20220 ms
+OJO 024_ronda.jpg 20819 ms
+OJO 025_ronda.jpg 20695 ms
+OJO 026_ronda.jpg 16004 ms
+OJO 027_damian_0m.jpg 18812 ms
+QA! ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.9, 8.4, 97.0))
+QA! SIN_RUTA | a Vestíbulo y gran escalera desde mirador de la torre (94.9, 8.4, 97.1)
+OJO 028_ATASCO.jpg 33802 ms
+OJO 029_ronda.jpg 28560 ms
+OJO 030_ronda.jpg 8631 ms
+OJO 031_ronda.jpg 40901 ms
+QA! ATASCO | salón de baile (101.8, 0.0, 77.0) camino de Biblioteca; le frena: pian_grandfather_clock, @NavigationRegion3D@24/@Node3D@25/@Node3D@1945/@AnimatableBody3D@1955/@100.9,0.0,77.2  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 032_ATASCO.jpg 46058 ms
+OJO 033_ronda.jpg 31957 ms
+OJO 034_sala_Biblioteca.jpg 56821 ms
+OJO 035_ronda.jpg 40600 ms
+QA! ATASCO | vestíbulo y gran escalera (103.0, 0.0, 90.2) camino de Cuarto del hermano; le frena: side_table_01  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 036_ATASCO.jpg 36791 ms
+OJO 037_ronda.jpg 79222 ms
+OJO 038_sala_Cuarto_del_hermano.jpg 45464 ms
+OJO 039_ronda.jpg 84906 ms
+OJO 040_sala_Antecocina.jpg 38709 ms
+OJO 041_ronda.jpg 35565 ms
+OJO 042_sala_Recibidor.jpg 33148 ms
+OJO 043_ronda.jpg 19045 ms
+OJO 044_sala_Cocina.jpg 30768 ms
+OJO 045_ronda.jpg 52126 ms
+QA cerrada con llave: Cuarto de la institutriz
+OJO 046_ronda.jpg 25977 ms
+QA! ATASCO | cuarto de plancha (115.4, 4.2, 88.9) camino de Baño; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51772(objeto_fisico.gd)/@115.9,4.3,89.1 {masa 7 kg, congelado false, hijos vict_antique_chair[vict_antique_chair.glb],@CollisionShape3D@51770,@MeshInstance3D@51771}  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+OJO 047_ATASCO.jpg 23887 ms
+OJO 048_sala_Baño.jpg 50382 ms
+OJO 049_ronda.jpg 45807 ms
+OJO 050_damian_10m.jpg 37379 ms
+OJO 051_sala_Cuarto_de_lectura.jpg 42208 ms
+OJO 052_ronda.jpg 38507 ms
+QA cerrada con llave: Trofeos de Damián
+OJO 053_ronda.jpg 35692 ms
+OJO 054_ronda.jpg 48218 ms
+OJO 055_sala_Ático_(vigas,_baúles,_mu.jpg 46235 ms
+OJO 056_ronda.jpg 37424 ms
+OJO 057_sala_Cuarto_de_la_criada_viej.jpg 34667 ms
+OJO 058_ronda.jpg 17757 ms
+OJO 059_damian_0m.jpg 41625 ms
+OJO 060_sala_Cuarto_de_plancha.jpg 23765 ms
+OJO fin: 60 fotos
