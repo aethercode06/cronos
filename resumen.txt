@@ -1,0 +1,39 @@
+OJO /home/runner/work/_temp/out/fotos/Pasillo_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_1
+OJO /home/runner/work/_temp/out/fotos/Pasillo_2
+OJO /home/runner/work/_temp/out/fotos/Galería_de_retratos_0
+OJO /home/runner/work/_temp/out/fotos/Galería_de_retratos_1
+OJO 001_ronda.jpg 51692 ms
+OJO /home/runner/work/_temp/out/fotos/Galería_de_retratos_2
+OJO /home/runner/work/_temp/out/fotos/Tocador_de_la_madre_0
+OJO /home/runner/work/_temp/out/fotos/Tocador_de_la_madre_1
+OJO /home/runner/work/_temp/out/fotos/Tocador_de_la_madre_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_Damián_0
+OJO 002_ronda.jpg 49085 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_Damián_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_Damián_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_del_hermano_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_del_hermano_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_del_hermano_2
+OJO 003_ronda.jpg 111492 ms
+OJO /home/runner/work/_temp/out/fotos/Baño_0
+OJO /home/runner/work/_temp/out/fotos/Baño_1
+OJO /home/runner/work/_temp/out/fotos/Baño_2
+OJO /home/runner/work/_temp/out/fotos/Sala_de_costura_0
+OJO /home/runner/work/_temp/out/fotos/Sala_de_costura_1
+OJO 004_ronda.jpg 61113 ms
+OJO /home/runner/work/_temp/out/fotos/Sala_de_costura_2
+OJO /home/runner/work/_temp/out/fotos/Torre_0
+OJO /home/runner/work/_temp/out/fotos/Torre_1
+OJO /home/runner/work/_temp/out/fotos/Torre_2
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_institutriz_0
+OJO 005_ronda.jpg 61419 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_institutriz_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_la_institutriz_2
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_las_criadas_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_las_criadas_1
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_las_criadas_2
+OJO 006_ronda.jpg 63084 ms
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_las_criadas_0
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_las_criadas_1
+OJO /home/runner/work/_temp/out/fotos/Cuarto_de_las_criadas_2
