@@ -1,0 +1,247 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK semilla de la casa: 0
+ZAREK paso materiales hasta 620 ms
+ZAREK paso casa hasta 1230 ms
+ZAREK     mallas de arboles 89 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 957 ms
+ZAREK     jardin 1296 ms
+ZAREK   bosque 2721 ms
+ZAREK paso exterior hasta 8498 ms
+ZAREK pasos abiertos sin puerta: 31 de 84
+ZAREK escondites: 29 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 91 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 7 de 31
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (121.7904, 4.549913, 78.24001)
+ZAREK   ventana tapiada: (88.8, 0.0, 92.39999) dentro (1.0, 0.0, 0.0)
+ZAREK   ventanas tapiadas: 8
+ZAREK   tablón roto: (95.7, 0.0, 82.8)
+ZAREK   mirilla: (99.2, 2.0, 74.7) frente (0.0, 0.0, 1.0)
+ZAREK terror: 35 calcomanías, 20 tablones que crujen (183 ms)
+ZAREK gore: 415 ms
+ZAREK ruina: 227 cosas (632 ms)
+ZAREK electricidad: 55 interruptores, cuadro sí
+ZAREK paso decorado hasta 12073 ms
+ZAREK oclusores: 704
+ZAREK paso fusion hasta 12796 ms
+ZAREK sacados del muro: 42
+ZAREK fuera de los muros entre salas: 13 metidos en su sala, 1 quitados
+ZAREK cruces resueltos: 34 muebles quitados (y 3 cosas que tenían encima)
+ZAREK mesitas recolocadas: 6 de 12
+ZAREK mesas quietas: 23
+ZAREK choque dado a 41 muebles y objetos que se atravesaban (2 quitados por tapar el paso, 27 con física en los túneles)
+ZAREK objetos encajados congelados: 7
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK: navmesh polígonos 1392
+ZAREK cura de caminos: desde la entrada se llega a 56 de 57 salas
+ZAREK asentar: bajados 28, cuadros pegados 0, quitados 0
+ZAREK asentar: bajados 107, cuadros pegados 85, quitados 9
+ZAREK cruces resueltos: 39 muebles quitados (y 0 cosas que tenían encima)
+ZAREK asentar: bajados 0, cuadros pegados 0, quitados 0
+ZAREK colgados en el aire quitados: 1
+ZAREK manchas sin pared quitadas: 6
+ZAREK puertas abiertas giradas al lado bueno: 12
+ZAREK materiales corregidos: 34  duplicados evitados: 39
+ZAREK registro: 64 muebles para registrar, 11 con ruido
+ZAREK noche: 2 salas cerradas ["Tocador de la madre", "Cuarto de la institutriz"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:cuchillo", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 18801 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 40
+ZAREK objetos inalcanzables recolocados: 2
+ZAREK: mapa de navegación sincronizado tras 0 fotogramas
+ZAREK: navegación lista en 5.7 s
+ZAREK: habitaciones 64, sellos 6, armarios 33, lámparas 70, puertas 84, pasos 9
+  ok   navegación de Elena horneada
+  ok   6 gateras (agachada pasas, Damián no)
+  ok   6 atajos con cerrojo
+  ok   el cerrojo solo se descorre desde su lado
+  ok   conducto de la ropa (solo de bajada)
+  ok   objetos de la noche (6)
+  ok   cada objeto en un sitio con sentido
+  ok   cada noche se bloquea una salida distinta (3)
+  ok   el matadero existe
+  ok   armarios
+  ok   lámparas
+  ok   Damián llega al objeto en dormitorio de los padres
+  ok   Damián llega al objeto en sala de calderas
+  ok   Damián llega al objeto en salida a la cochera
+  ok   Damián llega al objeto en ático (vigas, baúles, muñecos tapados)
+  ok   Damián llega al objeto en cava de vinos
+  ok   Damián llega al objeto en cuarto de la ropa blanca
+  ok   Elena llega al Epicentro (primer piso)
+  ok   Elena baja al sótano
+  ok   empiezas en el bosque
+  ok   al entrar se cierra la puerta y el portón con cadena
+  ok   Elena despierta (INVESTIGATE)
+  ok   lámpara ilumina su habitación
+  ok   la sal la ahuyenta
+  ok   tras huir desaparece (o se va si le ves)
+ZAREK FPS 203 draws 0 prims 0 mem 1024 MB estado juego pos (107.0, 0.0, 99.0)
+ZAREK hundidos sacados: 12
+  ok   Elena te atrapa (vidas 2)
+ZAREK tensión: respiro
+  ok   Damián te cuelga en el matadero
+  ok   escondido en el armario no te ve
+ZAREK FPS 203 draws 0 prims 0 mem 1027 MB estado escondido pos (61.0, 0.0, 43.0)
+  ok   escondida no se cae atravesando el suelo
+  ok   sales del armario
+  ok   escondites en el hueco de la escalera (2)
+  ok   esconderse en el hueco de la escalera y salir
+  ok   escondites bajo las camas (11)
+  ok   esconderse debajo de la cama
+  ok   el fonógrafo lo atrae
+  ok   las llaves de la camioneta están en la casa
+  ok   tablones para atrancar puertas
+  ok   sonidos reales y sustos de la historia cargados
+  ok   electricidad: interruptores, corte de luz y cuadro eléctrico
+ZAREK FPS 528 draws 0 prims 0 mem 1027 MB estado juego pos (119.0, 0.0, 76.0)
+  ok   puerta: rendija y luego abierta del todo (-2.10 de 2.10)
+  ok   muebles para registrar (75)
+  ok   registrar un mueble abre el cajón
+  ok   salas cerradas con llave (2) y sus llaves en cajones
+  ok   secretos de la familia escondidos (4)
+  ok   abrir una sala con su llave (cerrada, abrir_llave, cerrada false, abierta true)
+  ok   secreto guardado en el archivo
+  ok   Damián recuerda tus escondites
+ZAREK FPS 443 draws 0 prims 0 mem 1029 MB estado juego pos (97.0, 4.0, 82.0)
+  ok   tormenta: el trueno tapa los pasos
+ZAREK tensión: calma
+ZAREK tensión: acecho
+ZAREK tensión: calma
+  ok   tensión: acecho y aparece cerca (9 m)
+ZAREK tensión: respiro
+  ok   tensión: respiro tras escapar
+ZAREK tensión: calma
+  ok   defensas repartidas (3 a la vista, 4 en cajones)
+ZAREK tensión: respiro
+  ok   forcejeo: se la clava y huye
+ZAREK FPS 443 draws 0 prims 0 mem 1030 MB estado juego pos (97.0, 4.0, 82.0)
+  ok   golpear con el martillo lo aturde (usos 2)
+ZAREK FPS 379 draws 0 prims 0 mem 1030 MB estado juego pos (97.0, 4.0, 82.0)
+  ok   trampa de caza: lo atrapa
+  ok   escopeta: lo derriba
+ZAREK FPS 391 draws 0 prims 0 mem 1036 MB estado juego pos (97.0, 4.0, 82.0)
+ZAREK tensión: respiro
+  ok   diario: objetivos, pistas y mapa
+  ok   pistas: vaga y luego exacta
+  ok   todas las noches posibles salen (5)
+  ok   puerta atrancada: aguanta y la rompe a golpes [true INVESTIGATE barr=0.0 ab=true atur=0.0 quieto=0.0 dist=1.7]
+  ok   celda: encadenada, clavo, argolla y cerradura
+  ok   bolsillos: caben 4 cosas
+  ok   objetos recogidos (6)
+  ok   poltergeist: una puerta se mueve sola
+  ok   ruido abajo: la madre grita y Damián acude (furia 0)
+ZAREK FPS 386 draws 0 prims 0 mem 1065 MB estado juego pos (107.0, 0.0, 99.0)
+  ok   con la furia al máximo, la madre se suelta
+  ok   la linterna hace retroceder a la madre (FLEE)
+ZAREK FPS 386 draws 0 prims 0 mem 1065 MB estado atrapado pos (107.0, 0.0, 99.0)
+  ok   la madre te muerde sin forcejeo [true vidas 1/2 damian=true mordida=true d=0.0 estado=juego]
+  ok   la madre arde en la capilla
+  ok   caja fuerte: solo con la fecha del diario de la madre (3/4)
+  ok   reloj puesto a las tres: el llavero del padre
+  ok   fusibles: el sótano a oscuras hasta ponerlos (9 lámparas)
+  ok   latas: suenan cuando él cruza la puerta
+  ok   palanca: la ventana tapiada se abre al jardín
+  ok   objetos para fabricar repartidos (6)
+  ok   dejar algo en el suelo desde los bolsillos
+  ok   vela encendida con una cerilla
+  ok   vendarse el tobillo
+  ok   empujar un mueble contra la puerta
+  ok   Damián nota la puerta que has dejado abierta
+  ok   escondites nuevos: cortinas y bañera (["escalera", "armario", "cama", "cortina", "montaplatos", "bañera"])
+  ok   muñecas (4), 2 teléfonos y retratos (67)
+  ok   esconderse en la bañera y salir
+  ok   el flash de la Polaroid le ciega
+  ok   llamar al otro teléfono le atrae allí
+  ok   descolgar el teléfono
+  ok   sabe que Damián está al otro lado de la puerta
+  ok   echarle la llave con él dentro
+  ok   al final revienta la cerradura
+  ok   detrás de un retrato está la fecha de la caja fuerte
+  ok   el mapa de Damián apunta dónde está todo
+  ok   trampas de Damián: 3 cables con campanillas y 3 cepos
+  ok   agachada pasa el cable; de pie suenan las campanillas y él viene
+  ok   un cepo escondido te atrapa el pie y se abre con USAR
+  ok   romper una ventana abre un paso al jardín
+ZAREK FPS 441 draws 0 prims 0 mem 1056 MB estado juego pos (90.0, 4.0, 78.0)
+  ok   tutorial: se salta lo ya hecho (paso 4) y señala los botones
+  ok   sin gasolina la camioneta no sirve
+ZAREK FPS 490 draws 0 prims 0 mem 1056 MB estado final pos (49.0, 0.0, 120.0)
+ZAREK FPS 490 draws 0 prims 0 mem 1056 MB estado final pos (49.0, 0.0, 120.0)
+  ok   final: FINAL VERDADERO: EL FUEGO
+ZAREK: tiempo de juego simulado 45.7 s
+ZAREK OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK semilla de la casa: 780380964
+ZAREK paso materiales hasta 627 ms
+ZAREK paso casa hasta 1229 ms
+ZAREK     mallas de arboles 91 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 960 ms
+ZAREK     jardin 1303 ms
+ZAREK   bosque 2720 ms
+ZAREK paso exterior hasta 8469 ms
+ZAREK pasos abiertos sin puerta: 31 de 84
+ZAREK escondites: 29 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 94 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 7 de 31
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (121.7904, 4.549913, 78.24001)
+ZAREK   ventana tapiada: (88.8, 0.0, 82.8) dentro (1.0, 0.0, 0.0)
+ZAREK   ventanas tapiadas: 11
+ZAREK   tablón roto: (93.7, 0.0, 82.8)
+ZAREK   mirilla: (99.5, 2.0, 74.7) frente (0.0, 0.0, 1.0)
+ZAREK terror: 34 calcomanías, 20 tablones que crujen (200 ms)
+ZAREK gore: 420 ms
+ZAREK ruina: 211 cosas (601 ms)
+ZAREK electricidad: 55 interruptores, cuadro sí
+ZAREK paso decorado hasta 11987 ms
+ZAREK oclusores: 704
+ZAREK paso fusion hasta 12715 ms
+ZAREK sacados del muro: 43
+ZAREK fuera de los muros entre salas: 16 metidos en su sala, 1 quitados
+ZAREK cruces resueltos: 36 muebles quitados (y 3 cosas que tenían encima)
+ZAREK mesitas recolocadas: 5 de 11
+ZAREK mesas quietas: 24
+ZAREK choque dado a 42 muebles y objetos que se atravesaban (3 quitados por tapar el paso, 18 con física en los túneles)
+ZAREK objetos encajados congelados: 7
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK: navmesh polígonos 1430
+ZAREK cura de caminos: desde la entrada se llega a 56 de 57 salas
+ZAREK asentar: bajados 29, cuadros pegados 0, quitados 0
+ZAREK asentar: bajados 108, cuadros pegados 82, quitados 9
+ZAREK cruces resueltos: 41 muebles quitados (y 0 cosas que tenían encima)
+ZAREK asentar: bajados 0, cuadros pegados 0, quitados 0
+ZAREK colgados en el aire quitados: 1
+ZAREK manchas sin pared quitadas: 8
+ZAREK puertas abiertas giradas al lado bueno: 12
+ZAREK materiales corregidos: 33  duplicados evitados: 46
+ZAREK registro: 66 muebles para registrar, 11 con ruido
+ZAREK noche: 2 salas cerradas ["Archivo", "Trastero de los muebles"], 6 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:martillo", "cepo", "cepo"]
+ZAREK CARGA 18335 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 40
+ZAREK objetos inalcanzables recolocados: 1
+LAG giro 0: ángulo 0.4° estado juego cam (-1.238574, 0.059531, -0.000139)
+LAG giro 1: ángulo 0.2° estado juego cam (-1.029852, 0.355667, 0.000859)
+LAG giro 2: ángulo 0.2° estado juego cam (-0.1, -3.141593, -0.000022)
+ZAREK FPS 37 draws 0 prims 0 mem 1018 MB estado juego pos (94.0, 4.0, 89.0)
+ZAREK hundidos sacados: 11
+LAG giro 3: ángulo 0.3° estado juego cam (-0.1, -1.570796, -0.000025)
+LAG giro 4: ángulo 0.2° estado juego cam (-0.1, 0.0, -0.000025)
+LAG giro 5: ángulo 0.3° estado juego cam (-0.1, 1.570796, -0.000025)
+LAG giro 6: ángulo 0.3° estado juego cam (-0.1, -3.141593, -0.000025)
+LAG giro 7: ángulo 0.2° estado juego cam (-0.1, -1.570797, -0.000025)

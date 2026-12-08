@@ -1,0 +1,9 @@
+ZAREK OK
+LAG giro 0: ángulo 0.4° estado juego cam (-1.238574, 0.059531, -0.000139)
+LAG giro 1: ángulo 0.2° estado juego cam (-1.029852, 0.355667, 0.000859)
+LAG giro 2: ángulo 0.2° estado juego cam (-0.1, -3.141593, -0.000022)
+LAG giro 3: ángulo 0.3° estado juego cam (-0.1, -1.570796, -0.000025)
+LAG giro 4: ángulo 0.2° estado juego cam (-0.1, 0.0, -0.000025)
+LAG giro 5: ángulo 0.3° estado juego cam (-0.1, 1.570796, -0.000025)
+LAG giro 6: ángulo 0.3° estado juego cam (-0.1, -3.141593, -0.000025)
+LAG giro 7: ángulo 0.2° estado juego cam (-0.1, -1.570797, -0.000025)
