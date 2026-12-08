@@ -1,0 +1,1 @@
+Auditoría de objetos: flotando, hundidos, en muros, duplicados, cruzados, lógica (lo colgado cuelga)

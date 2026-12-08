@@ -1,0 +1,16 @@
+AUD props: 1647  muros: 1161
+AUD flotando: 1
+AUD   flotando | ropa_wooden_tool_hanger en Cuarto de huéspedes (1.75 m en el aire) @(94.6, 6.0, 88.5)
+AUD hundido: 1
+AUD   hundido | coti_12_old_books en Biblioteca (0.07 m bajo el suelo) @(90.1, 0.0, 79.0)
+AUD en_muro: 2
+AUD   en_muro | p_podrida en Archivo (0.14 m dentro del muro) @(98.1, -3.0, 102.9) caja [P: (97.42313, -4.2, 102.6534), S: (1.417061, 2.45, 0.481972)] muro [P: (96.0, -4.2, 102.975), S: (2.399994, 4.0, 0.449997)]
+AUD   en_muro | x_carnicero_sacrificial_hook en Galería de servicio (0.22 m dentro del muro) @(99.7, -3.1, 75.9) caja [P: (98.38612, -4.2, 74.635), S: (2.627777, 2.2, 2.627777)] muro [P: (98.175, -4.2, 74.4), S: (0.449997, 4.0, 2.399994)]
+AUD dentro_de_otro: 1
+AUD   dentro_de_otro | x_tortura_medieval_asset_19__cage ↔ x_huesos_skeleton (100 %) @(103.4, -3.5, 80.9)
+AUD fuera: 0
+AUD codigo_flotando: 0
+AUD historia inalcanzable: 0 de 18
+AUD escondites tapados: 0
+AUD lógica: 0
+AUD FIN
