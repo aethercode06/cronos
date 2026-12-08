@@ -1,0 +1,1 @@
+Escaleras (rectas y en L de la torre) y pasos especiales: subir, bajar y llegar a suelo libre
