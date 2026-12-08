@@ -1,0 +1,32 @@
+QA! ATASCO | cuarto de huéspedes (91.3, 4.2, 84.3) camino de Cuarto de la doncella; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4482/@91.4,6.2,83.9, @NavigationRegion3D@24/@Node3D@25/@Node3D@4494/@AnimatableBody3D@4504/@91.6,4.2,84.1  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Cuarto de la doncella
+QA! SIN_RUTA | a Vestíbulo y gran escalera desde cuarto de huéspedes (92.4, 4.2, 87.3)
+QA cerrada con llave: Cuarto de Damián
+QA! ATASCO | sala de costura (97.3, 4.2, 86.7) camino de Pasillo de la torre; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6545/@AnimatableBody3D@6555/@96.1,4.2,86.8  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA! ATASCO | baño (120.7, 4.2, 78.5) camino de Pasillo del ático; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51508(objeto_fisico.gd)/@121.2,4.2,78.4 {masa 3 kg, congelado false, hijos painted_wooden_stool2[painted_wooden_stool.glb],@CollisionShape3D@51506,@MeshInstance3D@51507}  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Trofeos de Damián
+QA cerrada con llave: Despensa
+QA! ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.9, 8.4, 97.1))
+QA! ATASCO | cuarto de la criada vieja (108.2, 8.4, 87.4) camino de Cuarto de plancha; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Cuarto de niños
+QA cerrada con llave: Cuarto de la institutriz
+QA cerrada con llave: Pasillo de las criadas
+QA cerrada con llave: Galería de retratos
+QA cerrada con llave: Pasillo principal
+QA cerrada con llave: Salón de baile
+QA cerrada con llave: Biblioteca
+QA cerrada con llave: Sala de las mañanas
+QA cerrada con llave: Cuarto de lectura
+QA cerrada con llave: Despensa de la carne
+QA! ATASCO | baño (117.9, 4.2, 77.9) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(-0.2, -66.7, -1.4) suelo=false fija=false]
+QA! ATASCO | cuarto de servicio (120.5, 0.0, 79.7) camino de Escondite de Damián niño; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@1494/@AnimatableBody3D@1504/@120.4,0.0,81.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA salas visitadas: 35  tiempo de juego: 780 s
+QA fallos: { "ATASCO": 7, "SIN_RUTA": 1 }
+QA ATASCO | cuarto de huéspedes (91.3, 4.2, 84.3) camino de Cuarto de la doncella; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4482/@91.4,6.2,83.9, @NavigationRegion3D@24/@Node3D@25/@Node3D@4494/@AnimatableBody3D@4504/@91.6,4.2,84.1  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA SIN_RUTA | a Vestíbulo y gran escalera desde cuarto de huéspedes (92.4, 4.2, 87.3)
+QA ATASCO | sala de costura (97.3, 4.2, 86.7) camino de Pasillo de la torre; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6545/@AnimatableBody3D@6555/@96.1,4.2,86.8  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | baño (120.7, 4.2, 78.5) camino de Pasillo del ático; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@RigidBody3D@51508(objeto_fisico.gd)/@121.2,4.2,78.4 {masa 3 kg, congelado false, hijos painted_wooden_stool2[painted_wooden_stool.glb],@CollisionShape3D@51506,@MeshInstance3D@51507}  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.9, 8.4, 97.1))
+QA ATASCO | cuarto de la criada vieja (108.2, 8.4, 87.4) camino de Cuarto de plancha; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | baño (117.9, 4.2, 77.9) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(-0.2, -66.7, -1.4) suelo=false fija=false]
+QA ATASCO | cuarto de servicio (120.5, 0.0, 79.7) camino de Escondite de Damián niño; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@1494/@AnimatableBody3D@1504/@120.4,0.0,81.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
