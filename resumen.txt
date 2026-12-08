@@ -1,0 +1,13 @@
+NAV bolsa: Vestíbulo y gran escalera (nivel 0): rincón sin camino en (105.6, 0.3, 88.8)
+NAV salas sin camino: 1 de 64
+NAV   Túnel este (nivel -1, se queda a 5 m) fin=(140.9, 0.6, 100.0) en los jardines, objetivo (141.6, -3.9, 100.8)
+NAV portales: 9
+NAV   paso tirarte por el conducto de la ropa (solo de bajada): cuarto de la ropa blanca -> cuarto de servicio
+NAV   paso subir al ático por la escalera de mano: escalera de servicio -> rellano del ático
+NAV   paso bajar por la trampilla: rellano del ático -> escalera de servicio
+NAV   paso bajar por el pozo: los jardines -> pozo (sale al jardín)
+NAV   paso subir por la escalera del pozo: pozo (sale al jardín) -> los jardines
+NAV   paso bajar al túnel por la trampilla: los jardines -> salida a la cochera
+NAV   paso subir a la superficie: salida a la cochera -> los jardines
+NAV   paso empujar el librero (pasadizo): estudio del padre -> galería de servicio
+NAV   paso volver por el pasadizo: galería de servicio -> estudio del padre

@@ -1,0 +1,138 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK semilla de la casa: 0
+ZAREK paso materiales hasta 345 ms
+ZAREK paso casa hasta 744 ms
+ZAREK     mallas de arboles 56 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 616 ms
+ZAREK     jardin 809 ms
+ZAREK   bosque 1723 ms
+ZAREK paso exterior hasta 5191 ms
+ZAREK pasos abiertos sin puerta: 31 de 84
+ZAREK escondites: 29 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 94 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 7 de 31
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (121.7904, 4.549913, 78.24001)
+ZAREK   ventana tapiada: (88.8, 0.0, 92.39999) dentro (1.0, 0.0, 0.0)
+ZAREK   ventanas tapiadas: 8
+ZAREK   tablón roto: (95.7, 0.0, 82.8)
+ZAREK   mirilla: (99.8, 2.0, 74.7) frente (0.0, 0.0, 1.0)
+ZAREK terror: 35 calcomanías, 20 tablones que crujen (108 ms)
+ZAREK gore: 206 ms
+ZAREK ruina: 229 cosas (331 ms)
+ZAREK electricidad: 55 interruptores, cuadro sí
+ZAREK paso decorado hasta 7363 ms
+ZAREK oclusores: 704
+ZAREK paso fusion hasta 7937 ms
+ZAREK sacados del muro: 42
+ZAREK fuera de los muros entre salas: 16 metidos en su sala, 1 quitados
+ZAREK cruces resueltos: 36 muebles quitados (y 3 cosas que tenían encima)
+ZAREK mesitas recolocadas: 7 de 12
+ZAREK mesas quietas: 24
+ZAREK choque dado a 37 muebles y objetos que se atravesaban (3 quitados por tapar el paso, 27 con física en los túneles)
+ZAREK objetos encajados congelados: 7
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK: navmesh polígonos 1390
+ZAREK cura de caminos: desde la entrada se llega a 56 de 57 salas
+ZAREK asentar: bajados 31, cuadros pegados 0, quitados 0
+ZAREK asentar: bajados 107, cuadros pegados 82, quitados 9
+ZAREK cruces resueltos: 41 muebles quitados (y 0 cosas que tenían encima)
+ZAREK asentar: bajados 0, cuadros pegados 0, quitados 0
+ZAREK colgados en el aire quitados: 1
+ZAREK manchas sin pared quitadas: 6
+ZAREK puertas abiertas giradas al lado bueno: 12
+ZAREK materiales corregidos: 34  duplicados evitados: 47
+ZAREK registro: 64 muebles para registrar, 11 con ruido
+ZAREK noche: 2 salas cerradas ["Tocador de la madre", "Cuarto de la institutriz"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:cuchillo", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 14256 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 40
+ZAREK objetos inalcanzables recolocados: 3
+NAV bolsa: Vestíbulo y gran escalera (nivel 0): rincón sin camino en (105.6, 0.3, 88.8)
+NAV salas sin camino: 1 de 64
+NAV   Túnel este (nivel -1, se queda a 5 m) fin=(140.9, 0.6, 100.0) en los jardines, objetivo (141.6, -3.9, 100.8)
+NAV portales: 9
+NAV   paso tirarte por el conducto de la ropa (solo de bajada): cuarto de la ropa blanca -> cuarto de servicio
+NAV   paso subir al ático por la escalera de mano: escalera de servicio -> rellano del ático
+NAV   paso bajar por la trampilla: rellano del ático -> escalera de servicio
+NAV   paso bajar por el pozo: los jardines -> pozo (sale al jardín)
+NAV   paso subir por la escalera del pozo: pozo (sale al jardín) -> los jardines
+NAV   paso bajar al túnel por la trampilla: los jardines -> salida a la cochera
+NAV   paso subir a la superficie: salida a la cochera -> los jardines
+NAV   paso empujar el librero (pasadizo): estudio del padre -> galería de servicio
+NAV   paso volver por el pasadizo: galería de servicio -> estudio del padre
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ZAREK semilla de la casa: 0
+ZAREK paso materiales hasta 345 ms
+ZAREK paso casa hasta 755 ms
+ZAREK     mallas de arboles 55 ms
+ZAREK     arboles+setas+helechos listos
+ZAREK     sotobosque 612 ms
+ZAREK     jardin 799 ms
+ZAREK   bosque 1708 ms
+ZAREK paso exterior hasta 5215 ms
+ZAREK pasos abiertos sin puerta: 31 de 84
+ZAREK escondites: 29 (camas 11), cristales 11, charcos 9
+ZAREK pinturas: 94 lienzos con 56 pinturas
+ZAREK   cortinas tapadas por muebles: 7 de 31
+ZAREK   retratos rayados: 10
+ZAREK   bañera: (121.7904, 4.549913, 78.24001)
+ZAREK   ventana tapiada: (88.8, 0.0, 92.39999) dentro (1.0, 0.0, 0.0)
+ZAREK   ventanas tapiadas: 8
+ZAREK   tablón roto: (95.7, 0.0, 82.8)
+ZAREK   mirilla: (99.2, 2.0, 74.7) frente (0.0, 0.0, 1.0)
+ZAREK terror: 35 calcomanías, 20 tablones que crujen (110 ms)
+ZAREK gore: 212 ms
+ZAREK ruina: 219 cosas (343 ms)
+ZAREK electricidad: 55 interruptores, cuadro sí
+ZAREK paso decorado hasta 7418 ms
+ZAREK oclusores: 704
+ZAREK paso fusion hasta 7999 ms
+ZAREK sacados del muro: 42
+ZAREK fuera de los muros entre salas: 19 metidos en su sala, 1 quitados
+ZAREK cruces resueltos: 33 muebles quitados (y 3 cosas que tenían encima)
+ZAREK mesitas recolocadas: 7 de 12
+ZAREK mesas quietas: 24
+ZAREK choque dado a 38 muebles y objetos que se atravesaban (3 quitados por tapar el paso, 27 con física en los túneles)
+ZAREK objetos encajados congelados: 7
+WARNING: Property agent_height is ceiled to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:367)
+WARNING: Property agent_max_climb is floored to cell_height voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:370)
+WARNING: Property agent_radius is ceiled to cell_size voxel units and loses precision.
+     at: generator_bake_from_source_geometry_data (modules/navigation_3d/3d/nav_mesh_generator_3d.cpp:373)
+ZAREK: navmesh polígonos 1384
+ZAREK cura de caminos: desde la entrada se llega a 56 de 57 salas
+ZAREK asentar: bajados 30, cuadros pegados 0, quitados 0
+ZAREK asentar: bajados 101, cuadros pegados 85, quitados 9
+ZAREK cruces resueltos: 38 muebles quitados (y 0 cosas que tenían encima)
+ZAREK asentar: bajados 0, cuadros pegados 0, quitados 0
+ZAREK colgados en el aire quitados: 1
+ZAREK manchas sin pared quitadas: 7
+ZAREK puertas abiertas giradas al lado bueno: 12
+ZAREK materiales corregidos: 34  duplicados evitados: 47
+ZAREK registro: 65 muebles para registrar, 11 con ruido
+ZAREK noche: 2 salas cerradas ["Tocador de la madre", "Cuarto de la institutriz"], 4 secretos
+ZAREK defensa: 3 armas a la vista, en cajones ["arma:martillo", "cepo", "cepo", "cartucho"]
+ZAREK CARGA 14238 ms (calidad 2, Linux, forward_plus)
+ZAREK fauna 40
+ZAREK objetos inalcanzables recolocados: 3
+PUERTA SIN SENTIDO @118.8,0.0,84.0 arco=true  Escalera de servicio | Pasillo de servicio  suelo a 99.00 m
+PUERTA SIN SENTIDO @100.8,0.0,78.0 arco=false  Salón de baile | Estudio del padre  suelo a 99.00 m
+PUERTA SIN SENTIDO @109.2,0.0,74.4 arco=false  Salón de baile | NADA  suelo a 0.30 m
+PUERTA SIN SENTIDO @104.4,0.0,96.0 arco=true  Recibidor | Vestíbulo y gran escalera  suelo a 99.00 m
+PUERTA SIN SENTIDO @100.8,0.0,97.2 arco=true  Recibidor | Sala de las mañanas  suelo a 99.00 m
+PUERTA SIN SENTIDO @106.8,0.0,100.8 arco=false  NADA | Recibidor  suelo a 0.30 m
+PUERTA SIN SENTIDO @104.4,4.2,76.8 arco=false  Cuarto de Damián | Trofeos de Damián  suelo a 99.00 m
+PUERTA SIN SENTIDO @112.8,4.2,78.0 arco=false  Cuarto del hermano | Cuarto de niños  suelo a 99.00 m
+PUERTA SIN SENTIDO @118.8,4.2,76.8 arco=false  Baño | Cuarto de la ropa blanca  suelo a 99.00 m
+PUERTA SIN SENTIDO @100.8,4.2,97.2 arco=false  Cuarto de la institutriz | Cuarto de lectura  suelo a 0.50 m
+PUERTAS MAL: 0 de 84
