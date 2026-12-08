@@ -1,0 +1,5 @@
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":7.4,"estado":"juego","foto":"001_ronda.jpg","furia":0.0,"linterna":true,"pos":[98.4,0.0,78.0],"render_ms":42654,"sala":"estudio del padre","t":6.0}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":10.5,"estado":"juego","foto":"002_ronda.jpg","furia":48.0,"linterna":true,"pos":[105.6,0.0,88.8],"render_ms":45563,"sala":"vestíbulo y gran escalera","t":12.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":22.0,"estado":"juego","foto":"003_ronda.jpg","furia":46.0,"linterna":true,"pos":[92.4,0.0,97.2],"render_ms":47197,"sala":"torre","t":18.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":13.2,"estado":"juego","foto":"004_ronda.jpg","furia":44.0,"linterna":true,"pos":[113.6,0.0,87.7],"render_ms":33651,"sala":"cocina","t":24.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":22.0,"estado":"juego","foto":"005_ronda.jpg","furia":68.0,"linterna":true,"pos":[116.4,0.0,97.2],"render_ms":47634,"sala":"despensa de la carne","t":30.1}

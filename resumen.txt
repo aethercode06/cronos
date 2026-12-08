@@ -1,0 +1,35 @@
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_servicio_0
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_servicio_1
+OJO /home/runner/work/_temp/out/fotos/Pasillo_de_servicio_2
+OJO /home/runner/work/_temp/out/fotos/Estudio_del_padre_0
+OJO /home/runner/work/_temp/out/fotos/Estudio_del_padre_1
+OJO 001_ronda.jpg 42654 ms
+OJO /home/runner/work/_temp/out/fotos/Estudio_del_padre_2
+OJO /home/runner/work/_temp/out/fotos/Comedor_formal_0
+OJO /home/runner/work/_temp/out/fotos/Comedor_formal_1
+OJO /home/runner/work/_temp/out/fotos/Comedor_formal_2
+OJO /home/runner/work/_temp/out/fotos/Vestíbulo_y_gran_escalera_0
+OJO 002_ronda.jpg 45563 ms
+OJO /home/runner/work/_temp/out/fotos/Vestíbulo_y_gran_escalera_1
+OJO /home/runner/work/_temp/out/fotos/Vestíbulo_y_gran_escalera_2
+OJO /home/runner/work/_temp/out/fotos/Sala_de_música_0
+OJO /home/runner/work/_temp/out/fotos/Sala_de_música_1
+OJO /home/runner/work/_temp/out/fotos/Sala_de_música_2
+OJO 003_ronda.jpg 47197 ms
+OJO /home/runner/work/_temp/out/fotos/Torre_0
+OJO /home/runner/work/_temp/out/fotos/Torre_1
+OJO /home/runner/work/_temp/out/fotos/Torre_2
+OJO /home/runner/work/_temp/out/fotos/Cocina_0
+OJO /home/runner/work/_temp/out/fotos/Cocina_1
+OJO 004_ronda.jpg 33651 ms
+OJO /home/runner/work/_temp/out/fotos/Cocina_2
+OJO /home/runner/work/_temp/out/fotos/Escalera_de_servicio_0
+OJO /home/runner/work/_temp/out/fotos/Escalera_de_servicio_1
+OJO /home/runner/work/_temp/out/fotos/Escalera_de_servicio_2
+OJO /home/runner/work/_temp/out/fotos/Despensa_de_la_carne_0
+OJO 005_ronda.jpg 47634 ms
+OJO /home/runner/work/_temp/out/fotos/Despensa_de_la_carne_1
+OJO /home/runner/work/_temp/out/fotos/Despensa_de_la_carne_2
+OJO /home/runner/work/_temp/out/fotos/Recibidor_0
+OJO /home/runner/work/_temp/out/fotos/Recibidor_1
+OJO /home/runner/work/_temp/out/fotos/Recibidor_2
