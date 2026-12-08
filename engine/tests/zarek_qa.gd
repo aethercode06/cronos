@@ -249,7 +249,14 @@ func _probar_pasos() -> void:
 		for f in 10:
 			await _paso()
 		g._use_portal(pt)
+		# (los pasos tienen camino de verdad: trepar, saltar la ventana… se espera a que acabe)
 		for f in 90:
+			await _paso()
+		var tope := 0
+		while g.trepando and tope < 900:
+			await _paso()
+			tope += 1
+		for f in 15:
 			await _paso()
 		var pp := g.player.global_position
 		var dentro := not m.get_world_3d().direct_space_state.intersect_point(_punto(pp + Vector3(0, 1.0, 0))).is_empty()
@@ -310,6 +317,10 @@ func _ir_a_sala(r: Dictionary) -> void:
 				g._use_portal(pt)
 				for f in 90:
 					await _paso()
+				var tope := 0
+				while g.trepando and tope < 900:
+					await _paso()
+					tope += 1
 				break
 			# mirar hacia el punto y andar
 			g.player.set_look(atan2(-to.x, -to.z), -0.08)

@@ -1831,7 +1831,7 @@ func _update_flash(delta: float) -> void:
 	if brazos:
 		# como en los juegos grandes: pegada a una pared o a un mueble, los brazos se recogen (bajan) en vez de
 		# desaparecer o atravesarlo
-		brazos.pegada = pegada
+		brazos.pegada = pegada or trepando   # al trepar o saltar una ventana, la linterna y el arma se recogen
 		mano_fp.visible = hidden_in.is_empty() and state != "titulo"
 	elif mano_fp:
 		mano_fp.visible = hidden_in.is_empty() and state != "titulo" and not pegada
@@ -2695,23 +2695,44 @@ func _use() -> void:
 			get_tree().create_timer(0.4).timeout.connect(func(): if is_instance_valid(lanzado): player.remove_collision_exception_with(lanzado))
 
 func _use_portal(pt: Dictionary) -> void:
-	if player.frozen:
+	if player.frozen or trepando:
 		return   # (pulsar USAR dos veces seguidas lanzaba dos pasos a la vez)
-	player.frozen = true
-	_black_target = 1.0
-	black.color.a = 0.6
-	sound_at("crujido", player.global_position + Vector3(0, 1, 0), -2.0)
-	await get_tree().create_timer(0.45).timeout
 	var to: Vector3 = pt.to
-	if pt.get("conducto", false):
-		sound_at("impacto_tela", to + Vector3(0, 0.5, 0), 0.0)
-		player.shake(1.2)
 	# llegar a suelo andable junto al destino (antes se sumaba 0,9 m en diagonal fijo y podía dejarte dentro de
 	# un mueble o pegada a la pared)
 	var llegada := to
 	var cp := NavigationServer3D.map_get_closest_point(mansion.get_world_3d().navigation_map, to)
 	if mansion.nav_ready and cp.distance_to(to) < 1.2:
 		llegada = Vector3(cp.x, to.y, cp.z)
+	var cam: Dictionary = pt.get("camino", {})
+	var tramos: Array = []
+	match String(cam.get("modo", "")):
+		"escalera":
+			tramos = ZarekTrepar.escalera(cam, bool(pt.get("sube", true)))
+		"ventana":
+			tramos = ZarekTrepar.ventana(cam.c, cam.dentro, bool(cam.get("sale", true)), bool(cam.get("rota", false)))
+		"pasadizo":
+			tramos = ZarekTrepar.pasadizo(cam, player.global_position)
+		"conducto":
+			tramos = ZarekTrepar.conducto(cam)
+	if autotest and get_meta("pasos_rapidos", false):
+		tramos = []
+	if not tramos.is_empty():
+		await _recorrer(tramos, llegada)
+		if state == "juego" and pt.get("conducto", false):
+			player.shake(1.2)
+		if state == "juego":
+			message(ZarekDiario.may(mansion.room_name(player.global_position)), 1.8)
+		return
+	# (sin camino: fundido a negro de siempre)
+	player.frozen = true
+	_black_target = 1.0
+	black.color.a = 0.6
+	sound_at("crujido", player.global_position + Vector3(0, 1, 0), -2.0)
+	await get_tree().create_timer(0.45).timeout
+	if pt.get("conducto", false):
+		sound_at("impacto_tela", to + Vector3(0, 0.5, 0), 0.0)
+		player.shake(1.2)
 	player.global_position = llegada + Vector3(0.0, 0.05, 0.0)
 	player.velocity = Vector3.ZERO
 	await get_tree().create_timer(0.25).timeout
@@ -2719,6 +2740,108 @@ func _use_portal(pt: Dictionary) -> void:
 	player.frozen = false
 	if state == "juego":
 		message(ZarekDiario.may(mansion.room_name(player.global_position)), 1.8)
+
+## Recorre un camino de ZarekTrepar con la vista de Sofía: la cámara va de verdad por la escalera de mano, el hueco
+## de la trampilla, el pozo o el hueco de la ventana. Si la atrapan a medias, se para donde está (en suelo firme).
+var trepando := false
+func _recorrer(tramos: Array, llegada: Vector3) -> void:
+	trepando = true
+	player.frozen = true
+	player.altura_fija = true
+	player.crouching = false
+	player.velocity = Vector3.ZERO
+	var inicio := player.global_position
+	var p0 := player.global_position
+	var yaw0: float = player._yaw
+	var pitch0: float = player._pitch
+	var ojo0: float = player.head.position.y
+	var a0: float = black.color.a
+	var t_total := 0.0
+	for tr in tramos:
+		if not trepando or state != "juego":
+			break
+		var p1: Vector3 = tr.get("p", p0)
+		if tr.get("suelo", false):
+			p1 = _suelo_bajo(p1)
+		var yaw1: float = float(tr.get("yaw", yaw0))
+		# por el camino corto (un giro de 350° se veía como una vuelta entera)
+		yaw1 = yaw0 + wrapf(yaw1 - yaw0, -PI, PI)
+		var pitch1: float = float(tr.get("pitch", pitch0))
+		var ojo1: float = float(tr.get("ojo", ojo0))
+		var dur: float = maxf(0.02, float(tr.get("t", 0.4)))
+		var oscuro: Vector2 = tr.get("oscuro", Vector2.ZERO)
+		var a1 = tr.get("negro", null)
+		var suave: bool = tr.get("suave", false)
+		var son: String = tr.get("son", "")
+		var cada: float = float(tr.get("cada", 0.4))
+		var vol: float = float(tr.get("vol", -9.0))
+		var trepa: bool = tr.get("trepa", false)
+		if tr.get("salta", false):
+			player.global_position = p1
+			p0 = p1
+		var t := 0.0
+		var t_son := cada * 0.6
+		while t < dur:
+			await get_tree().physics_frame
+			if not trepando or state != "juego":
+				break
+			var dt := get_physics_process_delta_time()
+			t += dt
+			t_total += dt
+			var f := clampf(t / dur, 0.0, 1.0)
+			var fs := f * f * (3.0 - 2.0 * f) if suave else f
+			var pos := p0.lerp(p1, fs)
+			# al trepar: un poco de vaivén al cambiar de mano y de pie
+			var vaiven := Vector3.ZERO
+			var bote := 0.0
+			if trepa:
+				var fase := t_total * TAU / 0.8
+				vaiven = player.global_transform.basis.x * sin(fase) * 0.025
+				bote = absf(sin(fase)) * 0.03
+			player.global_position = pos + vaiven
+			player.set_look(lerpf(yaw0, yaw1, fs), lerpf(pitch0, pitch1, fs))
+			player.head.position.y = lerpf(ojo0, ojo1, fs) + bote
+			var alfa := a0
+			if oscuro != Vector2.ZERO:
+				alfa = ZarekTrepar.oscuridad(pos.y, oscuro)
+			elif a1 != null:
+				alfa = lerpf(a0, float(a1), fs)
+			black.color.a = alfa
+			_black_target = alfa
+			if son != "":
+				t_son += dt
+				if t_son >= cada:
+					t_son -= cada
+					sound_at(son, pos + Vector3(0, 0.9, 0), vol)
+		p0 = p1
+		yaw0 = yaw1
+		pitch0 = pitch1
+		ojo0 = ojo1
+		a0 = black.color.a
+		var fin: String = tr.get("fin", "")
+		if fin != "" and trepando and state == "juego":
+			sound_at(fin, p1 + Vector3(0, 0.4, 0), vol)
+	var completo := trepando and state == "juego"
+	if completo:
+		player.global_position = llegada + Vector3(0, 0.03, 0)
+	elif state == "juego":
+		# a medias: a la punta más cercana (nunca dentro de la tierra o en el aire)
+		player.global_position = (inicio if absf(player.global_position.y - inicio.y) < absf(player.global_position.y - llegada.y) else llegada) + Vector3(0, 0.03, 0)
+	player.velocity = Vector3.ZERO
+	player.altura_fija = false
+	if state == "juego":
+		player.frozen = false
+	_black_target = 0.0
+	trepando = false
+
+## El suelo de verdad bajo un punto (para aterrizar al saltar por una ventana o al salir de un paso).
+func _suelo_bajo(p: Vector3) -> Vector3:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.4, 0), p + Vector3(0, -2.5, 0), 1)
+	q.exclude = [player.get_rid()]
+	var h := get_world_3d().direct_space_state.intersect_ray(q)
+	if h.is_empty():
+		return p
+	return Vector3(p.x, (h.position as Vector3).y, p.z)
 
 ## Al coger algo, el objeto vuela hasta la mano en vez de desaparecer de golpe.
 func _a_la_mano(n: Node3D) -> void:
@@ -2915,10 +3038,13 @@ func _registro_tick(delta: float) -> void:
 		if _t_reg >= 0.9:
 			_reg_hold = {}
 			accion_fin()
-			ZarekRegistro.abrir(mansion, x)
+			var abierto := ZarekRegistro.abrir(mansion, x, player.camera.global_position if player.camera else Vector3.ZERO)
 			if brazos:
 				brazos.accion("cajon")
-			sound_at("cajon_abrir" if String(x.tipo) == "cajon" else ("armario" if ZarekSonido.hay("armario") else "puerta_rendija"), (x.pos as Vector3) + Vector3(0, 0.6, 0), -4.0)
+			var son := "cajon_abrir"
+			if abierto == "puerta" or abierto == "tapa" or (abierto == "nada" and String(x.tipo) != "cajon"):
+				son = "armario" if ZarekSonido.hay("armario") else "puerta_rendija"
+			sound_at(son, (x.pos as Vector3) + Vector3(0, 0.6, 0), -4.0)
 			elena.hear(player.global_position, 3.0)
 			match String(x.botin):
 				"pila":

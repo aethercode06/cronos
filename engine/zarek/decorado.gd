@@ -251,7 +251,10 @@ func _contra_pared(nombre: String, r: Dictionary) -> Array:
 			continue
 		if _libre(p, ext, rect):
 			_ocupar(p, ext)
-			return [m._prop(nombre, p, yaw), p, ext]
+			var n0 := m._prop(nombre, p, yaw)
+			if n0:
+				_apoyo(nombre, p, ext)
+			return [n0, p, ext]
 	return [null, Vector3.ZERO, Vector3.ZERO]
 
 ## Un mueble alto pegado a la pared no puede tapar una ventana.
@@ -268,8 +271,64 @@ func _en_el_centro(nombre: String, r: Dictionary) -> Array:
 		var ext := tam if absf(sin(yaw)) < 0.7 else Vector3(tam.z, tam.y, tam.x)
 		if _libre(p, ext, rect):
 			_ocupar(p, ext)
-			return [m._prop(nombre, p, yaw), p, ext]
+			var n0 := m._prop(nombre, p, yaw)
+			if n0:
+				_apoyo(nombre, p, ext)
+			return [n0, p, ext]
 	return [null, Vector3.ZERO, Vector3.ZERO]
+
+## Muebles con una tapa de verdad encima (mesas, cómodas, consolas, escritorios, aparadores, baúles, chimeneas…).
+## A un sofá, una silla, una cama, una estatua, un reloj o un armario no se les pone nada encima al azar: lo de
+## encima quedaba flotando sobre el respaldo o atravesaba la tela (lo vio el usuario).
+const CON_TAPA := ["table", "desk", "commode", "console", "cabinet", "sideboard", "dresser", "nightstand", "drawer", "bureau",
+	"secreter", "escritorio", "comoda", "mesa", "aparador", "tocador", "vanity", "fire_place", "fireplace", "chimenea", "shelf",
+	"shelves", "chest", "baul", "trunk", "crate", "barrel", "counter", "estufa", "stove"]
+const SIN_TAPA := ["chair", "sofa", "bench", "bed", "cama", "stool", "armchair", "piano", "clock", "mirror", "statue", "bust", "angel",
+	"candelabra", "lamp", "dress_form", "wardrobe", "bookcase", "coat_rack", "biombo", "paraguero", "ottoman", "sewing", "globe"]
+static func con_tapa(nombre: String) -> bool:
+	var n := nombre.to_lower()
+	for w in SIN_TAPA:
+		if w in n:
+			return false
+	for w in CON_TAPA:
+		if w in n:
+			return true
+	return false
+
+## Lo que se ha puesto en el suelo, con la altura de su tapa (o tapas: la de la caja y la de verdad si se sabe),
+## para apoyar encima lo de los montajes sin que flote.
+var _apoyos: Array = []
+func _apoyo(nombre: String, p: Vector3, ext: Vector3, escala := 1.0) -> void:
+	var tapas: Array = [p.y + ext.y]
+	if SUPERFICIE.has(nombre):
+		tapas.append(p.y + float(SUPERFICIE[nombre]) * escala)
+	if nombre in ["GothicBed_01", "old_bed_frame"]:
+		tapas.append(p.y + (0.62 if nombre == "GothicBed_01" else 0.58) * escala)
+	_apoyos.append([Rect2(p.x - ext.x * 0.5, p.z - ext.z * 0.5, ext.x, ext.z).abs(), tapas])
+
+## La tapa de un mueble bajo el punto, a menos de 35 cm de su altura (o NAN si no hay ninguno debajo).
+func _apoyo_en(p: Vector3) -> float:
+	var mejor := NAN
+	var bd := 0.36
+	for a in _apoyos:
+		if (a[0] as Rect2).grow(0.03).has_point(Vector2(p.x, p.z)):
+			for t in a[1]:
+				var d := absf(float(t) - p.y)
+				if d < bd:
+					bd = d
+					mejor = float(t)
+	return mejor
+
+## Lo que va colgado en la pared (no necesita un mueble debajo).
+static func de_pared(nombre: String) -> bool:
+	var n := nombre.to_lower()
+	if n.begins_with("e_") or n.begins_with("luz_"):
+		return true
+	for w in ["mirror", "cobweb", "apron", "frame", "picture", "painting", "wall_clock", "sconce", "aplique", "hanger", "percha", "deerhead",
+			"cabeza", "craneo", "mosquete", "trophy", "cuadro", "cortina"]:
+		if w in n:
+			return true
+	return false
 
 ## Pone objetos pequeños encima de un mueble (mesa, consola, cómoda, escritorio).
 func _encima(base: Array, lista: Array, n: int) -> void:
@@ -277,12 +336,27 @@ func _encima(base: Array, lista: Array, n: int) -> void:
 		return
 	var p: Vector3 = base[1]
 	var t: Vector3 = base[2]
-	if t.y > 1.3 or t.y < 0.35:
+	var nb := _nombre_modelo(base[0] as Node3D)
+	if not con_tapa(nb):
+		return
+	var alto := float(SUPERFICIE[nb]) if SUPERFICIE.has(nb) else t.y
+	if alto > 1.3 or alto < 0.35:
 		return
 	for k in n:
 		var nombre: String = _real(lista[rng.randi_range(0, lista.size() - 1)])
-		var q := p + Vector3(rng.randf_range(-t.x * 0.32, t.x * 0.32), t.y, rng.randf_range(-t.z * 0.28, t.z * 0.28))
+		var q := p + Vector3(rng.randf_range(-t.x * 0.32, t.x * 0.32), alto, rng.randf_range(-t.z * 0.28, t.z * 0.28))
 		m._prop(nombre, q, rng.randf() * TAU, 1.0, false)
+
+## El nombre del modelo (sin ruta ni extensión) de un mueble puesto con _prop (aunque vaya dentro de un envoltorio).
+static func _nombre_modelo(n: Node3D) -> String:
+	if n == null:
+		return ""
+	if n.scene_file_path != "":
+		return n.scene_file_path.get_file().get_basename()
+	for c in n.get_children():
+		if c is Node3D and (c as Node3D).scene_file_path != "":
+			return (c as Node3D).scene_file_path.get_file().get_basename()
+	return ""
 
 ## Deja libre un paso de 1,5 m desde cada puerta de la sala hasta su centro (para jugador y Elena).
 func _reservar_pasos(r: Dictionary) -> void:
@@ -414,15 +488,14 @@ func _en(r: Dictionary, nombre: String, x: float, z: float, yaw := 0.0, escala :
 		var wd := m.wardrobe_near(p, maxf(ext.x, ext.z) * 0.5 + 0.55)
 		if not wd.is_empty() and String(wd.get("tipo", "")) in ["", "armario"]:
 			return null
-	# lo que va encima de un mueble necesita el mueble debajo
-	elif alto >= 0.3 and alto <= 1.2:
-		var apoyo := false
-		for o in _ocupado:
-			if (o as Rect2).grow(0.05).has_point(Vector2(p.x, p.z)):
-				apoyo = true
-				break
-		if not apoyo:
+	# lo que va encima de un mueble necesita ESE mueble debajo, y se apoya en su tapa. (Antes valía cualquier zona
+	# ocupada —también el paso reservado delante de una puerta— y, si el mueble no cabía o se ponía en otro sitio,
+	# lo de encima quedaba flotando.)
+	elif alto >= 0.25 and alto <= 1.65 and not de_pared(nombre):
+		var tapa := _apoyo_en(p)
+		if is_nan(tapa):
 			return null
+		p.y = tapa + 0.002
 	var n := m._prop(_real(nombre), p, yaw, escala, choca)
 	if DBG_SALA == String(r.name): print("  PUESTO ", nombre, " ", p, " ", n != null)
 	if n and nombre == "t_mu_polly":
@@ -431,6 +504,8 @@ func _en(r: Dictionary, nombre: String, x: float, z: float, yaw := 0.0, escala :
 	if n and (choca or (alto < 0.3 and t.y > 0.25)):
 		_ocupar(p, ext)
 		var real := _real(nombre)
+		if alto < 0.3:
+			_apoyo(real, p, ext, escala)
 		if SUPERFICIE.has(real) and alto < 0.3:
 			_superficies.append({"pos": p, "ext": ext, "tam": t, "yaw": yaw, "nombre": real, "alto": float(SUPERFICIE[real]) * escala, "sala": r.id, "n": 0, "grupo": _grupo(r)})
 		if real in ["GothicBed_01", "old_bed_frame"]:
@@ -769,28 +844,31 @@ func _comedor(r: Dictionary) -> void:
 	if caida:
 		caida.rotation.x = -PI * 0.5
 		caida.position.y += 0.22
-	# la mesa servida
-	var t := 0.877
-	_en(r, "brass_candleholders", 3.3, mz, 0.0, 0.55, t, false)
-	_en(r, "brass_candleholders", 6.3, mz, 0.0, 0.55, t, false)
-	_en(r, "tea_set_01", 4.85, mz, 0.0, 0.8, t, false)
-	_en(r, "coti_bread_in_basket", 4.2, mz + 0.15, 0.4, 1.0, t, false)
-	_en(r, "wine_bottles_01", 5.6, mz - 0.1, 0.3, 0.8, t, false)
-	# mantel blanco y un cubierto completo en cada sitio: van COLGANDO de cada mesa (son hijos suyos). Antes se ponían
-	# en el sitio de la mesa en la sala grande de antes, y si la mesa no cabía o la limpieza la movía o la quitaba,
-	# el mantel y los platos se quedaban flotando en el aire (lo vio el usuario).
-	var tt := t + 0.004
+	# la mesa servida: mantel y un cubierto completo en cada sitio, y encima fuentes, candelabros, pan y vino. Todo va
+	# COLGANDO de cada mesa (son hijos suyos) y en su sitio de esa mesa: antes se ponía en el sitio de las dos mesas de
+	# la sala grande de antes y, si una mesa no cabía o la limpieza la movía, lo de encima flotaba en el aire
+	var mesas: Array = []
 	if mesa1:
 		_vestir_mesa(mesa1, [-1.0] if mesa2 else [-1.0, 1.0])
+		mesas.append(mesa1)
 	if mesa2:
 		_vestir_mesa(mesa2, [1.0] if mesa1 else [-1.0, 1.0])
-	# fuentes en el centro
-	_en(r, "obj_elegant_victorian_porcelan_t", 4.1, mz - 0.05, 0.6, 1.0, tt, false)
-	_en(r, "obj_cup_and_plate", 5.25, mz + 0.12, 0.0, 1.0, tt, false)
+		mesas.append(mesa2)
+	# [modelo, a lo largo (−1…1 de media mesa), de lado (m), giro, escala]
+	var encima := [["brass_candleholders", -0.72, 0.0, 0.0, 0.55], ["tea_set_01", 0.05, 0.0, 0.0, 0.8], ["coti_bread_in_basket", -0.32, 0.15, 0.4, 1.0],
+		["wine_bottles_01", 0.42, -0.1, 0.3, 0.8], ["brass_candleholders", 0.72, 0.0, 0.0, 0.55], ["obj_elegant_victorian_porcelan_t", -0.5, -0.05, 0.6, 1.0],
+		["obj_cup_and_plate", 0.3, 0.12, 0.0, 1.0]]
+	for k in encima.size():
+		if mesas.is_empty():
+			break
+		var mesa: Node3D = mesas[k % mesas.size()] if mesas.size() > 1 else mesas[0]
+		var e: Array = encima[k]
+		_sobre_mesa(mesa, String(e[0]), float(e[1]), float(e[2]), float(e[3]), float(e[4]))
 	# una copa derramada junto a un plato
-	var copa := _en(r, "brass_goblets", 4.7, mz + 0.4, 1.0, 0.6, t + 0.05, false)
-	if copa:
-		copa.rotation.z = PI * 0.5
+	if not mesas.is_empty():
+		var copa := _sobre_mesa(mesas[0], "brass_goblets", 0.15, 0.4, 1.0, 0.6, 0.05)
+		if copa:
+			copa.rotation.z = PI * 0.5
 	# pared este: vitrina de loza y aparador con candelabro
 	_en(r, "vintage_cabinet_01", W - 0.4, 2.4, -PI * 0.5)
 	_en(r, "GothicCommode_01", W - 0.36, 6.9, -PI * 0.5)
@@ -925,13 +1003,15 @@ func _cuarto_elena(r: Dictionary) -> void:
 			[0.6, 5.2, "ropa_purse", 0.6], [1.0, 5.8, "ropa_umbrella", 1.5], [0.5, 6.4, "ropa_kirza_boots", 0.2]]:
 		_en(r, q[2], q[0], q[1], q[3], 1.0, 0.0, false)
 	# la pared de fotos de las víctimas, con chinchetas; las tachadas ya se las comió su madre
-	if not ZarekTerror._en_pared(m, r, "fotos_victimas", Vector2(3.0, 2.25), 1.7):
-		ZarekTerror._en_pared(m, r, "fotos_victimas", Vector2(2.0, 1.5), 1.7)
+	# (un tablero de corcho con polaroids de verdad, hechas con FLUX; antes eran dibujos de una cabeza redonda)
+	if not ZarekTerror._en_pared(m, r, "fotos_victimas", Vector2(2.3, 1.77), 1.6):
+		ZarekTerror._en_pared(m, r, "fotos_victimas", Vector2(1.8, 1.38), 1.6)
 	# mesa de trabajo con cuchillos, la cuchilla y una calavera; el hacha colgada encima
-	_en(r, "WoodenTable_03", W - 1.0, 2.2, -PI * 0.5)
-	ZarekGore._x(m, "carnicero_knife_collection", _mundo(r, W - 1.0, 1.8, 0.83), PI * 0.5, 0.8)
-	ZarekGore._x(m, "carnicero_cleaver___butcher_s_best", _mundo(r, W - 0.9, 2.7, 0.83), 1.2)
-	ZarekGore._x(m, "huesos_human_skull", _mundo(r, W - 1.1, 3.1, 0.83), -PI * 0.5)
+	# (lo de encima, solo si la mesa ha cabido: si no, los cuchillos quedaban flotando a 83 cm del suelo)
+	if _en(r, "WoodenTable_03", W - 1.0, 2.2, -PI * 0.5) != null:
+		ZarekGore._x(m, "carnicero_knife_collection", _mundo(r, W - 1.0, 1.8, 0.83), PI * 0.5, 0.8)
+		ZarekGore._x(m, "carnicero_cleaver___butcher_s_best", _mundo(r, W - 0.9, 2.7, 0.83), 1.2)
+		ZarekGore._x(m, "huesos_human_skull", _mundo(r, W - 1.1, 3.1, 0.83), -PI * 0.5)
 	ZarekGore._x(m, "restos_bloody_axe", _mundo(r, W - 0.12, 2.2, 1.1), -PI * 0.5)
 	# su infancia: el oso de peluche, el caballito y una foto de su madre en la mesilla
 	_en(r, "painted_wooden_nightstand", 2.4, D - 0.4, PI)
@@ -1584,11 +1664,22 @@ func _viguetas(r: Dictionary) -> void:
 	var top := float(r.y) + ZarekMansion.WALL_H - 0.11
 	var largo_x := rect.size.x >= rect.size.y
 	var n := int((rect.size.y if largo_x else rect.size.x) / 0.9)
+	# ninguna vigueta cruza el hueco de una escalera o de una trampilla: en la cava, una pasaba a lo largo de la bajada
+	# al sótano, por encima de los peldaños, como un tablón en medio del paso (lo vio el usuario)
+	var huecos: Array = []
+	for hr in m._hole.get(int(r.level) + 1, []):
+		huecos.append((hr as Rect2).grow(0.15))
 	for i in range(1, n):
+		var tira: Rect2
 		if largo_x:
-			m.box(Vector3(rect.size.x - 0.2, 0.22, 0.14), Vector3(rect.get_center().x, top - 0.11, rect.position.y + rect.size.y * i / n), m._mat.madera, false, null, true)
+			tira = Rect2(rect.position.x + 0.1, rect.position.y + rect.size.y * i / n - 0.07, rect.size.x - 0.2, 0.14)
 		else:
-			m.box(Vector3(0.14, 0.22, rect.size.y - 0.2), Vector3(rect.position.x + rect.size.x * i / n, top - 0.11, rect.get_center().y), m._mat.madera, false, null, true)
+			tira = Rect2(rect.position.x + rect.size.x * i / n - 0.07, rect.position.y + 0.1, 0.14, rect.size.y - 0.2)
+		for tr in m._split_holes(tira, huecos):
+			var t2: Rect2 = tr
+			if maxf(t2.size.x, t2.size.y) < 0.4 or minf(t2.size.x, t2.size.y) < 0.1:
+				continue
+			m.box(Vector3(t2.size.x, 0.22, t2.size.y), Vector3(t2.get_center().x, top - 0.11, t2.get_center().y), m._mat.madera, false, null, true)
 
 func _pasillo_sotano(r: Dictionary) -> void:
 	var W: float = r.rect.size.x
@@ -2342,6 +2433,27 @@ func _vestir_mesa(mesa: Node3D, cabeceras: Array) -> void:
 		_cubierto(ej * u * lx - tr * (lz * 0.5 - 0.3) + Vector3(0, y, 0), tr, mesa)
 	for c in cabeceras:
 		_cubierto(ej * float(c) * (lx * 0.5 - 0.25) + Vector3(0, y, 0), -ej * float(c), mesa)
+	# lo puesto por código (mantel, platos, copas) no es la mesa: su caja de choque y la altura de la mesa que
+	# usan otros (el gore pone ahí la carne) no cuentan con ello
+	for mi in mesa.find_children("*", "MeshInstance3D", true, false):
+		if mi.owner == null:
+			mi.set_meta("vestido", true)
+
+## Pone un objeto encima de una mesa (hijo suyo): `u` a lo largo de la mesa (−1…1 = de punta a punta), `v` de lado
+## en metros. Si se mueve o se quita la mesa, se va con ella.
+func _sobre_mesa(mesa: Node3D, nombre: String, u: float, v: float, giro: float, escala: float, alto_extra := 0.0) -> Node3D:
+	var tam := m._prop_size("dining_table")
+	var largo_x := tam.x >= tam.z
+	var lx := tam.x if largo_x else tam.z
+	var ej := Vector3(1, 0, 0) if largo_x else Vector3(0, 0, 1)
+	var tr := Vector3(0, 0, 1) if largo_x else Vector3(1, 0, 0)
+	var pl := ej * u * (lx * 0.5 - 0.25) + tr * v + Vector3(0, tam.y + 0.006 + alto_extra, 0)
+	var n := m._prop(_real(nombre), pl, giro, escala, false, mesa)
+	if n:
+		n.set_meta("vestido_obj", true)
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			mi.set_meta("vestido", true)
+	return n
 
 ## Un cubierto completo: bajoplato dorado, plato de porcelana, tenedor a la izquierda, cuchillo y cuchara a la derecha,
 ## servilleta doblada, copa de vino y vaso de agua de cristal. «hacia» apunta del comensal al centro de la mesa.

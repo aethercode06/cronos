@@ -428,8 +428,13 @@ func completar(k: String, obj = null) -> void:
 			var dentro: Vector3 = w.inward
 			var a := c + dentro * 0.9
 			var b := c - dentro * 1.3
-			m.portals.append({"pos": a, "to": b, "text": "saltar por la ventana al jardín"})
-			m.portals.append({"pos": b, "to": a, "text": "entrar por la ventana"})
+			# tras las tablas, la hoja de la ventana se sube del todo: sin cristal en medio al pasar
+			if j.sig:
+				j.sig._quitar_cristal(c)
+			m.portals.append({"pos": a, "to": b, "text": "saltar por la ventana al jardín",
+				"camino": {"modo": "ventana", "c": c, "dentro": dentro, "sale": true, "rota": false}})
+			m.portals.append({"pos": b, "to": a, "text": "entrar por la ventana",
+				"camino": {"modo": "ventana", "c": c, "dentro": dentro, "sale": false, "rota": false}})
 			var lk := NavigationLink3D.new()
 			lk.start_position = a
 			lk.end_position = b

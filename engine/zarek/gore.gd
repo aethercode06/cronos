@@ -350,9 +350,10 @@ static func _comedor(m: ZarekMansion) -> void:
 	var lado := Vector3(0, 0, 1) if largo_x else Vector3(1, 0, 0)
 	var l := maxf(ab.size.x, ab.size.z)
 	var w := minf(ab.size.x, ab.size.z)
-	ZarekTerror._calco(m, "sangre_charco_2", Vector3(c.x, y + 0.012, c.z), Vector3.UP, Vector2(w * 0.9, w * 0.9), 0.3)
+	# (y = la tabla de la mesa: el mantel tiene 6 mm; los platos apoyados en él, no 4 cm por encima)
+	ZarekTerror._calco(m, "sangre_charco_2", Vector3(c.x, y + 0.009, c.z), Vector3.UP, Vector2(w * 0.9, w * 0.9), 0.3)
 	for k in 3:
-		var p := Vector3(c.x, y + 0.04, c.z) + eje * (l * (k - 1) * 0.28) + lado * _rng.randf_range(-0.1, 0.1)
+		var p := Vector3(c.x, y + 0.0195, c.z) + eje * (l * (k - 1) * 0.28) + lado * _rng.randf_range(-0.1, 0.1)
 		var plato := m.cyl(0.22, 0.2, 0.025, p, m._mat.marmol, m._house, 20)
 		plato.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var plato_de: String = ["carne_cote_de_boeuf", "organos_human_heart", "carne_eataly_steak_scanned_wit"][k]
@@ -363,7 +364,7 @@ static func _comedor(m: ZarekMansion) -> void:
 	# chorro que cae por el borde y charco en el suelo
 	var borde := Vector3(c.x, float(r.y), c.z) + lado * (w * 0.5 + 0.25)
 	_charco(m, borde, 1.1)
-	ZarekTerror._calco(m, "sangre_goteo_1", Vector3(c.x, y - 0.25, c.z) + lado * (w * 0.5 + 0.005), lado, Vector2(0.5, 0.5))
+	ZarekTerror._calco(m, "sangre_goteo_1", Vector3(c.x, y - 0.2, c.z) + lado * (w * 0.5 + 0.04), lado, Vector2(0.45, 0.4))
 
 static func _banera_sangre(m: ZarekMansion) -> void:
 	for n in m._house.get_children():
@@ -510,7 +511,9 @@ static func celda_madre(m: ZarekMansion, r: Dictionary) -> void:
 				_organo(m, "organos_human_liver", pp + Vector3(0, 0.025, 0), _rng.randf() * TAU, 0.8)
 	for k in 6:
 		ZarekTerror._calco(m, "aranazos_%d" % (k % 2 + 1), L.call(1.0 + k * (W - 2.0) / 5.0, D - 0.005, 0.6 + (k % 3) * 0.35), Vector3(0, 0, -1), Vector2(0.4, 0.8))
-	ZarekTerror._calco(m, "manos_sangre", L.call(W * 0.5 - 0.3, zr - 0.03, 1.2), Vector3(0, 0, -1), Vector2(1.0, 1.0))
+	# las manos de sangre van en la pared del fondo de la celda: antes estaban delante de los barrotes, en el aire
+	# (solo había detrás la pared invisible que no deja pasar), y se veían flotando (lo vio el usuario)
+	ZarekTerror._calco(m, "manos_sangre", L.call(W * 0.5 + 0.55, D - 0.005, 1.55), Vector3(0, 0, -1), Vector2(0.9, 0.9))
 	# delante de la reja: lo que le baja Damián (un cubo, una bandeja con carne) y velas: la única luz
 	_cubo_sangre(m, L.call(W * 0.5 - 1.2, zr - 0.6))
 	var bandeja: Vector3 = L.call(W * 0.5 + 1.3, zr - 0.55)

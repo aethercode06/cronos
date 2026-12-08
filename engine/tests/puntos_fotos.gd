@@ -45,6 +45,16 @@ func _ready() -> void:
 	for cl in g.find_children("*", "CanvasLayer", true, false):
 		(cl as CanvasLayer).visible = false
 	DirAccess.make_dir_recursive_absolute("/tmp/pf")
+	# ABRIR="x,y,z;…": abre del todo la puerta más cercana a cada punto antes de las fotos
+	for t2 in OS.get_environment("ABRIR").split(";", false):
+		var a := t2.split(",")
+		var d: Dictionary = m.door_near(Vector3(float(a[0]), float(a[1]), float(a[2])), 3.0, true)
+		if not d.is_empty():
+			d.locked = false
+			m.set_door(d, true, false, Vector3(float(a[0]), float(a[1]), float(a[2])))
+	if OS.get_environment("ABRIR") != "":
+		for i in 120:
+			await get_tree().physics_frame
 	for t in OS.get_environment("FOTOS").split(";", false):
 		var v := t.split(",")
 		cam.global_position = Vector3(float(v[1]), float(v[2]), float(v[3]))

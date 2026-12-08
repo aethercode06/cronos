@@ -49,6 +49,8 @@ static func _mat(nombre: String, rugosidad := 0.92) -> StandardMaterial3D:
 		return _mats[nombre]
 	var mt := StandardMaterial3D.new()
 	var ruta := "res://zarek/terror/%s.png" % nombre
+	if not ResourceLoader.exists(ruta) and ResourceLoader.exists("res://zarek/terror/%s.jpg" % nombre):
+		ruta = "res://zarek/terror/%s.jpg" % nombre   # (las fotos de verdad, sin transparencia, van en jpg)
 	if ResourceLoader.exists(ruta):
 		mt.albedo_texture = load(ruta)
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

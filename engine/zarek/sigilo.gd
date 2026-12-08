@@ -197,8 +197,10 @@ func completar(k: String, obj = null) -> void:
 				m.cristales.append(c + dentro * randf_range(0.2, 1.0) + Vector3(randf_range(-0.6, 0.6), 0, 0) * (1.0 if bool(w.horiz) else 0.0) + Vector3(0, 0, randf_range(-0.6, 0.6)) * (0.0 if bool(w.horiz) else 1.0))
 			var a := c + dentro * 0.9
 			var b2 := c - dentro * 1.3
-			m.portals.append({"pos": a, "to": b2, "text": "saltar por la ventana rota al jardín"})
-			m.portals.append({"pos": b2, "to": a, "text": "entrar por la ventana rota"})
+			m.portals.append({"pos": a, "to": b2, "text": "saltar por la ventana rota al jardín",
+				"camino": {"modo": "ventana", "c": c, "dentro": dentro, "sale": true, "rota": true}})
+			m.portals.append({"pos": b2, "to": a, "text": "entrar por la ventana rota",
+				"camino": {"modo": "ventana", "c": c, "dentro": dentro, "sale": false, "rota": true}})
 			var lk := NavigationLink3D.new()
 			lk.start_position = a
 			lk.end_position = b2

@@ -70,47 +70,102 @@ static func cerca(lista: Array, p: Vector3, mira: Vector3) -> Dictionary:
 		mejor = x
 	return mejor
 
-## Animación: sale el cajón, se abre la puertecita o se levanta la tapa (piezas nuevas pegadas al mueble).
-static func abrir(m: ZarekMansion, x: Dictionary) -> void:
-	var n: Node3D = x.nodo
-	var tam: Vector3 = x.tam
-	var frente := n.global_basis.z.normalized()
-	var lado := n.global_basis.x.normalized()
-	var base := n.global_position
-	var mat: Material = m._mat.madera
-	var pieza := Node3D.new()
-	m._house.add_child(pieza)
-	pieza.global_position = base
-	pieza.look_at(base - frente, Vector3.UP)
-	var tw := m.create_tween()
-	match String(x.tipo):
-		"cajon":
-			var h := clampf(tam.y * 0.18, 0.1, 0.18)
-			var ancho := clampf(tam.x * 0.7, 0.3, 0.9)
-			var y := clampf(tam.y * 0.62, 0.35, 0.9)
-			var caja := Node3D.new()
-			pieza.add_child(caja)
-			caja.position = Vector3(0, y, tam.z * 0.5 - 0.17)
-			m.box(Vector3(ancho, 0.02, 0.34), Vector3(0, -h * 0.5, 0), mat, false, caja, false)
-			m.box(Vector3(ancho, h, 0.02), Vector3(0, 0, 0.17), mat, false, caja, false)
-			m.box(Vector3(ancho, h, 0.02), Vector3(0, 0, -0.17), mat, false, caja, false)
-			for s in [-1.0, 1.0]:
-				m.box(Vector3(0.02, h, 0.34), Vector3(s * ancho * 0.5, 0, 0), mat, false, caja, false)
-			m.box(Vector3(0.08, 0.02, 0.02), Vector3(0, 0, 0.19), m._mat.laton_viejo, false, caja, false)
-			tw.tween_property(caja, "position:z", tam.z * 0.5 + 0.12, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		"puerta":
-			var alto := clampf(tam.y * 0.45, 0.4, 1.6)
-			var ancho := clampf(tam.x * 0.45, 0.25, 0.6)
-			var bis := Node3D.new()
-			pieza.add_child(bis)
-			bis.position = Vector3(tam.x * 0.5 - 0.02, tam.y * 0.5, tam.z * 0.5 + 0.015)
-			m.box(Vector3(ancho, alto, 0.025), Vector3(-ancho * 0.5, 0, 0), mat, false, bis, false)
-			m.box(Vector3(0.02, 0.07, 0.02), Vector3(-ancho + 0.05, 0, 0.02), m._mat.laton_viejo, false, bis, false)
-			tw.tween_property(bis, "rotation:y", 1.7, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		"tapa":
-			var bis := Node3D.new()
-			pieza.add_child(bis)
-			bis.position = Vector3(0, tam.y + 0.01, -tam.z * 0.5)
-			m.box(Vector3(tam.x * 0.98, 0.04, tam.z * 0.98), Vector3(0, 0, tam.z * 0.49), mat, false, bis, false)
-			tw.tween_property(bis, "rotation:x", -1.4, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+## Animación con las piezas DE VERDAD del modelo: los muebles buenos traen sus cajones, puertas y tapas por separado
+## (Poly Haven: «…_drawer_01», «…_door1», «…_lid»), y se abre la que queda más cerca de los ojos. Antes se
+## inventaban piezas nuevas (una caja, una tabla) pegadas al mueble según su tamaño, y en muchos modelos salían
+## flotando encima o al lado (lo vio el usuario en un cofre). Si el modelo es de una sola pieza, el mueble solo se
+## sacude un poco al rebuscar. Devuelve lo que se ha movido: "cajon", "puerta", "tapa" o "nada".
+static func abrir(m: ZarekMansion, x: Dictionary, ojos := Vector3.ZERO) -> String:
 	x.hecho = true
+	var n: Node3D = x.nodo
+	if not is_instance_valid(n):
+		return "nada"
+	var base := n.scene_file_path.get_file().get_basename().to_lower()
+	var mejor: MeshInstance3D = null
+	var mejor_tipo := ""
+	var bd := INF
+	for c in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.mesh == null or mi.has_meta("abierto"):
+			continue
+		var nombre := String(mi.name).to_lower()
+		if nombre.begins_with(base):
+			nombre = nombre.substr(base.length())
+		var tipo := ""
+		if "drawer" in nombre:
+			tipo = "cajon"
+		elif "door" in nombre and not "doors" in nombre:
+			tipo = "puerta"
+		elif "lid" in nombre:
+			tipo = "tapa"
+		if tipo == "":
+			continue
+		var ab := mi.mesh.get_aabb()
+		# una «puerta» que va hacia dentro y es honda es en realidad un cajón (la cómoda gótica)
+		if tipo == "puerta" and ab.size.z > 0.25 and ab.size.z > ab.size.x * 0.35:
+			tipo = "cajon"
+		var cen := mi.global_transform * ab.get_center()
+		var d := cen.distance_to(ojos) if ojos != Vector3.ZERO else randf()
+		if d < bd:
+			bd = d
+			mejor = mi
+			mejor_tipo = tipo
+	if mejor == null:
+		_sacudir(m, n)
+		return "nada"
+	mejor.set_meta("abierto", true)
+	var ab2 := mejor.mesh.get_aabb()
+	var padre := mejor.get_parent() as Node3D
+	var tw := m.create_tween()
+	match mejor_tipo:
+		"cajon":
+			# sale hacia delante (+z del modelo) algo más de la mitad de su fondo
+			var fondo := clampf(ab2.size.z * 0.55, 0.12, 0.35)
+			var hacia := (mejor.transform.basis * Vector3(0, 0, 1))
+			hacia.y = 0.0
+			if hacia.length() < 0.01 or hacia.normalized().z < 0.3:
+				hacia = Vector3(0, 0, 1)
+			tw.tween_property(mejor, "position", mejor.position + hacia.normalized() * fondo, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		"puerta":
+			# la bisagra: el borde donde está el origen de la pieza (así vienen los modelos) o, si no, el de fuera
+			var izq := Vector3(ab2.position.x, ab2.get_center().y, ab2.end.z)
+			var der := Vector3(ab2.end.x, ab2.get_center().y, ab2.end.z)
+			var bis_local := izq
+			var libre_local := der
+			if absf(ab2.end.x) < 0.06 and absf(ab2.position.x) >= 0.06:
+				bis_local = der
+				libre_local = izq
+			elif not (absf(ab2.position.x) < 0.06):
+				var p_i := mejor.transform * izq
+				var p_d := mejor.transform * der
+				if absf(p_d.x) > absf(p_i.x):
+					bis_local = der
+					libre_local = izq
+			var piv := _pivote(mejor, padre, mejor.transform * bis_local)
+			var v := (mejor.transform * libre_local) - (mejor.transform * bis_local)
+			var ang := -signf(v.x) * 1.45 if absf(v.x) > 0.001 else 1.45
+			tw.tween_property(piv, "rotation:y", ang, 0.75).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		"tapa":
+			# la bisagra va atrás y abajo de la tapa; se levanta hacia atrás
+			var piv := _pivote(mejor, padre, mejor.transform * Vector3(ab2.get_center().x, ab2.position.y, ab2.position.z))
+			tw.tween_property(piv, "rotation:x", -1.25, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return mejor_tipo
+
+## Mete la pieza en un nodo nuevo colocado en la bisagra (sin moverla) para poder girarla alrededor de ella.
+static func _pivote(pieza: Node3D, padre: Node3D, bisagra: Vector3) -> Node3D:
+	var piv := Node3D.new()
+	padre.add_child(piv)
+	piv.position = bisagra
+	pieza.reparent(piv, true)
+	return piv
+
+## Un mueble de una sola pieza: se mueve un poco, como cuando se rebusca dentro, y vuelve a su sitio exacto.
+static func _sacudir(m: ZarekMansion, n: Node3D) -> void:
+	var t0 := n.transform
+	var tw := m.create_tween()
+	for k in 4:
+		var t := t0
+		t = t.rotated_local(Vector3(0, 0, 1), (0.012 if k % 2 == 0 else -0.012) * (1.0 - k * 0.2))
+		t.origin += t0.basis.z.normalized() * 0.006 * (1.0 - k * 0.2)
+		tw.tween_property(n, "transform", t, 0.08)
+	tw.tween_property(n, "transform", t0, 0.1)
