@@ -1,0 +1,58 @@
+QA! ATASCO | cuarto de huéspedes (90.7, 4.2, 84.3) camino de Cuarto de niños; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4482/@91.4,6.2,83.9, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4440/@90.0,6.2,83.9, @NavigationRegion3D@24/@Node3D@25/@Node3D@4494/@AnimatableBody3D@4504/@91.6,4.2,84.1  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Cuarto de niños
+QA! ATASCO | despensa (114.8, 0.0, 95.8) camino de Antecocina; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@3898/@115.1,2.0,96.2, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@3866/@115.1,2.0,94.8, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA! DAMIAN_SALTO | Damián salta 4.3 m a la vista en rellano del ático (120.4, 8.8, 84.8) [estado INVESTIGATE, saliendo false, encuentros {  }, fase calma]
+QA cerrada con llave: Cuarto de Damián
+QA! SIN_RUTA | a Vestíbulo y gran escalera desde sala de costura (98.2, 4.2, 87.7)
+QA! ATASCO | cuarto de servicio (120.9, 0.0, 81.0) camino de Comedor formal; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@1494/@AnimatableBody3D@1504/@120.4,0.0,81.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA! ATASCO | baño (117.9, 4.2, 78.4) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA! DAMIAN_MURO | Damián dentro de algo sólido en mirador de la torre (93.9, 6.9, 96.5)
+QA! DAMIAN_MURO | Damián dentro de algo sólido en mirador de la torre (93.8, 6.9, 96.4)
+QA! ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.1, 8.4, 97.1))
+QA! SIN_RUTA | a Galería de retratos desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Cuarto de lectura desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Sala de música desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Despensa desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Salón de baile desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Cuarto de plancha desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Dormitorio de los padres desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Pasillo principal desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Pasillo de la torre desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Bajada al sótano desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Escalera de servicio desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Baño desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Trastero de los juguetes desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Cuarto de las criadas desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Cuarto de servicio desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Cuarto de la doncella desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Trofeos de Damián desde mirador de la torre (94.1, 8.4, 97.2)
+QA! SIN_RUTA | a Pasillo desde mirador de la torre (94.1, 8.4, 97.2)
+QA salas visitadas: 28  tiempo de juego: 595 s
+QA fallos: { "ATASCO": 5, "DAMIAN_SALTO": 1, "SIN_RUTA": 19, "DAMIAN_MURO": 2 }
+QA ATASCO | cuarto de huéspedes (90.7, 4.2, 84.3) camino de Cuarto de niños; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4482/@91.4,6.2,83.9, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@4440/@90.0,6.2,83.9, @NavigationRegion3D@24/@Node3D@25/@Node3D@4494/@AnimatableBody3D@4504/@91.6,4.2,84.1  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | despensa (114.8, 0.0, 95.8) camino de Antecocina; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@3898/@115.1,2.0,96.2, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@3866/@115.1,2.0,94.8, @NavigationRegion3D@24/@Node3D@25/@Node3D@3910/@AnimatableBody3D@3920/@115.1,0.0,96.4  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA DAMIAN_SALTO | Damián salta 4.3 m a la vista en rellano del ático (120.4, 8.8, 84.8) [estado INVESTIGATE, saliendo false, encuentros {  }, fase calma]
+QA SIN_RUTA | a Vestíbulo y gran escalera desde sala de costura (98.2, 4.2, 87.7)
+QA ATASCO | cuarto de servicio (120.9, 0.0, 81.0) camino de Comedor formal; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@1494/@AnimatableBody3D@1504/@120.4,0.0,81.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | baño (117.9, 4.2, 78.4) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA DAMIAN_MURO | Damián dentro de algo sólido en mirador de la torre (93.9, 6.9, 96.5)
+QA DAMIAN_MURO | Damián dentro de algo sólido en mirador de la torre (93.8, 6.9, 96.4)
+QA ATASCO | no llega a Mirador de la torre en 2 min (va por mirador de la torre (94.1, 8.4, 97.1))
+QA SIN_RUTA | a Galería de retratos desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Cuarto de lectura desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Sala de música desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Despensa desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Salón de baile desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Cuarto de plancha desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Dormitorio de los padres desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Pasillo principal desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Pasillo de la torre desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Bajada al sótano desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Escalera de servicio desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Baño desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Trastero de los juguetes desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Cuarto de las criadas desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Cuarto de servicio desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Cuarto de la doncella desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Trofeos de Damián desde mirador de la torre (94.1, 8.4, 97.2)
+QA SIN_RUTA | a Pasillo desde mirador de la torre (94.1, 8.4, 97.2)
