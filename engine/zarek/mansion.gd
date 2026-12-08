@@ -5170,7 +5170,8 @@ func _shed(name: String, r: Rect2) -> void:
 	if name == "Salida del túnel" and pasos_info.has("tunel"):
 		huecos_suelo.append(pasos_info.tunel.hueco)
 	for fr in _split_holes(r, huecos_suelo):
-		box(Vector3(fr.size.x, 0.1, fr.size.y), Vector3(fr.get_center().x, 0.05, fr.get_center().y), _mat.madera_vieja, false, self, false)
+		# (con choque: se anda sobre las tablas, no 10 cm por debajo de ellas)
+		box(Vector3(fr.size.x, 0.1, fr.size.y), Vector3(fr.get_center().x, 0.05, fr.get_center().y), _mat.madera_vieja, true, self, false)
 	if name == "Cochera":
 		box(Vector3(2.0, 1.2, 4.6), c + Vector3(0, 0.6, 0), _mat.sabana, true, self)
 	_amueblar_caseta(name, r)
@@ -6833,7 +6834,9 @@ func _pared_libre(r: Dictionary, p: Vector3, fuera: Vector3) -> bool:
 	# quedaba colgando en el aire, en medio del hueco)
 	for d in doors:
 		var dp: Vector3 = d.pos
-		if absf(p.y - dp.y) < 1.6 and Vector2(p.x - dp.x, p.z - dp.z).length() < float(d.get("gap", 1.2)) * 0.5 + 0.6:
+		# (y donde se apoya la hoja abierta: se comía el aplique; un arco no tiene hoja)
+		var radio := float(d.get("gap", 1.2)) * (0.5 if d.get("arco", false) else 1.5) + (0.6 if d.get("arco", false) else 0.35)
+		if absf(p.y - dp.y) < 1.6 and Vector2(p.x - dp.x, p.z - dp.z).length() < radio:
 			return false
 	# ni en las paredes por donde sube una escalera (los peldaños y el pasamanos cortarían lo colgado)
 	if _sobre_escalera(p, 0.3):
@@ -7321,7 +7324,7 @@ func _pasos_plan() -> void:
 	if zt.size != Vector2.ZERO:
 		var t := Vector3(zt.get_center().x + 0.55, 0, zt.get_center().y - 0.1)
 		var tu := {"centro": t, "pared": Vector3(1, 0, 0), "rail": t + Vector3(0.4, 0, 0), "linea": t + Vector3(-0.02, 0, 0),
-			"hueco": Rect2(t.x - 0.5, t.z - 0.45, 1.0, 0.9), "y0": lvl_y(-1), "y1": 0.0}
+			"hueco": Rect2(t.x - 0.5, t.z - 0.45, 1.0, 0.9), "y0": lvl_y(-1), "y1": 0.1}
 		pasos_info["tunel"] = tu
 		if not _hole.has(0):
 			_hole[0] = []
@@ -7499,10 +7502,10 @@ func _paso_tunel() -> void:
 	_barrera_hueco(h, 0.0, Vector3.ZERO)
 	var linea: Vector3 = tu.linea
 	var abajo := Vector3(linea.x - 0.45, y0, linea.z)
-	var arriba := Vector3(h.position.x - 0.55, 0.0, h.get_center().y)
+	var arriba := Vector3(h.position.x - 0.55, 0.1, h.get_center().y)   # (sobre las tablas de la caseta)
 	despejar.append(abajo)
-	var cam := {"modo": "escalera", "linea": linea, "y0": y0, "y1": 0.0, "cara": tu.pared, "abajo": abajo,
-		"arriba": [Vector3(linea.x - 0.1, 0.02, linea.z), arriba], "oscuro": Vector2(y0 + 1.6, -0.95), "son": "paso_escalera"}
+	var cam := {"modo": "escalera", "linea": linea, "y0": y0, "y1": 0.1, "cara": tu.pared, "abajo": abajo,
+		"arriba": [Vector3(linea.x - 0.1, 0.12, linea.z), arriba], "oscuro": Vector2(y0 + 1.6, -0.95), "son": "paso_escalera"}
 	portals.append({"pos": arriba, "to": abajo, "text": "bajar al túnel por la trampilla", "camino": cam, "sube": false})
 	portals.append({"pos": abajo, "to": arriba, "text": "subir a la superficie", "camino": cam, "sube": true})
 
@@ -7987,9 +7990,21 @@ func _prop(nombre: String, p: Vector3, yaw := 0.0, escala := 1.0, choca := true,
 		rbs.size = Vector3(maxf(float(tt[0]), 0.04), maxf(float(tt[1]), 0.03), maxf(float(tt[2]), 0.04)) * escala
 		rcs.shape = rbs
 		rcs.position.y = rbs.size.y * 0.5
+		# la caja, donde está de verdad la malla (algunos modelos no tienen el origen en su base: las mecedoras
+		# quedaban flotando 8 cm sobre su caja)
+		var loc := _caja_local(n)
+		if loc.size.length() > 0.02:
+			rbs.size = Vector3(maxf(loc.size.x, 0.04), maxf(loc.size.y, 0.03), maxf(loc.size.z, 0.04)) * escala
+			rcs.position = loc.get_center() * escala   # (el modelo va sin giro dentro del cuerpo: el giro lo lleva el cuerpo)
+			# y la malla apoyada en p (no su origen): empieza dormido y no cae hasta que lo tocan
+			if absf(loc.position.y) > 0.005:
+				rb.position.y -= loc.position.y * escala
 		rb.add_child(rcs)
 		if lvl_y(level_of(p.y + 0.3)) + 0.3 > p.y:
-			rb.add_child(_sombra(Vector2(float(tt[0]), float(tt[2])) * 1.35 * escala))
+			var so := _sombra(Vector2(float(tt[0]), float(tt[2])) * 1.35 * escala)
+			rb.add_child(so)
+			if loc.size.length() > 0.02:
+				(so as Node3D).position.y += loc.position.y * escala   # (en el suelo, bajo la malla)
 		_house.add_child(rb)
 		rb.sleeping = true
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
@@ -8509,6 +8524,14 @@ func _tunnel_props(r: Dictionary) -> void:
 			fires.append(l)
 
 # ---------------- unir la geometría estática (menos llamadas de dibujo) ----------------
+func _dentro_de_modelo(n: Node) -> bool:
+	var q := n.get_parent()
+	while q and q != self and q != _house:
+		if (q as Node).scene_file_path != "":
+			return true
+		q = q.get_parent()
+	return false
+
 func _is_dyn(n: Node) -> bool:
 	var q := n
 	while q and q != self:
@@ -8549,6 +8572,10 @@ func _merge_static() -> void:
 		var m := mi as MeshInstance3D
 		var fusionable := m.owner != null and (m.owner as Node).scene_file_path.get_file().get_basename() in FUSIONABLES
 		if _is_dyn(m) or m.mesh == null or (m.owner != null and not fusionable) or (m.visibility_range_end > 0.0 and not fusionable):
+			continue
+		# lo hecho por código encima de un modelo (la tela de un espejo, las grietas): se queda con él. Fusionado,
+		# si después la limpieza quitaba el mueble, la tela seguía colgando en el aire (lo vio el usuario)
+		if not fusionable and _dentro_de_modelo(m):
 			continue
 		if m.has_meta("calco_alto"):
 			m.visibility_range_end = 18.0
@@ -9546,6 +9573,24 @@ func olvidar_cajas() -> void:
 	for k in ["cajas_muebles", "cajas_vistos"]:
 		if has_meta(k):
 			remove_meta(k)
+
+## Caja de las mallas de un modelo en su propio espacio (sin contar su transformación), aunque no esté en el árbol.
+func _caja_local(n: Node3D) -> AABB:
+	var ab := AABB()
+	var primero := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		if m3.mesh == null:
+			continue
+		var t := Transform3D.IDENTITY
+		var q: Node = m3
+		while q and q != n:
+			t = (q as Node3D).transform * t
+			q = q.get_parent()
+		var b := t * m3.get_aabb()
+		ab = b if primero else ab.merge(b)
+		primero = false
+	return ab
 
 func _caja_mallas(n: Node3D) -> AABB:
 	var ab := AABB()

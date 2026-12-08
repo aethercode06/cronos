@@ -433,6 +433,7 @@ static func _tela_espejo(m: ZarekMansion, nd: Node3D, ab: AABB, frente: Vector3)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = ZarekAbandono._mat_sabana if ZarekAbandono._mat_sabana else m._mat.sabana
+	mi.set_meta("dyn", true)   # (va con el espejo: si se quita el espejo, se quita la tela)
 	var yaw := atan2(frente.x, frente.z)
 	var base := Vector3(ab.get_center().x, ab.position.y - 0.04, ab.get_center().z) + frente * (minf(ab.size.x, ab.size.z) * 0.5)
 	nd.add_child(mi)
