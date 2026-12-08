@@ -1,0 +1,1 @@
+Recorre todas las salas sin Damián (casa A): atascos, caídas, salas sin camino

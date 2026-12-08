@@ -1,0 +1,20 @@
+QA! ATASCO | cuarto de huéspedes (91.4, 4.2, 85.0) camino de Cuarto de servicio; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@4494/@AnimatableBody3D@4504/@91.6,4.2,84.1  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA! ATASCO | comedor formal (117.2, 0.0, 78.7) camino de Cuarto de servicio; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@2347/@117.5,2.0,78.0, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@2363/@117.5,2.0,79.4, @NavigationRegion3D@24/@Node3D@25/@Node3D@2375/@AnimatableBody3D@2385/@117.5,0.0,79.6  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Dormitorio de los padres
+QA! SIN_RUTA | a Vestíbulo y gran escalera desde mirador de la torre (92.3, 8.4, 97.0)
+QA cerrada con llave: Cuarto de la institutriz
+QA cerrada con llave: Trofeos de Damián
+QA! ATASCO | cuarto de la criada vieja (108.2, 8.4, 87.3) camino de Cuarto de la doncella; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA cerrada con llave: Bajada al sótano
+QA cerrada con llave: Cuarto de las criadas
+QA cerrada con llave: Cuarto de Damián
+QA! ATASCO | baño (117.9, 4.2, 78.4) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA! ATASCO | cuarto de servicio (120.9, 0.0, 81.0) camino de Comedor formal; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@1494/@AnimatableBody3D@1504/@120.4,0.0,81.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA salas visitadas: 44  tiempo de juego: 717 s
+QA fallos: { "ATASCO": 5, "SIN_RUTA": 1 }
+QA ATASCO | cuarto de huéspedes (91.4, 4.2, 85.0) camino de Cuarto de servicio; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@4494/@AnimatableBody3D@4504/@91.6,4.2,84.1  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | comedor formal (117.2, 0.0, 78.7) camino de Cuarto de servicio; le frena: @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@2347/@117.5,2.0,78.0, @Node3D@23(mansion.gd)/@NavigationRegion3D@24/@Node3D@25/@StaticBody3D@2363/@117.5,2.0,79.4, @NavigationRegion3D@24/@Node3D@25/@Node3D@2375/@AnimatableBody3D@2385/@117.5,0.0,79.6  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA SIN_RUTA | a Vestíbulo y gran escalera desde mirador de la torre (92.3, 8.4, 97.0)
+QA ATASCO | cuarto de la criada vieja (108.2, 8.4, 87.3) camino de Cuarto de la doncella; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@8024/@AnimatableBody3D@8034/@108.4,8.4,86.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | baño (117.9, 4.2, 78.4) camino de Cuarto de la ropa blanca; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@6185/@AnimatableBody3D@6195/@118.0,4.2,76.9  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
+QA ATASCO | cuarto de servicio (120.9, 0.0, 81.0) camino de Comedor formal; le frena: @NavigationRegion3D@24/@Node3D@25/@Node3D@1494/@AnimatableBody3D@1504/@120.4,0.0,81.5  [frozen=false pausa=false vel=(0.0, 0.0, 0.0) suelo=true fija=false]
