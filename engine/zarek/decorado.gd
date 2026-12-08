@@ -220,7 +220,16 @@ func _libre(c: Vector3, t: Vector3, rect: Rect2) -> bool:
 	var rad := maxf(t.x, t.z) * 0.5
 	if not m.door_near(c, rad + 1.1).is_empty() or not m.portal_near(c, rad + 1.2).is_empty() or not m.wardrobe_near(c, rad + 0.8).is_empty() or m.despejado_cerca(c, rad + 1.1):
 		return false
+	# ni dentro del cuerpo de un armario-escondite (ni delante de él)
+	var nv := m.level_of(c.y + 0.3)
+	if not _huellas_arm.has(nv):
+		_huellas_arm[nv] = m.huellas_armarios(c.y)
+	for h in _huellas_arm[nv]:
+		if (h as Rect2).intersects(a):
+			return false
 	return true
+
+var _huellas_arm := {}
 
 var _n_puestos := 0
 func _ocupar(c: Vector3, t: Vector3) -> void:
@@ -488,6 +497,13 @@ func _en(r: Dictionary, nombre: String, x: float, z: float, yaw := 0.0, escala :
 		var wd := m.wardrobe_near(p, maxf(ext.x, ext.z) * 0.5 + 0.55)
 		if not wd.is_empty() and String(wd.get("tipo", "")) in ["", "armario"]:
 			return null
+		# ni dentro del cuerpo de un armario-escondite (una mesa de la despensa de la carne se metía en él)
+		var nv := m.level_of(float(r.y) + 0.3)
+		if not _huellas_arm.has(nv):
+			_huellas_arm[nv] = m.huellas_armarios(float(r.y))
+		for h in _huellas_arm[nv]:
+			if (h as Rect2).grow(-0.03).intersects(a):
+				return null
 	# lo que va encima de un mueble necesita ESE mueble debajo, y se apoya en su tapa. (Antes valía cualquier zona
 	# ocupada —también el paso reservado delante de una puerta— y, si el mueble no cabía o se ponía en otro sitio,
 	# lo de encima quedaba flotando.)
@@ -1004,22 +1020,29 @@ func _cuarto_elena(r: Dictionary) -> void:
 		_en(r, q[2], q[0], q[1], q[3], 1.0, 0.0, false)
 	# la pared de fotos de las víctimas, con chinchetas; las tachadas ya se las comió su madre
 	# (un tablero de corcho con polaroids de verdad, hechas con FLUX; antes eran dibujos de una cabeza redonda)
-	if not ZarekTerror._en_pared(m, r, "fotos_victimas", Vector2(2.3, 1.77), 1.6):
-		ZarekTerror._en_pared(m, r, "fotos_victimas", Vector2(1.8, 1.38), 1.6)
+	var tablero := Vector3.INF
+	if ZarekTerror._en_pared(m, r, "fotos_victimas", Vector2(2.3, 1.77), 1.6) \
+			or ZarekTerror._en_pared(m, r, "fotos_victimas", Vector2(1.8, 1.38), 1.6):
+		tablero = ZarekTerror._puestos.back()
+	# lo que cuelga de las paredes no va delante del tablero (el delantal tapaba las fotos)
+	var junto_tablero := func(p: Vector3) -> bool:
+		return tablero != Vector3.INF and Vector2(p.x - tablero.x, p.z - tablero.z).length() < 1.75
 	# mesa de trabajo con cuchillos, la cuchilla y una calavera; el hacha colgada encima
 	# (lo de encima, solo si la mesa ha cabido: si no, los cuchillos quedaban flotando a 83 cm del suelo)
 	if _en(r, "WoodenTable_03", W - 1.0, 2.2, -PI * 0.5) != null:
 		ZarekGore._x(m, "carnicero_knife_collection", _mundo(r, W - 1.0, 1.8, 0.83), PI * 0.5, 0.8)
 		ZarekGore._x(m, "carnicero_cleaver___butcher_s_best", _mundo(r, W - 0.9, 2.7, 0.83), 1.2)
 		ZarekGore._x(m, "huesos_human_skull", _mundo(r, W - 1.1, 3.1, 0.83), -PI * 0.5)
-	ZarekGore._x(m, "restos_bloody_axe", _mundo(r, W - 0.12, 2.2, 1.1), -PI * 0.5)
+	if not junto_tablero.call(_mundo(r, W - 0.12, 2.2, 1.1)):
+		ZarekGore._x(m, "restos_bloody_axe", _mundo(r, W - 0.12, 2.2, 1.1), -PI * 0.5)
 	# su infancia: el oso de peluche, el caballito y una foto de su madre en la mesilla
 	_en(r, "painted_wooden_nightstand", 2.4, D - 0.4, PI)
 	_en(r, "obj_craft_teddy_bear_photogramme", 2.4, D - 0.4, PI + 0.3, 0.9, 0.62, false)
 	_en(r, "d_fotos_familia", 2.7, D - 0.38, PI, 1.0, 0.62, false)
 	_en(r, "jugu_rocking_horse", W - 1.4, D - 1.4, -2.4, 0.9)
 	# delantal de carnicero colgado, cadenas y un cubo
-	_en(r, "ropa_apron", W - 0.15, 5.4, -PI * 0.5, 1.0, 0.9, false)
+	if not junto_tablero.call(_mundo(r, W - 0.15, 5.4, 0.9)):
+		_en(r, "ropa_apron", W - 0.15, 5.4, -PI * 0.5, 1.0, 0.9, false)
 	ZarekGore._x(m, "tortura_rusty_chains", _mundo(r, W - 1.6, 6.4), 0.4)
 	ZarekGore._cubo_sangre(m, _mundo(r, 1.4, D - 1.2))
 	_en(r, "GothicCabinet_01", 0.6, D - 1.6, PI * 0.5)

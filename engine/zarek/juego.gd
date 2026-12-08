@@ -900,8 +900,8 @@ void fragment() {
 	lbl_pos = _label("", 15, Color(0.75, 0.95, 1.0))
 	lbl_pos.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	lbl_pos.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_pos.position = Vector2(-380, -30)
-	lbl_pos.size = Vector2(760, 24)
+	lbl_pos.position = Vector2(-460, -50)
+	lbl_pos.size = Vector2(920, 46)
 	lbl_pos.visible = false
 	ui.add_child(lbl_pos)
 	lbl_prompt = _label("", 22, Color(1, 0.92, 0.75))
@@ -1128,7 +1128,7 @@ func _update_hud() -> void:
 			var sala := String(mansion.rooms[ri].name) if ri >= 0 else mansion.room_name(pp).capitalize()
 			var pl: String = ZarekDiario.NOMBRE_PLANTA.get(mansion.level_of(pp.y + 0.5), "fuera") if ri >= 0 else "fuera"
 			var f := player.look_dir()
-			lbl_pos.text = "MODO EXPLORAR · %s · %s · x %.1f  y %.1f  z %.1f · mira %d°" % [sala, pl, pp.x, pp.y, pp.z, int(fposmod(rad_to_deg(atan2(f.x, -f.z)), 360.0))]
+			lbl_pos.text = "MODO EXPLORAR · casa %d · %s · %s · x %.1f  y %.1f  z %.1f · mira %d°\n%s" % [mansion.partida_seed, sala, pl, pp.x, pp.y, pp.z, int(fposmod(rad_to_deg(atan2(f.x, -f.z)), 360.0)), _exp_apunta()]
 	bar_san.value = sanity
 	bar_bat.value = battery
 	lbl_salt.text = "Bengalas: %d   Tablones: %d   Objetos: %d/%d   Secretos: %d/%d" % [salt, tablones, seals, mansion.seals.size(), ZarekSecretos.cuantos(), ZarekSecretos.TOTAL]
@@ -1280,6 +1280,124 @@ func _explorar() -> void:
 	lbl_pos.visible = true
 	print("ZAREK modo explorar")
 	message("MODO EXPLORAR: Damián y la madre no están y no se puede morir.\nAbre el DIARIO → MAPA y toca una sala para ir a ella. Si ves un fallo, haz una captura de pantalla.", 8.0)
+
+## Modo EXPLORAR: qué hay en el centro de la pantalla, para que cada captura diga qué objeto falla y dónde está.
+## Las cajas de todo lo que se ve (menos muros y suelos) se guardan por celdas de 4 m al entrar en el modo.
+var _exp_cajas := {}
+var _exp_listo := false
+
+func _exp_nombre(n: Node) -> String:
+	# el modelo que lo contiene (y el de fuera, si va encima o dentro de otro) o, si es una pieza hecha por código,
+	# el primer nombre con sentido
+	var propio := ""
+	var dentro := ""
+	var fuera := ""
+	var q: Node = n
+	while q and q != mansion:
+		if q is Node3D and (q as Node3D).scene_file_path.ends_with(".glb"):
+			var b := (q as Node3D).scene_file_path.get_file().get_basename()
+			if dentro == "":
+				dentro = b
+			fuera = b
+		elif propio == "" and dentro == "" and not _exp_auto(q):
+			propio = String(q.name)
+		q = q.get_parent()
+	if propio != "" and dentro != "":
+		return propio + " en " + dentro
+	if dentro != "":
+		return dentro if fuera == dentro else dentro + " en " + fuera
+	if propio != "":
+		return propio
+	return _exp_pieza(n)
+
+## Una pieza hecha por código sin nombre: su forma, medidas y textura (con eso se encuentra en el código)
+func _exp_pieza(n: Node) -> String:
+	var mi := n as MeshInstance3D
+	if mi == null or mi.mesh == null:
+		var cs := n.find_child("*", false, false) if n else null
+		return "pieza " + (n.get_class() if n else "?") if cs == null else "pieza " + n.get_class()
+	var forma := mi.mesh.get_class().replace("Mesh", "").to_lower()
+	var tam := mi.get_aabb().size * mi.global_basis.get_scale()
+	var tex := ""
+	var mat := mi.material_override if mi.material_override else mi.mesh.surface_get_material(0)
+	if mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture:
+		tex = (mat as StandardMaterial3D).albedo_texture.resource_path.get_file().get_basename()
+	if tex == "" and mat:
+		tex = mat.resource_name
+	return "pieza %s %.2f×%.2f×%.2f%s" % [forma, tam.x, tam.y, tam.z, (" " + tex) if tex != "" else ""]
+
+func _exp_auto(q: Node) -> bool:
+	if q.owner != null and q.owner is Node3D and (q.owner as Node3D).scene_file_path.ends_with(".glb"):
+		return true   # una pieza de dentro de un modelo
+	var nm := String(q.name)
+	return nm.begins_with("@") or nm.begins_with("Mesh") or nm.begins_with("Static") or nm.begins_with("Collision") \
+			or nm.begins_with("Area") or nm.begins_with("Node3D")
+
+func _exp_preparar() -> void:
+	_exp_cajas.clear()
+	for c in mansion.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree() or mi.material_override == mansion._sombra_mat:
+			continue
+		var ab: AABB = mi.global_transform * mi.get_aabb()
+		if ab.size.x > 5.0 or ab.size.y > 4.5 or ab.size.z > 5.0:
+			continue   # muros, suelos y piezas fusionadas
+		var e := [ab, _exp_nombre(mi)]
+		for cx in range(int(floor(ab.position.x / 4.0)), int(floor(ab.end.x / 4.0)) + 1):
+			for cz in range(int(floor(ab.position.z / 4.0)), int(floor(ab.end.z / 4.0)) + 1):
+				var k := Vector2i(cx, cz)
+				if not _exp_cajas.has(k):
+					_exp_cajas[k] = []
+				(_exp_cajas[k] as Array).append(e)
+	_exp_listo = true
+
+func _exp_apunta() -> String:
+	if not _exp_listo:
+		_exp_preparar()
+	var cam := player.camera
+	var o := cam.global_position
+	var d := -cam.global_basis.z
+	var lejos := 14.0
+	var q := PhysicsRayQueryParameters3D.create(o, o + d * lejos)
+	q.exclude = [player.get_rid()]
+	var h := player.get_world_3d().direct_space_state.intersect_ray(q)
+	var dist := lejos
+	var nombre := ""
+	var punto := o + d * lejos
+	if not h.is_empty():
+		punto = h.position
+		dist = o.distance_to(punto)
+		nombre = _exp_nombre(h.collider)
+		if nombre.begins_with("pieza "):
+			var nrm: Vector3 = h.normal
+			nombre = "el suelo" if nrm.y > 0.7 else ("el techo" if nrm.y < -0.7 else "una pared")
+	# lo más pequeño que corta el rayo antes de lo que choca (platos, velas, telarañas… no chocan)
+	var celdas := {}
+	var t := 0.0
+	while t <= dist + 0.1:
+		var p := o + d * t
+		celdas[Vector2i(int(floor(p.x / 4.0)), int(floor(p.z / 4.0)))] = true
+		t += 1.0
+	var mejor_v := INF
+	for k in celdas:
+		for e in _exp_cajas.get(k, []):
+			var ab: AABB = e[0]
+			if ab.has_point(o):
+				continue
+			var hit = ab.intersects_ray(o, d)
+			if hit == null:
+				continue
+			var dd := o.distance_to(hit)
+			if dd > dist + 0.05:
+				continue
+			var v := maxf(ab.size.x, 0.02) * maxf(ab.size.y, 0.02) * maxf(ab.size.z, 0.02)
+			if v < mejor_v and v < 3.0:
+				mejor_v = v
+				nombre = String(e[1])
+				punto = hit
+	if nombre == "":
+		return "apunta a: nada"
+	return "apunta a: %s · a %.1f m · x %.1f  y %.1f  z %.1f" % [nombre, o.distance_to(punto), punto.x, punto.y, punto.z]
 
 ## Modo EXPLORAR: lleva a Sofía al punto tocado en el mapa: dentro de una sala, al sitio andable más cercano de esa
 ## sala (si no, a uno cualquiera de ella); fuera, al suelo (con la navegación si la hay, si no con un rayo).
@@ -3038,6 +3156,8 @@ func _registro_tick(delta: float) -> void:
 		if _t_reg >= 0.9:
 			_reg_hold = {}
 			accion_fin()
+			if ZarekRegistro.sabana_de(x.nodo):
+				sound_at("cortina" if ZarekSonido.hay("cortina") else "armario", (x.pos as Vector3) + Vector3(0, 0.8, 0), -6.0)
 			var abierto := ZarekRegistro.abrir(mansion, x, player.camera.global_position if player.camera else Vector3.ZERO)
 			if brazos:
 				brazos.accion("cajon")

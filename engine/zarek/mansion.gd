@@ -5442,6 +5442,9 @@ func _porch(r: Rect2) -> void:
 	l.position = Vector3(c.x, 3.2, r.position.y + 0.8)
 	add_child(l)
 	cyl(0.12, 0.12, 0.35, l.position, _mat.ventana_luz, self, 8)
+	# colgado del techo del porche con una varilla (antes quedaba a 20 cm del techo, en el aire)
+	cyl(0.015, 0.015, 0.22, l.position + Vector3(0, 0.285, 0), _mat.metal, self, 6)
+	cyl(0.14, 0.12, 0.05, l.position + Vector3(0, 0.2, 0), _mat.metal, self, 10)
 
 func _trees(W: float, H: float) -> void:
 	var avoid: Array = []
@@ -6456,6 +6459,9 @@ func _wardrobe(pos: Vector3, back_fijo := Vector3.ZERO) -> void:
 	var n := Node3D.new()
 	n.position = wpos
 	n.rotation.y = atan2(-back.x, -back.z)
+	# lo de dentro (ropa, perchas, zapatos) es parte del armario: la limpieza no lo mueve ni lo quita suelto (al
+	# sacar una prenda de un muro, el sitio del escondite se movía con ella y quedaba dentro del mueble)
+	n.set_meta("armario", true)
 	add_child(n)
 	# cuerpo hueco (por dentro se ve el armario de verdad cuando te escondes); el choque sigue siendo un bloque
 	var macizo := box(Vector3(1.6, 2.5, 0.85), Vector3(0, 1.25, 0), _mat.madera, true, n)
@@ -7770,7 +7776,8 @@ func _decorate() -> void:
 			lp.light_energy = 0.6 if t != "sotano" else 0.4
 			lp.position = Vector3(rect.position.x + 0.5, y + 2.4, c.z)
 			_house.add_child(lp)
-			cyl(0.06, 0.1, 0.3, lp.position, _mat.ventana_luz, null, 8)
+			# (sin pieza que brille: era un cilindro luminoso a medio metro de la pared, sin nada que lo sujetara: la
+			# «bombilla flotando en el aire» del usuario)
 
 # ---------------- muebles reales (Poly Haven, CC0) ----------------
 var _props := {}
@@ -8891,6 +8898,50 @@ func _es_escondite(ab: AABB) -> bool:
 			return true
 	return false
 
+## Lo que nunca se quita por su nombre (objetos de la historia, luces, cortinas, puertas…).
+func _fijo_por_nombre(nombre: String) -> bool:
+	for k in NO_QUITAR_EMPIEZA:
+		if nombre.begins_with(k):
+			return true
+	for k in NO_QUITAR_CONTIENE + SIEMPRE_FIJOS:
+		if nombre.to_lower().contains(k):
+			return true
+	return false
+
+## Huellas en planta de los armarios-escondite (el mueble de código y el sitio de delante para entrar) a la altura y,
+## para no poner nada encima: el decorado solo miraba la distancia al sitio de entrar (1 m delante del mueble) y
+## dejaba relojes, estanterías y otros armarios metidos en el cuerpo del armario.
+func huellas_armarios(y: float, delante := 1.3) -> Array:
+	var r := []
+	for w in wardrobes:
+		if w.has("tipo"):
+			continue   # cortinas, camas, bañeras…: son otra cosa
+		var pos: Vector3 = w.pos
+		var ins: Vector3 = w.inside
+		if absf(pos.y - y) > 1.5:
+			continue
+		var f := Vector3(pos.x - ins.x, 0, pos.z - ins.z)
+		if f.length() < 0.01:
+			continue
+		f = f.normalized()
+		var wpos := ins - f * 0.05
+		var largo := 0.425 + delante
+		var c := wpos + f * (delante - 0.425) * 0.5
+		if absf(f.x) > 0.5:
+			r.append(Rect2(c.x - largo * 0.5, c.z - 0.85, largo, 1.7))
+		else:
+			r.append(Rect2(c.x - 0.85, c.z - largo * 0.5, 1.7, largo))
+	return r
+
+## ¿Va dentro de un armario-escondite (la ropa colgada de su barra, los zapatos)?
+func _en_armario(n: Node) -> bool:
+	var q := n.get_parent()
+	while q and q != self:
+		if q.has_meta("armario"):
+			return true
+		q = q.get_parent()
+	return false
+
 ## Si el mueble que se mueve es un escondite (armario, cama…), su sitio apuntado se mueve con él.
 func _mover_escondite(ab: AABB, d: Vector3) -> void:
 	var caja := ab.grow(0.25)
@@ -8910,7 +8961,7 @@ func _raices_glb(solo_visibles := true) -> Array:
 		var dueño := n.get_parent()
 		var anidado := false
 		while dueño and dueño != self:
-			if dueño is Node3D and (dueño as Node3D).scene_file_path.ends_with(".glb"):
+			if (dueño is Node3D and (dueño as Node3D).scene_file_path.ends_with(".glb")) or dueño.has_meta("armario"):
 				anidado = true
 				break
 			dueño = dueño.get_parent()
@@ -9356,7 +9407,7 @@ func quitar_colgados_al_aire() -> int:
 				break
 		if not es or nombre.contains("grandfather") or nombre.contains("floor") or nombre.contains("stand"):
 			continue
-		if not inside_house(n.global_position):
+		if not inside_house(n.global_position) or _en_armario(n):
 			continue
 		var ab := _caja_mallas(n)
 		if ab.size == Vector3.ZERO:
@@ -9418,6 +9469,12 @@ func resolver_cruces() -> void:
 	for e in todos:
 		if (e[1] as AABB).get_volume() >= 0.01:
 			lista.append([e[0], e[1], e[3], e[2]])
+	# los armarios-escondite de código (no son modelos): fijos, y lo que se les mete dentro sale (un reloj de pie,
+	# una estantería u otro armario dentro del cuerpo del armario)
+	for c in find_children("*", "Node3D", true, false):
+		if c.has_meta("armario") and (c as Node3D).is_visible_in_tree():
+			var abw: AABB = (c as Node3D).global_transform * AABB(Vector3(-0.8, 0.0, -0.425), Vector3(1.6, 2.5, 0.85))
+			lista.append([c, abw, true, "armario_escondite"])
 	# rejilla de 2 m para no comparar todo con todo; en altura, todas las franjas de 3 m que ocupa la caja (antes
 	# solo la de la base: un mueble que empezaba 1 mm bajo el suelo caía en otra franja y nunca se comparaba con
 	# lo que empezaba en el suelo: un armario delante de la chimenea del comedor, un globo dentro de la de la
@@ -9437,8 +9494,8 @@ func resolver_cruces() -> void:
 	# lo que sostiene algo de la historia (una nota, un objeto que se coge, algo fijo encima) no se quita
 	var sitios := _sitios_historia(false)
 	var protegido := {}
-	var es_protegido := func(i: int) -> bool:
-		if bool(lista[i][2]):
+	var sostiene_historia := func(i: int) -> bool:
+		if String(lista[i][3]) == "armario_escondite":
 			return true
 		if not protegido.has(i):
 			var ab: AABB = lista[i][1]
@@ -9462,6 +9519,8 @@ func resolver_cruces() -> void:
 							break
 			protegido[i] = p
 		return protegido[i]
+	var es_protegido := func(i: int) -> bool:
+		return bool(lista[i][2]) or sostiene_historia.call(i)
 	var ver := OS.get_environment("VER_CRUCES") != ""
 	var fuera := {}
 	var vistos := {}
@@ -9481,6 +9540,27 @@ func resolver_cruces() -> void:
 					continue
 				var inter := a.intersection(b)
 				if inter.size.y < 0.12:
+					continue
+				# con un armario-escondite basta con que se meta un poco: sale lo otro, salvo lo que es de la
+				# historia por su nombre o sostiene algo de la historia (y dos armarios no se tocan)
+				var wa := String(lista[i][3]) == "armario_escondite"
+				var wb := String(lista[j][3]) == "armario_escondite"
+				if wa != wb:
+					var otro := j if wa else i
+					if wa and wb:
+						continue
+					if inter.size.x < 0.06 or inter.size.z < 0.06 or inter.size.y < 0.25:
+						continue
+					var nom_o := String(lista[otro][3])
+					if not nom_o.contains("cortina") and (_fijo_por_nombre(nom_o) or sostiene_historia.call(otro)):
+						if ver:
+							print("CRUCE con armario sin quitar: ", nom_o, " @", inter.get_center())
+						continue
+					if ver:
+						print("CRUCE quitado ", nom_o, " (dentro de un armario-escondite) @", inter.get_center())
+					fuera[otro] = true
+					continue
+				elif wa and wb:
 					continue
 				var menor := minf(a.get_volume(), b.get_volume())
 				if inter.get_volume() < menor * 0.3:

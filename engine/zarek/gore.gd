@@ -423,8 +423,16 @@ static func _despensa(m: ZarekMansion) -> void:
 		if rc.size.y > rc.size.x:
 			barra.rotation.y = PI * 0.5
 		var n := 4 if nombre == "Despensa" else 3
+		# ningún gancho delante de un armario-escondite ni encima de él (un cordero colgaba dentro del armario)
+		var huellas := m.huellas_armarios(float(r.y), 0.9)
 		for k in n:
 			var p := a.lerp(b, (k + 0.5) / float(n))
+			var junto_armario := false
+			for h in huellas:
+				if (h as Rect2).grow(0.4).has_point(Vector2(p.x, p.z)):
+					junto_armario = true
+			if junto_armario:
+				continue
 			var punta := _gancho(m, p, y, 0.2)
 			if k % 2 == 0:
 				_colgado(m, "cerdo_lamb_in_carcass", punta + Vector3(0, 0.1, 0), 1.2, _rng.randf_range(-0.4, 0.4))

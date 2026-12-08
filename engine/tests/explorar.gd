@@ -96,5 +96,24 @@ func _ready() -> void:
 		for k in 12:
 			await get_tree().physics_frame
 		_ok(m.room_name(g.player.global_position + Vector3(0, 0.3, 0)) == "cocina", "tocar la cocina en el mapa lleva a la cocina (" + m.room_name(g.player.global_position + Vector3(0, 0.3, 0)) + ")")
+	# la línea de abajo dice la casa y lo que hay en el centro de la pantalla (mirando a la mesa del comedor)
+	var com := m._sala_por_nombre("Comedor formal")
+	g.ir_a_punto(Vector3((com.rect as Rect2).get_center().x, 0.0, (com.rect as Rect2).get_center().y), int(com.id))
+	for k in 12:
+		await get_tree().physics_frame
+	g.player.set_look(0.0, -0.6)
+	var t1 := Time.get_ticks_msec()
+	g._t_lbl_pos = 0.0
+	g._update_hud()
+	print("  apunta (%d ms la primera vez): %s" % [Time.get_ticks_msec() - t1, g.lbl_pos.text.replace("\n", " | ")])
+	for mira in [[0.0, -0.75], [1.57, -0.5], [3.14, -0.5], [-1.57, -0.4], [0.6, -0.9]]:
+		g.player.set_look(mira[0], mira[1])
+		await get_tree().physics_frame
+		print("  apunta ", mira, ": ", g._exp_apunta())
+	t1 = Time.get_ticks_usec()
+	for k in 20:
+		g._exp_apunta()
+	print("  apunta: %.2f ms cada vez" % ((Time.get_ticks_usec() - t1) / 20000.0))
+	_ok(g.lbl_pos.text.contains("casa ") and g.lbl_pos.text.contains("apunta a:"), "la línea de abajo dice la casa y lo que se mira")
 	print("EXPLORAR OK" if fallos == 0 else "EXPLORAR: %d fallos" % fallos)
 	get_tree().quit()

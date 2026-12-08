@@ -82,6 +82,11 @@ static func aplicar(m: ZarekMansion) -> void:
 		if false and t in ["salon"]:
 			_planta_muerta(m, r, rng)
 	# 6) la capa de 1974: lo que la familia usaba la última noche
+	# (las cajas de todos los muebles, para no poner la mesita dentro de uno: una quedó metida en una estantería
+	# del estudio, que no cuelga de _house)
+	_cajas_1974.clear()
+	for e in m._raices_glb(true):
+		_cajas_1974.append(e[1])
 	for sala in OBJETOS_1974:
 		var r := m._sala_por_nombre(sala)
 		if r.is_empty():
@@ -534,6 +539,8 @@ const OBJETOS_1974 := {
 const GIRO_1974 := {"d_tele_madera": PI}
 const ESCALA_1974 := {"d_tocadiscos_maleta": 1.7}
 
+static var _cajas_1974: Array = []
+
 static func _sobre_mesa(m: ZarekMansion, r: Dictionary, objeto: String, rng: RandomNumberGenerator) -> void:
 	var en_suelo := objeto.begins_with("suelo:")
 	var nombre := objeto.trim_prefix("suelo:")
@@ -568,6 +575,11 @@ static func _sobre_mesa(m: ZarekMansion, r: Dictionary, objeto: String, rng: Ran
 			if n is Node3D and (n as Node3D).scene_file_path != "" and ((n as Node3D).global_position - donde).length() < 1.0:
 				libre = false
 				break
+		var huella := AABB(donde - Vector3(0.6, -0.05, 0.6), Vector3(1.2, 1.0, 1.2))
+		for ab: AABB in _cajas_1974:
+			if ab.intersects(huella):
+				libre = false
+				break
 		if not libre:
 			continue
 		var yaw := atan2(-fuera.x, -fuera.z) + float(GIRO_1974.get(nombre, 0.0)) + rng.randf_range(-0.25, 0.25)
@@ -578,6 +590,7 @@ static func _sobre_mesa(m: ZarekMansion, r: Dictionary, objeto: String, rng: Ran
 				continue
 			alto = m._caja_mallas(mesa).end.y - y
 		var o := m._prop(nombre, donde + Vector3(0, alto + 0.005, 0), yaw, float(ESCALA_1974.get(nombre, 1.0)), en_suelo)
+		_cajas_1974.append(AABB(donde - Vector3(0.5, 0, 0.5), Vector3(1.0, 1.0, 1.0)))
 		if o:
 			if nombre == "d_foto_rota":
 				o.position = donde + fuera * 0.1

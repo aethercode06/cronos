@@ -90,6 +90,12 @@ func _ready() -> void:
 			var nb: Node = props[j][2]
 			if na.is_ancestor_of(nb) or nb.is_ancestor_of(na):
 				continue
+			# la ropa colgada dentro de un armario-escondite se toca entre sí (va en la misma barra)
+			if m._en_armario(na) and m._en_armario(nb):
+				continue
+			# la caja de una hoja de puerta abierta (girada) es mucho más grande que la hoja: eso lo mira _hoja_choca
+			if String(props[i][0]).begins_with("p_") or String(props[j][0]).begins_with("p_"):
+				continue
 			if props[i][0] == props[j][0] and inter.get_volume() > menor * 0.9:
 				print("AUD DUP ", props[i][0], "  A=", (props[i][2] as Node).get_path(), " pos ", (props[i][2] as Node3D).global_position, "  B=", (props[j][2] as Node).get_path(), " pos ", (props[j][2] as Node3D).global_position, " pA=", (props[i][2] as Node).get_parent().get_class(), " pB=", (props[j][2] as Node).get_parent().get_class())
 			if inter.get_volume() > menor * 0.35:
@@ -248,6 +254,15 @@ func _colgado(ab: AABB) -> bool:
 	var g2 := ab.grow(0.12)
 	for w in muros:
 		if (w as AABB).intersects(g2):
+			return true
+	# (y si el muro no es una caja de código —muros fusionados, la hoja de la puerta para los llamadores—, un rayo)
+	var esp := m.get_world_3d().direct_space_state
+	var c := ab.get_center()
+	for d in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+		var media: float = (ab.size.x if d.x != 0.0 else ab.size.z) * 0.5
+		var q := PhysicsRayQueryParameters3D.create(c, c + d * (media + 0.15))
+		q.collision_mask = 1 | 2
+		if not esp.intersect_ray(q).is_empty():
 			return true
 	return false
 

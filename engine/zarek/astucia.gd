@@ -236,6 +236,11 @@ func _retratos(rng: RandomNumberGenerator) -> void:
 func _escondites() -> void:
 	# tras las cortinas largas de las ventanas (salones, comedor, dormitorios; no en el sótano)
 	var n_cort := 0
+	# las cortinas que quedan de verdad en las ventanas (la limpieza quita las que cruzaban un armario)
+	var cortinas: Array[Vector3] = []
+	for cn in m.find_children("*", "Node3D", true, false):
+		if (cn as Node3D).scene_file_path.get_file().begins_with("cortina") and (cn as Node3D).is_visible_in_tree():
+			cortinas.append((cn as Node3D).global_position)
 	for w in m.ventanas_info:
 		if n_cort >= 8 or w.get("tapiada", false):
 			continue
@@ -244,11 +249,29 @@ func _escondites() -> void:
 		if inward == Vector3.ZERO or m.level_of(c.y + 0.3) < 0:
 			continue
 		var id := m.room_at(c + inward * 1.2 + Vector3(0, 0.5, 0))
-		if id < 0 or not (String(m.rooms[id].type) in ["salon", "dormitorio", "comedor", "biblioteca", "estudio"]):
+		# (los tipos de sala del plano de ahora: «sala» son salones, comedor, biblioteca, estudio…; antes la lista
+		# usaba los tipos viejos y solo valían los dormitorios)
+		if id < 0 or not (String(m.rooms[id].type) in ["sala", "dormitorio", "epicentro", "salon", "comedor", "biblioteca", "estudio"]):
 			continue
 		var fuera := c + inward * 1.25
 		var ver := OS.get_environment("VER_CORTINAS") != ""
-		if m.wardrobe_near(fuera, 1.5).size() > 0 or m._sobre_escalera(c + inward * 0.6, 0.3):
+		var con_cortina := false
+		for cp in cortinas:
+			if absf(cp.y - c.y) < 1.5 and Vector2(cp.x - c.x, cp.z - c.z).length() < 1.3:
+				con_cortina = true
+				break
+		if not con_cortina:
+			if ver: print("CORTINA_NO sin cortina ", c, " ", m.rooms[id].name)
+			continue
+		# (cerca de otro escondite: de un armario o de otra cortina, 1,5 m; de una cama o una bañera basta con 0,9)
+		var junto := false
+		for w2 in m.wardrobes:
+			var p2: Vector3 = w2.pos
+			var lejos := 1.5 if String(w2.get("tipo", "armario")) in ["armario", "cortina"] else 0.9
+			if absf(p2.y - fuera.y) < 1.5 and Vector2(p2.x - fuera.x, p2.z - fuera.z).length() < lejos:
+				junto = true
+				break
+		if junto or m._sobre_escalera(c + inward * 0.6, 0.3):
 			if ver: print("CORTINA_NO escondite/escalera ", c, " ", m.rooms[id].name)
 			continue   # (junto a una escalera la ventana no lleva cortinas)
 		# delante de la cortina tiene que haber sitio para ponerse (y detrás, para meterse)
