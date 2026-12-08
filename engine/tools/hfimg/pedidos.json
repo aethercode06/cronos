@@ -1,26 +1,18 @@
 [
  {
-  "nombre": "damian_g",
-  "w": 768,
-  "h": 1344,
-  "seed": 127,
+  "nombre": "victimas_corcho_a",
+  "w": 1024,
+  "h": 768,
+  "seed": 7,
   "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "dark horror character concept art. His face is completely hidden behind a black stitched leather mask, tight and shiny with grime, crude cross stitches, empty black eye holes with no visible eyes. Only his mouth shows through a ragged hole in the mask: rotten broken black and yellow teeth, swollen gums, drool. He is a grotesque disgusting obese giant man 2 meters tall, huge hairy fat belly, thick heavy arms, hunched posture, filthy stained ragged denim overalls covered in dried blood and mud, no shirt, pale dirty sweaty skin with sores, no tattoos, barefoot with filthy feet and black toenails, bald scalp with long greasy matted black hair hanging from the sides and back, holding a rusty meat cleaver, standing in a pitch dark rotting victorian mansion corridor lit only by a weak flashlight, deep shadows, very dark mood, horror video game character design, photorealistic, highly detailed, cinematic"
+  "prompt": "photograph taken with a harsh on-camera flash in a pitch dark room: an old cork board with a dark wooden frame, completely covered with dozens of pinned instant polaroid photographs of different missing people, ordinary snapshot portraits of men and women of different ages taken outdoors at night, some polaroids crossed out with a red marker X, rusty thumbtacks, faded handwritten dates under the photos, a few yellowed newspaper clippings, dirt and old stains, creepy hunter trophy wall, realistic photo, high detail, straight front view, the cork board fills the whole image edge to edge"
  },
  {
-  "nombre": "damian_h",
-  "w": 768,
-  "h": 1344,
-  "seed": 127,
+  "nombre": "victimas_corcho_b",
+  "w": 1024,
+  "h": 768,
+  "seed": 31,
   "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "dark horror character concept art. His face is completely hidden behind a rusty dented iron mask bolted together, blackened with soot and dried blood, narrow dark eye slits. Only his mouth shows through a ragged hole in the mask: rotten broken black and yellow teeth, swollen gums, drool. He is a grotesque disgusting obese giant man 2 meters tall, huge hairy fat belly, thick heavy arms, hunched posture, filthy stained ragged denim overalls covered in dried blood and mud, no shirt, pale dirty sweaty skin with sores, no tattoos, barefoot with filthy feet and black toenails, bald scalp with long greasy matted black hair hanging from the sides and back, holding a rusty meat cleaver, standing in a pitch dark rotting victorian mansion corridor lit only by a weak flashlight, deep shadows, very dark mood, horror video game character design, photorealistic, highly detailed, cinematic"
- },
- {
-  "nombre": "damian_i",
-  "w": 768,
-  "h": 1344,
-  "seed": 127,
-  "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "dark horror character concept art. His face is completely hidden behind a mask made of dried black rotting animal hide stretched and sewn over his face with wire, deep sunken black eye holes. Only his mouth shows through a ragged hole in the mask: rotten broken black and yellow teeth, swollen gums, drool. He is a grotesque disgusting obese giant man 2 meters tall, huge hairy fat belly, thick heavy arms, hunched posture, filthy stained ragged denim overalls covered in dried blood and mud, no shirt, pale dirty sweaty skin with sores, no tattoos, barefoot with filthy feet and black toenails, bald scalp with long greasy matted black hair hanging from the sides and back, holding a rusty meat cleaver, standing in a pitch dark rotting victorian mansion corridor lit only by a weak flashlight, deep shadows, very dark mood, horror video game character design, photorealistic, highly detailed, cinematic"
+  "prompt": "close front view of a dirty cork board in a dark abandoned house lit by a flashlight, covered edge to edge with pinned old polaroid photos of strangers, faces of men and women in casual clothes photographed with a flash at night in a forest, several photos crossed out with a thick red X, pins, handwritten dates in pen on the white borders, water stains, horror, realistic photograph, highly detailed, no people in the room, the board fills the entire frame"
  }
 ]
