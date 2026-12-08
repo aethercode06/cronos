@@ -1,0 +1,5 @@
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":12.8,"estado":"juego","foto":"001_ronda.jpg","furia":0.0,"linterna":true,"pos":[92.4,0.0,78.0],"render_ms":25185,"sala":"biblioteca","t":6.0}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":16.2,"estado":"juego","foto":"002_ronda.jpg","furia":0.0,"linterna":true,"pos":[120.0,0.0,78.0],"render_ms":20562,"sala":"cuarto de servicio","t":12.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":16.9,"estado":"juego","foto":"003_ronda.jpg","furia":0.0,"linterna":true,"pos":[94.8,0.0,92.4],"render_ms":59236,"sala":"pasillo de la torre","t":18.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":19.4,"estado":"juego","foto":"004_ronda.jpg","furia":0.0,"linterna":true,"pos":[98.4,0.0,97.2],"render_ms":25362,"sala":"sala de las mañanas","t":24.1}
+{"agachada":false,"damian_en_pantalla":false,"damian_estado":"DORMANT","damian_m":20.3,"estado":"juego","foto":"005_ronda.jpg","furia":0.0,"linterna":true,"pos":[112.8,0.0,97.2],"render_ms":29364,"sala":"despensa","t":30.1}
