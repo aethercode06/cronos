@@ -1,34 +1,79 @@
 {
- "_nota": "puertas reales de madera para la casa de Zarek (dic 2026)",
- "puertas": {
+ "_nota": "casa de la foto (dic 2026): coche oxidado, valla rota, árboles muertos grandes",
+ "coche_viejo": {
   "k": [
-   "wooden door",
-   "old door",
-   "victorian door",
-   "interior door",
-   "door with frame",
-   "panel door",
-   "antique door",
-   "medieval door",
-   "house door",
-   "wood door"
+   "rusty car",
+   "abandoned car",
+   "old rusty car",
+   "car wreck",
+   "vintage car",
+   "old sedan",
+   "1950s car",
+   "rusted car",
+   "derelict car",
+   "classic car"
   ],
   "no": [
    "low poly",
    "lowpoly",
    "cartoon",
    "stylized",
-   "sci-fi",
-   "scifi",
-   "garage",
-   "car door",
-   "fridge",
    "toy",
    "minecraft",
    "pixel",
-   "space"
+   "sci-fi",
+   "race",
+   "formula",
+   "lego"
   ],
   "n": 60,
-  "max_caras": 60000
+  "max_caras": 120000
+ },
+ "valla_rota": {
+  "k": [
+   "broken fence",
+   "wooden fence",
+   "old fence",
+   "rustic fence",
+   "farm fence",
+   "rail fence",
+   "fence post"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "minecraft",
+   "pixel",
+   "metal",
+   "chain"
+  ],
+  "n": 40,
+  "max_caras": 40000
+ },
+ "arbol_muerto": {
+  "k": [
+   "dead tree",
+   "bare tree",
+   "dead oak",
+   "leafless tree",
+   "spooky tree",
+   "old tree",
+   "tree trunk"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "minecraft",
+   "pixel",
+   "christmas"
+  ],
+  "n": 40,
+  "max_caras": 150000
  }
 }
