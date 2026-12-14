@@ -1,1 +1,52 @@
-{"damian": {"ids": ["Carpet014", "Carpet015", "Fabric023", "Fabric069", "Fabric066"], "res": "2K"}}
+{
+ "suelo_bosque": {
+  "q": "forest floor",
+  "n": 4,
+  "res": "2K"
+ },
+ "barro": {
+  "q": "mud",
+  "n": 3,
+  "res": "2K"
+ },
+ "hierba_seca": {
+  "q": "dry grass",
+  "n": 3,
+  "res": "2K"
+ },
+ "hojas": {
+  "q": "leaves",
+  "n": 3,
+  "res": "2K"
+ },
+ "tablas_fachada": {
+  "q": "wood siding",
+  "n": 4,
+  "res": "2K"
+ },
+ "madera_pintada": {
+  "q": "painted wood",
+  "n": 4,
+  "res": "2K"
+ },
+ "ladrillo": {
+  "q": "bricks",
+  "n": 6,
+  "res": "2K"
+ },
+ "pizarra": {
+  "q": "roofing tiles",
+  "n": 5,
+  "res": "2K"
+ },
+ "corteza": {
+  "q": "bark",
+  "n": 5,
+  "res": "2K"
+ },
+ "musgo": {
+  "q": "moss",
+  "n": 2,
+  "res": "2K"
+ }
+}
