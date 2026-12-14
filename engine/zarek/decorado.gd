@@ -1702,7 +1702,12 @@ func _viguetas(r: Dictionary) -> void:
 			var t2: Rect2 = tr
 			if maxf(t2.size.x, t2.size.y) < 0.4 or minf(t2.size.x, t2.size.y) < 0.1:
 				continue
-			m.box(Vector3(t2.size.x, 0.22, t2.size.y), Vector3(t2.get_center().x, top - 0.11, t2.get_center().y), m._mat.madera, false, null, true)
+			# vigueta labrada a azuela, modelada en Blender (tools/kit/kit_casa.py), estirada a lo largo
+			var c := t2.get_center()
+			if t2.size.x >= t2.size.y:
+				m.kit("vigueta", Vector3(t2.position.x, top, c.y), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(t2.size.x, 1, 1), {"madera": m._mat.madera}, true)
+			else:
+				m.kit("vigueta", Vector3(c.x, top, t2.position.y), Vector3.BACK, Vector3.UP, Vector3.LEFT, Vector3(t2.size.y, 1, 1), {"madera": m._mat.madera}, true)
 
 func _pasillo_sotano(r: Dictionary) -> void:
 	var W: float = r.rect.size.x
@@ -2427,12 +2432,13 @@ func _mats_mesa() -> void:
 	_m_copa.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 ## Mantel de hilo: tapa y faldones que caen por los cuatro lados. Con «padre», en su espacio (va con él).
+## Modelado en Blender a la medida de la mesa de comedor (2,316 × 1,45 m con la caída de 32 cm y pliegues): aquí
+## solo se ajusta si la mesa fuera de otra medida.
 func _mantel(c: Vector3, tam: Vector2, padre: Node3D = null) -> void:
-	var caida := 0.32
-	m.box(Vector3(tam.x, 0.006, tam.y), c + Vector3(0, 0.003, 0), m._mat.sabana, false, padre, false)
-	for sgn in [-1.0, 1.0]:
-		m.box(Vector3(tam.x, caida, 0.008), c + Vector3(0, -caida * 0.5, sgn * tam.y * 0.5), m._mat.sabana, false, padre, false)
-		m.box(Vector3(0.008, caida, tam.y), c + Vector3(sgn * tam.x * 0.5, -caida * 0.5, 0), m._mat.sabana, false, padre, false)
+	if tam.x >= tam.y:
+		m.kit("mantel", c, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(tam.x / 2.316, 1.0, tam.y / 1.45), {"tela": m._mat.sabana}, false, padre)
+	else:
+		m.kit("mantel", c, Vector3.BACK, Vector3.UP, Vector3.LEFT, Vector3(tam.y / 2.316, 1.0, tam.x / 1.45), {"tela": m._mat.sabana}, false, padre)
 
 ## Mantel y cubiertos de una mesa de comedor, como hijos de la mesa (se mueven y se quitan con ella).
 ## «cabeceras»: en qué extremos (−1 / +1 a lo largo de la mesa) se pone también un cubierto.
@@ -2448,7 +2454,7 @@ func _vestir_mesa(mesa: Node3D, cabeceras: Array) -> void:
 	var tr := Vector3(0, 0, 1) if largo_x else Vector3(1, 0, 0)
 	var arriba := tam.y
 	_mantel(Vector3(0, arriba, 0), Vector2(lx + 0.06, lz + 0.06) if largo_x else Vector2(lz + 0.06, lx + 0.06), mesa)
-	var y := arriba + 0.004
+	var y := arriba + 0.0052   # sobre la tela del mantel (su cara de arriba queda a 5 mm de la mesa)
 	var n := maxi(1, int(lx / 1.0))
 	for k in n:
 		var u := (float(k) + 0.5) / float(n) - 0.5
@@ -2481,31 +2487,21 @@ func _sobre_mesa(mesa: Node3D, nombre: String, u: float, v: float, giro: float, 
 ## Un cubierto completo: bajoplato dorado, plato de porcelana, tenedor a la izquierda, cuchillo y cuchara a la derecha,
 ## servilleta doblada, copa de vino y vaso de agua de cristal. «hacia» apunta del comensal al centro de la mesa.
 ## Con «padre», todo va en su espacio.
+## Las piezas están modeladas en Blender (tools/kit/kit_casa.py: cubierto, plato_hondo, copa_vino, vaso_agua), todas
+## en el mismo marco: origen en el centro del plato, X a la derecha del comensal, −Z hacia el centro de la mesa.
 func _cubierto(p: Vector3, hacia: Vector3, padre: Node3D = null) -> void:
 	_mats_mesa()
 	var der := Vector3(-hacia.z, 0, hacia.x)
-	var yaw := atan2(hacia.x, hacia.z)
-	m.cyl(0.155, 0.155, 0.008, p + Vector3(0, 0.004, 0), m._mat.oro, padre, 24)
-	m.cyl(0.125, 0.1, 0.018, p + Vector3(0, 0.017, 0), _m_porcelana, padre, 24)
+	m.kit("cubierto", p, der, Vector3.UP, -hacia, Vector3.ONE,
+		{"oro": m._mat.oro, "porcelana": _m_porcelana, "plata": _m_plata, "tela": m._mat.sabana}, false, padre)
 	if rng.randf() < 0.5:
-		m.cyl(0.085, 0.07, 0.03, p + Vector3(0, 0.041, 0), _m_porcelana, padre, 20)
-	for piezas in [[-0.19, 0.17, 0.016], [0.19, 0.2, 0.014], [0.235, 0.17, 0.02]]:
-		var b := m.box(Vector3(float(piezas[2]), 0.005, float(piezas[1])), p + der * float(piezas[0]) + Vector3(0, 0.003, 0), _m_plata, false, padre, false)
-		b.rotation.y = yaw
-	var serv := m.box(Vector3(0.11, 0.03, 0.15), p - der * 0.31 + Vector3(0, 0.015, 0), m._mat.sabana, false, padre, false)
-	serv.rotation.y = yaw + rng.randf_range(-0.1, 0.1)
+		m.kit("plato_hondo", p, der, Vector3.UP, -hacia, Vector3.ONE, {"porcelana": _m_porcelana}, false, padre)
+	rng.randf_range(-0.1, 0.1)   # (el giro de la servilleta de antes: así el resto de la casa sale igual)
 	for vaso in [[0.17, 0.2, true], [0.06, 0.24, false]]:
 		var q: Vector3 = p + der * float(vaso[0]) + hacia * float(vaso[1])
-		var piezas_copa: Array[MeshInstance3D] = []
-		if vaso[2]:
-			piezas_copa.append(m.cyl(0.032, 0.034, 0.004, q + Vector3(0, 0.002, 0), _m_copa, padre, 16))
-			piezas_copa.append(m.cyl(0.004, 0.004, 0.085, q + Vector3(0, 0.046, 0), _m_copa, padre, 8))
-			piezas_copa.append(m.cyl(0.036, 0.022, 0.075, q + Vector3(0, 0.125, 0), _m_copa, padre, 16))
-		else:
-			piezas_copa.append(m.cyl(0.034, 0.03, 0.1, q + Vector3(0, 0.05, 0), _m_copa, padre, 16))
-		for pc in piezas_copa:
-			pc.set_meta("dyn", true)
-			pc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var cristal := m.kit("copa_vino" if vaso[2] else "vaso_agua", q, der, Vector3.UP, -hacia, Vector3.ONE, {"cristal": _m_copa}, false, padre)
+		if cristal:
+			cristal.set_meta("dyn", true)
 
 ## Baúl abierto del ático: caja de madera con flejes de hierro, tapa levantada y cosas dentro.
 func _baul_abierto(r: Dictionary, x: float, z: float, yaw: float) -> void:

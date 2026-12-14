@@ -162,12 +162,12 @@ static func _techo(m: ZarekMansion, r: Dictionary) -> void:
 	var rc: Rect2 = r.rect
 	if int(r.level) >= 2:
 		return
-	var alto := float(r.y) + ZarekMansion.WALL_H - 0.01
+	# justo debajo de la cara de abajo del techo (la losa va de 3,89 a 3,99 m: antes quedaban dentro de ella)
+	var alto := float(r.y) + ZarekMansion.TECHO_VISIBLE
 	for k in _rng.randi_range(1, 3):
 		var p := Vector3(_rng.randf_range(rc.position.x + 1.0, rc.end.x - 1.0), alto, _rng.randf_range(rc.position.y + 1.0, rc.end.y - 1.0))
 		var tam := _rng.randf_range(1.4, 3.2)
-		var mi := ZarekTerror._calco(m, "humedad_1" if k % 2 == 0 else "humedad_2", p, Vector3.DOWN, Vector2(tam, tam), _rng.randf() * TAU)
-		mi.position.y -= 0.004
+		ZarekTerror._calco(m, "humedad_1" if k % 2 == 0 else "humedad_2", p, Vector3.DOWN, Vector2(tam, tam), _rng.randf() * TAU)
 	if _rng.randf() < 0.7:
 		ZarekTerror._en_pared(m, r, "humedad_2", Vector2(1.5, 2.2), ZarekMansion.WALL_H - 1.3)
 

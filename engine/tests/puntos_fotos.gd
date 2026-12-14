@@ -38,9 +38,13 @@ func _ready() -> void:
 	cam.fov = 70
 	if OS.get_environment("PF_LIGERO") != "":
 		cam.far = 14.0   # menos cosas a la vista: menos sombreadores que compilar
-	var luz := OmniLight3D.new()
-	luz.omni_range = 8.0
-	luz.light_energy = 2.0
+	# luz de la cámara: un foco ancho que mira hacia delante (como una linterna). Con una luz omnidireccional, las
+	# mallas fusionadas (celdas de 28 m con muchas lámparas) la dejaban fuera de sus 8 luces y salían negras
+	var luz := SpotLight3D.new()
+	luz.spot_range = 9.0
+	luz.spot_angle = 55.0
+	luz.spot_attenuation = 0.6
+	luz.light_energy = float(OS.get_environment("PF_LUZ")) if OS.get_environment("PF_LUZ") != "" else 2.0
 	m.add_child(luz)
 	for cl in g.find_children("*", "CanvasLayer", true, false):
 		(cl as CanvasLayer).visible = false
@@ -60,7 +64,8 @@ func _ready() -> void:
 		cam.global_position = Vector3(float(v[1]), float(v[2]), float(v[3]))
 		cam.look_at(Vector3(float(v[4]), float(v[5]), float(v[6])), Vector3.UP)
 		cam.make_current()
-		luz.global_position = cam.global_position + Vector3(0, 0.3, 0)
+		luz.global_transform = cam.global_transform
+		luz.global_position += Vector3(0, 0.25, 0)
 		RenderingServer.render_loop_enabled = true
 		for f in 4:
 			await RenderingServer.frame_post_draw

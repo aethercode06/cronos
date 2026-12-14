@@ -3365,6 +3365,7 @@ func _respirar(delta: float, pp: Vector3) -> void:
 			else:
 				# aguantó: abre, mira y se va
 				sound_at("crujido", wp + Vector3(0, 1, 0), 0.0)
+				_puertas_armario(_revisando, true, 1.4)
 				_revisando = {}
 				_hide_seen = false
 				elena.set_state(ZarekElena.S.WANDER)
@@ -3373,9 +3374,43 @@ func _respirar(delta: float, pp: Vector3) -> void:
 				message("Se quedó mirando… y se fue.", 2.5)
 
 func _pillada_escondida() -> void:
+	_puertas_armario(_revisando if not _revisando.is_empty() else hidden_in, true, 1.2)
 	_revisando = {}
 	_exit_wardrobe(false)
 	_on_caught()
+
+## Las puertas del armario-escondite (del modelo, con la bisagra en su origen) se abren un momento: al meterse o
+## salir Sofía, la que tiene más cerca; cuando Damián lo revisa, las dos, y se quedan abiertas «abierto» segundos.
+func _puertas_armario(wd: Dictionary, ambas := false, abierto := 0.35) -> void:
+	var ps: Array = wd.get("puertas", []) if not wd.is_empty() else []
+	var elegidas: Array = []
+	if ambas:
+		elegidas = ps
+	else:
+		var mejor := INF
+		var cerca: Node3D = null
+		for q in ps:
+			if is_instance_valid(q):
+				var d := (q as Node3D).global_position.distance_to(player.global_position)
+				if d < mejor:
+					mejor = d
+					cerca = q
+		if cerca:
+			elegidas = [cerca]
+	for q in elegidas:
+		if not is_instance_valid(q):
+			continue
+		var p := q as Node3D
+		if p.has_meta("tw_puerta"):
+			var tv: Tween = p.get_meta("tw_puerta")
+			if tv and tv.is_valid():
+				tv.kill()
+		var ang := -1.3 if String(p.name).ends_with("izq") else 1.3
+		var tw := create_tween()
+		p.set_meta("tw_puerta", tw)
+		tw.tween_property(p, "rotation:y", ang, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(abierto)
+		tw.tween_property(p, "rotation:y", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 ## Fonógrafo: pone un disco viejo que suena por toda la planta y lo atrae hasta él durante un rato.
 var _fono_ignora := false
@@ -3426,6 +3461,7 @@ func _enter_wardrobe(wd: Dictionary) -> void:
 	if _conoce_escondite(wd) >= 0.36 and randf() < 0.5:
 		message("Ya me he escondido aquí muchas veces…\n¿Y si él lo sabe?", 2.5)
 	_anotar_escondite(wd)
+	_puertas_armario(wd)
 	var tipo_e := String(wd.get("tipo", ""))
 	var cama: bool = tipo_e in ["cama", "bañera"]
 	player.altura_fija = true
@@ -3449,6 +3485,8 @@ func _enter_wardrobe(wd: Dictionary) -> void:
 func _exit_wardrobe(normal: bool) -> void:
 	if hidden_in.is_empty():
 		return
+	if normal:
+		_puertas_armario(hidden_in)
 	player.global_position = hidden_in.pos
 	for c in player.get_children():
 		if c is CollisionShape3D:
