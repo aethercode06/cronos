@@ -1,0 +1,11 @@
+starting download of 5 objects with 4 processes
+Downloaded 2 / 5 objects
+Downloaded 3 / 5 objects
+Downloaded 4 / 5 objects
+Downloaded 1 / 5 objects
+Downloaded 5 / 5 objects
+OK x_coche_oxidado 4475984
+OK x_coche_alfa 13379652
+OK x_arbol_viejo 15809824
+OK x_arbol_seco 5162324
+OK x_arbol_tetrico 730280
