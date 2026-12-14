@@ -214,7 +214,7 @@ static func _sitio_libre(m: ZarekMansion, r: Dictionary, radio: float) -> Vector
 	# sala llena: el sitio menos malo (sin puertas ni escaleras), mejor algo apretado que nada
 	for intento in 30:
 		var p := Vector3(_rng.randf_range(rc.position.x + 0.6, rc.end.x - 0.6), float(r.y), _rng.randf_range(rc.position.y + 0.6, rc.end.y - 0.6))
-		if m.door_near(p, radio + 0.9).is_empty() and not m._huella_en_escalera(p, Vector3(radio * 2, 0.2, radio * 2), 0.0) and not _choca_caja(m, p, radio * 0.6):
+		if m.door_near(p, radio + 0.9).is_empty() and not m.despejado_cerca(p, radio + 0.6) and not m._huella_en_escalera(p, Vector3(radio * 2, 0.2, radio * 2), 0.0) and not _choca_caja(m, p, radio * 0.6):
 			return p
 	return Vector3.INF
 
@@ -727,17 +727,15 @@ static func _montaplatos(m: ZarekMansion) -> void:
 		m._house.add_child(piv)
 		piv.global_transform = Transform3D(Basis(Vector3.UP, giro), pared - fuera * sep - Vector3(0, y, 0))
 		var mad: Material = m._mat.madera
-		var oscuro: Material = m._mat.oscuro
-		# mueble empotrado: marco, fondo negro (el hueco), la caja con la cuerda y la portezuela abierta
-		m.box(Vector3(0.12, 2.3, 1.15), Vector3(-0.06, y + 1.15, 0), mad, false, piv, false)
-		m.box(Vector3(0.02, 0.85, 0.85), Vector3(-0.125, y + 1.35, 0), oscuro, false, piv, false)
-		m.box(Vector3(0.36, 0.06, 1.15), Vector3(-0.18, y + 0.88, 0), mad, true, piv, false)
-		m.box(Vector3(0.36, 0.08, 1.15), Vector3(-0.18, y + 1.82, 0), mad, false, piv, false)
-		# portezuela de guillotina medio subida
-		m.box(Vector3(0.03, 0.4, 0.84), Vector3(-0.15, y + 1.66, 0), m._mat.madera_vieja, false, piv, false)
-		# cuerdas
-		for dz in [-0.32, 0.32]:
-			m.box(Vector3(0.015, 0.9, 0.015), Vector3(-0.2, y + 1.35, dz), m._mat.madera_vieja, false, piv, false)
+		# mueble empotrado modelado en Blender (tools/kit/kit_casa.py): jambas y travesaños con cuarterones, cornisa,
+		# repisa de servir, el hueco con su forro y el fondo negro, la caja del montaplatos con las cuerdas y la
+		# portezuela de guillotina medio subida; el choque, solo la repisa (en un bloque que no se ve)
+		var rep := m.box(Vector3(0.36, 0.06, 1.15), Vector3(-0.18, y + 0.88, 0), mad, true, piv, false)
+		rep.visible = false
+		rep.set_meta("dyn", true)
+		m.kit("montaplatos", Vector3(0, y, 0), Vector3(0, 0, 1), Vector3.UP, Vector3(-1, 0, 0), Vector3.ONE,
+			{"madera": mad, "madera_vieja": m._mat.madera_vieja, "hueco": ZarekAbandono._negro_hueco(), "cuerda": m._mat.madera_vieja,
+			"laton": m._mat.get("laton_viejo", m._mat.oro)}, true, piv)
 		if nombre == "Despensa":
 			m._prop("coci_basic_bowl", piv.to_global(Vector3(-0.25, y + 0.91, -0.15)), 0.0, 1.0, false)
 		# el montaplatos sube y baja solo a ratos

@@ -47,6 +47,22 @@ COLORES = {
     'negro': ((0.02, 0.02, 0.02), 0.35, 0.0),
     'fieltro': ((0.12, 0.2, 0.1), 1.0, 0.0),
     'etiqueta': ((0.55, 0.08, 0.06), 0.7, 0.0),
+    'oscuro': ((0.05, 0.05, 0.05), 0.6, 0.6),
+    'cimiento': ((0.4, 0.38, 0.35), 0.95, 0.0),
+    'esfera': ((0.85, 0.82, 0.72), 0.4, 0.0),
+    'carbon': ((0.03, 0.03, 0.035), 0.45, 0.1),
+    'hueso': ((0.78, 0.72, 0.6), 0.6, 0.0),
+    'yeso': ((0.82, 0.8, 0.75), 0.95, 0.0),
+    'madera_vieja': ((0.32, 0.25, 0.18), 0.9, 0.0),
+    'hueco': ((0.01, 0.01, 0.01), 1.0, 0.0),
+    'oxido': ((0.32, 0.17, 0.09), 0.85, 0.6),
+    'paja': ((0.45, 0.38, 0.25), 1.0, 0.0),
+    'metal': ((0.45, 0.45, 0.45), 0.4, 0.9),
+    'cera': ((0.85, 0.8, 0.66), 0.5, 0.0),
+    'cuerda': ((0.42, 0.36, 0.26), 0.95, 0.0),
+    'plastico': ((0.75, 0.75, 0.72), 0.3, 0.0),
+    'fachada': ((0.55, 0.5, 0.44), 0.9, 0.0),
+    'tejado': ((0.2, 0.2, 0.22), 0.8, 0.0),
 }
 
 def escena_nueva():
@@ -1435,6 +1451,1552 @@ def viga_artesonado():
     m.poner(t, 'madera')
     return [m.objeto('viga_artesonado', angulo=30.0)]
 
+# ---------------------------------------------------------------- tanda 4: sótano, ruina y gore
+def remache(x, y, z, r=0.012):
+    t = bmesh.new()
+    bmesh.ops.create_uvsphere(t, u_segments=8, v_segments=4, radius=r)
+    for v in t.verts:
+        v.co.z *= 0.6
+    mover(t, Matrix.Translation((x, y, z)))
+    return t
+
+def caldera():
+    """Caldera de carbón del sótano: zócalo de obra, cuerpo de hierro con base y cúpula, tres bandas remachadas,
+    puerta del hogar con su registro de aire (rendijas que brillan), cenicero, manómetro y llave de paso. Origen en
+    el suelo, en el centro; delante = −Y. El cuello de la chimenea acaba en Z = 2,62 (radio 0,22)."""
+    escena_nueva()
+    m = Malla(['hierro', 'oscuro', 'laton', 'brasas', 'cimiento', 'esfera'])
+    m.poner(caja(-1.2, 1.2, -1.2, 1.2, 0.0, 0.3, 0.02, 2), 'cimiento')
+    m.poner(torno([(1.12, 0.3), (1.12, 0.36), (1.07, 0.41), (1.05, 0.46), (1.05, 2.2), (1.075, 2.23), (1.075, 2.28),
+                   (1.0, 2.33), (0.88, 2.42), (0.68, 2.5), (0.42, 2.56), (0.26, 2.58), (0.24, 2.62), (0.005, 2.62)], 48), 'hierro')
+    for z in (0.75, 1.35, 1.95):
+        m.poner(torno([(1.05, z - 0.04), (1.072, z - 0.035), (1.072, z + 0.035), (1.05, z + 0.04)], 48), 'oscuro')
+        for k in range(36):
+            a = 2 * math.pi * (k + 0.5) / 36
+            m.poner(remache(1.074 * math.cos(a), 1.074 * math.sin(a), z, 0.011), 'oscuro')
+    # cuello de la chimenea
+    m.poner(torno([(0.25, 2.58), (0.25, 2.66), (0.23, 2.68), (0.22, 2.7)], 28), 'oscuro')
+    # puerta del hogar: cerco, hoja, bisagras, registro de aire con rendijas encendidas y pestillo
+    yf = -1.0
+    m.poner(caja(-0.36, 0.36, yf - 0.12, yf + 0.05, 0.52, 1.18, 0.012, 2), 'oscuro')
+    m.poner(caja(-0.31, 0.31, yf - 0.16, yf - 0.115, 0.57, 1.13, 0.008, 2), 'hierro')
+    for z in (0.66, 1.04):
+        m.poner(cilindro((-0.33, yf - 0.14, z - 0.05), (-0.33, yf - 0.14, z + 0.05), 0.016, 10), 'oscuro')
+    reg = torno([(0.002, 0.0), (0.09, 0.0), (0.095, 0.006), (0.09, 0.014), (0.002, 0.016)], 28)
+    mover(reg, Matrix.Translation((0.0, yf - 0.16, 0.86)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.poner(reg, 'oscuro')
+    for k in range(6):
+        a = math.pi * 2 * k / 6
+        ren = caja(-0.008, 0.008, -0.002, 0.002, 0.025, 0.075)
+        mover(ren, Matrix.Translation((0.0, yf - 0.178, 0.86)) @ Matrix.Rotation(a, 4, 'Y'))
+        m.poner(ren, 'brasas')
+    m.poner(cilindro((0.22, yf - 0.16, 0.86), (0.22, yf - 0.24, 0.86), 0.012, 8), 'oscuro')
+    m.poner(cilindro((0.22, yf - 0.24, 0.86), (0.3, yf - 0.24, 0.92), 0.011, 8), 'oscuro')
+    # cenicero
+    m.poner(caja(-0.24, 0.24, yf - 0.1, yf + 0.04, 0.34, 0.5, 0.008, 2), 'oscuro')
+    m.poner(caja(-0.2, 0.2, yf - 0.13, yf - 0.095, 0.36, 0.48, 0.005), 'hierro')
+    m.poner(cilindro((0.0, yf - 0.13, 0.42), (0.0, yf - 0.18, 0.42), 0.01, 8), 'laton')
+    # manómetro sobre un tubito
+    m.poner(cilindro((0.42, -0.98, 1.98), (0.42, -1.14, 1.98), 0.014, 10), 'laton')
+    man = torno([(0.002, 0.0), (0.07, 0.0), (0.075, 0.01), (0.075, 0.035), (0.068, 0.04), (0.002, 0.04)], 28)
+    mover(man, Matrix.Translation((0.42, -1.14, 1.98)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.poner(man, 'laton')
+    cara = torno([(0.002, 0.0), (0.062, 0.0), (0.062, 0.002), (0.002, 0.002)], 28)
+    mover(cara, Matrix.Translation((0.42, -1.181, 1.98)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.poner(cara, 'esfera')
+    aguja = caja(-0.003, 0.003, -0.0025, 0.0, -0.005, 0.05)
+    mover(aguja, Matrix.Translation((0.42, -1.183, 1.98)) @ Matrix.Rotation(math.radians(-35), 4, 'Y'))
+    m.poner(aguja, 'oscuro')
+    # llave de paso en el costado
+    m.poner(cilindro((1.04, 0.0, 1.6), (1.28, 0.0, 1.6), 0.03, 12), 'laton')
+    m.poner(cilindro((1.2, 0.0, 1.6), (1.2, 0.0, 1.72), 0.018, 10), 'laton')
+    rueda = bmesh.new()
+    bmesh.ops.create_circle(rueda, cap_ends=False, radius=1.0, segments=1)
+    rueda.free()
+    for k in range(16):
+        a0, a1 = 2 * math.pi * k / 16, 2 * math.pi * (k + 1) / 16
+        m.poner(cilindro((1.2 + 0.08 * math.cos(a0), 0.08 * math.sin(a0), 1.73), (1.2 + 0.08 * math.cos(a1), 0.08 * math.sin(a1), 1.73), 0.009, 6), 'oscuro')
+    for k in range(4):
+        a = math.pi * k / 2
+        m.poner(cilindro((1.2, 0.0, 1.73), (1.2 + 0.078 * math.cos(a), 0.078 * math.sin(a), 1.73), 0.007, 6), 'oscuro')
+    return [m.objeto('caldera')]
+
+def monton_carbon():
+    """Montón de carbón contra la pared: un montículo con trozos de hulla encima. Origen en el suelo, centro."""
+    escena_nueva()
+    m = Malla(['carbon'])
+    rnd = random.Random(5)
+    base = bmesh.new()
+    bmesh.ops.create_uvsphere(base, u_segments=24, v_segments=10, radius=1.0)
+    for v in base.verts:
+        z = max(v.co.z, 0.0)
+        v.co.x *= 0.72 * (1 + rnd.uniform(-0.06, 0.06))
+        v.co.y *= 0.58 * (1 + rnd.uniform(-0.06, 0.06))
+        v.co.z = z * 0.42 + rnd.uniform(-0.015, 0.015) * z
+    m.poner(base, 'carbon')
+    for k in range(320):
+        a = rnd.uniform(0, 2 * math.pi)
+        rr = math.sqrt(rnd.uniform(0, 1))
+        x, y = 0.7 * rr * math.cos(a), 0.56 * rr * math.sin(a)
+        zt = 0.42 * math.sqrt(max(0.0, 1 - (x / 0.72) ** 2 - (y / 0.58) ** 2))
+        tr = bmesh.new()
+        bmesh.ops.create_icosphere(tr, subdivisions=1, radius=1.0)
+        sz = rnd.uniform(0.014, 0.038)
+        for v in tr.verts:
+            v.co *= sz * rnd.uniform(0.7, 1.3)
+        mover(tr, Matrix.Translation((x, y, zt)) @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, Vector((rnd.random(), rnd.random(), rnd.random()))))
+        m.poner(tr, 'carbon')
+    return [m.objeto('monton_carbon', angulo=20.0)]
+
+def hueso_largo():
+    """Hueso largo (fémur de 45 cm) tirado en el suelo, a lo largo de X y centrado: diáfisis algo curva, cabeza y
+    trocánter en un extremo y los dos cóndilos en el otro."""
+    escena_nueva()
+    m = Malla(['hueso'])
+    zc = 0.022
+    est = []
+    for i in range(13):
+        u = i / 12
+        x = -0.18 + 0.36 * u
+        rad = 0.0125 + 0.004 * (abs(u - 0.5) * 2) ** 2.2
+        est.append((x, rad * 2.1, rad * 1.85, zc + 0.006 * math.sin(u * math.pi)))
+    t = bmesh.new()
+    an = []
+    n = 12
+    for (x, a, b, z) in est:
+        an.append([t.verts.new((x, 0.5 * a * math.cos(2 * math.pi * k / n), z + 0.5 * b * math.sin(2 * math.pi * k / n))) for k in range(n)])
+    for i in range(len(an) - 1):
+        for k in range(n):
+            k2 = (k + 1) % n
+            t.faces.new((an[i][k], an[i][k2], an[i + 1][k2], an[i + 1][k]))
+    t.faces.new(an[0][::-1])
+    t.faces.new(an[-1])
+    m.poner(t, 'hueso')
+    def bola(x, y, z, r, sx=1.0, sy=1.0, sz=1.0):
+        b = bmesh.new()
+        bmesh.ops.create_uvsphere(b, u_segments=14, v_segments=8, radius=r)
+        for v in b.verts:
+            v.co.x *= sx; v.co.y *= sy; v.co.z *= sz
+        mover(b, Matrix.Translation((x, y, z)))
+        return b
+    # cabeza con su cuello, trocánter mayor
+    m.poner(bola(-0.212, 0.016, zc + 0.002, 0.021), 'hueso')
+    m.poner(cilindro((-0.19, 0.0, zc), (-0.208, 0.013, zc + 0.002), 0.012, 10), 'hueso')
+    m.poner(bola(-0.196, -0.012, zc, 0.017, 1.2, 1.0, 0.9), 'hueso')
+    # cóndilos
+    m.poner(bola(0.206, 0.014, zc - 0.001, 0.02, 1.3, 0.9, 1.0), 'hueso')
+    m.poner(bola(0.206, -0.014, zc - 0.001, 0.019, 1.3, 0.9, 1.0), 'hueso')
+    m.poner(bola(0.192, 0.0, zc + 0.002, 0.02, 1.1, 1.3, 0.9), 'hueso')
+    return [m.objeto('hueso_largo', angulo=40.0)]
+
+def costilla():
+    """Costilla suelta tumbada: arco plano de unos 30 cm que se afina por las puntas. Origen en su centro, en el
+    suelo."""
+    escena_nueva()
+    m = Malla(['hueso'])
+    t = bmesh.new()
+    n, nr = 22, 8
+    R = 0.16
+    an = []
+    for i in range(n + 1):
+        u = i / n
+        a = math.radians(-65 + 130 * u)
+        cx, cy = R * math.cos(a) - R * 0.8, R * math.sin(a)
+        ancho = 0.013 * (0.55 + 0.45 * math.sin(u * math.pi))
+        grueso = 0.006 * (0.6 + 0.4 * math.sin(u * math.pi))
+        dx, dy = math.cos(a), math.sin(a)
+        an.append([t.verts.new((cx + dx * 0.5 * ancho * math.cos(2 * math.pi * k / nr), cy + dy * 0.5 * ancho * math.cos(2 * math.pi * k / nr), grueso * 0.55 + 0.5 * grueso * math.sin(2 * math.pi * k / nr))) for k in range(nr)])
+    for i in range(n):
+        for k in range(nr):
+            k2 = (k + 1) % nr
+            t.faces.new((an[i][k], an[i][k2], an[i + 1][k2], an[i + 1][k]))
+    t.faces.new(an[0][::-1])
+    t.faces.new(an[-1])
+    m.poner(t, 'hueso')
+    return [m.objeto('costilla', angulo=40.0)]
+
+def escombros_yeso():
+    """Montón de escombros caído del techo: trozos de yeso con una cara pintada, listones rotos y polvo. Origen en
+    el suelo, en el centro; ocupa unos 1,3 × 1,1 m."""
+    escena_nueva()
+    m = Malla(['yeso', 'madera_vieja'])
+    rnd = random.Random(9)
+    base = bmesh.new()
+    bmesh.ops.create_uvsphere(base, u_segments=20, v_segments=8, radius=1.0)
+    for v in base.verts:
+        z = max(v.co.z, 0.0)
+        v.co.x *= 0.55 * (1 + rnd.uniform(-0.12, 0.12))
+        v.co.y *= 0.45 * (1 + rnd.uniform(-0.12, 0.12))
+        v.co.z = z * 0.06
+    m.poner(base, 'yeso')
+    for k in range(34):
+        a = rnd.uniform(0, 2 * math.pi)
+        rr = math.sqrt(rnd.uniform(0, 1))
+        x, y = 0.62 * rr * math.cos(a), 0.5 * rr * math.sin(a)
+        w, l, g = rnd.uniform(0.04, 0.2), rnd.uniform(0.04, 0.16), rnd.uniform(0.012, 0.03)
+        tr = bmesh.new()
+        pts = []
+        nl = rnd.randint(5, 7)
+        for j in range(nl):
+            aa = 2 * math.pi * j / nl + rnd.uniform(-0.3, 0.3)
+            pts.append((0.5 * w * math.cos(aa) * rnd.uniform(0.7, 1.1), 0.5 * l * math.sin(aa) * rnd.uniform(0.7, 1.1)))
+        ab = [tr.verts.new((px, py, 0.0)) for (px, py) in pts]
+        ar = [tr.verts.new((px * 0.92, py * 0.92, g)) for (px, py) in pts]
+        tr.faces.new(ab[::-1])
+        tr.faces.new(ar)
+        for j in range(nl):
+            j2 = (j + 1) % nl
+            tr.faces.new((ab[j], ab[j2], ar[j2], ar[j]))
+        zt = 0.06 * max(0.0, 1 - rr * rr) + rnd.uniform(0.0, 0.02)
+        mover(tr, Matrix.Translation((x, y, zt)) @ Matrix.Rotation(rnd.uniform(-0.5, 0.5), 4, 'X') @ Matrix.Rotation(rnd.uniform(-0.5, 0.5), 4, 'Y') @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, 'Z'))
+        m.poner(tr, 'yeso')
+    for k in range(6):
+        largo = rnd.uniform(0.25, 0.6)
+        li = caja(-largo / 2, largo / 2, -0.016, 0.016, 0.0, 0.008)
+        for v in li.verts:
+            if v.co.x > largo / 2 - 0.01:
+                v.co.x += rnd.uniform(-0.02, 0.03)
+        mover(li, Matrix.Translation((rnd.uniform(-0.4, 0.4), rnd.uniform(-0.3, 0.3), rnd.uniform(0.02, 0.07))) @ Matrix.Rotation(rnd.uniform(-0.25, 0.25), 4, 'Y') @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, 'Z'))
+        m.poner(li, 'madera_vieja')
+    return [m.objeto('escombros_yeso', angulo=25.0)]
+
+def hueco_techo():
+    """Agujero del techo de donde cayó el yeso: el hueco negro con los listones de madera a la vista, alguno roto y
+    colgando, y el borde de yeso desconchado que cuelga un poco. Origen en la cara de abajo del techo (Z = 0), el
+    resto cuelga hacia −Z (como mucho 25 cm, los listones rotos)."""
+    escena_nueva()
+    m = Malla(['hueco', 'madera_vieja', 'yeso'])
+    rnd = random.Random(13)
+    nl = 22
+    borde = []
+    for j in range(nl):
+        a = 2 * math.pi * j / nl
+        r = 1.0 + rnd.uniform(-0.18, 0.12)
+        borde.append((0.48 * r * math.cos(a), 0.37 * r * math.sin(a)))
+    t = bmesh.new()
+    vs = [t.verts.new((x, y, -0.003)) for (x, y) in borde]
+    t.faces.new(vs[::-1])
+    m.poner(t, 'hueco')
+    # listones (cruzan el hueco a lo largo de X, separados 1 cm)
+    y = -0.4
+    k = 0
+    while y < 0.4:
+        ancho = 0.032
+        x0, x1 = -0.56, 0.56
+        if k in (4, 9):
+            # roto y colgando
+            li = caja(0.0, rnd.uniform(0.22, 0.32), -ancho / 2, ancho / 2, -0.006, 0.0)
+            mover(li, Matrix.Translation((rnd.uniform(-0.25, 0.1), y + ancho / 2, -0.004)) @ Matrix.Rotation(math.radians(rnd.uniform(40, 60)), 4, 'Y'))
+            m.poner(li, 'madera_vieja')
+        elif k not in (6,):
+            m.poner(caja(x0, x1, y, y + ancho, -0.012, -0.004), 'madera_vieja')
+        y += ancho + 0.01
+        k += 1
+    # borde de yeso desconchado: trozos que cuelgan un poco alrededor del hueco
+    for j in range(nl):
+        (xa, ya), (xb, yb) = borde[j], borde[(j + 1) % nl]
+        mx, my = (xa + xb) / 2, (ya + yb) / 2
+        lg = math.hypot(xb - xa, yb - ya)
+        ang = math.atan2(yb - ya, xb - xa)
+        tr = caja(-lg / 2 - 0.01, lg / 2 + 0.01, 0.0, rnd.uniform(0.04, 0.1), -0.022, -0.002)
+        mover(tr, Matrix.Translation((mx, my, 0.0)) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Rotation(rnd.uniform(-0.25, 0.05), 4, 'X'))
+        m.poner(tr, 'yeso')
+    return [m.objeto('hueco_techo', angulo=30.0)]
+
+def jaula():
+    """Jaula de hierro oxidado de 1,6 × 1,6 × 1,9 m sin la puerta (hueco en +X de y −0,3 a 0,3): barrotes que
+    atraviesan travesaños remachados, postes de esquina y rejilla arriba. Origen en el suelo, en el centro."""
+    escena_nueva()
+    m = Malla(['oxido'])
+    L, H = 1.6, 1.9
+    h = L / 2
+    for (x, y) in ((-h, -h), (h, -h), (-h, h), (h, h)):
+        m.poner(caja(x - 0.022, x + 0.022, y - 0.022, y + 0.022, 0.0, H + 0.02, 0.004), 'oxido')
+    for z in (0.05, 0.95, H):
+        for (ax, ay, bx, by) in ((-h, -h, h, -h), (-h, h, h, h), (-h, -h, -h, h)):
+            m.poner(caja(min(ax, bx) - 0.02, max(ax, bx) + 0.02, min(ay, by) - 0.02, max(ay, by) + 0.02, z - 0.02, z + 0.02, 0.003) if False else cilindro((ax, ay, z), (bx, by, z), 0.018, 8), 'oxido')
+        # lado de la puerta: travesaños solo hasta el hueco y el de arriba entero
+        for (y0, y1) in ((-h, -0.3), (0.3, h)):
+            if z < H - 0.01 or True:
+                m.poner(cilindro((h, y0, z), (h, y1, z), 0.018, 8), 'oxido')
+        if z > H - 0.01:
+            m.poner(cilindro((h, -0.3, z), (h, 0.3, z), 0.018, 8), 'oxido')
+    for k in range(1, 8):
+        u = -h + k * L / 8
+        for (x, y) in ((u, -h), (u, h), (-h, u)):
+            m.poner(cilindro((x, y, 0.0), (x, y, H), 0.0115, 7), 'oxido')
+        if abs(u) > 0.31:
+            m.poner(cilindro((h, u, 0.0), (h, u, H), 0.0115, 7), 'oxido')
+    # rejilla de arriba
+    for k in range(1, 8):
+        u = -h + k * L / 8
+        m.poner(cilindro((u, -h, H), (u, h, H), 0.009, 6), 'oxido')
+        m.poner(cilindro((-h, u, H), (h, u, H), 0.009, 6), 'oxido')
+    return [m.objeto('jaula', angulo=40.0)]
+
+def jaula_puerta():
+    """Puerta de la jaula (0,6 × 1,85 m) con la bisagra en el origen y la hoja hacia −Y; candado abierto colgando
+    del pasador."""
+    escena_nueva()
+    m = Malla(['oxido', 'laton'])
+    W, H = 0.6, 1.85
+    for y in (0.0, -W):
+        m.poner(caja(-0.016, 0.016, y - 0.016, y + 0.016, 0.02, H), 'oxido')
+    for z in (0.04, 0.95, H - 0.02):
+        m.poner(cilindro((0.0, 0.0, z), (0.0, -W, z), 0.016, 8), 'oxido')
+    for k in range(1, 4):
+        y = -W * k / 4
+        m.poner(cilindro((0.0, y, 0.04), (0.0, y, H - 0.02), 0.0115, 7), 'oxido')
+    for z in (0.3, H - 0.3):
+        m.poner(cilindro((0.0, 0.03, z - 0.05), (0.0, 0.03, z + 0.05), 0.02, 10), 'oxido')
+    # pasador y candado abierto
+    m.poner(cilindro((0.0, -W, 0.95), (0.0, -W - 0.08, 0.95), 0.012, 8), 'oxido')
+    m.poner(caja(-0.025, 0.025, -W - 0.11, -W - 0.07, 0.83, 0.9, 0.006), 'laton')
+    arco_c = bmesh.new()
+    pts = []
+    for k in range(9):
+        a = math.pi * k / 8
+        pts.append((-W - 0.09 + 0.018 * math.cos(a), 0.9 + 0.035 + 0.03 * math.sin(a)))
+    for i in range(len(pts) - 1):
+        (y0, z0), (y1, z1) = pts[i], pts[i + 1]
+        m.poner(cilindro((0.0, y0, z0), (0.0, y1, z1), 0.004, 6), 'oxido')
+    return [m.objeto('jaula_puerta', angulo=40.0)]
+
+def tubo():
+    """Tubería de hierro de 1 m (radio 7 cm) a lo largo de X: se estira al largo y se engorda con Y/Z."""
+    escena_nueva()
+    m = Malla(['hierro'])
+    m.poner(cilindro((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 0.07, 16), 'hierro')
+    return [m.objeto('tubo', angulo=40.0)]
+
+def brida():
+    """Unión de dos tramos de tubería (radio 7 cm): dos bridas con sus seis tornillos. Centrada en el origen,
+    a lo largo de X."""
+    escena_nueva()
+    m = Malla(['hierro', 'oscuro'])
+    for sx in (-1, 1):
+        m.poner(cilindro((sx * 0.005, 0, 0), (sx * 0.03, 0, 0), 0.115, 20), 'hierro')
+        m.poner(cilindro((sx * 0.03, 0, 0), (sx * 0.06, 0, 0), 0.085, 18, 0.072), 'hierro')
+    for k in range(6):
+        a = 2 * math.pi * (k + 0.5) / 6
+        y, z = 0.095 * math.cos(a), 0.095 * math.sin(a)
+        m.poner(cilindro((-0.045, y, z), (0.045, y, z), 0.008, 6), 'oscuro')
+        for sx in (-1, 1):
+            tu = bmesh.new()
+            bmesh.ops.create_cone(tu, cap_ends=True, segments=6, radius1=0.014, radius2=0.014, depth=0.012)
+            mover(tu, Matrix.Translation((sx * 0.037, y, z)) @ Matrix.Rotation(math.radians(90), 4, 'Y'))
+            m.poner(tu, 'oscuro')
+    return [m.objeto('brida', angulo=40.0)]
+
+def abrazadera():
+    """Abrazadera que cuelga la tubería del techo: fleje alrededor del tubo (radio 7 cm, centro en el origen) y el
+    arranque de la varilla con su tuerca (hasta Z = 0,1). Tubo a lo largo de X."""
+    escena_nueva()
+    m = Malla(['oscuro'])
+    n = 18
+    r = 0.078
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        p0 = (0.0, r * math.cos(a0), r * math.sin(a0))
+        p1 = (0.0, r * math.cos(a1), r * math.sin(a1))
+        seg = caja(-0.015, 0.015, -0.003, 0.003, 0.0, 1.0)
+        d = Vector(p1) - Vector(p0)
+        q = Vector((0, 0, 1)).rotation_difference(d.normalized())
+        mover(seg, Matrix.Translation(p0) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((1, 1, d.length, 1)))
+        m.poner(seg, 'oscuro')
+    # cuello con su tuerca (la varilla hasta el techo la pone el código: el techo está a distinta altura)
+    m.poner(cilindro((0.0, 0.0, r), (0.0, 0.0, 0.1), 0.007, 8), 'oscuro')
+    m.poner(cilindro((0.0, 0.0, 0.086), (0.0, 0.0, 0.1), 0.012, 6), 'oscuro')
+    return [m.objeto('abrazadera', angulo=40.0)]
+
+def botellero():
+    """Botellero de madera de 1,6 × 0,42 × 2,0 m (largo en X): tres montantes con pies, seis baldas con listón
+    delante y detrás (la cara de arriba de cada balda a 0,14 + 0,36·k, como el choque) y cornisa. Origen en el
+    suelo, en el centro; igual por las dos caras."""
+    escena_nueva()
+    m = Malla(['madera'])
+    for x in (-0.78, 0.0, 0.78):
+        m.poner(caja(x - 0.025, x + 0.025, -0.21, 0.21, 0.0, 2.0, 0.004, 2), 'madera')
+        m.poner(caja(x - 0.035, x + 0.035, -0.215, 0.215, 0.0, 0.05, 0.006, 2), 'madera')
+    for k in range(6):
+        z = 0.14 + k * 0.36
+        m.poner(caja(-0.8, 0.8, -0.2, 0.2, z - 0.035, z, 0.004), 'madera')
+        for y in (-0.2, 0.2):
+            m.poner(caja(-0.8, 0.8, y - 0.012, y + 0.012, z, z + 0.028, 0.004, 2), 'madera')
+    m.poner(caja(-0.83, 0.83, -0.225, 0.225, 2.0, 2.05, 0.008, 2), 'madera')
+    return [m.objeto('botellero', angulo=40.0)]
+
+def estante_pared():
+    """Balda de pared con canto moldurado y dos escuadras recortadas. Origen en la cara de la pared, a la altura
+    del centro de la tabla; sale hacia −Y (delante)."""
+    escena_nueva()
+    m = Malla(['madera'])
+    perfil = [(0.0, -0.0175), (-0.232, -0.0175), (-0.24, -0.01), (-0.24, 0.006), (-0.234, 0.0175), (0.0, 0.0175)]
+    t = extruir([(-y, z) for (y, z) in perfil], largo=1.0)
+    mover(t, Matrix.Translation((-0.5, 0.0, 0.0)))
+    m.poner(t, 'madera')
+    for sx in (-0.42, 0.42):
+        cur = []
+        for k in range(9):
+            u = k / 8
+            cur.append((-0.02 - 0.16 * (1 - (1 - u) ** 2) * 1.0, -0.0175 - 0.18 * u))
+        pts = [(0.0, -0.0175), (-0.19, -0.0175)] + [(-0.19 + 0.17 * (k / 8) ** 0.7, -0.0175 - 0.17 * (k / 8)) for k in range(1, 9)] + [(0.0, -0.2)]
+        esc = bmesh.new()
+        ab = [esc.verts.new((sx - 0.012, y, z)) for (y, z) in pts]
+        ar = [esc.verts.new((sx + 0.012, y, z)) for (y, z) in pts]
+        esc.faces.new(ab)
+        esc.faces.new(ar[::-1])
+        for j in range(len(pts)):
+            j2 = (j + 1) % len(pts)
+            esc.faces.new((ab[j], ar[j], ar[j2], ab[j2]))
+        m.poner(esc, 'madera')
+    return [m.objeto('estante_pared', angulo=35.0)]
+
+def larguero(nombre, hierro):
+    """Larguero de escalera de mano de 1 m (a lo largo de Z): de madera, 6 × 7 cm con cantos matados; o de hierro,
+    pletina redondeada."""
+    escena_nueva()
+    m = Malla(['hierro' if hierro else 'madera_vieja'])
+    if hierro:
+        m.poner(caja(-0.006, 0.006, -0.025, 0.025, 0.0, 1.0, 0.004, 2), 'hierro')
+    else:
+        m.poner(caja(-0.03, 0.03, -0.035, 0.035, 0.0, 1.0, 0.008, 2), 'madera_vieja')
+    return [m.objeto(nombre, angulo=40.0)]
+
+def travesano(nombre, hierro):
+    """Peldaño de escalera de mano de 0,5 m a lo largo de X, centrado: redondo de madera con espigas, o redondo de
+    hierro con las puntas remachadas."""
+    escena_nueva()
+    m = Malla(['hierro' if hierro else 'madera_vieja'])
+    if hierro:
+        m.poner(cilindro((-0.25, 0, 0), (0.25, 0, 0), 0.012, 10), 'hierro')
+        for sx in (-1, 1):
+            m.poner(remache(sx * 0.252, 0.0, 0.0, 0.018) if False else cilindro((sx * 0.245, 0, 0), (sx * 0.262, 0, 0), 0.017, 10), 'hierro')
+    else:
+        m.poner(cilindro((-0.235, 0, 0), (0.235, 0, 0), 0.02, 12), 'madera_vieja')
+        for sx in (-1, 1):
+            m.poner(cilindro((sx * 0.235, 0, 0), (sx * 0.26, 0, 0), 0.014, 10), 'madera_vieja')
+    return [m.objeto(nombre, angulo=40.0)]
+
+def barrote():
+    """Barrote de la reja de la celda, del suelo al techo (4 m, Z): redondo de hierro forjado algo irregular, con
+    la placa emplomada al suelo y el collarín donde entra en el techo (a 3,86 m)."""
+    escena_nueva()
+    m = Malla(['oxido'])
+    rnd = random.Random(3)
+    perfil = [(0.0005, 0.0)]
+    z = 0.0
+    while z < 4.0:
+        perfil.append((0.022 * rnd.uniform(0.94, 1.04), z))
+        z += 0.25
+    perfil[1] = (0.022, 0.0)
+    perfil += [(0.022, 4.0), (0.0005, 4.0)]
+    m.poner(torno(perfil, 10), 'oxido')
+    m.poner(caja(-0.05, 0.05, -0.05, 0.05, 0.0, 0.012, 0.004), 'oxido')
+    m.poner(torno([(0.022, 3.84), (0.034, 3.845), (0.034, 3.875), (0.022, 3.88)], 12), 'oxido')
+    return [m.objeto('barrote', angulo=40.0)]
+
+def plato_lata():
+    """Plato de hojalata abollado (radio 0,2) en el suelo."""
+    escena_nueva()
+    m = Malla(['metal'])
+    m.poner(torno([(0.0005, 0.0), (0.15, 0.0), (0.17, 0.012), (0.195, 0.022), (0.2, 0.026), (0.196, 0.028),
+                   (0.168, 0.016), (0.15, 0.003), (0.0005, 0.003)], 36), 'metal')
+    return [m.objeto('plato_lata', angulo=35.0)]
+
+def bandeja():
+    """Bandeja de hojalata de 0,5 × 0,35 con el borde levantado."""
+    escena_nueva()
+    m = Malla(['metal'])
+    m.poner(caja(-0.25, 0.25, -0.175, 0.175, 0.0, 0.004, 0.002), 'metal')
+    for (x0, x1, y0, y1) in ((-0.25, 0.25, -0.175, -0.165), (-0.25, 0.25, 0.165, 0.175), (-0.25, -0.24, -0.175, 0.175), (0.24, 0.25, -0.175, 0.175)):
+        m.poner(caja(x0, x1, y0, y1, 0.0, 0.028, 0.002), 'metal')
+    return [m.objeto('bandeja', angulo=35.0)]
+
+def argolla():
+    """Argolla de pared: placa de hierro con cuatro clavos y una anilla colgando. Origen en la cara de la pared,
+    hacia −Y."""
+    escena_nueva()
+    m = Malla(['oxido'])
+    pl = torno([(0.0005, 0.0), (0.07, 0.0), (0.072, 0.008), (0.066, 0.014), (0.0005, 0.016)], 20)
+    mover(pl, Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.poner(pl, 'oxido')
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        m.poner(remache(0.048 * math.cos(a), -0.016, 0.048 * math.sin(a), 0.01), 'oxido')
+    m.poner(cilindro((0.0, -0.014, 0.0), (0.0, -0.05, 0.0), 0.012, 8), 'oxido')
+    n = 16
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        p0 = (0.06 * math.sin(a0), -0.055, -0.06 + 0.06 * math.cos(a0))
+        p1 = (0.06 * math.sin(a1), -0.055, -0.06 + 0.06 * math.cos(a1))
+        m.poner(cilindro(p0, p1, 0.009, 6), 'oxido')
+    return [m.objeto('argolla', angulo=40.0)]
+
+def poste_reja():
+    """Poste del marco de la puerta de la celda: cuadradillo de 8 cm y 2,2 m con cantos matados y tres gozne."""
+    escena_nueva()
+    m = Malla(['oxido'])
+    m.poner(caja(-0.04, 0.04, -0.04, 0.04, 0.0, 2.2, 0.006, 2), 'oxido')
+    for z in (0.3, 1.1, 1.9):
+        m.poner(cilindro((0.0, -0.055, z - 0.07), (0.0, -0.055, z + 0.07), 0.018, 10), 'oxido')
+        m.poner(caja(-0.012, 0.012, -0.055, -0.04, z - 0.05, z + 0.05), 'oxido')
+    return [m.objeto('poste_reja', angulo=40.0)]
+
+def travesano_reja():
+    """Pletina de la reja (1 m a lo largo de X) con un remache cada 20 cm."""
+    escena_nueva()
+    m = Malla(['oxido'])
+    m.poner(caja(0.0, 1.0, -0.025, 0.025, -0.03, 0.03, 0.006, 2), 'oxido')
+    for k in range(5):
+        x = 0.1 + 0.2 * k
+        for sy in (-1, 1):
+            m.poner(remache(x, sy * 0.026, 0.0, 0.011), 'oxido')
+    return [m.objeto('travesano_reja', angulo=40.0)]
+
+def jergon():
+    """Jergón de paja viejo (1,0 × 1,9 m, 14 cm): bultos, costuras hundidas y las esquinas caídas. Origen en el
+    suelo, en el centro."""
+    escena_nueva()
+    m = Malla(['paja'])
+    rnd = random.Random(21)
+    t = bmesh.new()
+    nx, ny = 10, 18
+    W, D, Hh = 1.0, 1.9, 0.14
+    top, bot = [], []
+    for i in range(ny + 1):
+        ft, fb = [], []
+        for j in range(nx + 1):
+            u, v = j / nx, i / ny
+            x, y = -W / 2 + W * u, -D / 2 + D * v
+            borde = min(u, 1 - u, v, 1 - v)
+            caida = 1.0 - (1.0 - min(1.0, borde * 6.0)) ** 2
+            z = Hh * (0.35 + 0.65 * caida) + rnd.uniform(-0.012, 0.012) * caida - (0.012 if j in (3, 7) else 0.0) * caida
+            ft.append(t.verts.new((x * (1 - 0.03 * (1 - caida)), y * (1 - 0.02 * (1 - caida)), z)))
+            fb.append(t.verts.new((x, y, 0.0)))
+        top.append(ft)
+        bot.append(fb)
+    for i in range(ny):
+        for j in range(nx):
+            t.faces.new((top[i][j], top[i][j + 1], top[i + 1][j + 1], top[i + 1][j]))
+            t.faces.new((bot[i][j], bot[i + 1][j], bot[i + 1][j + 1], bot[i][j + 1]))
+    for i in range(ny):
+        t.faces.new((bot[i][0], top[i][0], top[i + 1][0], bot[i + 1][0]))
+        t.faces.new((bot[i][nx], bot[i + 1][nx], top[i + 1][nx], top[i][nx]))
+    for j in range(nx):
+        t.faces.new((bot[0][j], bot[0][j + 1], top[0][j + 1], top[0][j]))
+        t.faces.new((bot[ny][j], top[ny][j], top[ny][j + 1], bot[ny][j + 1]))
+    m.poner(t, 'paja')
+    return [m.objeto('jergon', angulo=50.0)]
+
+def riel_carne():
+    """Riel de los ganchos del matadero: viga doble T de hierro (10 cm de alto, alas de 8 cm), 1 m a lo largo de X y
+    centrada en su eje."""
+    escena_nueva()
+    m = Malla(['oxido'])
+    m.poner(caja(0.0, 1.0, -0.04, 0.04, 0.042, 0.05, 0.002), 'oxido')
+    m.poner(caja(0.0, 1.0, -0.04, 0.04, -0.05, -0.042, 0.002), 'oxido')
+    m.poner(caja(0.0, 1.0, -0.004, 0.004, -0.043, 0.043), 'oxido')
+    return [m.objeto('riel_carne', angulo=40.0)]
+
+def colgador_riel():
+    """Colgador del riel: pletina con escuadra al techo (Z = 0,6) y abrazadera alrededor del ala de arriba del riel
+    (el eje del riel en el origen)."""
+    escena_nueva()
+    m = Malla(['oxido'])
+    m.poner(caja(-0.025, 0.025, -0.005, 0.005, 0.05, 0.6), 'oxido')
+    m.poner(caja(-0.06, 0.06, -0.06, 0.06, 0.585, 0.6, 0.003), 'oxido')
+    m.poner(caja(-0.025, 0.025, -0.052, 0.052, 0.05, 0.062), 'oxido')
+    for sy in (-1, 1):
+        m.poner(caja(-0.025, 0.025, sy * 0.046 - 0.006, sy * 0.046 + 0.006, 0.03, 0.062), 'oxido')
+        m.poner(remache(0.0, sy * 0.006, 0.5, 0.009) if False else remache(0.0, 0.006 * sy, 0.52, 0.008), 'oxido')
+    return [m.objeto('colgador_riel', angulo=40.0)]
+
+def mesa_carnicero():
+    """Mesa de despiece: tablero de 2,4 × 1,0 y 12 cm (de 0,82 a 0,94) con los cantos gastados y marcas de cuchilla,
+    patas de 12 cm con chaflanes y travesaños. Origen en el suelo, en el centro."""
+    escena_nueva()
+    m = Malla(['madera_vieja'])
+    rnd = random.Random(17)
+    tab = caja(-1.2, 1.2, -0.5, 0.5, 0.82, 0.94, 0.012, 2)
+    for v in tab.verts:
+        if v.co.z > 0.93:
+            v.co.z -= rnd.uniform(0.0, 0.006)
+    m.poner(tab, 'madera_vieja')
+    for k in range(9):
+        x = rnd.uniform(-1.0, 1.0)
+        y = rnd.uniform(-0.4, 0.4)
+        a = rnd.uniform(0, math.pi)
+        ma = caja(-0.09, 0.09, -0.0015, 0.0015, 0.936, 0.9405)
+        mover(ma, Matrix.Translation((x, y, 0.0)) @ Matrix.Rotation(a, 4, 'Z'))
+        m.poner(ma, 'madera_vieja')
+    for (x, y) in ((-1.05, -0.38), (1.05, -0.38), (-1.05, 0.38), (1.05, 0.38)):
+        m.poner(caja(x - 0.06, x + 0.06, y - 0.06, y + 0.06, 0.0, 0.82, 0.01, 2), 'madera_vieja')
+    for y in (-0.38, 0.38):
+        m.poner(caja(-1.0, 1.0, y - 0.03, y + 0.03, 0.18, 0.26, 0.006), 'madera_vieja')
+    for x in (-1.05, 1.05):
+        m.poner(caja(x - 0.03, x + 0.03, -0.33, 0.33, 0.18, 0.26, 0.006), 'madera_vieja')
+    return [m.objeto('mesa_carnicero', angulo=35.0)]
+
+def tarima():
+    """Tarima de tablas para dormir en el suelo (1,04 × 2,04 × 0,15): tres durmientes y las tablas de encima, con
+    holgura entre ellas. Origen en el suelo, en el centro (largo en Y)."""
+    escena_nueva()
+    m = Malla(['madera_vieja'])
+    rnd = random.Random(23)
+    for x in (-0.42, 0.0, 0.42):
+        m.poner(caja(x - 0.04, x + 0.04, -1.0, 1.0, 0.0, 0.12, 0.006), 'madera_vieja')
+    y = -1.02
+    while y < 1.0:
+        w = rnd.uniform(0.12, 0.16)
+        m.poner(caja(-0.52, 0.52, y, min(y + w, 1.02), 0.12, 0.15 - rnd.uniform(0.0, 0.004), 0.004), 'madera_vieja')
+        y += w + 0.012
+    return [m.objeto('tarima', angulo=35.0)]
+
+def manta():
+    """Manta vieja arrugada (0,9 × 1,0) tirada encima de la cama: tela con pliegues. Origen en el centro, abajo."""
+    escena_nueva()
+    m = Malla(['tela'])
+    rnd = random.Random(29)
+    t = bmesh.new()
+    nx, ny = 14, 16
+    W, D = 0.9, 1.0
+    arr, aba = [], []
+    for i in range(ny + 1):
+        fa, fb = [], []
+        for j in range(nx + 1):
+            u, v = j / nx, i / ny
+            x, y = -W / 2 + W * u, -D / 2 + D * v
+            z = 0.035 + 0.04 * math.sin(u * 9.0 + v * 2.5) * math.sin(v * 5.0 + 1.0) + 0.02 * math.sin(u * 3.0 - v * 7.0) + rnd.uniform(-0.005, 0.005)
+            borde = min(u, 1 - u, v, 1 - v)
+            z *= min(1.0, borde * 8.0 + 0.3)
+            fa.append(t.verts.new((x, y, z + 0.008)))
+            fb.append(t.verts.new((x, y, z)))
+        arr.append(fa)
+        aba.append(fb)
+    for i in range(ny):
+        for j in range(nx):
+            t.faces.new((arr[i][j], arr[i][j + 1], arr[i + 1][j + 1], arr[i + 1][j]))
+            t.faces.new((aba[i][j], aba[i + 1][j], aba[i + 1][j + 1], aba[i][j + 1]))
+    for i in range(ny):
+        t.faces.new((aba[i][0], arr[i][0], arr[i + 1][0], aba[i + 1][0]))
+        t.faces.new((aba[i][nx], aba[i + 1][nx], arr[i + 1][nx], arr[i][nx]))
+    for j in range(nx):
+        t.faces.new((aba[0][j], aba[0][j + 1], arr[0][j + 1], arr[0][j]))
+        t.faces.new((aba[ny][j], arr[ny][j], arr[ny][j + 1], aba[ny][j + 1]))
+    m.poner(t, 'tela')
+    return [m.objeto('manta', angulo=50.0)]
+
+def almohada():
+    """Almohada vieja (0,45 × 0,3 × 0,12) con las esquinas en punta y algo hundida en medio."""
+    escena_nueva()
+    m = Malla(['tela'])
+    t = bmesh.new()
+    bmesh.ops.create_uvsphere(t, u_segments=20, v_segments=12, radius=1.0)
+    for v in t.verts:
+        x, y, z = v.co
+        k = 1.0 - 0.35 * (1.0 - abs(x)) * (1.0 - abs(y))
+        v.co = Vector((x * 0.225 * (1 + 0.15 * abs(y)), y * 0.15 * (1 + 0.15 * abs(x)), (z * 0.06 + 0.06) * (0.85 + 0.15 * k)))
+    m.poner(t, 'tela')
+    return [m.objeto('almohada', angulo=60.0)]
+
+def cirio():
+    """Cirio grueso de iglesia (22 cm) con chorretones de cera y la mecha; la llama la pone el código encima
+    (Z = 0,225)."""
+    escena_nueva()
+    m = Malla(['cera', 'negro'])
+    rnd = random.Random(31)
+    m.poner(torno([(0.0005, 0.0), (0.05, 0.0), (0.052, 0.01), (0.046, 0.03), (0.045, 0.2), (0.043, 0.215), (0.03, 0.21),
+                   (0.012, 0.205), (0.0005, 0.204)], 20), 'cera')
+    for k in range(7):
+        a = rnd.uniform(0, 2 * math.pi)
+        largo = rnd.uniform(0.04, 0.15)
+        ch = torno([(0.0005, 0.0), (0.008, 0.004), (0.006, largo * 0.8), (0.0005, largo)], 8)
+        mover(ch, Matrix.Translation((0.046 * math.cos(a), 0.046 * math.sin(a), 0.212 - largo)))
+        m.poner(ch, 'cera')
+    m.poner(cilindro((0.0, 0.0, 0.2), (0.0, 0.0, 0.226), 0.0015, 6), 'negro')
+    return [m.objeto('cirio', angulo=40.0)]
+
+def revolver_cerrado(perfil, n=28):
+    """Anillo de revolución alrededor de Z con un perfil CERRADO [(radio, altura), …] (sin tapas: el perfil da la
+    vuelta entero)."""
+    t = bmesh.new()
+    anillos = [[t.verts.new((r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), h)) for k in range(n)]
+               for (r, h) in perfil]
+    m = len(anillos)
+    for i in range(m):
+        a, b = anillos[i], anillos[(i + 1) % m]
+        for k in range(n):
+            k2 = (k + 1) % n
+            t.faces.new((a[k], a[k2], b[k2], b[k]))
+    return t
+
+def repisa_larga():
+    """Repisa de tablón basto (2,6 × 0,3 × 0,05) sobre tres escuadras de pletina de hierro con tornapuntas y
+    tornillos. Origen en la cara de la pared, a la altura de la cara de ARRIBA del tablón; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['madera_vieja', 'hierro'])
+    rnd = random.Random(41)
+    tab = caja(-1.3, 1.3, -0.3, -0.004, -0.05, 0.0, 0.005, 1)
+    for v in tab.verts:
+        if v.co.z > -0.002:
+            v.co.z -= rnd.uniform(0.0, 0.003)
+    m.poner(tab, 'madera_vieja')
+    for x in (-1.05, 0.0, 1.05):
+        m.poner(caja(x - 0.018, x + 0.018, -0.006, 0.0, -0.3, -0.05), 'hierro')
+        m.poner(caja(x - 0.018, x + 0.018, -0.24, 0.0, -0.056, -0.05), 'hierro')
+        m.poner(cilindro((x, -0.004, -0.285), (x, -0.215, -0.058), 0.007, 4), 'hierro')
+        for z in (-0.1, -0.26):
+            m.poner(remache(x, -0.007, z, 0.007), 'hierro')
+    return [m.objeto('repisa_larga', angulo=35.0)]
+
+def desague():
+    """Rejilla de desagüe redonda de hierro fundido (Ø 0,38): aro con chaflán, barras paralelas con una traviesa y
+    el pozo negro debajo (un disco fino). La base del aro está en Z = −0,012: se pone 1,2 cm por encima del suelo."""
+    escena_nueva()
+    m = Malla(['hierro', 'hueco'])
+    m.poner(cilindro((0.0, 0.0, -0.0113), (0.0, 0.0, -0.0101), 0.16, 24), 'hueco')
+    m.poner(revolver_cerrado([(0.152, -0.012), (0.19, -0.012), (0.19, 0.003), (0.184, 0.008), (0.158, 0.008),
+                              (0.152, 0.004)], 32), 'hierro')
+    for k in range(-3, 4):
+        y = k * 0.042
+        L = math.sqrt(max(0.0, 0.156 ** 2 - y ** 2))
+        m.poner(caja(-L, L, y - 0.008, y + 0.008, -0.012, 0.006, 0.002), 'hierro')
+    m.poner(caja(-0.009, 0.009, -0.156, 0.156, -0.012, 0.0062, 0.002), 'hierro')
+    return [m.objeto('desague', angulo=55.0)]
+
+def _piedra_bloque(x0, x1, y0, y1, z0, z1, rnd, irreg=0.012):
+    """Sillar labrado a mano: caja biselada con las caras algo irregulares."""
+    t = caja(x0, x1, y0, y1, z0, z1, 0.014, 2)
+    for v in t.verts:
+        v.co.x += rnd.uniform(-irreg, irreg) * 0.5
+        v.co.z += rnd.uniform(-irreg, irreg) * 0.5
+        if v.co.y < (y0 + y1) / 2:
+            v.co.y += rnd.uniform(-irreg, irreg)
+    return t
+
+def boca_pasadizo():
+    """Boca del pasadizo en la galería de servicio: jambas de sillares alternos (largo y corto), dintel de una pieza
+    con el canto desconchado, umbral gastado y la oscuridad del hueco detrás. Hueco de 1,0 × 2,05. Origen en la
+    cara de la pared, en el suelo, en el centro; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['piedra', 'hueco'])
+    rnd = random.Random(53)
+    m.poner(caja(-0.53, 0.53, -0.006, -0.004, 0.0, 2.08), 'hueco')
+    alturas = [0.06, 0.47, 0.88, 1.27, 1.67, 2.05]
+    for sx in (-1, 1):
+        for k in range(5):
+            z0, z1 = alturas[k] + 0.006, alturas[k + 1] - 0.006
+            ancho = 0.3 if (k + (0 if sx < 0 else 1)) % 2 == 0 else 0.22
+            x0, x1 = 0.5, 0.5 + ancho
+            if sx < 0:
+                x0, x1 = -x1, -x0
+            m.poner(_piedra_bloque(x0, x1, -0.13, 0.02, z0, z1, rnd), 'piedra')
+    din = _piedra_bloque(-0.78, 0.78, -0.15, 0.02, 2.056, 2.3, rnd, 0.01)
+    for v in din.verts:
+        if v.co.z < 2.07 and v.co.y < -0.1 and abs(v.co.x) < 0.3:
+            v.co.y += 0.02
+            v.co.z += 0.015
+    m.poner(din, 'piedra')
+    um = caja(-0.56, 0.56, -0.32, 0.02, 0.0, 0.06, 0.012, 2)
+    for v in um.verts:
+        if v.co.z > 0.05 and abs(v.co.x) < 0.3:
+            v.co.z -= 0.012 * (1.0 - abs(v.co.x) / 0.3)
+    m.poner(um, 'piedra')
+    return [m.objeto('boca_pasadizo', angulo=30.0)]
+
+def conducto_ropa():
+    """Boca del conducto de la ropa: marco moldurado de madera alrededor del hueco negro (0,64 × 0,66, de Z 0,42 a
+    1,08), repisa abajo y la trampilla abierta hacia delante (bisagra abajo, a 75°), sujeta por dos tirantes, con su
+    tirador de latón. Origen en la cara de la pared, en el suelo; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['madera', 'hueco', 'laton'])
+    x0, x1, z0, z1 = -0.32, 0.32, 0.42, 1.08
+    m.poner(caja(x0 - 0.01, x1 + 0.01, -0.006, -0.003, z0 - 0.01, z1 + 0.01), 'hueco')
+    w = 0.085
+    for (a, b, c, d) in ((x0 - w, x0, z0 - w, z1 + w), (x1, x1 + w, z0 - w, z1 + w), (x0, x1, z1, z1 + w)):
+        m.poner(caja(a, b, -0.03, 0.0, c, d, 0.006, 2), 'madera')
+    m.poner(caja(x0 - w - 0.02, x1 + w + 0.02, -0.07, 0.0, z0 - 0.045, z0, 0.008, 2), 'madera')
+    m.poner(caja(x0 - w, x1 + w, -0.03, 0.0, z0 - w - 0.02, z0 - 0.045, 0.006, 2), 'madera')
+    m.poner(caja(x0 - w - 0.015, x1 + w + 0.015, -0.045, 0.0, z1 + w, z1 + w + 0.035, 0.006, 2), 'madera')
+    ang = math.radians(75.0)
+    piv = Vector((0.0, -0.075, z0))
+    rot = Matrix.Rotation(ang, 4, 'X')
+    puerta = caja(x0 + 0.01, x1 - 0.01, -0.03, 0.0, 0.0, z1 - z0 - 0.01, 0.006, 2)
+    mover(puerta, Matrix.Translation(piv) @ rot)
+    m.poner(puerta, 'madera')
+    tir = cilindro((0.0, -0.035, (z1 - z0) - 0.07), (0.0, -0.06, (z1 - z0) - 0.07), 0.012, 10)
+    mover(tir, Matrix.Translation(piv) @ rot)
+    m.poner(tir, 'laton')
+    for sx in (-1, 1):
+        g = cilindro((sx * 0.22 - 0.05, -0.075, z0), (sx * 0.22 + 0.05, -0.075, z0), 0.011, 10)
+        m.poner(g, 'laton')
+        arriba = Vector((sx * (x1 + 0.02), -0.03, z0 + 0.42))
+        punta = Matrix.Translation(piv) @ rot @ Vector((sx * (x1 - 0.03), -0.03, (z1 - z0) - 0.03))
+        m.poner(cilindro(arriba, punta, 0.004, 6), 'laton')
+        m.poner(remache(arriba.x, arriba.y, arriba.z, 0.01), 'laton')
+    return [m.objeto('conducto_ropa', angulo=40.0)]
+
+def montaplatos():
+    """Montaplatos empotrado en la pared: jambas y travesaños con cuarterón abajo, cornisa, repisa de servir que sale
+    (Z 0,85-0,91), el hueco con su forro, el fondo negro, la caja del montaplatos con las cuerdas y la portezuela de
+    guillotina medio subida con su tirador. 1,15 de ancho y 2,3 de alto. Origen en la cara de la pared, en el
+    suelo, en el centro; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['madera', 'madera_vieja', 'hueco', 'cuerda', 'laton'])
+    W, H, P = 0.575, 2.3, -0.12
+    ax, z0, z1 = 0.425, 0.91, 1.85
+    for sx in (-1, 1):
+        m.poner(caja(sx * ax if sx > 0 else -W, W if sx > 0 else -ax, P, 0.0, 0.0, H, 0.006, 2), 'madera')
+    m.poner(caja(-ax, ax, P, 0.0, 0.0, 0.85, 0.006, 2), 'madera')
+    m.poner(caja(-ax + 0.07, ax - 0.07, P - 0.012, P, 0.12, 0.74, 0.01, 2), 'madera')
+    m.poner(caja(-ax, ax, P, 0.0, z1, H, 0.006, 2), 'madera')
+    m.poner(caja(-ax + 0.07, ax - 0.07, P - 0.01, P, z1 + 0.08, H - 0.1, 0.008, 2), 'madera')
+    m.poner(caja(-W - 0.03, W + 0.03, P - 0.05, 0.0, H - 0.06, H, 0.008, 2), 'madera')
+    m.poner(caja(-W - 0.015, W + 0.015, P - 0.025, 0.0, H - 0.1, H - 0.06, 0.005, 1), 'madera')
+    m.poner(caja(-W - 0.02, W + 0.02, -0.36, 0.0, 0.85, z0, 0.012, 2), 'madera')
+    m.poner(caja(-ax, ax, -0.012, -0.004, z0, z1), 'hueco')
+    for sx in (-1, 1):
+        m.poner(caja(sx * ax - 0.012 if sx > 0 else -ax, sx * ax if sx > 0 else -ax + 0.012, P, -0.004, z0, z1), 'madera_vieja')
+    m.poner(caja(-ax, ax, P, -0.004, z1 - 0.012, z1), 'madera_vieja')
+    m.poner(caja(-ax + 0.02, ax - 0.02, -0.07, -0.012, 1.4, 1.42, 0.003), 'madera_vieja')
+    for sx in (-1, 1):
+        m.poner(caja(sx * (ax - 0.02) - 0.01 if sx > 0 else -(ax - 0.02), sx * (ax - 0.02) if sx > 0 else -(ax - 0.02) + 0.01, -0.07, -0.012, z0, 1.42), 'madera_vieja')
+        m.poner(cilindro((sx * 0.32, -0.045, 1.42), (sx * 0.32, -0.045, z1), 0.008, 6), 'cuerda')
+    m.poner(caja(-ax + 0.005, ax - 0.005, -0.1, -0.085, 1.36, z1 - 0.005, 0.004, 2), 'madera_vieja')
+    m.poner(caja(-ax + 0.06, ax - 0.06, -0.106, -0.1, 1.42, z1 - 0.06, 0.003), 'madera_vieja')
+    m.poner(cilindro((0.0, -0.1, 1.39), (0.0, -0.125, 1.39), 0.011, 10), 'laton')
+    return [m.objeto('montaplatos', angulo=30.0)]
+
+def varilla(puntos, r, n=8, radios=None):
+    """Varilla maciza que sigue la línea `puntos` (radio r, o radios[i] en cada punto), con tapas; marco por
+    transporte paralelo."""
+    t = bmesh.new()
+    pts = [Vector(p) for p in puntos]
+    nm = len(pts)
+    tang = []
+    for i in range(nm):
+        a = pts[max(i - 1, 0)]
+        b = pts[min(i + 1, nm - 1)]
+        tang.append((b - a).normalized())
+    nrm = tang[0].orthogonal().normalized()
+    anillos = []
+    for i in range(nm):
+        if i > 0:
+            nrm = (tang[i - 1].rotation_difference(tang[i]) @ nrm).normalized()
+        bi = tang[i].cross(nrm).normalized()
+        rr = radios[i] if radios else r
+        anillos.append([t.verts.new(pts[i] + (nrm * math.cos(2 * math.pi * k / n) + bi * math.sin(2 * math.pi * k / n)) * rr)
+                        for k in range(n)])
+    for i in range(nm - 1):
+        A, B = anillos[i], anillos[i + 1]
+        for k in range(n):
+            k2 = (k + 1) % n
+            t.faces.new((A[k], A[k2], B[k2], B[k]))
+    t.faces.new(anillos[0][::-1])
+    t.faces.new(anillos[-1])
+    return t
+
+def toro(c, R, r, eje='Y', n=20, m=8):
+    """Anillo (toro) de radio R y grueso r alrededor del eje dado, centrado en c."""
+    t = bmesh.new()
+    bmesh.ops.create_circle(t, cap_ends=False, radius=1.0, segments=4)
+    t.free()
+    t = bmesh.new()
+    anillos = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        centro = Vector((R * math.cos(a), R * math.sin(a), 0.0))
+        rad = Vector((math.cos(a), math.sin(a), 0.0))
+        an = []
+        for k in range(m):
+            b = 2 * math.pi * k / m
+            an.append(t.verts.new(centro + rad * (r * math.cos(b)) + Vector((0, 0, r * math.sin(b)))))
+        anillos.append(an)
+    for i in range(n):
+        A, B = anillos[i], anillos[(i + 1) % n]
+        for k in range(m):
+            k2 = (k + 1) % m
+            t.faces.new((A[k], B[k], B[k2], A[k2]))
+    if eje == 'Y':
+        mover(t, Matrix.Rotation(math.radians(90), 4, 'X'))
+    elif eje == 'X':
+        mover(t, Matrix.Rotation(math.radians(90), 4, 'Y'))
+    mover(t, Matrix.Translation(Vector(c)))
+    return t
+
+def gancho_s():
+    """Gancho de carnicero en S: ojal arriba (el origen, donde acaba la varilla), caña y el gancho con la punta
+    afilada; lo más bajo del gancho queda a 0,12-0,13 m. En el plano XZ."""
+    escena_nueva()
+    m = Malla(['hierro'])
+    m.poner(toro((0.0, 0.0, 0.0), 0.02, 0.006, 'Y', 16, 6), 'hierro')
+    pts = [(0.0, 0.0, -0.024), (0.0, 0.0, -0.09)]
+    for k in range(1, 15):
+        a = math.radians(180 + 210 * k / 14)
+        pts.append((0.035 + 0.035 * math.cos(a), 0.0, -0.09 + 0.035 * math.sin(a)))
+    a = math.radians(30)
+    tg = Vector((-math.sin(a), 0.0, math.cos(a)))
+    fin = Vector(pts[-1]) + tg * 0.03
+    pts.append(tuple(fin))
+    radios = [0.007] * (len(pts) - 1) + [0.0008]
+    m.poner(varilla(pts, 0.007, 8, radios), 'hierro')
+    return [m.objeto('gancho_s', angulo=40.0)]
+
+def bulto_envuelto():
+    """Cuerpo envuelto en plástico (1,75 m a lo largo de Z: la cabeza abajo, en −Z, los pies arriba) con tres
+    vueltas de cuerda y el lazo de los tobillos para colgarlo. Centro en el origen; ancho en X, grueso en Y."""
+    escena_nueva()
+    m = Malla(['plastico', 'cuerda'])
+    rnd = random.Random(61)
+    sec = [(-0.875, 0.02, 0.02), (-0.86, 0.06, 0.06), (-0.8, 0.095, 0.1), (-0.7, 0.1, 0.105), (-0.62, 0.085, 0.09),
+           (-0.56, 0.12, 0.1), (-0.5, 0.22, 0.12), (-0.38, 0.215, 0.13), (-0.2, 0.2, 0.125), (-0.08, 0.18, 0.115),
+           (0.05, 0.19, 0.12), (0.2, 0.175, 0.11), (0.35, 0.155, 0.1), (0.5, 0.125, 0.085), (0.62, 0.11, 0.075),
+           (0.75, 0.085, 0.065), (0.84, 0.07, 0.06), (0.87, 0.04, 0.04), (0.875, 0.015, 0.015)]
+    n = 18
+    t = bmesh.new()
+    anillos = []
+    for (z, hw, hd) in sec:
+        an = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            ruido = 1.0 + rnd.uniform(-0.05, 0.05) if 0.02 < hw else 1.0
+            an.append(t.verts.new((hw * math.cos(a) * ruido, hd * math.sin(a) * ruido, z + rnd.uniform(-0.006, 0.006))))
+        anillos.append(an)
+    for i in range(len(anillos) - 1):
+        A, B = anillos[i], anillos[i + 1]
+        for k in range(n):
+            k2 = (k + 1) % n
+            t.faces.new((A[k], A[k2], B[k2], B[k]))
+    t.faces.new(anillos[0][::-1])
+    t.faces.new(anillos[-1])
+    m.poner(t, 'plastico')
+    def medida(z):
+        for i in range(len(sec) - 1):
+            if sec[i][0] <= z <= sec[i + 1][0]:
+                u = (z - sec[i][0]) / (sec[i + 1][0] - sec[i][0])
+                return (sec[i][1] + (sec[i + 1][1] - sec[i][1]) * u, sec[i][2] + (sec[i + 1][2] - sec[i][2]) * u)
+        return (0.1, 0.1)
+    for z in (-0.56, -0.0875, 0.4375, 0.78):
+        hw, hd = medida(z)
+        pts = [(math.cos(2 * math.pi * k / 24) * (hw * 1.06 + 0.006), math.sin(2 * math.pi * k / 24) * (hd * 1.06 + 0.006), z)
+               for k in range(25)]
+        m.poner(varilla(pts, 0.008, 6), 'cuerda')
+        m.poner(remache(0.0, -(hd * 1.06 + 0.012), z, 0.018), 'cuerda')
+    lazo = [(0.0, 0.0, 0.78), (0.0, 0.03, 0.83), (0.0, 0.025, 0.87), (0.0, 0.0, 0.9)]
+    for k in range(1, 9):
+        a = math.radians(-90 + 360 * k / 8)
+        lazo.append((0.0, 0.025 * math.cos(a), 0.9 + 0.025 + 0.025 * math.sin(a)))
+    m.poner(varilla(lazo, 0.007, 6), 'cuerda')
+    return [m.objeto('bulto_envuelto', angulo=40.0)]
+
+# ---------------------------------------------------------------- fachada: veranda y balcón
+def columna_veranda():
+    """Columna torneada de la veranda (3,19 m, de la tarima al ábaco): plinto con chaflán, basa con toro y escocia,
+    fuste con éntasis (Ø 0,26 → 0,22) con dos anillos de cuentas (a 0,98 y 2,18), collarino, equino y ábaco de
+    0,34. Origen abajo, en el centro."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    m.poner(caja(-0.18, 0.18, -0.18, 0.18, 0.0, 0.27, 0.014, 2), 'piedra')
+    m.poner(caja(-0.165, 0.165, -0.165, 0.165, 0.27, 0.3, 0.008, 1), 'piedra')
+    def r_fuste(z):
+        u = (z - 0.42) / 2.46
+        return 0.13 - 0.02 * max(0.0, u) ** 1.5
+    perfil = [(0.15, 0.3), (0.158, 0.312), (0.156, 0.332), (0.142, 0.344), (0.134, 0.358), (0.142, 0.372), (0.138, 0.392), (0.13, 0.42)]
+    for z in (0.6, 0.8):
+        perfil.append((r_fuste(z), z))
+    for zr in (0.98, 2.18):
+        r = r_fuste(zr)
+        perfil += [(r, zr - 0.07), (r + 0.012, zr - 0.058), (r + 0.012, zr - 0.046), (0.156, zr - 0.028), (0.16, zr),
+                   (0.156, zr + 0.028), (r + 0.012, zr + 0.046), (r + 0.012, zr + 0.058), (r, zr + 0.07)]
+        if zr < 1.0:
+            for z in (1.2, 1.5, 1.8, 2.0):
+                perfil.append((r_fuste(z), z))
+    for z in (2.4, 2.6, 2.86):
+        perfil.append((r_fuste(z), z))
+    perfil += [(0.124, 2.88), (0.126, 2.9), (0.124, 2.92), (0.112, 2.932), (0.118, 2.95), (0.15, 2.995), (0.185, 3.035),
+               (0.2, 3.055), (0.2, 3.07)]
+    m.poner(torno(perfil, 20), 'piedra')
+    m.poner(caja(-0.17, 0.17, -0.17, 0.17, 3.07, 3.19, 0.01, 2), 'piedra')
+    return [m.objeto('columna_veranda', angulo=20.0)]
+
+def mensula_veranda():
+    """Ménsula calada entre la columna y la viga (lado +X): pata contra el fuste, brazo bajo la viga, la curva que
+    los une, un aro en medio y un pinjante abajo. Origen en el eje de la columna a la altura de la cara de abajo de
+    la viga; en el plano XZ, 4 cm de grueso."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    m.poner(caja(0.118, 0.152, -0.02, 0.02, -0.62, -0.27, 0.004), 'piedra')
+    m.poner(caja(0.17, 0.62, -0.02, 0.02, -0.04, 0.0, 0.004), 'piedra')
+    curva = []
+    for k in range(13):
+        t = math.radians(90.0 * k / 12)
+        curva.append((0.62 - 0.49 * math.cos(t), 0.0, -0.62 + 0.6 * math.sin(t)))
+    m.poner(varilla(curva, 0.019, 6), 'piedra')
+    m.poner(toro((0.235, 0.0, -0.115), 0.052, 0.013, 'Y', 18, 6), 'piedra')
+    gota = torno([(0.0005, -0.72), (0.012, -0.71), (0.022, -0.68), (0.018, -0.65), (0.024, -0.63), (0.02, -0.62)], 10)
+    mover(gota, Matrix.Translation((0.135, 0.0, 0.0)))
+    m.poner(gota, 'piedra')
+    return [m.objeto('mensula_veranda', angulo=30.0)]
+
+def husillos_mod():
+    """Friso de husillos de 1 m (a lo largo de X): larguero de abajo y de arriba y siete husillos torneados; 0,42 de
+    alto. Origen abajo, al principio del tramo, centrado en Y."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    m.poner(caja(0.0, 1.0, -0.025, 0.025, 0.0, 0.035, 0.004), 'piedra')
+    m.poner(caja(0.0, 1.0, -0.03, 0.03, 0.385, 0.42, 0.004), 'piedra')
+    perfil = [(0.012, 0.035), (0.016, 0.06), (0.011, 0.09), (0.019, 0.16), (0.02, 0.21), (0.019, 0.26), (0.011, 0.33),
+              (0.016, 0.36), (0.012, 0.385)]
+    for k in range(7):
+        h = torno(perfil, 8)
+        mover(h, Matrix.Translation(((k + 0.5) / 7.0, 0.0, 0.0)))
+        m.poner(h, 'piedra')
+    return [m.objeto('husillos_mod', angulo=30.0)]
+
+def viga_veranda():
+    """Viga de la veranda de 1 m (a lo largo de X): 20 × 24 cm con junquillo abajo y tapajuntas arriba, centrada
+    en Y; origen en la cara de abajo."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    pts = [(-0.1, 0.0), (0.1, 0.0), (0.1, 0.018), (0.112, 0.03), (0.112, 0.048), (0.1, 0.06), (0.1, 0.2), (0.118, 0.212),
+           (0.118, 0.24), (-0.118, 0.24), (-0.118, 0.212), (-0.1, 0.2), (-0.1, 0.06), (-0.112, 0.048), (-0.112, 0.03),
+           (-0.1, 0.018)]
+    m.poner(extruir(pts, 1.0), 'piedra')
+    return [m.objeto('viga_veranda', angulo=30.0)]
+
+def balaustrada_mod():
+    """Tramo de barandilla de 1 m (a lo largo de X): larguero de abajo (0,22-0,28), seis balaustres torneados y el
+    pasamanos (0,915-0,985), centrado en Y. Origen en el suelo, al principio del tramo."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    m.poner(caja(0.0, 1.0, -0.04, 0.04, 0.22, 0.28, 0.006, 2), 'piedra')
+    pas = unir([(-0.05, 0.0), (0.05, 0.0), (0.05, 0.03)], arco(0.03, 0.04, 0.02, 0, 90, 4), [(0.0, 0.07)],
+               arco(-0.03, 0.04, 0.02, 90, 180, 4), [(-0.05, 0.03)])
+    t = extruir(pas, 1.0)
+    mover(t, Matrix.Translation((0.0, 0.0, 0.915)))
+    m.poner(t, 'piedra')
+    perfil = [(0.026, 0.28), (0.03, 0.295), (0.022, 0.32), (0.02, 0.37), (0.03, 0.46), (0.038, 0.55), (0.04, 0.61),
+              (0.034, 0.68), (0.022, 0.75), (0.017, 0.82), (0.022, 0.86), (0.03, 0.885), (0.028, 0.915)]
+    for k in range(6):
+        b = torno(perfil, 10)
+        mover(b, Matrix.Translation(((k + 0.5) / 6.0, 0.0, 0.0)))
+        m.poner(b, 'piedra')
+    return [m.objeto('balaustrada_mod', angulo=30.0)]
+
+def escalon_piedra():
+    """Escalón de piedra de 1 m (X de −0,5 a 0,5), 0,4 de huella (sale hacia −Y) y 0,06 de alto, con el canto de
+    delante redondeado y gastado en el centro. Origen detrás, abajo, en el centro."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    t = caja(-0.5, 0.5, -0.4, 0.0, 0.0, 0.06, 0.012, 3)
+    for v in t.verts:
+        if v.co.z > 0.05 and abs(v.co.x) < 0.3:
+            v.co.z -= 0.006 * (1.0 - abs(v.co.x) / 0.3)
+    m.poner(t, 'piedra')
+    return [m.objeto('escalon_piedra', angulo=25.0)]
+
+def canalon():
+    """Tabla de alero moldurada con el canalón de media caña por delante, 1 m a lo largo de X. Origen arriba en la
+    cara de atrás de la tabla; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['piedra', 'metal'])
+    tabla = [(0.0, 0.0), (0.03, 0.0), (0.03, -0.17), (0.04, -0.18), (0.04, -0.2), (0.03, -0.21), (0.03, -0.22), (0.0, -0.22)]
+    m.poner(extruir(tabla, 1.0), 'piedra')
+    cx, cz = 0.03 + 0.068, -0.045
+    pts = []
+    for k in range(13):
+        a = math.radians(180 + 180 * k / 12)
+        pts.append((cx + 0.068 * math.cos(a), cz + 0.068 * math.sin(a)))
+    pts.append((cx + 0.075, cz + 0.006))
+    pts.append((cx + 0.075, cz + 0.014))
+    pts.append((cx + 0.062, cz + 0.014))
+    for k in range(12, -1, -1):
+        a = math.radians(180 + 180 * k / 12)
+        pts.append((cx + 0.064 * math.cos(a), cz + 0.064 * math.sin(a)))
+    m.poner(extruir(pts, 1.0), 'metal')
+    return [m.objeto('canalon', angulo=30.0)]
+
+def abrazadera_canalon():
+    """Gancho del canalón: pletina que sale de la tabla de alero y abraza la media caña por debajo."""
+    escena_nueva()
+    m = Malla(['metal'])
+    cx, cz = 0.03 + 0.068, -0.045
+    pts = [(0.0, -0.012, 0.0 - 0.01), (0.0, -0.035, -0.01)]
+    for k in range(13):
+        a = math.radians(180 + 180 * k / 12)
+        pts.append((0.0, -(cx + 0.071 * math.cos(a)), cz + 0.071 * math.sin(a)))
+    pts.append((0.0, -(cx + 0.075), cz + 0.02))
+    m.poner(varilla(pts, 0.005, 4), 'metal')
+    return [m.objeto('abrazadera_canalon', angulo=40.0)]
+
+def perfil_extruido_x(pts_yz, x0, x1):
+    """Prisma de perfil [(y, z), …] (cerrado) de x0 a x1."""
+    t = bmesh.new()
+    A = [t.verts.new((x0, y, z)) for (y, z) in pts_yz]
+    B = [t.verts.new((x1, y, z)) for (y, z) in pts_yz]
+    n = len(pts_yz)
+    for i in range(n):
+        j = (i + 1) % n
+        t.faces.new((A[i], A[j], B[j], B[i]))
+    t.faces.new(A[::-1])
+    t.faces.new(B)
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    return t
+
+def mensula_balcon():
+    """Ménsula de piedra bajo el balcón volado: canecillo de 0,7 de vuelo y 0,5 de alto con la cara de delante en
+    curva, una voluta arriba y un taco abajo; 0,14 de ancho. Origen arriba atrás (en la cara de abajo del balcón);
+    sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    pts = [(0.0, 0.0), (-0.7, 0.0), (-0.7, -0.07)]
+    for k in range(1, 12):
+        t = math.radians(90.0 * k / 11)
+        pts.append((-(0.13 + 0.57 * math.cos(t)), -0.07 - 0.41 * math.sin(t)))
+    pts += [(-0.13, -0.5), (0.0, -0.5)]
+    m.poner(perfil_extruido_x(pts, -0.07, 0.07), 'piedra')
+    m.poner(cilindro((-0.075, -0.62, -0.11), (0.075, -0.62, -0.11), 0.055, 14), 'piedra')
+    m.poner(cilindro((-0.078, -0.62, -0.11), (0.078, -0.62, -0.11), 0.03, 12), 'piedra')
+    m.poner(caja(-0.075, 0.075, -0.2, 0.0, -0.56, -0.5, 0.008), 'piedra')
+    return [m.objeto('mensula_balcon', angulo=30.0)]
+
+def arco_calado():
+    """Arco rebajado de la arquería del balcón para un vano de 2,7 m: rosca moldurada (12 × 12 cm, flecha 0,38) y
+    los husillos que suben del arco hasta 0,5. Origen en el centro del vano a la altura del arranque; en el plano
+    XZ (grueso en Y)."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    semi, flecha = 1.35, 0.38
+    curva = []
+    for k in range(25):
+        t = math.pi * k / 24
+        curva.append((-math.cos(t) * semi, 0.0, math.sin(t) * flecha))
+    seccion = [(-0.06, -0.06), (0.06, -0.06), (0.06, 0.04), (0.045, 0.06), (-0.045, 0.06), (-0.06, 0.04)]
+    t = bmesh.new()
+    anillos = []
+    for i, (x, _, z) in enumerate(curva):
+        a = curva[max(i - 1, 0)]
+        b = curva[min(i + 1, len(curva) - 1)]
+        tg = Vector((b[0] - a[0], 0.0, b[2] - a[2])).normalized()
+        nr = Vector((-tg.z, 0.0, tg.x))
+        anillos.append([t.verts.new((x + nr.x * v, u, z + nr.z * v)) for (u, v) in seccion])
+    for i in range(len(anillos) - 1):
+        A, B = anillos[i], anillos[i + 1]
+        for k in range(len(seccion)):
+            k2 = (k + 1) % len(seccion)
+            t.faces.new((A[k], A[k2], B[k2], B[k]))
+    t.faces.new(anillos[0][::-1])
+    t.faces.new(anillos[-1])
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    m.poner(t, 'piedra')
+    nh = int(2 * semi / 0.13)
+    for j in range(nh):
+        x = -semi + 2 * semi * (j + 0.5) / nh
+        ay = math.sin(math.acos(max(-1.0, min(1.0, x / semi)))) * flecha + 0.05
+        if 0.5 - ay > 0.06:
+            m.poner(cilindro((x, 0.0, ay), (x, 0.0, 0.5), 0.016, 6), 'piedra')
+    return [m.objeto('arco_calado', angulo=30.0)]
+
+def ventana_palladiana():
+    """Ventana palladiana del cuerpo saliente: la central de medio punto (1,5 × 2,2 + arco de 0,75) con su rosca de
+    dovelas y la clave, dos ventanas estrechas a los lados (0,65 × 1,87) con su guardapolvo, cuatro pilastras, los
+    marcos, los parteluces y el alféizar corrido de 3,9 m. Origen en el centro, a la altura de abajo de la ventana
+    central, en la cara del muro; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['piedra', 'cristal', 'marco'])
+    hv = 2.2
+    m.poner(caja(-0.75, 0.75, -0.025, -0.02, 0.0, hv), 'cristal')
+    semi = []
+    for k in range(25):
+        a = math.pi * k / 24
+        semi.append((0.75 * math.cos(a), 0.75 * math.sin(a)))
+    t = bmesh.new()
+    fa = [t.verts.new((x, -0.02, hv + z)) for (x, z) in semi]
+    fb = [t.verts.new((x, -0.025, hv + z)) for (x, z) in semi]
+    t.faces.new(fb)
+    t.faces.new(fa[::-1])
+    for i in range(len(semi) - 1):
+        t.faces.new((fa[i], fa[i + 1], fb[i + 1], fb[i]))
+    t.faces.new((fa[-1], fa[0], fb[0], fb[-1]))
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    m.poner(t, 'cristal')
+    # marcos de la ventana central
+    for x in (-0.755, 0.755):
+        m.poner(caja(x - 0.03, x + 0.03, -0.07, 0.0, 0.0, hv, 0.004), 'marco')
+    m.poner(caja(-0.02, 0.02, -0.06, -0.025, 0.0, hv + 0.72, 0.003), 'marco')
+    for z in (hv * 0.55, hv):
+        m.poner(caja(-0.75, 0.75, -0.06, -0.025, z - 0.022, z + 0.022, 0.003), 'marco')
+    # rosca del arco (dovelas) y clave
+    for k in range(13):
+        a0 = math.pi * k / 13
+        a1 = math.pi * (k + 1) / 13
+        t = bmesh.new()
+        vs = []
+        for (r, y) in ((0.77, -0.0), (0.93, -0.0), (0.93, -0.12), (0.77, -0.12)):
+            pass
+        pts = []
+        for (a, r) in ((a0 + 0.006, 0.77), (a0 + 0.006, 0.93), (a1 - 0.006, 0.93), (a1 - 0.006, 0.77)):
+            pts.append((r * math.cos(a), hv + r * math.sin(a)))
+        A = [t.verts.new((x, 0.0, z)) for (x, z) in pts]
+        B = [t.verts.new((x, -0.12, z)) for (x, z) in pts]
+        t.faces.new(A[::-1])
+        t.faces.new(B)
+        for i in range(4):
+            j = (i + 1) % 4
+            t.faces.new((A[i], A[j], B[j], B[i]))
+        bmesh.ops.recalc_face_normals(t, faces=t.faces)
+        if k != 6:
+            m.poner(t, 'piedra')
+    m.poner(caja(-0.11, 0.11, -0.14, 0.0, hv + 0.72, hv + 1.04, 0.01, 1), 'piedra')
+    # ventanas de los lados
+    for s in (-1, 1):
+        vx = s * 1.55
+        m.poner(caja(vx - 0.325, vx + 0.325, -0.025, -0.02, 0.0, hv * 0.85), 'cristal')
+        for x in (vx - 0.33, vx + 0.33):
+            m.poner(caja(x - 0.025, x + 0.025, -0.06, 0.0, 0.0, hv * 0.85, 0.003), 'marco')
+        m.poner(caja(vx - 0.325, vx + 0.325, -0.06, -0.025, hv * 0.5 - 0.02, hv * 0.5 + 0.02, 0.003), 'marco')
+        m.poner(caja(vx - 0.475, vx + 0.475, -0.18, 0.0, hv * 0.85, hv * 0.85 + 0.14, 0.012, 2), 'piedra')
+        m.poner(caja(vx - 0.42, vx + 0.42, -0.12, 0.0, hv * 0.85 - 0.03, hv * 0.85, 0.006), 'piedra')
+    # pilastras con su basa y su capitel
+    for x in (-1.96, -0.83, 0.83, 1.96):
+        m.poner(caja(x - 0.07, x + 0.07, -0.11, 0.0, -0.1, hv + 0.2, 0.008), 'piedra')
+        m.poner(caja(x - 0.085, x + 0.085, -0.13, 0.0, -0.1, 0.02, 0.006), 'piedra')
+        m.poner(caja(x - 0.09, x + 0.09, -0.14, 0.0, hv + 0.12, hv + 0.2, 0.008), 'piedra')
+    # alféizar corrido con goterón
+    m.poner(caja(-1.95, 1.95, -0.24, 0.0, -0.14, -0.04, 0.012, 2), 'piedra')
+    m.poner(caja(-1.85, 1.85, -0.12, 0.0, -0.2, -0.14, 0.006), 'piedra')
+    return [m.objeto('ventana_palladiana', angulo=10.0)]
+
+def tablero_hastial():
+    """Tablero de alero del gran hastial (8,32 m a lo largo de X, 0,4 de alto, 7 cm de grueso): canto de arriba con
+    listón y el de abajo calado en arcos de 0,52 m. Origen en la punta de arriba del principio; cuelga hacia −Z,
+    grueso hacia −Y."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    L, H, paso = 8.32, 0.4, 0.52
+    n = int(L / paso)
+    abajo = []
+    for k in range(n):
+        x0 = k * paso
+        for j in range(9):
+            u = j / 8
+            abajo.append((x0 + paso * u, -H + 0.13 * math.sin(math.pi * u)))
+    abajo.append((L, -H))
+    pts = [(0.0, 0.0), (L, 0.0)] + list(reversed(abajo))
+    t = bmesh.new()
+    A = [t.verts.new((x, 0.0, z)) for (x, z) in pts]
+    B = [t.verts.new((x, -0.07, z)) for (x, z) in pts]
+    t.faces.new(A[::-1])
+    t.faces.new(B)
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        t.faces.new((A[i], A[j], B[j], B[i]))
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    m.poner(t, 'piedra')
+    m.poner(caja(0.0, L, -0.1, 0.012, -0.06, 0.0, 0.008, 2), 'piedra')
+    for k in range(1, n):
+        m.poner(remache(k * paso, -0.075, -0.3, 0.02), 'piedra')
+    return [m.objeto('tablero_hastial', angulo=25.0)]
+
+def pinjante():
+    """Pinjante torneado (0,28 m) que cuelga de los arcos del tablero de alero; origen arriba."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    m.poner(torno([(0.0005, -0.28), (0.012, -0.27), (0.03, -0.235), (0.042, -0.19), (0.04, -0.15), (0.026, -0.12),
+                   (0.032, -0.09), (0.026, -0.07), (0.045, -0.04), (0.04, -0.01), (0.03, 0.0)], 10), 'piedra')
+    return [m.objeto('pinjante', angulo=40.0)]
+
+def ventana_atico():
+    """Ventana del ático en el hastial (1,0 × 1,5) con parteluz, jambas de piedra, alféizar con goterón y dintel
+    moldurado. Origen abajo en el centro del vidrio, en la cara del muro; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['piedra', 'cristal', 'marco'])
+    m.poner(caja(-0.5, 0.5, -0.035, -0.03, 0.0, 1.5), 'cristal')
+    m.poner(caja(-0.02, 0.02, -0.065, -0.035, 0.0, 1.5, 0.003), 'marco')
+    m.poner(caja(-0.5, 0.5, -0.065, -0.035, 0.98, 1.02, 0.003), 'marco')
+    for x in (-0.505, 0.505):
+        m.poner(caja(x - 0.03, x + 0.03, -0.07, 0.0, 0.0, 1.5, 0.004), 'marco')
+    for s in (-1, 1):
+        m.poner(caja(s * 0.57 - 0.065, s * 0.57 + 0.065, -0.1, 0.0, -0.1, 1.6, 0.01, 2), 'piedra')
+    m.poner(caja(-0.675, 0.675, -0.19, 0.0, -0.1, 0.0, 0.012, 2), 'piedra')
+    m.poner(caja(-0.6, 0.6, -0.1, 0.0, -0.15, -0.1, 0.006), 'piedra')
+    m.poner(caja(-0.7, 0.7, -0.15, 0.0, 1.54, 1.7, 0.014, 2), 'piedra')
+    m.poner(caja(-0.74, 0.74, -0.18, 0.0, 1.7, 1.74, 0.008), 'piedra')
+    return [m.objeto('ventana_atico', angulo=15.0)]
+
+def cercha_hastial():
+    """Cercha decorativa del vértice del hastial: pendolón de 0,16 (de 0 a −1,8), tirante de 1,9 a −1,65 con los
+    extremos tallados, dos jabalcones curvos y el pinjante de abajo (hasta −2,15). Origen en el vértice; en el
+    plano XZ, 12 cm de grueso hacia −Y."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    m.poner(caja(-0.08, 0.08, -0.12, 0.0, -1.8, 0.0, 0.01, 2), 'piedra')
+    m.poner(caja(-0.95, 0.95, -0.11, -0.01, -1.72, -1.58, 0.01, 2), 'piedra')
+    for s in (-1, 1):
+        m.poner(caja(s * 0.95 - 0.04, s * 0.95 + 0.04, -0.12, 0.0, -1.76, -1.54, 0.01, 2), 'piedra')
+        curva = []
+        for k in range(9):
+            t = math.radians(90.0 * k / 8)
+            curva.append((s * (0.5 - 0.42 * math.sin(t)), -0.06, -0.75 - 0.83 * math.cos(t)))
+        m.poner(varilla(curva, 0.032, 6), 'piedra')
+    m.poner(torno([(0.0005, -2.15), (0.02, -2.13), (0.05, -2.07), (0.07, -2.0), (0.06, -1.93), (0.04, -1.88),
+                   (0.07, -1.83), (0.08, -1.8)], 12), 'piedra')
+    return [m.objeto('cercha_hastial', angulo=25.0)]
+
+def remate_hastial():
+    """Remate torneado sobre el vértice del hastial: dado, bola, cuello y aguja (1,0 m). Origen abajo en el centro."""
+    escena_nueva()
+    m = Malla(['piedra', 'metal'])
+    m.poner(caja(-0.1, 0.1, -0.1, 0.1, 0.0, 0.3, 0.012, 2), 'piedra')
+    m.poner(torno([(0.06, 0.3), (0.09, 0.33), (0.11, 0.4), (0.11, 0.46), (0.09, 0.52), (0.05, 0.55), (0.06, 0.6),
+                   (0.03, 0.62)], 14), 'piedra')
+    m.poner(cilindro((0.0, 0.0, 0.6), (0.0, 0.0, 1.0), 0.012, 8, 0.002), 'metal')
+    m.poner(toro((0.0, 0.0, 0.72), 0.03, 0.006, 'Z', 12, 6), 'metal')
+    return [m.objeto('remate_hastial', angulo=25.0)]
+
+def mirador_tejado():
+    """Mirador cuadrado en lo alto del tejado (3,4 × 3,4 × 2,6): cuerpo, cornisa de abajo y de arriba con
+    canecillos, dos ventanas por lado con marco y travesaño, tres pilastras por lado, tejado en pirámide con
+    caballetes y remate de hierro. Origen abajo en el centro."""
+    escena_nueva()
+    m = Malla(['fachada', 'piedra', 'cristal', 'marco', 'tejado', 'metal'])
+    L, H = 3.4, 2.6
+    m.poner(caja(-L / 2, L / 2, -L / 2, L / 2, 0.0, H), 'fachada')
+    m.poner(caja(-L / 2 - 0.15, L / 2 + 0.15, -L / 2 - 0.15, L / 2 + 0.15, -0.025, 0.225, 0.02, 2), 'piedra')
+    m.poner(caja(-L / 2 - 0.225, L / 2 + 0.225, -L / 2 - 0.225, L / 2 + 0.225, 2.6, 2.76, 0.02, 2), 'piedra')
+    m.poner(caja(-L / 2 - 0.12, L / 2 + 0.12, -L / 2 - 0.12, L / 2 + 0.12, 2.52, 2.6, 0.01, 1), 'piedra')
+    for k in range(4):
+        rot = Matrix.Rotation(math.radians(90 * k), 4, 'Z')
+        piezas = []
+        for s in (-0.75, 0.75):
+            piezas.append((caja(s - 0.3, s + 0.3, -L / 2 - 0.025, -L / 2 - 0.02, 0.6, 2.1), 'cristal'))
+            for x in (s - 0.31, s + 0.31):
+                piezas.append((caja(x - 0.025, x + 0.025, -L / 2 - 0.06, -L / 2, 0.58, 2.12, 0.003), 'marco'))
+            for z in (0.58, 1.48, 2.1):
+                piezas.append((caja(s - 0.31, s + 0.31, -L / 2 - 0.06, -L / 2, z - 0.025, z + 0.025, 0.003), 'marco'))
+            piezas.append((caja(s - 0.38, s + 0.38, -L / 2 - 0.12, -L / 2, 0.5, 0.58, 0.008), 'piedra'))
+        for s in (-1.55, 0.0, 1.55):
+            piezas.append((caja(s - 0.07, s + 0.07, -L / 2 - 0.1, -L / 2, 0.15, 2.45, 0.008), 'piedra'))
+        for j in range(7):
+            x = -1.5 + 0.5 * j
+            piezas.append((caja(x - 0.04, x + 0.04, -L / 2 - 0.2, -L / 2, 2.48, 2.6, 0.006), 'piedra'))
+        for (t, mat) in piezas:
+            mover(t, rot)
+            m.poner(t, mat)
+    b = 1.97
+    t = bmesh.new()
+    vs = [t.verts.new((-b, -b, 2.75)), t.verts.new((b, -b, 2.75)), t.verts.new((b, b, 2.75)), t.verts.new((-b, b, 2.75))]
+    ap = t.verts.new((0.0, 0.0, 5.15))
+    for i in range(4):
+        t.faces.new((vs[i], vs[(i + 1) % 4], ap))
+    t.faces.new(vs[::-1])
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    m.poner(t, 'tejado')
+    for (x, y) in ((-b, -b), (b, -b), (b, b), (-b, b)):
+        m.poner(cilindro((x, y, 2.75), (0.0, 0.0, 5.15), 0.035, 6), 'piedra')
+    m.poner(cilindro((0.0, 0.0, 5.1), (0.0, 0.0, 5.32), 0.08, 10), 'metal')
+    m.poner(torno([(0.07, 5.32), (0.09, 5.38), (0.07, 5.44), (0.03, 5.46), (0.025, 5.5)], 10), 'metal')
+    m.poner(cilindro((0.0, 0.0, 5.5), (0.0, 0.0, 6.05), 0.018, 8, 0.002), 'metal')
+    return [m.objeto('mirador_tejado', angulo=20.0)]
+
+# ---------------------------------------------------------------- la puerta principal
+def prisma_xy(pts, z0, z1):
+    """Prisma vertical de sección [(x, y), …] (cerrada) entre z0 y z1."""
+    t = bmesh.new()
+    A = [t.verts.new((x, y, z0)) for (x, y) in pts]
+    B = [t.verts.new((x, y, z1)) for (x, y) in pts]
+    n = len(pts)
+    for i in range(n):
+        j = (i + 1) % n
+        t.faces.new((A[i], A[j], B[j], B[i]))
+    t.faces.new(A[::-1])
+    t.faces.new(B)
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    return t
+
+def portada_piedra():
+    """Portada de piedra de la puerta principal (hueco de 2,1 × 3,2): dos pilastras estriadas sobre su basa con
+    capitel, arquitrabe de dos fajas, cornisa volada, frontón partido con la cornisa inclinada y la urna en medio.
+    Origen en la cara del muro, en el suelo, en el centro; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    for sx in (-1, 1):
+        cx = sx * 1.35
+        sec = [(-0.21, 0.11), (0.21, 0.11), (0.21, -0.11)]
+        for g in (0.11, 0.0, -0.11):
+            for k in range(7):
+                a = math.pi * k / 6
+                sec.append((g + 0.03 * math.cos(a), -0.11 + 0.024 * math.sin(a)))
+        sec.append((-0.21, -0.11))
+        t = prisma_xy(sec, 0.45, 3.495)
+        mover(t, Matrix.Translation((cx, 0.0, 0.0)))
+        m.poner(t, 'piedra')
+        for (z0, z1) in ((0.45, 0.66), (3.3, 3.495)):
+            m.poner(caja(cx - 0.212, cx + 0.212, -0.113, 0.11, z0, z1, 0.004), 'piedra')
+        m.poner(caja(cx - 0.275, cx + 0.275, -0.15, 0.15, 0.0, 0.3, 0.012, 2), 'piedra')
+        m.poner(caja(cx - 0.255, cx + 0.255, -0.14, 0.14, 0.3, 0.38, 0.03, 3), 'piedra')
+        m.poner(caja(cx - 0.23, cx + 0.23, -0.125, 0.125, 0.38, 0.45, 0.008, 1), 'piedra')
+        m.poner(caja(cx - 0.23, cx + 0.23, -0.125, 0.125, 3.495, 3.55, 0.008, 1), 'piedra')
+        m.poner(caja(cx - 0.26, cx + 0.26, -0.14, 0.14, 3.55, 3.65, 0.03, 3), 'piedra')
+        m.poner(caja(cx - 0.3, cx + 0.3, -0.16, 0.16, 3.65, 3.745, 0.01, 2), 'piedra')
+    m.poner(caja(-1.85, 1.85, -0.2, 0.14, 3.745, 3.93, 0.006, 1), 'piedra')
+    m.poner(caja(-1.85, 1.85, -0.215, 0.14, 3.93, 4.11, 0.006, 1), 'piedra')
+    m.poner(caja(-1.86, 1.86, -0.23, 0.14, 4.11, 4.15, 0.008, 1), 'piedra')
+    cor = [(0.0, 0.0), (0.06, 0.0), (0.06, 0.02), (0.1, 0.04), (0.16, 0.07), (0.2, 0.1), (0.25, 0.11), (0.25, 0.14),
+           (0.0, 0.14)]
+    t = bmesh.new()
+    A = [t.verts.new((-2.0, -(0.17 + o) + 0.17, 4.13 + u)) for (o, u) in cor]
+    B = [t.verts.new((2.0, -(0.17 + o) + 0.17, 4.13 + u)) for (o, u) in cor]
+    n = len(cor)
+    for i in range(n):
+        j = (i + 1) % n
+        t.faces.new((A[i], A[j], B[j], B[i]))
+    t.faces.new(A[::-1])
+    t.faces.new(B)
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    mover(t, Matrix.Translation((0.0, -0.08, 0.0)))
+    m.poner(t, 'piedra')
+    for sx in (-1, 1):
+        xin, xout = sx * 0.8, sx * 2.0
+        tri = [(xin, 4.27), (xout, 4.27), (xin, 4.97)]
+        t = bmesh.new()
+        A = [t.verts.new((x, 0.1, z)) for (x, z) in tri]
+        B = [t.verts.new((x, -0.2, z)) for (x, z) in tri]
+        t.faces.new(A)
+        t.faces.new(B[::-1])
+        for i in range(3):
+            j = (i + 1) % 3
+            t.faces.new((A[i], A[j], B[j], B[i]))
+        bmesh.ops.recalc_face_normals(t, faces=t.faces)
+        m.poner(t, 'piedra')
+        d = Vector((xin - xout, 0.0, 0.7)).normalized()
+        largo = math.sqrt(1.2 ** 2 + 0.7 ** 2)
+        raking = caja(0.0, largo + 0.08, -0.27, 0.12, 0.0, 0.1, 0.01, 2)
+        ang = math.atan2(0.7, 1.2)
+        rot = Matrix.Rotation(ang if sx > 0 else -ang, 4, 'Y')
+        if sx > 0:
+            mover(raking, Matrix.Translation((xout + 0.04, 0.0, 4.27)) @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Rotation(-ang, 4, 'Y') @ Matrix.Translation((0.0, 0.0, 0.0)))
+            mover(raking, Matrix.Translation((0.0, 0.0, 0.0)))
+        else:
+            mover(raking, Matrix.Translation((xout - 0.04, 0.0, 4.27)) @ Matrix.Rotation(-ang, 4, 'Y'))
+        m.poner(raking, 'piedra')
+        m.poner(caja(xin - 0.06 if sx > 0 else xin, xin if sx > 0 else xin + 0.06, -0.22, 0.12, 4.27, 5.0, 0.008), 'piedra')
+    m.poner(caja(-0.16, 0.16, -0.16, 0.12, 4.27, 4.33, 0.008), 'piedra')
+    m.poner(torno([(0.1, 4.33), (0.14, 4.36), (0.2, 4.45), (0.22, 4.55), (0.2, 4.68), (0.13, 4.78), (0.1, 4.82), (0.12, 4.85),
+                   (0.11, 4.9), (0.06, 4.95), (0.05, 4.99), (0.0005, 5.02)], 16), 'piedra')
+    return [m.objeto('portada_piedra', angulo=20.0)]
+
+def montante_abanico():
+    """Montante de abanico sobre la puerta principal: medio óvalo (2,1 × 0,76) acristalado con siete radios, el cubo
+    de abajo, el marco curvo y el travesaño. Origen en el centro de abajo (sobre las hojas), en el plano del vidrio;
+    sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['madera', 'cristal'])
+    a_, b_ = 1.05, 0.756
+    pts = [(a_ * math.cos(math.pi * k / 24), b_ * math.sin(math.pi * k / 24)) for k in range(25)]
+    t = bmesh.new()
+    A = [t.verts.new((x, 0.006, z)) for (x, z) in pts]
+    B = [t.verts.new((x, -0.006, z)) for (x, z) in pts]
+    t.faces.new(A)
+    t.faces.new(B[::-1])
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        t.faces.new((A[i], A[j], B[j], B[i]))
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    m.poner(t, 'cristal')
+    marco = []
+    for k in range(25):
+        a = math.pi * k / 24
+        marco.append((a_ * math.cos(a), 0.0, b_ * math.sin(a)))
+    m.poner(varilla(marco, 0.035, 6), 'madera')
+    for k in range(7):
+        a = math.pi * (k + 0.5) / 7
+        p0 = (0.16 * math.cos(a), 0.0, 0.11 * math.sin(a))
+        p1 = (a_ * 0.98 * math.cos(a), 0.0, b_ * 0.98 * math.sin(a))
+        m.poner(cilindro(p0, p1, 0.016, 6), 'madera')
+    cubo = [(0.16 * math.cos(math.pi * k / 12), 0.11 * math.sin(math.pi * k / 12)) for k in range(13)]
+    t = bmesh.new()
+    A = [t.verts.new((x, 0.03, z)) for (x, z) in cubo]
+    B = [t.verts.new((x, -0.03, z)) for (x, z) in cubo]
+    t.faces.new(A)
+    t.faces.new(B[::-1])
+    for i in range(len(cubo)):
+        j = (i + 1) % len(cubo)
+        t.faces.new((A[i], A[j], B[j], B[i]))
+    bmesh.ops.recalc_face_normals(t, faces=t.faces)
+    m.poner(t, 'madera')
+    m.poner(caja(-1.1, 1.1, -0.06, 0.06, -0.05, 0.05, 0.01, 2), 'madera')
+    return [m.objeto('montante_abanico', angulo=30.0)]
+
+def escalinata_portada():
+    """Escalinata de tres peldaños de piedra delante de la puerta principal (anchos 4,1/4,5/4,9; huellas hasta 0,66,
+    1,04 y 1,42; tabicas de 8 cm), con los cantos redondeados. Origen en el eje de la puerta, en la cara del muro
+    (Y = 0), a la altura del suelo de dentro; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    for (w, y1, z0, z1) in ((4.9, 1.42, -0.07, 0.09), (4.5, 1.04, 0.01, 0.17), (4.1, 0.66, 0.09, 0.25)):
+        t = caja(-w / 2, w / 2, -y1, -0.24, z0, z1, 0.014, 3)
+        for v in t.verts:
+            if v.co.z > z1 - 0.004 and abs(v.co.x) < 0.9 and v.co.y < -y1 + 0.3:
+                v.co.z -= 0.005 * (1.0 - abs(v.co.x) / 0.9)
+        m.poner(t, 'piedra')
+    return [m.objeto('escalinata_portada', angulo=25.0)]
+
+def brazo_farol():
+    """Ménsula de hierro forjado para un farol de pared: pletina en el muro, brazo de 0,32 con platillo y la voluta
+    de debajo. Origen en la cara del muro a la altura del platillo; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['metal'])
+    m.poner(caja(-0.04, 0.04, -0.012, 0.0, -0.32, 0.06, 0.004), 'metal')
+    m.poner(caja(-0.012, 0.012, -0.32, 0.0, -0.03, -0.006, 0.003), 'metal')
+    m.poner(cilindro((0.0, -0.25, -0.012), (0.0, -0.25, 0.0), 0.075, 16), 'metal')
+    curva = []
+    for k in range(12):
+        t = math.radians(90.0 * k / 11)
+        curva.append((0.0, -0.012 - 0.23 * math.sin(t), -0.3 + 0.27 * (1 - math.cos(t))))
+    m.poner(varilla(curva, 0.009, 6), 'metal')
+    esp = []
+    for k in range(16):
+        a = math.radians(360.0 * k / 15)
+        rr = 0.045 * (1 - k / 22)
+        esp.append((0.0, -0.13 + rr * math.cos(a), -0.12 + rr * math.sin(a)))
+    m.poner(varilla(esp, 0.006, 6), 'metal')
+    for z in (-0.28, 0.03):
+        m.poner(remache(0.0, -0.013, z, 0.01), 'metal')
+    return [m.objeto('brazo_farol', angulo=40.0)]
+
+def placa_pie():
+    """Placa de latón al pie de una hoja (1 m a lo largo de X, 0,18 de alto) por las dos caras de una hoja de 9 cm,
+    con sus tornillos."""
+    escena_nueva()
+    m = Malla(['laton'])
+    for sy in (-1, 1):
+        m.poner(caja(0.0, 1.0, sy * 0.045 - (0.004 if sy < 0 else 0.0), sy * 0.045 + (0.004 if sy > 0 else 0.0), 0.0, 0.18, 0.0015), 'laton')
+        for x in (0.04, 0.5, 0.96):
+            for z in (0.03, 0.15):
+                m.poner(remache(x, sy * 0.05, z, 0.006), 'laton')
+    return [m.objeto('placa_pie', angulo=30.0)]
+
+def escudo_pomo():
+    """Escudo de latón con el pomo y el ojo de la cerradura, por las dos caras de una hoja de 9 cm. Origen en el
+    centro del escudo; el pomo, 0,1 por debajo."""
+    escena_nueva()
+    m = Malla(['laton', 'negro'])
+    for sy in (-1, 1):
+        m.poner(caja(-0.03, 0.03, sy * 0.045 - (0.005 if sy < 0 else 0.0), sy * 0.045 + (0.005 if sy > 0 else 0.0), -0.12, 0.12, 0.002), 'laton')
+        cuello = cilindro((0.0, sy * 0.05, -0.1), (0.0, sy * 0.075, -0.1), 0.012, 10)
+        m.poner(cuello, 'laton')
+        pomo = bmesh.new()
+        bmesh.ops.create_uvsphere(pomo, u_segments=14, v_segments=8, radius=0.03)
+        for v in pomo.verts:
+            v.co.y *= 0.7
+        mover(pomo, Matrix.Translation((0.0, sy * 0.098, -0.1)))
+        m.poner(pomo, 'laton')
+        m.poner(caja(-0.004, 0.004, sy * 0.05 - 0.0005, sy * 0.05 + 0.0005, 0.03, 0.06), 'negro')
+        m.poner(cilindro((0.0, sy * 0.0495, 0.065), (0.0, sy * 0.0505, 0.065), 0.008, 10), 'negro')
+    return [m.objeto('escudo_pomo', angulo=40.0)]
+
 # ---------------------------------------------------------------- exportar y ver
 PIEZAS = {
     'zocalo': lambda: perfil_simple('zocalo', perfil_zocalo(), 'madera'),
@@ -1483,6 +3045,67 @@ PIEZAS = {
     'tablas_triangulo_b': lambda: tablas_triangulo('tablas_triangulo_b', False),
     'vigueta': vigueta,
     'viga_artesonado': viga_artesonado,
+    'caldera': caldera,
+    'monton_carbon': monton_carbon,
+    'hueso_largo': hueso_largo,
+    'costilla': costilla,
+    'escombros_yeso': escombros_yeso,
+    'hueco_techo': hueco_techo,
+    'jaula': jaula,
+    'jaula_puerta': jaula_puerta,
+    'tubo': tubo,
+    'brida': brida,
+    'abrazadera': abrazadera,
+    'botellero': botellero,
+    'estante_pared': estante_pared,
+    'larguero': lambda: larguero('larguero', False),
+    'larguero_hierro': lambda: larguero('larguero_hierro', True),
+    'travesano': lambda: travesano('travesano', False),
+    'travesano_hierro': lambda: travesano('travesano_hierro', True),
+    'barrote': barrote,
+    'travesano_reja': travesano_reja,
+    'jergon': jergon,
+    'plato_lata': plato_lata,
+    'bandeja': bandeja,
+    'argolla': argolla,
+    'poste_reja': poste_reja,
+    'riel_carne': riel_carne,
+    'colgador_riel': colgador_riel,
+    'mesa_carnicero': mesa_carnicero,
+    'tarima': tarima,
+    'manta': manta,
+    'almohada': almohada,
+    'cirio': cirio,
+    'repisa_larga': repisa_larga,
+    'desague': desague,
+    'boca_pasadizo': boca_pasadizo,
+    'conducto_ropa': conducto_ropa,
+    'montaplatos': montaplatos,
+    'gancho_s': gancho_s,
+    'bulto_envuelto': bulto_envuelto,
+    'columna_veranda': columna_veranda,
+    'mensula_veranda': mensula_veranda,
+    'husillos_mod': husillos_mod,
+    'viga_veranda': viga_veranda,
+    'balaustrada_mod': balaustrada_mod,
+    'escalon_piedra': escalon_piedra,
+    'canalon': canalon,
+    'abrazadera_canalon': abrazadera_canalon,
+    'mensula_balcon': mensula_balcon,
+    'arco_calado': arco_calado,
+    'ventana_palladiana': ventana_palladiana,
+    'tablero_hastial': tablero_hastial,
+    'pinjante': pinjante,
+    'ventana_atico': ventana_atico,
+    'cercha_hastial': cercha_hastial,
+    'remate_hastial': remate_hastial,
+    'mirador_tejado': mirador_tejado,
+    'portada_piedra': portada_piedra,
+    'montante_abanico': montante_abanico,
+    'escalinata_portada': escalinata_portada,
+    'brazo_farol': brazo_farol,
+    'placa_pie': placa_pie,
+    'escudo_pomo': escudo_pomo,
 }
 
 def exportar(nombre, objetos):

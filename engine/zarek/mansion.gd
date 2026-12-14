@@ -709,6 +709,9 @@ var zf_idx := {}   # id de la pieza → su sitio en zf_cajas
 ## Censo de lo hecho por código (CENSO_CODIGO=1): quién pone cada caja o cilindro y cuánta superficie se ve. Sirve
 ## para ir cambiando por modelos de verdad lo que más se ve (el usuario: «nada hecho con código si se puede modelar»).
 static var CENSO := OS.get_environment("CENSO_CODIGO") != ""
+## VER_KIT=caldera,jaula (o *): imprime dónde se pone cada pieza del kit con esos nombres (para hacer fotos)
+static var VER_KIT := OS.get_environment("VER_KIT")
+static var _ver_kit := {}
 var censo := {}
 func _censar(area: float, mi: Node3D) -> void:
 	var st := get_stack()
@@ -781,6 +784,14 @@ func kit(nombre: String, origen: Vector3, ex: Vector3, ey: Vector3, ez: Vector3,
 	var malla := _kit_malla(nombre)
 	if malla == null:
 		return null
+	if VER_KIT != "":
+		if _ver_kit.is_empty():
+			for k in VER_KIT.split(","):
+				_ver_kit[k] = true
+		if _ver_kit.has("*") or _ver_kit.has(nombre):
+			var o3 := origen if padre == null or not padre.is_inside_tree() else padre.global_transform * origen
+			var rid := room_at(o3 + Vector3(0, 0.3, 0))
+			print("KITPOS %s %.2f %.2f %.2f %s %s" % [nombre, o3.x, o3.y, o3.z, String(rooms[rid].name) if rid >= 0 else "-", str(rooms[rid].rect) if rid >= 0 else ""])
 	var x := ex
 	var o := origen
 	if ex.dot(ey.cross(ez)) < 0.0:
@@ -847,6 +858,8 @@ var stairs_spec := [
 ## Damián también (la navegación la cruza). Debajo de la de la planta baja hay un hueco cerrado con puertecita: escondite.
 ## (antes eran dos escaleras de caracol que se subían con USAR: no encajaban con la casa y daban problemas)
 const TORRE := {"key": "baja", "celdas": [0.0, 8.0, 3.0, 11.0], "plantas": [0, 1]}
+## La boca del conducto de la ropa (celda de la planta alta): ahí no va ninguna ventana.
+const CONDUCTO_ARRIBA := Vector2(13.3, 0.1)
 const ESC_ANCHO := 1.7   # (con menos, la navegación —que deja 0,5 m a cada lado— no cabía y Damián no la usaba)
 const ESC_HUELLA := 0.26   # (con 0,28 el rellano de llegada arriba quedaba tan estrecho que la navegación no pasaba)
 const ESC_CONTRAHUELLA := 0.19
@@ -1623,6 +1636,9 @@ func _level(key: String) -> void:
 	for mk in p.get("marcas", []):
 		if String(mk[0]) == "chimenea":
 			chim.append(Vector2(float(mk[1]), float(mk[2])))
+	# ni donde está la boca del conducto de la ropa (la trampilla quedaba detrás de la cortina de una ventana)
+	if level == 1:
+		chim.append(CONDUCTO_ARRIBA)
 	for k in edges:
 		var pk: PackedStringArray = k.split(":")
 		var ids0: Array = edges[k]
@@ -2883,83 +2899,34 @@ func _puerta_principal(c: Vector3, horiz: bool, ids: Array) -> void:
 	var pc: Material = _mat.piedra_clara
 	var nogal: Material = _mat.madera
 	var p0 := c + cara
-	# --- portada de piedra ---
-	for s2 in [-1.0, 1.0]:
-		var pil := box(Vector3(0.42, alto + 0.35, 0.22), Vector3.ZERO, pc, false, self, false)
-		pil.position = p0 + ej * s2 * (gap * 0.5 + 0.3) + Vector3(0, (alto + 0.35) * 0.5, 0)
-		pil.rotation.y = yaw
-		for k in 3:
-			var est := box(Vector3(0.05, alto - 0.4, 0.05), Vector3.ZERO, _mat.moldura, false, self, false)
-			est.position = p0 + ej * s2 * (gap * 0.5 + 0.3 + (k - 1) * 0.11) + fuera * 0.115 + Vector3(0, alto * 0.5 + 0.1, 0)
-			est.rotation.y = yaw
-		var base := box(Vector3(0.55, 0.45, 0.3), Vector3.ZERO, pc, false, self, false)
-		base.position = p0 + ej * s2 * (gap * 0.5 + 0.3) + Vector3(0, 0.225, 0)
-		base.rotation.y = yaw
-		var cap := box(Vector3(0.6, 0.25, 0.32), Vector3.ZERO, pc, false, self, false)
-		cap.position = p0 + ej * s2 * (gap * 0.5 + 0.3) + Vector3(0, alto + 0.42, 0)
-		cap.rotation.y = yaw
-	var arq := box(Vector3(gap + 1.6, 0.4, 0.34), Vector3.ZERO, pc, false, self, false)
-	arq.position = p0 + fuera * 0.03 + Vector3(0, alto + 0.75, 0)
-	arq.rotation.y = yaw
-	var cor := box(Vector3(gap + 1.9, 0.14, 0.5), Vector3.ZERO, pc, false, self, false)
-	cor.position = p0 + fuera * 0.08 + Vector3(0, alto + 1.0, 0)
-	cor.rotation.y = yaw
-	for s2 in [-1.0, 1.0]:
-		var fr := MeshInstance3D.new()
-		var pm := PrismMesh.new()
-		pm.size = Vector3(1.2, 0.7, 0.36)
-		pm.left_to_right = 1.0 if s2 < 0 else 0.0
-		fr.mesh = pm
-		fr.material_override = pc
-		fr.position = p0 + ej * s2 * (gap * 0.5 + 0.35) + fuera * 0.05 + Vector3(0, alto + 1.42, 0)
-		fr.rotation.y = yaw
-		add_child(fr)
-	var urna := cyl(0.12, 0.2, 0.55, p0 + fuera * 0.05 + Vector3(0, alto + 1.36, 0), pc, self, 12)
-	cyl(0.1, 0.1, 0.18, urna.position + Vector3(0, 0.36, 0), pc, self, 10)
+	# --- portada de piedra modelada en Blender (tools/kit/kit_casa.py): pilastras estriadas con basa y capitel,
+	# arquitrabe, cornisa volada, frontón partido y la urna ---
+	var ex_p := Vector3.UP.cross(fuera)
+	kit("portada_piedra", p0, ex_p, Vector3.UP, fuera, Vector3.ONE, {"piedra": pc}, true)
 	# montante de abanico: medio óvalo acristalado con radios de madera, sobre un tablero que cierra el hueco
 	var tablero := box(Vector3(gap, WALL_H - alto, 0.08), Vector3.ZERO, nogal, false, self, false)
 	tablero.position = c + dentro * 0.1 + Vector3(0, (WALL_H + alto) * 0.5, 0)
 	tablero.rotation.y = yaw
 	# medio óvalo de verdad (antes era un disco entero: su mitad de abajo colgaba en el hueco de la puerta y, con el
 	# cristal iluminado, desde el recibidor parecía una lámpara flotando; lo vio el usuario). Cristal oscuro: es de noche.
-	var semi := MeshInstance3D.new()
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg := 24
-	for k in seg:
-		var a0 := PI * float(k) / seg
-		var a1 := PI * float(k + 1) / seg
-		for v in [Vector3.ZERO, Vector3(cos(a1) * gap * 0.5, sin(a1) * gap * 0.36, 0), Vector3(cos(a0) * gap * 0.5, sin(a0) * gap * 0.36, 0)]:
-			st.set_normal(Vector3(0, 0, 1))
-			st.set_uv(Vector2((v as Vector3).x / gap + 0.5, 1.0 - (v as Vector3).y / gap))
-			st.add_vertex(v)
-	semi.mesh = st.commit()
-	var mcr := (_mat.cristal as StandardMaterial3D).duplicate() as StandardMaterial3D
-	mcr.cull_mode = BaseMaterial3D.CULL_DISABLED
-	semi.material_override = mcr
-	semi.basis = Basis(Vector3.UP, yaw)
-	semi.position = c + fuera * 0.02 + Vector3(0, alto, 0)
-	add_child(semi)
-	for k in 7:
-		var a := PI * (k + 0.5) / 7.0
-		var radio := box(Vector3(0.035, gap * 0.36, 0.05), Vector3.ZERO, nogal, false, self, false)
-		radio.basis = Basis(fuera, -(a - PI * 0.5)) * Basis(Vector3.UP, yaw)
-		radio.position = c + fuera * 0.05 + Vector3(0, alto, 0) + (ej * cos(a) + Vector3(0, sin(a) * 0.72, 0)) * gap * 0.25
-	var aro := box(Vector3(gap + 0.1, 0.1, 0.12), Vector3.ZERO, nogal, false, self, false)
-	aro.position = c + fuera * 0.05 + Vector3(0, alto, 0)
-	aro.rotation.y = yaw
+	# medio óvalo acristalado con los siete radios, el cubo, el marco curvo y el travesaño (modelado). Cristal oscuro:
+	# es de noche (antes era un disco entero: su mitad de abajo colgaba en el hueco de la puerta)
+	kit("montante_abanico", c + fuera * 0.02 + Vector3(0, alto, 0), ex_p, Vector3.UP, fuera, Vector3.ONE, {"madera": nogal, "cristal": _mat.cristal}, true)
 	# muro de piedra que cierra encima del montante (el hueco del muro es más alto que la puerta)
 	# --- escalinata ---
+	# (modelada, con los cantos redondeados y gastados; el choque, en los bloques de antes que ya no se ven)
 	for k in 3:
 		var esc := box(Vector3(gap + 2.0 + k * 0.4, 0.16, 0.42 + k * 0.38), Vector3.ZERO, pc, true, self, false)
 		esc.position = c + fuera * (0.45 + k * 0.19) + Vector3(0, 0.25 - k * 0.08 - 0.08, 0)
 		esc.rotation.y = yaw
+		esc.visible = false
+		esc.set_meta("dyn", true)
+	kit("escalinata_portada", c, ex_p, Vector3.UP, fuera, Vector3.ONE, {"piedra": pc}, true)
 	# --- faroles ---
 	for s2 in [-1.0, 1.0]:
 		_prop("Lantern_01", p0 + ej * s2 * (gap * 0.5 + 0.95) + fuera * 0.25 + Vector3(0, 2.0, 0), yaw, 1.6, false, self)
-		var brazo := box(Vector3(0.05, 0.05, 0.35), Vector3.ZERO, _mat.metal, false, self, false)
-		brazo.position = p0 + ej * s2 * (gap * 0.5 + 0.95) + fuera * 0.1 + Vector3(0, 2.55, 0)
-		brazo.rotation.y = yaw
+		# el farol, sobre su ménsula de hierro forjado (modelada) clavada en el muro
+		kit("brazo_farol", p0 + ej * s2 * (gap * 0.5 + 0.95) + Vector3(0, 2.0, 0), ex_p, Vector3.UP, fuera, Vector3.ONE, {"metal": _mat.metal}, true)
 		var lz := OmniLight3D.new()
 		lz.light_color = Color(1.0, 0.68, 0.38)
 		lz.light_energy = 0.7
@@ -2985,10 +2952,9 @@ func _puerta_principal(c: Vector3, horiz: bool, ids: Array) -> void:
 			for pz in [[0.45, 0.55], [1.25, 0.75], [2.35, 1.2]]:
 				box(Vector3(w - 0.22, float(pz[1]), 0.13), Vector3(w * 0.5, float(pz[0]), 0), nogal, false, piv)
 				box(Vector3(w - 0.32, float(pz[1]) - 0.1, 0.15), Vector3(w * 0.5, float(pz[0]), 0), nogal, false, piv)
-		box(Vector3(w, 0.18, 0.12), Vector3(w * 0.5, 0.09, 0), _mat.oro, false, piv)
-		box(Vector3(0.06, 0.22, 0.15), Vector3(w - 0.12, 1.15, 0), _mat.oro, false, piv)
-		for zz in [0.08, -0.08]:
-			cyl(0.045, 0.045, 0.08, Vector3(w - 0.12, 1.05, zz), _mat.oro, piv, 10).rotation.x = PI * 0.5
+		# placa de latón al pie y escudo con el pomo y el ojo de la cerradura, por las dos caras (modelados)
+		kit("placa_pie", Vector3.ZERO, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(w, 1, 1), {"laton": _mat.oro}, false, piv)
+		kit("escudo_pomo", Vector3(w - 0.12, 1.15, 0), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"laton": _mat.oro, "negro": _mat.oscuro}, false, piv)
 		hojas.append(piv)
 	# arañazos profundos en la madera, como de garras, a la altura de una persona
 	var marcas := _tex_aranazos()
@@ -3628,44 +3594,25 @@ func _frente_balcon() -> void:
 	var ye := yb + alto + 0.45           # arranque del cuerpo de arriba
 	var y_alero := lvl_y(2) + 3.45
 	# --- suelo del balcón volado (sobre la veranda), con canto moldurado y ménsulas debajo ---
+	var pie := {"piedra": tr}
 	box(Vector3(x11 - x7 + 0.4, 0.22, sal + 0.1), Vector3(cx, yb - 0.11, r.end.y + sal * 0.5), _mat.madera_vieja, true, self, false)
-	box(Vector3(x11 - x7 + 0.6, 0.14, 0.2), Vector3(cx, yb - 0.08, zf + 0.05), tr, false, self, false)
-	for k in 6:
-		var x := lerpf(x7 + 0.3, x11 - 0.3, k / 5.0)
-		var m := box(Vector3(0.14, 0.45, 0.7), Vector3(x, yb - 0.4, zf - 0.35), tr, false, self, false)
-		m.rotation.x = -0.4
+	# canto moldurado del balcón (modelado). Sin ménsulas debajo: el balcón apoya en el tejadillo de la veranda y
+	# quedaban metidas en él
+	kit("viga_veranda", Vector3(x7 - 0.3, yb - 0.15, zf + 0.05), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(x11 - x7 + 0.6, 0.14 / 0.24, 1.0), pie, true)
 	# --- arquería: cuatro columnas torneadas en el borde, arcos rebajados y friso calado ---
 	var xs: Array[float] = []
 	for k in 4:
 		xs.append(lerpf(x7 + 0.15, x11 - 0.15, k / 3.0))
 	var zc := zf - 0.15
+	# columnas torneadas como las de la veranda (algo más bajas) y arcos rebajados con su friso calado de husillos
+	# (modelados en Blender: tools/kit/kit_casa.py)
 	for x in xs:
-		box(Vector3(0.36, 0.25, 0.36), Vector3(x, yb + 0.12, zc), tr, false, self, false)
-		cyl(0.11, 0.13, alto - 0.6, Vector3(x, yb + 0.25 + (alto - 0.6) * 0.5, zc), tr, self, 10)
-		for hy in [1.0, 2.0]:
-			cyl(0.16, 0.16, 0.1, Vector3(x, yb + hy, zc), tr, self, 10)
-		cyl(0.21, 0.13, 0.16, Vector3(x, yb + alto - 0.28, zc), tr, self, 10)
-		box(Vector3(0.34, 0.12, 0.34), Vector3(x, yb + alto - 0.14, zc), tr, false, self, false)
+		kit("columna_veranda", Vector3(x, yb, zc), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(1.0, (alto - 0.08) / 3.19, 1.0), pie, true)
 		_static_cyl(0.15, alto, Vector3(x, yb + alto * 0.5, zc))
 	for k in 3:
 		var a: float = xs[k] + 0.2
 		var b: float = xs[k + 1] - 0.2
-		var m := (a + b) * 0.5
-		var semi := (b - a) * 0.5
-		for j in 10:
-			var t0 := PI * j / 10.0
-			var t1 := PI * (j + 1) / 10.0
-			var p0 := Vector2(m - cos(t0) * semi, yb + alto - 0.1 + sin(t0) * 0.38)
-			var p1 := Vector2(m - cos(t1) * semi, yb + alto - 0.1 + sin(t1) * 0.38)
-			var seg := box(Vector3(p0.distance_to(p1) + 0.03, 0.12, 0.12), Vector3((p0.x + p1.x) * 0.5, (p0.y + p1.y) * 0.5, zc), tr, false, self, false)
-			seg.rotation.z = atan2(p1.y - p0.y, p1.x - p0.x)
-		var nh := int((b - a) / 0.13)
-		for j in nh:
-			var x := lerpf(a, b, (j + 0.5) / nh)
-			var ay := yb + alto - 0.1 + sin(acos(clampf((x - m) / semi, -1, 1))) * 0.38
-			var top := ye - 0.05
-			if top - ay > 0.08:
-				cyl(0.016, 0.016, top - ay, Vector3(x, (top + ay) * 0.5, zc), tr, self, 4)
+		kit("arco_calado", Vector3((a + b) * 0.5, yb + alto - 0.1, zc), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3((b - a) * 0.5 / 1.35, 1, 1), pie)
 	# --- barandilla del balcón: frente y costados ---
 	var tramos := []
 	for k in 3:
@@ -3678,12 +3625,10 @@ func _frente_balcon() -> void:
 		var l := a.distance_to(b)
 		var m := (a + b) * 0.5
 		var horiz := absf(a.z - b.z) < 0.01
-		box(Vector3(l, 0.08, 0.12) if horiz else Vector3(0.12, 0.08, l), m + Vector3(0, 0.95, 0), tr, false, self, false)
-		box(Vector3(l, 0.07, 0.1) if horiz else Vector3(0.1, 0.07, l), m + Vector3(0, 0.2, 0), tr, false, self, false)
-		var nb := int(l / 0.15)
-		for k in nb:
-			var q := a.lerp(b, (k + 0.5) / nb)
-			cyl(0.025, 0.04, 0.72, q + Vector3(0, 0.57, 0), tr, self, 6)
+		var d := (b - a) / l
+		var nm := maxi(1, int(round(l)))
+		for j in nm:
+			kit("balaustrada_mod", a + d * (l * j / nm), d, Vector3.UP, d.cross(Vector3.UP), Vector3(l / nm, 1, 1), pie)
 		_choque(Vector3(l, 1.4, 0.15) if horiz else Vector3(0.15, 1.4, l), m + Vector3(0, 0.7, 0))
 	# --- cuerpo saliente de arriba, sobre la arquería, con ventana palladiana ---
 	var ancho := x11 - x7 + 0.3
@@ -3693,32 +3638,10 @@ func _frente_balcon() -> void:
 	for s in [-1.0, 1.0]:
 		box(Vector3(0.22, y_alero - ye, 0.22), Vector3(cx + s * ancho * 0.5, (ye + y_alero) * 0.5, zf), tr, false, self, false)
 	var yv := ye + 0.75
-	var hv := 2.2
-	var vf := zf + 0.02
-	# ventana central de medio punto
-	box(Vector3(1.5, hv, 0.04), Vector3(cx, yv + hv * 0.5, vf), _mat.vidrio, false, self, false)
-	var arco_v := cyl(0.75, 0.75, 0.04, Vector3(cx, yv + hv, vf), _mat.vidrio, self, 20)
-	arco_v.rotation.x = PI * 0.5
-	for j in 12:
-		var t0 := PI * j / 12.0
-		var t1 := PI * (j + 1) / 12.0
-		var p0 := Vector2(cx - cos(t0) * 0.85, yv + hv + sin(t0) * 0.85)
-		var p1 := Vector2(cx - cos(t1) * 0.85, yv + hv + sin(t1) * 0.85)
-		var seg := box(Vector3(p0.distance_to(p1) + 0.03, 0.16, 0.12), Vector3((p0.x + p1.x) * 0.5, (p0.y + p1.y) * 0.5, vf + 0.04), tr, false, self, false)
-		seg.rotation.z = atan2(p1.y - p0.y, p1.x - p0.x)
-	box(Vector3(0.22, 0.32, 0.14), Vector3(cx, yv + hv + 0.88, vf + 0.06), tr, false, self, false)  # clave
-	box(Vector3(0.04, hv + 0.7, 0.06), Vector3(cx, yv + (hv + 0.7) * 0.5, vf + 0.03), _mat.marco_ventana, false, self, false)
-	box(Vector3(1.5, 0.04, 0.06), Vector3(cx, yv + hv * 0.55, vf + 0.03), _mat.marco_ventana, false, self, false)
-	box(Vector3(1.5, 0.05, 0.06), Vector3(cx, yv + hv, vf + 0.03), _mat.marco_ventana, false, self, false)
-	# ventanas estrechas a los lados y pilastras
-	for s in [-1.0, 1.0]:
-		var vx: float = cx + s * 1.55
-		box(Vector3(0.65, hv * 0.85, 0.04), Vector3(vx, yv + hv * 0.425, vf), _mat.vidrio, false, self, false)
-		box(Vector3(0.65, 0.04, 0.06), Vector3(vx, yv + hv * 0.5, vf + 0.03), _mat.marco_ventana, false, self, false)
-		box(Vector3(0.95, 0.14, 0.18), Vector3(vx, yv + hv * 0.85 + 0.07, vf + 0.06), tr, false, self, false)
-		for p in [-1.0, 1.0]:
-			box(Vector3(0.14, hv + 0.2, 0.12), Vector3(cx + s * (0.83 + (0.0 if p * s < 0 else 1.13)), yv + (hv + 0.2) * 0.5 - 0.1, vf + 0.05), tr, false, self, false)
-	box(Vector3(3.9, 0.12, 0.24), Vector3(cx, yv - 0.08, vf + 0.1), tr, false, self, false)
+	# ventana palladiana modelada: la central de medio punto con su rosca de dovelas y la clave, las dos estrechas
+	# con guardapolvo, pilastras, marcos y el alféizar corrido
+	kit("ventana_palladiana", Vector3(cx, yv, zf), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE,
+		{"piedra": tr, "cristal": _mat.vidrio, "marco": _mat.marco_ventana}, true)
 	# --- gran hastial central, más alto y adelantado ---
 	var gw := 7.4
 	var gh := 6.6
@@ -3737,7 +3660,8 @@ func _frente_balcon() -> void:
 	es.material_override = esc
 	es.position = Vector3(cx, y_alero + gh - gh * 0.375, gz + 1.62)
 	add_child(es)
-	box(Vector3(gw * 0.75 + 0.3, 0.16, 0.12), Vector3(cx, y_alero + gh * 0.25, gz + 1.66), tr, false, self, false)
+	kit("viga_veranda", Vector3(cx - (gw * 0.75 + 0.3) * 0.5, y_alero + gh * 0.25 - 0.08, gz + 1.66), Vector3.RIGHT, Vector3.UP, Vector3.BACK,
+		Vector3(gw * 0.75 + 0.3, 0.16 / 0.24, 0.12 / 0.2), pie)
 	var tj := MeshInstance3D.new()
 	var tm := PrismMesh.new()
 	tm.size = Vector3(gw + 1.1, gh + 0.55, 3.7)
@@ -3747,51 +3671,36 @@ func _frente_balcon() -> void:
 	add_child(tj)
 	var ang := atan2(gh + 0.55, (gw + 1.1) * 0.5)
 	var largo := sqrt(pow(gh + 0.55, 2) + pow((gw + 1.1) * 0.5, 2))
+	# tableros de alero calados en arcos (modelados a la medida del faldón: 8,32 m) con un pinjante torneado en cada
+	# punta, colgando derechos
+	var punta := Vector3(cx, y_alero + (gh + 0.55) - 0.05 - 0.1, gz + 1.735)
 	for s in [-1.0, 1.0]:
-		var tb := box(Vector3(largo, 0.4, 0.07), Vector3(cx + s * (gw + 1.1) * 0.25, y_alero + (gh + 0.55) * 0.5 - 0.3, gz + 1.7), tr, false, self, false)
-		tb.rotation.z = -s * ang
-		var n := int(largo / 0.5)
-		for k in range(1, n):
-			var t := float(k) / n
-			var p := Vector3(cx + s * (gw + 1.1) * 0.5 * (1.0 - t), y_alero + (gh + 0.55) * t - 0.6, gz + 1.7)
-			cyl(0.035, 0.05, 0.28, p, tr, self, 6)
+		var bajo := Vector3(cx + s * (gw + 1.1) * 0.5, y_alero - 0.05 - 0.1, gz + 1.735)
+		# de izquierda a derecha (así la cara de delante, la de los clavos, mira a la calle en los dos lados)
+		var t0: Vector3 = punta if s > 0 else bajo
+		var t1: Vector3 = bajo if s > 0 else punta
+		var dir_t := (t1 - t0).normalized()
+		var ey_t := Vector3.BACK.cross(dir_t)
+		var k_t := t0.distance_to(t1) / 8.32
+		kit("tablero_hastial", t0, dir_t, ey_t, Vector3.BACK, Vector3(k_t, 1, 1), pie, true)
+		for k in range(1, int(8.32 / 0.52)):
+			var q := t0 + dir_t * (k * 0.52 * k_t) - ey_t * 0.4 + Vector3.BACK * 0.035
+			kit("pinjante", q, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, pie)
 	# ventana del ático en el hastial y cercha en el vértice
 	var wy := y_alero + 1.6
-	box(Vector3(1.0, 1.5, 0.04), Vector3(cx, wy + 0.75, gz + 1.63), _mat.vidrio, false, self, false)
-	box(Vector3(0.04, 1.5, 0.06), Vector3(cx, wy + 0.75, gz + 1.66), _mat.marco_ventana, false, self, false)
-	for s in [-1.0, 1.0]:
-		box(Vector3(0.13, 1.7, 0.08), Vector3(cx + s * 0.57, wy + 0.75, gz + 1.68), tr, false, self, false)
-	box(Vector3(1.35, 0.1, 0.18), Vector3(cx, wy - 0.05, gz + 1.7), tr, false, self, false)
-	box(Vector3(1.4, 0.16, 0.14), Vector3(cx, wy + 1.62, gz + 1.69), tr, false, self, false)
-	var ap := Vector3(cx, y_alero + gh + 0.2, gz + 1.72)
-	box(Vector3(0.16, 1.8, 0.12), ap + Vector3(0, -0.9, 0), tr, false, self, false)
-	box(Vector3(1.9, 0.14, 0.12), ap + Vector3(0, -1.65, 0), tr, false, self, false)
-	cyl(0.09, 0.05, 0.35, ap + Vector3(0, -1.95, 0), tr, self, 8)
-	box(Vector3(0.2, 0.45, 0.2), Vector3(cx, y_alero + gh + 0.8, gz + 1.5), tr, false, self, false)
+	kit("ventana_atico", Vector3(cx, wy, gz + 1.6), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE,
+		{"piedra": tr, "cristal": _mat.vidrio, "marco": _mat.marco_ventana}, true)
+	# cercha decorativa del vértice (pendolón, tirante, jabalcones curvos y pinjante) y el remate de encima
+	var ap := Vector3(cx, y_alero + gh + 0.2, gz + 1.6)
+	kit("cercha_hastial", ap, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, pie, true)
+	kit("remate_hastial", Vector3(cx, y_alero + gh + 0.575, gz + 1.5), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"piedra": tr, "metal": _mat.metal}, true)
 	# --- mirador cuadrado en lo alto del tejado (sobre la cumbrera) ---
 	var ycum := lvl_y(2) + 3.45 + 12.5
 	var mc := Vector3(cx, ycum - 0.3, c.y)
-	var lado := 3.4
-	var hm2 := 2.6
-	box(Vector3(lado, hm2, lado), mc + Vector3(0, hm2 * 0.5, 0), _mat.fachada, false, self)
-	box(Vector3(lado + 0.3, 0.25, lado + 0.3), mc + Vector3(0, 0.1, 0), tr, false, self, false)
-	box(Vector3(lado + 0.45, 0.22, lado + 0.45), mc + Vector3(0, hm2 + 0.05, 0), tr, false, self, false)
-	for k in 4:
-		var giro := PI * 0.5 * k
-		var fuera := Vector3(sin(giro), 0, cos(giro))
-		var lat := Vector3(cos(giro), 0, -sin(giro))
-		for s in [-0.75, 0.75]:
-			var p: Vector3 = mc + fuera * (lado * 0.5 + 0.02) + lat * s + Vector3(0, 1.35, 0)
-			var v := box(Vector3(0.6, 1.5, 0.04), p, _mat.vidrio, false, self, false)
-			v.rotation.y = giro
-			var f := box(Vector3(0.6, 0.04, 0.06), p + Vector3(0, 0.15, 0) + fuera * 0.02, _mat.marco_ventana, false, self, false)
-			f.rotation.y = giro
-		for s in [-1.0, 0.0, 1.0]:
-			var pp := box(Vector3(0.14, hm2 - 0.3, 0.1), mc + fuera * (lado * 0.5 + 0.04) + lat * s * 1.55 + Vector3(0, hm2 * 0.5, 0), tr, false, self, false)
-			pp.rotation.y = giro
-	cyl(0.0, lado * 0.82, 2.4, mc + Vector3(0, hm2 + 1.35, 0), _mat.tejado, self, 4).rotation.y = PI * 0.25
-	cyl(0.08, 0.08, 0.2, mc + Vector3(0, hm2 + 2.6, 0), _mat.metal, self, 8)
-	cyl(0.02, 0.04, 0.6, mc + Vector3(0, hm2 + 2.95, 0), _mat.metal, self, 6)
+	# modelado en Blender: cuerpo, cornisas con canecillos, dos ventanas por lado con marco y travesaño, pilastras,
+	# tejado en pirámide con caballetes y remate de hierro
+	kit("mirador_tejado", mc, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"fachada": _mat.fachada, "piedra": tr,
+		"cristal": _mat.vidrio, "marco": _mat.marco_ventana, "tejado": _mat.tejado, "metal": _mat.metal}, true)
 
 ## Alrededores de la casa: arbustos crecidos, ortigas y helechos pegados a los cimientos y delante de la
 ## veranda, hierba alta y matojos por el jardín abandonado, árboles muertos, tocones, farolas de gas a los
@@ -4076,6 +3985,7 @@ func _choque(size: Vector3, pos: Vector3) -> void:
 func _portico() -> void:
 	var r := house_rect
 	var tr: Material = _mat.piedra_clara
+	var pie := {"piedra": tr}
 	var cx := _portada.x if _portada != Vector3.INF else r.get_center().x
 	var x0 := cell_to_world("baja", 3, 0).x + 0.6     # justo después de la torre
 	var x1 := r.end.x - 3.1                            # antes del torreón de la esquina
@@ -4087,10 +3997,18 @@ func _portico() -> void:
 	# suelo de tablas sobre un zócalo de piedra
 	box(Vector3(x1 - x0, 0.12, fondo), Vector3((x0 + x1) * 0.5, 0.06, (z0 + z1) * 0.5), _mat.madera_vieja, true, self, false)
 	box(Vector3(x1 - x0 + 0.1, 0.1, 0.14), Vector3((x0 + x1) * 0.5, 0.05, z1 + 0.02), _mat.cimiento, false, self, false)
-	# escalones anchos delante de la entrada
+	# dos escalones de piedra con el canto redondeado y gastado delante de la entrada (modelados en Blender:
+	# tools/kit/kit_casa.py); el de dentro llega a la tarima. El choque, en bloques que no se ven
 	for k in 2:
-		box(Vector3(4.2 - k * 0.4, 0.06, 0.4), Vector3(cx, 0.03 + k * 0.0, z1 + 0.25 + (1 - k) * 0.35), _mat.cimiento, true, self, false)
-	# columnas: cada 2,4 m, dejando libre el paso de la entrada
+		var ancho := 3.8 if k == 0 else 4.2
+		var h := 0.12 if k == 0 else 0.06
+		var zb := z1 + 0.4 * k
+		var ch := box(Vector3(ancho, h, 0.4), Vector3(cx, h * 0.5, zb + 0.2), _mat.cimiento, true, self, false)
+		ch.visible = false
+		ch.set_meta("dyn", true)
+		kit("escalon_piedra", Vector3(cx, 0.0, zb), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(ancho, h / 0.06, 1), {"piedra": _mat.cimiento}, true)
+	# columnas torneadas (plinto, basa, fuste con éntasis y anillos, equino y ábaco) cada 2,4 m, dejando libre el
+	# paso de la entrada, con sus ménsulas caladas bajo la viga; la entrada lleva su par de columnas más gruesas
 	var xs: Array[float] = []
 	var n := int((x1 - x0) / 2.4)
 	for k in n + 1:
@@ -4098,33 +4016,39 @@ func _portico() -> void:
 		if absf(x - cx) < 2.7:
 			continue  # la entrada lleva su propio par de columnas
 		xs.append(x)
-	for x in xs:
-		box(Vector3(0.36, 0.3, 0.36), Vector3(x, 0.27, zc), tr, false, self, false)
-		cyl(0.11, 0.13, alto - 0.75, Vector3(x, 0.42 + (alto - 0.75) * 0.5, zc), tr, self, 10)
-		for hy in [1.1, 2.3]:
-			cyl(0.16, 0.16, 0.12, Vector3(x, hy, zc), tr, self, 10)
-		cyl(0.2, 0.13, 0.16, Vector3(x, alto - 0.24, zc), tr, self, 10)
-		box(Vector3(0.34, 0.12, 0.34), Vector3(x, alto - 0.1, zc), tr, false, self, false)
-		_static_cyl(0.15, alto, Vector3(x, alto * 0.5, zc))
-		# ménsulas caladas a los dos lados del capitel
-		for s in [-1.0, 1.0]:
-			var m1 := box(Vector3(0.62, 0.08, 0.06), Vector3(x + s * 0.24, alto - 0.42, zc), tr, false, self, false)
-			m1.rotation.z = s * 0.7
-			box(Vector3(0.06, 0.4, 0.06), Vector3(x + s * 0.42, alto - 0.26, zc), tr, false, self, false)
-	# vigas, friso de husillos y tejadillo
-	box(Vector3(x1 - x0 + 0.3, 0.24, 0.2), Vector3((x0 + x1) * 0.5, alto + 0.08, zc), tr, false, self, false)
-	box(Vector3(x1 - x0, 0.06, 0.08), Vector3((x0 + x1) * 0.5, alto - 0.5, zc), tr, false, self, false)
-	var nh := int((x1 - x0) / 0.14)
-	for k in nh:
-		var x := lerpf(x0, x1, (k + 0.5) / nh)
-		var hus := cyl(0.018, 0.018, 0.42, Vector3(x, alto - 0.26, zc), tr, self, 5)
-		hus.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var todas: Array[float] = xs.duplicate()
+	todas.append(cx - 1.5)
+	todas.append(cx + 1.5)
+	todas.sort()
+	for x in todas:
+		var gruesa := absf(absf(x - cx) - 1.5) < 0.01
+		var k_c := 1.12 if gruesa else 1.0
+		kit("columna_veranda", Vector3(x, 0.12, zc), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(k_c, 1.0, k_c), pie, true)
+		_static_cyl(0.16 if gruesa else 0.15, alto, Vector3(x, alto * 0.5, zc))
+		kit("mensula_veranda", Vector3(x, alto - 0.04, zc), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, pie)
+		kit("mensula_veranda", Vector3(x, alto - 0.04, zc), Vector3.LEFT, Vector3.UP, Vector3.FORWARD, Vector3.ONE, pie)
+	# viga moldurada a todo lo largo y, entre ménsula y ménsula, el friso de husillos
+	kit("viga_veranda", Vector3(x0 - 0.15, alto - 0.04, zc), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(x1 - x0 + 0.3, 1, 1), pie, true)
+	for k in todas.size() - 1:
+		var a: float = todas[k] + 0.64
+		var b: float = todas[k + 1] - 0.64
+		var l := b - a
+		if l < 0.3:
+			continue
+		var nm := maxi(1, int(round(l)))
+		for j in nm:
+			kit("husillos_mod", Vector3(a + l * j / nm, alto - 0.465, zc), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(l / nm, 1, 1), pie)
 	var techo := box(Vector3(x1 - x0 + 0.6, 0.14, fondo + 0.7), Vector3((x0 + x1) * 0.5, alto + 0.45, (z0 + z1) * 0.5 + 0.2), _mat.tejado, false, self)
 	techo.rotation.x = 0.16
 	var cielo := box(Vector3(x1 - x0, 0.04, fondo), Vector3((x0 + x1) * 0.5, alto + 0.22, (z0 + z1) * 0.5), _mat.madera_clara, false, self, false)
 	cielo.rotation.x = 0.16
-	box(Vector3(x1 - x0 + 0.6, 0.22, 0.06), Vector3((x0 + x1) * 0.5, alto + 0.04, z1 + 0.6), tr, false, self, false)
-	# barandilla de balaustres entre columnas (con hueco en la entrada) y por los dos costados
+	# tabla de alero moldurada con su canalón de media caña y los ganchos cada 0,9 m
+	kit("canalon", Vector3(x0 - 0.3, alto + 0.15, z1 + 0.57), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(x1 - x0 + 0.6, 1, 1), {"piedra": tr, "metal": _mat.metal}, true)
+	var ng := int((x1 - x0 + 0.6) / 0.9)
+	for k in range(1, ng):
+		kit("abrazadera_canalon", Vector3(x0 - 0.3 + (x1 - x0 + 0.6) * k / ng, alto + 0.15, z1 + 0.57), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"metal": _mat.metal})
+	# barandilla de balaustres torneados entre columnas (con hueco en la entrada) y por los dos costados, en tramos
+	# modelados de 1 m que se ajustan a lo largo de cada hueco
 	var tramos: Array = []
 	var bordes: Array[float] = [x0]
 	bordes.append_array(xs)
@@ -4135,8 +4059,8 @@ func _portico() -> void:
 		if a < cx and b > cx:
 			continue  # la entrada
 		tramos.append([Vector3(a + 0.18, 0, zc), Vector3(b - 0.18, 0, zc)])
-	tramos.append([Vector3(x0, 0, z0 + 0.2), Vector3(x0, 0, zc)])
-	tramos.append([Vector3(x1, 0, z0 + 0.2), Vector3(x1, 0, zc)])
+	tramos.append([Vector3(x0, 0, z0 + 0.2), Vector3(x0, 0, zc - 0.18)])
+	tramos.append([Vector3(x1, 0, z0 + 0.2), Vector3(x1, 0, zc - 0.18)])
 	for t in tramos:
 		var a: Vector3 = t[0]
 		var b: Vector3 = t[1]
@@ -4145,23 +4069,26 @@ func _portico() -> void:
 			continue
 		var m := (a + b) * 0.5
 		var horiz := absf(a.z - b.z) < 0.01
-		box(Vector3(l, 0.07, 0.1) if horiz else Vector3(0.1, 0.07, l), m + Vector3(0, 0.95, 0), tr, false, self, false)
-		box(Vector3(l, 0.06, 0.08) if horiz else Vector3(0.08, 0.06, l), m + Vector3(0, 0.25, 0), tr, false, self, false)
-		var nb := int(l / 0.16)
-		for k in nb:
-			var q := a.lerp(b, (k + 0.5) / nb)
-			var bal := cyl(0.025, 0.035, 0.68, q + Vector3(0, 0.6, 0), tr, self, 6)
-			bal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var d := (b - a) / l
+		var nm := maxi(1, int(round(l)))
+		for j in nm:
+			kit("balaustrada_mod", a + d * (l * j / nm), d, Vector3.UP, d.cross(Vector3.UP), Vector3(l / nm, 1, 1), pie)
 		_choque(Vector3(l, 1.4, 0.15) if horiz else Vector3(0.15, 1.4, l), m + Vector3(0, 0.7, 0))
-	for s in [-1.0, 1.0]:
-		var x: float = cx + s * 1.5
-		box(Vector3(0.4, 0.3, 0.4), Vector3(x, 0.27, zc), tr, false, self, false)
-		cyl(0.13, 0.15, alto - 0.75, Vector3(x, 0.42 + (alto - 0.75) * 0.5, zc), tr, self, 10)
-		cyl(0.22, 0.15, 0.16, Vector3(x, alto - 0.24, zc), tr, self, 10)
-		_static_cyl(0.16, alto, Vector3(x, alto * 0.5, zc))
-	# farolillo colgado sobre la entrada
-	cyl(0.012, 0.012, 0.5, Vector3(cx, alto - 0.15, z1 - 0.9), _mat.metal, self, 4)
-	cyl(0.1, 0.14, 0.3, Vector3(cx, alto - 0.55, z1 - 0.9), _mat.ventana_luz, self, 6)
+	# farol de hierro colgado sobre la entrada de su cadena (modelos), con la llama encendida
+	var y_cielo := alto + 0.13
+	var zf := z1 - 0.9
+	kit("cadena", Vector3(cx, y_cielo, zf), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE * 0.5, {"hierro": _mat.metal})
+	var farol := _prop("Lantern_01", Vector3(cx, y_cielo - 0.8, zf), 0.0, 0.8, false)
+	if farol:
+		farol.set_meta("dyn", true)
+		var ab := _caja_mallas(farol)
+		if ab.size != Vector3.ZERO:
+			farol.global_position.y += (y_cielo - 0.5) - ab.end.y
+			var fl := kit("llama", Vector3(cx, ab.get_center().y + (y_cielo - 0.5) - ab.end.y - 0.04, zf), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE * 1.6, {"llama": _mat.ventana_luz})
+			if fl:
+				fl.set_meta("dyn", true)
+	else:
+		cyl(0.1, 0.14, 0.3, Vector3(cx, alto - 0.55, zf), _mat.ventana_luz, self, 6)
 	_torreon()
 
 ## Torreón de esquina (este): torre redonda volada desde el primer piso sobre una ménsula de piedra, con
@@ -6254,6 +6181,9 @@ func _dead_tree(c: Vector3, with_swing: bool) -> void:
 
 # ---------------- marcas del plano ----------------
 func _markers() -> void:
+	# delante de la boca del conducto de la ropa no puede ir nada (los objetos de la noche se reparten aquí, antes de
+	# _portals: la mesita de la manta salía justo delante de la trampilla)
+	despejar.append(cell_to_world("alta", CONDUCTO_ARRIBA.x, CONDUCTO_ARRIBA.y) + Vector3(0, 0, 0.7))
 	for key in ["exterior", "sotano", "baja", "alta", "atico"]:
 		var p: Dictionary = plan[key]
 		for m in p.get("marcas", []):
@@ -7340,21 +7270,25 @@ func _salt_circle(pos: Vector3) -> void:
 	tela.albedo_texture = load("res://zarek/terror/tela_sangre.png")
 	tela.roughness = 0.95
 	var lado := _plain(Color(0.2, 0.15, 0.11), 0.95)
-	var base := box(Vector3(1.04, 0.15, 2.04), pos + Vector3(0, 0.075, 0), lado, false, self, false)
-	base.rotation.y = 0.15
-	var colchon := box(Vector3(0.98, 0.04, 1.98), pos + Vector3(0, 0.165, 0), _pbr("Fabric028", 1.0, Color(0.62, 0.56, 0.46), 1.0), false, self, false)
-	colchon.rotation.y = 0.15
-	var mancha := ZarekTerror._calco(self, "sangre_charco_2", pos + Vector3(0.1, 0.186, -0.3), Vector3.UP, Vector2(0.9, 0.9), 0.7)
+	# la cama del ritual modelada en Blender: tarima de tablas, jergón, manta arrugada y almohada; cirios alrededor
+	var ex := Vector3.RIGHT.rotated(Vector3.UP, 0.15)
+	var ez := Vector3.BACK.rotated(Vector3.UP, 0.15)
+	kit("tarima", pos, ex, Vector3.UP, ez, Vector3.ONE, {"madera_vieja": lado}, true, self)
+	kit("jergon", pos + Vector3(0, 0.15, 0), ex, Vector3.UP, ez, Vector3(0.98, 0.5, 1.04), {"paja": _pbr("Fabric028", 1.0, Color(0.62, 0.56, 0.46), 1.0)}, true, self)
+	# la sangre: en el jergón entre la almohada y la manta (nunca debajo de la manta: se transparentaba) y la que
+	# goteó al suelo junto a la cama
+	var mancha := ZarekTerror._calco(self, "sangre_charco_2", pos + ex * 0.15 + ez * -0.42 + Vector3(0, 0.226, 0), Vector3.UP, Vector2(0.5, 0.5), 0.7)
 	mancha.set_meta("dyn", true)
-	ZarekTerror._calco(self, "sangre_salpicadura_1", pos + Vector3(-0.2, 0.186, 0.5), Vector3.UP, Vector2(0.6, 0.6), 2.0).set_meta("dyn", true)
-	var manta := box(Vector3(0.9, 0.05, 1.0), pos + Vector3(0.05, 0.2, 0.4), _pbr("Fabric028", 1.0, Color(0.25, 0.22, 0.18), 1.0), false, self, false)
-	manta.rotation = Vector3(0.0, 0.4, 0.05)
-	box(Vector3(0.45, 0.14, 0.3), pos + Vector3(-0.05, 0.25, -0.75), _mat.sabana, false, self, false)  # almohada
+	ZarekTerror._calco(self, "sangre_salpicadura_1", pos + ex * -0.85 + ez * 0.3 + Vector3(0, 0.004, 0), Vector3.UP, Vector2(0.6, 0.6), 2.0).set_meta("dyn", true)
+	# la manta, encima del jergón (cara de arriba a 0,22) y sin pasarse de los pies
+	var exm := Vector3.RIGHT.rotated(Vector3.UP, 0.4)
+	kit("manta", pos + Vector3(0.05, 0.26, 0.3), exm, Vector3.UP, exm.cross(Vector3.UP), Vector3.ONE, {"tela": _pbr("Fabric028", 1.0, Color(0.25, 0.22, 0.18), 1.0)}, true, self)
+	kit("almohada", pos + Vector3(-0.05, 0.21, -0.75), ex, Vector3.UP, ez, Vector3.ONE, {"tela": _mat.sabana}, true, self)
 	for i in 6:
 		var a := TAU * i / 6.0 + 0.4
 		var cp := pos + Vector3(cos(a) * 2.4, 0, sin(a) * 2.4)
-		cyl(0.04, 0.05, 0.22, cp + Vector3(0, 0.11, 0), _mat.moldura, self, 6)
-		cyl(0.0, 0.025, 0.07, cp + Vector3(0, 0.26, 0), _mat.fuego, self, 6)
+		kit("cirio", cp, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"cera": _mat.moldura, "negro": _mat.oscuro}, true, self)
+		var fl := kit("llama", cp + Vector3(0, 0.222, 0), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE * 1.4, {"llama": _mat.fuego}, false, self)
 	var l := OmniLight3D.new()
 	l.position = pos + Vector3(0, 0.6, 0)
 	l.light_color = Color(1, 0.5, 0.25)
@@ -7542,7 +7476,7 @@ func _pasos_plan() -> void:
 func _portals() -> void:
 	print("ZAREK pasos abiertos sin puerta: %d de %d" % [arcos, doors.size()])
 	# conducto de la ropa: de la ropa blanca (arriba) al cuarto de servicio (abajo); solo de bajada y solo Sofía
-	var ca := cell_to_world("alta", 13.3, 0.1)
+	var ca := cell_to_world("alta", CONDUCTO_ARRIBA.x, CONDUCTO_ARRIBA.y)
 	var cb := cell_to_world("baja", 13.0, 1.2)
 	_conducto(ca, cb)
 	despejar.append(cb)
@@ -7565,26 +7499,22 @@ func _negro_hueco() -> StandardMaterial3D:
 
 ## Escalera de mano vertical: dos largueros y peldaños cada 30 cm. `rail` = centro (al pie), `lado` = a lo largo
 ## de los peldaños. De hierro (el pozo) o de madera vieja.
+## Escalera de mano (largueros y peldaños redondos modelados en Blender: de madera vieja, o de pletina y redondo de
+## hierro en el pozo), con los peldaños cada 30 cm.
 func _escalera_vertical(rail: Vector3, lado: Vector3, y0: float, y1: float, hierro := false) -> void:
 	var mat: Material = _mat.hierro if hierro else _mat.madera_vieja
+	var mats := {"hierro": mat, "madera_vieja": mat}
 	var alto := y1 - y0
+	var ld := lado.normalized()
+	var fz := ld.cross(Vector3.UP)
+	# (como antes, colgadas de la mansión y no de la casa: no se fusionan)
 	for s2: float in [-0.24, 0.24]:
-		var q := Vector3(rail.x, y0 + alto * 0.5, rail.z) + lado * s2
-		if hierro:
-			cyl(0.018, 0.018, alto, q, mat, self, 6)
-		else:
-			box(Vector3(0.07, alto, 0.07), q, mat, false, self)
-	var k := 0
+		var q := Vector3(rail.x, y0, rail.z) + lado * s2
+		kit("larguero_hierro" if hierro else "larguero", q, ld, Vector3.UP, fz, Vector3(1, alto, 1), mats, true, self)
 	var y := y0 + 0.28
 	while y < y1 - 0.05:
-		var pel: MeshInstance3D
-		if hierro:
-			pel = cyl(0.014, 0.014, 0.5, Vector3(rail.x, y, rail.z), mat, self, 6)
-			pel.rotation = Vector3(0, 0, PI * 0.5) if absf(lado.x) > 0.5 else Vector3(PI * 0.5, 0, 0)
-		else:
-			pel = box(Vector3(0.5, 0.045, 0.05) if absf(lado.x) > 0.5 else Vector3(0.05, 0.045, 0.5), Vector3(rail.x, y, rail.z), mat, false, self)
+		kit("travesano_hierro" if hierro else "travesano", Vector3(rail.x, y, rail.z), ld, Vector3.UP, fz, Vector3.ONE, mats, true, self)
 		y += 0.3
-		k += 1
 
 ## Paredes invisibles (que no cuentan para la navegación) alrededor de un hueco del suelo: nadie se cae por él.
 func _barrera_hueco(h: Rect2, y: float, abierto: Vector3 = Vector3.ZERO) -> void:
@@ -7788,24 +7718,23 @@ func _boca_pasadizo(p: Vector3) -> Array:
 	var c := q - atras * cara
 	var ej := Vector3(-atras.z, 0, atras.x)
 	var yaw := atan2(atras.x, atras.z)
-	var hueco := box(Vector3(1.0, 2.05, 0.02), c - atras * 0.012 + Vector3(0, 1.025, 0), _negro_hueco(), false, self, false)
-	hueco.rotation.y = yaw
-	for s2 in [-1.0, 1.0]:
-		var j := box(Vector3(0.2, 2.25, 0.14), c + ej * s2 * 0.6 - atras * 0.05 + Vector3(0, 1.125, 0), _mat.piedra, false, self)
-		j.rotation.y = yaw
-	var din := box(Vector3(1.45, 0.24, 0.16), c - atras * 0.06 + Vector3(0, 2.17, 0), _mat.piedra, false, self)
-	din.rotation.y = yaw
-	var umbral := box(Vector3(1.05, 0.06, 0.34), c - atras * 0.15 + Vector3(0, 0.03, 0), _mat.piedra, false, self, false)
-	umbral.rotation.y = yaw
+	# jambas de sillares alternos, dintel de una pieza, umbral gastado y la oscuridad del hueco (modelados en Blender:
+	# tools/kit/kit_casa.py)
+	var ez := -atras
+	kit("boca_pasadizo", c, Vector3.UP.cross(ez), Vector3.UP, ez, Vector3.ONE, {"piedra": _mat.piedra, "hueco": _negro_hueco()}, true)
 	return [c, atras]
 
 ## La boca del conducto de la ropa (trampilla de madera en la pared) y donde cae, abajo, un montón de sábanas.
 func _conducto(arriba: Vector3, abajo: Vector3) -> void:
-	box(Vector3(0.75, 0.75, 0.12), arriba + Vector3(0, 0.75, -0.0), _mat.oscuro, false, null, false)
-	box(Vector3(0.85, 0.08, 0.16), arriba + Vector3(0, 1.16, 0.0), _mat.madera, false, null, false)
-	box(Vector3(0.85, 0.08, 0.16), arriba + Vector3(0, 0.34, 0.0), _mat.madera, false, null, false)
-	var tapa := box(Vector3(0.7, 0.7, 0.04), arriba + Vector3(0, 0.75, 0.32), _mat.madera, false, null, false)
-	tapa.rotation.x = -0.9
+	# marco moldurado, hueco negro y trampilla abierta hacia delante con sus tirantes y su tirador (modelados en
+	# Blender), con la espalda en la cara de la pared norte de la ropa blanca
+	var zf := arriba.z
+	var id := room_at(arriba + Vector3(0, 0.3, 0.6))
+	if id >= 0:
+		var rr: Rect2 = rooms[id].rect
+		zf = rr.position.y + (0.155 if room_at(Vector3(arriba.x, arriba.y + 0.3, rr.position.y - 0.6)) >= 0 else 0.25)
+	kit("conducto_ropa", Vector3(arriba.x, arriba.y, zf + 0.002), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE,
+		{"madera": _mat.madera, "hueco": _negro_hueco(), "laton": _mat.get("laton_viejo", _mat.oro)}, true)
 	if _prop("ropa_frosted_sheets", abajo + Vector3(0.3, 0.0, 0.2), 0.4, 1.3, false) == null:
 		box(Vector3(1.0, 0.3, 0.8), abajo + Vector3(0, 0.15, 0), _mat.tela if _mat.has("tela") else _mat.madera, false, null, false)
 

@@ -92,23 +92,13 @@ static func _capsula(m: ZarekMansion, c: Vector3, radio: float, largo: float, di
 	return mi
 
 ## Cuerpo envuelto en una sábana ensangrentada o en plástico, atado con cuerdas.
+## Modelado en Blender (forma de cuerpo, cabeza en −dir, pies en +dir con el lazo de los tobillos; grueso 0,27):
+## tumbado, el centro va 0,135 m sobre el suelo.
 static func _envuelto(m: ZarekMansion, c: Vector3, dir: Vector3, mat: Material, largo := 1.75) -> void:
-	_capsula(m, c, 0.24, largo, dir, mat, Vector3(1.0, 1.0, 0.8))
-	var d := dir.normalized()
-	var cuerda: Material = m._mat.madera_vieja
-	for t in [-0.32, -0.05, 0.25]:
-		var anillo := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.235
-		tm.outer_radius = 0.26
-		tm.rings = 14
-		tm.ring_segments = 5
-		anillo.mesh = tm
-		anillo.material_override = cuerda
-		var y := d
-		var x := (Vector3.UP if absf(y.y) < 0.95 else Vector3.RIGHT).cross(y).normalized()
-		anillo.transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3(1, 1, 0.8)), c + d * largo * t)
-		m._house.add_child(anillo)
+	var y := dir.normalized()
+	var x := (Vector3.UP if absf(y.y) < 0.95 else Vector3.RIGHT).cross(y).normalized()
+	var z := x.cross(y).normalized()
+	m.kit("bulto_envuelto", c, x, y, z, Vector3.ONE * (largo / 1.75), {"plastico": mat, "cuerda": m._mat.madera_vieja}, true)
 
 ## Pieza de carne colgada o sobre una mesa, con el hueso asomando.
 static func _trozo(m: ZarekMansion, c: Vector3, dir: Vector3, tam := 1.0) -> void:
@@ -122,25 +112,24 @@ static func _trozo(m: ZarekMansion, c: Vector3, dir: Vector3, tam := 1.0) -> voi
 
 ## Gancho de carnicero colgando de una barra a la altura `y`.
 static func _gancho(m: ZarekMansion, p: Vector3, y: float, largo_cadena := 0.5) -> Vector3:
-	m.cyl(0.012, 0.012, largo_cadena, Vector3(p.x, y - largo_cadena * 0.5, p.z), m._mat.hierro, m._house, 4)
-	var g := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.06
-	tm.outer_radius = 0.08
-	tm.rings = 10
-	tm.ring_segments = 4
-	g.mesh = tm
-	g.material_override = m._mat.hierro
-	g.transform = Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3(p.x, y - largo_cadena - 0.06, p.z))
-	m._house.add_child(g)
+	# varilla del riel al ojal y gancho de carnicero en S con la punta afilada (modelados en Blender; antes un
+	# cilindro y un aro)
+	var hierro := {"hierro": m._mat.hierro, "oscuro": m._mat.oscuro}
+	m.kit("tubo", Vector3(p.x, y - largo_cadena + 0.02, p.z), Vector3.UP, Vector3.LEFT, Vector3.BACK, Vector3(largo_cadena - 0.02, 0.17, 0.17), hierro)
+	var g := _rng.randf() * TAU
+	var ex := Vector3(cos(g), 0, -sin(g))
+	m.kit("gancho_s", Vector3(p.x, y - largo_cadena, p.z), ex, Vector3.UP, ex.cross(Vector3.UP), Vector3.ONE, hierro)
 	return Vector3(p.x, y - largo_cadena - 0.12, p.z)
 
+## Hueso tirado en el suelo: fémur o costilla modelados en Blender (tools/kit/kit_casa.py; antes un cilindro con dos
+## discos en las puntas, como un hueso de dibujos animados).
 static func _hueso(m: ZarekMansion, c: Vector3, largo: float, giro: float) -> void:
-	var b := m.cyl(0.025, 0.03, largo, c + Vector3(0, 0.035, 0), _mat("hueso", 0.6), m._house, 6)
-	b.rotation = Vector3(0, giro, PI * 0.5)
-	for s in [-1.0, 1.0]:
-		var e := m.cyl(0.045, 0.045, 0.06, c + Vector3(cos(giro) * s * largo * 0.5, 0.04, -sin(giro) * s * largo * 0.5), _mat("hueso", 0.6), m._house, 8)
-		e.rotation = b.rotation
+	var ex := Vector3(cos(giro), 0, -sin(giro))
+	var mat := {"hueso": _mat("hueso", 0.6)}
+	if largo < 0.3 and _rng.randf() < 0.5:
+		m.kit("costilla", c, ex, Vector3.UP, ex.cross(Vector3.UP), Vector3.ONE * (largo / 0.3), mat)
+	else:
+		m.kit("hueso_largo", c, ex, Vector3.UP, ex.cross(Vector3.UP), Vector3.ONE * (largo / 0.45), mat)
 
 static func _cubo_sangre(m: ZarekMansion, c: Vector3) -> void:
 	var cubo := m._prop("wooden_bucket_01", c, _rng.randf() * TAU, 1.0, false)
@@ -401,7 +390,7 @@ static func _cuerpos(m: ZarekMansion) -> void:
 			# el charco al lado, no debajo: bajo la sábana, a ras de suelo, las dos superficies parpadeaban
 			_charco(m, p + dir.rotated(Vector3.UP, PI * 0.5) * 1.0, 1.1)
 		else:
-			_envuelto(m, p + Vector3(0, 0.2, 0), dir, it[1])
+			_envuelto(m, p + Vector3(0, 0.135, 0), dir, it[1])
 			_charco(m, p + dir * 0.2, 1.8)
 
 ## Despensa: carne colgada de ganchos en una barra del techo.
@@ -411,17 +400,32 @@ static func _despensa(m: ZarekMansion) -> void:
 		if r.is_empty():
 			continue
 		var rc: Rect2 = r.rect
-		var y := float(r.y) + 3.4
-		# la barra va a lo largo de la sala, por el centro
+		var y := float(r.y) + 3.3
+		# el riel va a lo largo de la sala, por el centro
 		var a := Vector3(rc.position.x + 1.2, y, rc.get_center().y)
 		var b := Vector3(rc.end.x - 1.2, y, rc.get_center().y)
 		if rc.size.y > rc.size.x:
 			a = Vector3(rc.get_center().x, y, rc.position.y + 1.2)
 			b = Vector3(rc.get_center().x, y, rc.end.y - 1.2)
-		var barra := m.box(Vector3(a.distance_to(b), 0.06, 0.06), (a + b) * 0.5, m._mat.hierro, false)
-		barra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if rc.size.y > rc.size.x:
-			barra.rotation.y = PI * 0.5
+		# la lámpara del techo cuelga en el centro de la sala: el riel va a un lado (antes las canales colgaban a
+		# través de la lámpara) y no se cuelga nada a menos de 0,8 m de una lámpara
+		var lamparas: Array[Vector3] = []
+		for l in m.lamps:
+			if int(l.room) == int(r.id):
+				lamparas.append(l.pos)
+		var ancho_sala: float = rc.size.y if rc.size.x >= rc.size.y else rc.size.x
+		if ancho_sala >= 3.6 and not lamparas.is_empty():
+			var lado := Vector3(0, 0, 1) if rc.size.x >= rc.size.y else Vector3(1, 0, 0)
+			a += lado * 0.9
+			b += lado * 0.9
+		# riel de doble T colgado del techo con dos colgadores (modelados, como el del matadero; antes una barra suelta
+		# en el aire, sin nada que la sujetara)
+		var dirb := (b - a).normalized()
+		var ox := {"oxido": m._mat.hierro}
+		m.kit("riel_carne", a, dirb, Vector3.UP, dirb.cross(Vector3.UP), Vector3(a.distance_to(b), 1, 1), ox, true)
+		var k_c := (float(r.y) + ZarekMansion.TECHO_VISIBLE + 0.01 - y) / 0.6
+		for s2 in [a + dirb * 0.12, b - dirb * 0.12]:
+			m.kit("colgador_riel", s2, dirb, Vector3.UP, dirb.cross(Vector3.UP), Vector3(1, k_c, 1), ox, true)
 		var n := 4 if nombre == "Despensa" else 3
 		# ningún gancho delante de un armario-escondite ni encima de él (un cordero colgaba dentro del armario)
 		var huellas := m.huellas_armarios(float(r.y), 0.9)
@@ -430,6 +434,9 @@ static func _despensa(m: ZarekMansion) -> void:
 			var junto_armario := false
 			for h in huellas:
 				if (h as Rect2).grow(0.4).has_point(Vector2(p.x, p.z)):
+					junto_armario = true
+			for lp in lamparas:
+				if Vector2(lp.x - p.x, lp.z - p.z).length() < 0.8:
 					junto_armario = true
 			if junto_armario:
 				continue
@@ -469,38 +476,47 @@ static func celda_madre(m: ZarekMansion, r: Dictionary) -> void:
 	var alto := ZarekMansion.WALL_H
 	# barrotes, travesaños y pared invisible que no deja pasar
 	var n := int(W / 0.16)
+	var oxido := {"oxido": m._mat.get("oxido", hierro)}
+	if not m._mat.has("oxido"):
+		var ox := StandardMaterial3D.new()
+		ox.albedo_color = Color(0.32, 0.17, 0.09)
+		ox.roughness = 0.85
+		ox.metallic = 0.6
+		m._mat["oxido"] = ox
+		oxido = {"oxido": ox}
+	# barrotes forjados del suelo al techo y pletinas remachadas (modelados en Blender)
 	for k in n + 1:
 		var x := W * float(k) / n
 		var puerta := absf(x - W * 0.5) < 0.6
-		var bar := m.cyl(0.022, 0.022, alto, L.call(x, zr, alto * 0.5), hierro, m._house, 6)
-		bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if k % 3 == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if puerta:
-			bar.position.z += 0.06
+		var pb: Vector3 = L.call(x, zr + (0.06 if puerta else 0.0), 0.0)
+		m.kit("barrote", pb, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(1, alto / 4.0, 1), oxido, k % 3 == 0)
+	var nt := maxi(1, int(round(W)))
 	for hy in [0.12, 1.1, 2.2, alto - 0.1]:
-		m.box(Vector3(W, 0.06, 0.05), L.call(W * 0.5, zr, hy), hierro, false)
+		for k in nt:
+			m.kit("travesano_reja", L.call(W * k / nt, zr, hy), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(W / nt, 1, 1), oxido)
 	m._choque(Vector3(W, alto, 0.25), L.call(W * 0.5, zr, alto * 0.5))
 	# puerta: marco, bisagras y cuatro candados en la cadena que la cierra
 	for s2 in [-1.0, 1.0]:
-		m.box(Vector3(0.08, 2.2, 0.08), L.call(W * 0.5 + s2 * 0.62, zr + 0.06, 1.1), hierro, false)
+		m.kit("poste_reja", L.call(W * 0.5 + s2 * 0.62, zr + 0.06, 0.0), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, oxido, true)
 	for k in 4:
 		var cp: Vector3 = L.call(W * 0.5 + 0.55, zr + 0.14, 0.75 + k * 0.22)
-		var cand := m._prop("candado_viejo", cp, 0.0, 1.6, false)
-		if cand == null:
-			m.box(Vector3(0.07, 0.08, 0.03), cp, m._mat.laton_viejo, false)
-		var e := m.cyl(0.01, 0.01, 0.18, cp + Vector3(-0.05, 0.08, 0), hierro, m._house, 5)
-		e.rotation.z = 0.6
+		m._prop("candado_viejo", cp, 0.0, 1.6, false)
+		# un trozo de la cadena que cierra la puerta, de candado a candado
+		var cad := m.kit("cadena", cp + Vector3(-0.05, 0.2, 0), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE * 0.25, {"hierro": hierro})
+		if cad:
+			cad.rotation.z = 0.6
 	# detrás: argollas y cadenas que salen de la pared y se pierden en la oscuridad del suelo
 	for k in 4:
 		var ax := W * 0.5 + (k - 1.5) * 1.1
-		m.cyl(0.07, 0.07, 0.04, L.call(ax, D - 0.08, 1.4), hierro, m._house, 10).rotation.x = PI * 0.5
+		m.kit("argolla", L.call(ax, D, 1.4), Vector3.LEFT, Vector3.UP, Vector3.FORWARD, Vector3.ONE * 1.3, oxido, true)
 		var cad := _x(m, "tortura_rusty_chains", L.call(ax, D - 1.6), PI * 0.5 + (k - 1.5) * 0.3)
 		if cad:
 			cad.rotation.z = 0.0
 	_x(m, "tortura_hanging_wall_chains", L.call(W * 0.5 - 2.4, D - 0.1, 0.9), PI)
 	_x(m, "tortura_iron_shackles", L.call(W * 0.5 + 1.6, D - 0.1, 1.2), PI)
 	var tela := _mat("tela_sangre", 0.95)
-	var col := m.box(Vector3(1.0, 0.14, 1.9), L.call(W * 0.5 - 0.4, D - 1.4, 0.07), tela, false)
-	col.rotation.y = 0.2
+	# el jergón de paja donde duerme (modelado: bultos, costuras hundidas, esquinas caídas)
+	m.kit("jergon", L.call(W * 0.5 - 0.4, D - 1.4, 0.0), Vector3.RIGHT.rotated(Vector3.UP, 0.2), Vector3.UP, Vector3.BACK.rotated(Vector3.UP, 0.2), Vector3.ONE, {"paja": tela}, true)
 	for k in 18:
 		_hueso(m, L.call(_rng.randf_range(1.0, W - 1.0), _rng.randf_range(zr + 0.4, D - 0.4)), _rng.randf_range(0.2, 0.55), _rng.randf() * TAU)
 	for q in [[2.0, D - 1.0], [W - 2.2, D - 1.6], [W * 0.5 + 1.8, D - 2.6]]:
@@ -511,7 +527,7 @@ static func celda_madre(m: ZarekMansion, r: Dictionary) -> void:
 		_charco(m, L.call(_rng.randf_range(1.5, W - 1.5), _rng.randf_range(zr + 0.6, D - 0.6)), _rng.randf_range(1.2, 2.2))
 	for k in 3:
 		var pp: Vector3 = L.call(W * 0.5 + (k - 1) * 1.4, zr + 0.8)
-		m.cyl(0.2, 0.18, 0.025, pp + Vector3(0, 0.012, 0), m._mat.metal, m._house, 16)
+		m.kit("plato_lata", pp, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"metal": m._mat.metal})
 		if k != 1:
 			if k == 0:
 				_x(m, "carne_cote_de_boeuf", pp + Vector3(0, 0.025, 0), _rng.randf() * TAU, 0.8)
@@ -525,7 +541,7 @@ static func celda_madre(m: ZarekMansion, r: Dictionary) -> void:
 	# delante de la reja: lo que le baja Damián (un cubo, una bandeja con carne) y velas: la única luz
 	_cubo_sangre(m, L.call(W * 0.5 - 1.2, zr - 0.6))
 	var bandeja: Vector3 = L.call(W * 0.5 + 1.3, zr - 0.55)
-	m.box(Vector3(0.5, 0.03, 0.35), bandeja + Vector3(0, 0.015, 0), m._mat.metal, false)
+	m.kit("bandeja", bandeja, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"metal": m._mat.metal})
 	_x(m, "carne_meat", bandeja + Vector3(0, 0.03, 0), 0.6, 0.9)
 	_rastro(m, L.call(W * 0.5, 0.6), L.call(W * 0.5 + 0.3, zr - 0.8), 0.6)
 	for k in 5:
@@ -553,9 +569,11 @@ static func matadero(m: ZarekMansion, r: Dictionary) -> void:
 	var ya := y + 3.3
 	var a: Vector3 = L.call(7.0, 2.6, 3.3)
 	var b: Vector3 = L.call(13.8, 2.6, 3.3)
-	m.box(Vector3(a.distance_to(b), 0.08, 0.08), (a + b) * 0.5, m._mat.hierro, false)
-	for s in [a, b]:
-		m.box(Vector3(0.08, 0.6, 0.08), s + Vector3(0, 0.3, 0), m._mat.hierro, false)
+	# riel de doble T con sus colgadores al techo (modelados en Blender)
+	var ox := {"oxido": m._mat.hierro}
+	m.kit("riel_carne", a, (b - a).normalized(), Vector3.UP, (b - a).normalized().cross(Vector3.UP), Vector3(a.distance_to(b), 1, 1), ox, true)
+	for s in [a + (b - a).normalized() * 0.12, b - (b - a).normalized() * 0.12]:
+		m.kit("colgador_riel", s, (b - a).normalized(), Vector3.UP, (b - a).normalized().cross(Vector3.UP), Vector3.ONE, ox, true)
 	var cuelgan := ["cerdo", "desollado", "cordero", "plastico", "vacio", "cerdo"]
 	for k in cuelgan.size():
 		var p := a.lerp(b, (k + 0.5) / cuelgan.size())
@@ -575,9 +593,11 @@ static func matadero(m: ZarekMansion, r: Dictionary) -> void:
 	# mesa de despiece: tablón manchado con vísceras, una mano cortada, cuchillas y el hacha
 	var mc: Vector3 = L.call(10.0, 7.2)
 	m.set_meta("mesa_matadero", mc)
-	m.box(Vector3(2.4, 0.12, 1.0), mc + Vector3(0, 0.88, 0), m._mat.madera_vieja, true)
-	for q in [Vector3(-1.05, 0, -0.38), Vector3(1.05, 0, -0.38), Vector3(-1.05, 0, 0.38), Vector3(1.05, 0, 0.38)]:
-		m.box(Vector3(0.12, 0.82, 0.12), mc + q + Vector3(0, 0.41, 0), m._mat.madera_vieja, false)
+	# la mesa de despiece modelada (tablero gastado con marcas de cuchilla, patas y travesaños); su choque, el tablero
+	var tab := m.box(Vector3(2.4, 0.12, 1.0), mc + Vector3(0, 0.88, 0), m._mat.madera_vieja, true)
+	tab.visible = false
+	tab.set_meta("dyn", true)
+	m.kit("mesa_carnicero", mc, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"madera_vieja": m._mat.madera_vieja}, true)
 	var top := mc + Vector3(0, 0.94, 0)
 	ZarekTerror._calco(m, "sangre_charco_1", top + Vector3(0, 0.005, 0), Vector3.UP, Vector2(1.7, 1.0), 0.0)
 	# las vísceras vienen de pie (postura anatómica): se tumban sobre la mesa
@@ -596,7 +616,8 @@ static func matadero(m: ZarekMansion, r: Dictionary) -> void:
 	_charco(m, L.call(2.6, 9.4), 2.0)
 	_x(m, "tortura_rusty_chains", L.call(3.4, 8.4), 0.6)
 	_x(m, "tortura_head_crusher", L.call(5.6, 11.4), PI, 1.0, true)
-	_x(m, "tortura_hanging_wall_chains", L.call(0.12, 6.0, 1.0), PI * 0.5)
+	# (en el centro de la pared oeste está la boca del pasadizo: antes las cadenas colgaban delante del hueco)
+	_x(m, "tortura_hanging_wall_chains", L.call(0.12, 9.6, 1.0), PI * 0.5)
 	_x(m, "tortura_iron_shackles", L.call(0.15, 4.2, 1.2), PI * 0.5)
 	_x(m, "tortura_rusted_chain_shackles", L.call(1.0, 5.0), 0.8)
 	# jaula colgada con un esqueleto dentro
@@ -612,9 +633,16 @@ static func matadero(m: ZarekMansion, r: Dictionary) -> void:
 	_charco(m, L.call(12.2, 10.2), 1.6)
 	_x(m, "cadaver_murder_scene_cloth_body", L.call(8.2, 9.6, 0.015), 1.9)
 	_charco(m, L.call(9.2, 9.6), 1.1)
-	# calaveras, huesos y frascos con restos en una repisa
-	var rep: Vector3 = L.call(9.0, 0.3, 1.45)
-	m.box(Vector3(2.6, 0.06, 0.4), rep, m._mat.madera_vieja, false)
+	# calaveras, huesos y frascos con restos en una repisa: tablón basto sobre tres escuadras de hierro (modelado),
+	# con la cara de atrás contra la pared
+	var cara_n := 0.155 if m.room_at(Vector3(rc.get_center().x, y + 0.3, rc.position.y - 0.6)) >= 0 else 0.25
+	var rep := Vector3(rc.position.x + 9.0, y + 1.45, rc.position.y + cara_n + 0.15)
+	m.kit("repisa_larga", Vector3(rep.x, y + 1.48, rc.position.y + cara_n + 0.002), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE,
+		{"madera_vieja": m._mat.madera_vieja, "hierro": m._mat.hierro}, true)
+	# el choque del tablón, que no se ve: sin él, al asentar la casa las calaveras y los frascos caían al suelo
+	var rep_c := m.box(Vector3(2.6, 0.05, 0.3), Vector3(rep.x, y + 1.455, rc.position.y + cara_n + 0.152), m._mat.madera_vieja, true)
+	rep_c.visible = false
+	rep_c.set_meta("dyn", true)
 	_x(m, "huesos_human_skull", rep + Vector3(-0.9, 0.03, 0.02), PI)
 	_x(m, "organos_brain_in_a_jar", rep + Vector3(-0.3, 0.03, 0.0), PI)
 	_x(m, "restos_formaldehyde_jar_asset_p", rep + Vector3(0.45, 0.03, 0.0), PI)
@@ -628,7 +656,9 @@ static func matadero(m: ZarekMansion, r: Dictionary) -> void:
 	_cubo_sangre(m, L.call(6.6, 3.0))
 	# desagüe en el centro con sangre acumulada y el rastro desde la puerta
 	var dc: Vector3 = L.call(7.8, 6.4)
-	m.cyl(0.18, 0.18, 0.01, dc + Vector3(0, 0.005, 0), m._mat.hierro, m._house, 12)
+	# rejilla de hierro fundido con el pozo negro debajo (modelada)
+	m.kit("desague", dc + Vector3(0, 0.012, 0), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE,
+		{"hierro": m._mat.hierro, "hueco": ZarekAbandono._negro_hueco()})
 	_charco(m, dc + Vector3(0.6, 0, 0), 2.6)
 	_rastro(m, L.call(7.2, 0.4), dc, 0.7)
 	for k in 4:
@@ -641,9 +671,18 @@ static func matadero(m: ZarekMansion, r: Dictionary) -> void:
 	luz.omni_range = 9.0
 	luz.position = L.call(9.5, 6.0, 3.2)
 	m._house.add_child(luz)
-	m.cyl(0.06, 0.06, 0.12, luz.position, m._mat.ventana_luz, m._house, 8)
-	# colgada de su cable hasta el techo (antes la bombilla flotaba sola)
-	var techo_m: float = float(r.y) + ZarekMansion.WALL_H
-	var largo_c: float = techo_m - (luz.position.y + 0.06)
-	if largo_c > 0.05:
-		m.cyl(0.006, 0.006, largo_c, Vector3(luz.position.x, luz.position.y + 0.06 + largo_c * 0.5, luz.position.z), m._mat.oscuro, m._house, 4)
+	# bombilla Edison de verdad colgando de su cable trenzado desde un florón de baquelita (como las lámparas de la
+	# casa); siempre encendida: aquí trabaja Damián
+	var techo_m: float = float(r.y) + ZarekMansion.TECHO_VISIBLE
+	var nb := Node3D.new()
+	nb.position = Vector3(luz.position.x, techo_m, luz.position.z)
+	m._house.add_child(nb)
+	var largo_c: float = techo_m - luz.position.y
+	m.kit_en("floron", nb, Vector3(0, -0.002, 0), {"baquelita": m._mat_baquelita(), "laton": m._mat.oro})
+	m.kit("cable", Vector3(0, -0.05, 0), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(1.4, largo_c - 0.05, 1.4), {"cable": m._mat_cable()}, false, nb)
+	var cristales: Array = []
+	if m._bombilla_real(nb, Vector3(0, -largo_c, 0), cristales) == null:
+		m.cyl(0.06, 0.06, 0.12, luz.position, m._mat.ventana_luz, m._house, 8)
+	for c in cristales:
+		(c as StandardMaterial3D).emission_energy_multiplier = float((c as StandardMaterial3D).get_meta("brillo", 1.0))
+	luz.position.y -= 0.12

@@ -362,10 +362,10 @@ static func _escombros(m: ZarekMansion, r: Dictionary, rng: RandomNumberGenerato
 		var p := Vector3(rng.randf_range(rc.position.x + 0.8, rc.end.x - 0.8), y, rng.randf_range(rc.position.y + 0.8, rc.end.y - 0.8))
 		if not m.door_near(p, 1.5).is_empty() or m._huella_en_escalera(p, Vector3(1.2, 0.1, 1.2), 0.0):
 			continue
-		for k in rng.randi_range(6, 14):
-			var tam := Vector3(rng.randf_range(0.04, 0.22), rng.randf_range(0.015, 0.04), rng.randf_range(0.04, 0.18))
-			var trozo := m.box(tam, p + Vector3(rng.randf_range(-0.6, 0.6), tam.y * 0.5, rng.randf_range(-0.6, 0.6)), _mat_escombro, false, null, false)
-			trozo.rotation = Vector3(rng.randf_range(-0.2, 0.2), rng.randf() * TAU, rng.randf_range(-0.2, 0.2))
+		# montón de yeso caído con sus listones rotos (modelado en Blender: tools/kit/kit_casa.py)
+		var giro := rng.randf() * TAU
+		var ex := Vector3(cos(giro), 0, -sin(giro))
+		m.kit("escombros_yeso", p, ex, Vector3.UP, ex.cross(Vector3.UP), Vector3.ONE * rng.randf_range(0.8, 1.05), {"yeso": _mat_escombro, "madera_vieja": m._mat.madera_vieja})
 		var polvo := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
 		pm.size = Vector2(1.6, 1.4)
@@ -379,17 +379,21 @@ static func _escombros(m: ZarekMansion, r: Dictionary, rng: RandomNumberGenerato
 		polvo.rotation.y = rng.randf() * TAU
 		polvo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m._house.add_child(polvo)
-		# arriba: el hueco en el techo (listones a la vista)
-		var techo := y + (ZarekMansion.WALL_H if m.level_of(y + 0.3) < 2 else 3.2) - 0.012
-		var hueco := MeshInstance3D.new()
-		var hm := PlaneMesh.new()
-		hm.size = Vector2(1.0, 0.8)
-		hueco.mesh = hm
-		hueco.material_override = m._mat.madera_vieja
-		hueco.position = Vector3(p.x, techo, p.z)
-		hueco.rotation = Vector3(PI, rng.randf() * TAU, 0)
-		m._house.add_child(hueco)
+		# arriba: el agujero del techo de donde cayó (hueco negro, listones a la vista, alguno colgando, borde
+		# desconchado), pegado a la cara de abajo del techo
+		var techo := y + (ZarekMansion.TECHO_VISIBLE if m.level_of(y + 0.3) < 2 else 3.225)
+		var g2 := rng.randf() * TAU
+		var ex2 := Vector3(cos(g2), 0, -sin(g2))
+		m.kit("hueco_techo", Vector3(p.x, techo, p.z), ex2, Vector3.UP, ex2.cross(Vector3.UP), Vector3.ONE, {"hueco": _negro_hueco(), "madera_vieja": m._mat.madera_vieja, "yeso": _mat_escombro})
 		return
+
+static var _m_negro: StandardMaterial3D
+static func _negro_hueco() -> StandardMaterial3D:
+	if _m_negro == null:
+		_m_negro = StandardMaterial3D.new()
+		_m_negro.albedo_color = Color(0.0, 0.0, 0.0)
+		_m_negro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return _m_negro
 
 static var _mat_maceta: StandardMaterial3D
 static func _maceta() -> StandardMaterial3D:

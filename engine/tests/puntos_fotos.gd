@@ -38,6 +38,20 @@ func _ready() -> void:
 	cam.fov = 70
 	if OS.get_environment("PF_LIGERO") != "":
 		cam.far = 14.0   # menos cosas a la vista: menos sombreadores que compilar
+	# PF_LEJOS=60: hasta dónde ve la cámara (para la fachada desde fuera); PF_SIN_HIERBA=1 quita la hierba y las
+	# matas (multimallas: con el dibujo por software se quedaba sin memoria fuera); PF_SOL=1.5 añade una luz de
+	# día desde detrás de la cámara para ver bien las formas
+	if OS.get_environment("PF_LEJOS") != "":
+		cam.far = float(OS.get_environment("PF_LEJOS"))
+	if OS.get_environment("PF_SIN_HIERBA") != "":
+		for mm in g.find_children("*", "MultiMeshInstance3D", true, false):
+			(mm as MultiMeshInstance3D).visible = false
+	var sol: DirectionalLight3D = null
+	if OS.get_environment("PF_SOL") != "":
+		sol = DirectionalLight3D.new()
+		sol.light_energy = float(OS.get_environment("PF_SOL"))
+		sol.shadow_enabled = false
+		m.add_child(sol)
 	# luz de la cámara: un foco ancho que mira hacia delante (como una linterna). Con una luz omnidireccional, las
 	# mallas fusionadas (celdas de 28 m con muchas lámparas) la dejaban fuera de sus 8 luces y salían negras
 	var luz := SpotLight3D.new()
@@ -66,6 +80,10 @@ func _ready() -> void:
 		cam.make_current()
 		luz.global_transform = cam.global_transform
 		luz.global_position += Vector3(0, 0.25, 0)
+		if sol:
+			sol.global_transform = cam.global_transform
+			sol.rotate_object_local(Vector3.RIGHT, -0.35)
+			sol.rotate_y(0.5)
 		RenderingServer.render_loop_enabled = true
 		for f in 4:
 			await RenderingServer.frame_post_draw

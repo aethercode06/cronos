@@ -1673,12 +1673,27 @@ func _tuberia(r: Dictionary, x0: float, z0: float, x1: float, z1: float, alto :=
 	var rect: Rect2 = r.rect
 	var a := Vector3(rect.position.x + x0, float(r.y) + alto, rect.position.y + z0)
 	var b := Vector3(rect.position.x + x1, float(r.y) + alto, rect.position.y + z1)
-	var t := m.cyl(grosor, grosor, a.distance_to(b), (a + b) * 0.5, m._mat.hierro, null, 8)
-	t.rotation = Vector3(PI * 0.5, atan2(b.x - a.x, b.z - a.z), 0) if absf(b.z - a.z) > absf(b.x - a.x) else Vector3(0, 0, PI * 0.5)
-	var n := int(a.distance_to(b) / 1.6)
+	# tubería modelada (tramos, bridas con sus tornillos y abrazaderas colgadas del techo; tools/kit/kit_casa.py)
+	var largo := a.distance_to(b)
+	if largo < 0.05:
+		return
+	var d := (b - a) / largo
+	var lado := d.cross(Vector3.UP).normalized()
+	var k_r := grosor / 0.07
+	var hierro := {"hierro": m._mat.hierro, "oscuro": m._mat.oscuro}
+	m.kit("tubo", a, d, Vector3.UP, d.cross(Vector3.UP), Vector3(largo, k_r, k_r), hierro)
+	var nb := maxi(0, int(largo / 2.4))
+	for i in range(1, nb + 1):
+		m.kit("brida", a + d * (largo * i / (nb + 1)), d, Vector3.UP, d.cross(Vector3.UP), Vector3(1, k_r, k_r), hierro)
+	var techo := float(r.y) + ZarekMansion.TECHO_VISIBLE + 0.02
+	var n := int(largo / 1.6)
 	for i in n:
 		var q := a.lerp(b, (i + 0.5) / n)
-		m.box(Vector3(0.04, 0.45, 0.04), q + Vector3(0, 0.22, 0), m._mat.hierro, false, null, false)
+		m.kit("abrazadera", q, d, Vector3.UP, d.cross(Vector3.UP), Vector3(1, k_r, k_r), hierro)
+		# la varilla, de la abrazadera al techo
+		var arriba := q.y + 0.1 * k_r
+		if techo > arriba + 0.02:
+			m.kit("tubo", Vector3(q.x, arriba, q.z), Vector3.UP, Vector3.LEFT, Vector3.BACK, Vector3(techo - arriba, 0.1, 0.1), hierro)
 
 ## Pasillo del sótano (36 × 4,8): tuberías por el techo, barriles y cajas contra las paredes, faroles colgados.
 ## Viguetas de madera bajo el techo de tablas del sótano.
@@ -1779,44 +1794,43 @@ func _archivo(r: Dictionary) -> void:
 	_telas(r)
 
 ## Sala de calderas (12 × 12): puerta al norte (x 4,8-7,2); armario en (9,6; 10,8). Caldera de carbón remachada.
+var _carbon_pos := Vector3.INF   # el montón de carbón de la sala de calderas (la jaula no se pone encima)
+
+func _m_porcelana_o_claro() -> StandardMaterial3D:
+	_mats_mesa()
+	return _m_porcelana
+
 func _calderas(r: Dictionary) -> void:
 	var W: float = r.rect.size.x
 	var D: float = r.rect.size.y
 	_viguetas(r)
 	var rect: Rect2 = r.rect
 	var c := Vector3(rect.position.x + 3.0, float(r.y), rect.position.y + 7.5)
-	# cuerpo de la caldera, remaches, puerta del hogar con resplandor y chimenea al techo
-	var cuerpo := m.cyl(1.05, 1.1, 2.2, c + Vector3(0, 1.1, 0), m._mat.hierro, null, 20)
-	m.box(Vector3(2.4, 0.3, 2.4), c + Vector3(0, 0.15, 0), m._mat.cimiento, true)
+	# caldera de carbón modelada en Blender (tools/kit/kit_casa.py: zócalo, cuerpo con bandas remachadas, puerta del
+	# hogar con el registro de aire encendido, cenicero, manómetro y llave de paso); el choque, en bloques que no se ven
+	var zocalo := m.box(Vector3(2.4, 0.3, 2.4), c + Vector3(0, 0.15, 0), m._mat.cimiento, true)
 	var col := m.box(Vector3(2.0, 2.2, 2.0), c + Vector3(0, 1.1, 0), m._mat.metal, true)
-	col.visible = false
-	col.set_meta("dyn", true)
-	for k in 3:
-		m.cyl(1.12, 1.12, 0.05, c + Vector3(0, 0.5 + k * 0.7, 0), m._mat.oscuro, null, 20)
-	m.box(Vector3(0.6, 0.5, 0.1), c + Vector3(0, 0.7, 1.08), m._mat.oscuro, false)
-	var brasa := m.box(Vector3(0.5, 0.06, 0.04), c + Vector3(0, 0.58, 1.12), m._mat.fuego, false, null, false)
-	brasa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for b in [zocalo, col]:
+		(b as MeshInstance3D).visible = false
+		(b as MeshInstance3D).set_meta("dyn", true)
+	m.kit("caldera", c, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"hierro": m._mat.hierro,
+		"oscuro": m._mat.oscuro, "laton": m._mat.oro, "brasas": m._mat.fuego, "cimiento": m._mat.cimiento,
+		"esfera": _m_porcelana_o_claro()}, true)
 	var luz := OmniLight3D.new()
 	luz.light_color = Color(1.0, 0.4, 0.12)
 	luz.light_energy = 0.8
 	luz.omni_range = 4.0
 	luz.position = c + Vector3(0, 0.7, 1.5)
 	m._house.add_child(luz)
-	m.cyl(0.22, 0.22, 1.4, c + Vector3(0, 2.9, 0), m._mat.hierro, null, 12)
+	# chimenea de la caldera hasta el techo
+	var techo_c := float(r.y) + ZarekMansion.TECHO_VISIBLE + 0.05
+	m.kit("tubo", c + Vector3(0, 2.62, 0), Vector3.UP, Vector3.LEFT, Vector3.BACK, Vector3(techo_c - (c.y + 2.62), 0.22 / 0.07, 0.22 / 0.07), {"hierro": m._mat.hierro})
 	_tuberia(r, 3.0, 7.5, 3.0, 0.4, 3.6, 0.1)
 	_tuberia(r, 3.0, 0.5, W - 0.4, 0.5, 3.6, 0.1)
-	# montón de carbón y herramientas
-	var carbon := m._plain(Color(0.04, 0.04, 0.045), 0.6, 0.1)
-	for k in 7:
-		var piedra := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.5 - k * 0.05
-		sm.height = 0.5 - k * 0.04
-		piedra.mesh = sm
-		piedra.material_override = carbon
-		piedra.position = Vector3(rect.position.x + 1.0 + (k % 3) * 0.4, float(r.y) + 0.1, rect.position.y + D - 1.2 - (k / 3) * 0.4)
-		piedra.scale = Vector3(1.4, 1.0, 1.2)
-		m._house.add_child(piedra)
+	# montón de carbón (modelado: montículo con trozos de hulla) y herramientas
+	var carbon := m._plain(Color(0.04, 0.04, 0.045), 0.45, 0.1)
+	_carbon_pos = Vector3(rect.position.x + 1.4, float(r.y), rect.position.y + D - 1.6)
+	m.kit("monton_carbon", _carbon_pos, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(1.15, 1.2, 1.15), {"carbon": carbon}, true)
 	_en(r, "rusted_spade_01", 2.4, D - 0.5, 0.4, 1.0, 0.0, false)
 	_en(r, "wooden_bucket_02", 2.8, D - 1.6, 0.3)
 	_en(r, "wooden_bucket_01", 0.5, 4.4, 0.0)
@@ -1837,7 +1851,7 @@ func _jaula(r: Dictionary, x: float, z: float) -> void:
 	var c := Vector3.INF
 	for q in [Vector2(x, z), Vector2(1.7, D - 1.7), Vector2(W - 1.7, 1.7), Vector2(1.7, 1.7)]:
 		var cq := Vector3(r.rect.position.x + q.x, float(r.y), r.rect.position.y + q.y)
-		if m.wardrobe_near(cq, 2.2).is_empty() and m.door_near(cq, 2.0).is_empty() and not m.en_paso(cq, 1.0) and m.room_at(cq + Vector3(0, 0.1, 0)) == int(r.id):
+		if m.wardrobe_near(cq, 2.2).is_empty() and m.door_near(cq, 2.0).is_empty() and not m.en_paso(cq, 1.0) and m.room_at(cq + Vector3(0, 0.1, 0)) == int(r.id) and cq.distance_to(_carbon_pos) > 2.0:
 			c = cq
 			break
 	if c == Vector3.INF:
@@ -1851,25 +1865,14 @@ func _jaula(r: Dictionary, x: float, z: float) -> void:
 		m._mat["oxido"] = oxido
 	var L := 1.6
 	var H := 1.9
-	for lado in 4:
-		for k in 9:
-			var u := -L * 0.5 + k * L / 8.0
-			if lado == 3 and k > 2 and k < 6:
-				continue  # la puerta, abierta
-			var p := Vector3(u, H * 0.5, -L * 0.5) if lado == 0 else (Vector3(u, H * 0.5, L * 0.5) if lado == 1 else (Vector3(-L * 0.5, H * 0.5, u) if lado == 2 else Vector3(L * 0.5, H * 0.5, u)))
-			m.box(Vector3(0.025, H, 0.025), c + p, oxido, false, m._house, true)
-	for hy in [0.05, H * 0.5, H]:
-		for s in [-1.0, 1.0]:
-			m.box(Vector3(L, 0.04, 0.04), c + Vector3(0, hy, s * L * 0.5), oxido, false, m._house, false)
-			m.box(Vector3(0.04, 0.04, L), c + Vector3(s * L * 0.5, hy, 0), oxido, false, m._house, false)
-	m.box(Vector3(L, 0.03, L), c + Vector3(0, H, 0), oxido, false, m._house, false)
+	# jaula y puerta modeladas en Blender (barrotes que atraviesan pletinas remachadas, rejilla arriba, candado abierto)
+	m.kit("jaula", c, Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3.ONE, {"oxido": oxido}, true)
 	# la puerta de la jaula, abierta hacia fuera
 	var puerta := Node3D.new()
 	m._house.add_child(puerta)
 	puerta.position = c + Vector3(L * 0.5, 0, -L * 0.2)
 	puerta.rotation.y = 1.9
-	for k in 4:
-		m.box(Vector3(0.025, H * 0.95, 0.025), Vector3(0, H * 0.48, k * 0.2), oxido, false, puerta, false)
+	m.kit_en("jaula_puerta", puerta, Vector3.ZERO, {"oxido": oxido, "laton": m._mat.laton_viejo}, 1.0, true)
 	# colisión de la jaula entera (tres paredes)
 	var cuerpo := StaticBody3D.new()
 	m._house.add_child(cuerpo)
@@ -1914,11 +1917,17 @@ func _botellero(r: Dictionary, x: float, z: float, en_pared_x: bool) -> void:
 	var sz := Vector3(0.42, 0.04, 1.6) if en_pared_x else Vector3(1.6, 0.04, 0.42)
 	# las baldas y los laterales chocan (antes era un bloque macizo invisible con las botellas DENTRO: al
 	# despertarse salían disparadas, se rompían todas y la madre se enfurecía nada más empezar)
+	var choques: Array = []
 	for k in 6:
-		m.box(sz, c + Vector3(0, 0.12 + k * 0.36, 0), m._mat.madera, true, null, true)
+		choques.append(m.box(sz, c + Vector3(0, 0.12 + k * 0.36, 0), m._mat.madera, true, null, true))
 	for sgn in [-1.0, 0.0, 1.0]:
 		var lat := Vector3(0.42, 2.0, 0.05) if en_pared_x else Vector3(0.05, 2.0, 0.42)
-		m.box(lat, c + largo * sgn * 0.78 + Vector3(0, 1.0, 0), m._mat.madera, true, null, true)
+		choques.append(m.box(lat, c + largo * sgn * 0.78 + Vector3(0, 1.0, 0), m._mat.madera, true, null, true))
+	# lo que se ve: el botellero modelado (montantes con pies, baldas con listones y cornisa) con las mismas medidas
+	for b in choques:
+		(b as MeshInstance3D).visible = false
+		(b as MeshInstance3D).set_meta("dyn", true)
+	m.kit("botellero", c, largo, Vector3.UP, largo.cross(Vector3.UP), Vector3.ONE, {"madera": m._mat.madera}, true)
 	# botellas de vidrio sueltas en las cuatro baldas de abajo: cada una distinta y rompible
 	for k in 4:
 		for sgn in [-0.4, 0.4]:
@@ -1969,17 +1978,25 @@ func _cerchas(r: Dictionary) -> void:
 	var x := 1.8
 	while x < rect.size.x - 1.0:
 		var cx := rect.position.x + x
-		m.box(Vector3(0.22, 0.24, rect.size.y - 0.2), Vector3(cx, y + alto - 0.12, rect.get_center().y), m._mat.madera, false, null, true)
+		var mad := {"madera": m._mat.madera}
+		# vigas labradas (el modelo de vigueta: 14 × 22 cm, aquí 22 × 24)
+		m.kit("vigueta", Vector3(cx, y + alto, rect.position.y + 0.1), Vector3.BACK, Vector3.UP, Vector3.LEFT, Vector3(rect.size.y - 0.2, 0.24 / 0.22, 0.22 / 0.14), mad, true)
 		for zz in [rect.size.y * 0.3, rect.size.y * 0.7]:
 			var cz: float = rect.position.y + zz
 			# ningún pie derecho dentro de una sala metida en el ático (el escondite) ni delante de una puerta
 			var pie := Vector3(cx, y, cz)
 			if m.room_at(pie + Vector3(0, 0.1, 0)) != int(r.id) or not m.door_near(pie, 1.3).is_empty() or m.en_paso(pie, 0.3):
 				continue
-			m.box(Vector3(0.2, alto - 0.24, 0.2), Vector3(cx, y + (alto - 0.24) * 0.5, cz), m._mat.madera, true, null, true)
+			var pie_c := m.box(Vector3(0.2, alto - 0.24, 0.2), Vector3(cx, y + (alto - 0.24) * 0.5, cz), m._mat.madera, true, null, true)
+			pie_c.visible = false
+			pie_c.set_meta("dyn", true)
+			m.kit("vigueta", Vector3(cx + 0.1, y, cz), Vector3.UP, Vector3.RIGHT, Vector3.FORWARD, Vector3(alto - 0.24, 0.2 / 0.22, 0.2 / 0.14), mad, true)
 			for sgn in [-1.0, 1.0]:
-				var j := m.box(Vector3(0.12, 1.3, 0.12), Vector3(cx, y + alto - 0.75, cz + sgn * 0.42), m._mat.madera, false, null, true)
-				j.rotation.x = sgn * 0.6
+				# tornapuntas: la misma vigueta, inclinada como antes (girada sgn·0,6 sobre X)
+				var dir := Vector3(0, cos(sgn * 0.6), sin(sgn * 0.6))
+				var cen := Vector3(cx, y + alto - 0.75, cz + sgn * 0.42)
+				var ey := Vector3.RIGHT.cross(dir)
+				m.kit("vigueta", cen - dir * 0.65 + ey * 0.06, dir, ey, Vector3.RIGHT, Vector3(1.3, 0.12 / 0.22, 0.12 / 0.14), mad, true)
 		x += 3.6
 
 ## Ático (36 × 24): vigas, baúles, muebles tapados, cuadros apoyados contra la pared y juguetes viejos.
@@ -2892,11 +2909,13 @@ func _estante(r: Dictionary, x: float, z: float, yaw: float, g: String) -> void:
 		return
 	if DBG: print("ESTANTE ok ", r.name, " ", base)
 	_en_pared.append(Vector3(base.x, float(r.y), base.z))
-	var tabla := m.box(Vector3(1.0, 0.035, 0.24), base + dentro * 0.12, m._mat.madera, false, null, true)
+	# balda con canto moldurado y escuadras recortadas (modelo del kit), con la cara de atrás en la pared; su choque,
+	# un bloque que no se ve (sin él, al asentar la casa lo de encima se iba al suelo: no había nada debajo)
+	var tabla := m.box(Vector3(1.0, 0.035, 0.24), base + dentro * 0.12, m._mat.madera, true, null, false)
 	tabla.rotation.y = yaw
-	for s in [-0.42, 0.42]:
-		var esc := m.box(Vector3(0.03, 0.16, 0.2), base + dentro * 0.1 + lado * s - Vector3(0, 0.09, 0), m._mat.madera, false, null, false)
-		esc.rotation.y = yaw
+	tabla.visible = false
+	tabla.set_meta("dyn", true)
+	m.kit("estante_pared", base, lado, Vector3.UP, dentro, Vector3.ONE, {"madera": m._mat.madera}, true)
 	var pool: Array = ["jarron_peq", "libro", "vela", "taza", "perfume"] if g != "cocina" else ["cuenco", "jarra", "olla", "utensilio", "jarra"]
 	# fila ordenada: a veces la misma pieza repetida (botes iguales), a veces piezas distintas, siempre alineadas
 	var igual := rng.randf() < 0.35
