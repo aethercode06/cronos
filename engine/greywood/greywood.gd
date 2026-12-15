@@ -145,6 +145,9 @@ func _sucio(tex: String, carpeta: String, escala: float, tinte: Color) -> Standa
 ## Textura real (ambientCG, CC0) con el desgaste del tiempo encima (desgaste.gdshader). Busca la textura primero en
 ## greywood/texturas/pbr y si no en las de Zarek. «p» lleva los parámetros del shader que cambian.
 const PBR := "res://greywood/texturas/pbr/"
+## Paleta de la fachada (la del plano del usuario): azul oscuro con los adornos en crema, todo viejo y sucio.
+const COLOR_FACHADA := Color(0.15, 0.2, 0.29)
+const COLOR_ADORNO := Color(0.7, 0.64, 0.5)
 var _ruido: Texture2D
 
 func _carpeta_tex(c: String) -> String:
@@ -218,10 +221,12 @@ func material(clave: String) -> Material:
 	var m: Material
 	match clave:
 		"muroExt", "muroEsc", "muroGab":
-			# revoque gris pintado que se cae a trozos y deja ver el ladrillo; humedad desde el suelo, regueros, verdín
-			m = _desgaste("PaintedPlaster014", 3.2, Color(0.8, 0.8, 0.78), {"saturacion": 0.32, "relieve": 1.35,
-				"suciedad": 0.75, "humedad": 0.75, "chorreones": 0.85, "musgo": 0.38, "cavidad": 0.55})
-		"muroInt":
+			# fachada pintada de azul oscuro hace muchos años: la pintura se ha caído a trozos (asoma el revoque viejo y
+			# el ladrillo), se ha desvaído a manchas, y encima humedad desde el suelo, regueros de mugre y verdín
+			m = _desgaste("PaintedPlaster014", 3.2, Color(1, 1, 1), {"pintado": true, "color_pintura": COLOR_FACHADA,
+				"color_fondo": Color(0.43, 0.4, 0.36), "desconchado": 0.35, "desvaido": 0.5, "relieve": 1.35,
+				"suciedad": 0.8, "humedad": 0.75, "chorreones": 0.9, "musgo": 0.35, "cavidad": 0.55})
+		"muroInt", "muroDentro", "muroDentro2", "muroDentro3":
 			# yeso pintado con desconchones; humedad desde el suelo de cada planta y goteras desde el techo
 			m = _desgaste("PaintedPlaster006", 2.4, Color(0.66, 0.64, 0.6), {"saturacion": 0.4, "relieve": 1.2,
 				"por_plantas": 1.0, "suciedad": 0.65, "humedad": 0.55, "chorreones": 0.25, "goteras": 0.5, "musgo": 0.04})
@@ -238,13 +243,20 @@ func material(clave: String) -> Material:
 			m = _desgaste("Rock064", 1.9, Color(0.78, 0.78, 0.76), {"saturacion": 0.5, "relieve": 1.4,
 				"suciedad": 0.5, "humedad": 0.55, "chorreones": 0.4, "musgo": 0.3, "cavidad": 0.6})
 		"moldura", "balaustre":
-			m = _desgaste("PaintedPlaster015", 1.6, Color(0.76, 0.76, 0.74), {"saturacion": 0.4, "relieve": 1.3,
-				"suciedad": 0.7, "humedad": 0.4, "chorreones": 0.6, "musgo": 0.45, "cavidad": 0.5})
+			# molduras, marcos, barandillas y columnas color crema: amarillentas, desconchadas y con mugre en las juntas
+			m = _desgaste("PaintedPlaster015", 2.6, Color(1, 1, 1), {"pintado": true, "color_pintura": COLOR_ADORNO,
+				"color_fondo": Color(0.52, 0.47, 0.4), "desconchado": 0.12, "desvaido": 0.25, "relieve": 1.3,
+				"suciedad": 1.0, "humedad": 0.5, "chorreones": 0.8, "musgo": 0.4, "cavidad": 0.8})
+		"contraventana":
+			# contraventanas de un azul casi negro, peladas
+			m = _desgaste("PaintedPlaster015", 1.2, Color(1, 1, 1), {"pintado": true, "color_pintura": Color(0.1, 0.13, 0.19),
+				"color_fondo": Color(0.42, 0.38, 0.33), "desconchado": 0.45, "desvaido": 0.3, "relieve": 1.2,
+				"suciedad": 0.7, "humedad": 0.3, "chorreones": 0.5, "musgo": 0.15, "cavidad": 0.6})
 		"techo":
 			# pizarra con musgo en las hiladas que miran al cielo
-			m = _desgaste("RoofingTiles013A", 2.4, Color(0.9, 0.9, 0.95), {"saturacion": 0.55, "relieve": 1.3,
+			m = _desgaste("RoofingTiles013A", 2.4, Color(0.78, 0.84, 0.98), {"saturacion": 0.7, "relieve": 1.3,
 				"suciedad": 0.6, "humedad": 0.0, "chorreones": 0.3, "musgo": 0.5, "cavidad": 0.5})
-		"madera", "tabla", "contraventana":
+		"madera", "tabla":
 			m = _desgaste("Planks037A", 1.6, Color(0.56, 0.55, 0.53), {"saturacion": 0.3, "relieve": 1.2,
 				"suciedad": 0.6, "humedad": 0.3, "chorreones": 0.5, "musgo": 0.2})
 		"escalera", "mueble":

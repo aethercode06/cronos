@@ -28,6 +28,15 @@ uniform float por_plantas = 0.0;        // 1 = la humedad sale del suelo de cada
 uniform vec3 color_musgo : source_color = vec3(0.16, 0.2, 0.12);
 uniform vec3 color_mugre : source_color = vec3(0.07, 0.065, 0.06);
 uniform vec3 color_polvo : source_color = vec3(0.4, 0.39, 0.37);
+// pintura vieja: la parte lisa de la textura (gris, sin color) se repinta de «color_pintura» conservando sus
+// manchas y pinceladas; lo que tiene color (los desconchones de la textura: ladrillo, yeso viejo) queda como
+// «lo de debajo», teñido de «color_fondo». «desconchado» añade más saltados por ruido y «desvaido» aclara y
+// agrisa la pintura a manchas, como la que ha pasado muchos años al sol y la lluvia.
+uniform bool pintado = false;
+uniform vec3 color_pintura : source_color = vec3(0.17, 0.22, 0.32);
+uniform vec3 color_fondo : source_color = vec3(0.45, 0.42, 0.38);
+uniform float desconchado = 0.0;
+uniform float desvaido = 0.3;
 // techo (cara de abajo de los suelos)
 uniform bool usar_techo = false;
 uniform sampler2D techo_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -143,6 +152,20 @@ void fragment() {
 	float verd = musgo * clamp(smoothstep(0.35, 0.9, n.y) * 0.9 + (1.0 - smoothstep(0.0, 0.9, h)) * 0.6 * (1.0 - por_plantas) * vertical + (1.0 - ao) * 0.5, 0.0, 1.0);
 	verd *= smoothstep(0.35, 0.75, medio * 0.6 + fino * 0.5);
 
+	if (pintado) {
+		float croma = max(max(col.r, col.g), col.b) - min(min(col.r, col.g), col.b);
+		float pint = 1.0 - smoothstep(0.035, 0.075, croma);
+		float extra = smoothstep(0.64, 0.72, medio * 0.5 + fino * 0.4 + grande * 0.3) * desconchado;
+		pint *= 1.0 - extra;
+		float lum = gris(col);
+		vec3 pintura = color_pintura * clamp(lum / 0.6, 0.55, 1.35);
+		float sol = desvaido * smoothstep(0.3, 0.85, grande * 0.8 + fino * 0.3);
+		pintura = mix(pintura, mix(vec3(gris(pintura)), pintura, 0.5) * 1.45 + vec3(0.02), sol);
+		vec3 fondo = mix(vec3(lum), col, 0.5) * color_fondo * 2.0;
+		// borde del desconchón algo más oscuro (la pintura levantada hace sombra)
+		float borde = pint * (1.0 - pint) * 4.0;
+		col = mix(fondo, pintura, pint) * (1.0 - borde * 0.12);
+	}
 	vec3 c = mix(vec3(gris(col)), col, saturacion) * tinte;
 	c *= mix(1.0, ao, cavidad);
 	c *= 0.86 + grande * 0.28;
