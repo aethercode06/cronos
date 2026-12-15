@@ -17,8 +17,12 @@ var mats := {}
 var ui: CanvasLayer
 var lbl_sala: Label
 var lbl_info: Label
+var lbl_fps: Label
 var _t_sala := 0.0
 var autotest := false
+var bosque: GwBosque
+var niebla: ZarekNiebla
+var bosque_viejo := false
 
 func _ready() -> void:
 	autotest = OS.get_cmdline_user_args().has("--autotest") or OS.get_environment("GW_TEST") != ""
@@ -29,6 +33,7 @@ func _ready() -> void:
 	cuerpo.name = "Choques"
 	add_child(cuerpo)
 	var sin := OS.get_environment("GW_SIN").split(",")   # para pruebas: partes que no se cargan
+	bosque_viejo = OS.get_environment("GW_BOSQUE_VIEJO") == "1"
 	for g in ["casa", "muebles", "terreno", "veg"]:
 		if not g in sin:
 			_cargar(g)
@@ -36,13 +41,32 @@ func _ready() -> void:
 		_suelo_bosque()
 	if not "hiedra" in sin:
 		_hiedra()
-	if not "instancias" in sin:
-		_instancias()
+	if bosque_viejo:
+		if not "instancias" in sin:
+			_instancias()
+	elif not "bosque" in sin:
+		bosque = GwBosque.new()
+		bosque.name = "BosqueReal"
+		add_child(bosque)
+		bosque.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "bosque.json")), self)
+		_n_inst = bosque.arboles_n + bosque.plantas_n
 	_choques()
 	_jugador()
+	if not bosque_viejo and not "niebla" in sin:
+		niebla = ZarekNiebla.new()
+		niebla.name = "NieblaSuelo"
+		add_child(niebla)
+		niebla.objetivo = player
+		var nm := niebla.get("_mat") as ShaderMaterial
+		if nm:
+			nm.set_shader_parameter("color", Color(0.4, 0.45, 0.46))
+			nm.set_shader_parameter("luz_luna", 0.1)
 	if not "miedo" in sin:
 		_miedo()
 	_ui()
+	if bosque:
+		await get_tree().process_frame
+		await bosque.crear_impostores()
 	if OS.get_environment("GW_FOTOS") != "":
 		_fotos(OS.get_environment("GW_FOTOS"))
 		return
@@ -241,9 +265,13 @@ func material(clave: String) -> Material:
 			m = _desgaste("Rock030", 2.5, Color(0.55, 0.53, 0.51), {"saturacion": 0.6, "suciedad": 0.6,
 				"humedad": 0.0, "chorreones": 0.0, "musgo": 0.1, "por_plantas": 1.0})
 		"camino":
-			m = _pbr("Ground085", 3.0, Color(0.6, 0.57, 0.52))
+			# camino de tierra: barro con roderas, tierra seca y hojas
+			m = _suelo("Ground085", "Ground110", "ScatteredLeaves009", 0.3, Color(0.46, 0.42, 0.38), Color(0.5, 0.47, 0.43),
+				Color(0.46, 0.43, 0.39), 0.35, 0.22)
 		"hierba":
-			m = _pbr("Ground037", 3.5, Color(0.28, 0.29, 0.24))
+			# el claro: hierba muerta, hojas y barro
+			m = _suelo("Ground037", "ScatteredLeaves009", "Ground085", 0.25, Color(0.46, 0.46, 0.36), Color(0.5, 0.47, 0.42),
+				Color(0.4, 0.37, 0.34), 0.34, 0.24)
 		"corteza":
 			m = _pbr("Bark016", 1.6, Color(0.3, 0.29, 0.27))
 		"hojas":
@@ -320,7 +348,7 @@ func _cargar(grupo: String) -> void:
 		if m == null:
 			mi.visible = false
 			continue
-		if clave == "hiedra":
+		if clave == "hiedra" or (clave == "corteza" and grupo == "terreno" and not bosque_viejo):
 			mi.visible = false
 			continue
 		mi.material_override = m
@@ -435,10 +463,55 @@ func _suelo_bosque() -> void:
 	var p := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(440, 440)
+	pm.subdivide_width = 40
+	pm.subdivide_depth = 40
 	p.mesh = pm
 	p.position.y = -0.01
-	p.material_override = _pbr("ScatteredLeaves009", 4.0, Color(0.27, 0.25, 0.22))
+	# hojarasca podrida, barro y manchas de musgo
+	p.material_override = _suelo("ScatteredLeaves009", "Ground085", "Ground037", 0.25, Color(0.5, 0.47, 0.42),
+		Color(0.4, 0.37, 0.34), Color(0.4, 0.44, 0.35), 0.34, 0.26)
 	add_child(p)
+
+var _ruido_suelo: NoiseTexture2D
+## Suelo de fuera sin repetición y con relieve (zarek/suelo.gdshader): capa base, manchas de una segunda y de una tercera.
+func _suelo(a: String, b: String, c: String, escala: float, t1: Color, t2: Color, t3: Color, k2: float, k3: float) -> ShaderMaterial:
+	if _ruido_suelo == null:
+		_ruido_suelo = NoiseTexture2D.new()
+		_ruido_suelo.width = 512
+		_ruido_suelo.height = 512
+		_ruido_suelo.seamless = true
+		_ruido_suelo.generate_mipmaps = true
+		var fn := FastNoiseLite.new()
+		fn.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		fn.frequency = 0.008
+		fn.fractal_octaves = 5
+		_ruido_suelo.noise = fn
+	var m := ShaderMaterial.new()
+	m.shader = load(D + "suelo.gdshader")
+	for cp in [[a, "1"], [b, "2"], [c, "3"]]:
+		var base := TX + String(cp[0]) + "/"
+		m.set_shader_parameter("c" + cp[1], load(base + "color.jpg"))
+		if ResourceLoader.exists(base + "normal.jpg"):
+			m.set_shader_parameter("n" + cp[1], load(base + "normal.jpg"))
+		if ResourceLoader.exists(base + "height.jpg"):
+			m.set_shader_parameter("h" + cp[1], load(base + "height.jpg"))
+			if cp[1] == "1":
+				m.set_shader_parameter("con_alturas", true)
+				if OS.get_name() == "Android":
+					m.set_shader_parameter("max_pasos", 4.0)
+					m.set_shader_parameter("dist_relieve", 7.0)
+		if cp[1] == "1" and ResourceLoader.exists(base + "ao.jpg"):
+			m.set_shader_parameter("a1", load(base + "ao.jpg"))
+	if ResourceLoader.exists(TX + a + "/rough.jpg"):
+		m.set_shader_parameter("r1", load(TX + a + "/rough.jpg"))
+	m.set_shader_parameter("ruido", _ruido_suelo)
+	m.set_shader_parameter("escala", escala)
+	m.set_shader_parameter("tinte1", Vector3(t1.r, t1.g, t1.b))
+	m.set_shader_parameter("tinte2", Vector3(t2.r, t2.g, t2.b))
+	m.set_shader_parameter("tinte3", Vector3(t3.r, t3.g, t3.b))
+	m.set_shader_parameter("cantidad2", k2)
+	m.set_shader_parameter("cantidad3", k3)
+	return m
 
 # ---------------------------------------------------------------- bosque, matorrales y hierba por trozos
 var _n_inst := 0
@@ -614,44 +687,70 @@ func _choques() -> void:
 # ---------------------------------------------------------------- luz, niebla y cielo de anochecer nublado
 var env: Environment
 var luna: DirectionalLight3D
+## Valores de la noche (los rayos parten de aquí y vuelven aquí).
+const LUNA_E := 0.8
+const AMB_E := 3.5
+const AMB_DENTRO := 0.35   # dentro de la casa no llega la luz del cielo
+const NIEBLA_C := Color(0.11, 0.13, 0.135)
+var cielo_mat: ShaderMaterial
 func _entorno() -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.015, 0.02, 0.035)
-	sm.sky_horizon_color = Color(0.07, 0.08, 0.11)
-	sm.sky_curve = 0.12
-	sm.ground_bottom_color = Color(0.0, 0.0, 0.0)
-	sm.ground_horizon_color = Color(0.05, 0.055, 0.07)
-	sm.sun_angle_max = 2.2
-	sm.sun_curve = 0.05
-	sky.sky_material = sm
+	if OS.get_environment("GW_CIELO_VIEJO") == "1":
+		var sm := ProceduralSkyMaterial.new()
+		sm.sky_top_color = Color(0.015, 0.02, 0.035)
+		sm.sky_horizon_color = Color(0.07, 0.08, 0.11)
+		sm.ground_bottom_color = Color(0.0, 0.0, 0.0)
+		sky.sky_material = sm
+	else:
+		# nubes reales con la luna detrás (cielo.gdshader)
+		cielo_mat = ShaderMaterial.new()
+		cielo_mat.shader = load(D + "cielo.gdshader")
+		cielo_mat.set_shader_parameter("nubes", load(D + "texturas/cielo_nubes.jpg"))
+		cielo_mat.set_shader_parameter("giro", 0.3)
+		sky.sky_material = cielo_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_64
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.34, 0.38, 0.48)
-	env.ambient_light_energy = 0.2
+	# la luz que rellena las sombras sale del propio cielo (fría y muy poca), como de noche de verdad
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 0.35
+	env.ambient_light_color = Color(0.3, 0.36, 0.4)
+	env.ambient_light_energy = AMB_E
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if OS.get_environment("GW_REFL") != "0" else Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.1
+	env.tonemap_exposure = 1.15
+	env.tonemap_white = 6.0
+	# niebla gris verdosa pegada al suelo; lo lejano toma el color del cielo (perspectiva aérea)
 	env.fog_enabled = OS.get_environment("GW_SIN_NIEBLA") != "1"
-	env.fog_light_color = Color(0.1, 0.115, 0.15)
-	env.fog_density = 0.04
+	env.fog_light_color = NIEBLA_C
+	env.fog_density = 0.035
 	env.fog_height = 1.6
-	env.fog_height_density = 0.28
-	env.fog_sun_scatter = 0.12
-	env.fog_sky_affect = 0.55
+	env.fog_height_density = 0.26
+	env.fog_aerial_perspective = float(OS.get_environment("GW_AEREA")) if OS.get_environment("GW_AEREA") != "" else 0.0
+	env.fog_sun_scatter = float(OS.get_environment("GW_DISPERSION")) if OS.get_environment("GW_DISPERSION") != "" else 0.08
+	env.fog_sky_affect = 0.35
+	# resplandor suave: la luna, la vela y los rayos
+	env.glow_enabled = OS.get_environment("GW_SIN_BRILLO") != "1"
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.03
+	env.glow_hdr_threshold = 0.9
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	# la luna, baja y detrás de la casa (al llegar por el camino se ve la casa recortada contra ella)
 	luna = DirectionalLight3D.new()
-	luna.light_color = Color(0.62, 0.7, 0.88)
-	luna.light_energy = 0.42
-	luna.rotation_degrees = Vector3(-17, 172, 0)
+	luna.light_color = Color(0.6, 0.7, 0.86)
+	luna.light_energy = LUNA_E
+	luna.light_angular_distance = 0.7
+	luna.rotation_degrees = Vector3(-21, 172, 0)
 	luna.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "2"
-	luna.directional_shadow_max_distance = 50.0
+	luna.directional_shadow_max_distance = 45.0
+	luna.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	luna.shadow_bias = 0.06
 	luna.shadow_normal_bias = 2.5
+	luna.shadow_blur = 1.5
 	add_child(luna)
 	_cine()
 
@@ -665,17 +764,23 @@ func _cine() -> void:
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pm := ShaderMaterial.new()
 	pm.shader = load("res://zarek/post.gdshader")
-	pm.set_shader_parameter("saturacion", 0.72)
-	pm.set_shader_parameter("vineta", 0.62)
-	pm.set_shader_parameter("grano", 0.045)
-	pm.set_shader_parameter("contraste", 1.16)
-	pm.set_shader_parameter("tinte_sombras", Color(0.8, 0.9, 1.1))
-	pm.set_shader_parameter("brillo", 1.25 if OS.get_name() == "Android" else 1.1)
+	# paleta de terror: sombras frías verdeazuladas, medios grises con un punto enfermizo, luces apagadas
+	pm.set_shader_parameter("saturacion", 0.6)
+	pm.set_shader_parameter("vineta", 0.68)
+	pm.set_shader_parameter("grano", 0.05)
+	pm.set_shader_parameter("contraste", 1.12)
+	pm.set_shader_parameter("tinte_sombras", Color(0.76, 0.92, 1.02))
+	pm.set_shader_parameter("tinte_medios", Color(0.94, 1.0, 0.93))
+	pm.set_shader_parameter("tinte_luces", Color(1.0, 0.98, 0.92))
+	pm.set_shader_parameter("velo", Color(0.004, 0.008, 0.008))
+	# (las fotos de prueba, con el brillo del teléfono)
+	pm.set_shader_parameter("brillo", 1.25 if OS.get_name() == "Android" or OS.get_environment("GW_FOTOS") != "" else 1.1)
 	cr.material = pm
 	cl.add_child(cr)
 
 # ---------------------------------------------------------------- lo que asusta: rayos, ruidos, una ventana encendida y alguien que mira
 var _t_rayo := 14.0
+var _t_viento := 0.0
 var _rayo := 0.0
 var _t_crujido := 9.0
 var _fuera_snd: AudioStreamPlayer
@@ -734,7 +839,15 @@ func _miedo() -> void:
 	_luz_figura.position = Vector3(-0.5, 9.3, 6.6)
 	add_child(_luz_figura)
 
+var _amb := AMB_E
 func _miedo_tick(delta: float) -> void:
+	# la luz del cielo, fuera; dentro de la casa casi nada (con transición al cruzar la puerta)
+	var cubierto := _dentro and not lbl_sala.text.begins_with("Porche")
+	if niebla:
+		niebla.fuerza = move_toward(niebla.fuerza, 0.0 if _dentro else 1.0, delta * 1.5)
+	_amb = move_toward(_amb, AMB_DENTRO if cubierto else AMB_E, delta * 4.0)
+	if OS.get_environment("GW_FOTOS") != "":
+		_amb = AMB_DENTRO if cubierto else AMB_E
 	var t := Time.get_ticks_msec() / 1000.0
 	_vela.light_energy = 1.4 + 0.35 * sin(t * 7.3) + 0.15 * sin(t * 13.1) + (randf() * 0.2 if randf() < 0.1 else 0.0)
 	# rayos: un fogonazo doble, la casa se ve un instante y luego el trueno
@@ -753,13 +866,17 @@ func _miedo_tick(delta: float) -> void:
 		var k := 0.0
 		if _rayo > 0.37 or (_rayo > 0.22 and _rayo < 0.27) or _rayo_fijo:
 			k = 1.0
-		luna.light_energy = lerpf(0.42, 1.9, k)
-		env.ambient_light_energy = lerpf(0.2, 0.55, k)
-		env.fog_light_color = Color(0.1, 0.115, 0.15).lerp(Color(0.26, 0.29, 0.36), k)
+		luna.light_energy = lerpf(LUNA_E, 1.9, k)
+		env.ambient_light_energy = lerpf(_amb, _amb * 1.5, k)
+		env.fog_light_color = NIEBLA_C.lerp(Color(0.24, 0.27, 0.32), k)
+		if cielo_mat:
+			cielo_mat.set_shader_parameter("rayo", k)
 	else:
-		luna.light_energy = 0.42
-		env.ambient_light_energy = 0.2
-		env.fog_light_color = Color(0.1, 0.115, 0.15)
+		luna.light_energy = LUNA_E
+		env.ambient_light_energy = _amb
+		env.fog_light_color = NIEBLA_C
+		if cielo_mat:
+			cielo_mat.set_shader_parameter("rayo", 0.0)
 	# dentro de la casa: crujidos y el ambiente de la casa; fuera, el viento
 	var obj_f := -6.0 if not _dentro else -22.0
 	var obj_d := -60.0 if not _dentro else -8.0
@@ -833,6 +950,11 @@ func _ui() -> void:
 	add_child(ui)
 	lbl_info = Label.new()
 	lbl_info.text = "GREYWOOD · recorrido de la casa"
+	lbl_fps = Label.new()
+	lbl_fps.position = Vector2(20, 72)
+	lbl_fps.add_theme_font_size_override("font_size", 18)
+	lbl_fps.add_theme_color_override("font_color", Color(0.6, 0.65, 0.6))
+	ui.add_child(lbl_fps)
 	lbl_info.position = Vector2(20, 14)
 	lbl_info.add_theme_font_size_override("font_size", 22)
 	lbl_info.add_theme_color_override("font_color", Color(0.86, 0.86, 0.82))
@@ -860,9 +982,17 @@ func _process(delta: float) -> void:
 	if _t_sala <= 0.0 and player:
 		_t_sala = 0.4
 		lbl_sala.text = _donde(player.global_position)
+		if lbl_fps:
+			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second()
 		_dentro = not lbl_sala.text.begins_with("Fuera")
 	if _vela:
 		_miedo_tick(delta)
+	if bosque and player:
+		bosque.actualizar(player.global_position, delta, OS.get_environment("GW_FOTOS") != "")
+	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
+	_t_viento += delta
+	var racha := clampf(sin(_t_viento * 0.37) * 0.5 + sin(_t_viento * 1.13 + 1.7) * 0.35 + 0.15, 0.0, 1.0)
+	RenderingServer.global_shader_parameter_set("viento", Vector4(0.8, 0.6, 0.45 + 0.25 * sin(_t_viento * 0.11), racha))
 	# bajo tierra la niebla se queda pegada al suelo de cada planta (si no, el sótano y las cámaras salen en una sopa)
 	if player and env:
 		env.fog_height = minf(1.6, player.global_position.y + 1.6)
@@ -884,7 +1014,10 @@ func _fotos(dir: String) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(dir.path_join(c[0] + ".jpg"), 0.88)
-		print("GW foto ", c[0])
+		print("GW foto %s · llamadas %d · triángulos %d · objetos %d" % [c[0],
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
 	get_tree().quit()
 
 func _andar(ruta: Array) -> bool:
