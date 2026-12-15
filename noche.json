@@ -1,0 +1,1262 @@
+{
+ "aarfontein_dawn": {
+  "cat": [
+   "outdoor",
+   "nature",
+   "natural light",
+   "medium contrast",
+   "clear",
+   "sunrise-sunset",
+   "skies"
+  ],
+  "tags": [
+   "hilltop",
+   "moon",
+   "dawn",
+   "twilight",
+   "blue hour",
+   "scrubland",
+   "boulders",
+   "arid",
+   "rocky plateau",
+   "grassland"
+  ],
+  "name": "Aarfontein Dawn"
+ },
+ "blaubeuren_church_square": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "overcast",
+   "medium contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "snow",
+   "winter",
+   "town",
+   "europe",
+   "christmas",
+   "road",
+   "path"
+  ],
+  "name": "Blaubeuren Church Square"
+ },
+ "blaubeuren_night": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "partly cloudy",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "tree",
+   "grass",
+   "path",
+   "park",
+   "bench"
+  ],
+  "name": "Blaubeuren Night"
+ },
+ "blue_lagoon_night": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "partly cloudy",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "lamp",
+   "stars",
+   "ocean",
+   "city",
+   "promenade",
+   "backplates"
+  ],
+  "name": "Blue Lagoon Night"
+ },
+ "christmas_photo_studio_01": {
+  "cat": [
+   "indoor",
+   "urban",
+   "night",
+   "high contrast",
+   "artificial light",
+   "studio"
+  ],
+  "tags": [
+   "couch",
+   "sofa",
+   "wood",
+   "book",
+   "blanket",
+   "tree",
+   "christmas",
+   "step",
+   "ladder",
+   "studio",
+   "backplates"
+  ],
+  "name": "Christmas Photo Studio 01"
+ },
+ "christmas_photo_studio_03": {
+  "cat": [
+   "indoor",
+   "studio",
+   "urban",
+   "artificial light",
+   "medium contrast",
+   "night"
+  ],
+  "tags": [
+   "couch",
+   "christmas",
+   "photo",
+   "shoot",
+   "backplates"
+  ],
+  "name": "Christmas Photo Studio 03"
+ },
+ "christmas_photo_studio_04": {
+  "cat": [
+   "indoor",
+   "studio",
+   "urban",
+   "night",
+   "low contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "couch",
+   "christmas",
+   "photo",
+   "shoot",
+   "curtain",
+   "presents",
+   "fluorescent",
+   "backplates"
+  ],
+  "name": "Christmas Photo Studio 04"
+ },
+ "clarens_night_01": {
+  "cat": [
+   "natural light",
+   "nature",
+   "outdoor",
+   "partly cloudy",
+   "high contrast",
+   "skies",
+   "night"
+  ],
+  "tags": [
+   "mountain",
+   "hilltop",
+   "grass",
+   "shrub",
+   "valley",
+   "lookout",
+   "stars",
+   "milky way",
+   "moon"
+  ],
+  "name": "Clarens Night 01"
+ },
+ "clarens_night_02": {
+  "cat": [
+   "natural light",
+   "outdoor",
+   "nature",
+   "partly cloudy",
+   "high contrast",
+   "skies",
+   "night"
+  ],
+  "tags": [
+   "mountain",
+   "hilltop",
+   "grass",
+   "shrub",
+   "valley",
+   "lookout",
+   "stars",
+   "milky way",
+   "moon"
+  ],
+  "name": "Clarens Night 02"
+ },
+ "cobblestone_street_night": {
+  "cat": [
+   "outdoor",
+   "night",
+   "urban",
+   "artificial light",
+   "high contrast",
+   "clear"
+  ],
+  "tags": [
+   "city",
+   "street",
+   "cobblestone",
+   "dark",
+   "lamp",
+   "germany",
+   "europe",
+   "alley",
+   "narrow",
+   "road",
+   "car",
+   "pavement"
+  ],
+  "name": "Cobblestone Street Night"
+ },
+ "courtyard_night": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "clear",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "brick",
+   "house",
+   "moon",
+   "lamp"
+  ],
+  "name": "Courtyard Night"
+ },
+ "creepy_bathroom": {
+  "cat": [
+   "indoor",
+   "urban",
+   "artificial light",
+   "night",
+   "low contrast"
+  ],
+  "tags": [
+   "dark",
+   "spooky",
+   "broken",
+   "abandoned",
+   "pipes",
+   "debris",
+   "grunge",
+   "window"
+  ],
+  "name": "Creepy Bathroom"
+ },
+ "dikhololo_night": {
+  "cat": [
+   "outdoor",
+   "nature",
+   "night",
+   "clear",
+   "low contrast",
+   "natural light"
+  ],
+  "tags": [
+   "bush",
+   "grass",
+   "road",
+   "safari",
+   "tree",
+   "veld",
+   "milky way",
+   "stars",
+   "astronomy"
+  ],
+  "name": "Dikhololo Night"
+ },
+ "donkin_reserve": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "artificial light",
+   "high contrast",
+   "overcast",
+   "night"
+  ],
+  "tags": [
+   "lamp",
+   "city",
+   "mosaic",
+   "monument",
+   "obelisk",
+   "pyramid"
+  ],
+  "name": "Donkin Reserve"
+ },
+ "dresden_station_night": {
+  "cat": [
+   "indoor",
+   "urban",
+   "night",
+   "medium contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "train",
+   "station",
+   "bench",
+   "hall",
+   "tracks",
+   "fluorescent"
+  ],
+  "name": "Dresden Station Night"
+ },
+ "fireplace": {
+  "cat": [
+   "indoor",
+   "urban",
+   "night",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "fire",
+   "couch",
+   "room",
+   "lounge"
+  ],
+  "name": "Fireplace"
+ },
+ "golden_bay": {
+  "cat": [
+   "outdoor",
+   "night",
+   "urban",
+   "artificial light",
+   "high contrast",
+   "clear"
+  ],
+  "tags": [
+   "lamp",
+   "pier",
+   "river",
+   "bridge",
+   "city",
+   "street",
+   "street light",
+   "restaurant",
+   "europe",
+   "germany",
+   "modern",
+   "waterfront",
+   "water",
+   "evening"
+  ],
+  "name": "Golden Bay"
+ },
+ "hansaplatz": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "clear",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "tree",
+   "shop",
+   "building",
+   "city",
+   "police",
+   "district"
+  ],
+  "name": "Hansaplatz"
+ },
+ "kloppenheim_02": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "nature",
+   "night",
+   "clear",
+   "high contrast",
+   "natural light"
+  ],
+  "tags": [
+   "dark",
+   "stars",
+   "moon",
+   "galaxy"
+  ],
+  "name": "Kloppenheim 02"
+ },
+ "kloppenheim_02_puresky": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "nature",
+   "night",
+   "clear",
+   "high contrast",
+   "natural light",
+   "pure skies"
+  ],
+  "tags": [
+   "pure skies"
+  ],
+  "name": "Kloppenheim 02 (Pure Sky)"
+ },
+ "kloppenheim_04": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "nature",
+   "night",
+   "overcast",
+   "low contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "field",
+   "grass",
+   "mist",
+   "fog"
+  ],
+  "name": "Kloppenheim 04"
+ },
+ "kloppenheim_07": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "nature",
+   "night",
+   "overcast",
+   "low contrast",
+   "natural light",
+   "artificial light"
+  ],
+  "tags": [
+   "dark",
+   "moon",
+   "field",
+   "grass"
+  ],
+  "name": "Kloppenheim 07"
+ },
+ "kloppenheim_07_puresky": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "nature",
+   "night",
+   "overcast",
+   "low contrast",
+   "natural light",
+   "artificial light",
+   "pure skies"
+  ],
+  "tags": [
+   "pure skies"
+  ],
+  "name": "Kloppenheim 07 (Pure Sky)"
+ },
+ "ladybrand_heritage_house": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "artificial light",
+   "high contrast",
+   "clear",
+   "night"
+  ],
+  "tags": [
+   "manor",
+   "lamp",
+   "hotel",
+   "symmetrical",
+   "stone facade",
+   "estate",
+   "hedge",
+   "lawn",
+   "garden"
+  ],
+  "name": "Ladybrand Heritage House"
+ },
+ "lakeside_night": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "night",
+   "low contrast",
+   "nature",
+   "clear"
+  ],
+  "tags": [
+   "tree",
+   "lake",
+   "shore",
+   "water",
+   "rock",
+   "stars",
+   "milky way",
+   "astronomy"
+  ],
+  "name": "Lakeside Night"
+ },
+ "laufenurg_church": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "artificial light",
+   "high contrast",
+   "partly cloudy"
+  ],
+  "tags": [
+   "city",
+   "church",
+   "town",
+   "europe",
+   "bench",
+   "view",
+   "architecture",
+   "pavement"
+  ],
+  "name": "Laufenurg Church"
+ },
+ "metro_noord": {
+  "cat": [
+   "indoor",
+   "urban",
+   "artificial light",
+   "night",
+   "medium contrast"
+  ],
+  "tags": [
+   "train",
+   "metro",
+   "station",
+   "modern",
+   "bench",
+   "glass",
+   "architecture",
+   "empty",
+   "platform",
+   "europe",
+   "amsterdam"
+  ],
+  "name": "Metro: Noord"
+ },
+ "metro_vijzelgracht": {
+  "cat": [
+   "indoor",
+   "urban",
+   "artificial light",
+   "low contrast",
+   "night"
+  ],
+  "tags": [
+   "underground",
+   "metro",
+   "train",
+   "station",
+   "platform",
+   "metal",
+   "concrete",
+   "subway",
+   "architecture",
+   "modern",
+   "europe",
+   "amsterdam"
+  ],
+  "name": "Metro: Vijzelgracht"
+ },
+ "modern_buildings_night": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "partly cloudy",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "building",
+   "europe",
+   "river",
+   "architecture",
+   "lamp"
+  ],
+  "name": "Modern Buildings Night"
+ },
+ "moonless_golf": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "nature",
+   "night",
+   "clear",
+   "medium contrast",
+   "natural light",
+   "artificial light"
+  ],
+  "tags": [
+   "grass",
+   "golf",
+   "stars",
+   "milky way",
+   "field"
+  ],
+  "name": "Moonless Golf"
+ },
+ "moonlit_golf": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "nature",
+   "night",
+   "clear",
+   "high contrast",
+   "natural light"
+  ],
+  "tags": [
+   "moon",
+   "field",
+   "stars",
+   "grass",
+   "tree"
+  ],
+  "name": "Moonlit Golf"
+ },
+ "narrow_moonlit_road": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "nature",
+   "clear",
+   "night",
+   "high contrast"
+  ],
+  "tags": [
+   "moon",
+   "road",
+   "asphalt",
+   "tree",
+   "backplates",
+   "stars"
+  ],
+  "name": "Narrow Moonlit Road"
+ },
+ "neuer_zollhof": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "partly cloudy",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "lamp",
+   "architecture",
+   "europe",
+   "building",
+   "street",
+   "city",
+   "square"
+  ],
+  "name": "Neuer Zollhof"
+ },
+ "night_bridge": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "overcast",
+   "medium contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "snow",
+   "winter",
+   "tree",
+   "building",
+   "apartments",
+   "bridge",
+   "path"
+  ],
+  "name": "Night Bridge"
+ },
+ "pond_bridge_night": {
+  "cat": [
+   "outdoor",
+   "nature",
+   "urban",
+   "partly cloudy",
+   "night",
+   "low contrast",
+   "natural light",
+   "artificial light"
+  ],
+  "tags": [
+   "tree",
+   "forest",
+   "pond",
+   "statue",
+   "bridge",
+   "street light",
+   "path"
+  ],
+  "name": "Pond Bridge Night"
+ },
+ "preller_drive": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "nature",
+   "partly cloudy",
+   "night",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "tree",
+   "long grass",
+   "house",
+   "street light",
+   "power line",
+   "stars"
+  ],
+  "name": "Preller Drive"
+ },
+ "qwantani_moon_noon": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "nature",
+   "skies",
+   "high contrast",
+   "clear",
+   "night"
+  ],
+  "tags": [
+   "mountain",
+   "view",
+   "dam",
+   "lake",
+   "hilltop",
+   "grass",
+   "stars"
+  ],
+  "name": "Qwantani Moon Noon"
+ },
+ "qwantani_moon_noon_puresky": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "nature",
+   "skies",
+   "high contrast",
+   "clear",
+   "night",
+   "pure skies"
+  ],
+  "tags": [
+   "pure skies"
+  ],
+  "name": "Qwantani Moon Noon (Pure Sky)"
+ },
+ "qwantani_moonrise": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "nature",
+   "skies",
+   "high contrast",
+   "clear",
+   "night"
+  ],
+  "tags": [
+   "mountain",
+   "view",
+   "dam",
+   "hilltop",
+   "lake",
+   "grass",
+   "stars",
+   "milky way",
+   "astronomy"
+  ],
+  "name": "Qwantani Moonrise"
+ },
+ "qwantani_moonrise_puresky": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "nature",
+   "skies",
+   "high contrast",
+   "clear",
+   "night",
+   "pure skies"
+  ],
+  "tags": [
+   "pure skies"
+  ],
+  "name": "Qwantani Moonrise (Pure Sky)"
+ },
+ "qwantani_night": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "nature",
+   "skies",
+   "clear",
+   "low contrast",
+   "night"
+  ],
+  "tags": [
+   "mountain",
+   "view",
+   "dam",
+   "lake",
+   "hilltop",
+   "grass",
+   "stars",
+   "milky way",
+   "light pollution",
+   "astronomy"
+  ],
+  "name": "Qwantani Night"
+ },
+ "qwantani_night_puresky": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "nature",
+   "skies",
+   "clear",
+   "low contrast",
+   "night",
+   "pure skies"
+  ],
+  "tags": [
+   "pure skies"
+  ],
+  "name": "Qwantani Night (Pure Sky)"
+ },
+ "rathaus": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "overcast",
+   "medium contrast",
+   "natural light"
+  ],
+  "tags": [
+   "building",
+   "architecture",
+   "europe",
+   "square",
+   "lamp"
+  ],
+  "name": "Rathaus"
+ },
+ "rogland_clear_night": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "nature",
+   "skies",
+   "clear",
+   "low contrast",
+   "night",
+   "collection: namaqualand"
+  ],
+  "tags": [
+   "stars",
+   "milky way",
+   "galaxy",
+   "astronomy",
+   "dark",
+   "rocky",
+   "arid",
+   "desert"
+  ],
+  "name": "Rogland Clear Night"
+ },
+ "rogland_moonlit_night": {
+  "cat": [
+   "outdoor",
+   "natural light",
+   "nature",
+   "skies",
+   "partly cloudy",
+   "high contrast",
+   "night",
+   "collection: namaqualand"
+  ],
+  "tags": [
+   "rocky",
+   "arid",
+   "desert",
+   "astronomy",
+   "galaxy",
+   "stars",
+   "moon"
+  ],
+  "name": "Rogland Moonlit Night"
+ },
+ "rooftop_night": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "urban",
+   "sunrise-sunset",
+   "partly cloudy",
+   "high contrast",
+   "artificial light",
+   "night"
+  ],
+  "tags": [
+   "parking",
+   "moon",
+   "twilight",
+   "roof",
+   "concrete"
+  ],
+  "name": "Rooftop Night"
+ },
+ "rostock_arches": {
+  "cat": [
+   "indoor",
+   "artificial light",
+   "night",
+   "urban",
+   "low contrast"
+  ],
+  "tags": [
+   "europe",
+   "architecture",
+   "germany",
+   "street",
+   "restaurant",
+   "city",
+   "square",
+   "building",
+   "town",
+   "arch"
+  ],
+  "name": "Rostock Arches"
+ },
+ "sandsloot": {
+  "cat": [
+   "artificial light",
+   "night",
+   "outdoor",
+   "nature",
+   "high contrast",
+   "partly cloudy",
+   "skies"
+  ],
+  "tags": [
+   "sand",
+   "beach",
+   "dam",
+   "tree"
+  ],
+  "name": "Sandsloot"
+ },
+ "satara_night": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "nature",
+   "clear",
+   "night",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "stars",
+   "tree",
+   "lamp",
+   "milky way",
+   "galaxy",
+   "hut"
+  ],
+  "name": "Satara Night"
+ },
+ "satara_night_no_lamps": {
+  "cat": [
+   "outdoor",
+   "skies",
+   "nature",
+   "clear",
+   "night",
+   "low contrast",
+   "natural light"
+  ],
+  "tags": [
+   "stars",
+   "tree",
+   "milky way",
+   "galaxy"
+  ],
+  "name": "Satara Night (No Lamps)"
+ },
+ "shanghai_bund": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "partly cloudy",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "skyscraper",
+   "skyline",
+   "china",
+   "neon",
+   "promenade",
+   "building",
+   "architecture",
+   "street",
+   "city",
+   "square",
+   "balcony",
+   "shanghai"
+  ],
+  "name": "Shanghai Bund"
+ },
+ "small_empty_room_2": {
+  "cat": [
+   "indoor",
+   "urban",
+   "artificial light",
+   "medium contrast",
+   "night"
+  ],
+  "tags": [
+   "room",
+   "empty",
+   "office",
+   "door",
+   "curtain",
+   "wooden floor",
+   "led panel",
+   "wallpaper"
+  ],
+  "name": "Small Empty Room 2"
+ },
+ "solitude_night": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "partly cloudy",
+   "high contrast",
+   "artificial light",
+   "natural light"
+  ],
+  "tags": [
+   "field",
+   "moon",
+   "grass",
+   "architecture"
+  ],
+  "name": "Solitude Night"
+ },
+ "st_peters_square_night": {
+  "cat": [
+   "outdoor",
+   "artificial light",
+   "urban",
+   "high contrast",
+   "partly cloudy",
+   "night"
+  ],
+  "tags": [
+   "europe",
+   "architecture",
+   "italy",
+   "cobblestone",
+   "street",
+   "pillar",
+   "lamp",
+   "square",
+   "city",
+   "rome"
+  ],
+  "name": "St. Peters Square Night"
+ },
+ "street_lamp": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "partly cloudy",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "lamp",
+   "suburb",
+   "road",
+   "tree"
+  ],
+  "name": "Street Lamp"
+ },
+ "unfinished_office_night": {
+  "cat": [
+   "artificial light",
+   "urban",
+   "night",
+   "indoor",
+   "medium contrast"
+  ],
+  "tags": [
+   "room",
+   "empty",
+   "construction",
+   "office",
+   "door",
+   "white"
+  ],
+  "name": "Unfinished Office Night"
+ },
+ "viale_giuseppe_garibaldi": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "clear",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "tree",
+   "europe",
+   "lamp",
+   "stone",
+   "gravel",
+   "statue",
+   "fence",
+   "path",
+   "park",
+   "backplates"
+  ],
+  "name": "Viale Giuseppe Garibaldi"
+ },
+ "vignaioli_night": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "partly cloudy",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "europe",
+   "building",
+   "architecture",
+   "lamp",
+   "city",
+   "street",
+   "town",
+   "square",
+   "rain",
+   "backplates"
+  ],
+  "name": "Vignaioli Night"
+ },
+ "warm_bar": {
+  "cat": [
+   "indoor",
+   "urban",
+   "artificial light",
+   "night",
+   "medium contrast"
+  ],
+  "tags": [
+   "pub",
+   "bar",
+   "stool",
+   "bench",
+   "counter",
+   "fridge",
+   "bottle",
+   "rafters",
+   "cozy",
+   "drinks",
+   "tiles",
+   "wood"
+  ],
+  "name": "Warm Bar"
+ },
+ "warm_restaurant_night": {
+  "cat": [
+   "indoor",
+   "urban",
+   "artificial light",
+   "night",
+   "medium contrast"
+  ],
+  "tags": [
+   "restaurant",
+   "seat",
+   "chair",
+   "bench",
+   "animal skin",
+   "dining",
+   "rafters",
+   "window",
+   "table",
+   "tiles",
+   "cozy",
+   "fireplace"
+  ],
+  "name": "Warm Restaurant Night"
+ },
+ "winter_evening": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "overcast",
+   "medium contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "building",
+   "architecture",
+   "europe",
+   "pillar",
+   "snow",
+   "winter",
+   "lamp"
+  ],
+  "name": "Winter Evening"
+ },
+ "zwinger_night": {
+  "cat": [
+   "outdoor",
+   "urban",
+   "night",
+   "overcast",
+   "high contrast",
+   "artificial light"
+  ],
+  "tags": [
+   "lamp",
+   "europe",
+   "architecture",
+   "building",
+   "square"
+  ],
+  "name": "Zwinger Night"
+ }
+}

@@ -1,0 +1,14 @@
+NOCHE 62
+OK kloppenheim_02_puresky
+OK kloppenheim_07_puresky
+OK qwantani_moonrise_puresky
+OK qwantani_night_puresky
+OK qwantani_moon_noon_puresky
+720K	out/hoja.jpg
+6.5M	out/kloppenheim_02_puresky
+5.4M	out/kloppenheim_07_puresky
+20K	out/noche.json
+5.1M	out/qwantani_moon_noon_puresky
+5.5M	out/qwantani_moonrise_puresky
+6.5M	out/qwantani_night_puresky
+4.0K	out/registro.txt
