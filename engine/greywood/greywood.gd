@@ -35,6 +35,7 @@ func _ready() -> void:
 	_instancias()
 	_choques()
 	_jugador()
+	_miedo()
 	_ui()
 	if OS.get_environment("GW_FOTOS") != "":
 		_fotos(OS.get_environment("GW_FOTOS"))
@@ -104,6 +105,13 @@ func _pbr(carpeta: String, escala: float, tinte: Color, rough := 1.0, metal := 0
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m
 
+## Revoque o pizarra con manchas, chorreones y grietas (textura pintada del plano) y el relieve de una textura real.
+func _sucio(tex: String, carpeta: String, escala: float, tinte: Color) -> StandardMaterial3D:
+	var m := _pbr(carpeta, escala, tinte)
+	m.albedo_texture = load(tex)
+	m.normal_scale = 1.1
+	return m
+
 func _liso(c: Color, rough := 1.0, metal := 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
@@ -129,7 +137,7 @@ func material(clave: String) -> Material:
 	var m: Material
 	match clave:
 		"muroExt", "muroEsc", "muroGab":
-			m = _pbr("Plaster007", 3.0, Color(0.4, 0.4, 0.39))
+			m = _sucio(D + "texturas/estuco.png", "Plaster007", 5.0, Color(0.52, 0.52, 0.5))
 		"muroInt":
 			m = _pbr("Plaster007", 2.6, Color(0.6, 0.58, 0.54))
 		"muroSot":
@@ -141,9 +149,9 @@ func material(clave: String) -> Material:
 		"piedra", "ladrillo":
 			m = _pbr("Rock022", 1.8, Color(0.55, 0.55, 0.54))
 		"moldura", "balaustre":
-			m = _pbr("Plaster007", 1.4, Color(0.66, 0.66, 0.63))
+			m = _sucio(D + "texturas/estuco.png", "Plaster007", 2.5, Color(0.6, 0.6, 0.57))
 		"techo":
-			m = _pbr("RoofingTiles013A", 2.2, Color(0.78, 0.78, 0.8), 0.9)
+			m = _sucio(D + "texturas/pizarra.png", "RoofingTiles013A", 2.4, Color(0.62, 0.62, 0.64))
 		"madera", "tabla", "contraventana":
 			m = _pbr("Planks037A", 1.6, Color(0.5, 0.5, 0.49))
 		"escalera", "mueble":
@@ -159,11 +167,11 @@ func material(clave: String) -> Material:
 		"camino":
 			m = _pbr("Ground085", 3.0, Color(0.6, 0.57, 0.52))
 		"hierba":
-			m = _pbr("Ground037", 3.5, Color(0.45, 0.47, 0.4))
+			m = _pbr("Ground037", 3.5, Color(0.28, 0.29, 0.24))
 		"corteza":
-			m = _pbr("Bark016", 1.6, Color(0.5, 0.5, 0.47))
+			m = _pbr("Bark016", 1.6, Color(0.3, 0.29, 0.27))
 		"hojas":
-			m = _recorte(TX + "hiedra.png", Color(0.5, 0.56, 0.48), 0.5)
+			m = _recorte(TX + "hiedra.png", Color(0.3, 0.33, 0.27), 0.5)
 		"arbol":
 			m = null
 		"hiedra":
@@ -171,7 +179,7 @@ func material(clave: String) -> Material:
 		"pasto":
 			m = _recorte(D + "texturas/pasto.png", Color(0.85, 0.83, 0.72), 0.35)
 		"vidrio":
-			var v := _liso(Color(0.07, 0.09, 0.1, 0.78), 0.12, 0.3)
+			var v := _liso(Color(0.015, 0.017, 0.02, 0.72), 0.06, 0.5)
 			v.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			m = v
 		"vitral":
@@ -314,7 +322,7 @@ func _hiedra() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Hiedra"
 	mmi.multimesh = mm
-	mmi.material_override = _recorte(TX + "hiedra.png", Color(0.5, 0.56, 0.46), 0.5)
+	mmi.material_override = _recorte(TX + "hiedra.png", Color(0.26, 0.29, 0.22), 0.5)
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
 	_n_inst += tr.size()
@@ -347,7 +355,7 @@ func _suelo_bosque() -> void:
 	pm.size = Vector2(440, 440)
 	p.mesh = pm
 	p.position.y = -0.01
-	p.material_override = _pbr("ScatteredLeaves009", 4.0, Color(0.42, 0.4, 0.36))
+	p.material_override = _pbr("ScatteredLeaves009", 4.0, Color(0.27, 0.25, 0.22))
 	add_child(p)
 
 # ---------------------------------------------------------------- bosque, matorrales y hierba por trozos
@@ -522,37 +530,182 @@ func _choques() -> void:
 		cuerpo.add_child(cs)
 
 # ---------------------------------------------------------------- luz, niebla y cielo de anochecer nublado
+var env: Environment
+var luna: DirectionalLight3D
 func _entorno() -> void:
-	var env := Environment.new()
+	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.09, 0.1, 0.12)
-	sm.sky_horizon_color = Color(0.22, 0.23, 0.26)
-	sm.ground_bottom_color = Color(0.08, 0.08, 0.08)
-	sm.ground_horizon_color = Color(0.18, 0.19, 0.2)
-	sm.sun_angle_max = 0.0
+	sm.sky_top_color = Color(0.015, 0.02, 0.035)
+	sm.sky_horizon_color = Color(0.07, 0.08, 0.11)
+	sm.sky_curve = 0.12
+	sm.ground_bottom_color = Color(0.0, 0.0, 0.0)
+	sm.ground_horizon_color = Color(0.05, 0.055, 0.07)
+	sm.sun_angle_max = 2.2
+	sm.sun_curve = 0.05
 	sky.sky_material = sm
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.5, 0.53, 0.57)
-	env.ambient_light_energy = 0.42
+	env.ambient_light_color = Color(0.34, 0.38, 0.48)
+	env.ambient_light_energy = 0.2
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.05
+	env.tonemap_exposure = 1.1
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.23, 0.25, 0.28)
-	env.fog_density = 0.022
-	env.fog_sky_affect = 0.85
+	env.fog_light_color = Color(0.1, 0.115, 0.15)
+	env.fog_density = 0.04
+	env.fog_height = 1.6
+	env.fog_height_density = 0.28
+	env.fog_sun_scatter = 0.12
+	env.fog_sky_affect = 0.55
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	var sol := DirectionalLight3D.new()
-	sol.light_color = Color(0.72, 0.77, 0.85)
-	sol.light_energy = 0.5
-	sol.rotation_degrees = Vector3(-38, 35, 0)
-	sol.shadow_enabled = true
-	sol.directional_shadow_max_distance = 45.0
-	add_child(sol)
+	# la luna, baja y detrás de la casa (al llegar por el camino se ve la casa recortada contra ella)
+	luna = DirectionalLight3D.new()
+	luna.light_color = Color(0.62, 0.7, 0.88)
+	luna.light_energy = 0.42
+	luna.rotation_degrees = Vector3(-17, 172, 0)
+	luna.shadow_enabled = true
+	luna.directional_shadow_max_distance = 50.0
+	add_child(luna)
+	_cine()
+
+## Grano, viñeta, colores fríos y algo de contraste (el mismo posprocesado de Zarek).
+func _cine() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 40
+	add_child(cl)
+	var cr := ColorRect.new()
+	cr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pm := ShaderMaterial.new()
+	pm.shader = load("res://zarek/post.gdshader")
+	pm.set_shader_parameter("saturacion", 0.72)
+	pm.set_shader_parameter("vineta", 0.62)
+	pm.set_shader_parameter("grano", 0.045)
+	pm.set_shader_parameter("contraste", 1.16)
+	pm.set_shader_parameter("tinte_sombras", Color(0.8, 0.9, 1.1))
+	pm.set_shader_parameter("brillo", 1.25 if OS.get_name() == "Android" else 1.1)
+	cr.material = pm
+	cl.add_child(cr)
+
+# ---------------------------------------------------------------- lo que asusta: rayos, ruidos, una ventana encendida y alguien que mira
+var _t_rayo := 14.0
+var _rayo := 0.0
+var _t_crujido := 9.0
+var _fuera_snd: AudioStreamPlayer
+var _dentro_snd: AudioStreamPlayer
+var _vela: OmniLight3D
+var _figura: MeshInstance3D
+var _luz_figura: OmniLight3D
+var _t_mira := 0.0
+var _t_figura := 0.0
+var _dentro := false
+var _rayo_fijo := false
+
+func _snd(nombre: String, db: float, bucle := false) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	var st: AudioStream = ZarekSonido.uno(nombre)
+	if bucle and st is AudioStreamOggVorbis:
+		st = st.duplicate()
+		(st as AudioStreamOggVorbis).loop = true
+	p.stream = st
+	p.volume_db = db
+	add_child(p)
+	return p
+
+func _miedo() -> void:
+	_fuera_snd = _snd("viento_real", -6.0, true)
+	_dentro_snd = _snd("amb_casa", -60.0, true)
+	if not autotest:
+		_fuera_snd.play()
+		_dentro_snd.play()
+	# luz que tiembla en la ventana del cuarto de Maya (segunda planta): alguien está ahí
+	_vela = OmniLight3D.new()
+	_vela.light_color = Color(1.0, 0.55, 0.25)
+	_vela.light_energy = 1.1
+	_vela.omni_range = 5.0
+	_vela.position = Vector3(8.0, 5.5, 8.2)
+	add_child(_vela)
+	# una figura quieta detrás de la ventana del archivo (tercera planta) que mira hacia el camino
+	_figura = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.9, 1.8)
+	_figura.mesh = q
+	var fm := StandardMaterial3D.new()
+	fm.albedo_texture = load(D + "texturas/silueta.png")
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	fm.disable_fog = false
+	_figura.material_override = fm
+	_figura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_figura.position = Vector3(-0.5, 8.82, 8.55)
+	add_child(_figura)
+	_luz_figura = OmniLight3D.new()
+	_luz_figura.light_color = Color(0.9, 0.6, 0.35)
+	_luz_figura.light_energy = 3.0
+	_luz_figura.omni_range = 5.0
+	_luz_figura.position = Vector3(-0.5, 9.3, 6.6)
+	add_child(_luz_figura)
+
+func _miedo_tick(delta: float) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	_vela.light_energy = 1.4 + 0.35 * sin(t * 7.3) + 0.15 * sin(t * 13.1) + (randf() * 0.2 if randf() < 0.1 else 0.0)
+	# rayos: un fogonazo doble, la casa se ve un instante y luego el trueno
+	_t_rayo -= delta
+	if _t_rayo <= 0.0:
+		_t_rayo = randf_range(14.0, 34.0)
+		_rayo = 0.45
+		get_tree().create_timer(randf_range(0.8, 2.6)).timeout.connect(func():
+			var tr := _snd("trueno", -2.0 if not _dentro else -9.0)
+			tr.play()
+			tr.finished.connect(tr.queue_free))
+	if _rayo_fijo:
+		_rayo = 0.3
+	if _rayo > 0.0:
+		_rayo -= delta
+		var k := 0.0
+		if _rayo > 0.37 or (_rayo > 0.22 and _rayo < 0.27) or _rayo_fijo:
+			k = 1.0
+		luna.light_energy = lerpf(0.42, 1.9, k)
+		env.ambient_light_energy = lerpf(0.2, 0.55, k)
+		env.fog_light_color = Color(0.1, 0.115, 0.15).lerp(Color(0.26, 0.29, 0.36), k)
+	else:
+		luna.light_energy = 0.42
+		env.ambient_light_energy = 0.2
+		env.fog_light_color = Color(0.1, 0.115, 0.15)
+	# dentro de la casa: crujidos y el ambiente de la casa; fuera, el viento
+	var obj_f := -6.0 if not _dentro else -22.0
+	var obj_d := -60.0 if not _dentro else -8.0
+	_fuera_snd.volume_db = move_toward(_fuera_snd.volume_db, obj_f, delta * 18.0)
+	_dentro_snd.volume_db = move_toward(_dentro_snd.volume_db, obj_d, delta * 18.0)
+	if _dentro:
+		_t_crujido -= delta
+		if _t_crujido <= 0.0:
+			_t_crujido = randf_range(6.0, 16.0)
+			var c := _snd("crujido", randf_range(-14.0, -6.0))
+			c.pitch_scale = randf_range(0.8, 1.05)
+			c.play()
+			c.finished.connect(c.queue_free)
+	# la figura de la ventana: se ve desde el camino; si la miras un rato o te acercas, ya no está
+	if player:
+		var hasta := player.global_position.distance_to(_figura.global_position)
+		var dir := (_figura.global_position - player.camera.global_position).normalized()
+		var mirando := -player.camera.global_transform.basis.z.dot(dir) > 0.985
+		if _figura.visible:
+			_t_mira = _t_mira + delta if mirando and hasta < 45.0 else maxf(0.0, _t_mira - delta)
+			if _t_mira > 1.6 or hasta < 15.0 or player.global_position.z < 9.0:
+				_figura.visible = false
+				_luz_figura.visible = false
+				_t_figura = randf_range(70.0, 140.0)
+		else:
+			_t_figura -= delta
+			if _t_figura <= 0.0 and hasta > 22.0 and player.global_position.z > 14.0 and not mirando:
+				_figura.visible = true
+				_luz_figura.visible = true
+				_t_mira = 0.0
 
 # ---------------------------------------------------------------- jugador, linterna y controles
 func _inputs() -> void:
@@ -574,13 +727,13 @@ func _jugador() -> void:
 	player.camera.far = 140.0
 	flash = SpotLight3D.new()
 	flash.light_color = Color(1.0, 0.95, 0.85)
-	flash.light_energy = 4.0
-	flash.spot_range = 24.0
+	flash.light_energy = 5.0
+	flash.spot_range = 28.0
 	flash.spot_angle = 26.0
 	flash.spot_attenuation = 0.9
 	flash.shadow_enabled = true
 	flash.position = Vector3(0.15, -0.2, 0)
-	flash.visible = false
+	flash.visible = true
 	player.camera.add_child(flash)
 	touch = AetherTouchFP.new()
 	touch.player = player
@@ -620,6 +773,9 @@ func _process(delta: float) -> void:
 	if _t_sala <= 0.0 and player:
 		_t_sala = 0.4
 		lbl_sala.text = _donde(player.global_position)
+		_dentro = not lbl_sala.text.begins_with("Fuera")
+	if _vela:
+		_miedo_tick(delta)
 
 ## Fotos para revisar a ojo (GW_FOTOS=carpeta; GW_VISTAS="nombre,x,y,z,yaw,pitch,luz;…").
 func _fotos(dir: String) -> void:
@@ -633,6 +789,7 @@ func _fotos(dir: String) -> void:
 		player.velocity = Vector3.ZERO
 		player.set_look(float(c[4]), float(c[5]))
 		flash.visible = c[6] == "1"
+		_rayo_fijo = c.size() > 7 and c[7] == "1"
 		for i in 12:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
