@@ -765,7 +765,8 @@ func _entorno() -> void:
 	env.fog_sun_scatter = float(OS.get_environment("GW_DISPERSION")) if OS.get_environment("GW_DISPERSION") != "" else 0.08
 	env.fog_sky_affect = 0.35
 	# resplandor suave: la luna, la vela y los rayos
-	env.glow_enabled = OS.get_environment("GW_SIN_BRILLO") != "1"
+	# en el teléfono el resplandor salía como manchas blancas por toda la pantalla (como en Zarek): solo en el ordenador
+	env.glow_enabled = OS.get_environment("GW_SIN_BRILLO") != "1" and Aether.glow_ok() and not ZarekJuego.movil()
 	env.glow_intensity = 0.55
 	env.glow_bloom = 0.03
 	env.glow_hdr_threshold = 0.9
