@@ -21,10 +21,10 @@ function escalerasG() {
   lote = new Lote(G['1'].base);
   barandillaLujo(lote, [[-3.85, 1.8], [1.5, 1.8], [1.5, -3.3]], y1);
   arana(lote, -0.4, 7.75, -0.8);
-  tramoLujo(lote, [-3.4, -8.2], [1.8, -8.2], 1.45, y1, 7.9, { abiertos: [-1], muro: 1, pilarIni: true, pilarFin: true });
+  tramoLujo(lote, [1.8, -8.2], [-3.4, -8.2], 1.45, y1, 7.9, { abiertos: [1], muro: -1, pilarIni: true, pilarFin: true });   // sube hacia el oeste: el pie queda libre junto al pasillo
   lote.cerrar();
   lote = new Lote(G['2'].base);
-  barandillaLujo(lote, [[-1.5, -8.9], [-1.5, -7.45], [1.8, -7.45]], 7.9);
+  barandillaLujo(lote, [[-0.2, -8.9], [-0.2, -7.45], [-2.2, -7.45]], 7.9);
   escalaMano(lote, 7.2, 8.4, 7.9, 10.9, 0);
   lote.cerrar();
   // escalera antigua de piedra: del sótano a las cámaras, entre muros de roca

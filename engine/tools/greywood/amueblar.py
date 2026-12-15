@@ -130,7 +130,10 @@ def escaleras_en(lv):
     for r in D["rampas"]:
         y0, y1 = sorted([float(r["yA"]), float(r["yB"])])
         if y0 - 0.3 <= ly <= y1 + 0.3:
-            zonas.append(LineString([r["a"], r["b"]]).buffer(float(r["ancho"]) / 2 + 0.3, cap_style=2))
+            a, b = np.array(r["a"], float), np.array(r["b"], float)
+            u = (b - a) / max(1e-6, np.linalg.norm(b - a))
+            # el pie y la llegada de cada escalera, libres (1,3 m más allá de cada punta)
+            zonas.append(LineString([a - u * 1.3, b + u * 1.3]).buffer(float(r["ancho"]) / 2 + 0.3, cap_style=2))
     for r in D["rellanos"]:
         if abs(float(r["y"]) - ly) < 2.2:
             a, b = r["a"], r["b"]
@@ -424,6 +427,9 @@ def ajustar(nombre, ancho_obj, fondo_obj, alto_obj, libre_alto=True):
     if alto_obj and tg[1] * sy > alto_obj * 1.3 and not libre_alto:
         sy = alto_obj * 1.3 / tg[1]
     sy = min(max(sy, 0.75), 1.35)
+    if libre_alto and alto_obj:
+        # mesas, sillas, camas...: la altura de verdad del mueble (una mesa más ancha no es más alta)
+        sy = min(max(alto_obj / tg[1], 0.85), 1.12)
     # (ancho, alto, fondo) del modelo girado -> escala en sus ejes propios
     if abs(math.sin(GIRO.get(nombre, 0.0))) > 0.7:
         return (sd, sy, sw)
@@ -523,6 +529,8 @@ def muebles_del_plano():
             n = 2
         cada = ancho / n
         esc = ajustar(nombre, cada * 0.97, fondo * 0.95, h, libre_alto=tipo not in ("armario", "estanteria"))
+        if tipo in ("silla", "sillon", "maniqui"):
+            esc = (1.0, 1.0, 1.0)   # las sillas, a su tamaño de verdad
         if tipo in ("caldera", "maquina") and nombre == "caldera":
             k = min(sx, sz) / 2.45
             esc = (k, k, k)
@@ -716,6 +724,8 @@ def colgar(nombre, lv, sala, tramos, ventanas_lv, puertas, y_cent, escala=1.0):
         franja = huella(c[0], c[1], ancho + 0.3, 0.8, math.atan2(n[0], n[1]))
         franja = affinity.translate(franja, n[0] * 0.3, n[1] * 0.3)
         if any(franja.intersects(p) for p in puertas):
+            continue
+        if any(franja.intersects(z) for z in escaleras_en(lv)):
             continue
         if any(huella(c[0], c[1], ancho + 0.2, 0.3, math.atan2(n[0], n[1])).intersects(v["linea"].buffer(0.15)) for v in ventanas_lv):
             continue

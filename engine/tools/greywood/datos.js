@@ -74,7 +74,7 @@ const SALAS = [
   { lv: '1', n: 'Balcón este', t: 'porche', ext: true, p: [[13, -2], [16, -2], [16, 4], [13, 4]], d: ['Sobre el porche este. Bajar por aquí al jardín es arriesgado.'] },
   { lv: '1', n: 'Balcón trasero', t: 'porche', ext: true, p: [[6, -15], [12, -15], [12, -9], [6, -9]], d: ['Sobre el tejado del lavadero.'] },
   // ===== TERCERA PLANTA =====
-  { lv: '2', n: 'Pasillo de la tercera planta', t: 'pasillo', p: [[-4, -9], [3, -9], [3, 2], [-4, 2]], hue: [[-1.5, -8.95, 1.8, -7.45]], d: ['Aquí llega la escalera de la segunda planta.'] },
+  { lv: '2', n: 'Pasillo de la tercera planta', t: 'pasillo', p: [[-4, -9], [3, -9], [3, 2], [-4, 2]], hue: [[-3.45, -8.95, -0.2, -7.45]], d: ['Aquí llega la escalera de la segunda planta.'] },
   { lv: '2', n: 'Buhardilla', t: 'almacen', p: [[-13, -9], [-4, -9], [-4, 2], [-13, 2]], d: ['Muebles tapados, baúles y un maniquí.', 'Baúl: escondite.', 'Manifestaciones de la madre.'] },
   { lv: '2', n: 'Habitación cerrada de la torre', t: 'secreto', p: conTorre([[-4, 2], [-4, 9], [-9.665, 9]], [[-13, 5.665], [-13, 2]]), d: ['Cerrada con llave.', 'Fotografías de las víctimas… y de Maya (cap. 5).'] },
   { lv: '2', n: 'Archivo', s: '(documentos antiguos)', t: 'biblioteca', p: [[-4, 2], [3, 2], [3, 9], [-4, 9]], d: ['Registros de los ritualistas y del sello (cap. 7).', 'Bajo el frontón de la fachada.'] },

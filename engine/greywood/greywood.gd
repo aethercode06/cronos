@@ -61,7 +61,8 @@ func _ready() -> void:
 		_n_inst = bosque.arboles_n + bosque.plantas_n
 	_choques()
 	_jugador()
-	if interior and OS.get_environment("GW_SIN_POLVO") == "":
+	# el polvo en el aire se veía en el teléfono como manchas grandes que parpadeaban: solo con GW_POLVO=1
+	if interior and OS.get_environment("GW_POLVO") == "1":
 		interior.crear_polvo(player.camera)
 	if interior and luna:
 		luna.shadow_caster_mask = luna.shadow_caster_mask & ~GwInterior.CAPA_MUEBLES
@@ -118,13 +119,17 @@ func _prueba() -> void:
 		print("GW escalera: llega a %s · y %.2f" % [str(player.global_position.snapped(Vector3.ONE * 0.1)), player.global_position.y])
 	player.move_override = Vector2.ZERO
 	var arriba := player.global_position.y > 4.2
+	# y la de la tercera planta: el pie junto al pasillo (este) y la llegada al oeste
+	var a_atico := await _andar([Vector3(2.6, 0, -6.6), Vector3(2.6, 0, -8.2), Vector3(-3.1, 0, -8.2), Vector3(-3.1, 0, -6.6)])
+	var arriba3 := player.global_position.y > 7.6 and a_atico
+	print("GW escalera de la tercera planta: y %.2f %s" % [player.global_position.y, "OK" if arriba3 else "MAL"])
 	# bajar al sótano, cruzar el pasadizo de la estantería y bajar la escalera antigua hasta el sello
 	player.global_position = Vector3(4.5, 1.0, -0.5)
 	for i in 20:
 		await get_tree().physics_frame
 	var abajo := await _andar([Vector3(4.5, 0, -6.9), Vector3(1.0, 0, -7.6), Vector3(-0.5, 0, -8.6), Vector3(-0.5, 0, -11.0), Vector3(-0.5, 0, -18.6), Vector3(-0.5, 0, -26.0), Vector3(-0.5, 0, -33.5)])
 	var ok_sello := player.global_position.y < -7.5 and player.global_position.z < -31.0
-	print("GREYWOOD OK" if arriba and ok_sello else "GREYWOOD MAL: escalera %s · sello %s" % [arriba, ok_sello])
+	print("GREYWOOD OK" if arriba and arriba3 and ok_sello else "GREYWOOD MAL: escalera %s · tercera %s · sello %s" % [arriba, arriba3, ok_sello])
 	get_tree().quit()
 
 # ---------------------------------------------------------------- materiales
