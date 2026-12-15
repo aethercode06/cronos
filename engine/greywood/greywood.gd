@@ -28,14 +28,20 @@ func _ready() -> void:
 	cuerpo = StaticBody3D.new()
 	cuerpo.name = "Choques"
 	add_child(cuerpo)
+	var sin := OS.get_environment("GW_SIN").split(",")   # para pruebas: partes que no se cargan
 	for g in ["casa", "muebles", "terreno", "veg"]:
-		_cargar(g)
-	_suelo_bosque()
-	_hiedra()
-	_instancias()
+		if not g in sin:
+			_cargar(g)
+	if not "bosque" in sin:
+		_suelo_bosque()
+	if not "hiedra" in sin:
+		_hiedra()
+	if not "instancias" in sin:
+		_instancias()
 	_choques()
 	_jugador()
-	_miedo()
+	if not "miedo" in sin:
+		_miedo()
 	_ui()
 	if OS.get_environment("GW_FOTOS") != "":
 		_fotos(OS.get_environment("GW_FOTOS"))
@@ -87,7 +93,7 @@ func _prueba() -> void:
 # ---------------------------------------------------------------- materiales
 func _pbr(carpeta: String, escala: float, tinte: Color, rough := 1.0, metal := 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	var base := TX + carpeta + "/"
+	var base := _carpeta_tex(carpeta)
 	if ResourceLoader.exists(base + "color.jpg"):
 		m.albedo_texture = load(base + "color.jpg")
 	if ResourceLoader.exists(base + "normal.jpg"):
@@ -112,6 +118,41 @@ func _sucio(tex: String, carpeta: String, escala: float, tinte: Color) -> Standa
 	m.normal_scale = 1.1
 	return m
 
+## Textura real (ambientCG, CC0) con el desgaste del tiempo encima (desgaste.gdshader). Busca la textura primero en
+## greywood/texturas/pbr y si no en las de Zarek. «p» lleva los parámetros del shader que cambian.
+const PBR := "res://greywood/texturas/pbr/"
+var _ruido: Texture2D
+
+func _carpeta_tex(c: String) -> String:
+	return (PBR + c + "/") if ResourceLoader.exists(PBR + c + "/color.jpg") else (TX + c + "/")
+
+func _desgaste(carpeta: String, escala: float, tinte: Color, p := {}) -> Material:
+	if OS.get_environment("GW_SIN_DESGASTE") == "1":
+		return _pbr(carpeta, escala, tinte)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://greywood/desgaste.gdshader")
+	if _ruido == null:
+		_ruido = load(D + "texturas/ruido.png")
+	m.set_shader_parameter("ruido", _ruido)
+	var base := _carpeta_tex(carpeta)
+	m.set_shader_parameter("tex_color", load(base + "color.jpg"))
+	for par in [["normal", "tex_normal"], ["rough", "tex_rough"], ["ao", "tex_ao"]]:
+		if ResourceLoader.exists(base + par[0] + ".jpg"):
+			m.set_shader_parameter(par[1], load(base + par[0] + ".jpg"))
+	if not ResourceLoader.exists(base + "ao.jpg"):
+		m.set_shader_parameter("ao_fuerza", 0.0)
+	m.set_shader_parameter("escala", escala)
+	m.set_shader_parameter("tinte", tinte)
+	if p.has("techo"):
+		var tb := _carpeta_tex(p["techo"])
+		m.set_shader_parameter("usar_techo", true)
+		m.set_shader_parameter("techo_color", load(tb + "color.jpg"))
+		m.set_shader_parameter("techo_normal", load(tb + "normal.jpg"))
+		p.erase("techo")
+	for k in p:
+		m.set_shader_parameter(k, p[k])
+	return m
+
 func _liso(c: Color, rough := 1.0, metal := 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
@@ -133,37 +174,72 @@ func _recorte(tex: String, tinte: Color, corte := 0.45) -> StandardMaterial3D:
 func material(clave: String) -> Material:
 	if mats.has(clave):
 		return mats[clave]
+	if OS.get_environment("GW_GRIS") == "1" and not clave in ["naranja", "naranja_suelo", "rojo", "morado", "morado_borde", "arbol", "hiedra"]:
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = Color(0.6, 0.6, 0.6)
+		gm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mats[clave] = gm
+		return gm
+	if OS.get_environment("GW_DEPURA") == "1" and not clave in ["naranja", "naranja_suelo", "rojo", "morado", "morado_borde", "arbol"]:
+		# cada material de un color liso, para ver qué malla hay en cada sitio de una foto
+		var dm := StandardMaterial3D.new()
+		var hsh := clave.hash()
+		dm.albedo_color = Color.from_hsv(float(hsh % 360) / 360.0, 0.7, 0.9)
+		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		print("GW depura ", clave, " ", dm.albedo_color.to_html(false))
+		mats[clave] = dm
+		return dm
 	var gris_muro := Color(0.52, 0.52, 0.5)
 	var m: Material
 	match clave:
 		"muroExt", "muroEsc", "muroGab":
-			m = _sucio(D + "texturas/estuco.png", "Plaster007", 5.0, Color(0.52, 0.52, 0.5))
+			# revoque gris pintado que se cae a trozos y deja ver el ladrillo; humedad desde el suelo, regueros, verdín
+			m = _desgaste("PaintedPlaster014", 3.2, Color(0.8, 0.8, 0.78), {"saturacion": 0.32, "relieve": 1.35,
+				"suciedad": 0.75, "humedad": 0.75, "chorreones": 0.85, "musgo": 0.38, "cavidad": 0.55})
 		"muroInt":
-			m = _pbr("Plaster007", 2.6, Color(0.6, 0.58, 0.54))
+			# yeso pintado con desconchones; humedad desde el suelo de cada planta y goteras desde el techo
+			m = _desgaste("PaintedPlaster006", 2.4, Color(0.66, 0.64, 0.6), {"saturacion": 0.4, "relieve": 1.2,
+				"por_plantas": 1.0, "suciedad": 0.65, "humedad": 0.55, "chorreones": 0.25, "goteras": 0.5, "musgo": 0.04})
 		"muroSot":
-			m = _pbr("Rock022", 2.4, Color(0.62, 0.62, 0.6))
+			m = _desgaste("Concrete036", 2.6, Color(0.72, 0.72, 0.7), {"saturacion": 0.45, "relieve": 1.2,
+				"por_plantas": 1.0, "suciedad": 0.6, "humedad": 0.95, "chorreones": 0.6, "goteras": 0.6, "musgo": 0.18})
 		"roca":
-			m = _pbr("Rock030", 3.0, Color(0.62, 0.6, 0.58))
+			m = _desgaste("Rock030", 3.0, Color(0.66, 0.64, 0.62), {"por_plantas": 1.0, "humedad": 0.6, "musgo": 0.15,
+				"chorreones": 0.4, "goteras": 0.4, "saturacion": 0.6})
 		"hormigon":
-			m = _pbr("Plaster007", 2.5, Color(0.42, 0.42, 0.41))
+			m = _desgaste("Concrete036", 2.5, Color(0.5, 0.5, 0.49), {"saturacion": 0.4, "musgo": 0.25})
 		"piedra", "ladrillo":
-			m = _pbr("Rock022", 1.8, Color(0.55, 0.55, 0.54))
+			# sillares viejos con verdín en las juntas (zócalo, chimeneas, escalinata)
+			m = _desgaste("Rock064", 1.9, Color(0.78, 0.78, 0.76), {"saturacion": 0.5, "relieve": 1.4,
+				"suciedad": 0.5, "humedad": 0.55, "chorreones": 0.4, "musgo": 0.3, "cavidad": 0.6})
 		"moldura", "balaustre":
-			m = _sucio(D + "texturas/estuco.png", "Plaster007", 2.5, Color(0.6, 0.6, 0.57))
+			m = _desgaste("PaintedPlaster015", 1.6, Color(0.76, 0.76, 0.74), {"saturacion": 0.4, "relieve": 1.3,
+				"suciedad": 0.7, "humedad": 0.4, "chorreones": 0.6, "musgo": 0.45, "cavidad": 0.5})
 		"techo":
-			m = _sucio(D + "texturas/pizarra.png", "RoofingTiles013A", 2.4, Color(0.62, 0.62, 0.64))
+			# pizarra con musgo en las hiladas que miran al cielo
+			m = _desgaste("RoofingTiles013A", 2.4, Color(0.9, 0.9, 0.95), {"saturacion": 0.55, "relieve": 1.3,
+				"suciedad": 0.6, "humedad": 0.0, "chorreones": 0.3, "musgo": 0.5, "cavidad": 0.5})
 		"madera", "tabla", "contraventana":
-			m = _pbr("Planks037A", 1.6, Color(0.5, 0.5, 0.49))
+			m = _desgaste("Planks037A", 1.6, Color(0.56, 0.55, 0.53), {"saturacion": 0.3, "relieve": 1.2,
+				"suciedad": 0.6, "humedad": 0.3, "chorreones": 0.5, "musgo": 0.2})
 		"escalera", "mueble":
-			m = _pbr("Wood066", 1.2, Color(0.5, 0.47, 0.44), 0.8)
+			# madera vieja con polvo encima
+			m = _desgaste("Wood066", 1.2, Color(0.55, 0.51, 0.47), {"saturacion": 0.55, "relieve": 1.1, "rugosidad": 0.9,
+				"suciedad": 0.6, "humedad": 0.0, "chorreones": 0.0, "musgo": 0.0, "polvo": 0.5, "por_plantas": 1.0})
 		"suelo_porche":
-			m = _pbr("Planks037A", 1.8, Color(0.52, 0.51, 0.49))
+			m = _desgaste("Planks037A", 1.8, Color(0.6, 0.59, 0.57), {"saturacion": 0.35, "relieve": 1.3,
+				"suciedad": 0.75, "humedad": 0.0, "chorreones": 0.0, "musgo": 0.35, "techo": "Planks037A"})
 		"suelo_cocina", "suelo_bano", "suelo_servicio":
-			m = _pbr("Tiles074", 1.6, Color(0.6, 0.6, 0.58), 0.7)
+			m = _desgaste("Tiles140", 1.6, Color(0.78, 0.77, 0.75), {"saturacion": 0.5, "relieve": 1.2,
+				"suciedad": 0.7, "humedad": 0.0, "chorreones": 0.0, "musgo": 0.0, "por_plantas": 1.0,
+				"techo": "Plaster007", "goteras": 0.6})
 		"suelo_tecnico", "suelo_almacen", "suelo_taller", "suelo_contencion":
-			m = _pbr("Plaster007", 2.5, Color(0.36, 0.36, 0.35))
+			m = _desgaste("Concrete047A", 2.5, Color(0.62, 0.62, 0.6), {"saturacion": 0.45, "suciedad": 0.75,
+				"humedad": 0.0, "chorreones": 0.0, "musgo": 0.0, "por_plantas": 1.0, "techo": "Plaster007", "goteras": 0.5})
 		"suelo_tunel", "suelo_ritual", "suelo_sello", "suelo_secreto_sot":
-			m = _pbr("Rock030", 2.5, Color(0.5, 0.48, 0.46))
+			m = _desgaste("Rock030", 2.5, Color(0.55, 0.53, 0.51), {"saturacion": 0.6, "suciedad": 0.6,
+				"humedad": 0.0, "chorreones": 0.0, "musgo": 0.1, "por_plantas": 1.0})
 		"camino":
 			m = _pbr("Ground085", 3.0, Color(0.6, 0.57, 0.52))
 		"hierba":
@@ -189,9 +265,10 @@ func material(clave: String) -> Material:
 			n.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			m = n
 		"metal":
-			m = _pbr("Metal063", 1.0, Color(0.32, 0.32, 0.32), 0.55, 0.6)
+			# hierro forjado comido por el óxido (verja, barandillas)
+			m = _pbr("Rust009", 1.0, Color(0.42, 0.4, 0.38), 0.8, 0.45)
 		"oxido":
-			m = _pbr("Metal063", 1.0, Color(0.42, 0.28, 0.18), 0.85, 0.3)
+			m = _pbr("Rust009", 1.2, Color(0.62, 0.55, 0.5), 0.9, 0.3)
 		"oro":
 			m = _liso(Color(0.5, 0.42, 0.24), 0.35, 0.8)
 		"marmol":
@@ -218,7 +295,10 @@ func material(clave: String) -> Material:
 			m = null
 		_:
 			if clave.begins_with("suelo_"):
-				m = _pbr("WoodFloor051", 2.2, Color(0.5, 0.47, 0.44), 0.8)
+				# tarima vieja con nudos y polvo; por debajo, el techo de yeso de la planta de abajo con cercos de agua
+				m = _desgaste("WoodFloor043", 2.2, Color(0.62, 0.57, 0.52), {"estirar": Vector2(1, 2),
+					"saturacion": 0.5, "relieve": 1.2, "rugosidad": 0.95, "suciedad": 0.8, "humedad": 0.0, "polvo": 0.3,
+					"chorreones": 0.0, "musgo": 0.0, "por_plantas": 1.0, "techo": "Plaster007", "goteras": 0.6})
 			else:
 				m = _liso(Color(0.45, 0.45, 0.44))
 	mats[clave] = m
@@ -246,6 +326,8 @@ func _cargar(grupo: String) -> void:
 		mi.material_override = m
 		var es_veg := grupo == "veg" or clave in ["hojas", "pasto", "hiedra", "luz", "vidrio", "negro"]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if es_veg else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if clave in OS.get_environment("GW_SIN_SOMBRA_DE").split(","):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# choques: los suelos (con sus huecos de escalera), el porche y las piezas de fuera
 		if clave.begins_with("suelo_"):
 			var sh: Shape3D = (mi as MeshInstance3D).mesh.create_trimesh_shape()
@@ -551,7 +633,7 @@ func _entorno() -> void:
 	env.ambient_light_energy = 0.2
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.1
-	env.fog_enabled = true
+	env.fog_enabled = OS.get_environment("GW_SIN_NIEBLA") != "1"
 	env.fog_light_color = Color(0.1, 0.115, 0.15)
 	env.fog_density = 0.04
 	env.fog_height = 1.6
@@ -566,8 +648,10 @@ func _entorno() -> void:
 	luna.light_color = Color(0.62, 0.7, 0.88)
 	luna.light_energy = 0.42
 	luna.rotation_degrees = Vector3(-17, 172, 0)
-	luna.shadow_enabled = true
+	luna.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "2"
 	luna.directional_shadow_max_distance = 50.0
+	luna.shadow_bias = 0.06
+	luna.shadow_normal_bias = 2.5
 	add_child(luna)
 	_cine()
 
@@ -731,7 +815,10 @@ func _jugador() -> void:
 	flash.spot_range = 28.0
 	flash.spot_angle = 26.0
 	flash.spot_attenuation = 0.9
-	flash.shadow_enabled = true
+	flash.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "1"
+	flash.shadow_bias = 0.03
+	flash.shadow_normal_bias = 1.8
+	flash.shadow_blur = 1.4
 	flash.position = Vector3(0.15, -0.2, 0)
 	flash.visible = true
 	player.camera.add_child(flash)
@@ -776,6 +863,9 @@ func _process(delta: float) -> void:
 		_dentro = not lbl_sala.text.begins_with("Fuera")
 	if _vela:
 		_miedo_tick(delta)
+	# bajo tierra la niebla se queda pegada al suelo de cada planta (si no, el sótano y las cámaras salen en una sopa)
+	if player and env:
+		env.fog_height = minf(1.6, player.global_position.y + 1.6)
 
 ## Fotos para revisar a ojo (GW_FOTOS=carpeta; GW_VISTAS="nombre,x,y,z,yaw,pitch,luz;…").
 func _fotos(dir: String) -> void:
@@ -790,7 +880,7 @@ func _fotos(dir: String) -> void:
 		player.set_look(float(c[4]), float(c[5]))
 		flash.visible = c[6] == "1"
 		_rayo_fijo = c.size() > 7 and c[7] == "1"
-		for i in 12:
+		for i in (int(OS.get_environment("GW_ESPERA")) if OS.get_environment("GW_ESPERA") != "" else 12):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(dir.path_join(c[0] + ".jpg"), 0.88)
