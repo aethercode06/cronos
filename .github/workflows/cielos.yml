@@ -1,0 +1,31 @@
+name: Cielos de noche (Poly Haven)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["engine/tools/cielos/**", ".github/workflows/cielos.yml"]
+permissions:
+  contents: write
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: engine/tools/cielos
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow
+      - run: |
+          set +e
+          mkdir -p out
+          python engine/tools/cielos/cielos.py out "$(cat engine/tools/cielos/pedidos.txt)" > out/registro.txt 2>&1
+          cat out/registro.txt | tail -20
+          du -sh out/* >> out/registro.txt
+      - name: Subir a la rama aether-cielos
+        run: |
+          cd out
+          git init -q -b aether-cielos
+          git config user.name "aether-bot"; git config user.email "bot@aethercode.local"
+          git add -A && git commit -q -m "Cielos de noche ($(date -u +%F))"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" aether-cielos
