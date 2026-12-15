@@ -954,6 +954,14 @@ void fragment() {
 	bex.offset_bottom = 66
 	bex.pressed.connect(_explorar)
 	title_box.add_child(bex)
+	# GREYWOOD: la casa nueva para recorrerla (otro juego dentro del mismo APK hasta que tenga el suyo)
+	var bgw := bex.duplicate(0) as Button
+	bgw.text = "GREYWOOD (CASA NUEVA)"
+	bgw.offset_top = 76
+	bgw.offset_bottom = 126
+	bgw.offset_left = -300
+	bgw.pressed.connect(func(): get_tree().change_scene_to_file("res://greywood/greywood.tscn"))
+	title_box.add_child(bgw)
 	# en el título se ve la mansión detrás: fondo más claro y botones más compactos
 	(title_box.get_child(0) as ColorRect).color = Color(0, 0, 0, 0.5)
 	var vbt := title_box.get_child(1) as VBoxContainer
