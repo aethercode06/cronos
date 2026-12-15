@@ -23,6 +23,8 @@ var autotest := false
 var bosque: GwBosque
 var niebla: ZarekNiebla
 var bosque_viejo := false
+var interior: GwInterior
+var con_interior := true
 
 func _ready() -> void:
 	autotest = OS.get_cmdline_user_args().has("--autotest") or OS.get_environment("GW_TEST") != ""
@@ -34,9 +36,16 @@ func _ready() -> void:
 	add_child(cuerpo)
 	var sin := OS.get_environment("GW_SIN").split(",")   # para pruebas: partes que no se cargan
 	bosque_viejo = OS.get_environment("GW_BOSQUE_VIEJO") == "1"
+	con_interior = not "interior" in sin and FileAccess.file_exists(D + "amueblado.json")
 	for g in ["casa", "muebles", "terreno", "veg"]:
 		if not g in sin:
 			_cargar(g)
+	# los muebles de verdad, las luces y los sonidos de dentro (tools/greywood/amueblar.py)
+	if con_interior:
+		interior = GwInterior.new()
+		interior.name = "Interior"
+		add_child(interior)
+		interior.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json")), self)
 	if not "bosque" in sin:
 		_suelo_bosque()
 	if not "hiedra" in sin:
@@ -52,6 +61,10 @@ func _ready() -> void:
 		_n_inst = bosque.arboles_n + bosque.plantas_n
 	_choques()
 	_jugador()
+	if interior and OS.get_environment("GW_SIN_POLVO") == "":
+		interior.crear_polvo(player.camera)
+	if interior and luna:
+		luna.shadow_caster_mask = luna.shadow_caster_mask & ~GwInterior.CAPA_MUEBLES
 	if not bosque_viejo and not "niebla" in sin:
 		niebla = ZarekNiebla.new()
 		niebla.name = "NieblaSuelo"
@@ -77,8 +90,8 @@ func _ready() -> void:
 ## Prueba sin pantalla: pone al jugador en varios sitios (fuera, cada planta, el sótano, las cámaras) y mira que se
 ## quede de pie en el suelo y que la sala sea la esperada; luego le hace subir la escalera principal andando.
 func _prueba() -> void:
-	var sitios := [["fuera", Vector3(2, 0.3, 49), 0.0], ["vestíbulo", Vector3(-0.5, 1.2, 7.0), 0.8], ["salón", Vector3(-7.5, 1.2, 5.0), 0.8],
-		["segunda planta", Vector3(2.2, 4.8, 6.0), 4.4], ["tercera planta", Vector3(2.2, 8.3, -3.0), 7.9], ["sótano", Vector3(-0.5, -2.2, -3.0), -2.6],
+	var sitios := [["fuera", Vector3(2, 0.3, 49), 0.0], ["vestíbulo", Vector3(-0.5, 1.2, 7.0), 0.8], ["salón", Vector3(-6.0, 1.2, 3.4), 0.8],
+		["segunda planta", Vector3(2.2, 4.8, 6.0), 4.4], ["tercera planta", Vector3(-0.5, 8.3, -3.0), 7.9], ["sótano", Vector3(-0.5, -2.2, -3.0), -2.6],
 		["cámaras", Vector3(-0.5, -7.6, -20.0), -8.0], ["porche", Vector3(8, 1.2, 10.5), 0.8]]
 	for s in sitios:
 		player.global_position = s[1]
@@ -358,6 +371,10 @@ func _cargar(grupo: String) -> void:
 		var clave: String = partes[2] if partes.size() >= 3 else String(mi.name)
 		var m := material(clave)
 		if m == null:
+			mi.visible = false
+			continue
+		# la araña de bloques del hueco de la escalera: ahora hay una de verdad
+		if clave == "luz" and grupo == "casa" and con_interior and partes[1] == "L1":
 			mi.visible = false
 			continue
 		if clave == "hiedra" or (clave == "corteza" and grupo == "terreno" and not bosque_viejo):
@@ -827,7 +844,7 @@ func _miedo() -> void:
 	_vela.light_color = Color(1.0, 0.55, 0.25)
 	_vela.light_energy = 1.1
 	_vela.omni_range = 5.0
-	_vela.position = Vector3(8.0, 5.5, 8.2)
+	_vela.position = Vector3(6.9, 5.55, 9.75) if con_interior else Vector3(8.0, 5.5, 8.2)
 	add_child(_vela)
 	# una figura quieta detrás de la ventana del archivo (tercera planta) que mira hacia el camino
 	_figura = MeshInstance3D.new()
@@ -857,9 +874,12 @@ func _miedo_tick(delta: float) -> void:
 	var cubierto := _dentro and not lbl_sala.text.begins_with("Porche")
 	if niebla:
 		niebla.fuerza = move_toward(niebla.fuerza, 0.0 if _dentro else 1.0, delta * 1.5)
-	_amb = move_toward(_amb, AMB_DENTRO if cubierto else AMB_E, delta * 4.0)
+	var amb_dentro := AMB_DENTRO
+	if interior:
+		amb_dentro *= interior.ambiente_de(lbl_sala.text.get_slice(" · ", 0))
+	_amb = move_toward(_amb, amb_dentro if cubierto else AMB_E, delta * (4.0 if absf(_amb - amb_dentro) > 0.5 else 0.6))
 	if OS.get_environment("GW_FOTOS") != "":
-		_amb = AMB_DENTRO if cubierto else AMB_E
+		_amb = amb_dentro if cubierto else AMB_E
 	var t := Time.get_ticks_msec() / 1000.0
 	_vela.light_energy = 1.4 + 0.35 * sin(t * 7.3) + 0.15 * sin(t * 13.1) + (randf() * 0.2 if randf() < 0.1 else 0.0)
 	# rayos: un fogonazo doble, la casa se ve un instante y luego el trueno
@@ -991,7 +1011,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("linterna"):
 		flash.visible = not flash.visible
 	_t_sala -= delta
-	if _t_sala <= 0.0 and player:
+	if (_t_sala <= 0.0 or OS.get_environment("GW_FOTOS") != "") and player:
 		_t_sala = 0.4
 		lbl_sala.text = _donde(player.global_position)
 		if lbl_fps:
@@ -1001,6 +1021,8 @@ func _process(delta: float) -> void:
 		_miedo_tick(delta)
 	if bosque and player:
 		bosque.actualizar(player.global_position, delta, OS.get_environment("GW_FOTOS") != "")
+	if interior and player:
+		interior.actualizar(player.global_position, _dentro, delta, OS.get_environment("GW_FOTOS") != "")
 	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
 	_t_viento += delta
 	var racha := clampf(sin(_t_viento * 0.37) * 0.5 + sin(_t_viento * 1.13 + 1.7) * 0.35 + 0.15, 0.0, 1.0)

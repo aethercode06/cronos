@@ -1,0 +1,580 @@
+## Lo de dentro de la casa de GREYWOOD: los muebles y objetos de verdad (los modelos de Zarek que ya van en el
+## APK), sus choques, las luces de cada sala y los sonidos que tienen un sitio (el reloj, el goteo, el zumbido de
+## una bombilla). Lo coloca tools/greywood/amueblar.py en greywood/amueblado.json.
+##
+## Luces: hay pocas y con sentido (la chimenea encendida, una vela, una bombilla que falla...); el resto de la casa
+## está a oscuras. En el teléfono solo se encienden las más cercanas (cada malla admite 8 luces) y solo las dos más
+## cercanas dan sombra. Los muebles de las plantas que no se ven se esconden.
+class_name GwInterior
+extends Node3D
+
+const PLANTAS := ["-2", "-1", "0", "1", "2"]
+var plantas := {}          # lv -> Node3D con sus piezas
+var luces: Array = []      # {luz, d, halo, nucleo, base, fase, apagada, pivote, bombilla}
+var llamas: Array[Node3D] = []
+var pendulos: Array = []   # {nodo, fase}
+var sonidos: Array = []    # {p, lv, d}
+var ambiente := {}
+var max_luces := 8
+var _t := 0.0
+var _t_sel := 0.0
+var _mats_kit := {}
+var _tex_halo: Texture2D
+var _cuerpo: StaticBody3D
+var movil := false
+var n_piezas := 0
+## piezas pequeñas que se repiten mucho (telarañas, velas, llamas, cubiertos): una MultiMesh por planta
+## Los muebles van en su propia capa: la luna no los dibuja en su mapa de sombras (dentro de casa apenas se notaría
+## y cuesta muchas llamadas); la linterna y las lámparas sí.
+const CAPA_MUEBLES := 1 << 9
+const EN_GRUPO := ["tela", "cirio", "llama", "mesa_puesta"]
+var _llamas_mm: Array = []   # {mm, base: Array[Transform3D]}
+var polvo: GPUParticles3D
+
+func construir(datos: Dictionary, raiz: Node) -> void:
+	movil = ZarekJuego.movil()
+	max_luces = 6 if movil else 8
+	ambiente = datos.get("ambiente", {})
+	for lv in PLANTAS:
+		var n := Node3D.new()
+		n.name = "Planta_" + lv
+		add_child(n)
+		plantas[lv] = n
+	# cargar todos los modelos a la vez (en hilos) y luego ponerlos
+	var rutas := {}
+	for p in datos.get("piezas", []):
+		rutas["res://%s.glb" % String(p["m"])] = true
+	for r in rutas:
+		ResourceLoader.load_threaded_request(r)
+	var escenas := {}
+	for r in rutas:
+		escenas[r] = ResourceLoader.load_threaded_get(r)
+	var grupos := {}
+	for p in datos.get("piezas", []):
+		var ps: PackedScene = escenas.get("res://%s.glb" % String(p["m"]))
+		if ps == null:
+			continue
+		var tag0 := String(p.get("t", ""))
+		if tag0 in EN_GRUPO:
+			var clave := "%s|%s|%s" % [String(p["m"]), String(p["lv"]), tag0]
+			if not grupos.has(clave):
+				grupos[clave] = []
+			var pa0: Array = p["p"]
+			var b := Basis(Vector3.UP, float(p["r"]))
+			if p.has("s"):
+				var s0: Array = p["s"]
+				b = b * Basis.from_scale(Vector3(float(s0[0]), float(s0[1]), float(s0[2])))
+			grupos[clave].append(Transform3D(b, Vector3(float(pa0[0]), float(pa0[1]), float(pa0[2]))))
+			n_piezas += 1
+			continue
+		var n: Node3D = ps.instantiate()
+		var pa: Array = p["p"]
+		n.position = Vector3(float(pa[0]), float(pa[1]), float(pa[2]))
+		n.rotation.y = float(p["r"])
+		if p.has("s"):
+			var s: Array = p["s"]
+			n.scale = Vector3(float(s[0]), float(s[1]), float(s[2]))
+		var padre: Node3D = plantas.get(String(p["lv"]), self)
+		padre.add_child(n)
+		n_piezas += 1
+		var tag := String(p.get("t", ""))
+		var es_kit := String(p["m"]).begins_with("zarek/kit/")
+		_preparar(n, es_kit, tag)
+		if tag == "llama":
+			llamas.append(n)
+		elif tag == "bombilla_pendulo" or tag == "cable":
+			pendulos.append({"nodo": n, "base": n.position, "b0": n.basis})
+	for clave in grupos:
+		var partes := String(clave).split("|")
+		_en_grupo(escenas["res://%s.glb" % partes[0]], grupos[clave], partes[1], partes[0].begins_with("zarek/kit/"), partes[2])
+	_techos(datos.get("techos", {}), raiz)
+	_choques(datos.get("choques", []))
+	if OS.get_environment("GW_SIN_OCLUSORES") == "":
+		_oclusores(datos.get("oclusores", {}))
+	for l in datos.get("luces", []):
+		_luz(l)
+	for s in datos.get("sonidos", []):
+		_sonido(s)
+	print("GREYWOOD interior: %d piezas · %d choques · %d luces · %d sonidos" % [n_piezas, _cuerpo.get_child_count(), luces.size(), sonidos.size()])
+
+## Materiales del kit (llama, cera, mantel...), sombras y distancia de dibujo según el tamaño de cada malla.
+func _preparar(n: Node3D, es_kit: bool, tag: String) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var g := mi as MeshInstance3D
+		if g.mesh == null:
+			continue
+		var ab := g.get_aabb()
+		var esc := n.scale
+		var tam := maxf(ab.size.x * esc.x, maxf(ab.size.y * esc.y, ab.size.z * esc.z))
+		if es_kit:
+			for i in g.mesh.get_surface_count():
+				var mm := g.mesh.surface_get_material(i)
+				var nom := mm.resource_name if mm else ""
+				var km := _mat_kit(nom)
+				if km:
+					g.set_surface_override_material(i, km)
+		g.layers = CAPA_MUEBLES
+		var lejos := 7.0 if tam < 0.35 else (13.0 if tam < 1.0 else 24.0)
+		if not movil:
+			lejos *= 1.35
+		g.visibility_range_end = lejos
+		g.visibility_range_end_margin = 1.0
+		# las lámparas no dan sombra (con la luz dentro de la pantalla, la sombra del borde dibujaba un anillo)
+		if tam < 0.3 or tag in ["llama", "tela", "cable", "mantel", "encima", "arana", "techo", "lampara_fallo", "bombilla", "bombilla_pendulo", "farol", "aplique", "lampara"]:
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if tag == "llama":
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+## Techo de roca de las cámaras (bajo el jardín no había nada encima y se veía el cielo).
+func _techos(d: Dictionary, raiz: Node) -> void:
+	var lista: Array = d.get("v", [])
+	if lista.is_empty():
+		return
+	var v := PackedVector3Array()
+	var nrm := PackedVector3Array()
+	for i in range(0, lista.size(), 3):
+		v.append(Vector3(float(lista[i]), float(lista[i + 1]), float(lista[i + 2])))
+		nrm.append(Vector3.DOWN)
+	var idx := PackedInt32Array()
+	for i in d["i"]:
+		idx.append(int(i))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = nrm
+	arr[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.name = "TechoCamaras"
+	mi.mesh = am
+	if raiz.has_method("material"):
+		mi.material_override = raiz.material("roca")
+	add_child(mi)
+
+## Las copias de un mismo modelo pequeño en una planta, juntas en una MultiMesh (una llamada de dibujo por malla).
+func _en_grupo(ps: PackedScene, trs: Array, lv: String, es_kit: bool, tag: String) -> void:
+	var raiz := ps.instantiate()
+	for mi in raiz.find_children("*", "MeshInstance3D", true, false):
+		var g := mi as MeshInstance3D
+		if g.mesh == null:
+			continue
+		var local := g.transform
+		var nd := g.get_parent()
+		while nd != raiz and nd is Node3D:
+			local = (nd as Node3D).transform * local
+			nd = nd.get_parent()
+		var malla: Mesh = g.mesh
+		if es_kit:
+			malla = g.mesh.duplicate()
+			for i in malla.get_surface_count():
+				var mm0 := malla.surface_get_material(i)
+				var km := _mat_kit(mm0.resource_name if mm0 else "")
+				if km:
+					malla.surface_set_material(i, km)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = malla
+		mm.instance_count = trs.size()
+		var base: Array = []
+		for k in trs.size():
+			var t: Transform3D = trs[k] * local
+			mm.set_instance_transform(k, t)
+			base.append(t)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.layers = CAPA_MUEBLES
+		mmi.name = "Grupo_" + tag
+		(plantas.get(lv, self) as Node3D).add_child(mmi)
+		if tag == "llama":
+			_llamas_mm.append({"mm": mm, "base": base})
+	raiz.free()
+
+## Polvo que flota en el aire: solo se ve donde le da la linterna (o una lámpara).
+func crear_polvo(camara: Camera3D) -> void:
+	polvo = GPUParticles3D.new()
+	polvo.amount = 140 if movil else 220
+	polvo.lifetime = 9.0
+	polvo.preprocess = 9.0
+	polvo.local_coords = false
+	polvo.visibility_aabb = AABB(Vector3(-3, -2, -6), Vector3(6, 4, 7))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(2.2, 1.3, 2.6)
+	pm.direction = Vector3(0, 0.2, 0)
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.005
+	pm.initial_velocity_max = 0.04
+	pm.gravity = Vector3(0, -0.004, 0)
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.4
+	pm.turbulence_noise_speed = Vector3(0.05, 0.02, 0.05)
+	pm.turbulence_influence_min = 0.02
+	pm.turbulence_influence_max = 0.06
+	pm.scale_min = 0.6
+	pm.scale_max = 1.4
+	polvo.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.009, 0.009)
+	var m := StandardMaterial3D.new()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _halo_tex()
+	m.albedo_color = Color(0.85, 0.82, 0.75, 0.75)
+	m.roughness = 1.0
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	q.material = m
+	polvo.draw_pass_1 = q
+	polvo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	polvo.position = Vector3(0, 0, -2.8)
+	camara.add_child(polvo)
+	polvo.emitting = false
+
+func _mat_kit(nom: String) -> Material:
+	if _mats_kit.has(nom):
+		return _mats_kit[nom]
+	var m := StandardMaterial3D.new()
+	match nom:
+		"llama":
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.albedo_color = Color(1.0, 0.7, 0.32)
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.55, 0.18)
+			m.emission_energy_multiplier = 4.0
+		"cera":
+			m.albedo_color = Color(0.78, 0.73, 0.6)
+			m.roughness = 0.55
+		"negro", "oscuro":
+			m.albedo_color = Color(0.05, 0.045, 0.04)
+		"tela":
+			m.albedo_color = Color(0.4, 0.37, 0.32)
+			m.roughness = 1.0
+		"oro", "laton":
+			m.albedo_color = Color(0.45, 0.35, 0.18)
+			m.metallic = 0.75
+			m.roughness = 0.5
+		"porcelana":
+			m.albedo_color = Color(0.72, 0.7, 0.65)
+			m.roughness = 0.3
+		"plata", "metal":
+			m.albedo_color = Color(0.42, 0.42, 0.4)
+			m.metallic = 0.8
+			m.roughness = 0.45
+		"cristal":
+			m.albedo_color = Color(0.75, 0.8, 0.8, 0.25)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.roughness = 0.05
+		"hierro", "oxido":
+			m.albedo_color = Color(0.13, 0.11, 0.1)
+			m.metallic = 0.5
+			m.roughness = 0.8
+		"brasas":
+			m.albedo_color = Color(0.2, 0.05, 0.02)
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.32, 0.06)
+			m.emission_energy_multiplier = 2.6
+		"cimiento", "ceniza":
+			m.albedo_color = Color(0.25, 0.24, 0.23)
+			m.roughness = 1.0
+		"esfera":
+			m.albedo_color = Color(0.7, 0.68, 0.6)
+		"corteza":
+			m.albedo_color = Color(0.2, 0.15, 0.11)
+			m.roughness = 1.0
+		"corte":
+			m.albedo_color = Color(0.45, 0.35, 0.24)
+		"carbon":
+			m.albedo_color = Color(0.04, 0.04, 0.04)
+			m.roughness = 0.75
+		"moldura":
+			m.albedo_color = Color(0.55, 0.53, 0.5)
+		"baquelita":
+			m.albedo_color = Color(0.07, 0.05, 0.04)
+			m.roughness = 0.4
+		"cable":
+			m.albedo_color = Color(0.1, 0.08, 0.07)
+			m.roughness = 0.85
+		"paja":
+			m.albedo_color = Color(0.45, 0.38, 0.22)
+			m.roughness = 1.0
+		_:
+			m = null
+	_mats_kit[nom] = m
+	return m
+
+func _choques(lista: Array) -> void:
+	_cuerpo = StaticBody3D.new()
+	_cuerpo.name = "ChoquesInterior"
+	add_child(_cuerpo)
+	for c in lista:
+		var cs := CollisionShape3D.new()
+		var b := BoxShape3D.new()
+		b.size = Vector3(maxf(0.05, float(c[3])), maxf(0.05, float(c[4])), maxf(0.05, float(c[5])))
+		cs.shape = b
+		cs.position = Vector3(float(c[0]), float(c[1]), float(c[2]))
+		cs.rotation.y = float(c[6])
+		_cuerpo.add_child(cs)
+
+## Muros y suelos como oclusores: lo que queda detrás de una pared o bajo el suelo no se dibuja (por las ventanas
+## sí se ve: los muros llevan sus huecos).
+func _oclusores(por_planta: Dictionary) -> void:
+	for lv in por_planta:
+		var d: Dictionary = por_planta[lv]
+		var v := PackedVector3Array()
+		var lista: Array = d["v"]
+		for i in range(0, lista.size(), 3):
+			v.append(Vector3(float(lista[i]), float(lista[i + 1]), float(lista[i + 2])))
+		var idx := PackedInt32Array()
+		for i in d["i"]:
+			idx.append(int(i))
+		var ao := ArrayOccluder3D.new()
+		ao.set_arrays(v, idx)
+		var oi := OccluderInstance3D.new()
+		oi.name = "Oclusor_" + String(lv)
+		oi.occluder = ao
+		add_child(oi)
+
+func _halo_tex() -> Texture2D:
+	if _tex_halo == null:
+		var s := 64
+		var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+		for y in s:
+			for x in s:
+				var d := Vector2(x - s * 0.5 + 0.5, y - s * 0.5 + 0.5).length() / (s * 0.5)
+				var a := clampf(1.0 - d, 0.0, 1.0)
+				a = a * a * (0.35 + 0.65 * a * a)
+				img.set_pixel(x, y, Color(1, 1, 1, a))
+		_tex_halo = ImageTexture.create_from_image(img)
+	return _tex_halo
+
+func _luz(l: Dictionary) -> void:
+	var o := OmniLight3D.new()
+	var p: Array = l["p"]
+	var c: Array = l["c"]
+	o.position = Vector3(float(p[0]), float(p[1]), float(p[2]))
+	o.light_color = Color(float(c[0]), float(c[1]), float(c[2]))
+	o.light_energy = float(l["e"])
+	o.omni_range = float(l["r"])
+	o.omni_attenuation = 1.6
+	o.shadow_enabled = false
+	o.shadow_bias = 0.06
+	o.shadow_normal_bias = 1.5
+	o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID if movil and RenderingServer.get_current_rendering_method() != "gl_compatibility" else OmniLight3D.SHADOW_CUBE
+	o.light_specular = 0.35
+	o.visible = false
+	add_child(o)
+	var e := {"luz": o, "base": float(l["e"]), "tipo": String(l["tipo"]), "lv": String(l["lv"]), "sombra": int(l.get("sombra", 0)),
+		"fase": randf() * 100.0, "corte": 0.0, "k": 0.0, "sala": String(l.get("sala", ""))}
+	var halo := float(l.get("halo", 0.0))
+	if halo > 0.0:
+		var mi := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(halo * 2.0, halo * 2.0)
+		mi.mesh = q
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.albedo_texture = _halo_tex()
+		m.albedo_color = Color(o.light_color.r, o.light_color.g * 0.95, o.light_color.b * 0.85, 0.6)
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = o.position
+		mi.visibility_range_end = 30.0
+		add_child(mi)
+		e["halo"] = mi
+		# el filamento: un punto que brilla dentro de la bombilla
+		var nu := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.018
+		sm.height = 0.036
+		sm.radial_segments = 8
+		sm.rings = 4
+		nu.mesh = sm
+		var nm := StandardMaterial3D.new()
+		nm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		nm.albedo_color = Color(1.0, 0.8, 0.5)
+		nm.emission_enabled = true
+		nm.emission = Color(1.0, 0.7, 0.35)
+		nm.emission_energy_multiplier = 3.0
+		nu.material_override = nm
+		nu.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		nu.position = o.position
+		if String(l["tipo"]) in ["vela", "fuego", "brasas"]:
+			nu.visible = false
+		add_child(nu)
+		e["nucleo"] = nu
+	if l.has("pivote"):
+		var pv: Array = l["pivote"]
+		e["pivote"] = Vector3(float(pv[0]), float(pv[1]), float(pv[2]))
+		e["pos0"] = o.position
+	luces.append(e)
+
+func _sonido(s: Dictionary) -> void:
+	var a := AudioStreamPlayer3D.new()
+	var st: AudioStream = ZarekSonido.uno(String(s["s"]))
+	if st is AudioStreamOggVorbis:
+		st = st.duplicate()
+		(st as AudioStreamOggVorbis).loop = true
+	elif st is AudioStreamWAV:
+		st = st.duplicate()
+		(st as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+		(st as AudioStreamWAV).loop_end = (st as AudioStreamWAV).data.size() / 2
+	a.stream = st
+	var p: Array = s["p"]
+	a.position = Vector3(float(p[0]), float(p[1]), float(p[2]))
+	a.volume_db = float(s["db"])
+	a.max_distance = float(s["d"])
+	a.unit_size = 2.0
+	a.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+	add_child(a)
+	sonidos.append({"a": a, "lv": String(s["lv"]), "d": float(s["d"])})
+
+## Cuánta luz de ambiente llega a una sala (1 = como en las salas que tienen una luz encendida).
+func ambiente_de(sala: String) -> float:
+	return float(ambiente.get(sala, 0.6))
+
+func planta_de(y: float) -> String:
+	if y < -5.3:
+		return "-2"
+	if y < 0.45:
+		return "-1"
+	if y < 4.1:
+		return "0"
+	if y < 7.6:
+		return "1"
+	return "2"
+
+var _vistas := {}
+## Cada fotograma: qué plantas se ven, qué luces van encendidas (las más cercanas) y cómo tiemblan.
+func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false) -> void:
+	_t += delta
+	_t_sel -= delta
+	if _t_sel <= 0.0 or foto:
+		_t_sel = 0.3
+		var lv := planta_de(pos.y) if dentro else "0"
+		var ver := {lv: true}
+		if not dentro:
+			ver = {"0": true, "1": true, "2": true}
+		else:
+			# junto a una escalera o un hueco se ve la planta de arriba y la de abajo
+			var i := PLANTAS.find(lv)
+			if _cerca_escalera(pos):
+				if i > 0:
+					ver[PLANTAS[i - 1]] = true
+				if i < PLANTAS.size() - 1:
+					ver[PLANTAS[i + 1]] = true
+		_vistas = ver
+		for k in plantas:
+			(plantas[k] as Node3D).visible = ver.has(k)
+		# luces: las más cercanas de las plantas que se ven
+		var cand: Array = []
+		for e in luces:
+			if ver.has(e["lv"]):
+				var d := pos.distance_to((e["luz"] as OmniLight3D).global_position)
+				if e["lv"] != lv:
+					d += 6.0
+				cand.append([d, e])
+		cand.sort_custom(func(a, b): return a[0] < b[0])
+		var on := {}
+		var sombras := 0
+		for k in cand.size():
+			var e: Dictionary = cand[k][1]
+			if k < max_luces and float(cand[k][0]) < 40.0:
+				on[e] = true
+				var con_sombra: bool = sombras < (1 if movil else 2) and int(e["sombra"]) > 0 and float(cand[k][0]) < 14.0 and e["lv"] == lv and dentro
+				(e["luz"] as OmniLight3D).shadow_enabled = con_sombra and OS.get_environment("GW_SIN_SOMBRA") == "" and OS.get_environment("GW_SIN_SOMBRA_LUCES") == ""
+				if con_sombra:
+					sombras += 1
+		for e in luces:
+			e["quiere"] = on.has(e)
+		for s in sonidos:
+			var a: AudioStreamPlayer3D = s["a"]
+			var cerca: bool = ver.has(s["lv"]) and a.global_position.distance_to(pos) < float(s["d"]) + 2.0
+			if cerca and not a.playing:
+				a.play(randf() * 2.0)
+			elif not cerca and a.playing:
+				a.stop()
+	for e in luces:
+		var o: OmniLight3D = e["luz"]
+		var objetivo := 1.0 if e.get("quiere", false) else 0.0
+		e["k"] = objetivo if foto else move_toward(float(e["k"]), objetivo, delta * 2.0)
+		var k: float = e["k"]
+		o.visible = k > 0.01
+		var f := _parpadeo(e, delta)
+		o.light_energy = float(e["base"]) * f * k
+		if e.has("halo"):
+			(e["halo"] as MeshInstance3D).visible = f > 0.15 and (plantas.get(e["lv"]) as Node3D).visible
+			((e["halo"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = 0.55 * clampf(f, 0.0, 1.3)
+		if e.has("nucleo"):
+			var nu := e["nucleo"] as MeshInstance3D
+			if nu.visible or e["tipo"] in ["fallo", "bombilla", "pendulo", "lampara"]:
+				nu.visible = f > 0.15 and (plantas.get(e["lv"]) as Node3D).visible
+		if e.has("pivote"):
+			# la bombilla de la buhardilla se balancea despacio
+			var ang := sin(_t * 1.1) * 0.09 + sin(_t * 0.37) * 0.03
+			var piv: Vector3 = e["pivote"]
+			var rel: Vector3 = (e["pos0"] as Vector3) - piv
+			var r := Basis(Vector3(1, 0, 0.3).normalized(), ang)
+			o.position = piv + r * rel
+			if e.has("halo"):
+				(e["halo"] as MeshInstance3D).position = o.position
+			if e.has("nucleo"):
+				(e["nucleo"] as MeshInstance3D).position = o.position
+			for q in pendulos:
+				var nd: Node3D = q["nodo"]
+				nd.position = piv + r * ((q["base"] as Vector3) - piv)
+				nd.basis = r * (q["b0"] as Basis)
+	# las llamas de las velas tiemblan
+	if fmod(_t, 0.06) < delta:
+		for g in _llamas_mm:
+			var mm: MultiMesh = g["mm"]
+			var base: Array = g["base"]
+			for k in base.size():
+				var t: Transform3D = base[k]
+				mm.set_instance_transform(k, Transform3D(t.basis * Basis.from_scale(Vector3(0.9 + 0.15 * randf(), 0.8 + 0.35 * randf(), 0.9 + 0.15 * randf())), t.origin))
+	if polvo:
+		polvo.emitting = dentro
+
+func _parpadeo(e: Dictionary, delta: float) -> float:
+	var t: float = _t + float(e["fase"])
+	match String(e["tipo"]):
+		"fuego":
+			return 0.78 + 0.14 * sin(t * 9.1) + 0.08 * sin(t * 17.3 + 1.2) + 0.06 * sin(t * 3.3) + randf() * 0.06
+		"vela":
+			return 0.9 + 0.06 * sin(t * 7.3) + 0.04 * sin(t * 13.1) + (randf() * 0.08 if randf() < 0.15 else 0.0)
+		"lampara":
+			return 0.95 + 0.03 * sin(t * 5.0) + 0.02 * sin(t * 11.0)
+		"brasas":
+			return 0.75 + 0.2 * sin(t * 0.9) + 0.06 * sin(t * 4.1)
+		"fallo":
+			# casi siempre encendida; de vez en cuando chisporrotea o se va un momento
+			e["corte"] = float(e["corte"]) - delta
+			if float(e["corte"]) <= -randf_range(3.0, 9.0):
+				e["corte"] = randf_range(0.15, 1.2)
+			if float(e["corte"]) > 0.0:
+				return 0.05 if randf() < 0.6 else randf_range(0.3, 1.0)
+			return 0.92 + 0.05 * sin(t * 50.0)
+		_:
+			return 0.97 + 0.03 * sin(t * 3.0)
+
+var _escaleras: Array = []
+func _cerca_escalera(pos: Vector3) -> bool:
+	if _escaleras.is_empty():
+		var gw := get_parent()
+		for r in gw.datos.get("rampas", []):
+			var a: Array = r["a"]
+			var b: Array = r["b"]
+			_escaleras.append([Vector2(float(a[0]), float(a[1])), Vector2(float(b[0]), float(b[1])), float(r["yA"]), float(r["yB"])])
+	var p2 := Vector2(pos.x, pos.z)
+	for s in _escaleras:
+		var y0 := minf(s[2], s[3]) - 1.0
+		var y1 := maxf(s[2], s[3]) + 2.0
+		if pos.y < y0 or pos.y > y1:
+			continue
+		var q := Geometry2D.get_closest_point_to_segment(p2, s[0], s[1])
+		if q.distance_to(p2) < 7.0:
+			return true
+	return false
