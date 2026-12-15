@@ -1,1 +1,1 @@
-rogland_moonlit_night,moonless_golf,satara_night,dikhololo_night,kloppenheim_02
+kloppenheim_02_puresky,kloppenheim_07_puresky,qwantani_moonrise_puresky,qwantani_night_puresky,qwantani_moon_noon_puresky
