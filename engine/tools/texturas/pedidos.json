@@ -1,1 +1,16 @@
-{"damian": {"ids": ["Carpet014", "Carpet015", "Fabric023", "Fabric069", "Fabric066"], "res": "2K"}}
+{
+ "muro_yeso": {"q": "plaster", "n": 8, "res": "1K"},
+ "muro_pintado": {"q": "painted plaster", "n": 6, "res": "1K"},
+ "muro_hormigon": {"q": "concrete wall", "n": 6, "res": "1K"},
+ "pintura_vieja": {"q": "paint peeling", "n": 5, "res": "1K"},
+ "tejado": {"q": "roofing tiles", "n": 8, "res": "1K"},
+ "piedra": {"q": "stone wall", "n": 6, "res": "1K"},
+ "madera_vieja": {"q": "planks", "n": 6, "res": "1K"},
+ "suelo_madera": {"q": "wood floor", "n": 6, "res": "1K"},
+ "baldosa": {"q": "tiles", "n": 6, "res": "1K"},
+ "papel_pared": {"q": "wallpaper", "n": 4, "res": "1K"},
+ "oxido": {"q": "rust", "n": 4, "res": "1K"},
+ "musgo": {"q": "moss", "n": 4, "res": "1K"},
+ "tierra": {"q": "forest floor", "n": 4, "res": "1K"},
+ "hormigon_suelo": {"q": "concrete floor", "n": 4, "res": "1K"}
+}
