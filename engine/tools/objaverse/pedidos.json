@@ -1,1 +1,114 @@
-[]
+[
+ {
+  "clave": "o_mochila",
+  "uid": "2ad86321197a49feb54b7726743d7fd0",
+  "nombre": "A Backpack For An Adventure",
+  "autor": "thomaslean",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_camara",
+  "uid": "4ffa9ab7cca84a75837102992464cfed",
+  "nombre": "Leica M2",
+  "autor": "nocyde",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_muneca",
+  "uid": "a0a494a8c3db4cc4ad10cb433125fe78",
+  "nombre": "3D Antique Doll",
+  "autor": "nektar.green",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_botiquin",
+  "uid": "96ab80602fc445cab79eae7e864ed050",
+  "nombre": "Vintage First Aid Kit",
+  "autor": "Shorty_Digitan",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_bidon",
+  "uid": "7094fd7efebf4d3cb60f9bbc6cc5e2ee",
+  "nombre": "Old Jerry Can",
+  "autor": "FinleySearle",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_caja_herramientas",
+  "uid": "31b3d48ddc8f4b40a4099647fa016305",
+  "nombre": "Old Tool Box",
+  "autor": "Mark-kon",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_llave_ruedas",
+  "uid": "1deceb5c03d14a2e902d5ff618cc91a6",
+  "nombre": "Tire Iron (Rusted)",
+  "autor": "Planetrix23",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_movil",
+  "uid": "21e953e3d4484aac88ca108da3291b20",
+  "nombre": "SmartPhone",
+  "autor": "shedmon",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_cartera",
+  "uid": "25a75902f3e5446a893b0de552f42862",
+  "nombre": "Old wallet",
+  "autor": "sergey.s.filin",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_llaves_coche",
+  "uid": "38166e32286b4749a2af5274ea97506e",
+  "nombre": "Lost Car Keys (TLOU inspired)",
+  "autor": "dcknights",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_llave_vieja",
+  "uid": "dcf61f79745b47778ad10aa28199df50",
+  "nombre": "Old Key",
+  "autor": "meerschaumdigital",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_vaso_cafe",
+  "uid": "1903f3873e2b44d2b71d37c2fa19f43a",
+  "nombre": "Paper Cup (Unperfect)",
+  "autor": "RoboHoloclone12",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_cenicero",
+  "uid": "e3a5fd374386419680a26a3acaa18728",
+  "nombre": "Vintage Metal Ashtray",
+  "autor": "mattyu",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_cuchillo_sangre",
+  "uid": "01d6d4906ed749329f37c4929a4846aa",
+  "nombre": "A bloody kitchen knife",
+  "autor": "blacksheeptal",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_saco_dormir",
+  "uid": "8098c046310445b6b15c0f1466509e35",
+  "nombre": "Sleeping bag",
+  "autor": "Tactical_Beard",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_foto_rota",
+  "uid": "ebc05087063d480bbc6001bbdc474c80",
+  "nombre": "Ruined Photograph",
+  "autor": "HarlWise",
+  "licencia": "by"
+ }
+]
