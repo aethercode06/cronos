@@ -30,6 +30,8 @@ const CAPA_MUEBLES := 1 << 9
 ## Las lámparas (arañas, colgantes, pantallas) en su capa: las luces de la casa no las dibujan en su sombra (la luz
 ## va dentro de la lámpara y, aunque la malla no dé sombra, el sombreado del renderizador la dejaba a oscuras).
 const CAPA_LAMPARAS := 1 << 10
+## cuánto más fuertes que en amueblado.json van las luces eléctricas
+const LUZ_K := 1.7
 const EN_GRUPO := ["tela", "cirio", "llama", "mesa_puesta"]
 var _llamas_mm: Array = []   # {mm, base: Array[Transform3D]}
 ## electricidad (GwElectricidad): qué circuitos tienen la luz dada y si hay corriente
@@ -380,6 +382,11 @@ func _luz(l: Dictionary) -> void:
 	o.light_energy = float(l["e"])
 	o.omni_range = float(l["r"])
 	o.omni_attenuation = float(l.get("at", 1.6))
+	if l.has("circ"):
+		# las eléctricas alumbran la sala entera (en el teléfono se veían flojas)
+		o.light_energy *= LUZ_K
+		o.omni_range *= 1.25
+		o.omni_attenuation = 0.95
 	o.shadow_enabled = false
 	o.shadow_bias = 0.06
 	o.shadow_normal_bias = 1.5
@@ -388,7 +395,7 @@ func _luz(l: Dictionary) -> void:
 	o.shadow_caster_mask = 0xFFFFFFFF & ~CAPA_LAMPARAS
 	o.visible = false
 	add_child(o)
-	var e := {"luz": o, "base": float(l["e"]), "tipo": String(l["tipo"]), "lv": String(l["lv"]), "sombra": int(l.get("sombra", 0)),
+	var e := {"luz": o, "base": o.light_energy, "tipo": String(l["tipo"]), "lv": String(l["lv"]), "sombra": int(l.get("sombra", 0)),
 		"fase": randf() * 100.0, "corte": 0.0, "k": 0.0, "sala": String(l.get("sala", "")),
 		"elec": l.has("circ"), "circ": String(l.get("circ", "")), "fundida": bool(l.get("fundida", false)), "on": true}
 	var halo := float(l.get("halo", 0.0))
@@ -527,8 +534,8 @@ func ambiente_de(sala: String) -> float:
 	var mejor := 0.0
 	for e in luces:
 		if e["elec"] and e["sala"] == sala and e["on"]:
-			mejor = maxf(mejor, 1.0 if float(e["base"]) >= 1.8 else 0.7)
-	return maxf(base, mejor)
+			mejor = maxf(mejor, 1.7 if float(e["base"]) >= 3.0 else 1.1)
+	return maxf(base * 0.8, mejor)
 
 func planta_de(y: float) -> String:
 	if y < -5.3:
@@ -590,7 +597,9 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 			var e: Dictionary = cand[k][1]
 			if k < max_luces and float(cand[k][0]) < 34.0:
 				on[e] = true
-				var con_sombra: bool = sombras < (1 if movil else 2) and int(e["sombra"]) > 0 and float(cand[k][0]) < 14.0 and e["lv"] == lv and dentro
+				# en el teléfono las lámparas no dan sombra: la de doble paraboloide se rompe con los muros grandes de la
+				# casa (salas enteras a oscuras) y la de cubo cuesta seis pasadas
+				var con_sombra: bool = sombras < (0 if movil else 2) and int(e["sombra"]) > 0 and float(cand[k][0]) < 14.0 and e["lv"] == lv and dentro
 				(e["luz"] as OmniLight3D).shadow_enabled = con_sombra and OS.get_environment("GW_SIN_SOMBRA") == "" and OS.get_environment("GW_SIN_SOMBRA_LUCES") == ""
 				if con_sombra:
 					sombras += 1

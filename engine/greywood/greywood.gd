@@ -753,6 +753,8 @@ var luna: DirectionalLight3D
 const LUNA_E := 0.8
 const AMB_E := 3.5
 const AMB_DENTRO := 0.35   # dentro de la casa no llega la luz del cielo
+const EXP_FUERA := 1.15
+const EXP_DENTRO := 1.55
 const NIEBLA_C := Color(0.11, 0.13, 0.135)
 var cielo_mat: ShaderMaterial
 func _entorno() -> void:
@@ -781,7 +783,7 @@ func _entorno() -> void:
 	env.ambient_light_energy = AMB_E
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if OS.get_environment("GW_REFL") != "0" else Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.15
+	env.tonemap_exposure = EXP_FUERA
 	env.tonemap_white = 6.0
 	# niebla gris verdosa pegada al suelo; lo lejano toma el color del cielo (perspectiva aérea)
 	env.fog_enabled = OS.get_environment("GW_SIN_NIEBLA") != "1"
@@ -912,6 +914,10 @@ func _miedo_tick(delta: float) -> void:
 	if interior:
 		amb_dentro *= interior.ambiente_de(lbl_sala.text.get_slice(" · ", 0))
 	_amb = move_toward(_amb, amb_dentro if cubierto else AMB_E, delta * (4.0 if absf(_amb - amb_dentro) > 0.5 else 0.6))
+	# dentro, el ojo se acostumbra: la exposición sube y las lámparas y la linterna se ven de verdad
+	env.tonemap_exposure = move_toward(env.tonemap_exposure, EXP_DENTRO if cubierto else EXP_FUERA, delta * 0.8)
+	if OS.get_environment("GW_FOTOS") != "":
+		env.tonemap_exposure = EXP_DENTRO if cubierto else EXP_FUERA
 	if OS.get_environment("GW_FOTOS") != "":
 		_amb = amb_dentro if cubierto else AMB_E
 	var t := Time.get_ticks_msec() / 1000.0
@@ -996,10 +1002,10 @@ func _jugador() -> void:
 	flash = SpotLight3D.new()
 	flash.light_color = Color(1.0, 0.95, 0.86)
 	flash.light_energy = FLASH_E
-	flash.spot_range = 40.0
-	flash.spot_angle = 27.0
+	flash.spot_range = 45.0
+	flash.spot_angle = 30.0
 	flash.spot_angle_attenuation = 1.4
-	flash.spot_attenuation = 0.7
+	flash.spot_attenuation = 0.6
 	flash.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "1"
 	flash.shadow_bias = 0.03
 	flash.shadow_normal_bias = 1.8
@@ -1010,7 +1016,7 @@ func _jugador() -> void:
 	flash_halo = SpotLight3D.new()
 	flash_halo.light_color = Color(1.0, 0.93, 0.82)
 	flash_halo.light_energy = HALO_E
-	flash_halo.spot_range = 24.0
+	flash_halo.spot_range = 30.0
 	flash_halo.spot_angle = 52.0
 	flash_halo.spot_angle_attenuation = 0.8
 	flash_halo.spot_attenuation = 1.0
@@ -1119,23 +1125,26 @@ func _process(delta: float) -> void:
 	if player and env:
 		env.fog_height = minf(1.6, player.global_position.y + 1.6)
 
-const FLASH_E := 7.5
-const HALO_E := 1.5
+const FLASH_E := 9.0
+const HALO_E := 2.4
+## fuera la linterna tiene que atravesar la niebla y competir con la luz del cielo
+const FLASH_FUERA := 1.5
 var _d_haz := 10.0
-## De cerca de una pared la linterna la quemaría de blanco: el haz baja con la distancia a lo que alumbra.
+## La linterna: entera salvo pegada a una pared (no la quema de blanco) y más fuerte fuera (niebla y cielo).
 func _linterna_tick() -> void:
 	if not flash or not flash.visible or not player:
 		return
 	var cam := player.camera
 	var o := cam.global_position
-	var q := PhysicsRayQueryParameters3D.create(o, o - cam.global_transform.basis.z * 3.0, 1)
+	var q := PhysicsRayQueryParameters3D.create(o, o - cam.global_transform.basis.z * 8.0, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	var d := 3.0 if hit.is_empty() else o.distance_to(hit["position"])
+	var d := 8.0 if hit.is_empty() else o.distance_to(hit["position"])
 	_d_haz = lerpf(_d_haz, d, 0.25)
-	# lo que llega a la pared va con 1/d²: para que de cerca no queme, la energía baja con d² (a 4 m, entera)
-	var k := clampf(_d_haz * _d_haz / 16.0, 0.07, 1.0)
-	flash.light_energy = FLASH_E * k
-	flash_halo.light_energy = HALO_E * (0.55 + 0.45 * k)
+	# pegada a una pared baja algo para no quemarla de blanco (a 3 m o más, entera; nunca menos de un tercio)
+	var k := clampf(0.35 + 0.65 * (_d_haz - 0.4) / 2.6, 0.35, 1.0)
+	var f := 1.0 if _dentro else FLASH_FUERA
+	flash.light_energy = FLASH_E * k * f
+	flash_halo.light_energy = HALO_E * (0.6 + 0.4 * k) * f
 
 ## Fotos para revisar a ojo (GW_FOTOS=carpeta; GW_VISTAS="nombre,x,y,z,yaw,pitch,luz;…").
 func _fotos(dir: String) -> void:
