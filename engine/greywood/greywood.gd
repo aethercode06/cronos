@@ -36,6 +36,8 @@ var ambiente: GwAmbiente
 var fisica: GwFisica
 var coches: GwCoches
 var terror: GwTerror
+var detalle: GwDetalle
+var bichos: GwBichos
 var registro: GwRegistro
 var post_mat: ShaderMaterial
 var falla_linterna := 0.0   # s que le quedan a la linterna fallando (GwTerror)
@@ -229,6 +231,17 @@ func _ready() -> void:
 		terror.name = "Terror"
 		add_child(terror)
 		terror.construir(self)
+	# las cosas de la gente que vive aquí, y sus animales
+	if interior and terror and not "detalle" in OS.get_environment("GW_SIN").split(","):
+		detalle = GwDetalle.new()
+		detalle.name = "Detalle"
+		add_child(detalle)
+		detalle.construir(self)
+	if not "bichos" in OS.get_environment("GW_SIN").split(","):
+		bichos = GwBichos.new()
+		bichos.name = "Bichos"
+		add_child(bichos)
+		bichos.construir(self)
 	if bosque:
 		await get_tree().process_frame
 		await bosque.crear_impostores()
@@ -468,7 +481,8 @@ func _prueba() -> void:
 	var ok_vida := await _prueba_vida() if vida else true
 	var ok_cf := await _prueba_coches_fisica()
 	var ok_terror := await _prueba_terror() if terror else true
-	ok_cf = ok_cf and ok_terror
+	var ok_vivos := await _prueba_vivos()
+	ok_cf = ok_cf and ok_terror and ok_vivos
 	ok_luz = ok_luz and ok_vida and ok_cf
 	print("GREYWOOD OK" if arriba and arriba3 and ok_sello and ok_luz and ok_hist else "GREYWOOD MAL: escalera %s · tercera %s · sello %s · luz %s · historia %s" % [arriba, arriba3, ok_sello, ok_luz, ok_hist])
 	get_tree().quit()
@@ -1513,6 +1527,8 @@ func _process(delta: float) -> void:
 		madre.tick(delta, lbl_sala.text.get_slice(" · ", 0))
 	if terror and player and not autotest and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_SUCESO") != ""):
 		terror.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
+	if bichos and player and not autotest and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_BICHO") != ""):
+		bichos.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if clima and player:
 		clima.tick(delta, _dentro, player.global_position)
 	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
@@ -1945,6 +1961,41 @@ func _prueba_habitantes() -> bool:
 	var junto_coche := player.global_position.distance_to(Vector3(2.0, 0.2, 49.0)) < 2.0
 	print("GW habitantes: madre aparece %s a %.1f m · se va al alumbrarla %s · Damian persigue %s · atrapa %d · despiertas junto al coche %s" % [aparece, dist_m, se_fue, persigue, damian.atrapadas, junto_coche])
 	return aparece and se_fue and persigue and damian.atrapadas > 0 and junto_coche
+
+## Las cosas nuevas por la casa, el gato (sale, te mira y huye) y los murciélagos de la buhardilla.
+func _prueba_vivos() -> bool:
+	var n_cosas := detalle.puestas if detalle else 0
+	var ok_gato := true
+	var ok_murcis := true
+	if bichos and bichos.gato:
+		player.global_position = Vector3(-11.3, 0.85, 7.6)
+		player.set_look(0.0, 0.0)
+		for i in 10:
+			await get_tree().physics_frame
+		var sale := bichos.salir_gato(player.camera)
+		var pos: Vector3 = bichos.gato.global_position
+		# echarse encima corriendo: sale huyendo
+		player.global_position = pos + (player.global_position - pos).normalized() * 1.2
+		var hacia: Vector3 = pos - player.global_position
+		player.set_look(atan2(-hacia.x, -hacia.z), -0.3)
+		for i in 10:
+			await get_tree().physics_frame
+		for i in 20:
+			bichos.tick(1.0 / 30.0, true, "Salón")
+			await get_tree().process_frame
+		var huyo: bool = bichos.g_estado == "huye" or (bichos.g_estado == "fuera" and bichos.gato.global_position.distance_to(pos) > 0.3)
+		ok_gato = sale and huyo
+		print("GW gato: sale %s · huye %s (%s, se movió %.1f m)" % [sale, huyo, bichos.g_estado, bichos.gato.global_position.distance_to(pos)])
+	if bichos:
+		var hay := bichos.murcis_salen(player.camera)
+		var n := bichos.murcis.size()
+		for i in 220:
+			bichos.tick(1.0 / 30.0, true, "Buhardilla")
+			await get_tree().process_frame
+		ok_murcis = hay and n == 6 and bichos.murcis.is_empty()
+		print("GW murciélagos: salen %s (%d) · se van %s" % [hay, n, bichos.murcis.is_empty()])
+	print("GW detalle: %d cosas · %s" % [n_cosas, "OK" if n_cosas >= 60 else "MAL"])
+	return n_cosas >= 60 and ok_gato and ok_murcis
 
 ## El director del miedo: cada suceso nuevo una vez (en el vestíbulo y alrededores), el teléfono, el clímax; y
 ## registrar un mueble.

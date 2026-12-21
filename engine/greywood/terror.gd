@@ -465,10 +465,12 @@ func linterna(t: float) -> bool:
 ## Un sonido que se corta a los t segundos (los de Zarek duran mucho: el zumbido, 12 s; la caja de música, 30 s).
 func _corto(nombre: String, p: Vector3, db: float, alcance: float, tono: float, t: float) -> void:
 	var s := ZarekSonido.en(self, nombre, p, db, alcance, tono)
+	var w: WeakRef = weakref(s)
 	get_tree().create_timer(t).timeout.connect(func():
-		if is_instance_valid(s):
-			s.stop()
-			s.queue_free())
+		var x = w.get_ref()
+		if x:
+			x.stop()
+			x.queue_free())
 
 # ---------------------------------------------------------------- huellas mojadas que se acercan
 func _huellas_vienen(cam: Camera3D) -> bool:
@@ -660,14 +662,15 @@ func usar(_o: Dictionary) -> void:
 		_sonando = 0.0
 		_contestado = true
 		var p := telefono.global_position + Vector3(0, 0.2, 0)
-		var est := ZarekSonido.en(self, "estatica", p, -10.0, 6.0)
+		var est: WeakRef = weakref(ZarekSonido.en(self, "estatica", p, -10.0, 6.0))
 		get_tree().create_timer(1.6).timeout.connect(func():
 			ZarekSonido.en(self, "aliento", p, -6.0, 5.0, 0.75))
 		get_tree().create_timer(4.0).timeout.connect(func():
 			_corto("caja_musica", p, -16.0, 5.0, 0.9, 3.4))
 		get_tree().create_timer(7.5).timeout.connect(func():
-			if is_instance_valid(est):
-				est.stop()
+			var e = est.get_ref()
+			if e:
+				e.stop()
 			ZarekSonido.en(self, "interruptor", p, -6.0, 6.0, 0.6))
 		juego.aviso("Al otro lado no hay nadie. Solo alguien que respira muy despacio… y, de fondo, una nana.")
 		_susto(0.6)
@@ -716,10 +719,11 @@ func _grifo(pos: Vector3) -> bool:
 		var c := _centro(s)
 		var d := c.distance_to(pos)
 		if d > 3.0 and d < 15.0:
-			var g := ZarekSonido.en(self, "grifo", c + Vector3(0, 1.0, 0), -6.0, 18.0)
+			var g: WeakRef = weakref(ZarekSonido.en(self, "grifo", c + Vector3(0, 1.0, 0), -6.0, 18.0))
 			get_tree().create_timer(_rng.randf_range(6.0, 9.0)).timeout.connect(func():
-				if is_instance_valid(g):
-					g.stop()
+				var x = g.get_ref()
+				if x:
+					x.stop()
 				ZarekSonido.en(self, "goteo", c + Vector3(0, 1.0, 0), -12.0, 10.0))
 			return true
 	return false
