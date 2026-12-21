@@ -1,1 +1,398 @@
-{"_nota": "(vac\u00edo: solo bajar)"}
+{
+ "_nota": "GREYWOOD: objetos de los coches y de la casa (dic 2026)",
+ "mochila": {
+  "k": [
+   "backpack",
+   "rucksack",
+   "school bag",
+   "hiking backpack"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 24,
+  "max_caras": 40000
+ },
+ "camara_foto": {
+  "k": [
+   "film camera",
+   "vintage camera",
+   "old camera",
+   "photo camera",
+   "dslr camera",
+   "35mm camera"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 24,
+  "max_caras": 40000
+ },
+ "mapa_papel": {
+  "k": [
+   "road map",
+   "folded map",
+   "paper map",
+   "map paper"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego",
+   "world map",
+   "globe"
+  ],
+  "n": 18,
+  "max_caras": 20000
+ },
+ "llaves": {
+  "k": [
+   "car keys",
+   "key ring",
+   "keychain",
+   "bunch of keys"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 20000
+ },
+ "cartera": {
+  "k": [
+   "wallet",
+   "leather wallet",
+   "purse"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 20000
+ },
+ "bidon": {
+  "k": [
+   "jerry can",
+   "gas can",
+   "fuel can",
+   "petrol can"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 20000
+ },
+ "herramientas": {
+  "k": [
+   "toolbox",
+   "tool box",
+   "tire iron",
+   "crowbar",
+   "wrench"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 24,
+  "max_caras": 30000
+ },
+ "botiquin": {
+  "k": [
+   "first aid kit",
+   "medical kit",
+   "first-aid"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 20000
+ },
+ "manta": {
+  "k": [
+   "blanket",
+   "folded blanket",
+   "sleeping bag"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 30000
+ },
+ "vaso_cafe": {
+  "k": [
+   "coffee cup",
+   "paper cup",
+   "takeaway cup",
+   "coffee to go"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 10000
+ },
+ "cigarrillos": {
+  "k": [
+   "cigarette pack",
+   "cigarettes",
+   "ashtray"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 10000
+ },
+ "linterna_mano": {
+  "k": [
+   "flashlight",
+   "torch light",
+   "old flashlight"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 15000
+ },
+ "foto_vieja": {
+  "k": [
+   "old photo",
+   "photograph",
+   "polaroid photo",
+   "photo frame vintage"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 10000
+ },
+ "muneca": {
+  "k": [
+   "porcelain doll",
+   "antique doll",
+   "creepy doll",
+   "old doll"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 24,
+  "max_caras": 40000
+ },
+ "cuchillo": {
+  "k": [
+   "kitchen knife",
+   "butcher knife",
+   "cleaver"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 15000
+ },
+ "radio_vieja": {
+  "k": [
+   "old radio",
+   "vintage radio",
+   "antique radio",
+   "transistor radio"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 30000
+ },
+ "telefono_movil": {
+  "k": [
+   "smartphone",
+   "mobile phone",
+   "cell phone",
+   "iphone"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 15000
+ },
+ "jarra": {
+  "k": [
+   "glass bottle",
+   "whiskey bottle",
+   "old bottle",
+   "medicine bottle"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego"
+  ],
+  "n": 18,
+  "max_caras": 10000
+ }
+}
