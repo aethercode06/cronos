@@ -61,7 +61,11 @@ func _bucle(nombre: String, db: float) -> AudioStreamPlayer:
 func tick(delta: float, dentro: bool, pos: Vector3) -> void:
 	lluvia.global_position = pos + Vector3(0, 10.0, 0)
 	lluvia.emitting = not dentro and pos.y > -1.0
-	_snd_fuera.volume_db = move_toward(_snd_fuera.volume_db, -60.0 if dentro else -14.0, delta * 25.0)
+	# con el ambiente, la lluvia de fuera sigue sonando dentro, apagada por los muros (su bus lleva filtro)
+	var fuera_db := -14.0
+	if dentro:
+		fuera_db = -20.0 if juego.get("ambiente") and pos.y > -1.0 else -60.0
+	_snd_fuera.volume_db = move_toward(_snd_fuera.volume_db, fuera_db, delta * 25.0)
 	# dentro: la lluvia en el tejado y los cristales, más fuerte arriba; bajo tierra no se oye
 	var dentro_db := -60.0
 	if dentro and pos.y > -1.0:

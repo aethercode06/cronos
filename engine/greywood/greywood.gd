@@ -32,16 +32,31 @@ var damian: GwDamian
 var madre: GwMadre
 var evan: GwCuerpo
 var clima: GwClima
+var ambiente: GwAmbiente
 var _t_ruido := 0.0
 var flash_halo: SpotLight3D
 var lbl_usar: Label
 var _obj := {}
 var con_interior := true
 
+func _t(que: String) -> void:
+	if OS.get_environment("GW_TIEMPOS") != "":
+		print("GW tiempo %s: %d ms" % [que, Time.get_ticks_msec() - _t0])
+		_t0 = Time.get_ticks_msec()
+
+var _t0 := 0
+
 func _ready() -> void:
+	_t0 = Time.get_ticks_msec()
 	autotest = OS.get_cmdline_user_args().has("--autotest") or OS.get_environment("GW_TEST") != ""
+	# la carga va por pasos con una pantalla delante: hecha de golpe, en el teléfono la imagen se quedaba
+	# congelada en el título (Android la toma por una app colgada). Mientras carga, nada de la escena se mueve.
+	_pantalla_carga()
+	process_mode = Node.PROCESS_MODE_DISABLED
+	await _paso("Abriendo el camino", 0.02)
 	_inputs()
 	datos = JSON.parse_string(FileAccess.get_file_as_string(D + "datos.json"))
+	await _precargar()
 	_entorno()
 	cuerpo = StaticBody3D.new()
 	cuerpo.name = "Choques"
@@ -49,9 +64,13 @@ func _ready() -> void:
 	var sin := OS.get_environment("GW_SIN").split(",")   # para pruebas: partes que no se cargan
 	bosque_viejo = OS.get_environment("GW_BOSQUE_VIEJO") == "1"
 	con_interior = not "interior" in sin and FileAccess.file_exists(D + "amueblado.json")
+	_t("entorno")
+	await _paso("La casa", 0.5)
 	for g in ["casa", "muebles", "terreno", "veg"]:
 		if not g in sin:
 			_cargar(g)
+	_t("modelos")
+	await _paso("Los muebles", 0.6)
 	# los muebles de verdad, las luces y los sonidos de dentro (tools/greywood/amueblar.py)
 	if con_interior:
 		interior = GwInterior.new()
@@ -59,11 +78,14 @@ func _ready() -> void:
 		add_child(interior)
 		var amu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json"))
 		interior.construir(amu, self)
+		_t("interior")
+		await _paso("La luz", 0.66)
 		# la instalación eléctrica: interruptores, lámparas y el general del sótano
 		elec = GwElectricidad.new()
 		elec.name = "Electricidad"
 		add_child(elec)
 		elec.construir(amu, interior)
+		_t("electricidad")
 		# la vida de la casa: bichos, visillos, goteras, vapor, pisadas, sonidos y sucesos
 		if not "vida" in sin:
 			vida = GwVida.new()
@@ -80,6 +102,8 @@ func _ready() -> void:
 				elec.circuitos[cid]["on"] = false
 				interior.circ_on[cid] = false
 			interior.aplicar_estado()
+	_t("vida")
+	await _paso("El bosque", 0.72)
 	if not "bosque" in sin:
 		_suelo_bosque()
 	if not "hiedra" in sin:
@@ -93,20 +117,28 @@ func _ready() -> void:
 		add_child(bosque)
 		bosque.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "bosque.json")), self)
 		_n_inst = bosque.arboles_n + bosque.plantas_n
+	_t("bosque")
+	await _paso("El terreno", 0.8)
 	_choques()
 	if not "exterior" in sin:
 		_exteriores()
+	_t("choques+exterior")
 	_jugador()
+	_t("jugador")
+	await _paso("Las puertas", 0.84)
 	# puertas de verdad (tools/greywood/puertas.py) y lo que se coge, se lee, se mira y donde esconderse
 	if con_interior and not "historia" in sin and FileAccess.file_exists(D + "puertas.json"):
 		puertas = GwPuertas.new()
 		puertas.name = "Puertas"
 		add_child(puertas)
 		puertas.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "puertas.json")), self)
+		_t("puertas")
 		historia = GwHistoria.new()
 		historia.name = "Historia"
 		add_child(historia)
 		historia.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json")), datos, self)
+		_t("historia")
+		await _paso("Los que viven aquí", 0.88)
 		# los que viven en la casa (en las fotos solo si se piden: GW_HABITANTES=1)
 		var fotos := OS.get_environment("GW_FOTOS") != "" and OS.get_environment("GW_HABITANTES") == ""
 		if not "damian" in sin and not fotos:
@@ -119,22 +151,36 @@ func _ready() -> void:
 			madre.name = "Madre"
 			add_child(madre)
 			madre.construir(datos, self)
+	_t("habitantes")
 	# el polvo en el aire se veía en el teléfono como manchas grandes que parpadeaban: solo con GW_POLVO=1
 	if interior and OS.get_environment("GW_POLVO") == "1":
 		interior.crear_polvo(player.camera)
 	if interior and luna:
 		luna.shadow_caster_mask = luna.shadow_caster_mask & ~GwInterior.CAPA_MUEBLES
+	_t("varios")
+	await _paso("Evan", 0.92)
 	# estar dentro: la linterna en la mano, pasos, respiración, latidos; y la lluvia y las corrientes de aire
 	if not "cuerpo" in sin:
 		evan = GwCuerpo.new()
 		evan.name = "Cuerpo"
 		add_child(evan)
 		evan.construir(self, JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json")) if con_interior else {})
+	if not "ambiente" in sin:
+		ambiente = GwAmbiente.new()
+		ambiente.name = "Ambiente"
+		add_child(ambiente)
+		ambiente.construir(self)
 	if not "clima" in sin:
 		clima = GwClima.new()
 		clima.name = "Clima"
 		add_child(clima)
 		clima.construir(self)
+	# los pasos suenan con el eco de la sala; la lluvia de fuera, apagada dentro
+	if ambiente:
+		if evan and evan._snd_paso:
+			evan._snd_paso.bus = GwAmbiente.BUS_SALA
+		if clima and clima._snd_fuera:
+			clima._snd_fuera.bus = GwAmbiente.BUS_FUERA
 	if not bosque_viejo and not "niebla" in sin:
 		niebla = ZarekNiebla.new()
 		niebla.name = "NieblaSuelo"
@@ -146,7 +192,11 @@ func _ready() -> void:
 			nm.set_shader_parameter("luz_luna", 0.1)
 	if not "miedo" in sin:
 		_miedo()
+	_t("cuerpo+clima+niebla+miedo")
 	_ui()
+	# ya está todo: la escena vuelve a moverse (detrás de la pantalla de carga)
+	process_mode = Node.PROCESS_MODE_INHERIT
+	await _paso("El bosque de lejos", 0.95)
 	if historia:
 		await get_tree().physics_frame
 		await get_tree().physics_frame
@@ -154,14 +204,169 @@ func _ready() -> void:
 	if bosque:
 		await get_tree().process_frame
 		await bosque.crear_impostores()
+	_precarga.clear()
+	await _fin_carga()
+	_t("impostores")
 	if OS.get_environment("GW_FOTOS") != "":
 		_fotos(OS.get_environment("GW_FOTOS"))
 		return
 	if not autotest and historia:
 		aviso("Maya lleva tres días sin contestar. La última señal de su móvil venía de esta casa. Tengo que entrar.")
+	if OS.get_environment("GW_OIR") != "":
+		_oir()
+		return
 	if autotest:
 		print("GREYWOOD cargada · choques %d · instancias %d" % [cuerpo.get_child_count(), _n_inst])
 		_prueba()
+
+# ---------------------------------------------------------------- pantalla de carga
+var _carga: CanvasLayer
+var _carga_barra: ColorRect
+var _carga_txt: Label
+var _precarga: Array = []    # lo cargado en hilos se guarda aquí hasta que la escena lo usa
+const FRASES := ["Maya lleva tres días sin contestar.", "La última señal de su móvil venía de esta casa.",
+	"Nadie vive en Greywood desde hace años. Eso dicen.", "Si oyes pasos arriba, no subas corriendo."]
+
+func _pantalla_carga() -> void:
+	_carga = CanvasLayer.new()
+	_carga.layer = 120
+	add_child(_carga)
+	var fondo := ColorRect.new()
+	fondo.color = Color(0.02, 0.025, 0.03)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_carga.add_child(fondo)
+	var t := Label.new()
+	t.text = "GREYWOOD"
+	t.add_theme_font_size_override("font_size", 64)
+	t.add_theme_color_override("font_color", Color(0.72, 0.68, 0.58))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_centrado(t, -400, -150, 800, 80)
+	fondo.add_child(t)
+	var f := Label.new()
+	f.text = FRASES[randi() % FRASES.size()]
+	f.add_theme_font_size_override("font_size", 24)
+	f.add_theme_color_override("font_color", Color(0.6, 0.6, 0.58))
+	f.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_centrado(f, -500, -40, 1000, 40)
+	fondo.add_child(f)
+	var marco := ColorRect.new()
+	marco.color = Color(0.12, 0.12, 0.12)
+	_centrado(marco, -260, 40, 520, 6)
+	fondo.add_child(marco)
+	_carga_barra = ColorRect.new()
+	_carga_barra.color = Color(0.62, 0.55, 0.42)
+	_carga_barra.size = Vector2(0, 6)
+	marco.add_child(_carga_barra)
+	_carga_txt = Label.new()
+	_carga_txt.add_theme_font_size_override("font_size", 20)
+	_carga_txt.add_theme_color_override("font_color", Color(0.45, 0.45, 0.44))
+	_carga_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_centrado(_carga_txt, -300, 60, 600, 30)
+	fondo.add_child(_carga_txt)
+
+## Un control colocado respecto al centro de la pantalla.
+func _centrado(c: Control, x: float, y: float, w: float, h: float) -> void:
+	c.anchor_left = 0.5
+	c.anchor_right = 0.5
+	c.anchor_top = 0.5
+	c.anchor_bottom = 0.5
+	c.offset_left = x
+	c.offset_top = y
+	c.offset_right = x + w
+	c.offset_bottom = y + h
+
+## Un paso de la carga: pone el texto y la barra y deja que se dibuje la pantalla.
+func _paso(txt: String, f: float) -> void:
+	if _carga_txt:
+		_carga_txt.text = txt + "…"
+		_carga_barra.size.x = 520.0 * clampf(f, 0.0, 1.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	# foto de la pantalla de carga (GW_FOTO_CARGA=archivo.jpg): al pasar del 60 %
+	if f > 0.6 and OS.get_environment("GW_FOTO_CARGA") != "" and _carga:
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg(OS.get_environment("GW_FOTO_CARGA"), 0.88)
+		get_tree().quit()
+
+## Los modelos grandes en hilos, sin bloquear la pantalla (la casa, los muebles, Damian y la madre).
+func _precargar() -> void:
+	var rutas := {}
+	for g in ["casa", "muebles", "terreno", "veg"]:
+		rutas[D + "modelos/%s.glb" % g] = true
+	if FileAccess.file_exists(D + "amueblado.json"):
+		var amu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json"))
+		for p in amu.get("piezas", []):
+			rutas["res://%s.glb" % String(p["m"])] = true
+	rutas["res://zarek/modelos/damian.glb"] = true
+	rutas["res://zarek/modelos/elena.glb"] = true
+	var lista: Array = []
+	for r in rutas:
+		if ResourceLoader.exists(r) and ResourceLoader.load_threaded_request(r) == OK:
+			lista.append(r)
+	var n := lista.size()
+	var listos := {}
+	var t0 := Time.get_ticks_msec()
+	while listos.size() < n and Time.get_ticks_msec() - t0 < 120000:
+		for r in lista:
+			if listos.has(r):
+				continue
+			var st := ResourceLoader.load_threaded_get_status(r)
+			if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				listos[r] = true
+				if st == ResourceLoader.THREAD_LOAD_LOADED:
+					_precarga.append(ResourceLoader.load_threaded_get(r))
+		await _paso("Abriendo el camino", 0.02 + 0.46 * float(listos.size()) / maxf(1.0, float(n)))
+
+func _fin_carga() -> void:
+	await _paso("Ya", 1.0)
+	if _carga and (autotest or OS.get_environment("GW_FOTOS") != ""):
+		_carga.queue_free()
+		_carga = null
+	if _carga:
+		var tw := create_tween()
+		tw.tween_property(_carga.get_child(0), "modulate:a", 0.0, 0.8)
+		tw.tween_callback(_carga.queue_free)
+		_carga = null
+
+## Recorrido para oír cada zona (GW_OIR=1): imprime el nivel de cada bus y la reverberación.
+var _t_bienvenida := -1.0
+func _portazo_bienvenida() -> void:
+	if puertas == null:
+		return
+	var d: Dictionary = puertas.por_id("0:-0.5:9")
+	if d.is_empty() or not d.get("abierta", false):
+		return
+	if player.global_position.distance_to(puertas.centro(d)) < 2.5:
+		_t_bienvenida = 2.0   # está en la puerta: espera a que se aparte
+		return
+	puertas.abrir(d, false)
+	ZarekSonido.en(self, "portazo", puertas.centro(d), 4.0, 40.0, 0.85)
+	if evan:
+		evan.asustar(1.0)
+	if interior:
+		interior.parpadear(lbl_sala.text.get_slice(" · ", 0), 1.4)
+
+func _oir() -> void:
+	if ambiente:
+		ambiente.empezar()
+	_fuera_snd.play()
+	_dentro_snd.play()
+	var sitios := [["fuera", Vector3(2, 0.3, 49)], ["porche", Vector3(8, 1.2, 10.5)], ["vestíbulo", Vector3(-0.5, 1.2, 7.0)],
+		["salón", Vector3(-6.0, 1.2, 3.4)], ["segunda planta", Vector3(2.2, 4.8, 6.0)], ["tercera planta", Vector3(-0.5, 8.3, -3.0)],
+		["sótano", Vector3(-0.5, -2.2, -3.0)], ["cámaras", Vector3(-0.5, -7.6, -20.0)]]
+	for st in sitios:
+		player.global_position = st[1]
+		player.velocity = Vector3.ZERO
+		await get_tree().create_timer(6.0).timeout
+		var txt := "GW oír %-15s zona %-8s sala %-18s" % [st[0], ambiente.zona if ambiente else "-", lbl_sala.text]
+		for b in ["Master", "GwFuera", "GwSala"]:
+			var i := AudioServer.get_bus_index(b)
+			if i >= 0:
+				txt += " · %s %.0f dB" % [b, maxf(AudioServer.get_bus_peak_volume_left_db(i, 0), AudioServer.get_bus_peak_volume_right_db(i, 0))]
+		if ambiente:
+			txt += " · tamaño %.1f m · eco %.2f · filtro %.0f Hz" % [ambiente._tam, ambiente._rev.wet, ambiente._lp.cutoff_hz]
+		print(txt)
+	get_tree().quit()
 
 ## Prueba sin pantalla: pone al jugador en varios sitios (fuera, cada planta, el sótano, las cámaras) y mira que se
 ## quede de pie en el suelo y que la sala sea la esperada; luego le hace subir la escalera principal andando.
@@ -942,9 +1147,13 @@ func _snd(nombre: String, db: float, bucle := false) -> AudioStreamPlayer:
 func _miedo() -> void:
 	_fuera_snd = _snd("viento_real", -6.0, true)
 	_dentro_snd = _snd("amb_casa", -60.0, true)
+	if ambiente:
+		_fuera_snd.bus = GwAmbiente.BUS_FUERA
 	if not autotest:
 		_fuera_snd.play()
 		_dentro_snd.play()
+		if ambiente:
+			ambiente.empezar()
 	# luz que tiembla en la ventana del cuarto de Maya (segunda planta): alguien está ahí
 	_vela = OmniLight3D.new()
 	_vela.light_color = Color(1.0, 0.55, 0.25)
@@ -998,7 +1207,9 @@ func _miedo_tick(delta: float) -> void:
 		_t_rayo = randf_range(14.0, 34.0)
 		_rayo = 0.45
 		get_tree().create_timer(randf_range(0.8, 2.6)).timeout.connect(func():
-			var tr := _snd("trueno", -2.0 if not _dentro else -9.0)
+			var tr := _snd("trueno", -1.0 if not _dentro or ambiente else -9.0)
+			if ambiente:
+				tr.bus = GwAmbiente.BUS_FUERA   # dentro se oye apagado por los muros
 			tr.play()
 			tr.finished.connect(tr.queue_free))
 	if _rayo_fijo:
@@ -1020,7 +1231,7 @@ func _miedo_tick(delta: float) -> void:
 		if cielo_mat:
 			cielo_mat.set_shader_parameter("rayo", 0.0)
 	# dentro de la casa: crujidos y el ambiente de la casa; fuera, el viento
-	var obj_f := -6.0 if not _dentro else -22.0
+	var obj_f := -6.0 if not _dentro else (-12.0 if ambiente else -22.0)
 	var obj_d := -60.0 if not _dentro else -8.0
 	_fuera_snd.volume_db = move_toward(_fuera_snd.volume_db, obj_f, delta * 18.0)
 	_dentro_snd.volume_db = move_toward(_dentro_snd.volume_db, obj_d, delta * 18.0)
@@ -1169,6 +1380,8 @@ func _process(delta: float) -> void:
 	if evan and player:
 		evan.tick(delta, historia != null and not historia.escondido.is_empty())
 	_linterna_tick()
+	if ambiente:
+		ambiente.tick(delta)
 	# interruptores, lámparas y el general: lo que hay delante a mano
 	if elec and player:
 		elec.tick(delta)
@@ -1180,6 +1393,14 @@ func _process(delta: float) -> void:
 		if lbl_fps:
 			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second()
 		_dentro = not lbl_sala.text.begins_with("Fuera")
+		# la primera vez que entra de verdad: a los pocos segundos la puerta principal se cierra de golpe detrás
+		if _t_bienvenida < 0.0 and _dentro and not lbl_sala.text.begins_with("Porche") and not autotest and OS.get_environment("GW_FOTOS") == "":
+			_t_bienvenida = 3.5
+	if _t_bienvenida > 0.0:
+		_t_bienvenida -= delta
+		if _t_bienvenida <= 0.0:
+			_t_bienvenida = 0.0
+			_portazo_bienvenida()
 	if _vela:
 		_miedo_tick(delta)
 	if bosque and player:

@@ -45,7 +45,7 @@ var _humos: Array = []      # {nodo, p}
 
 # ---- sonidos y sucesos
 var _t_sonido := 10.0
-var _t_suceso := 55.0
+var _t_suceso := 20.0   # el primero pronto: la casa tiene que notarse viva enseguida
 var _caidos: Array = []
 var _mecedoras: Array = []  # nodos
 var _radio: Node3D
@@ -587,7 +587,7 @@ func _sucesos_tick(pos: Vector3, cam: Camera3D, dentro: bool, sala: String, delt
 	_t_suceso -= delta
 	if _t_suceso > 0.0:
 		return
-	_t_suceso = rng.randf_range(45.0, 95.0)
+	_t_suceso = rng.randf_range(35.0, 75.0)
 	var lista := ["caer", "luces", "sombra", "mecedora", "radio", "pasos", "portazo", "golpes"]
 	if _forzado != "":
 		lista = [_forzado]

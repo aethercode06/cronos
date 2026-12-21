@@ -960,7 +960,13 @@ void fragment() {
 	bgw.offset_top = 76
 	bgw.offset_bottom = 126
 	bgw.offset_left = -300
-	bgw.pressed.connect(func(): get_tree().change_scene_to_file("res://greywood/greywood.tscn"))
+	bgw.pressed.connect(func():
+		# que se note al momento que lo has pulsado (la escena tarda un poco en empezar)
+		bgw.text = "CARGANDO…"
+		bgw.disabled = true
+		await get_tree().process_frame
+		await get_tree().process_frame
+		get_tree().change_scene_to_file("res://greywood/greywood.tscn"))
 	title_box.add_child(bgw)
 	# en el título se ve la mansión detrás: fondo más claro y botones más compactos
 	(title_box.get_child(0) as ColorRect).color = Color(0, 0, 0, 0.5)
