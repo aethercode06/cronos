@@ -1,12 +1,131 @@
 {
- "_nota": "GREYWOOD: piezas que en el plano eran de código (dic 2026)",
- "coche_viejo": {"k": ["abandoned car", "rusty car", "old car wreck", "vintage car rusted", "car wreck", "derelict car"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "toy", "race", "sci-fi", "pixel", "minecraft"], "n": 40, "max_caras": 120000},
- "coche_normal": {"k": ["sedan car", "hatchback car", "station wagon", "old sedan", "family car", "compact car"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "toy", "race", "police", "taxi", "sci-fi", "pixel"], "n": 40, "max_caras": 120000},
- "cobertizo": {"k": ["wooden shed", "old shed", "garden shed", "wooden shack", "abandoned shed", "tool shed"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "toy", "pixel", "minecraft"], "n": 40, "max_caras": 80000},
- "menhir": {"k": ["standing stone", "menhir", "megalith", "stone circle", "monolith rock", "ancient standing stone"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "sci-fi", "pixel"], "n": 40, "max_caras": 60000},
- "lapida": {"k": ["gravestone", "tombstone", "old grave", "headstone", "grave stone"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "toy", "halloween decoration", "pixel"], "n": 40, "max_caras": 40000},
- "altar_piedra": {"k": ["stone altar", "ritual altar", "sacrificial altar", "ancient altar", "occult altar"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "church", "sci-fi", "pixel"], "n": 40, "max_caras": 60000},
- "pedestal": {"k": ["stone pedestal", "stone pillar pedestal", "ancient pedestal", "plinth stone"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "sci-fi", "pixel"], "n": 30, "max_caras": 40000},
- "mascara": {"k": ["horror mask", "leather mask", "creepy mask", "burlap mask", "handmade mask", "scarecrow mask"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "venetian", "gas mask", "pixel", "medical"], "n": 40, "max_caras": 60000},
- "sierra": {"k": ["hand saw", "old saw", "bone saw", "rusty saw", "wood saw"], "no": ["low poly", "lowpoly", "cartoon", "chainsaw", "circular saw", "stylized", "pixel"], "n": 30, "max_caras": 30000}
+ "_nota": "GREYWOOD: coches realistas con interior y puertas separadas (dic 2026)",
+ "coche_interior": {
+  "k": [
+   "car interior",
+   "car with interior",
+   "interior car",
+   "detailed interior",
+   "opening doors",
+   "open doors",
+   "openable doors",
+   "car doors",
+   "rigged car",
+   "full interior"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "race",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "police",
+   "lego",
+   "formula",
+   "kart",
+   "bus",
+   "truck interior only"
+  ],
+  "n": 48,
+  "max_caras": 300000
+ },
+ "coche_clasico": {
+  "k": [
+   "volvo 240",
+   "volvo 740",
+   "crown victoria",
+   "chevrolet caprice",
+   "caprice",
+   "mercedes w123",
+   "w123",
+   "ford taurus",
+   "buick",
+   "oldsmobile",
+   "cadillac",
+   "station wagon",
+   "estate car",
+   "chevrolet impala",
+   "plymouth",
+   "dodge dart",
+   "ford ltd",
+   "lincoln town car",
+   "peugeot 504",
+   "volga"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "race",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "police",
+   "lego",
+   "drift",
+   "tuning",
+   "nascar"
+  ],
+  "n": 48,
+  "max_caras": 300000
+ },
+ "coche_abandonado2": {
+  "k": [
+   "abandoned car",
+   "rusty car",
+   "car wreck",
+   "derelict car",
+   "burnt car",
+   "old rusty car",
+   "abandoned vehicle",
+   "junk car"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "race",
+   "sci-fi",
+   "pixel",
+   "minecraft"
+  ],
+  "n": 48,
+  "max_caras": 300000
+ },
+ "camioneta": {
+  "k": [
+   "pickup truck",
+   "old pickup",
+   "ford f100",
+   "ford f-100",
+   "chevrolet c10",
+   "rusty truck",
+   "farm truck",
+   "old truck"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "race",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "monster truck",
+   "fire truck",
+   "military"
+  ],
+  "n": 36,
+  "max_caras": 300000
+ }
 }
