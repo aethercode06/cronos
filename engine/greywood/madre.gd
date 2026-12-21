@@ -122,6 +122,8 @@ func _aparecer(z: Dictionary, sala: String) -> bool:
 		if anim and anim.has_animation("idle"):
 			anim.play("idle")
 		ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), -4.0, 16.0, 0.85)
+		if juego.get("evan") != null:
+			juego.evan.asustar(1.0)
 		if juego.interior and sala != "":
 			juego.interior.parpadear(sala, 4.0)
 		return true

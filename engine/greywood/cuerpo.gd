@@ -1,0 +1,207 @@
+extends Node
+class_name GwCuerpo
+## Estar dentro del juego: la linterna en la mano de Evan (la de Zarek, ZarekEnMano: abajo a la izquierda, se mece
+## al andar, respira, se recoge pegada a una pared) y la luz sale de su cristal con un poco de retraso y temblor;
+## pasos según el suelo (madera, alfombra, baldosa, piedra, escalón, hierba, barro), tablas que crujen, respiración
+## al correr o cuando algo asusta, latidos con Damian cerca, el ruido al agacharse, y un punto en el centro para
+## saber qué se mira.
+
+var juego: Node
+const FOV := 84.0
+var mano          # ZarekEnMano
+var flash_node: Node3D
+var _t := 0.0
+var _snd_paso: AudioStreamPlayer
+var _snd_resp: AudioStreamPlayer
+var _snd_latido: AudioStreamPlayer
+var _t_corriendo := 0.0
+var _t_resp := 0.0
+var _t_latido := 0.0
+var _miedo := 0.0
+var _agachado := false
+var _alfombras: Array = []    # [centro x, z, medio ancho, medio fondo, giro, y]
+var _salas_t := {}            # nombre de sala -> tipo
+var punto: Control
+
+func construir(j: Node, amu: Dictionary) -> void:
+	juego = j
+	for s in juego.datos.get("salas", []):
+		_salas_t[String(s["n"])] = String(s.get("t", ""))
+	for p in amu.get("piezas", []):
+		if String(p["m"]).ends_with("alfombra_sala"):
+			var sc: Array = p.get("s", [1, 1, 1])
+			var pa: Array = p["p"]
+			_alfombras.append([float(pa[0]), float(pa[2]), float(sc[0]) * 0.5, float(sc[2]) * 0.5, float(p["r"]), float(pa[1])])
+	var pl: AetherPlayerFP = juego.player
+	# campo de visión como el de un ojo: 84° a lo ancho (antes 72° en vertical = ~115° a lo ancho en el
+	# teléfono, como un ojo de pez: todo lejos y pequeño, nada se sentía cerca)
+	pl.camera.keep_aspect = Camera3D.KEEP_WIDTH
+	pl.base_fov = FOV
+	pl.camera.fov = FOV
+	# la linterna en la mano: la luz sale de su cristal
+	mano = ZarekEnMano.crear(juego, null)
+	# con el campo de visión más cerrado la de Zarek se veía enorme y cortada abajo: más lejos y más a la izquierda
+	mano.LINTERNA_P = Vector3(-0.31, -0.22, -0.6)
+	mano.LINTERNA_EJE = Vector3(0.2, 0.12, -1.0)
+	flash_node = Node3D.new()
+	flash_node.name = "Linterna"
+	juego.add_child(flash_node)
+	var f: SpotLight3D = juego.flash
+	f.get_parent().remove_child(f)
+	flash_node.add_child(f)
+	f.position = Vector3.ZERO
+	f.rotation = Vector3.ZERO
+	# la linterna no alumbra lo que llevas en la mano (a medio metro lo quemaba de blanco): lo alumbra una luz suave
+	for l in [f, juego.flash_halo]:
+		(l as Light3D).light_cull_mask = 0xFFFFF & ~(1 << 19)
+	var lm0 := DirectionalLight3D.new()
+	lm0.light_cull_mask = 1 << 19
+	lm0.light_energy = 0.8
+	lm0.light_color = Color(1.0, 0.88, 0.74)
+	lm0.light_specular = 0.15
+	lm0.rotation = Vector3(deg_to_rad(-55), deg_to_rad(-15), 0)
+	pl.camera.add_child(lm0)
+	var lm1 := DirectionalLight3D.new()
+	lm1.light_cull_mask = 1 << 19
+	lm1.light_energy = 0.35
+	lm1.light_color = Color(0.85, 0.87, 0.92)
+	lm1.rotation = Vector3(deg_to_rad(-12), deg_to_rad(8), 0)
+	pl.camera.add_child(lm1)
+	_snd_paso = _reproductor(-14.0)
+	_snd_resp = _reproductor(-12.0)
+	_snd_latido = _reproductor(-60.0)
+	pl.step.connect(_paso)
+	# el punto del centro
+	var capa := CanvasLayer.new()
+	capa.layer = 45
+	juego.add_child(capa)
+	punto = Control.new()
+	punto.set_anchors_preset(Control.PRESET_FULL_RECT)
+	punto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	punto.draw.connect(func():
+		var c := punto.size * 0.5
+		var activo: bool = juego.lbl_usar != null and juego.lbl_usar.text != ""
+		punto.draw_circle(c, 3.2 if activo else 2.0, Color(1.0, 0.95, 0.85, 0.85 if activo else 0.35)))
+	capa.add_child(punto)
+
+func _reproductor(db: float) -> AudioStreamPlayer:
+	var a := AudioStreamPlayer.new()
+	a.volume_db = db
+	add_child(a)
+	return a
+
+## Lo llama greywood cada fotograma (antes de mirar lo que alumbra la linterna).
+func tick(delta: float, escondido: bool) -> void:
+	_t += delta
+	var pl: AetherPlayerFP = juego.player
+	var cam := pl.camera
+	mano.tick(delta)
+	var v := Vector2(pl.velocity.x, pl.velocity.z).length()
+	var corre := pl.running and v > 3.0
+	var mov := clampf(v / 3.0, 0.0, 1.0)
+	var lente: Vector3 = mano.lente()
+	var pos := cam.global_position + cam.global_transform.basis * lente
+	# pegada a una pared o a una puerta, la linterna (que va por delante de los ojos) quedaba al otro lado
+	var q := PhysicsRayQueryParameters3D.create(cam.global_position, pos + (pos - cam.global_position).normalized() * 0.08)
+	q.exclude = [pl.get_rid()]
+	var hp: Dictionary = juego.get_world_3d().direct_space_state.intersect_ray(q)
+	mano.pegada = not hp.is_empty()
+	if mano.pegada:
+		pos = cam.global_position.lerp(hp.position, 0.6)
+	flash_node.global_position = pos
+	# la mano no es una cámara: la luz va con un poco de retraso y un temblor muy leve (más al correr o con miedo)
+	var tiembla := 1.0 + _miedo * 2.5 + (1.5 if corre else 0.0)
+	var temblor := Quaternion(Vector3(1, 0, 0), (sin(_t * 1.7) * 0.004 + sin(_t * 4.3) * 0.0015) * tiembla) * Quaternion(Vector3(0, 1, 0), sin(_t * 1.3 + 1.0) * 0.005 * tiembla)
+	var target := cam.global_transform.basis.get_rotation_quaternion() * temblor
+	flash_node.quaternion = flash_node.quaternion.slerp(target, minf(1.0, delta * 11.0))
+	var atras := flash_node.quaternion.angle_to(target)
+	if atras > deg_to_rad(7.0):
+		flash_node.quaternion = target.slerp(flash_node.quaternion, deg_to_rad(7.0) / atras)
+	mano.raiz.visible = not escondido
+	# respiración: al correr un rato, y cuando algo asusta
+	_t_corriendo = _t_corriendo + delta if corre else maxf(0.0, _t_corriendo - delta * 0.6)
+	_miedo = maxf(0.0, _miedo - delta * 0.12)
+	var damian: Node = juego.get("damian")
+	var cerca := 99.0
+	if damian != null and damian.visible:
+		cerca = damian.global_position.distance_to(pl.global_position)
+		if damian.estado == GwDamian.S.PERSIGUE:
+			_miedo = maxf(_miedo, 1.0)
+		elif cerca < 10.0:
+			_miedo = maxf(_miedo, 0.5)
+	var jadeo := clampf((_t_corriendo - 2.5) / 3.0, 0.0, 1.0)
+	var resp_k := maxf(jadeo, _miedo * 0.8)
+	_t_resp -= delta
+	if resp_k > 0.15 and _t_resp <= 0.0:
+		_t_resp = lerpf(2.2, 0.9, resp_k)
+		_snd_resp.stream = ZarekSonido.uno("aliento")
+		_snd_resp.volume_db = lerpf(-20.0, -8.0, resp_k)
+		_snd_resp.pitch_scale = randf_range(0.95, 1.08)
+		_snd_resp.play()
+	# latidos con Damian cerca o persiguiendo
+	var lat := clampf(1.0 - (cerca - 3.0) / 12.0, 0.0, 1.0) if cerca < 15.0 else 0.0
+	lat = maxf(lat, 0.6 if _miedo > 0.9 else 0.0)
+	_t_latido -= delta
+	if lat > 0.05 and _t_latido <= 0.0:
+		_t_latido = lerpf(1.05, 0.42, lat)
+		_snd_latido.stream = ZarekSonido.uno("latido")
+		_snd_latido.volume_db = lerpf(-24.0, -4.0, lat)
+		_snd_latido.play()
+	# agacharse suena (ropa, rodillas en la madera)
+	if pl.crouching != _agachado:
+		_agachado = pl.crouching
+		ZarekSonido.en(juego, "crujido" if _agachado else "impacto_tela", pl.global_position + Vector3(0, 0.3, 0), -18.0, 6.0, 1.3)
+	if punto:
+		punto.queue_redraw()
+
+## Un susto (lo llaman la madre, los sucesos y Damian al verte): más respiración y temblor un rato.
+func asustar(k := 1.0) -> void:
+	_miedo = maxf(_miedo, k)
+
+func _paso(ruido: float) -> void:
+	var pl: AetherPlayerFP = juego.player
+	var pp := pl.global_position
+	var sala: String = juego.lbl_sala.text.get_slice(" · ", 0)
+	var sup := "madera"
+	var tono := 1.0
+	var t := String(_salas_t.get(sala, ""))
+	if sala.begins_with("Fuera") or sala == "":
+		sup = "hierba"
+	elif t in ["bano", "cocina", "servicio"]:
+		sup = "baldosa"
+	elif pp.y < -0.5 or t in ["tunel", "ritual", "sello", "contencion", "taller", "tecnico"]:
+		sup = "baldosa"
+		tono = 0.82
+	elif t == "porche":
+		sup = "madera"
+		tono = 0.92
+	else:
+		for a in _alfombras:
+			if absf(float(a[5]) - pp.y) > 0.4:
+				continue
+			var dx := pp.x - float(a[0])
+			var dz := pp.z - float(a[1])
+			var r := -float(a[4])
+			var lx := dx * cos(r) - dz * sin(r)
+			var lz := dx * sin(r) + dz * cos(r)
+			if absf(lx) < float(a[2]) and absf(lz) < float(a[3]):
+				sup = "alfombra"
+				break
+	# en una escalera (entre dos plantas)
+	var niv: Dictionary = juego.datos.get("niveles", {})
+	var sobre := 99.0
+	for lv in niv:
+		sobre = minf(sobre, absf(pp.y - float(niv[lv]["y"])))
+	if sobre > 0.3 and not sala.begins_with("Fuera") and pp.y > -7.0:
+		sup = "escalera"
+	if not ZarekSonido.hay("paso_" + sup):
+		sup = "madera"
+	_snd_paso.stream = ZarekSonido.uno("paso_" + sup)
+	_snd_paso.pitch_scale = tono * randf_range(0.93, 1.07)
+	_snd_paso.volume_db = -17.0 + clampf(ruido, 0.0, 8.0) * 1.1
+	_snd_paso.play()
+	# las tablas viejas crujen (más arriba; agachado casi nunca)
+	if sup in ["madera", "escalera", "alfombra"] and not pl.crouching and randf() < (0.16 if pl.running else 0.07):
+		ZarekSonido.en(juego, "crujido", pp + Vector3(0, 0.1, 0), -10.0 if pl.running else -15.0, 12.0, randf_range(0.85, 1.1))
+		if juego.get("damian") != null:
+			juego.damian.oir(pp, 7.0)

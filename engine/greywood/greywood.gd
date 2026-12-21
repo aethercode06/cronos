@@ -30,6 +30,8 @@ var puertas: GwPuertas
 var historia: GwHistoria
 var damian: GwDamian
 var madre: GwMadre
+var evan: GwCuerpo
+var clima: GwClima
 var _t_ruido := 0.0
 var flash_halo: SpotLight3D
 var lbl_usar: Label
@@ -122,6 +124,17 @@ func _ready() -> void:
 		interior.crear_polvo(player.camera)
 	if interior and luna:
 		luna.shadow_caster_mask = luna.shadow_caster_mask & ~GwInterior.CAPA_MUEBLES
+	# estar dentro: la linterna en la mano, pasos, respiración, latidos; y la lluvia y las corrientes de aire
+	if not "cuerpo" in sin:
+		evan = GwCuerpo.new()
+		evan.name = "Cuerpo"
+		add_child(evan)
+		evan.construir(self, JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json")) if con_interior else {})
+	if not "clima" in sin:
+		clima = GwClima.new()
+		clima.name = "Clima"
+		add_child(clima)
+		clima.construir(self)
 	if not bosque_viejo and not "niebla" in sin:
 		niebla = ZarekNiebla.new()
 		niebla.name = "NieblaSuelo"
@@ -807,12 +820,12 @@ func _choques() -> void:
 var env: Environment
 var luna: DirectionalLight3D
 ## Valores de la noche (los rayos parten de aquí y vuelven aquí).
-const LUNA_E := 0.8
-const AMB_E := 3.5
+const LUNA_E := 1.3
+const AMB_E := 6.5
 const AMB_DENTRO := 0.35   # dentro de la casa no llega la luz del cielo
-const EXP_FUERA := 1.15
+const EXP_FUERA := 1.5
 const EXP_DENTRO := 1.55
-const NIEBLA_C := Color(0.11, 0.13, 0.135)
+const NIEBLA_C := Color(0.17, 0.2, 0.215)
 var cielo_mat: ShaderMaterial
 func _entorno() -> void:
 	env = Environment.new()
@@ -845,7 +858,7 @@ func _entorno() -> void:
 	# niebla gris verdosa pegada al suelo; lo lejano toma el color del cielo (perspectiva aérea)
 	env.fog_enabled = OS.get_environment("GW_SIN_NIEBLA") != "1"
 	env.fog_light_color = NIEBLA_C
-	env.fog_density = 0.035
+	env.fog_density = 0.024
 	env.fog_height = 1.6
 	env.fog_height_density = 0.26
 	env.fog_aerial_perspective = float(OS.get_environment("GW_AEREA")) if OS.get_environment("GW_AEREA") != "" else 0.0
@@ -888,7 +901,7 @@ func _cine() -> void:
 	pm.shader = load("res://zarek/post.gdshader")
 	# paleta de terror: sombras frías verdeazuladas, medios grises con un punto enfermizo, luces apagadas
 	pm.set_shader_parameter("saturacion", 0.6)
-	pm.set_shader_parameter("vineta", 0.68)
+	pm.set_shader_parameter("vineta", 0.55)
 	pm.set_shader_parameter("grano", 0.05)
 	pm.set_shader_parameter("contraste", 1.12)
 	pm.set_shader_parameter("tinte_sombras", Color(0.76, 0.92, 1.02))
@@ -1152,6 +1165,9 @@ func _ui() -> void:
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("linterna"):
 		flash.visible = not flash.visible
+		ZarekSonido.en(self, "interruptor", player.camera.global_position, -14.0, 4.0, 1.6)
+	if evan and player:
+		evan.tick(delta, historia != null and not historia.escondido.is_empty())
 	_linterna_tick()
 	# interruptores, lámparas y el general: lo que hay delante a mano
 	if elec and player:
@@ -1181,6 +1197,8 @@ func _process(delta: float) -> void:
 			damian.oir(player.global_position, 13.0)
 	if madre and player and not autotest:
 		madre.tick(delta, lbl_sala.text.get_slice(" · ", 0))
+	if clima and player:
+		clima.tick(delta, _dentro, player.global_position)
 	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
 	_t_viento += delta
 	var racha := clampf(sin(_t_viento * 0.37) * 0.5 + sin(_t_viento * 1.13 + 1.7) * 0.35 + 0.15, 0.0, 1.0)
@@ -1305,8 +1323,9 @@ func _linterna_tick() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	var d := 8.0 if hit.is_empty() else o.distance_to(hit["position"])
 	_d_haz = lerpf(_d_haz, d, 0.25)
-	# pegada a una pared baja algo para no quemarla de blanco (a 3 m o más, entera; nunca menos de un tercio)
-	var k := clampf(0.35 + 0.65 * (_d_haz - 0.4) / 2.6, 0.35, 1.0)
+	# cerca de una pared baja para no quemarla de blanco (a 5 m o más, entera; nunca menos del 30 %):
+	# a 3 m quedaba un círculo blanco sin textura
+	var k := clampf(0.3 + 0.7 * (_d_haz - 0.4) / 4.6, 0.3, 1.0)
 	var f := 1.0 if _dentro else FLASH_FUERA
 	flash.light_energy = FLASH_E * k * f
 	flash_halo.light_energy = HALO_E * (0.6 + 0.4 * k) * f

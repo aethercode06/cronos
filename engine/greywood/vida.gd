@@ -597,6 +597,9 @@ func _sucesos_tick(pos: Vector3, cam: Camera3D, dentro: bool, sala: String, delt
 		if _suceso(s, pos, cam, sala):
 			sucesos_hechos.append(s)
 			print("GW suceso: %s (%s)" % [s, sala])
+			var jg = get_parent()
+			if jg and jg.get("evan") != null:
+				jg.evan.asustar(0.6)
 			return
 	_t_suceso = 12.0   # no se pudo ninguno aquí: se vuelve a intentar pronto
 
