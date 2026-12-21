@@ -75,6 +75,8 @@ func _ready() -> void:
 	for g in ["casa", "muebles", "terreno", "veg"]:
 		if not g in sin:
 			_cargar(g)
+	if not "casa" in sin:
+		_balaustres()
 	_t("modelos")
 	await _paso("Los muebles", 0.6)
 	# los muebles de verdad, las luces y los sonidos de dentro (tools/greywood/amueblar.py)
@@ -555,6 +557,33 @@ func _recorte(tex: String, tinte: Color, corte := 0.45) -> StandardMaterial3D:
 	m.roughness = 1.0
 	return m
 
+## Los balaustres de las escaleras y de las barandillas: los del plano eran gordos, de 8 lados y del color de
+## las molduras (parecían huesos). tools/greywood/balaustres.py los quitó de casa.glb y apuntó dónde iban;
+## aquí van los torneados de Blender (zarek/kit/balaustre.glb, 6 cm) en madera oscura, con su altura.
+func _balaustres() -> void:
+	var ruta := "res://greywood/balaustres.json"
+	var kit := "res://zarek/kit/balaustre.glb"
+	if not FileAccess.file_exists(ruta) or not ResourceLoader.exists(kit):
+		return
+	var lista: Array = JSON.parse_string(FileAccess.get_file_as_string(ruta)).get("balaustres", [])
+	var n: Node3D = (load(kit) as PackedScene).instantiate()
+	var mi: MeshInstance3D = n.find_children("*", "MeshInstance3D", true, false)[0]
+	var malla := mi.mesh
+	n.free()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = malla
+	mm.instance_count = lista.size()
+	for i in lista.size():
+		var b: Array = lista[i]
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(1.0, float(b[3]), 1.0)), Vector3(float(b[0]), float(b[1]), float(b[2]))))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Balaustres"
+	mmi.multimesh = mm
+	mmi.material_override = material("balaustre_madera")
+	add_child(mmi)
+	print("GREYWOOD balaustres: %d torneados" % lista.size())
+
 func material(clave: String) -> Material:
 	if mats.has(clave):
 		return mats[clave]
@@ -672,7 +701,12 @@ func material(clave: String) -> Material:
 		"oro":
 			m = _liso(Color(0.5, 0.42, 0.24), 0.35, 0.8)
 		"marmol":
-			m = _pbr("Marble012", 1.5, Color(0.78, 0.77, 0.74), 0.3)
+			# mármol gris viejo (blanco puro, los cantos de los peldaños parecían tubos)
+			m = _pbr("Marble012", 1.5, Color(0.6, 0.58, 0.55), 0.4)
+		"balaustre_madera":
+			# madera torneada oscura, barnizada y con polvo: la de la escalera y el pasamanos
+			m = _desgaste("Wood066", 0.6, Color(0.42, 0.36, 0.31), {"saturacion": 0.6, "relieve": 0.8, "rugosidad": 0.7,
+				"suciedad": 0.4, "humedad": 0.0, "chorreones": 0.0, "musgo": 0.0, "polvo": 0.35})
 		"marmol_osc":
 			m = _pbr("Marble012", 1.5, Color(0.2, 0.2, 0.2), 0.3)
 		"alfombra":
