@@ -180,3 +180,24 @@ water/water_leak
 household/gas_lamp_flickering
 household/glosing_old_window
 household/sheet_flap_in_large_hall
+# Greywood: sonido envolvente (dic 2026)
+ambiences/fire
+household/wind_drawn_into_fire
+animals/mouse_squeaking
+animals/flies_buzzing_and_circling
+animals/buzzing_fly
+weather/strong_wind
+weather/rumbling_wind
+foley/rustling_leaves
+foley/leaves_rustling_series
+foley/papers_rustling_in_the_wind
+doors/dragging_over_wood_floor_series
+household/kettle_boil
+tools/metal_machine_hum
+weather/rain_water_dripping_fast_hard
+weather/light_rain
+weather/thunder_crack
+weather/rain_on_rooftop
+weather/wind_in_leaves_on_porch
+impacts/hits_on_roof_series
+household/wind_chimes_of_shells
