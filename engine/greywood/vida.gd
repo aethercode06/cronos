@@ -551,7 +551,11 @@ func _sonido(que: String, pos: Vector3, fuerte: bool) -> void:
 				if (c["pos"] as Vector3).distance_to(pos) < 14.0:
 					ZarekSonido.en(self, "viento", c["pos"], -14.0, 14.0, rng.randf_range(0.8, 1.0))
 		"tuberia":
-			ZarekSonido.en(self, "impacto_metal", pos + lado * 3.0 + Vector3(0, 2.4, 0), -16.0, 14.0, rng.randf_range(0.45, 0.6))
+			# el agua que baja por una tubería dentro de la pared (gorgoteo), o un golpe de metal en las cañerías
+			if ZarekSonido.hay("gw_tuberia") and rng.randf() < 0.6:
+				ZarekSonido.en(self, "gw_tuberia", pos + lado * 2.5 + Vector3(0, 1.2, 0), -9.0, 14.0, rng.randf_range(0.85, 1.0))
+			else:
+				ZarekSonido.en(self, "impacto_metal", pos + lado * 3.0 + Vector3(0, 2.4, 0), -16.0, 14.0, rng.randf_range(0.45, 0.6))
 		"pasos_arriba":
 			_pasos(pos + Vector3(0, 3.6, 0) + lado * 2.0, -lado.rotated(Vector3.UP, rng.randf_range(-0.6, 0.6)), 8 if fuerte else 5, -4.0 if fuerte else -11.0)
 		"sotano":

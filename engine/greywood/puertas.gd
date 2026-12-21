@@ -80,6 +80,8 @@ func _hoja(d: Dictionary, h: Dictionary, tipo: String) -> Dictionary:
 	var secreta := String(d["k"]) == "secreta"
 	var cuerpo := AnimatableBody3D.new()
 	cuerpo.sync_to_physics = false
+	# también tapa el sonido (cerrada se oye apagado lo de detrás; abierta, por el hueco)
+	cuerpo.collision_layer = 1 | GwOido.CAPA
 	piv.add_child(cuerpo)
 	var cs := CollisionShape3D.new()
 	var bx := BoxShape3D.new()

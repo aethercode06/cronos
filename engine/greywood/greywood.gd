@@ -13,6 +13,12 @@ var player: AetherPlayerFP
 var touch: AetherTouchFP
 var flash: SpotLight3D
 var cuerpo: StaticBody3D
+## Lo que tapa el sonido (muros, suelos, terreno; las puertas también van en esa capa): una capa propia para los rayos
+## del oído, sin muebles, árboles ni barandillas (GwOido).
+var oido_cuerpo: StaticBody3D
+var oido: GwOido
+## La racha de viento de ahora (0..1): la misma que mueve las plantas; el sonido la sigue (GwAmbiente).
+var racha_viento := 0.0
 var mats := {}
 var ui: CanvasLayer
 var lbl_sala: Label
@@ -69,6 +75,11 @@ func _ready() -> void:
 	cuerpo = StaticBody3D.new()
 	cuerpo.name = "Choques"
 	add_child(cuerpo)
+	oido_cuerpo = StaticBody3D.new()
+	oido_cuerpo.name = "ChoquesOido"
+	oido_cuerpo.collision_layer = GwOido.CAPA
+	oido_cuerpo.collision_mask = 0
+	add_child(oido_cuerpo)
 	var sin := OS.get_environment("GW_SIN").split(",")   # para pruebas: partes que no se cargan
 	bosque_viejo = OS.get_environment("GW_BOSQUE_VIEJO") == "1"
 	con_interior = not "interior" in sin and FileAccess.file_exists(D + "amueblado.json")
@@ -185,6 +196,12 @@ func _ready() -> void:
 		clima.name = "Clima"
 		add_child(clima)
 		clima.construir(self)
+	# el oído: muros, puertas cerradas y suelos apagan lo que suena detrás
+	if ambiente and not "oido" in sin:
+		oido = GwOido.new()
+		oido.name = "Oido"
+		add_child(oido)
+		oido.construir(self)
 	# los pasos suenan con el eco de la sala; la lluvia de fuera, apagada dentro
 	if ambiente:
 		if evan and evan._snd_paso:
@@ -258,6 +275,12 @@ func _ready() -> void:
 		return
 	if autotest:
 		print("GREYWOOD cargada · choques %d · instancias %d" % [cuerpo.get_child_count(), _n_inst])
+		# GW_TEST_SOLO=oido: solo la prueba del oído (para no esperar la prueba entera)
+		if OS.get_environment("GW_TEST_SOLO") == "oido":
+			var bien := await _prueba_oido()
+			print("GREYWOOD OIDO " + ("OK" if bien else "MAL"))
+			get_tree().quit()
+			return
 		_prueba()
 
 # ---------------------------------------------------------------- pantalla de carga
@@ -410,13 +433,33 @@ func _oir() -> void:
 		ambiente.empezar()
 	_fuera_snd.play()
 	_dentro_snd.play()
+	# GW_OIR_WAV=<carpeta>: graba lo que sale por los altavoces en cada sitio (para medir lo ancho que suena)
+	var wav := OS.get_environment("GW_OIR_WAV")
+	var rec: AudioEffectRecord = null
+	if wav != "":
+		DirAccess.make_dir_recursive_absolute(wav)
+		rec = AudioEffectRecord.new()
+		AudioServer.add_bus_effect(0, rec)
+	if OS.get_environment("GW_OIR_PRUEBA") != "":
+		await _oir_prueba(wav)
+		get_tree().quit()
+		return
 	var sitios := [["fuera", Vector3(2, 0.3, 49)], ["porche", Vector3(8, 1.2, 10.5)], ["vestíbulo", Vector3(-0.5, 1.2, 7.0)],
 		["salón", Vector3(-6.0, 1.2, 3.4)], ["segunda planta", Vector3(2.2, 4.8, 6.0)], ["tercera planta", Vector3(-0.5, 8.3, -3.0)],
 		["sótano", Vector3(-0.5, -2.2, -3.0)], ["cámaras", Vector3(-0.5, -7.6, -20.0)]]
 	for st in sitios:
 		player.global_position = st[1]
 		player.velocity = Vector3.ZERO
-		await get_tree().create_timer(6.0).timeout
+		player.set_look(0.0, 0.0)
+		await get_tree().create_timer(3.0).timeout
+		if rec:
+			rec.set_recording_active(true)
+		await get_tree().create_timer(5.0).timeout
+		if rec:
+			rec.set_recording_active(false)
+			var r := rec.get_recording()
+			if r:
+				r.save_to_wav(wav.path_join(String(st[0]).replace(" ", "_") + ".wav"))
 		var txt := "GW oír %-15s zona %-8s sala %-18s" % [st[0], ambiente.zona if ambiente else "-", lbl_sala.text]
 		for b in ["Master", "GwFuera", "GwSala"]:
 			var i := AudioServer.get_bus_index(b)
@@ -425,7 +468,113 @@ func _oir() -> void:
 		if ambiente:
 			txt += " · tamaño %.1f m · eco %.2f · filtro %.0f Hz" % [ambiente._tam, ambiente._rev.wet, ambiente._lp.cutoff_hz]
 		print(txt)
+		# GW_VER_OIDO=1: lo que suena cerca, con los muros que tiene delante
+		if OS.get_environment("GW_VER_OIDO") != "" and oido:
+			var o := player.camera.global_position
+			var w := get_world_3d().direct_space_state
+			for a in find_children("*", "AudioStreamPlayer3D", true, false):
+				var s3 := a as AudioStreamPlayer3D
+				if not s3.playing or s3.has_meta("lecho") or s3.global_position.distance_to(o) > 25.0:
+					continue
+				var nom := s3.stream.resource_path.get_file() if s3.stream else "?"
+				print("    · %-26s %-8s d %4.1f m · muros %d · occ %.2f · corte %5.0f · extra %5.1f dB · vol %5.1f · pos (%.1f, %.1f, %.1f)" % [nom, s3.bus,
+					s3.global_position.distance_to(o), oido.muros_entre(o, s3.global_position, w), float(s3.get_meta("oido_occ", -1.0)),
+					s3.attenuation_filter_cutoff_hz, s3.emission_angle_filter_attenuation_db, s3.volume_db, s3.global_position.x, s3.global_position.y, s3.global_position.z])
 	get_tree().quit()
+
+## Prueba del oído (GW_OIR_PRUEBA=1 con GW_OIR_WAV=<carpeta>): un ruido en varios sitios alrededor de Evan (delante,
+## a cada lado, detrás, tras un muro, en la planta de arriba) grabado solo (su propio bus) para medir cómo llega.
+func _oir_prueba(wav: String) -> void:
+	if AudioServer.get_bus_index("GwPrueba") == -1:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, "GwPrueba")
+		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	var bi := AudioServer.get_bus_index("GwPrueba")
+	var rec := AudioEffectRecord.new()
+	AudioServer.add_bus_effect(bi, rec)
+	# ruido blanco de 2 s en bucle
+	var n := 88200
+	var datos := PackedByteArray()
+	datos.resize(n * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in n:
+		datos.encode_s16(i * 2, int(rng.randf_range(-1.0, 1.0) * 9000.0))
+	var st := AudioStreamWAV.new()
+	st.format = AudioStreamWAV.FORMAT_16_BITS
+	st.mix_rate = 44100
+	st.stereo = false
+	st.data = datos
+	st.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	st.loop_end = n
+	var a := AudioStreamPlayer3D.new()
+	a.stream = st
+	a.bus = "GwPrueba"
+	a.unit_size = 3.0
+	a.max_distance = 30.0
+	a.set_meta("seco", true)
+	add_child(a)
+	# primero fuera, en el jardín (sin muros cerca): delante, a los lados, detrás
+	player.global_position = Vector3(2, 0.3, 49)
+	player.velocity = Vector3.ZERO
+	player.set_look(0.0, 0.0)
+	await get_tree().create_timer(1.5).timeout
+	var cam := player.camera
+	var o := cam.global_position
+	# (detrás un poco ladeado: justo en el eje el truco del ángulo de emisión no se aplica)
+	var casos0 := [["delante", o + Vector3(0.05, 0, -3)], ["izquierda", o + Vector3(-3, 0, 0.05)], ["derecha", o + Vector3(3, 0, 0.05)],
+		["detras", o + Vector3(0.05, -0.02, 3)], ["izq45", o + Vector3(-2.1, 0, -2.1)]]
+	for c in casos0:
+		await _oir_caso(a, rec, wav, c, cam, o)
+	# luego en el salón: tras un muro, lo mismo de lejos sin muro, y en la planta de arriba
+	player.global_position = Vector3(-6.0, 1.2, 3.4)
+	player.velocity = Vector3.ZERO
+	player.set_look(0.0, 0.0)
+	await get_tree().create_timer(1.5).timeout
+	o = cam.global_position
+	# un muro cerca: el primer rumbo con pared a 1-5 m; detrás de él (y lo mismo de lejos sin muro, para comparar)
+	var w := get_world_3d().direct_space_state
+	var tras := Vector3.INF
+	var libre := Vector3.INF
+	var dist := 4.0
+	for k in 16:
+		var ang := TAU * k / 16.0
+		var dir := Vector3(sin(ang), 0, cos(ang))
+		var h := w.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + dir * 6.0, GwOido.CAPA))
+		if not h.is_empty() and tras == Vector3.INF and o.distance_to(h.position) > 1.2:
+			dist = o.distance_to(h.position) + 1.3
+			tras = o + dir * dist
+	for k in 16:
+		var ang := TAU * k / 16.0
+		var dir := Vector3(sin(ang), 0, cos(ang))
+		var h2 := w.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + dir * (dist + 0.5), GwOido.CAPA))
+		if h2.is_empty():
+			libre = o + dir * dist
+			break
+	var casos := [["arriba", o + Vector3(0.05, 3.7, 0.04)]]
+	if tras != Vector3.INF:
+		casos.append(["tras_muro", tras])
+	if libre != Vector3.INF:
+		casos.append(["sin_muro", libre])
+	for c in casos:
+		await _oir_caso(a, rec, wav, c, cam, o)
+
+func _oir_caso(a: AudioStreamPlayer3D, rec: AudioEffectRecord, wav: String, c: Array, cam: Camera3D, o: Vector3) -> void:
+	a.global_position = c[1]
+	a.play()
+	await get_tree().create_timer(0.9).timeout
+	rec.set_recording_active(true)
+	await get_tree().create_timer(1.6).timeout
+	rec.set_recording_active(false)
+	a.stop()
+	var r := rec.get_recording()
+	if r:
+		r.save_to_wav(wav.path_join("prueba_" + String(c[0]) + ".wav"))
+	var loc: Vector3 = cam.global_transform.basis.inverse() * ((c[1] as Vector3) - o)
+	print("GW oído prueba %-10s local (%.1f, %.1f, %.1f) · muros %d · corte %.0f Hz · extra %.1f dB · unidad %.2f" % [c[0], loc.x, loc.y, loc.z,
+		oido.muros_entre(o, c[1], get_world_3d().direct_space_state) if oido else -1,
+		a.attenuation_filter_cutoff_hz, a.emission_angle_filter_attenuation_db if a.emission_angle_enabled else 0.0, a.unit_size])
+	await get_tree().create_timer(0.3).timeout
 
 ## Prueba sin pantalla: pone al jugador en varios sitios (fuera, cada planta, el sótano, las cámaras) y mira que se
 ## quede de pie en el suelo y que la sala sea la esperada; luego le hace subir la escalera principal andando.
@@ -482,7 +631,8 @@ func _prueba() -> void:
 	var ok_cf := await _prueba_coches_fisica()
 	var ok_terror := await _prueba_terror() if terror else true
 	var ok_vivos := await _prueba_vivos()
-	ok_cf = ok_cf and ok_terror and ok_vivos
+	var ok_oido := await _prueba_oido()
+	ok_cf = ok_cf and ok_terror and ok_vivos and ok_oido
 	ok_luz = ok_luz and ok_vida and ok_cf
 	print("GREYWOOD OK" if arriba and arriba3 and ok_sello and ok_luz and ok_hist else "GREYWOOD MAL: escalera %s · tercera %s · sello %s · luz %s · historia %s" % [arriba, arriba3, ok_sello, ok_luz, ok_hist])
 	get_tree().quit()
@@ -791,6 +941,10 @@ func _cargar(grupo: String) -> void:
 				var cs := CollisionShape3D.new()
 				cs.shape = sh
 				cuerpo.add_child(cs)
+				# el suelo de una planta es el techo de la de abajo: tapa el sonido
+				var co := CollisionShape3D.new()
+				co.shape = sh
+				oido_cuerpo.add_child(co)
 
 ## Hiedra: muchas ramas con hojas pegadas a cada muro de fuera, desde el suelo hasta una altura que cambia
 ## (más densa abajo, rota y estrecha arriba); en la chimenea del salón también.
@@ -1018,21 +1172,26 @@ func _instancias() -> void:
 				cuerpo.add_child(cs)
 
 # ---------------------------------------------------------------- choques
-func _caja(centro: Vector3, tam: Vector3, b := Basis.IDENTITY) -> void:
+func _caja(centro: Vector3, tam: Vector3, b := Basis.IDENTITY, oido_ := false) -> void:
 	var cs := CollisionShape3D.new()
 	var bx := BoxShape3D.new()
 	bx.size = tam
 	cs.shape = bx
 	cs.transform = Transform3D(b, centro)
 	cuerpo.add_child(cs)
+	if oido_ and oido_cuerpo:
+		var co := CollisionShape3D.new()
+		co.shape = bx
+		co.transform = cs.transform
+		oido_cuerpo.add_child(co)
 
-func _muro(p: Vector2, q: Vector2, y0: float, y1: float, t: float) -> void:
+func _muro(p: Vector2, q: Vector2, y0: float, y1: float, t: float, oido_ := false) -> void:
 	var d := q - p
 	var L := d.length()
 	if L < 0.05:
 		return
 	var b := Basis(Vector3.UP, -atan2(d.y, d.x))
-	_caja(Vector3((p.x + q.x) / 2, (y0 + y1) / 2, (p.y + q.y) / 2), Vector3(L, y1 - y0, maxf(t, 0.12)), b)
+	_caja(Vector3((p.x + q.x) / 2, (y0 + y1) / 2, (p.y + q.y) / 2), Vector3(L, y1 - y0, maxf(t, 0.12)), b, oido_)
 
 func _rampa(a: Vector2, b: Vector2, ancho: float, ya: float, yb: float) -> void:
 	var d := b - a
@@ -1057,12 +1216,12 @@ func _choques() -> void:
 	# el suelo de fuera y los límites del mapa
 	# (en losas: bajo la casa está el sótano y al oeste sale la trampilla, así que ahí el terreno tiene huecos)
 	for r in [[-210, -210, 210, -9.6], [-210, 9.6, 210, 210], [-210, -9.6, -17.0, 9.6], [13.6, -9.6, 210, 9.6], [-17.0, -9.6, -13.6, -6.8], [-17.0, -5.2, -13.6, 9.6]]:
-		_caja(Vector3((r[0] + r[2]) / 2.0, -0.25, (r[1] + r[3]) / 2.0), Vector3(r[2] - r[0], 0.5, r[3] - r[1]))
+		_caja(Vector3((r[0] + r[2]) / 2.0, -0.25, (r[1] + r[3]) / 2.0), Vector3(r[2] - r[0], 0.5, r[3] - r[1]), Basis.IDENTITY, true)
 	for s in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
 		_caja(s * 205.0 + Vector3(0, 5, 0), Vector3(2 if s.x != 0 else 420, 10, 2 if s.z != 0 else 420))
 	# muros de cada planta (ya con los huecos de las puertas)
 	for m in datos.get("muros", []):
-		_muro(Vector2(m[1], m[2]), Vector2(m[3], m[4]), float(m[6]), float(m[6]) + float(m[7]), float(m[5]))
+		_muro(Vector2(m[1], m[2]), Vector2(m[3], m[4]), float(m[6]), float(m[6]) + float(m[7]), float(m[5]), true)
 	# escaleras como rampas, rellanos, escalones de fuera
 	for r in datos.get("rampas", []):
 		_rampa(_v2(r["a"]), _v2(r["b"]), float(r["ancho"]), float(r["yA"]), float(r["yB"]))
@@ -1070,7 +1229,7 @@ func _choques() -> void:
 		var a := _v2(r["a"])
 		var b := _v2(r["b"])
 		var y := float(r["y"])
-		_caja(Vector3((a.x + b.x) / 2, y - 0.1, (a.y + b.y) / 2), Vector3(absf(b.x - a.x), 0.2, absf(b.y - a.y)))
+		_caja(Vector3((a.x + b.x) / 2, y - 0.1, (a.y + b.y) / 2), Vector3(absf(b.x - a.x), 0.2, absf(b.y - a.y)), Basis.IDENTITY, true)
 	_rampa(Vector2(-0.5, 13.85), Vector2(-0.5, 12.0), 3.2, 0.0, 0.8)     # escalinata de la entrada
 	_rampa(Vector2(17.85, 0.0), Vector2(16.0, 0.0), 1.8, 0.0, 0.8)        # escalones del porche este
 	_rampa(Vector2(-0.5, -13.35), Vector2(-0.5, -11.5), 2.2, 0.0, 0.8)    # porche trasero
@@ -1219,7 +1378,7 @@ var _t_rayo := 14.0
 var _t_viento := 0.0
 var _rayo := 0.0
 var _t_crujido := 9.0
-var _fuera_snd: AudioStreamPlayer
+var _fuera_snd: GwLecho
 var _dentro_snd: AudioStreamPlayer
 var _vela: OmniLight3D
 var _figura: Node3D
@@ -1241,7 +1400,8 @@ func _snd(nombre: String, db: float, bucle := false) -> AudioStreamPlayer:
 	return p
 
 func _miedo() -> void:
-	_fuera_snd = _snd("viento_real", -6.0, true)
+	# el viento de fuera: la grabación es estéreo pero con los dos lados iguales (mono): alrededor, como los demás fondos
+	_fuera_snd = GwLecho.crear(self, "viento_real", "Master", -6.0)
 	_dentro_snd = _snd("amb_casa", -60.0, true)
 	if ambiente:
 		_fuera_snd.bus = GwAmbiente.BUS_FUERA
@@ -1310,10 +1470,13 @@ func _miedo_tick(delta: float) -> void:
 	if _t_rayo <= 0.0:
 		_t_rayo = randf_range(14.0, 34.0)
 		_rayo = 0.45
-		get_tree().create_timer(randf_range(0.8, 2.6)).timeout.connect(func():
-			var tr := _snd("trueno", -1.0 if not _dentro or ambiente else -9.0)
+		var cerca := randf() < 0.3
+		get_tree().create_timer(randf_range(0.35, 0.8) if cerca else randf_range(0.8, 2.6)).timeout.connect(func():
 			if ambiente:
-				tr.bus = GwAmbiente.BUS_FUERA   # dentro se oye apagado por los muros
+				# desde un lado del cielo, rodando hacia el otro; dentro, apagado por los muros
+				ambiente.trueno("gw_trueno_cerca" if cerca and ZarekSonido.hay("gw_trueno_cerca") else "trueno", 0.0 if cerca else -1.0)
+				return
+			var tr := _snd("trueno", -1.0 if not _dentro else -9.0)
 			tr.play()
 			tr.finished.connect(tr.queue_free))
 	if _rayo_fijo:
@@ -1489,6 +1652,8 @@ func _process(delta: float) -> void:
 	_linterna_tick()
 	if ambiente:
 		ambiente.tick(delta)
+	if oido and player:
+		oido.tick(delta)
 	# interruptores, lámparas y el general: lo que hay delante a mano
 	if elec and player:
 		elec.tick(delta)
@@ -1534,6 +1699,7 @@ func _process(delta: float) -> void:
 	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
 	_t_viento += delta
 	var racha := clampf(sin(_t_viento * 0.37) * 0.5 + sin(_t_viento * 1.13 + 1.7) * 0.35 + 0.15, 0.0, 1.0)
+	racha_viento = racha
 	RenderingServer.global_shader_parameter_set("viento", Vector4(0.8, 0.6, 0.45 + 0.25 * sin(_t_viento * 0.11), racha))
 	# bajo tierra la niebla se queda pegada al suelo de cada planta (si no, el sótano y las cámaras salen en una sopa)
 	if player and env:
@@ -1963,6 +2129,96 @@ func _prueba_habitantes() -> bool:
 	return aparece and se_fue and persigue and damian.atrapadas > 0 and junto_coche
 
 ## Las cosas nuevas por la casa, el gato (sale, te mira y huye) y los murciélagos de la buhardilla.
+## El oído: en el salón el fuego no tiene muros delante y la planta de arriba sí; una puerta cerrada tapa y abierta
+## no; suenan ventanas cercanas y la chimenea; los fondos van a los lados de la cabeza; lo que se mueve alrededor
+## (ráfaga, cuervos, ratones en la pared, arrastre arriba, trueno) sale sin errores.
+func _prueba_oido() -> bool:
+	if oido == null or ambiente == null:
+		return true
+	var w := get_world_3d().direct_space_state
+	player.global_position = Vector3(-6.0, 1.2, 3.4)
+	player.velocity = Vector3.ZERO
+	player.set_look(0.0, 0.0)
+	for i in 15:
+		await get_tree().physics_frame
+	var cam := player.camera
+	var o := cam.global_position
+	var m_sala := oido.muros_entre(o, Vector3(-12.6, 1.55, 4.6), w)
+	var m_arriba := oido.muros_entre(o, o + Vector3(0.05, 3.7, 0.04), w)
+	# una puerta normal cerca: cerrada tapa, abierta no
+	var ok_puerta := false
+	var txt_puerta := "sin puerta"
+	if puertas:
+		var mejor := {}
+		var bd := 99.0
+		for d in puertas.puertas:
+			if String(d["k"]) in ["secreta", "blindada", "principal"] or not (d.get("cerrojo", {}) as Dictionary).is_empty():
+				continue
+			var c: Vector3 = puertas.centro(d)
+			if absf(c.y - 1.0) < 2.0 and c.distance_to(o) < bd:
+				bd = c.distance_to(o)
+				mejor = d
+		if not mejor.is_empty():
+			var c: Vector3 = puertas.centro(mejor)
+			var dirh: Vector3 = mejor["nodos"][0]["dir"]
+			var nrm := dirh.cross(Vector3.UP).normalized()
+			var a1 := c + nrm * 1.3
+			var b1 := c - nrm * 1.3
+			a1.y = c.y
+			b1.y = c.y
+			puertas.abrir(mejor, false)
+			await get_tree().create_timer(1.4).timeout
+			for i in 4:
+				await get_tree().physics_frame
+			var cerrada := oido.muros_entre(a1, b1, w)
+			puertas.abrir(mejor, true, a1)
+			await get_tree().create_timer(1.4).timeout
+			for i in 4:
+				await get_tree().physics_frame
+			var abierta := oido.muros_entre(a1, b1, w)
+			ok_puerta = cerrada >= 1 and abierta == 0
+			txt_puerta = "%s cerrada %d · abierta %d" % [String(mejor.get("id", "?")), cerrada, abierta]
+	# ventanas, chimenea y fondos (en el salón, tras un momento)
+	await get_tree().create_timer(1.5).timeout
+	var ventanas := 0
+	for h in ambiente._v_huecos:
+		if (h["a"] as AudioStreamPlayer3D).playing:
+			ventanas += 1
+	var fuego := false
+	for f in ambiente._fuentes:
+		var fa: AudioStreamPlayer3D = f["a"]
+		if fa.playing and String(fa.name).contains("fuego"):
+			fuego = true
+	var lecho: GwLecho = ambiente._capas.get("bosque")
+	var ok_lecho := false
+	if lecho:
+		# en la prueba los fondos no se ponen en marcha solos (sin sonido de fondo durante las pruebas)
+		if not lecho.playing:
+			lecho.play()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var p0: Vector3 = lecho._ps[0].global_position
+		var p1: Vector3 = lecho._ps[1].global_position
+		var medio := (p0 + p1) * 0.5
+		ok_lecho = absf(p0.distance_to(p1) - 6.0) < 0.2 and Vector2(medio.x - o.x, medio.z - o.z).length() < 0.2 and (p1 - p0).normalized().dot(cam.global_basis.x) > 0.95
+	# lo que se mueve
+	var antes := find_children("*", "AudioStreamPlayer3D", true, false).size()
+	ambiente.racha(o, cam, false)
+	ambiente.en_las_paredes(o)
+	ambiente.arrastre_arriba(o)
+	ambiente.trueno("trueno", -1.0)
+	ambiente.cuervos_pasan(o)
+	await get_tree().create_timer(1.2).timeout
+	var nuevos := find_children("*", "AudioStreamPlayer3D", true, false).size() - antes
+	var pan_ok := true
+	for a in find_children("*", "AudioStreamPlayer3D", true, false):
+		if (a as AudioStreamPlayer3D).panning_strength > 2.0:
+			pan_ok = false
+	var ok := m_sala == 0 and m_arriba >= 1 and ok_puerta and ventanas >= 1 and fuego and ok_lecho and nuevos >= 3 and pan_ok
+	print("GW oído: fuego sin muros %s · arriba tapado %s · puerta %s (%s) · ventanas %d · chimenea %s · fondos a los lados %s · nuevos %d · panorámica ≤2 %s · %s" % [
+		m_sala == 0, m_arriba >= 1, ok_puerta, txt_puerta, ventanas, fuego, ok_lecho, nuevos, pan_ok, "OK" if ok else "MAL"])
+	return ok
+
 func _prueba_vivos() -> bool:
 	var n_cosas := detalle.puestas if detalle else 0
 	var ok_gato := true

@@ -6,8 +6,8 @@ class_name GwClima
 
 var juego: Node
 var lluvia: GPUParticles3D
-var _snd_fuera: AudioStreamPlayer
-var _snd_dentro: AudioStreamPlayer
+var _snd_fuera: GwLecho
+var _snd_dentro: GwLecho
 var _t_corriente := 18.0
 var _rng := RandomNumberGenerator.new()
 
@@ -42,34 +42,31 @@ func construir(j: Node) -> void:
 	lluvia.draw_pass_1 = qm
 	lluvia.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(lluvia)
-	_snd_fuera = _bucle("lluvia", -14.0)
-	_snd_dentro = _bucle("lluvia_dentro", -60.0)
+	# la lluvia de fuera (la grabación vieja, «lluvia», casi no se oía: 34 dB por debajo de las demás) y la de dentro,
+	# las dos alrededor de Evan (GwLecho) y no en medio de la cabeza
+	_snd_fuera = GwLecho.crear(self, "gw_lluvia_fina" if ZarekSonido.hay("gw_lluvia_fina") else "lluvia", "Master", FUERA_DB)
+	_snd_dentro = GwLecho.crear(self, "lluvia_dentro", "Master", -60.0, 1.6)
+	_snd_fuera.play()
+	_snd_dentro.play()
 
-func _bucle(nombre: String, db: float) -> AudioStreamPlayer:
-	var a := AudioStreamPlayer.new()
-	a.volume_db = db
-	add_child(a)
-	if ZarekSonido.hay(nombre):
-		var st: AudioStream = ZarekSonido.uno(nombre).duplicate()
-		if st is AudioStreamOggVorbis:
-			(st as AudioStreamOggVorbis).loop = true
-		a.stream = st
-		a.play()
-	return a
+const FUERA_DB := -11.0
 
 ## Lo llama greywood cada fotograma.
 func tick(delta: float, dentro: bool, pos: Vector3) -> void:
 	lluvia.global_position = pos + Vector3(0, 10.0, 0)
 	lluvia.emitting = not dentro and pos.y > -1.0
 	# con el ambiente, la lluvia de fuera sigue sonando dentro, apagada por los muros (su bus lleva filtro)
-	var fuera_db := -14.0
+	var fuera_db := FUERA_DB
 	if dentro:
-		fuera_db = -20.0 if juego.get("ambiente") and pos.y > -1.0 else -60.0
+		fuera_db = FUERA_DB - 5.0 if juego.get("ambiente") and pos.y > -1.0 else -60.0
+	elif pos.y < -1.0:
+		fuera_db = -60.0
 	_snd_fuera.volume_db = move_toward(_snd_fuera.volume_db, fuera_db, delta * 25.0)
-	# dentro: la lluvia en el tejado y los cristales, más fuerte arriba; bajo tierra no se oye
+	# dentro: la lluvia en el tejado, más fuerte arriba (la de los cristales suena en cada ventana, con su sitio);
+	# bajo tierra no se oye
 	var dentro_db := -60.0
 	if dentro and pos.y > -1.0:
-		dentro_db = -20.0 if pos.y > 7.0 else (-24.0 if pos.y > 3.5 else -28.0)
+		dentro_db = -22.0 if pos.y > 7.0 else (-27.0 if pos.y > 3.5 else -31.0)
 	_snd_dentro.volume_db = move_toward(_snd_dentro.volume_db, dentro_db, delta * 25.0)
 	if not dentro:
 		return

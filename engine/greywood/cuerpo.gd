@@ -11,7 +11,8 @@ const FOV := 84.0
 var mano          # ZarekEnMano
 var flash_node: Node3D
 var _t := 0.0
-var _snd_paso: AudioStreamPlayer
+var _snd_paso: AudioStreamPlayer3D
+var _pie := 1.0               # el pie que pisa: -1 izquierdo, 1 derecho (el paso suena un poco hacia ese lado)
 var _snd_resp: AudioStreamPlayer
 var _snd_latido: AudioStreamPlayer
 var _t_corriendo := 0.0
@@ -67,7 +68,17 @@ func construir(j: Node, amu: Dictionary) -> void:
 	lm1.light_color = Color(0.85, 0.87, 0.92)
 	lm1.rotation = Vector3(deg_to_rad(-12), deg_to_rad(8), 0)
 	pl.camera.add_child(lm1)
-	_snd_paso = _reproductor(-14.0)
+	# los pasos suenan abajo y un poco hacia el pie que pisa (izquierda, derecha, izquierda…)
+	_snd_paso = AudioStreamPlayer3D.new()
+	_snd_paso.volume_db = -11.0
+	_snd_paso.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	_snd_paso.attenuation_filter_db = 0.0
+	_snd_paso.max_distance = 0.0
+	_snd_paso.panning_strength = 1.3
+	_snd_paso.max_db = 6.0
+	_snd_paso.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
+	_snd_paso.set_meta("lecho", true)
+	add_child(_snd_paso)
 	_snd_resp = _reproductor(-12.0)
 	_snd_latido = _reproductor(-60.0)
 	pl.step.connect(_paso)
@@ -131,11 +142,14 @@ func tick(delta: float, escondido: bool) -> void:
 			_miedo = maxf(_miedo, 0.5)
 	var jadeo := clampf((_t_corriendo - 2.5) / 3.0, 0.0, 1.0)
 	var resp_k := maxf(jadeo, _miedo * 0.8)
+	# escondido en un armario la respiración se oye siempre, cerca y encerrada (lo de fuera llega amortiguado)
+	if escondido:
+		resp_k = maxf(resp_k, 0.25)
 	_t_resp -= delta
 	if resp_k > 0.15 and _t_resp <= 0.0:
 		_t_resp = lerpf(2.2, 0.9, resp_k)
 		_snd_resp.stream = ZarekSonido.uno("aliento")
-		_snd_resp.volume_db = lerpf(-20.0, -8.0, resp_k)
+		_snd_resp.volume_db = lerpf(-20.0, -8.0, resp_k) + (4.0 if escondido else 0.0)
 		_snd_resp.pitch_scale = randf_range(0.95, 1.08)
 		_snd_resp.play()
 	# latidos con Damian cerca o persiguiendo
@@ -198,7 +212,19 @@ func _paso(ruido: float) -> void:
 		sup = "madera"
 	_snd_paso.stream = ZarekSonido.uno("paso_" + sup)
 	_snd_paso.pitch_scale = tono * randf_range(0.93, 1.07)
-	_snd_paso.volume_db = -17.0 + clampf(ruido, 0.0, 8.0) * 1.1
+	# +3 dB: un sonido 3D casi delante sale 3 dB más bajo por cada lado que uno normal (medido)
+	_snd_paso.volume_db = -14.0 + clampf(ruido, 0.0, 8.0) * 1.1
+	_pie = -_pie
+	var cam := pl.camera
+	var dcha := cam.global_basis.x
+	dcha.y = 0.0
+	dcha = dcha.normalized() if dcha.length_squared() > 0.001 else Vector3.RIGHT
+	var fr := -cam.global_basis.z
+	fr.y = 0.0
+	fr = fr.normalized() if fr.length_squared() > 0.001 else Vector3.FORWARD
+	# Godot no mira la altura al repartir entre los oídos: el punto va algo por delante para que el lado se note poco
+	# (unos 2-3 dB, medido con tests/gw_panoramica.tscn)
+	_snd_paso.global_position = cam.global_position + dcha * (0.22 * _pie) + fr * 0.55 + Vector3(0, -1.25, 0)
 	_snd_paso.play()
 	# las tablas viejas crujen (más arriba; agachado casi nunca)
 	if sup in ["madera", "escalera", "alfombra"] and not pl.crouching and randf() < (0.16 if pl.running else 0.07):
