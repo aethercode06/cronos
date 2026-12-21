@@ -902,10 +902,9 @@ func material(clave: String) -> Material:
 				"suciedad": 0.4, "humedad": 0.0, "chorreones": 0.0, "musgo": 0.0, "polvo": 0.35})
 		"marmol_osc":
 			m = _pbr("Marble012", 1.5, Color(0.2, 0.2, 0.2), 0.3)
-		"alfombra":
-			m = _liso(Color(0.26, 0.09, 0.09))
-		"alfombra_escalera":
-			# la alfombra de las escaleras: lana tejida granate, gastada, con polvo en las huellas
+		"alfombra", "alfombra_escalera":
+			# la alfombra de las escaleras (también la de la bajada al sótano, que era un color liso y con la linterna
+			# salía rosa): lana tejida granate, gastada, con polvo en las huellas
 			m = _pbr("Fabric085", 0.3, Color(0.3, 0.07, 0.065), 1.0)
 		"tela":
 			m = _pbr("Fabric028", 1.0, Color(0.36, 0.28, 0.27))
@@ -1100,14 +1099,9 @@ func _malla_matorral() -> ArrayMesh:
 
 func _suelo_bosque() -> void:
 	var p := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(440, 440)
-	pm.subdivide_width = 40
-	pm.subdivide_depth = 40
-	p.mesh = pm
+	p.mesh = _malla_suelo()
 	p.position.y = -0.01
-	# el suelo no da sombra: pasa por encima del sótano (el plano no tiene hueco) y las bombillas del sótano, que cuelgan
-	# entre el plano y su techo, dejaban la sala entera a oscuras con sus sombras
+	# el suelo no da sombra: las bombillas del sótano cuelgan más abajo y sus sombras dejaban la sala a oscuras
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# hojarasca podrida, barro y manchas de musgo; con la máscara, también el claro (hierba muerta) y los caminos
 	# (barro y tierra con piedras), con bordes difuminados e irregulares
@@ -1117,6 +1111,71 @@ func _suelo_bosque() -> void:
 		p.material_override = _suelo("ScatteredLeaves009", "Ground085", "Ground037", 0.25, Color(0.5, 0.47, 0.42),
 			Color(0.4, 0.37, 0.34), Color(0.4, 0.44, 0.35), 0.34, 0.26)
 	add_child(p)
+
+## El plano del suelo de fuera (440 m, en losas de 11 m como el PlaneMesh de antes) con un hueco donde está la casa y
+## en la trampilla del pasadizo: el plano iba de punta a punta a la altura del suelo de fuera y por el hueco de la
+## escalera del sótano se veía hierba a media bajada (y se atravesaba). El hueco va 30 cm por dentro de la fachada
+## (bajo los muros: desde fuera no se ve el borde). Cerca de la casa las losas se parten en trozos de 1 m recortados.
+func _malla_suelo() -> ArrayMesh:
+	var huecos: Array[PackedVector2Array] = []
+	var cont := PackedVector2Array()
+	for q in datos.get("contorno", {}).get("0", []):
+		cont.append(Vector2(float(q[0]), float(q[1])))
+	if cont.size() >= 3:
+		for pg in Geometry2D.offset_polygon(cont, -0.3):
+			huecos.append(pg)
+	# la trampilla del pasadizo: el tejadillo de tablas de terreno.glb va de x -16,93 a -13,67 y de z -6,85 a -5,15
+	huecos.append(PackedVector2Array([Vector2(-16.85, -6.78), Vector2(-13.75, -6.78), Vector2(-13.75, -5.22), Vector2(-16.85, -5.22)]))
+	var caja := Rect2()
+	var primera := true
+	for h in huecos:
+		for q in h:
+			caja = Rect2(q, Vector2.ZERO) if primera else caja.expand(q)
+			primera = false
+	caja = caja.grow(1.0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	st.set_tangent(Plane(1, 0, 0, 1))
+	var L := 220.0
+	var paso := 11.0
+	for i in 40:
+		for k in 40:
+			var r := Rect2(-L + i * paso, -L + k * paso, paso, paso)
+			if not r.intersects(caja):
+				_trozo_suelo(st, [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+				continue
+			for a in int(paso):
+				for b in int(paso):
+					var c := Rect2(r.position + Vector2(a, b), Vector2.ONE)
+					var pols: Array = [PackedVector2Array([c.position, Vector2(c.end.x, c.position.y), c.end, Vector2(c.position.x, c.end.y)])]
+					for h in huecos:
+						var siguen: Array = []
+						for pg in pols:
+							siguen.append_array(Geometry2D.clip_polygons(pg, h))
+						pols = siguen
+					for pg in pols:
+						_trozo_suelo(st, pg)
+	return st.commit()
+
+## Un trozo del suelo (polígono en x, z) en triángulos que miran arriba.
+func _trozo_suelo(st: SurfaceTool, pg) -> void:
+	var pts := PackedVector2Array(pg)
+	if pts.size() < 3:
+		return
+	var tri := Geometry2D.triangulate_polygon(pts)
+	for t in range(0, tri.size(), 3):
+		var a := Vector3(pts[tri[t]].x, 0.0, pts[tri[t]].y)
+		var b := Vector3(pts[tri[t + 1]].x, 0.0, pts[tri[t + 1]].y)
+		var c := Vector3(pts[tri[t + 2]].x, 0.0, pts[tri[t + 2]].y)
+		# Godot dibuja la cara de delante en el sentido de las agujas del reloj: (b - a) × (c - a) hacia abajo
+		if (b - a).cross(c - a).y > 0.0:
+			var x := b
+			b = c
+			c = x
+		st.add_vertex(a)
+		st.add_vertex(b)
+		st.add_vertex(c)
 
 ## El suelo de fuera de una pieza (greywood/suelo_mezcla.gdshader): hojarasca, barro, hierba muerta y tierra seca,
 ## mezclados según la máscara (distancia al borde del camino y del claro) con ruido y por alturas.

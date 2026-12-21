@@ -283,6 +283,13 @@ func _crear_cortinas(indices: Array) -> void:
 		piv.add_child(n)
 		n.global_transform = gt
 		var eje := n.global_transform.basis.x.normalized()
+		# hacia dónde se mueve la parte de abajo con un ángulo positivo: solo se puede mecer hacia la sala, nunca
+		# hacia la pared (se metía en el muro)
+		var dentro := n.global_transform.basis.z
+		dentro.y = 0.0
+		dentro = dentro.normalized()
+		var abajo := Vector3(0, -1, 0)
+		var signo := 1.0 if (Basis(eje, 0.1) * abajo - abajo).dot(dentro) > 0.0 else -1.0
 		# visillo viejo: amarillento, sucio y algo transparente (el modelo salía blanco, como una sábana)
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
 			var g := mi as MeshInstance3D
@@ -298,7 +305,7 @@ func _crear_cortinas(indices: Array) -> void:
 				m.roughness = 1.0
 				m.emission_enabled = false
 				g.set_surface_override_material(i, m)
-		_cortinas.append({"piv": piv, "eje": eje, "fase": rng.randf() * TAU, "k": rng.randf_range(0.6, 1.3), "pos": piv.global_position})
+		_cortinas.append({"piv": piv, "eje": eje, "signo": signo, "fase": rng.randf() * TAU, "k": rng.randf_range(0.6, 1.3), "pos": piv.global_position})
 
 func _cortinas_tick(pos: Vector3, delta: float) -> void:
 	# rachas de corriente: la casa tiene cristales rotos
@@ -311,7 +318,10 @@ func _cortinas_tick(pos: Vector3, delta: float) -> void:
 		if d > 16.0 or not piv.is_visible_in_tree():
 			continue
 		var k: float = c["k"]
-		var ang := (0.025 + 0.11 * r) * k * sin(_t * (1.3 + 0.4 * k) + float(c["fase"])) + 0.05 * r * k
+		# de 0 (cuelga recta) a ~0,1 rad hacia la sala (unos 25 cm abajo): un visillo con corriente, sin chocar con lo
+		# que haya delante ni volver hacia la pared
+		var ola := 0.5 + 0.5 * sin(_t * (1.3 + 0.4 * k) + float(c["fase"]))
+		var ang := float(c["signo"]) * k * (0.012 + 0.05 * r * ola + 0.012 * r)
 		piv.basis = Basis(c["eje"], ang)
 		if antes < 0.75 and r >= 0.75 and d < 6.0 and rng.randf() < 0.5:
 			ZarekSonido.en(self, "cortina", c["pos"] - Vector3(0, 1.0, 0), -14.0, 10.0, rng.randf_range(0.8, 1.0))
