@@ -1,34 +1,12 @@
 {
- "_nota": "puertas reales de madera para la casa de Zarek (dic 2026)",
- "puertas": {
-  "k": [
-   "wooden door",
-   "old door",
-   "victorian door",
-   "interior door",
-   "door with frame",
-   "panel door",
-   "antique door",
-   "medieval door",
-   "house door",
-   "wood door"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "sci-fi",
-   "scifi",
-   "garage",
-   "car door",
-   "fridge",
-   "toy",
-   "minecraft",
-   "pixel",
-   "space"
-  ],
-  "n": 60,
-  "max_caras": 60000
- }
+ "_nota": "GREYWOOD: piezas que en el plano eran de código (dic 2026)",
+ "coche_viejo": {"k": ["abandoned car", "rusty car", "old car wreck", "vintage car rusted", "car wreck", "derelict car"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "toy", "race", "sci-fi", "pixel", "minecraft"], "n": 40, "max_caras": 120000},
+ "coche_normal": {"k": ["sedan car", "hatchback car", "station wagon", "old sedan", "family car", "compact car"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "toy", "race", "police", "taxi", "sci-fi", "pixel"], "n": 40, "max_caras": 120000},
+ "cobertizo": {"k": ["wooden shed", "old shed", "garden shed", "wooden shack", "abandoned shed", "tool shed"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "toy", "pixel", "minecraft"], "n": 40, "max_caras": 80000},
+ "menhir": {"k": ["standing stone", "menhir", "megalith", "stone circle", "monolith rock", "ancient standing stone"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "sci-fi", "pixel"], "n": 40, "max_caras": 60000},
+ "lapida": {"k": ["gravestone", "tombstone", "old grave", "headstone", "grave stone"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "toy", "halloween decoration", "pixel"], "n": 40, "max_caras": 40000},
+ "altar_piedra": {"k": ["stone altar", "ritual altar", "sacrificial altar", "ancient altar", "occult altar"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "church", "sci-fi", "pixel"], "n": 40, "max_caras": 60000},
+ "pedestal": {"k": ["stone pedestal", "stone pillar pedestal", "ancient pedestal", "plinth stone"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "sci-fi", "pixel"], "n": 30, "max_caras": 40000},
+ "mascara": {"k": ["horror mask", "leather mask", "creepy mask", "burlap mask", "handmade mask", "scarecrow mask"], "no": ["low poly", "lowpoly", "cartoon", "stylized", "venetian", "gas mask", "pixel", "medical"], "n": 40, "max_caras": 60000},
+ "sierra": {"k": ["hand saw", "old saw", "bone saw", "rusty saw", "wood saw"], "no": ["low poly", "lowpoly", "cartoon", "chainsaw", "circular saw", "stylized", "pixel"], "n": 30, "max_caras": 30000}
 }
