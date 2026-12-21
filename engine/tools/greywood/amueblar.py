@@ -198,6 +198,35 @@ def _techos():
     return np.concatenate(T)
 TECHOS = _techos()
 
+def _suelos_glb():
+    g = Glb(os.path.join(ENG, "greywood/modelos/casa.glb"))
+    T = []
+    for nodo in g.j["nodes"]:
+        if "mesh" not in nodo:
+            continue
+        pr = g.j["meshes"][nodo["mesh"]]["primitives"][0]
+        pos = g.vista(pr["attributes"]["POSITION"]).astype(float)
+        idx = g.vista(pr["indices"]).astype(int).reshape(-1, 3)
+        t = pos[idx]
+        n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        ln = np.linalg.norm(n, axis=1) + 1e-12
+        T.append(t[(n[:, 1] / ln) > 0.9])
+    return np.concatenate(T)
+SUELOS_T = _suelos_glb()
+
+def suelo_en(x, z, ly):
+    """Altura de la cara de arriba del suelo en (x, z) cerca de la planta ly (la tarima va algo por encima)."""
+    t = SUELOS_T
+    a, b, c = t[:, 0], t[:, 1], t[:, 2]
+    v0 = c[:, [0, 2]] - a[:, [0, 2]]; v1 = b[:, [0, 2]] - a[:, [0, 2]]; v2 = np.array([x, z]) - a[:, [0, 2]]
+    d00 = (v0 * v0).sum(1); d01 = (v0 * v1).sum(1); d11 = (v1 * v1).sum(1); d20 = (v2 * v0).sum(1); d21 = (v2 * v1).sum(1)
+    den = d00 * d11 - d01 * d01 + 1e-12
+    u = (d11 * d20 - d01 * d21) / den; v = (d00 * d21 - d01 * d20) / den
+    ok = (u >= -1e-4) & (v >= -1e-4) & (u + v <= 1 + 1e-4)
+    y = a[:, 1] + u * (c[:, 1] - a[:, 1]) + v * (b[:, 1] - a[:, 1])
+    y = y[ok & (y > ly - 0.15) & (y < ly + 0.35)]
+    return float(y.max()) if len(y) else ly
+
 def techo_en(x, z, y_suelo, minimo=2.4):
     """Altura del techo sobre (x, z) para un suelo a y_suelo."""
     t = TECHOS
@@ -273,7 +302,7 @@ def poner(nombre, centro, y, frente, escala=(1, 1, 1), lv="0", sala="", choca=No
         OCUP.setdefault(lv, []).append((hu, base + alto))
     if tapa and nombre in TAPA and not colgado:
         ty = base + (TAPA[nombre] * s[1] if TAPA[nombre] is not None else alto)
-        TAPAS.append({"lv": lv, "sala": sala, "c": centro, "ancho": ancho * 0.8, "fondo": fondo * 0.7, "th": th, "y": ty, "ocup": []})
+        TAPAS.append({"lv": lv, "sala": sala, "c": centro, "ancho": ancho * 0.8, "fondo": fondo * 0.7, "th": th, "y": ty, "ocup": [], "m": nombre})
     return pieza, hu, alto
 
 # ------------------------------------------------------------------------------------------- comprobaciones
@@ -1429,6 +1458,270 @@ def lamparas_sueltas():
             LUCES[-1]["at"] = 1.2
             pz["li"] = len(LUCES) - 1
 
+
+# ------------------------------------------------------------------------------- 5) vida en la casa
+# El usuario: «le hace falta más vida a la casa» (eligió movimiento y sonidos, más objetos y detalle, que se note
+# que alguien vive ahí y sucesos que asustan). Aquí lo que va en amueblado.json; lo que se mueve lo hace
+# greywood/vida.gd.
+VIDA = {"ratas": [], "cortinas": [], "goteras": [], "huellas": [], "vapor": [], "humo": [], "tapas": []}
+ALFOMBRAS = {"Salón": "cuatro_c", "Comedor": "nana", "Biblioteca": "cuatro_a", "Oficina del padre": "cuatro_d",
+             "Habitación de los padres": "cuatro_b", "Dormitorio de invitados": "nana", "Dormitorio": "gastada",
+             "Antigua habitación de Damian": "gastada", "Vestíbulo y escalera principal": "cuatro_c",
+             "Pasillo de la segunda planta": "cuatro_b", "Pasillo este": "gastada", "Archivo": "gastada"}
+
+def alfombras():
+    """Una alfombra con flecos en los salones, dormitorios, biblioteca y pasillos (de los pasillos, un pasillo
+    largo). Bajo la mesa en el comedor. Nunca sobre una escalera, un hueco ni fuera del suelo."""
+    for (lv, sala), s in SALAS.items():
+        if sala not in ALFOMBRAS or lv not in ("0", "1", "2"):
+            continue
+        P = Polygon(s["p"]).buffer(0)
+        suelo = suelo_de(lv, sala) or P
+        R = P.minimum_rotated_rectangle
+        q = list(R.exterior.coords)[:4]
+        l1, l2 = math.dist(q[0], q[1]), math.dist(q[1], q[2])
+        eje = np.array(q[1]) - np.array(q[0]) if l1 >= l2 else np.array(q[2]) - np.array(q[1])
+        th = math.atan2(eje[1], eje[0])          # dirección del lado largo (en el plano x, z)
+        largo, ancho = max(l1, l2), min(l1, l2)
+        c = R.centroid
+        cx, cz = c.x, c.y
+        if s["t"] == "pasillo":
+            sx, sz = largo * 0.62, min(1.15, ancho * 0.45)
+        else:
+            sx, sz = min(largo * 0.55, 4.2), min(ancho * 0.55, 3.0)
+        for m in D["muebles"]:
+            if m[0] == lv and m[7] == "mesa" and sala in ("Comedor",) and sala_de(lv, (m[2] + m[4]) / 2, (m[3] + m[5]) / 2) == sala:
+                cx, cz = (m[2] + m[4]) / 2, (m[3] + m[5]) / 2
+                mx, mz = abs(m[4] - m[2]), abs(m[5] - m[3])
+                th = 0.0 if mx >= mz else PI / 2
+                sx, sz = max(mx, mz) + 1.6, min(mx, mz) + 1.6
+        esc = unary_union(escaleras_justas(lv)) if escaleras_justas(lv) else None
+        puesto = False
+        for _ in range(6):
+            # en el plano: el lado largo (sx) va a lo largo de th
+            hu = affinity.rotate(box(cx - sx / 2, cz - sz / 2, cx + sx / 2, cz + sz / 2), th, origin=(cx, cz), use_radians=True)
+            if suelo.buffer(-0.15).contains(hu) and (esc is None or not hu.intersects(esc.buffer(0.2))):
+                puesto = True
+                break
+            sx *= 0.85
+            sz *= 0.88
+        if not puesto or sx < 1.2 or sz < 0.7:
+            print("  sin alfombra:", sala)
+            continue
+        y = lv_y(lv) + 0.002
+        # el modelo: X = largo, Z = ancho; Godot gira -th en el plano (x, z)
+        r = -th
+        pz, _, _ = poner("alfombra_sala", (cx, cz), y, r, (sx, 1.0, sz), lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, tag="alfombra")
+        pz["tex"] = ALFOMBRAS[sala]
+        ux, uz = math.cos(th), math.sin(th)
+        for sg in (1, -1):
+            # el fleco sale hacia su +Z: en el extremo +X de la alfombra, mirando hacia fuera
+            ex, ez = cx + ux * sx / 2 * sg, cz + uz * sx / 2 * sg
+            PIEZAS.append({"m": info("fleco")["ruta"], "p": [round(ex, 4), round(y + 0.0005, 4), round(ez, 4)],
+                           "r": round(r + PI / 2 * sg, 4), "lv": lv, "s": [round(sz, 4), 1.0, 1.0], "t": "alfombra", "sala": sala})
+
+PAPELES = ["obj_sheet_music", "ropa_folded_newspaper", "obj_old_book", "obj_old_book_3", "obj_stack_of_old_books"]
+def mas_detalle():
+    """Más objetos por las salas: papeles y libros por el suelo, cosas encima de lo que tiene tapa."""
+    for sala, cat in CAT.items():
+        if sala.startswith("Porche") or sala.startswith("Balcón"):
+            continue
+        cat.setdefault("suelo", [])
+        cat["suelo"] = list(cat["suelo"]) + PAPELES[:3]
+        cat["n_suelo"] = cat.get("n_suelo", 0) + 2
+        cat["n_colg"] = cat.get("n_colg", 0) + (1 if cat.get("colgado") else 0)
+        cat["n_pared"] = cat.get("n_pared", 0) + (1 if cat.get("pared") else 0)
+
+def vive_aqui():
+    """Que se note que alguien vive en la casa: la tetera en el fuego echando vapor, una taza humeante y el pan
+    empezado en la cocina, platos sucios, el periódico y una taza en el salón, las botas embarradas en la puerta de
+    atrás y sus huellas hasta la bajada al sótano, una vela recién apagada en la oficina."""
+    def sobre(sala, preferidos, nombre, vapor=False, humo=False, giro=None, tag="vive"):
+        tps = [t for t in TAPAS if t["sala"] == sala]
+        tps.sort(key=lambda t: 0 if any(n in t.get("m", "") for n in preferidos) else 1)
+        for t in tps:
+            c = encima(nombre, t)
+            if c:
+                pz, _, alto = poner(nombre, c, t["y"] + 0.002, t["th"] + (rng.uniform(-0.6, 0.6) if giro is None else giro), lv=t["lv"], sala=sala,
+                                    choca=False, ocupa=False, tapa=False, tag=tag)
+                if vapor:
+                    VIDA["vapor"].append([round(c[0], 3), round(t["y"] + alto + 0.02, 3), round(c[1], 3), t["lv"]])
+                if humo:
+                    VIDA["humo"].append([round(c[0], 3), round(t["y"] + alto + 0.01, 3), round(c[1], 3), t["lv"]])
+                return True
+        return False
+    sobre("Cocina", ["stove"], "coci_vintage_kettle", vapor=True)
+    for n in ["obj_cup_and_plate", "coci_sliced_bread", "food_apple_01", "food_apple_01", "obj_wooden_plate", "carved_wooden_plate", "coti_wine_bottle"]:
+        sobre("Cocina", ["table"], n, vapor=n == "obj_cup_and_plate")
+    for n in ["carved_wooden_plate", "obj_wooden_plate", "obj_wooden_plate"]:
+        sobre("Antecocina", [], n)
+    sobre("Salón", ["Coffee", "coffee"], "vict_cup___saucer", vapor=True)
+    sobre("Salón", ["Coffee", "coffee", "side"], "ropa_folded_newspaper")
+    sobre("Oficina del padre", ["desk", "escritorio"], "cirio", humo=True)
+    sobre("Antigua habitación de Damian", ["desk"], "obj_cup_and_plate")
+    # botas embarradas y un abrigo junto a la puerta de atrás
+    P, tramos = esquinas_y_paredes("0", "Pasillo trasero")
+    for nombre, esc in (("ropa_old_dirty_boots", 0.55), ("ropa_heavy_worn_jacket", 0.75)):
+        sitio = contra_pared(nombre, "0", "Pasillo trasero", tramos, reservas_de("0"), ventanas_en("0"), escala=esc)
+        if sitio:
+            poner(nombre, sitio[0], lv_y("0"), sitio[1], (esc, esc, esc), lv="0", sala="Pasillo trasero", choca=False, tag="vive")
+    huellas_barro()
+
+def huellas_barro():
+    """Pisadas de barro desde la puerta de atrás, por la despensa y la cocina, hasta la bajada al sótano: alguien
+    entró del bosque y bajó. Cada vez más secas (más claras) a lo largo del camino."""
+    ruta = [(-0.5, -8.7), (-0.5, -7.6), (1.6, -7.0), (3.0, -7.0), (4.5, -7.0), (6.0, -7.0), (7.6, -6.0), (9.5, -3.2),
+            (9.5, -1.0), (9.3, 0.4), (6.2, 0.5), (4.5, 0.2), (4.5, -1.0), (4.5, -2.0)]
+    ly = lv_y("0")
+    lado = 1
+    total = 0.0
+    largo_total = sum(math.dist(a, b) for a, b in zip(ruta[:-1], ruta[1:]))
+    paso = 0.36
+    t_sig = 0.0
+    for a, b in zip(ruta[:-1], ruta[1:]):
+        L = math.dist(a, b)
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        while t_sig <= L:
+            x = a[0] + u[0] * t_sig - u[1] * 0.1 * lado
+            z = a[1] + u[1] * t_sig + u[0] * 0.1 * lado
+            seca = (total + t_sig) / largo_total
+            hu = Point(x, z).buffer(0.15)
+            if not ocupado("0", hu, 0.02) and not hu.intersects(obst("0")):
+                VIDA["huellas"].append([round(x, 3), round(suelo_en(x, z, ly) + 0.004, 3), round(z, 3), round(math.atan2(u[0], u[1]) + rng.uniform(-0.12, 0.12) + (0.08 * lado), 3),
+                                        round(max(0.25, 1.0 - seca * 0.75), 2), "0", 1 if lado > 0 else 0])
+            lado = -lado
+            t_sig += paso
+        t_sig -= L
+        total += L
+
+SALAS_RATAS = ["Cocina", "Despensa", "Antecocina", "Lavadero", "Biblioteca", "Comedor", "Pasillo trasero", "Buhardilla",
+               "Almacenes", "Zona de mantenimiento", "Archivo", "Pasillo del sótano", "Taller de Damian", "Almacén",
+               "Zona de contención", "Instalaciones", "Habitación cerrada"]
+def rutas_ratas():
+    """Tramos de pared libres (nada en el suelo pegado a la pared, sin puertas) por donde corren las ratas."""
+    for (lv, sala), s in SALAS.items():
+        if sala not in SALAS_RATAS:
+            continue
+        P, tramos = esquinas_y_paredes(lv, sala)
+        puertas = puertas_en(lv, 0.2)
+        ly = lv_y(lv)
+        for a, u, n, L in tramos:
+            if L < 2.5:
+                continue
+            # trozos libres de 0,5 m a lo largo de la pared
+            libres = []
+            t = 0.3
+            while t < L - 0.3:
+                c = a + u * t + n * 0.22
+                hu = Point(c).buffer(0.12)
+                ok = suelo_de(lv, sala) is not None and suelo_de(lv, sala).contains(hu) and not hu.intersects(obst(lv)) \
+                    and not ocupado(lv, hu, 0.02) and not any(hu.intersects(p) for p in puertas)
+                libres.append((t, ok))
+                t += 0.25
+            ini = None
+            for t, ok in libres + [(L, False)]:
+                if ok and ini is None:
+                    ini = t
+                if not ok and ini is not None:
+                    if t - ini >= 2.2:
+                        p0 = a + u * ini + n * 0.22
+                        p1 = a + u * (t - 0.25) + n * 0.22
+                        VIDA["ratas"].append([lv, round(float(p0[0]), 3), round(ly, 3), round(float(p0[1]), 3), round(float(p1[0]), 3), round(float(p1[1]), 3), sala])
+                    ini = None
+
+def cortinas_mov():
+    """Visillos en las ventanas de los salones, dormitorios y la biblioteca que se mueven con la corriente
+    (la casa tiene cristales rotos): uno a cada lado del cristal, por dentro, colgados de arriba."""
+    SALAS_CORT = {"social", "dormitorio", "biblioteca"}
+    for v in VENTANAS:
+        mn, mx = v
+        for lv in ("0", "1"):
+            ly = lv_y(lv)
+            if not (ly - 0.2 < mn[1] < ly + float(NIV[lv]["h"])):
+                continue
+            cx, cz = (mn[0] + mx[0]) / 2, (mn[2] + mx[2]) / 2
+            ancho_x, ancho_z = mx[0] - mn[0], mx[2] - mn[2]
+            # el cristal va a lo largo de x o de z; la sala está a uno de los lados
+            if ancho_x >= ancho_z:
+                u, normales = (1.0, 0.0), [(0.0, 1.0), (0.0, -1.0)]
+                largo = ancho_x
+            else:
+                u, normales = (0.0, 1.0), [(1.0, 0.0), (-1.0, 0.0)]
+                largo = ancho_z
+            for n in normales:
+                sala = sala_de(lv, cx + n[0] * 0.6, cz + n[1] * 0.6)
+                if not sala or SALAS[(lv, sala)]["t"] not in SALAS_CORT:
+                    continue
+                mu = muros_en(lv, ly + 1.0, ly + 1.4)
+                d0 = None
+                for d in np.arange(0.0, 0.6, 0.01):
+                    q = (cx + n[0] * d + u[0] * (largo / 2 + 0.15), cz + n[1] * d + u[1] * (largo / 2 + 0.15))
+                    if not mu.intersects(Point(q).buffer(0.01)):
+                        d0 = d
+                        break
+                if d0 is None:
+                    continue
+                arriba = mx[1] + 0.22
+                ok = True
+                for sg in (1, -1):
+                    px = cx + n[0] * (d0 + 0.12) + u[0] * sg * (largo / 2 - 0.12)
+                    pz = cz + n[1] * (d0 + 0.12) + u[1] * sg * (largo / 2 - 0.12)
+                    if any(g.intersects(Point(px, pz).buffer(0.3)) and top > ly + 0.6 for g, top in OCUP.get(lv, [])):
+                        ok = False
+                if not ok:
+                    continue
+                for sg in (1, -1):
+                    px = cx + n[0] * (d0 + 0.12) + u[0] * sg * (largo / 2 - 0.12)
+                    pz = cz + n[1] * (d0 + 0.12) + u[1] * sg * (largo / 2 - 0.12)
+                    alto_tul = 2.9
+                    k = min(1.0, (arriba - ly - 0.02) / alto_tul)
+                    pzz, _, _ = poner("cortina_tul", (px, pz), arriba, n, (0.9, k, 1.0), lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, tag="cortina_mov", ancla="techo")
+                    VIDA["cortinas"].append(len(PIEZAS) - 1)
+                break
+
+GOTERAS = ["Baño", "Baño principal", "Baño de los padres", "Aseo", "Buhardilla", "Almacenes", "Pasillo del sótano", "Almacén",
+           "Zona de contención", "Lavadero", "Habitación cerrada"]
+def goteras():
+    """Goteras: una gota que cae del techo a un charco (con su sonido), en baños, el sótano y la buhardilla."""
+    for (lv, sala), s in SALAS.items():
+        if sala not in GOTERAS:
+            continue
+        P = Polygon(s["p"]).buffer(0)
+        suelo = suelo_de(lv, sala) or P
+        for _ in range(30):
+            b = P.bounds
+            x, z = rng.uniform(b[0] + 0.6, b[2] - 0.6), rng.uniform(b[1] + 0.6, b[3] - 0.6)
+            hu = Point(x, z).buffer(0.45)
+            if suelo.buffer(-0.2).contains(hu) and not ocupado(lv, hu, 0.02) and not hu.intersects(obst(lv)):
+                yt = techo_en(x, z, lv_y(lv))
+                VIDA["goteras"].append([round(x, 3), round(lv_y(lv), 3), round(z, 3), round(min(yt, lv_y(lv) + 5.0) - 0.02, 3), lv, sala])
+                OCUP.setdefault(lv, []).append((Point(x, z).buffer(0.4), lv_y(lv) + 0.01))
+                break
+
+def tapas_vida():
+    """Superficies con cosas encima (para que algo se caiga solo)."""
+    for t in TAPAS:
+        if t["y"] - lv_y(t["lv"]) > 1.6 or t["y"] - lv_y(t["lv"]) < 0.4:
+            continue
+        VIDA["tapas"].append([t["lv"], t["sala"], round(t["c"][0], 3), round(t["y"], 3), round(t["c"][1], 3), round(t["th"], 3), round(t["ancho"], 3), round(t["fondo"], 3)])
+
+def radio_y_mecedoras():
+    """La radio del salón (se enciende sola) y las mecedoras (se mecen solas)."""
+    hecho = False
+    for sala in ("Salón", "Biblioteca", "Oficina del padre", "Comedor", "Habitación de los padres", "Antigua habitación de Damian"):
+        for t in TAPAS:
+            if t["sala"] == sala and 0.4 < t["y"] - lv_y(t["lv"]) < 1.3:
+                c = encima("d_radio_1937", t)
+                if c:
+                    poner("d_radio_1937", c, t["y"] + 0.002, t["th"], lv=t["lv"], sala=sala, choca=False, ocupa=False, tapa=False, tag="radio")
+                    hecho = True
+                    break
+        if hecho:
+            break
+    for p in PIEZAS:
+        if "Rockingchair" in p["m"]:
+            p["t"] = "mecedora"
+
 # ------------------------------------------------------------------------------- oclusores (lo que tapa la vista)
 def oclusores():
     """Los muros (con los huecos de puertas y ventanas) y los suelos de cada planta como triángulos para el
@@ -1619,10 +1912,18 @@ def main():
     instalacion_luces()
     interruptores()
     cuadro_general()
+    alfombras()
+    cortinas_mov()
+    goteras()
+    mas_detalle()
     for (lv, sala) in SALAS:
         vestir(lv, sala)
     lamparas_sueltas()
+    radio_y_mecedoras()
+    vive_aqui()
     cosas_encima()
+    rutas_ratas()
+    tapas_vida()
     amb = ambientes()
     oc = oclusores()
     tc = techos_camaras()
@@ -1630,7 +1931,7 @@ def main():
     k = len(V) // 3
     oc["-2"] = {"v": V + tc["v"], "i": I + [i + k for i in tc["i"]]}
     out = {"piezas": PIEZAS, "choques": CHOQUES, "luces": LUCES, "sonidos": SONIDOS, "ambiente": amb, "oclusores": oc, "techos": tc,
-           "circuitos": CIRCUITOS, "interruptores": INTERRUPTORES, "cuadro": CUADRO}
+           "circuitos": CIRCUITOS, "interruptores": INTERRUPTORES, "cuadro": CUADRO, "vida": VIDA}
     json.dump(out, open(os.path.join(ENG, "greywood/amueblado.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     if "--sin-recorte" not in OPC:
         recortar_muebles()
@@ -1638,6 +1939,7 @@ def main():
     print("piezas %d · choques %d · luces %d (%s) · sonidos %d" % (len(PIEZAS), len(CHOQUES), len(LUCES),
           dict(Counter(l["lv"] for l in LUCES)), len(SONIDOS)))
     print("modelos distintos:", len({p["m"] for p in PIEZAS}))
+    print("vida: %s" % {k: len(v) for k, v in VIDA.items()})
     print("circuitos %d (%d encendidos) · interruptores %d · luces eléctricas %d (%d fundidas) · cuadro %s" % (
         len(CIRCUITOS), sum(1 for c in CIRCUITOS.values() if c["on"]), len(INTERRUPTORES), sum(1 for l in LUCES if l.get("circ")),
         sum(1 for l in LUCES if l.get("fundida")), "sí" if CUADRO else "no"))

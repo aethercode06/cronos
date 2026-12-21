@@ -25,6 +25,7 @@ var niebla: ZarekNiebla
 var bosque_viejo := false
 var interior: GwInterior
 var elec: GwElectricidad
+var vida: GwVida
 var flash_halo: SpotLight3D
 var lbl_usar: Label
 var _obj := {}
@@ -56,6 +57,12 @@ func _ready() -> void:
 		elec.name = "Electricidad"
 		add_child(elec)
 		elec.construir(amu, interior)
+		# la vida de la casa: bichos, visillos, goteras, vapor, pisadas, sonidos y sucesos
+		if not "vida" in sin:
+			vida = GwVida.new()
+			vida.name = "Vida"
+			add_child(vida)
+			vida.construir(amu, interior, self)
 		if OS.get_environment("GW_LUCES") == "todas":
 			for cid in elec.circuitos:
 				elec.circuitos[cid]["on"] = true
@@ -150,6 +157,8 @@ func _prueba() -> void:
 	var abajo := await _andar([Vector3(4.5, 0, -6.9), Vector3(1.0, 0, -7.6), Vector3(-0.5, 0, -8.6), Vector3(-0.5, 0, -11.0), Vector3(-0.5, 0, -18.6), Vector3(-0.5, 0, -26.0), Vector3(-0.5, 0, -33.5)])
 	var ok_sello := player.global_position.y < -7.5 and player.global_position.z < -31.0
 	var ok_luz := await _prueba_luz() if elec else true
+	var ok_vida := await _prueba_vida() if vida else true
+	ok_luz = ok_luz and ok_vida
 	print("GREYWOOD OK" if arriba and arriba3 and ok_sello and ok_luz else "GREYWOOD MAL: escalera %s · tercera %s · sello %s · luz %s" % [arriba, arriba3, ok_sello, ok_luz])
 	get_tree().quit()
 
@@ -1117,6 +1126,8 @@ func _process(delta: float) -> void:
 		bosque.actualizar(player.global_position, delta, OS.get_environment("GW_FOTOS") != "")
 	if interior and player:
 		interior.actualizar(player.global_position, _dentro, delta, OS.get_environment("GW_FOTOS") != "", lbl_sala.text.get_slice(" · ", 0))
+	if vida and player:
+		vida.tick(player.global_position, player.camera, _dentro, lbl_sala.text.get_slice(" · ", 0), delta)
 	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
 	_t_viento += delta
 	var racha := clampf(sin(_t_viento * 0.37) * 0.5 + sin(_t_viento * 1.13 + 1.7) * 0.35 + 0.15, 0.0, 1.0)
@@ -1242,6 +1253,29 @@ func _prueba_luz() -> bool:
 	print("GW luz: con el general bajado quedan %d luces eléctricas encendidas" % quedan)
 	elec.pulsar_general()
 	return ofrece == "ENCENDER" and on > 0 and alumbran > 0 and quedan == 0
+
+## Vida: en la cocina sale una rata a correr, y se pueden dar los sucesos (algo se cae, las luces fallan…).
+func _prueba_vida() -> bool:
+	player.global_position = Vector3(9.5, 1.0, -4.0)
+	player.velocity = Vector3.ZERO
+	for i in 20:
+		await get_tree().physics_frame
+	vida._t_rata = 0.0
+	var corre := false
+	for i in 240:
+		await get_tree().process_frame
+		for r in vida._ratas:
+			if r["activa"]:
+				corre = true
+		if corre:
+			break
+	var hechos := []
+	for s in ["caer", "golpes", "portazo", "pasos"]:
+		if vida._suceso(s, player.global_position, player.camera, "Cocina"):
+			hechos.append(s)
+	await get_tree().create_timer(1.5).timeout
+	print("GW vida: rata corriendo %s · sucesos %s · objetos caídos %d" % [corre, hechos, vida._caidos.size()])
+	return hechos.size() >= 3
 
 ## Nombre de la sala (y la planta) donde está un punto.
 func _donde(p: Vector3) -> String:

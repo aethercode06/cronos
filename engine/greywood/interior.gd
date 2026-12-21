@@ -39,6 +39,10 @@ var circ_on := {}
 var corriente := true
 var _piezas_luz := {}        # índice de luz -> [nodos de su lámpara]
 var _sala_jugador := ""
+## piezas con etiqueta (mecedoras, radio, visillos…) y nodo de cada pieza con etiqueta por su índice (GwVida)
+var nodos_tag := {}
+var pieza_nodo := {}
+var _mats_alfombra := {}
 var polvo: GPUParticles3D
 
 func construir(datos: Dictionary, raiz: Node) -> void:
@@ -60,7 +64,9 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 	for r in rutas:
 		escenas[r] = ResourceLoader.load_threaded_get(r)
 	var grupos := {}
+	var idx := -1
 	for p in datos.get("piezas", []):
+		idx += 1
 		var ps: PackedScene = escenas.get("res://%s.glb" % String(p["m"]))
 		if ps == null:
 			continue
@@ -90,6 +96,13 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		var tag := String(p.get("t", ""))
 		var es_kit := String(p["m"]).begins_with("zarek/kit/")
 		_preparar(n, es_kit, tag)
+		if p.has("tex"):
+			_alfombra(n, String(p["tex"]))
+		if tag != "":
+			if not nodos_tag.has(tag):
+				nodos_tag[tag] = []
+			nodos_tag[tag].append(n)
+			pieza_nodo[idx] = n
 		if p.has("li"):
 			var li := int(p["li"])
 			if not _piezas_luz.has(li):
@@ -149,6 +162,24 @@ func _preparar(n: Node3D, es_kit: bool, tag: String) -> void:
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if tag == "llama":
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+## Alfombra: su textura de verdad (alfombras escaneadas de Zarek), algo desvaída por los años.
+func _alfombra(n: Node3D, tex: String) -> void:
+	if not _mats_alfombra.has(tex):
+		var ruta := "res://zarek/texturas/alfombras/%s.jpg" % tex
+		var m := StandardMaterial3D.new()
+		if ResourceLoader.exists(ruta):
+			m.albedo_texture = load(ruta)
+		m.albedo_color = Color(0.72, 0.68, 0.64)
+		m.roughness = 1.0
+		_mats_alfombra[tex] = m
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var g := mi as MeshInstance3D
+		for i in g.mesh.get_surface_count():
+			var mm := g.mesh.surface_get_material(i)
+			if mm and mm.resource_name == "alfombra":
+				g.set_surface_override_material(i, _mats_alfombra[tex])
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## Techo de roca de las cámaras (bajo el jardín no había nada encima y se veía el cielo).
 func _techos(d: Dictionary, raiz: Node) -> void:
@@ -323,6 +354,12 @@ func _mat_kit(nom: String) -> Material:
 		"paja":
 			m.albedo_color = Color(0.45, 0.38, 0.22)
 			m.roughness = 1.0
+		"fleco":
+			m.albedo_color = Color(0.48, 0.43, 0.34)
+			m.roughness = 1.0
+		"alfombra_borde":
+			m.albedo_color = Color(0.1, 0.07, 0.05)
+			m.roughness = 1.0
 		_:
 			m = null
 	_mats_kit[nom] = m
@@ -480,6 +517,20 @@ func encendida(e: Dictionary) -> bool:
 		return true
 	return corriente and bool(circ_on.get(e["circ"], false)) and not e["fundida"]
 
+## Las luces de una sala fallan unos segundos (suceso de GwVida). Devuelve si había alguna encendida.
+func parpadear(sala: String, t: float) -> bool:
+	var hay := false
+	for e in luces:
+		if e["elec"] and e["on"] and e["sala"] == sala:
+			e["susto"] = t
+			hay = true
+	if hay:
+		for e in luces:
+			if e["elec"] and e["on"] and e["sala"] == sala:
+				ZarekSonido.en(self, "zumbido", (e["luz"] as OmniLight3D).global_position, -6.0, 10.0, 1.3)
+				break
+	return hay
+
 func todas_fundidas(cid: String) -> bool:
 	var hay := false
 	for e in luces:
@@ -626,6 +677,12 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 				e.erase("arranque")
 			else:
 				f *= 0.15 if fmod(float(e["arranque"]), 0.12) < 0.05 else 1.0
+		if e.has("susto"):
+			e["susto"] = float(e["susto"]) - delta
+			if float(e["susto"]) <= 0.0:
+				e.erase("susto")
+			else:
+				f *= 0.03 if randf() < 0.55 else randf_range(0.3, 1.1)
 		if not e["on"]:
 			f = 0.0
 		o.light_energy = float(e["base"]) * f * k

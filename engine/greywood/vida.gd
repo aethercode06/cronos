@@ -1,0 +1,783 @@
+## La vida de la casa de GREYWOOD (el usuario: «le hace falta más vida a la casa»):
+## - movimiento: ratas que corren pegadas a la pared y huyen de ti, polillas alrededor de las bombillas encendidas,
+##   visillos que se mueven con la corriente, goteras que caen del techo a su charco;
+## - sonidos de la casa: pasos en la planta de arriba, golpes en la pared, tuberías, el viento en las ventanas, una
+##   puerta que cruje, algo que gime en el sótano;
+## - que alguien vive ahí: vapor de la tetera y de las tazas, el humo de una vela recién apagada, pisadas de barro
+##   desde la puerta de atrás hasta la bajada al sótano (todo lo coloca tools/greywood/amueblar.py, sección 5);
+## - sucesos que asustan, de vez en cuando: algo se cae de un mueble, las luces de la sala fallan, una sombra cruza
+##   donde alumbras, la mecedora se mece sola, la radio se enciende con estática, pasos justo encima, un portazo.
+## GW_SIN=vida lo quita; GW_SUCESO=<nombre> fuerza ese suceso a los 3 s (para fotos y pruebas).
+class_name GwVida
+extends Node3D
+
+const D := "res://greywood/"
+var interior: GwInterior
+var gw: Node
+var rng := RandomNumberGenerator.new()
+var _t := 0.0
+var movil := false
+
+# ---- datos
+var _rutas: Array = []
+var _goteras_d: Array = []
+var _tapas: Array = []
+var _puertas: Array = []
+
+# ---- ratas
+var _ratas: Array = []      # {nodo, anim, desde, hasta, t, dur, activa}
+var _t_rata := 6.0
+var _cool_rata := {}
+
+# ---- polillas
+var _polillas: Array = []   # {nodo, fase, r, v}
+var _luces_polillas: Array = []
+
+# ---- visillos
+var _cortinas: Array = []   # {piv, eje, fase, k, pos}
+var _racha := 0.0
+
+# ---- goteras
+var _goteras: Array = []    # {gota, onda, p, y0, y1, t, periodo, cerca}
+
+# ---- vapor y humo
+var _humos: Array = []      # {nodo, p}
+
+# ---- sonidos y sucesos
+var _t_sonido := 10.0
+var _t_suceso := 55.0
+var _caidos: Array = []
+var _mecedoras: Array = []  # nodos
+var _radio: Node3D
+var _mecer := {}            # nodo -> {t, fase, base}
+var _sombra: MeshInstance3D
+var _sombra_t := 0.0
+var _sombra_a := Vector3.ZERO
+var _sombra_b := Vector3.ZERO
+var _forzado := ""
+var sucesos_hechos: Array = []   # para la prueba
+
+func construir(amu: Dictionary, inter: GwInterior, raiz: Node) -> void:
+	interior = inter
+	gw = raiz
+	movil = ZarekJuego.movil()
+	rng.seed = 1974
+	var v: Dictionary = amu.get("vida", {})
+	_rutas = v.get("ratas", [])
+	_goteras_d = v.get("goteras", [])
+	_tapas = v.get("tapas", [])
+	_puertas = raiz.datos.get("puertas", [])
+	_forzado = OS.get_environment("GW_SUCESO")
+	if _forzado != "":
+		_t_suceso = 3.0
+	_crear_ratas()
+	_crear_polillas()
+	_crear_cortinas(v.get("cortinas", []))
+	_crear_goteras()
+	_crear_humos(v.get("vapor", []), false)
+	_crear_humos(v.get("humo", []), true)
+	_crear_huellas(v.get("huellas", []))
+	_mecedoras = interior.nodos_tag.get("mecedora", [])
+	var radios: Array = interior.nodos_tag.get("radio", [])
+	if not radios.is_empty():
+		_radio = radios[0]
+	print("GREYWOOD vida: %d rutas de ratas · %d visillos · %d goteras · %d vapores/humos · %d pisadas · %d mecedoras · radio %s" % [
+		_rutas.size(), _cortinas.size(), _goteras.size(), _humos.size(), v.get("huellas", []).size(), _mecedoras.size(), "sí" if _radio else "no"])
+
+# ================================================================== ratas
+func _crear_ratas() -> void:
+	var ruta := "res://zarek/fauna/an_rata_4.glb"
+	if not ResourceLoader.exists(ruta):
+		return
+	var ps: PackedScene = load(ruta)
+	for k in 2:
+		var base := Node3D.new()
+		add_child(base)
+		var mdl: Node3D = ps.instantiate()
+		base.add_child(mdl)
+		var ap := mdl.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var andar := ""
+		if ap:
+			for n in ap.get_animation_list():
+				if String(n).to_lower().contains("walk"):
+					andar = n
+			if andar == "" and ap.get_animation_list().size() > 0:
+				andar = ap.get_animation_list()[0]
+			var a := ap.get_animation(andar)
+			if a:
+				a.loop_mode = Animation.LOOP_LINEAR
+			ap.play(andar)
+			ap.advance(0.0)
+		# escala real: 0,26 m de largo, con la caja medida en la pose animada (los huesos)
+		var ab := _caja(mdl)
+		var largo := maxf(maxf(ab.size.x, ab.size.z), 0.001)
+		var k2 := 0.26 / largo
+		mdl.scale = Vector3.ONE * k2
+		mdl.position = Vector3(-ab.get_center().x * k2, -ab.position.y * k2, -ab.get_center().z * k2)
+		for mi in mdl.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			(mi as MeshInstance3D).layers = GwInterior.CAPA_MUEBLES
+		base.visible = false
+		if ap:
+			ap.pause()
+		_ratas.append({"nodo": base, "anim": ap, "activa": false, "t": 0.0, "dur": 1.0, "desde": Vector3.ZERO, "hasta": Vector3.ZERO})
+
+func _caja(mdl: Node3D) -> AABB:
+	var esq: Skeleton3D = null
+	for g in mdl.find_children("*", "Skeleton3D", true, false):
+		esq = g as Skeleton3D
+		break
+	var inv := (mdl.get_parent() as Node3D).global_transform.affine_inverse() if mdl.is_inside_tree() else Transform3D.IDENTITY
+	if esq and esq.get_bone_count() > 3:
+		var cb := AABB()
+		for i in esq.get_bone_count():
+			var q: Vector3 = inv * (esq.global_transform * esq.get_bone_global_pose(i).origin)
+			cb = AABB(q, Vector3.ZERO) if i == 0 else cb.expand(q)
+		return cb.grow(0.01)
+	var caja := AABB()
+	var primero := true
+	for mi in mdl.find_children("*", "MeshInstance3D", true, false):
+		var g := mi as MeshInstance3D
+		var ab := inv * (g.global_transform * g.get_aabb())
+		caja = ab if primero else caja.merge(ab)
+		primero = false
+	return caja
+
+func _ratas_tick(pos: Vector3, delta: float) -> void:
+	for r in _ratas:
+		if not r["activa"]:
+			continue
+		r["t"] = float(r["t"]) + delta
+		var k := clampf(float(r["t"]) / float(r["dur"]), 0.0, 1.0)
+		var n: Node3D = r["nodo"]
+		n.global_position = (r["desde"] as Vector3).lerp(r["hasta"], k) + Vector3(0, 0, 0)
+		if k >= 1.0:
+			r["activa"] = false
+			n.visible = false
+			if r["anim"]:
+				(r["anim"] as AnimationPlayer).pause()
+	_t_rata -= delta
+	if _t_rata > 0.0:
+		return
+	_t_rata = rng.randf_range(7.0, 16.0)
+	var libre := {}
+	for r in _ratas:
+		if not r["activa"]:
+			libre = r
+			break
+	if libre.is_empty():
+		return
+	var mejor := -1
+	var bd := 99.0
+	for i in _rutas.size():
+		var ru: Array = _rutas[i]
+		if absf(float(ru[2]) - pos.y) > 1.4 or float(_cool_rata.get(i, -999.0)) > _t - 50.0:
+			continue
+		var a := Vector3(float(ru[1]), float(ru[2]), float(ru[3]))
+		var b := Vector3(float(ru[4]), float(ru[2]), float(ru[5]))
+		var d := Geometry3D.get_closest_point_to_segment(pos, a, b).distance_to(pos)
+		if d > 2.5 and d < 11.0 and d < bd:
+			bd = d
+			mejor = i
+	if mejor < 0:
+		return
+	_cool_rata[mejor] = _t
+	var ru2: Array = _rutas[mejor]
+	var p0 := Vector3(float(ru2[1]), float(ru2[2]), float(ru2[3]))
+	var p1 := Vector3(float(ru2[4]), float(ru2[2]), float(ru2[5]))
+	# huye de ti: sale del extremo más cercano y corre hacia el otro
+	if p0.distance_to(pos) > p1.distance_to(pos):
+		var tmp := p0
+		p0 = p1
+		p1 = tmp
+	var n2: Node3D = libre["nodo"]
+	n2.global_position = p0
+	var dir := (p1 - p0).normalized()
+	n2.rotation.y = atan2(dir.x, dir.z)
+	n2.visible = true
+	libre["activa"] = true
+	libre["t"] = 0.0
+	libre["desde"] = p0
+	libre["hasta"] = p1
+	libre["dur"] = p0.distance_to(p1) / rng.randf_range(1.9, 2.6)
+	if libre["anim"]:
+		var ap: AnimationPlayer = libre["anim"]
+		ap.speed_scale = 2.6
+		ap.play()
+	ZarekSonido.en(self, "chillido", p0 + Vector3(0, 0.1, 0), -8.0, 12.0, rng.randf_range(0.9, 1.2))
+
+# ================================================================== polillas
+func _crear_polillas() -> void:
+	var ruta := "res://zarek/objetos/ave_moth_number_1.glb"
+	if not ResourceLoader.exists(ruta):
+		return
+	var ps: PackedScene = load(ruta)
+	for k in (6 if movil else 8):
+		var n: Node3D = ps.instantiate()
+		add_child(n)
+		n.scale = Vector3.ONE * 0.55
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			(mi as MeshInstance3D).layers = GwInterior.CAPA_MUEBLES
+		n.visible = false
+		_polillas.append({"nodo": n, "fase": rng.randf() * TAU, "r": rng.randf_range(0.12, 0.32), "v": rng.randf_range(2.0, 4.5)})
+
+func _polillas_tick(pos: Vector3, delta: float) -> void:
+	if _polillas.is_empty():
+		return
+	# cada medio segundo: las dos bombillas encendidas más cercanas (no velas ni fuego)
+	if fmod(_t, 0.5) < delta:
+		var cand: Array = []
+		for e in interior.luces:
+			if not e["elec"] or not e["on"] or float(e["k"]) < 0.3:
+				continue
+			var lp: Vector3 = (e["luz"] as OmniLight3D).global_position
+			var d := lp.distance_to(pos)
+			if d < 11.0 and absf(lp.y - pos.y) < 3.5:
+				cand.append([d, lp])
+		cand.sort_custom(func(a, b): return a[0] < b[0])
+		_luces_polillas = []
+		for c in cand.slice(0, 2):
+			_luces_polillas.append(c[1])
+	for i in _polillas.size():
+		var m: Dictionary = _polillas[i]
+		var n: Node3D = m["nodo"]
+		if _luces_polillas.is_empty():
+			n.visible = false
+			continue
+		var lp: Vector3 = _luces_polillas[i % _luces_polillas.size()]
+		var f: float = float(m["fase"]) + _t * float(m["v"])
+		var r: float = float(m["r"]) * (1.0 + 0.35 * sin(_t * 1.7 + float(m["fase"])))
+		# vuelo errático alrededor de la luz, con algún golpe contra la bombilla
+		var p := lp + Vector3(cos(f) * r, sin(f * 1.31 + 0.7) * 0.12 - 0.02 + sin(_t * 9.0 + i) * 0.02, sin(f * 0.93) * r)
+		n.visible = true
+		var ant := n.global_position
+		n.global_position = p
+		var dv := p - ant
+		if dv.length() > 0.001:
+			n.rotation.y = atan2(dv.x, dv.z)
+		# aleteo: las alas se cierran y abren muy rápido
+		n.scale = Vector3(0.55 * (0.55 + 0.45 * absf(sin(_t * 38.0 + i))), 0.55, 0.55)
+
+# ================================================================== visillos
+func _crear_cortinas(indices: Array) -> void:
+	for idx in indices:
+		var n: Node3D = interior.pieza_nodo.get(int(idx))
+		if n == null:
+			continue
+		var ab := AABB()
+		var primero := true
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var g := mi as MeshInstance3D
+			var c := g.global_transform * g.get_aabb()
+			ab = c if primero else ab.merge(c)
+			primero = false
+		if primero:
+			continue
+		# el pivote arriba (la barra): se mueve la parte de abajo
+		var piv := Node3D.new()
+		n.get_parent().add_child(piv)
+		piv.global_position = Vector3(ab.get_center().x, ab.end.y, ab.get_center().z)
+		var gt := n.global_transform
+		n.get_parent().remove_child(n)
+		piv.add_child(n)
+		n.global_transform = gt
+		var eje := n.global_transform.basis.x.normalized()
+		# visillo viejo: amarillento, sucio y algo transparente (el modelo salía blanco, como una sábana)
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var g := mi as MeshInstance3D
+			g.visibility_range_end = 15.0
+			for i in g.mesh.get_surface_count():
+				var m0 := g.mesh.surface_get_material(i) as BaseMaterial3D
+				if m0 == null:
+					continue
+				var m := m0.duplicate() as BaseMaterial3D
+				m.albedo_color = Color(0.58, 0.54, 0.45, 0.82)
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.roughness = 1.0
+				m.emission_enabled = false
+				g.set_surface_override_material(i, m)
+		_cortinas.append({"piv": piv, "eje": eje, "fase": rng.randf() * TAU, "k": rng.randf_range(0.6, 1.3), "pos": piv.global_position})
+
+func _cortinas_tick(pos: Vector3, delta: float) -> void:
+	# rachas de corriente: la casa tiene cristales rotos
+	var r := clampf(sin(_t * 0.31) * 0.45 + sin(_t * 0.87 + 1.3) * 0.35 + sin(_t * 2.3) * 0.1 + 0.25, 0.0, 1.0)
+	var antes := _racha
+	_racha = r
+	for c in _cortinas:
+		var piv: Node3D = c["piv"]
+		var d := pos.distance_to(c["pos"])
+		if d > 16.0 or not piv.is_visible_in_tree():
+			continue
+		var k: float = c["k"]
+		var ang := (0.025 + 0.11 * r) * k * sin(_t * (1.3 + 0.4 * k) + float(c["fase"])) + 0.05 * r * k
+		piv.basis = Basis(c["eje"], ang)
+		if antes < 0.75 and r >= 0.75 and d < 6.0 and rng.randf() < 0.5:
+			ZarekSonido.en(self, "cortina", c["pos"] - Vector3(0, 1.0, 0), -14.0, 10.0, rng.randf_range(0.8, 1.0))
+
+# ================================================================== goteras
+func _crear_goteras() -> void:
+	var mg := StandardMaterial3D.new()
+	mg.albedo_color = Color(0.75, 0.8, 0.85, 0.75)
+	mg.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mg.roughness = 0.05
+	mg.emission_enabled = true
+	mg.emission = Color(0.25, 0.27, 0.3)
+	var mc := StandardMaterial3D.new()
+	mc.albedo_color = Color(0.09, 0.1, 0.11, 0.85)
+	mc.metallic = 0.6
+	mc.albedo_texture = interior._halo_tex()
+	mc.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mc.roughness = 0.04
+	mc.metallic_specular = 1.0
+	var mo := StandardMaterial3D.new()
+	mo.albedo_texture = _anillo_tex()
+	mo.albedo_color = Color(0.7, 0.75, 0.8, 0.0)
+	mo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for g in _goteras_d:
+		var p := Vector3(float(g[0]), float(g[1]), float(g[2]))
+		var charco := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(rng.randf_range(0.5, 0.8), rng.randf_range(0.45, 0.7))
+		q.orientation = PlaneMesh.FACE_Y
+		charco.mesh = q
+		charco.material_override = mc
+		charco.position = p + Vector3(0, 0.006, 0)
+		charco.rotation.y = rng.randf() * TAU
+		charco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		charco.visibility_range_end = 16.0
+		add_child(charco)
+		var gota := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.008
+		sm.height = 0.032
+		sm.radial_segments = 6
+		sm.rings = 3
+		gota.mesh = sm
+		gota.material_override = mg
+		gota.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gota.visible = false
+		add_child(gota)
+		var onda := MeshInstance3D.new()
+		var q2 := QuadMesh.new()
+		q2.size = Vector2(0.3, 0.3)
+		q2.orientation = PlaneMesh.FACE_Y
+		onda.mesh = q2
+		onda.material_override = mo.duplicate()
+		onda.position = p + Vector3(0, 0.009, 0)
+		onda.visible = false
+		onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(onda)
+		_goteras.append({"gota": gota, "onda": onda, "p": p, "y1": float(g[3]), "t": rng.randf() * 2.0, "periodo": rng.randf_range(1.4, 2.8), "ot": 9.0})
+
+var _tex_anillo: Texture2D
+func _anillo_tex() -> Texture2D:
+	if _tex_anillo == null:
+		var s := 64
+		var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+		for y in s:
+			for x in s:
+				var d := Vector2(x - s * 0.5 + 0.5, y - s * 0.5 + 0.5).length() / (s * 0.5)
+				var a := clampf(1.0 - absf(d - 0.75) / 0.12, 0.0, 1.0)
+				img.set_pixel(x, y, Color(1, 1, 1, a * a))
+		_tex_anillo = ImageTexture.create_from_image(img)
+	return _tex_anillo
+
+func _goteras_tick(pos: Vector3, delta: float) -> void:
+	for g in _goteras:
+		var p: Vector3 = g["p"]
+		var gota: MeshInstance3D = g["gota"]
+		var onda: MeshInstance3D = g["onda"]
+		if p.distance_to(pos) > 12.0 or absf(p.y - pos.y) > 2.5:
+			gota.visible = false
+			onda.visible = false
+			continue
+		var caida := sqrt(2.0 * maxf(0.1, float(g["y1"]) - p.y) / 9.8)
+		g["t"] = float(g["t"]) + delta
+		var t: float = g["t"]
+		if t < caida:
+			gota.visible = true
+			gota.global_position = Vector3(p.x, float(g["y1"]) - 0.5 * 9.8 * t * t, p.z)
+		else:
+			if gota.visible:
+				gota.visible = false
+				g["ot"] = 0.0
+				ZarekSonido.en(self, "goteo", p + Vector3(0, 0.05, 0), -12.0, 9.0, rng.randf_range(0.9, 1.15))
+			if t > caida + float(g["periodo"]):
+				g["t"] = 0.0
+				g["periodo"] = rng.randf_range(1.2, 3.0)
+		# onda que se abre en el charco
+		g["ot"] = float(g["ot"]) + delta
+		var ot: float = g["ot"]
+		onda.visible = ot < 0.6
+		if onda.visible:
+			onda.scale = Vector3.ONE * (0.3 + ot * 1.6)
+			(onda.material_override as StandardMaterial3D).albedo_color.a = 0.5 * (1.0 - ot / 0.6)
+
+# ================================================================== vapor y humo
+func _crear_humos(lista: Array, humo: bool) -> void:
+	for v in lista:
+		var p := Vector3(float(v[0]), float(v[1]), float(v[2]))
+		var gp := GPUParticles3D.new()
+		gp.amount = 10 if humo else 14
+		gp.lifetime = 3.2 if humo else 2.4
+		gp.preprocess = 3.0
+		gp.local_coords = false
+		gp.visibility_aabb = AABB(Vector3(-0.5, -0.1, -0.5), Vector3(1.0, 1.6, 1.0))
+		var pm := ParticleProcessMaterial.new()
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+		pm.emission_sphere_radius = 0.012 if humo else 0.03
+		pm.direction = Vector3(0, 1, 0)
+		pm.spread = 8.0 if humo else 14.0
+		pm.initial_velocity_min = 0.05 if humo else 0.08
+		pm.initial_velocity_max = 0.1 if humo else 0.16
+		pm.gravity = Vector3(0, 0.02, 0)
+		pm.turbulence_enabled = true
+		pm.turbulence_noise_strength = 0.6 if humo else 0.35
+		pm.turbulence_noise_scale = 2.5
+		pm.turbulence_influence_min = 0.02
+		pm.turbulence_influence_max = 0.08
+		var cs := Curve.new()
+		cs.add_point(Vector2(0, 0.3))
+		cs.add_point(Vector2(1, 1.0))
+		var ct := CurveTexture.new()
+		ct.curve = cs
+		pm.scale_curve = ct
+		var gr := Gradient.new()
+		gr.set_color(0, Color(1, 1, 1, 0.0))
+		gr.set_color(1, Color(1, 1, 1, 0.0))
+		gr.add_point(0.15, Color(1, 1, 1, 1.0))
+		var gt := GradientTexture1D.new()
+		gt.gradient = gr
+		pm.color_ramp = gt
+		gp.process_material = pm
+		var q := QuadMesh.new()
+		q.size = Vector2(0.1, 0.1) if humo else Vector2(0.2, 0.2)
+		var m := StandardMaterial3D.new()
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.vertex_color_use_as_albedo = true
+		m.albedo_texture = interior._halo_tex()
+		m.albedo_color = Color(0.6, 0.6, 0.6, 0.45) if humo else Color(0.9, 0.9, 0.9, 0.4)
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		q.material = m
+		gp.draw_pass_1 = q
+		gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gp.position = p
+		gp.emitting = false
+		add_child(gp)
+		_humos.append({"nodo": gp, "p": p})
+
+func _humos_tick(pos: Vector3) -> void:
+	for h in _humos:
+		var cerca: bool = (h["p"] as Vector3).distance_to(pos) < 12.0
+		var gp: GPUParticles3D = h["nodo"]
+		if gp.emitting != cerca:
+			gp.emitting = cerca
+		gp.visible = cerca
+
+# ================================================================== pisadas de barro
+func _crear_huellas(lista: Array) -> void:
+	if lista.is_empty():
+		return
+	var tex: Texture2D = load(D + "texturas/huella_barro.png") if ResourceLoader.exists(D + "texturas/huella_barro.png") else null
+	var q := QuadMesh.new()
+	q.size = Vector2(0.125, 0.31)
+	q.orientation = PlaneMesh.FACE_Y
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.9
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if OS.get_environment("GW_DEP_HUELLAS") != "":
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_texture = null
+		m.albedo_color = Color(1, 0, 0)
+	q.material = m
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = q
+	mm.instance_count = lista.size()
+	for i in lista.size():
+		var h: Array = lista[i]
+		# (el QuadMesh tumbado tiene su largo a lo ancho: un cuarto de vuelta más)
+		var b := Basis(Vector3.UP, float(h[3]) + PI * 0.5)
+		if int(h[6]) == 0:
+			b = b * Basis.from_scale(Vector3(-1, 1, 1))
+		mm.set_instance_transform(i, Transform3D(b, Vector3(float(h[0]), float(h[1]), float(h[2]))))
+		mm.set_instance_color(i, Color(1, 1, 1, float(h[4])))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.layers = GwInterior.CAPA_MUEBLES
+	mmi.name = "PisadasBarro"
+	print("GW pisadas: %d · caja %s" % [mm.instance_count, mm.get_aabb()])
+	add_child(mmi)
+
+# ================================================================== sonidos de la casa
+func _sonidos_tick(pos: Vector3, dentro: bool, delta: float) -> void:
+	if not dentro:
+		return
+	_t_sonido -= delta
+	if _t_sonido > 0.0:
+		return
+	_t_sonido = rng.randf_range(8.0, 19.0)
+	var lv := interior.planta_de(pos.y)
+	var opciones := ["golpes", "puerta", "viento", "tuberia"]
+	if lv in ["-1", "0", "1"]:
+		opciones.append("pasos_arriba")
+	if lv in ["0", "-1"]:
+		opciones.append("sotano")
+	if rng.randf() < 0.15:
+		opciones.append("lejos")
+	_sonido(opciones[rng.randi() % opciones.size()], pos, false)
+
+func _sonido(que: String, pos: Vector3, fuerte: bool) -> void:
+	var lado := Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized()
+	match que:
+		"golpes":
+			ZarekSonido.en(self, "golpes", pos + lado * rng.randf_range(3.5, 6.0) + Vector3(0, 1.3, 0), -4.0 if fuerte else -12.0, 20.0, rng.randf_range(0.85, 1.05))
+		"puerta":
+			var pt := _puerta_cerca(pos, 4.0, 14.0)
+			ZarekSonido.en(self, "puerta_crujido", pt, -8.0 if fuerte else -14.0, 18.0, rng.randf_range(0.85, 1.0))
+		"viento":
+			if not _cortinas.is_empty():
+				var c: Dictionary = _cortinas[rng.randi() % _cortinas.size()]
+				if (c["pos"] as Vector3).distance_to(pos) < 14.0:
+					ZarekSonido.en(self, "viento", c["pos"], -14.0, 14.0, rng.randf_range(0.8, 1.0))
+		"tuberia":
+			ZarekSonido.en(self, "impacto_metal", pos + lado * 3.0 + Vector3(0, 2.4, 0), -16.0, 14.0, rng.randf_range(0.45, 0.6))
+		"pasos_arriba":
+			_pasos(pos + Vector3(0, 3.6, 0) + lado * 2.0, -lado.rotated(Vector3.UP, rng.randf_range(-0.6, 0.6)), 8 if fuerte else 5, -4.0 if fuerte else -11.0)
+		"sotano":
+			ZarekSonido.en(self, "madre_gime", pos + Vector3(0, -3.5, 0) + lado * 4.0, -12.0 if fuerte else -20.0, 22.0, rng.randf_range(0.8, 0.95))
+		"lejos":
+			ZarekSonido.en(self, ["portazo", "caja_musica", "risa"][rng.randi() % 3], pos + lado * rng.randf_range(14.0, 20.0), -16.0, 30.0, rng.randf_range(0.85, 1.0))
+
+func _pasos(desde: Vector3, dir: Vector3, n: int, db: float) -> void:
+	for k in n:
+		get_tree().create_timer(0.55 * k + rng.randf_range(0.0, 0.06)).timeout.connect(func():
+			ZarekSonido.en(self, "paso_madera", desde + dir * 0.65 * k, db, 18.0, rng.randf_range(0.8, 0.95)))
+
+func _puerta_cerca(pos: Vector3, dmin: float, dmax: float) -> Vector3:
+	var lv := interior.planta_de(pos.y)
+	var mejor := pos + Vector3(dmin, 1.0, 0)
+	var bd := 999.0
+	for p in _puertas:
+		if String(p["lv"]) != lv:
+			continue
+		var a: Array = p["a"]
+		var q := Vector3(float(a[0]), float(p["y"]) + 1.0, float(a[1]))
+		var d := q.distance_to(pos)
+		if d > dmin and d < dmax and absf(d - (dmin + dmax) * 0.5) < bd:
+			bd = absf(d - (dmin + dmax) * 0.5)
+			mejor = q
+	return mejor
+
+# ================================================================== sucesos
+func _sucesos_tick(pos: Vector3, cam: Camera3D, dentro: bool, sala: String, delta: float) -> void:
+	_mecer_tick(delta)
+	_sombra_tick(delta)
+	if not dentro and _forzado == "":
+		return
+	_t_suceso -= delta
+	if _t_suceso > 0.0:
+		return
+	_t_suceso = rng.randf_range(45.0, 95.0)
+	var lista := ["caer", "luces", "sombra", "mecedora", "radio", "pasos", "portazo", "golpes"]
+	if _forzado != "":
+		lista = [_forzado]
+		_forzado = ""
+	lista.shuffle()
+	for s in lista:
+		if _suceso(s, pos, cam, sala):
+			sucesos_hechos.append(s)
+			print("GW suceso: %s (%s)" % [s, sala])
+			return
+	_t_suceso = 12.0   # no se pudo ninguno aquí: se vuelve a intentar pronto
+
+func _suceso(que: String, pos: Vector3, cam: Camera3D, sala: String) -> bool:
+	var f := -cam.global_transform.basis.z
+	match que:
+		"caer":
+			return _caer(pos, f)
+		"luces":
+			return interior.parpadear(sala, 2.2)
+		"sombra":
+			return _sombra_cruza(cam)
+		"mecedora":
+			for n in _mecedoras:
+				var nd := n as Node3D
+				if nd.is_visible_in_tree() and nd.global_position.distance_to(pos) < 12.0 and absf(nd.global_position.y - pos.y) < 2.0:
+					_mecer[nd] = {"t": 0.0, "base": nd.rotation, "ult": 0.0}
+					return true
+			return false
+		"radio":
+			if _radio and _radio.global_position.distance_to(pos) < 12.0 and absf(_radio.global_position.y - pos.y) < 2.5:
+				var s := ZarekSonido.en(self, "estatica", _radio.global_position + Vector3(0, 0.2, 0), -4.0, 18.0)
+				get_tree().create_timer(rng.randf_range(3.0, 5.0)).timeout.connect(func():
+					if is_instance_valid(s):
+						s.stop()
+						s.queue_free())
+				return true
+			return false
+		"pasos":
+			if interior.planta_de(pos.y) in ["2", "-2"]:
+				return false
+			_sonido("pasos_arriba", pos, true)
+			return true
+		"portazo":
+			ZarekSonido.en(self, "portazo", _puerta_cerca(pos, 5.0, 12.0), -2.0, 30.0)
+			return true
+		"golpes":
+			_sonido("golpes", pos, true)
+			return true
+	return false
+
+const CAEN := [["obj_old_book", "impacto_libro"], ["obj_old_book_3", "impacto_libro"], ["coti_wine_bottle", "rotura_vidrio"],
+	["vict_cup___saucer", "rotura_ceramica"], ["obj_floral_vase", "rotura_ceramica"], ["coti_small_bottle", "rotura_vidrio"]]
+## Algo se cae de una mesa o una cómoda cerca de ti, por la espalda o de lado (lo oyes y al girarte está en el suelo).
+func _caer(pos: Vector3, f: Vector3) -> bool:
+	var mejor: Array = []
+	var bd := 99.0
+	for t in _tapas:
+		var c := Vector3(float(t[2]), float(t[3]), float(t[4]))
+		var d := c.distance_to(pos)
+		if d < 2.0 or d > 8.0 or absf(c.y - pos.y) > 2.2:
+			continue
+		var visto := f.dot((c - pos).normalized())
+		var s := d + (6.0 if visto > 0.5 else 0.0)
+		if s < bd:
+			bd = s
+			mejor = t
+	if mejor.is_empty():
+		return false
+	var cual: Array = CAEN[rng.randi() % CAEN.size()]
+	var ruta := ""
+	for carpeta in ["zarek/objetos", "zarek/muebles"]:
+		if ResourceLoader.exists("res://%s/%s.glb" % [carpeta, cual[0]]):
+			ruta = "res://%s/%s.glb" % [carpeta, cual[0]]
+	if ruta == "":
+		return false
+	var th := float(mejor[5])
+	var borde := Vector3(sin(th), 0, cos(th)) * float(mejor[7]) * 0.5
+	var p := Vector3(float(mejor[2]), float(mejor[3]) + 0.06, float(mejor[4])) + borde
+	var cuerpo := RigidBody3D.new()
+	cuerpo.mass = 0.6
+	cuerpo.continuous_cd = true
+	cuerpo.contact_monitor = true
+	cuerpo.max_contacts_reported = 2
+	cuerpo.collision_layer = 0
+	cuerpo.collision_mask = 1
+	add_child(cuerpo)
+	cuerpo.global_position = p
+	var mdl: Node3D = (load(ruta) as PackedScene).instantiate()
+	cuerpo.add_child(mdl)
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(0.12, 0.08, 0.12)
+	cs.shape = bx
+	cs.position.y = 0.04
+	cuerpo.add_child(cs)
+	cuerpo.apply_central_impulse(borde.normalized() * 0.9 + Vector3(0, 0.6, 0))
+	cuerpo.apply_torque_impulse(Vector3(rng.randf_range(-0.05, 0.05), 0, rng.randf_range(-0.05, 0.05)))
+	var sono := [false]
+	cuerpo.body_entered.connect(func(_b):
+		if not sono[0]:
+			sono[0] = true
+			ZarekSonido.en(self, cual[1], cuerpo.global_position, 0.0, 24.0))
+	_caidos.append(cuerpo)
+	if _caidos.size() > 8:
+		(_caidos.pop_front() as Node).queue_free()
+	return true
+
+func _mecer_tick(delta: float) -> void:
+	for n in _mecer.keys():
+		var m: Dictionary = _mecer[n]
+		var nd := n as Node3D
+		if not is_instance_valid(nd):
+			_mecer.erase(n)
+			continue
+		m["t"] = float(m["t"]) + delta
+		var t: float = m["t"]
+		var amp := 0.11 * exp(-t * 0.25)
+		var ang := amp * sin(t * TAU / 1.25)
+		nd.rotation = m["base"]
+		nd.rotate_object_local(Vector3(1, 0, 0), ang)
+		if sin(t * TAU / 1.25) > 0.95 and t - float(m["ult"]) > 0.9:
+			m["ult"] = t
+			ZarekSonido.en(self, "crujido", nd.global_position + Vector3(0, 0.3, 0), -10.0 + amp * 20.0, 14.0, rng.randf_range(1.1, 1.3))
+		if t > 12.0:
+			nd.rotation = m["base"]
+			_mecer.erase(n)
+
+## Una figura oscura cruza al fondo de lo que alumbras (entre 6 y 12 m), de lado a lado, y no está.
+func _sombra_cruza(cam: Camera3D) -> bool:
+	if _sombra == null:
+		_sombra = MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.9, 1.9)
+		_sombra.mesh = q
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load(D + "texturas/silueta.png") if ResourceLoader.exists(D + "texturas/silueta.png") else null
+		m.albedo_color = Color(0.03, 0.03, 0.035)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+		m.roughness = 1.0
+		_sombra.material_override = m
+		_sombra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_sombra.visible = false
+		add_child(_sombra)
+	var o := cam.global_position
+	var f := -cam.global_transform.basis.z
+	f.y = 0.0
+	f = f.normalized()
+	var espacio := get_world_3d().direct_space_state
+	for d in [11.0, 9.0, 7.0]:
+		var c: Vector3 = o + f * d
+		var q := PhysicsRayQueryParameters3D.create(o, c, 1)
+		if not espacio.intersect_ray(q).is_empty():
+			continue
+		var abajo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(c, c - Vector3(0, 3.0, 0), 1))
+		if abajo.is_empty():
+			continue
+		var suelo: Vector3 = abajo["position"]
+		var lado := f.cross(Vector3.UP).normalized()
+		var a := suelo - lado * 1.4 + Vector3(0, 0.95, 0)
+		var b := suelo + lado * 1.4 + Vector3(0, 0.95, 0)
+		# que haya paso de lado a lado
+		if not espacio.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty():
+			continue
+		_sombra_a = a
+		_sombra_b = b
+		_sombra_t = 0.0
+		_sombra.global_position = a
+		_sombra.visible = true
+		ZarekSonido.en(self, "aliento", suelo + Vector3(0, 1.5, 0), -10.0, 16.0)
+		return true
+	return false
+
+func _sombra_tick(delta: float) -> void:
+	if _sombra == null or not _sombra.visible:
+		return
+	_sombra_t += delta
+	var k := _sombra_t / 0.75
+	_sombra.global_position = _sombra_a.lerp(_sombra_b, clampf(k, 0.0, 1.0))
+	if k >= 1.0:
+		_sombra.visible = false
+
+# ================================================================== cada fotograma
+func tick(pos: Vector3, cam: Camera3D, dentro: bool, sala: String, delta: float) -> void:
+	_t += delta
+	_ratas_tick(pos, delta)
+	_polillas_tick(pos, delta)
+	_cortinas_tick(pos, delta)
+	_goteras_tick(pos, delta)
+	if fmod(_t, 0.5) < delta:
+		_humos_tick(pos)
+	_sonidos_tick(pos, dentro, delta)
+	_sucesos_tick(pos, cam, dentro, sala, delta)

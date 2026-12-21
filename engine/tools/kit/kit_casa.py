@@ -67,6 +67,8 @@ COLORES = {
     'cobre': ((0.7, 0.38, 0.22), 0.35, 1.0),
     'pizarra': ((0.12, 0.12, 0.13), 0.6, 0.0),
     'ceramica': ((0.42, 0.16, 0.1), 0.25, 0.0),
+    'alfombra_borde': ((0.12, 0.08, 0.06), 0.95, 0.0),
+    'fleco': ((0.62, 0.55, 0.42), 0.95, 0.0),
     'tejado': ((0.2, 0.2, 0.22), 0.8, 0.0),
 }
 
@@ -3166,6 +3168,81 @@ def lampara_pie():
     return [m.objeto('lampara_pie')]
 
 
+def alfombra_sala():
+    """Alfombra de 1 × 1 m (se estira a la medida de la sala: X = largo, Y = ancho) de 1,2 cm con arrugas suaves y
+    un pliegue, los cantos redondeados y la base. La cara de arriba lleva UV de 0 a 1 (la textura de la alfombra
+    va entera). Origen en el centro, en el suelo."""
+    escena_nueva()
+    m = Malla(['alfombra', 'alfombra_borde'])
+    t = bmesh.new()
+    n = 28
+    uv = t.loops.layers.uv.new('UVMap')
+    def alto(u, v):
+        # arrugas suaves y un pliegue que cruza en diagonal
+        z = 0.012 + 0.0025 * math.sin(u * 9.0 + v * 3.0) * math.sin(v * 7.0)
+        d = abs((u - 0.62) - (v - 0.5) * 0.4)
+        z += 0.01 * max(0.0, 1.0 - d / 0.06) ** 2
+        # los bordes bajan
+        borde = min(u, 1 - u, v, 1 - v)
+        z *= min(1.0, 0.35 + borde / 0.02)
+        return z
+    V = [[t.verts.new((u / n - 0.5, v / n - 0.5, alto(u / n, v / n))) for v in range(n + 1)] for u in range(n + 1)]
+    for i in range(n):
+        for j in range(n):
+            f = t.faces.new((V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1]))
+            for lp in f.loops:
+                lp[uv].uv = (lp.vert.co.x + 0.5, lp.vert.co.y + 0.5)
+    # base y cantos
+    B = [t.verts.new((x, y, 0.0)) for (x, y) in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5))]
+    t.faces.new(B[::-1])
+    me = bpy.data.meshes.new('_a')
+    t.to_mesh(me)
+    t.free()
+    tt = bmesh.new()
+    tt.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    for f in tt.faces:
+        f.material_index = 0 if len(f.verts) == 4 and f.calc_center_median().z > 0.001 else 1
+    bmesh.ops.recalc_face_normals(tt, faces=tt.faces)
+    me = bpy.data.meshes.new('alfombra_sala')
+    tt.to_mesh(me)
+    tt.free()
+    # cantos: un faldón fino alrededor
+    for mat in ('alfombra', 'alfombra_borde'):
+        me.materials.append(material(mat))
+    ob = bpy.data.objects.new('alfombra_sala', me)
+    bpy.context.scene.collection.objects.link(ob)
+    m2 = Malla(['alfombra_borde'])
+    for (x0, x1, y0, y1) in ((-0.5, 0.5, -0.502, -0.497), (-0.5, 0.5, 0.497, 0.502), (-0.502, -0.497, -0.5, 0.5), (0.497, 0.502, -0.5, 0.5)):
+        m2.poner(caja(x0, x1, y0, y1, 0.0, 0.0085), 'alfombra_borde')
+    o2 = m2.objeto('alfombra_canto')
+    for o in (ob, o2):
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.join()
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    return [ob]
+
+def fleco():
+    """Flecos de una alfombra: 1 m a lo largo de X (se estira al ancho de la alfombra), salen 6 cm hacia −Y desde
+    el borde (origen) y caen un poco. Cordones con un nudo cada 4 cm."""
+    escena_nueva()
+    m = Malla(['fleco'])
+    k = 0
+    x = -0.5 + 0.006
+    while x < 0.5:
+        largo = 0.055 + 0.012 * math.sin(k * 2.3) + 0.006 * math.sin(k * 5.1)
+        caida = 0.004 + 0.003 * math.sin(k * 1.7)
+        m.poner(cilindro((x, 0.0, 0.006), (x + 0.004 * math.sin(k), -largo, caida), 0.0016, 5), 'fleco')
+        if k % 4 == 0:
+            m.poner(mover(torno([(0.0005, -0.004), (0.004, -0.002), (0.004, 0.002), (0.0005, 0.004)], 6),
+                          Matrix.Translation((x + 0.006, -0.008, 0.006)) @ Matrix.Rotation(math.radians(90), 4, 'X')), 'fleco')
+        x += 0.006
+        k += 1
+    return [m.objeto('fleco')]
+
+
 PIEZAS = {
     'zocalo': lambda: perfil_simple('zocalo', perfil_zocalo(), 'madera'),
     'guardasilla': lambda: perfil_simple('guardasilla', perfil_guardasilla(), 'madera'),
@@ -3280,6 +3357,8 @@ PIEZAS = {
     'cuchillas_palanca': cuchillas_palanca,
     'lampara_mesa': lampara_mesa,
     'lampara_pie': lampara_pie,
+    'alfombra_sala': alfombra_sala,
+    'fleco': fleco,
 }
 
 def exportar(nombre, objetos):
