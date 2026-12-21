@@ -62,6 +62,11 @@ COLORES = {
     'cuerda': ((0.42, 0.36, 0.26), 0.95, 0.0),
     'plastico': ((0.75, 0.75, 0.72), 0.3, 0.0),
     'fachada': ((0.55, 0.5, 0.44), 0.9, 0.0),
+    'pantalla': ((0.78, 0.68, 0.5), 0.95, 0.0),
+    'bombilla': ((0.95, 0.9, 0.8), 0.1, 0.0),
+    'cobre': ((0.7, 0.38, 0.22), 0.35, 1.0),
+    'pizarra': ((0.12, 0.12, 0.13), 0.6, 0.0),
+    'ceramica': ((0.42, 0.16, 0.1), 0.25, 0.0),
     'tejado': ((0.2, 0.2, 0.22), 0.8, 0.0),
 }
 
@@ -2998,6 +3003,169 @@ def escudo_pomo():
     return [m.objeto('escudo_pomo', angulo=40.0)]
 
 # ---------------------------------------------------------------- exportar y ver
+# ---------------------------------------------------------------- instalación eléctrica (GREYWOOD)
+def interruptor_base():
+    """Interruptor de pared de los años veinte: taco redondo de madera, base de porcelana y tapa de latón en cúpula
+    con la ranura de la palanca. Pieza de pared: origen en la cara de la pared, −Y = hacia la sala. La palanca va
+    aparte (interruptor_palanca) en (0, −0,047, 0)."""
+    escena_nueva()
+    m = Malla(['madera', 'porcelana', 'laton', 'negro'])
+    def eje_y(t, y0):
+        # torno alrededor de Z → alrededor de −Y, empezando en la pared (y0)
+        return mover(t, Matrix.Translation((0, y0, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.poner(eje_y(torno([(0.001, 0.0), (0.052, 0.0), (0.054, 0.004), (0.054, 0.016), (0.05, 0.021), (0.044, 0.023), (0.001, 0.023)], 36), 0.0), 'madera')
+    m.poner(eje_y(torno([(0.001, 0.0), (0.036, 0.0), (0.037, 0.006), (0.035, 0.009), (0.001, 0.009)], 28), -0.022), 'porcelana')
+    cup = [(0.001, 0.0), (0.033, 0.0), (0.033, 0.003), (0.031, 0.008), (0.027, 0.013), (0.02, 0.0165), (0.011, 0.0185), (0.001, 0.019)]
+    m.poner(eje_y(torno(cup, 32), -0.03), 'laton')
+    # ranura negra por donde sale la palanca (vertical)
+    m.poner(caja(-0.004, 0.004, -0.0495, -0.0478, -0.014, 0.014), 'negro')
+    # dos tornillos del taco
+    for sx in (-1, 1):
+        t = torno([(0.001, 0.0), (0.0042, 0.0), (0.0042, 0.0012), (0.0025, 0.0022), (0.001, 0.0022)], 10)
+        m.poner(mover(t, Matrix.Translation((sx * 0.043, -0.0232, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X')), 'laton')
+    return [m.objeto('interruptor_base')]
+
+def interruptor_palanca():
+    """La palanca del interruptor: varilla de latón con una bola de baquelita; origen en su eje (el giro), apunta a
+    −Y (hacia la sala). El código la gira alrededor de X: arriba = encendida."""
+    escena_nueva()
+    m = Malla(['laton', 'baquelita'])
+    m.poner(cilindro((0, 0.004, 0), (0, -0.026, 0), 0.0034, 10, 0.0028), 'laton')
+    bola = torno([(0.0005, -0.006), (0.004, -0.0055), (0.0058, -0.004), (0.0066, -0.001), (0.0066, 0.001), (0.0058, 0.004), (0.004, 0.0055), (0.0005, 0.006)], 14)
+    m.poner(mover(bola, Matrix.Translation((0, -0.03, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X')), 'baquelita')
+    return [m.objeto('interruptor_palanca')]
+
+def cuchillas_base():
+    """Interruptor general de cuchillas del cuadro: placa de pizarra de 0,3 × 0,38 m con el borde biselado, dos
+    bisagras de cobre abajo (eje en z = −0,11), dos mordazas arriba, bornes con sus tuercas y dos fusibles de
+    porcelana. Pieza de pared: origen en la pared, centro de la placa; −Y = hacia la sala."""
+    escena_nueva()
+    m = Malla(['pizarra', 'cobre', 'porcelana', 'laton', 'negro'])
+    m.poner(caja(-0.15, 0.15, -0.03, 0.0, -0.19, 0.19, bisel=0.006, seg=2), 'pizarra')
+    for sx in (-0.055, 0.055):
+        # bisagra: dos orejas con el eje
+        for d in (-0.011, 0.011):
+            m.poner(caja(sx + d - 0.003, sx + d + 0.003, -0.062, -0.03, -0.125, -0.095, bisel=0.001), 'cobre')
+        m.poner(cilindro((sx - 0.018, -0.052, -0.11), (sx + 0.018, -0.052, -0.11), 0.0045, 10), 'laton')
+        m.poner(caja(sx - 0.02, sx + 0.02, -0.036, -0.03, -0.135, -0.085, bisel=0.001), 'cobre')
+        # mordaza de arriba: dos láminas que abrazan la cuchilla
+        for d in (-0.006, 0.006):
+            m.poner(caja(sx + d - 0.0022, sx + d + 0.0022, -0.075, -0.03, 0.095, 0.135, bisel=0.0008), 'cobre')
+        m.poner(caja(sx - 0.02, sx + 0.02, -0.036, -0.03, 0.085, 0.145, bisel=0.001), 'cobre')
+        # bornes con tuerca arriba y abajo
+        for z in (-0.165, 0.165):
+            m.poner(cilindro((sx, -0.03, z), (sx, -0.042, z), 0.011, 6), 'laton')
+            m.poner(cilindro((sx, -0.042, z), (sx, -0.05, z), 0.004, 8), 'laton')
+    # dos fusibles de porcelana entre los bornes
+    for sx in (-0.11, 0.11):
+        m.poner(caja(sx - 0.016, sx + 0.016, -0.055, -0.03, -0.06, 0.06, bisel=0.004, seg=2), 'porcelana')
+        for z in (-0.045, 0.045):
+            m.poner(cilindro((sx, -0.055, z), (sx, -0.06, z), 0.008, 10), 'laton')
+    # cuatro tornillos de la placa
+    for sx in (-0.13, 0.13):
+        for z in (-0.17, 0.17):
+            m.poner(cilindro((sx, -0.03, z), (sx, -0.034, z), 0.006, 10), 'negro')
+    return [m.objeto('cuchillas_base')]
+
+def cuchillas_palanca():
+    """Las dos cuchillas de cobre unidas por un travesaño de baquelita con el mango de madera. Origen en el eje de
+    las bisagras; las cuchillas suben por +Z hasta las mordazas (cerrado = encendido). El código gira alrededor de
+    X para abrirlo hacia la sala."""
+    escena_nueva()
+    m = Malla(['cobre', 'baquelita', 'madera', 'laton'])
+    for sx in (-0.055, 0.055):
+        m.poner(caja(sx - 0.0035, sx + 0.0035, -0.012, 0.0, -0.008, 0.235, bisel=0.0008), 'cobre')
+    m.poner(caja(-0.075, 0.075, -0.016, 0.004, 0.2, 0.226, bisel=0.003, seg=2), 'baquelita')
+    # mango: sale hacia la sala y es torneado
+    mango = torno([(0.001, 0.0), (0.012, 0.0), (0.012, 0.01), (0.009, 0.016), (0.011, 0.05), (0.014, 0.075), (0.013, 0.088), (0.008, 0.095), (0.001, 0.097)], 16)
+    m.poner(mover(mango, Matrix.Translation((0, -0.016, 0.213)) @ Matrix.Rotation(math.radians(90), 4, 'X')), 'madera')
+    m.poner(cilindro((-0.075, -0.006, 0.213), (0.075, -0.006, 0.213), 0.003, 8), 'laton')
+    return [m.objeto('cuchillas_palanca')]
+
+def pantalla(m, r0, z0, r1, z1, pliegues=26, n=104, grueso=0.003, ola=0.018):
+    """Pantalla de tela plisada (tronco de cono abierto por arriba y por abajo) con su grueso y dos ribetes."""
+    t = bmesh.new()
+    def anillo(r, z, dr):
+        out = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            rr = r * (1.0 + ola * math.cos(pliegues * a)) + dr
+            out.append(t.verts.new((rr * math.cos(a), rr * math.sin(a), z)))
+        return out
+    A0, A1 = anillo(r0, z0, 0.0), anillo(r1, z1, 0.0)
+    B0, B1 = anillo(r0, z0, -grueso), anillo(r1, z1, -grueso)
+    for k in range(n):
+        k2 = (k + 1) % n
+        t.faces.new((A0[k], A0[k2], A1[k2], A1[k]))
+        t.faces.new((B0[k], B1[k], B1[k2], B0[k2]))
+        t.faces.new((A0[k], B0[k], B0[k2], A0[k2]))
+        t.faces.new((A1[k], A1[k2], B1[k2], B1[k]))
+    m.poner(t, 'pantalla')
+    for (r, z) in ((r0, z0), (r1, z1)):
+        rib = torno([(r * (1 + ola) + 0.0005, z - 0.006), (r * (1 + ola) + 0.003, z - 0.004), (r * (1 + ola) + 0.003, z + 0.004),
+                     (r * (1 + ola) + 0.0005, z + 0.006), (r * (1 - ola) - 0.004, z + 0.006), (r * (1 - ola) - 0.004, z - 0.006)], 64)
+        # el torno cierra por dentro: sirve como ribete macizo
+        m.poner(rib, 'tela')
+
+def bombilla_globo(m, z):
+    """Bombilla de pera con su casquillo de latón, de pie en z."""
+    m.poner(torno([(0.001, z), (0.014, z), (0.015, z + 0.02), (0.013, z + 0.03), (0.001, z + 0.03)], 16), 'laton')
+    m.poner(torno([(0.001, z + 0.03), (0.012, z + 0.03), (0.02, z + 0.045), (0.03, z + 0.065), (0.032, z + 0.08),
+                   (0.028, z + 0.097), (0.018, z + 0.108), (0.001, z + 0.112)], 20), 'bombilla')
+
+def lampara_mesa():
+    """Lámpara de mesa de los años veinte: pie de latón torneado, jarrón de cerámica vidriada, tija de latón con el
+    portalámparas, bombilla de pera, varilla (lira) y pantalla de tela plisada. Origen en el centro de la base;
+    alto 0,6 m. La bombilla queda a 0,4 m."""
+    escena_nueva()
+    m = Malla(['laton', 'ceramica', 'bombilla', 'pantalla', 'tela', 'baquelita'])
+    m.poner(torno([(0.001, 0.0), (0.085, 0.0), (0.086, 0.008), (0.08, 0.014), (0.07, 0.018), (0.068, 0.026), (0.05, 0.03),
+                   (0.045, 0.036), (0.001, 0.036)], 40), 'laton')
+    m.poner(torno([(0.001, 0.036), (0.045, 0.036), (0.068, 0.07), (0.082, 0.12), (0.08, 0.17), (0.066, 0.21), (0.042, 0.24),
+                   (0.03, 0.255), (0.032, 0.268), (0.001, 0.268)], 40), 'ceramica')
+    m.poner(torno([(0.001, 0.268), (0.026, 0.268), (0.028, 0.276), (0.016, 0.284), (0.012, 0.3), (0.011, 0.33), (0.016, 0.335),
+                   (0.016, 0.345), (0.001, 0.345)], 24), 'laton')
+    # portalámparas con su llavecita de giro
+    m.poner(torno([(0.001, 0.345), (0.02, 0.345), (0.021, 0.36), (0.019, 0.385), (0.017, 0.39), (0.001, 0.39)], 20), 'laton')
+    m.poner(cilindro((0.019, 0, 0.365), (0.036, 0, 0.365), 0.003, 8), 'laton')
+    m.poner(mover(caja(-0.004, 0.004, -0.0015, 0.0015, -0.007, 0.007, bisel=0.001), Matrix.Translation((0.039, 0, 0.365))), 'baquelita')
+    bombilla_globo(m, 0.37)
+    # lira: dos varillas que suben del portalámparas al remate de la pantalla
+    for sx in (-1, 1):
+        m.poner(cilindro((sx * 0.02, 0, 0.35), (sx * 0.075, 0, 0.44), 0.0022, 6), 'laton')
+        m.poner(cilindro((sx * 0.075, 0, 0.44), (sx * 0.006, 0, 0.56), 0.0022, 6), 'laton')
+    m.poner(torno([(0.001, 0.555), (0.012, 0.555), (0.012, 0.56), (0.008, 0.57), (0.004, 0.585), (0.001, 0.59)], 14), 'laton')
+    m.poner(cilindro((0, 0.0, 0.56), (0, 0.0, 0.565), 0.006, 10), 'laton')
+    pantalla(m, 0.19, 0.33, 0.105, 0.555)
+    # rayos de la pantalla hasta el remate
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.5
+        m.poner(cilindro((0.1 * math.cos(a), 0.1 * math.sin(a), 0.553), (0, 0, 0.561), 0.0015, 5), 'laton')
+    return [m.objeto('lampara_mesa')]
+
+def lampara_pie():
+    """Lámpara de pie: base de latón en tres escalones, columna con dos nudos y un anillo de caoba, portalámparas,
+    bombilla y pantalla de tela plisada grande. Origen en el centro de la base; alto 1,72 m. La bombilla, a 1,47 m."""
+    escena_nueva()
+    m = Malla(['laton', 'madera', 'bombilla', 'pantalla', 'tela', 'baquelita'])
+    m.poner(torno([(0.001, 0.0), (0.18, 0.0), (0.181, 0.012), (0.17, 0.02), (0.15, 0.026), (0.13, 0.04), (0.1, 0.05),
+                   (0.07, 0.06), (0.05, 0.075), (0.03, 0.09), (0.02, 0.1), (0.001, 0.1)], 44), 'laton')
+    m.poner(cilindro((0, 0, 0.1), (0, 0, 0.62), 0.013, 14), 'laton')
+    m.poner(torno([(0.001, 0.62), (0.016, 0.62), (0.03, 0.645), (0.033, 0.67), (0.03, 0.695), (0.016, 0.72), (0.001, 0.72)], 24), 'laton')
+    m.poner(torno([(0.001, 0.72), (0.02, 0.72), (0.026, 0.74), (0.026, 0.82), (0.02, 0.84), (0.001, 0.84)], 24), 'madera')
+    m.poner(cilindro((0, 0, 0.84), (0, 0, 1.36), 0.012, 14), 'laton')
+    m.poner(torno([(0.001, 1.36), (0.014, 1.36), (0.024, 1.375), (0.024, 1.39), (0.014, 1.4), (0.001, 1.4)], 20), 'laton')
+    m.poner(torno([(0.001, 1.4), (0.021, 1.4), (0.022, 1.415), (0.02, 1.44), (0.018, 1.445), (0.001, 1.445)], 20), 'laton')
+    m.poner(cilindro((0.02, 0, 1.42), (0.04, 0, 1.42), 0.003, 8), 'laton')
+    m.poner(mover(caja(-0.004, 0.004, -0.0015, 0.0015, -0.008, 0.008, bisel=0.001), Matrix.Translation((0.044, 0, 1.42))), 'baquelita')
+    bombilla_globo(m, 1.425)
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.3
+        m.poner(cilindro((0.02 * math.cos(a), 0.02 * math.sin(a), 1.41), (0.22 * math.cos(a), 0.22 * math.sin(a), 1.395), 0.0025, 6), 'laton')
+    pantalla(m, 0.26, 1.38, 0.15, 1.7, pliegues=34, n=136)
+    return [m.objeto('lampara_pie')]
+
+
 PIEZAS = {
     'zocalo': lambda: perfil_simple('zocalo', perfil_zocalo(), 'madera'),
     'guardasilla': lambda: perfil_simple('guardasilla', perfil_guardasilla(), 'madera'),
@@ -3106,6 +3274,12 @@ PIEZAS = {
     'brazo_farol': brazo_farol,
     'placa_pie': placa_pie,
     'escudo_pomo': escudo_pomo,
+    'interruptor_base': interruptor_base,
+    'interruptor_palanca': interruptor_palanca,
+    'cuchillas_base': cuchillas_base,
+    'cuchillas_palanca': cuchillas_palanca,
+    'lampara_mesa': lampara_mesa,
+    'lampara_pie': lampara_pie,
 }
 
 def exportar(nombre, objetos):

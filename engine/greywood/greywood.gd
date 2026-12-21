@@ -24,6 +24,10 @@ var bosque: GwBosque
 var niebla: ZarekNiebla
 var bosque_viejo := false
 var interior: GwInterior
+var elec: GwElectricidad
+var flash_halo: SpotLight3D
+var lbl_usar: Label
+var _obj := {}
 var con_interior := true
 
 func _ready() -> void:
@@ -45,7 +49,23 @@ func _ready() -> void:
 		interior = GwInterior.new()
 		interior.name = "Interior"
 		add_child(interior)
-		interior.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json")), self)
+		var amu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json"))
+		interior.construir(amu, self)
+		# la instalación eléctrica: interruptores, lámparas y el general del sótano
+		elec = GwElectricidad.new()
+		elec.name = "Electricidad"
+		add_child(elec)
+		elec.construir(amu, interior)
+		if OS.get_environment("GW_LUCES") == "todas":
+			for cid in elec.circuitos:
+				elec.circuitos[cid]["on"] = true
+				interior.circ_on[cid] = true
+			interior.aplicar_estado()
+		elif OS.get_environment("GW_LUCES") == "ninguna":
+			for cid in elec.circuitos:
+				elec.circuitos[cid]["on"] = false
+				interior.circ_on[cid] = false
+			interior.aplicar_estado()
 	if not "bosque" in sin:
 		_suelo_bosque()
 	if not "hiedra" in sin:
@@ -129,7 +149,8 @@ func _prueba() -> void:
 		await get_tree().physics_frame
 	var abajo := await _andar([Vector3(4.5, 0, -6.9), Vector3(1.0, 0, -7.6), Vector3(-0.5, 0, -8.6), Vector3(-0.5, 0, -11.0), Vector3(-0.5, 0, -18.6), Vector3(-0.5, 0, -26.0), Vector3(-0.5, 0, -33.5)])
 	var ok_sello := player.global_position.y < -7.5 and player.global_position.z < -31.0
-	print("GREYWOOD OK" if arriba and arriba3 and ok_sello else "GREYWOOD MAL: escalera %s · tercera %s · sello %s" % [arriba, arriba3, ok_sello])
+	var ok_luz := await _prueba_luz() if elec else true
+	print("GREYWOOD OK" if arriba and arriba3 and ok_sello and ok_luz else "GREYWOOD MAL: escalera %s · tercera %s · sello %s · luz %s" % [arriba, arriba3, ok_sello, ok_luz])
 	get_tree().quit()
 
 # ---------------------------------------------------------------- materiales
@@ -388,6 +409,10 @@ func _cargar(grupo: String) -> void:
 		mi.material_override = m
 		var es_veg := grupo == "veg" or clave in ["hojas", "pasto", "hiedra", "luz", "vidrio", "negro"]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if es_veg else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		# la hierba y el camino del terreno son el suelo de fuera: no dan sombra (pasan por encima del sótano y las
+		# bombillas de allí abajo, que cuelgan por encima de ellos, dejaban las salas a oscuras)
+		if grupo == "terreno" and clave in ["hierba", "camino"]:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if clave in OS.get_environment("GW_SIN_SOMBRA_DE").split(","):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# choques: los suelos (con sus huecos de escalera), el porche y las piezas de fuera
@@ -501,6 +526,9 @@ func _suelo_bosque() -> void:
 	pm.subdivide_depth = 40
 	p.mesh = pm
 	p.position.y = -0.01
+	# el suelo no da sombra: pasa por encima del sótano (el plano no tiene hueco) y las bombillas del sótano, que cuelgan
+	# entre el plano y su techo, dejaban la sala entera a oscuras con sus sombras
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# hojarasca podrida, barro y manchas de musgo
 	p.material_override = _suelo("ScatteredLeaves009", "Ground085", "Ground037", 0.25, Color(0.5, 0.47, 0.42),
 		Color(0.4, 0.37, 0.34), Color(0.4, 0.44, 0.35), 0.34, 0.26)
@@ -948,7 +976,7 @@ func _miedo_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- jugador, linterna y controles
 func _inputs() -> void:
-	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL]}
+	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E]}
 	for a in map:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
@@ -964,12 +992,14 @@ func _jugador() -> void:
 	add_child(player)
 	player.set_look(0.0, -0.02)
 	player.camera.far = 140.0
+	# la linterna: un haz con sombras y, alrededor, un halo ancho y suave (sin sombras) para ver por dónde se anda
 	flash = SpotLight3D.new()
-	flash.light_color = Color(1.0, 0.95, 0.85)
-	flash.light_energy = 5.0
-	flash.spot_range = 28.0
-	flash.spot_angle = 26.0
-	flash.spot_attenuation = 0.9
+	flash.light_color = Color(1.0, 0.95, 0.86)
+	flash.light_energy = FLASH_E
+	flash.spot_range = 40.0
+	flash.spot_angle = 27.0
+	flash.spot_angle_attenuation = 1.4
+	flash.spot_attenuation = 0.7
 	flash.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "1"
 	flash.shadow_bias = 0.03
 	flash.shadow_normal_bias = 1.8
@@ -977,10 +1007,23 @@ func _jugador() -> void:
 	flash.position = Vector3(0.15, -0.2, 0)
 	flash.visible = true
 	player.camera.add_child(flash)
+	flash_halo = SpotLight3D.new()
+	flash_halo.light_color = Color(1.0, 0.93, 0.82)
+	flash_halo.light_energy = HALO_E
+	flash_halo.spot_range = 24.0
+	flash_halo.spot_angle = 52.0
+	flash_halo.spot_angle_attenuation = 0.8
+	flash_halo.spot_attenuation = 1.0
+	flash_halo.shadow_enabled = false
+	flash_halo.position = flash.position
+	flash.add_child(flash_halo)
+	flash_halo.position = Vector3.ZERO
 	touch = AetherTouchFP.new()
 	touch.player = player
-	touch.buttons = [["linterna", "LUZ", Vector2(-150, -175), 80.0], ["agachar", "AGACHAR", Vector2(-120, -330), 58.0]]
+	touch.buttons = [["linterna", "LUZ", Vector2(-150, -175), 80.0], ["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
+		["usar", "USAR", Vector2(-320, -150), 70.0]]
 	add_child(touch)
+	touch.set_visible_button("usar", false)
 
 func _ui() -> void:
 	ui = CanvasLayer.new()
@@ -1002,6 +1045,34 @@ func _ui() -> void:
 	lbl_sala.add_theme_font_size_override("font_size", 18)
 	lbl_sala.add_theme_color_override("font_color", Color(0.75, 0.8, 0.85))
 	ui.add_child(lbl_sala)
+	# lo que se puede tocar (interruptor, lámpara, el general) y los avisos («la bombilla está fundida»)
+	lbl_usar = Label.new()
+	lbl_usar.set_anchors_preset(Control.PRESET_CENTER)
+	lbl_usar.offset_left = -260
+	lbl_usar.offset_right = 260
+	lbl_usar.offset_top = 26
+	lbl_usar.offset_bottom = 60
+	lbl_usar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_usar.add_theme_font_size_override("font_size", 21)
+	lbl_usar.add_theme_color_override("font_color", Color(0.95, 0.88, 0.7))
+	lbl_usar.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	lbl_usar.add_theme_constant_override("outline_size", 6)
+	ui.add_child(lbl_usar)
+	if elec:
+		var av := Label.new()
+		av.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		av.offset_left = -420
+		av.offset_right = 420
+		av.offset_top = -140
+		av.offset_bottom = -100
+		av.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		av.add_theme_font_size_override("font_size", 20)
+		av.add_theme_color_override("font_color", Color(0.9, 0.86, 0.78))
+		av.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		av.add_theme_constant_override("outline_size", 6)
+		av.modulate.a = 0.0
+		ui.add_child(av)
+		elec.lbl = av
 	var b := Button.new()
 	b.text = "VOLVER"
 	b.add_theme_font_size_override("font_size", 19)
@@ -1016,6 +1087,17 @@ func _ui() -> void:
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("linterna"):
 		flash.visible = not flash.visible
+	_linterna_tick()
+	# interruptores, lámparas y el general: lo que hay delante a mano
+	if elec and player:
+		elec.tick(delta)
+		_obj = elec.buscar(player.camera)
+		var t := elec.texto(_obj)
+		lbl_usar.text = ("" if t == "" else (t + (" LA LUZ" if t in ["ENCENDER", "APAGAR"] else (" LA CORRIENTE" if t == "CORTAR" else "")) + ("" if touch.enabled() else "  [E]")))
+		touch.set_visible_button("usar", t != "")
+		touch.set_label("usar", t if t != "" else "USAR")
+		if t != "" and Input.is_action_just_pressed("usar"):
+			elec.usar(_obj)
 	_t_sala -= delta
 	if (_t_sala <= 0.0 or OS.get_environment("GW_FOTOS") != "") and player:
 		_t_sala = 0.4
@@ -1028,7 +1110,7 @@ func _process(delta: float) -> void:
 	if bosque and player:
 		bosque.actualizar(player.global_position, delta, OS.get_environment("GW_FOTOS") != "")
 	if interior and player:
-		interior.actualizar(player.global_position, _dentro, delta, OS.get_environment("GW_FOTOS") != "")
+		interior.actualizar(player.global_position, _dentro, delta, OS.get_environment("GW_FOTOS") != "", lbl_sala.text.get_slice(" · ", 0))
 	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
 	_t_viento += delta
 	var racha := clampf(sin(_t_viento * 0.37) * 0.5 + sin(_t_viento * 1.13 + 1.7) * 0.35 + 0.15, 0.0, 1.0)
@@ -1036,6 +1118,24 @@ func _process(delta: float) -> void:
 	# bajo tierra la niebla se queda pegada al suelo de cada planta (si no, el sótano y las cámaras salen en una sopa)
 	if player and env:
 		env.fog_height = minf(1.6, player.global_position.y + 1.6)
+
+const FLASH_E := 7.5
+const HALO_E := 1.5
+var _d_haz := 10.0
+## De cerca de una pared la linterna la quemaría de blanco: el haz baja con la distancia a lo que alumbra.
+func _linterna_tick() -> void:
+	if not flash or not flash.visible or not player:
+		return
+	var cam := player.camera
+	var o := cam.global_position
+	var q := PhysicsRayQueryParameters3D.create(o, o - cam.global_transform.basis.z * 3.0, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var d := 3.0 if hit.is_empty() else o.distance_to(hit["position"])
+	_d_haz = lerpf(_d_haz, d, 0.25)
+	# lo que llega a la pared va con 1/d²: para que de cerca no queme, la energía baja con d² (a 4 m, entera)
+	var k := clampf(_d_haz * _d_haz / 16.0, 0.07, 1.0)
+	flash.light_energy = FLASH_E * k
+	flash_halo.light_energy = HALO_E * (0.55 + 0.45 * k)
 
 ## Fotos para revisar a ojo (GW_FOTOS=carpeta; GW_VISTAS="nombre,x,y,z,yaw,pitch,luz;…").
 func _fotos(dir: String) -> void:
@@ -1049,11 +1149,26 @@ func _fotos(dir: String) -> void:
 		player.velocity = Vector3.ZERO
 		player.set_look(float(c[4]), float(c[5]))
 		flash.visible = c[6] == "1"
+		if elec and c.size() > 8:
+			elec.corriente = c[8] != "0"
+			interior.corriente = elec.corriente
+			interior.aplicar_estado()
 		_rayo_fijo = c.size() > 7 and c[7] == "1"
 		for i in (int(OS.get_environment("GW_ESPERA")) if OS.get_environment("GW_ESPERA") != "" else 12):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(dir.path_join(c[0] + ".jpg"), 0.88)
+		if OS.get_environment("GW_VER_LUCES") != "" and interior:
+			print("  linterna %.2f (pared a %.2f) · ambiente %.2f" % [flash.light_energy, _d_haz, env.ambient_light_energy])
+			for e in interior.luces:
+				var o: OmniLight3D = e["luz"]
+				if o.global_position.distance_to(player.global_position) < 16.0:
+					print("  luz %s %s on=%s quiere=%s k=%.2f vis=%s e=%.2f r=%.1f" % [e["sala"], e["tipo"], e["on"], e.get("quiere", false), e["k"], o.visible, o.light_energy, o.omni_range])
+					if o.visible:
+						for mi in interior.find_children("*", "MeshInstance3D", true, false):
+							var g := mi as MeshInstance3D
+							if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and g.is_visible_in_tree() and (g.global_transform * g.get_aabb()).grow(0.05).has_point(o.global_position):
+								print("     la envuelve: %s (%s)" % [g.get_path(), g.get_parent().get_parent().name if g.get_parent() and g.get_parent().get_parent() else ""])
 		print("GW foto %s · llamadas %d · triángulos %d · objetos %d" % [c[0],
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
@@ -1074,6 +1189,50 @@ func _andar(ruta: Array) -> bool:
 		print("GW anda: llega a %s · %s" % [str(player.global_position.snapped(Vector3.ONE * 0.1)), _donde(player.global_position)])
 	player.move_override = Vector2.ZERO
 	return true
+
+## Electricidad: delante del interruptor del salón (apagado al empezar) se ofrece ENCENDER, al pulsarlo sus luces
+## se encienden de verdad (OmniLight visible y con energía) y el general del sótano las apaga todas.
+func _prueba_luz() -> bool:
+	var it := {}
+	for o in elec.interruptores:
+		if String(o["c"]) == "0|Salón":
+			it = o
+	if it.is_empty():
+		print("GW luz: no hay interruptor en el salón")
+		return false
+	var n: Vector3 = it["normal"]
+	player.global_position = Vector3((it["pos"] as Vector3).x, 0.8, (it["pos"] as Vector3).z) + n * 0.9
+	player.velocity = Vector3.ZERO
+	for i in 20:
+		await get_tree().physics_frame
+	var a := (it["pos"] as Vector3) - player.camera.global_position
+	player.set_look(atan2(-a.x, -a.z), asin(clampf(a.normalized().y, -1.0, 1.0)))
+	for i in 6:
+		await get_tree().process_frame
+	var obj := elec.buscar(player.camera)
+	var ofrece := elec.texto(obj)
+	if obj.get("k", "") != "interruptor" or String(obj["it"]["c"]) != "0|Salón":
+		print("GW luz: delante del interruptor no se ofrece (%s)" % [obj.get("k", "nada")])
+		return false
+	elec.usar(obj)
+	await get_tree().create_timer(1.0).timeout
+	var on := 0
+	var alumbran := 0
+	for e in interior.luces:
+		if e["circ"] == "0|Salón" and e["on"]:
+			on += 1
+			if (e["luz"] as OmniLight3D).visible and (e["luz"] as OmniLight3D).light_energy > 0.5:
+				alumbran += 1
+	print("GW luz: ofrece %s · encendidas %d · alumbran %d · ambiente del salón %.2f" % [ofrece, on, alumbran, interior.ambiente_de("Salón")])
+	elec.pulsar_general()
+	await get_tree().process_frame
+	var quedan := 0
+	for e in interior.luces:
+		if e["elec"] and e["on"]:
+			quedan += 1
+	print("GW luz: con el general bajado quedan %d luces eléctricas encendidas" % quedan)
+	elec.pulsar_general()
+	return ofrece == "ENCENDER" and on > 0 and alumbran > 0 and quedan == 0
 
 ## Nombre de la sala (y la planta) donde está un punto.
 func _donde(p: Vector3) -> String:

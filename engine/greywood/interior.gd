@@ -27,8 +27,16 @@ var n_piezas := 0
 ## Los muebles van en su propia capa: la luna no los dibuja en su mapa de sombras (dentro de casa apenas se notaría
 ## y cuesta muchas llamadas); la linterna y las lámparas sí.
 const CAPA_MUEBLES := 1 << 9
+## Las lámparas (arañas, colgantes, pantallas) en su capa: las luces de la casa no las dibujan en su sombra (la luz
+## va dentro de la lámpara y, aunque la malla no dé sombra, el sombreado del renderizador la dejaba a oscuras).
+const CAPA_LAMPARAS := 1 << 10
 const EN_GRUPO := ["tela", "cirio", "llama", "mesa_puesta"]
 var _llamas_mm: Array = []   # {mm, base: Array[Transform3D]}
+## electricidad (GwElectricidad): qué circuitos tienen la luz dada y si hay corriente
+var circ_on := {}
+var corriente := true
+var _piezas_luz := {}        # índice de luz -> [nodos de su lámpara]
+var _sala_jugador := ""
 var polvo: GPUParticles3D
 
 func construir(datos: Dictionary, raiz: Node) -> void:
@@ -80,6 +88,11 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		var tag := String(p.get("t", ""))
 		var es_kit := String(p["m"]).begins_with("zarek/kit/")
 		_preparar(n, es_kit, tag)
+		if p.has("li"):
+			var li := int(p["li"])
+			if not _piezas_luz.has(li):
+				_piezas_luz[li] = []
+			_piezas_luz[li].append(n)
 		if tag == "llama":
 			llamas.append(n)
 		elif tag == "bombilla_pendulo" or tag == "cable":
@@ -93,6 +106,16 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		_oclusores(datos.get("oclusores", {}))
 	for l in datos.get("luces", []):
 		_luz(l)
+	for li in _piezas_luz:
+		if li < luces.size():
+			_brillos(luces[li], _piezas_luz[li])
+		for n in _piezas_luz[li]:
+			for mi in (n as Node).find_children("*", "MeshInstance3D", true, false):
+				(mi as MeshInstance3D).layers = CAPA_LAMPARAS
+	if OS.get_environment("GW_SIN_LAMPARAS") != "":
+		for li in _piezas_luz:
+			for n in _piezas_luz[li]:
+				(n as Node3D).visible = false
 	for s in datos.get("sonidos", []):
 		_sonido(s)
 	print("GREYWOOD interior: %d piezas · %d choques · %d luces · %d sonidos" % [n_piezas, _cuerpo.get_child_count(), luces.size(), sonidos.size()])
@@ -356,16 +379,18 @@ func _luz(l: Dictionary) -> void:
 	o.light_color = Color(float(c[0]), float(c[1]), float(c[2]))
 	o.light_energy = float(l["e"])
 	o.omni_range = float(l["r"])
-	o.omni_attenuation = 1.6
+	o.omni_attenuation = float(l.get("at", 1.6))
 	o.shadow_enabled = false
 	o.shadow_bias = 0.06
 	o.shadow_normal_bias = 1.5
 	o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID if movil and RenderingServer.get_current_rendering_method() != "gl_compatibility" else OmniLight3D.SHADOW_CUBE
 	o.light_specular = 0.35
+	o.shadow_caster_mask = 0xFFFFFFFF & ~CAPA_LAMPARAS
 	o.visible = false
 	add_child(o)
 	var e := {"luz": o, "base": float(l["e"]), "tipo": String(l["tipo"]), "lv": String(l["lv"]), "sombra": int(l.get("sombra", 0)),
-		"fase": randf() * 100.0, "corte": 0.0, "k": 0.0, "sala": String(l.get("sala", ""))}
+		"fase": randf() * 100.0, "corte": 0.0, "k": 0.0, "sala": String(l.get("sala", "")),
+		"elec": l.has("circ"), "circ": String(l.get("circ", "")), "fundida": bool(l.get("fundida", false)), "on": true}
 	var halo := float(l.get("halo", 0.0))
 	if halo > 0.0:
 		var mi := MeshInstance3D.new()
@@ -412,6 +437,69 @@ func _luz(l: Dictionary) -> void:
 		e["pos0"] = o.position
 	luces.append(e)
 
+## Las partes que brillan de una lámpara (bombillas, tulipas, la pantalla de tela): con la luz dada, emisivas.
+const BRILLAN := ["glow", "lamp", "bulb", "licht", "bombilla", "pantalla", "light_mat_1002", "glass"]
+func _brillos(e: Dictionary, nodos: Array) -> void:
+	var lista: Array = []
+	for n in nodos:
+		for mi in (n as Node).find_children("*", "MeshInstance3D", true, false):
+			var g := mi as MeshInstance3D
+			if g.mesh == null:
+				continue
+			for i in g.mesh.get_surface_count():
+				var m0: Material = g.get_surface_override_material(i)
+				if m0 == null:
+					m0 = g.mesh.surface_get_material(i)
+				var nom := (m0.resource_name if m0 else "").to_lower()
+				var brilla := false
+				for b in BRILLAN:
+					if nom.contains(b):
+						brilla = true
+				if not brilla or not (m0 is BaseMaterial3D):
+					continue
+				var on := (m0 as BaseMaterial3D).duplicate() as BaseMaterial3D
+				on.emission_enabled = true
+				var pantalla := nom.contains("pantalla")
+				on.emission = Color(1.0, 0.62, 0.32) if pantalla else Color(1.0, 0.72, 0.45)
+				on.emission_energy_multiplier = 0.9 if pantalla else 2.2
+				if on.emission_texture == null and on.albedo_texture and not pantalla:
+					on.emission_texture = on.albedo_texture
+				lista.append([g, i, m0, on])
+	e["brillos"] = lista
+
+## ¿Está encendida esta luz? (las velas y el fuego siempre; las eléctricas según su circuito y la corriente)
+func encendida(e: Dictionary) -> bool:
+	if not e["elec"]:
+		return true
+	return corriente and bool(circ_on.get(e["circ"], false)) and not e["fundida"]
+
+func todas_fundidas(cid: String) -> bool:
+	var hay := false
+	for e in luces:
+		if e["circ"] == cid:
+			hay = true
+			if not e["fundida"]:
+				return false
+	return hay
+
+## Después de pulsar algo: qué brilla y qué no (las OmniLight se encienden en actualizar, con su fundido).
+func aplicar_estado() -> void:
+	for e in luces:
+		var on := encendida(e)
+		if on and not e["on"]:
+			e["arranque"] = 0.35   # la bombilla tarda un poco y parpadea al encenderse
+		e["on"] = on
+		for b in e.get("brillos", []):
+			(b[0] as MeshInstance3D).set_surface_override_material(int(b[1]), b[3] if on else b[2])
+		if e.has("nucleo"):
+			(e["nucleo"] as MeshInstance3D).visible = on and not (e["tipo"] in ["vela", "fuego", "brasas"])
+		if e.has("halo"):
+			(e["halo"] as MeshInstance3D).visible = on
+	for s in sonidos:
+		# el zumbido de una bombilla calla si no hay corriente o su sala tiene la luz apagada
+		s["muda"] = s.get("zumbido", false) and (not corriente or (s["circ"] != "" and not bool(circ_on.get(s["circ"], false))))
+	_t_sel = 0.0
+
 func _sonido(s: Dictionary) -> void:
 	var a := AudioStreamPlayer3D.new()
 	var st: AudioStream = ZarekSonido.uno(String(s["s"]))
@@ -430,11 +518,17 @@ func _sonido(s: Dictionary) -> void:
 	a.unit_size = 2.0
 	a.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 	add_child(a)
-	sonidos.append({"a": a, "lv": String(s["lv"]), "d": float(s["d"])})
+	sonidos.append({"a": a, "lv": String(s["lv"]), "d": float(s["d"]), "zumbido": String(s["s"]) == "zumbido", "circ": String(s.get("circ", ""))})
 
-## Cuánta luz de ambiente llega a una sala (1 = como en las salas que tienen una luz encendida).
+## Cuánta luz de ambiente llega a una sala: con la luz del techo dada, casi como de día dentro de casa; con solo
+## una lámpara o un aplique, algo; a oscuras, lo de siempre (la linterna hace falta).
 func ambiente_de(sala: String) -> float:
-	return float(ambiente.get(sala, 0.6))
+	var base := float(ambiente.get(sala, 0.6))
+	var mejor := 0.0
+	for e in luces:
+		if e["elec"] and e["sala"] == sala and e["on"]:
+			mejor = maxf(mejor, 1.0 if float(e["base"]) >= 1.8 else 0.7)
+	return maxf(base, mejor)
 
 func planta_de(y: float) -> String:
 	if y < -5.3:
@@ -449,7 +543,8 @@ func planta_de(y: float) -> String:
 
 var _vistas := {}
 ## Cada fotograma: qué plantas se ven, qué luces van encendidas (las más cercanas) y cómo tiemblan.
-func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false) -> void:
+func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala := "") -> void:
+	_sala_jugador = sala
 	_t += delta
 	_t_sel -= delta
 	if _t_sel <= 0.0 or foto:
@@ -471,18 +566,29 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false) -> void
 			(plantas[k] as Node3D).visible = ver.has(k)
 		# luces: las más cercanas de las plantas que se ven
 		var cand: Array = []
+		var ojo := pos + Vector3(0, 1.6, 0)
+		var espacio := get_world_3d().direct_space_state
 		for e in luces:
-			if ver.has(e["lv"]):
-				var d := pos.distance_to((e["luz"] as OmniLight3D).global_position)
+			if ver.has(e["lv"]) and e["on"]:
+				var lp := (e["luz"] as OmniLight3D).global_position
+				var d := pos.distance_to(lp)
 				if e["lv"] != lv:
 					d += 6.0
+				if e["sala"] == sala and sala != "":
+					d -= 4.0
+				elif d < 26.0 and espacio:
+					# detrás de una pared cuenta mucho menos (por una puerta abierta sí se ve)
+					var q := PhysicsRayQueryParameters3D.create(ojo, lp, 1)
+					var hit := espacio.intersect_ray(q)
+					if not hit.is_empty() and ojo.distance_to(hit["position"]) < ojo.distance_to(lp) - 0.6:
+						d += 10.0
 				cand.append([d, e])
 		cand.sort_custom(func(a, b): return a[0] < b[0])
 		var on := {}
 		var sombras := 0
 		for k in cand.size():
 			var e: Dictionary = cand[k][1]
-			if k < max_luces and float(cand[k][0]) < 40.0:
+			if k < max_luces and float(cand[k][0]) < 34.0:
 				on[e] = true
 				var con_sombra: bool = sombras < (1 if movil else 2) and int(e["sombra"]) > 0 and float(cand[k][0]) < 14.0 and e["lv"] == lv and dentro
 				(e["luz"] as OmniLight3D).shadow_enabled = con_sombra and OS.get_environment("GW_SIN_SOMBRA") == "" and OS.get_environment("GW_SIN_SOMBRA_LUCES") == ""
@@ -492,7 +598,7 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false) -> void
 			e["quiere"] = on.has(e)
 		for s in sonidos:
 			var a: AudioStreamPlayer3D = s["a"]
-			var cerca: bool = ver.has(s["lv"]) and a.global_position.distance_to(pos) < float(s["d"]) + 2.0
+			var cerca: bool = ver.has(s["lv"]) and a.global_position.distance_to(pos) < float(s["d"]) + 2.0 and not s.get("muda", false)
 			if cerca and not a.playing:
 				a.play(randf() * 2.0)
 			elif not cerca and a.playing:
@@ -500,18 +606,29 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false) -> void
 	for e in luces:
 		var o: OmniLight3D = e["luz"]
 		var objetivo := 1.0 if e.get("quiere", false) else 0.0
-		e["k"] = objetivo if foto else move_toward(float(e["k"]), objetivo, delta * 2.0)
+		e["k"] = objetivo if foto else move_toward(float(e["k"]), objetivo, delta * (2.0 if not e["elec"] else 6.0))
 		var k: float = e["k"]
 		o.visible = k > 0.01
 		var f := _parpadeo(e, delta)
+		if e.has("arranque"):
+			# al dar la luz: un par de parpadeos y luego fija
+			e["arranque"] = float(e["arranque"]) - delta
+			if float(e["arranque"]) <= 0.0:
+				e.erase("arranque")
+			else:
+				f *= 0.15 if fmod(float(e["arranque"]), 0.12) < 0.05 else 1.0
+		if not e["on"]:
+			f = 0.0
 		o.light_energy = float(e["base"]) * f * k
 		if e.has("halo"):
-			(e["halo"] as MeshInstance3D).visible = f > 0.15 and (plantas.get(e["lv"]) as Node3D).visible
+			(e["halo"] as MeshInstance3D).visible = e["on"] and f > 0.15 and (plantas.get(e["lv"]) as Node3D).visible
 			((e["halo"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = 0.55 * clampf(f, 0.0, 1.3)
 		if e.has("nucleo"):
 			var nu := e["nucleo"] as MeshInstance3D
-			if nu.visible or e["tipo"] in ["fallo", "bombilla", "pendulo", "lampara"]:
+			if e["on"] and not (e["tipo"] in ["vela", "fuego", "brasas"]) and (e.get("brillos", []) as Array).is_empty():
 				nu.visible = f > 0.15 and (plantas.get(e["lv"]) as Node3D).visible
+			else:
+				nu.visible = false
 		if e.has("pivote"):
 			# la bombilla de la buhardilla se balancea despacio
 			var ang := sin(_t * 1.1) * 0.09 + sin(_t * 0.37) * 0.03

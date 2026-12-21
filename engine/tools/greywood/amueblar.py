@@ -81,7 +81,8 @@ def info(nombre):
 GIRO = {"vict_antique_wardrobe": -PI / 2, "vict_antique_wardrobe_free": -PI / 2, "vict_victorian_lounge_sofa": -PI / 2,
         "vict_victorian_two_seat_sofa": -PI / 2, "obj_candle_wall_lamp": PI / 2, "luz_aplique_antiguo": PI,
         "obj_pendulum_clock": -PI / 2, "obj_wooden_cuckoo_clock": -PI / 2, "obj_biblical_scene_from_nurember": PI / 2,
-        "ropa_towel_rail": -PI / 2, "x_tortura_hanging_wall_chains": -PI / 2, "t_espejo_roto": -PI / 2}
+        "ropa_towel_rail": -PI / 2, "x_tortura_hanging_wall_chains": -PI / 2, "t_espejo_roto": -PI / 2,
+        "luz_aplique_retro": -PI / 2, "luz_aplique_cristal": PI / 2}
 
 def tam_girado(nombre):
     """Ancho (a lo largo del frente), alto y fondo del modelo ya mirando a +Z."""
@@ -758,7 +759,8 @@ def encima(nombre, tapa):
     return None
 
 def reservas_de(lv):
-    return puertas_en(lv) + patrullas_en(lv)
+    return puertas_en(lv) + patrullas_en(lv) + RESERVAS_ELEC.get(lv, [])
+RESERVAS_ELEC = {}   # lv -> zonas delante de los interruptores (nada alto delante)
 
 def vestir(lv, sala):
     cat = CAT.get(sala)
@@ -805,8 +807,7 @@ def vestir(lv, sala):
     if "--ver" in OPC:
         print("  %-34s %2d de %2d" % (sala, len(PIEZAS) - antes, pedidas))
     # techo
-    if cat.get("techo"):
-        lampara_techo(lv, sala, cat["techo"])
+    # (la lámpara del techo la pone la instalación eléctrica: instalacion_luces)
     # telarañas en los rincones del techo
     telaranas(lv, sala, P)
 
@@ -983,10 +984,12 @@ def montajes():
     # pasillo del sótano: dos lámparas de jaula, una muerta y otra que falla
     for (x, z, tipo) in [(1.0, -2.0, "fallo"), (6.0, -7.4, "muerta")]:
         yt = techo_en(x, z, -2.6)
-        poner("luz_colgante_jaula", (x, z), yt, 0.0, (1.3, 1.3, 1.3), ancla="techo", lv="-1", sala="Pasillo del sótano", choca=False, ocupa=False, tapa=False, tag="lampara_fallo" if tipo == "fallo" else "")
+        pz, _, _ = poner("luz_colgante_jaula", (x, z), yt, 0.0, (1.3, 1.3, 1.3), ancla="techo", lv="-1", sala="Pasillo del sótano", choca=False, ocupa=False, tapa=False, tag="lampara_fallo" if tipo == "fallo" else "")
+        luz((x, yt - 0.42, z), (1.0, 0.72, 0.42), 1.5, 6.0, "-1", "Pasillo del sótano", "fallo" if tipo == "fallo" else "electrica", halo=0.18, sombra=1)
+        electrica("-1", "Pasillo del sótano", pz, fundida=tipo != "fallo")
         if tipo == "fallo":
-            luz((x, yt - 0.42, z), (1.0, 0.72, 0.42), 1.5, 6.0, "-1", "Pasillo del sótano", "fallo", halo=0.18, sombra=1)
             sonido("zumbido", (x, yt - 0.4, z), -22, 6, "-1")
+            SONIDOS[-1]["circ"] = circuito("-1", "Pasillo del sótano")
     # taller de Damian: una bombilla desnuda sobre el banco
     for m in D["muebles"]:
         lv, y, x0, z0, x1, z1, h, tipo = m
@@ -1032,15 +1035,18 @@ def montajes():
         if "grandfather_clock" in p["m"]:
             sonido("tictac", (p["p"][0], p["p"][1] + 1.6, p["p"][2]), -16, 9, p["lv"])
 
-def bombilla(x, z, lv, sala, largo=0.8, tipo="bombilla", e=1.6):
+def bombilla(x, z, lv, sala, largo=0.8, tipo="bombilla", e=1.6, alcance=7.0, fundida=False):
     yt = techo_en(x, z, lv_y(lv))
     poner("floron", (x, z), yt, 0.0, lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, ancla="origen")
     poner("cable", (x, z), yt - 0.05, 0.0, (1, largo, 1), lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, tag="cable" if tipo == "pendulo" else "", ancla="origen")
-    poner("luz_bombilla_edison", (x, z), yt - 0.05 - largo - 0.12, 0.0, lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, tag="bombilla" + ("_pendulo" if tipo == "pendulo" else ""))
-    luz((x, yt - 0.06 - largo - 0.06, z), (1.0, 0.68, 0.4), e, 7.0, lv, sala, tipo, halo=0.22, sombra=3)
+    pz, _, _ = poner("luz_bombilla_edison", (x, z), yt - 0.05 - largo - 0.12, 0.0, lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, tag="bombilla" + ("_pendulo" if tipo == "pendulo" else ""))
+    luz((x, yt - 0.06 - largo - 0.06, z), (1.0, 0.68, 0.4), e, alcance, lv, sala, tipo, halo=0.22, sombra=3)
     if tipo == "pendulo":
         LUCES[-1]["pivote"] = [x, yt - 0.03, z]
-    sonido("zumbido", (x, yt - largo, z), -26, 5, lv)
+    electrica(lv, sala, pz, fundida=fundida)
+    if not fundida:
+        sonido("zumbido", (x, yt - largo, z), -26, 5, lv)
+        SONIDOS[-1]["circ"] = circuito(lv, sala)
 
 def lamparas_fijas():
     # cocina: colgante esmaltado sobre la isla
@@ -1051,18 +1057,23 @@ def lamparas_fijas():
             cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
             yt = techo_en(cx, cz, lv_y(lv))
             inf = info("luz_colgante_esmalte")
-            poner("luz_colgante_esmalte", (cx, cz), yt, 0.0, (1.3, 2.4, 1.3), lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, tag="lampara_fallo", ancla="techo")
+            pz, _, _ = poner("luz_colgante_esmalte", (cx, cz), yt, 0.0, (1.3, 2.4, 1.3), lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, tag="lampara_fallo", ancla="techo")
             luz((cx, yt - inf["tam"][1] * 2.4 + 0.05, cz), (1.0, 0.72, 0.45), 1.8, 7.0, lv, sala, "fallo", halo=0.15, sombra=2)
+            electrica(lv, sala, pz)
             sonido("zumbido", (cx, yt - 0.6, cz), -20, 6, lv)
+            SONIDOS[-1]["circ"] = circuito(lv, sala)
     # vestíbulo: la lámpara del pilar de la escalera (el globo de casa.glb) aún da luz; una araña apagada en el centro
     luz((-2.0, 3.05, 1.37), (1.0, 0.72, 0.48), 1.6, 7.5, "0", "Vestíbulo y escalera principal", "lampara", halo=0.32, sombra=2)
+    electrica("0", "Vestíbulo y escalera principal", None)
     x, z = -0.5, 5.0
     yt = techo_en(x, z, 0.8)
-    poner("Chandelier_01", (x, z), yt, 0.0, (1.25, 1.25, 1.25), lv="0", sala="Vestíbulo y escalera principal", choca=False, ocupa=False, tapa=False, tag="arana", ancla="techo")
+    pz, _, _ = poner("Chandelier_01", (x, z), yt, 0.0, (1.25, 1.25, 1.25), lv="0", sala="Vestíbulo y escalera principal", choca=False, ocupa=False, tapa=False, tag="arana", ancla="techo")
+    luz_de_lampara("Chandelier_01", (x, yt, z), (1.25, 1.25, 1.25), "0", "Vestíbulo y escalera principal", pz)
     # la gran araña del hueco de la escalera (segunda planta), apagada y con telarañas
     x, z = -0.4, -0.8
     yt = techo_en(x, z, 4.4)
-    poner("Chandelier_03", (x, z), yt, 0.0, (1.45, 1.45, 1.45), lv="1", sala="Pasillo de la segunda planta", choca=False, ocupa=False, tapa=False, tag="arana", ancla="techo")
+    pz, _, _ = poner("Chandelier_03", (x, z), yt, 0.0, (1.45, 1.45, 1.45), lv="1", sala="Pasillo de la segunda planta", choca=False, ocupa=False, tapa=False, tag="arana", ancla="techo")
+    luz_de_lampara("Chandelier_03", (x, yt, z), (1.45, 1.45, 1.45), "1", "Pasillo de la segunda planta", pz)
     # pasillo de la segunda planta: un aplique que aún funciona, a medias
     s = SALAS[("1", "Pasillo de la segunda planta")]
     P, tramos = esquinas_y_paredes("1", "Pasillo de la segunda planta")
@@ -1074,6 +1085,349 @@ def lamparas_fijas():
     # porche: el farol de la puerta, que parpadea
     poner("Lantern_01", (2.2, 9.75), 0.8 + 2.35, (0, 1), (1.6, 1.6, 1.6), lv="0", sala="Porche", choca=False, ocupa=False, tapa=False, tag="farol")
     luz((2.2, 0.8 + 2.35 + 0.22, 9.85), (1.0, 0.62, 0.32), 1.6, 7.0, "0", "Porche", "vela", halo=0.3, sombra=2)
+
+
+# ------------------------------------------------------------------------------- 4) instalación eléctrica
+# Cada sala de la casa (no las cámaras, ni los porches, ni la torre del ritual) tiene su luz de techo de verdad y un
+# interruptor junto a la puerta; algunas, apliques y lámparas de mesa o de pie (esas se encienden en la propia
+# lámpara). Al empezar unas salas tienen la luz dada, otras apagada y algunas bombillas están fundidas o fallan.
+# En el sótano (Instalaciones), junto al cuadro de fusibles, el interruptor general de cuchillas lo corta todo.
+CALIDA = (1.0, 0.71, 0.45)
+CIRCUITOS = {}      # id -> {lv, sala, on, lampara}
+INTERRUPTORES = []  # {c, p, r}
+CUADRO = {}
+ELEC_TIPOS = ("electrica", "fallo", "bombilla", "pendulo", "lampara")
+SIN_ELECTRICIDAD = {"Habitación cerrada de la torre", "Pasadizo oculto"}
+# estado al empezar: on (la luz está dada), off (apagada, se puede encender), fundida (no hay bombilla que valga),
+# falla (va y viene)
+ESTADO = {
+    "Vestíbulo y escalera principal": "on", "Pasillo trasero": "off", "Salón": "off", "Guardarropa": "off",
+    "Aseo": "fundida", "Oficina del padre": "off", "Biblioteca": "off", "Comedor": "off", "Antecocina": "on",
+    "Cocina": "falla", "Despensa": "fundida", "Acceso al sótano": "on", "Lavadero": "off",
+    "Pasillo de la segunda planta": "on", "Habitación de los padres": "off", "Vestidor": "fundida",
+    "Baño de los padres": "off", "Antigua habitación de Damian": "off", "Baño": "falla", "Pasillo este": "off",
+    "Dormitorio de invitados": "off", "Dormitorio": "off", "Baño principal": "off", "Ropero": "off",
+    "Pasillo de la tercera planta": "on", "Buhardilla": "on", "Archivo": "off", "Zona de mantenimiento": "falla",
+    "Almacenes": "off", "Habitación cerrada": "fundida", "Pasillo del sótano": "falla", "Taller de Damian": "on",
+    "Zona de contención": "off", "Almacén": "fundida", "Instalaciones": "on"}
+# lámpara de techo según el tipo de sala: (modelo, escala, energía) ; None = bombilla desnuda con su cable
+TECHO_TIPO = {"social": ("Chandelier_01", 1.2, 2.6), "biblioteca": ("lantern_chandelier_01", 1.15, 2.3),
+              "dormitorio": ("Chandelier_02", 1.0, 2.2), "pasillo": ("lantern_chandelier_01", 1.0, 2.1),
+              "cocina": ("luz_colgante_esmalte", (1.3, 2.4, 1.3), 2.0), "tecnico": ("luz_colgante_industrial", 1.4, 2.2),
+              "tunel": ("luz_colgante_jaula", 1.3, 1.9), "contencion": ("luz_colgante_jaula", 1.3, 1.8)}
+TECHO_SALA = {"Salón": ("Chandelier_01", 1.25, 2.7), "Comedor": ("Chandelier_02", 1.25, 2.6),
+              "Habitación de los padres": ("Chandelier_02", 1.05, 2.3), "Oficina del padre": ("lantern_chandelier_01", 1.0, 2.1),
+              "Antigua habitación de Damian": None, "Archivo": ("luz_colgante_industrial", 1.2, 2.0),
+              "Almacenes": None, "Buhardilla": None, "Zona de mantenimiento": ("luz_colgante_industrial", 1.3, 2.0)}
+# dónde cae la luz dentro de cada lámpara (fracción del alto desde arriba)
+FOCO = {"Chandelier_01": 0.62, "Chandelier_02": 0.78, "Chandelier_03": 0.7, "lantern_chandelier_01": 0.62,
+        "luz_colgante_esmalte": 0.95, "luz_colgante_industrial": 0.88, "luz_colgante_jaula": 0.8}
+APLIQUES = {"Salón": ("luz_aplique_doble", 2), "Comedor": ("luz_aplique_doble", 2), "Vestíbulo y escalera principal": ("luz_aplique_doble", 2),
+            "Pasillo de la segunda planta": ("luz_aplique_antiguo", 2), "Habitación de los padres": ("luz_aplique_antiguo", 2),
+            "Dormitorio de invitados": ("luz_aplique_antiguo", 1), "Baño de los padres": ("luz_aplique_retro", 1),
+            "Baño principal": ("luz_aplique_retro", 1), "Biblioteca": ("luz_aplique_doble", 1), "Pasillo este": ("luz_aplique_retro", 1)}
+
+def circuito(lv, sala):
+    cid = lv + "|" + sala
+    if cid not in CIRCUITOS:
+        CIRCUITOS[cid] = {"lv": lv, "sala": sala, "on": ESTADO.get(sala, "off") in ("on", "falla"), "lampara": False}
+    return cid
+
+def electrica(lv, sala, pieza, fundida=False):
+    """La última luz puesta es eléctrica: va en el circuito de su sala (y la pieza es su lámpara)."""
+    l = LUCES[-1]
+    l["circ"] = circuito(lv, sala)
+    l["at"] = 1.15
+    if fundida or ESTADO.get(sala) == "fundida":
+        l["fundida"] = True
+    if ESTADO.get(sala) == "falla" and l["tipo"] in ("electrica", "bombilla", "lampara"):
+        l["tipo"] = "fallo"
+    if pieza is not None:
+        pieza["li"] = len(LUCES) - 1
+
+def luz_de_lampara(nombre, techo, escala, lv, sala, pieza, energia=2.3, fundida=False):
+    """Luz de una lámpara colgada del techo en techo = (x, y del techo, z)."""
+    x, yt, z = techo
+    sy = escala[1] if isinstance(escala, (tuple, list)) else escala
+    alto = float(info(nombre)["tam"][1]) * sy
+    y = yt - alto * FOCO.get(nombre, 0.7)
+    P = Polygon(SALAS[(lv, sala)]["p"]).buffer(0)
+    b = P.bounds
+    alcance = min(12.0, max(6.0, 0.55 * math.hypot(b[2] - b[0], b[3] - b[1])))
+    luz((x, y, z), CALIDA, energia, round(alcance, 2), lv, sala, "electrica", halo=0.3, sombra=3)
+    electrica(lv, sala, pieza, fundida)
+
+def puntos_techo(lv, sala, n):
+    """n puntos repartidos a lo largo del eje largo de la sala (dentro del suelo y lejos de escaleras)."""
+    P = Polygon(SALAS[(lv, sala)]["p"]).buffer(0)
+    R = P.minimum_rotated_rectangle
+    q = list(R.exterior.coords)[:4]
+    l1, l2 = math.dist(q[0], q[1]), math.dist(q[1], q[2])
+    if l1 >= l2:
+        a, b = np.array(q[0]) + (np.array(q[3]) - np.array(q[0])) / 2, np.array(q[1]) + (np.array(q[2]) - np.array(q[1])) / 2
+    else:
+        a, b = np.array(q[1]) + (np.array(q[0]) - np.array(q[1])) / 2, np.array(q[2]) + (np.array(q[3]) - np.array(q[2])) / 2
+    esc = unary_union(escaleras_en(lv)) if escaleras_en(lv) else None
+    out = []
+    for k in range(n):
+        t = (k + 0.5) / n
+        c = a + (b - a) * t
+        pt = Point(c)
+        if not P.buffer(-0.8).contains(pt) or (esc is not None and esc.buffer(0.4).contains(pt)):
+            # al punto libre más cercano del suelo
+            libre = P.buffer(-0.8)
+            if esc is not None:
+                libre = libre.difference(esc.buffer(0.4))
+            if libre.is_empty:
+                continue
+            from shapely.ops import nearest_points
+            pt = nearest_points(libre, pt)[0]
+        if all(pt.distance(Point(o)) > 2.5 for o in out):
+            out.append((pt.x, pt.y))
+    return out
+
+def instalacion_luces():
+    """Luz de techo (y apliques) en cada sala de la casa que aún no tenga una eléctrica."""
+    hay = {}
+    for l in LUCES:
+        if l.get("circ"):
+            hay[(l["lv"], l["sala"])] = hay.get((l["lv"], l["sala"]), 0) + 1
+    for (lv, sala), s in SALAS.items():
+        if lv not in ("-1", "0", "1", "2") or s["t"] == "porche" or sala in SIN_ELECTRICIDAD:
+            continue
+        circuito(lv, sala)
+        P = Polygon(s["p"]).buffer(0)
+        area = P.area
+        if s["t"] == "pasillo":
+            R = P.minimum_rotated_rectangle
+            q = list(R.exterior.coords)
+            largo = max(math.dist(q[0], q[1]), math.dist(q[1], q[2]))
+            n = max(1, min(3, round(largo / 6.5)))
+        else:
+            n = 1 if area < 45 else (2 if area < 95 else 3)
+        n -= hay.get((lv, sala), 0)
+        # en el comedor y la cocina, sobre la mesa
+        sitios = []
+        for m in D["muebles"]:
+            if m[0] == lv and m[7] in ("mesa",) and sala in ("Comedor",) and sala_de(lv, (m[2] + m[4]) / 2, (m[3] + m[5]) / 2) == sala:
+                sitios = [((m[2] + m[4]) / 2, (m[3] + m[5]) / 2)]
+        if n <= 0:
+            continue
+        if not sitios:
+            sitios = puntos_techo(lv, sala, n)
+        modelo = TECHO_SALA[sala] if sala in TECHO_SALA else TECHO_TIPO.get(s["t"])
+        estado = ESTADO.get(sala, "off")
+        for k, (x, z) in enumerate(sitios[:n]):
+            fund = estado == "fundida" or (k == 1 and rng.random() < 0.35)
+            yt = techo_en(x, z, lv_y(lv))
+            if modelo is None:
+                largo = 0.6 if yt - lv_y(lv) < 3.4 else min(2.5, yt - lv_y(lv) - 2.6)
+                P0 = Polygon(SALAS[(lv, sala)]["p"]).buffer(0).bounds
+                alc = min(11.0, max(6.0, 0.5 * math.hypot(P0[2] - P0[0], P0[3] - P0[1])))
+                bombilla(x, z, lv, sala, largo=largo, tipo="electrica", e=2.1, alcance=round(alc, 2), fundida=fund)
+                continue
+            nombre, esc, e = modelo
+            esc3 = tuple(esc) if isinstance(esc, (tuple, list)) else (esc, esc, esc)
+            pz, _, _ = poner(nombre, (x, z), yt, 0.0, esc3, lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, tag="techo", ancla="techo")
+            # florón del techo de yeso encima de las arañas
+            if nombre.startswith(("Chandelier", "lantern")):
+                poner("roseton_techo", (x, z), yt - 0.004, 0.0, lv=lv, sala=sala, choca=False, ocupa=False, tapa=False, ancla="origen")
+            luz_de_lampara(nombre, (x, yt, z), esc3, lv, sala, pz, energia=e, fundida=fund)
+        # apliques en la pared
+        if sala in APLIQUES:
+            nombre, cuantos = APLIQUES[sala]
+            P1, tramos = esquinas_y_paredes(lv, sala)
+            for k in range(cuantos):
+                sitio = colgar(nombre, lv, sala, tramos, ventanas_en(lv), puertas_en(lv, 0.4), 1.95)
+                if not sitio:
+                    continue
+                (cx, cz), (nx, nz) = sitio
+                pz, _, alto = poner(nombre, (cx, cz), lv_y(lv) + 1.95, (nx, nz), lv=lv, sala=sala, colgado=True, choca=False, tag="aplique")
+                fondo = float(tam_girado(nombre)[2])
+                luz((cx + nx * fondo * 0.45, lv_y(lv) + 1.95 + alto * 0.2, cz + nz * fondo * 0.45), CALIDA, 1.1, 4.5, lv, sala, "electrica", halo=0.22, sombra=0)
+                electrica(lv, sala, pz, fundida=estado == "fundida" or rng.random() < 0.2)
+
+def interruptores():
+    """Un interruptor junto a la puerta de cada sala con luz (en los pasillos largos, dos)."""
+    for cid, c in list(CIRCUITOS.items()):
+        if c["lampara"]:
+            continue
+        lv, sala = c["lv"], c["sala"]
+        sitios = sitios_interruptor(lv, sala)
+        if not sitios:
+            # (la bajada al sótano) el interruptor por fuera, al lado de su puerta, en la sala vecina
+            P = Polygon(SALAS[(lv, sala)]["p"]).buffer(0)
+            for pu in D["puertas"]:
+                if pu["lv"] != lv or P.exterior.distance(Point(pu["a"])) > 0.35:
+                    continue
+                for (l2, otra) in SALAS:
+                    if l2 == lv and otra != sala and Polygon(SALAS[(l2, otra)]["p"]).buffer(0).exterior.distance(Point(pu["a"])) < 0.35:
+                        sitios += [st for st in sitios_interruptor(lv, otra) if math.dist(st[0], pu["a"]) < float(pu["w"]) / 2 + 0.6]
+        if not sitios:
+            print("  sin interruptor:", sala)
+            continue
+        elegidos = [sitios[0]]
+        if SALAS[(lv, sala)]["t"] == "pasillo":
+            for st in sitios[1:]:
+                if all(math.dist(st[0], e[0]) > 6.0 for e in elegidos):
+                    elegidos.append(st)
+                    break
+        for (x, z), (nx, nz), _ in elegidos:
+            y = lv_y(lv) + 1.25
+            INTERRUPTORES.append({"c": cid, "p": [round(x, 4), round(y, 4), round(z, 4)], "r": round(math.atan2(nx, nz), 4)})
+            COLGADOS.setdefault(lv, []).append((x, z))
+            RESERVAS_ELEC.setdefault(lv, []).append(huella(x + nx * 0.3, z + nz * 0.3, 0.5, 0.6, math.atan2(nx, nz)))
+
+def escaleras_justas(lv):
+    """Lo que ocupa de verdad cada escalera (sin el pie y la llegada libres de escaleras_en)."""
+    ly = lv_y(lv)
+    zonas = []
+    for r in D["rampas"]:
+        y0, y1 = sorted([float(r["yA"]), float(r["yB"])])
+        if y0 - 0.3 <= ly + 1.25 <= y1 + 2.2:
+            zonas.append(LineString([r["a"], r["b"]]).buffer(float(r["ancho"]) / 2 + 0.08, cap_style=2))
+    for r in D["rellanos"]:
+        if 0.3 < float(r["y"]) - ly < 2.6:
+            a, b = r["a"], r["b"]
+            zonas.append(box(min(a[0], b[0]) - 0.05, min(a[1], b[1]) - 0.05, max(a[0], b[0]) + 0.05, max(a[1], b[1]) + 0.05))
+    return zonas
+
+def sitios_interruptor(lv, sala):
+    """Puntos de la pared al lado de cada puerta de la sala, por dentro, a la altura de la mano; primero los de la
+    puerta que da a un pasillo."""
+    P, tramos = esquinas_y_paredes(lv, sala)
+    ly = lv_y(lv)
+    mu = muros_en(lv, ly + 1.1, ly + 1.4)
+    esc = escaleras_justas(lv)
+    vent = ventanas_en(lv)
+    puertas = [p for p in D["puertas"] if p["lv"] == lv]
+    out = []
+    for pu in puertas:
+        a = np.array(pu["a"], float)
+        w = float(pu["w"])
+        if P.exterior.distance(Point(a)) > 0.35:
+            continue
+        a0, u, n, L = min(tramos, key=lambda t: LineString([t[0], t[0] + t[1] * t[3]]).distance(Point(a)))
+        otro = sala_de(lv, *(a - n * 0.7))
+        pri = 0 if otro and SALAS.get((lv, otro), {}).get("t") == "pasillo" else (1 if otro else 2)
+        t0 = float(np.dot(a - a0, u))
+        for lado in (1, -1):
+            t = t0 + lado * (w / 2 + 0.3)
+            if t < 0.2 or t > L - 0.2:
+                continue
+            base = a0 + u * t
+            # la cara de la pared: desde la línea de la sala hacia dentro hasta salir del muro
+            if not mu.intersects(Point(base).buffer(0.006)) and not mu.intersects(Point(base - n * 0.05).buffer(0.006)):
+                continue
+            d0 = None
+            for d in np.arange(0.0, 0.5, 0.004):
+                if not Point(base + n * d).buffer(0.004).intersects(mu):
+                    d0 = d
+                    break
+            if d0 is None:
+                _por(sala, "sin cara", t)
+                continue
+            tras = [base + u * k * 0.07 + n * (d0 - 0.03) for k in (-1, 0, 1)]
+            if not all(mu.contains(Point(q)) for q in tras):
+                _por(sala, "sin pared detrás", t)
+                continue
+            c = base + n * (d0 + 0.001)
+            if any(Point(c).distance(Point(q["a"])) < float(q["w"]) / 2 + 0.15 for q in puertas if q is not pu):
+                continue
+            franja = huella(c[0] + n[0] * 0.3, c[1] + n[1] * 0.3, 0.45, 0.6, math.atan2(n[0], n[1]))
+            if any(franja.intersects(z) for z in esc):
+                _por(sala, "escalera", t)
+                continue
+            if any(v["linea"].buffer(0.2).intersects(Point(c).buffer(0.1)) for v in vent):
+                _por(sala, "ventana", t)
+                continue
+            if any(g.intersects(franja) and top > ly + 0.95 for g, top in OCUP.get(lv, [])):
+                _por(sala, "mueble delante", t)
+                continue
+            if not P.buffer(0.02).contains(Point(c + n * 0.1)):
+                _por(sala, "fuera de la sala", t)
+                continue
+            out.append(((float(c[0]), float(c[1])), (float(n[0]), float(n[1])), pri))
+    out.sort(key=lambda o: o[2])
+    return out
+
+def _por(sala, motivo, t):
+    if "--ver-int" in OPC:
+        print("    %s: t=%.2f %s" % (sala, t, motivo))
+
+def cuadro_general():
+    """El interruptor general de cuchillas, en la pared al lado del cuadro de fusibles del sótano."""
+    for p in PIEZAS:
+        if p["m"].endswith("e_cuadro_vintage"):
+            lv, sala = p["lv"], p.get("sala", "Instalaciones")
+            ly = lv_y(lv)
+            fx, fz = math.sin(p["r"]), math.cos(p["r"])
+            mu = muros_en(lv, ly + 1.3, ly + 1.6)
+            # centro del cuadro: el de su caja
+            cx, cz = p["p"][0], p["p"][2]
+            for desp in (0.75, -0.75, 1.1, -1.1):
+                base = np.array([cx - fz * desp, cz + fx * desp])
+                # hacia atrás hasta la pared
+                for d in np.arange(0.0, 1.5, 0.01):
+                    q = base - np.array([fx, fz]) * d
+                    if mu.contains(Point(q)):
+                        cara = q + np.array([fx, fz]) * 0.012
+                        CUADRO.update({"p": [round(float(cara[0]), 4), round(ly + 1.45, 4), round(float(cara[1]), 4)], "r": round(math.atan2(fx, fz), 4),
+                                       "lv": lv, "sala": sala})
+                        COLGADOS.setdefault(lv, []).append((float(cara[0]), float(cara[1])))
+                        RESERVAS_ELEC.setdefault(lv, []).append(huella(cara[0] + fx * 0.35, cara[1] + fz * 0.35, 0.6, 0.7, p["r"]))
+                        sonido("zumbido", (float(cara[0]), ly + 1.45, float(cara[1])), -22, 6, lv)
+                        return
+                    if d > 1.2:
+                        break
+    print("  sin cuadro general")
+
+LAMPARAS_SUELTAS = {
+    # sala: [(modelo, dónde, encendida)] ; dónde: "tapa" (sobre una mesilla, escritorio o cómoda) o "suelo"
+    "Habitación de los padres": [("lampara_mesa", "tapa", False), ("lampara_pie", "suelo", False)],
+    "Dormitorio": [("lampara_mesa", "tapa", True)],
+    "Dormitorio de invitados": [("lampara_pie", "suelo", False)],
+    "Biblioteca": [("lampara_pie", "suelo", False), ("lampara_mesa", "tapa", False)],
+    "Oficina del padre": [("lampara_mesa", "tapa", False)],
+    "Salón": [("lampara_pie", "suelo", False), ("lampara_mesa", "tapa", False)],
+    "Antigua habitación de Damian": [("lampara_mesa", "tapa", False)],
+    "Archivo": [("lampara_mesa", "tapa", True)],
+}
+
+def lamparas_sueltas():
+    """Lámparas de mesa y de pie: cada una con su llave (se enciende en la propia lámpara)."""
+    for sala, lista in LAMPARAS_SUELTAS.items():
+        lv = next((l for (l, n) in SALAS if n == sala), None)
+        if lv is None:
+            continue
+        P, tramos = esquinas_y_paredes(lv, sala)
+        for nombre, donde, on in lista:
+            c = None
+            if donde == "tapa":
+                tapas = [t for t in TAPAS if t["lv"] == lv and t["sala"] == sala and t["y"] - lv_y(lv) < 1.1]
+                rng.shuffle(tapas)
+                for t in tapas:
+                    c = encima(nombre, t)
+                    if c:
+                        y = t["y"] + 0.002
+                        break
+            else:
+                sitio = contra_pared(nombre, lv, sala, tramos, reservas_de(lv), ventanas_en(lv))
+                if sitio:
+                    c = sitio[0]
+                    y = lv_y(lv)
+            if not c:
+                print("  sin sitio para", nombre, "en", sala)
+                continue
+            pz, _, _ = poner(nombre, c, y, rng.uniform(0, 2 * PI), lv=lv, sala=sala, choca=donde == "suelo", tapa=False, tag="lampara_e")
+            cid = "lampara%d" % len([k for k in CIRCUITOS if k.startswith("lampara")])
+            CIRCUITOS[cid] = {"lv": lv, "sala": sala, "on": on, "lampara": True, "p": [round(c[0], 3), round(y + (0.4 if nombre == "lampara_mesa" else 1.47), 3), round(c[1], 3)]}
+            alto_b = 0.405 if nombre == "lampara_mesa" else 1.48
+            luz((c[0], y + alto_b, c[1]), (1.0, 0.68, 0.42), 1.3 if nombre == "lampara_mesa" else 1.7, 5.5 if nombre == "lampara_mesa" else 7.0,
+                lv, sala, "electrica", halo=0.0, sombra=2)
+            LUCES[-1]["circ"] = cid
+            LUCES[-1]["at"] = 1.2
+            pz["li"] = len(LUCES) - 1
 
 # ------------------------------------------------------------------------------- oclusores (lo que tapa la vista)
 def oclusores():
@@ -1167,9 +1521,9 @@ def techos_camaras():
 
 # ------------------------------------------------------------------------------- ambiente de cada sala
 def ambientes():
-    """Cuánta luz de ambiente llega a cada sala (1 = la de las salas con lámpara)."""
+    """Cuánta luz de ambiente llega a cada sala con su luz apagada (con la luz dada, el juego sube a 0,85-1)."""
     out = {}
-    con_luz = {l["sala"] for l in LUCES}
+    con_luz = {l["sala"] for l in LUCES if not l.get("circ")}
     for (lv, sala), s in SALAS.items():
         if s["t"] == "porche":
             continue
@@ -1262,8 +1616,12 @@ def dibujar(ruta):
 def main():
     muebles_del_plano()
     montajes()
+    instalacion_luces()
+    interruptores()
+    cuadro_general()
     for (lv, sala) in SALAS:
         vestir(lv, sala)
+    lamparas_sueltas()
     cosas_encima()
     amb = ambientes()
     oc = oclusores()
@@ -1271,7 +1629,8 @@ def main():
     V, I = oc["-2"]["v"], oc["-2"]["i"]
     k = len(V) // 3
     oc["-2"] = {"v": V + tc["v"], "i": I + [i + k for i in tc["i"]]}
-    out = {"piezas": PIEZAS, "choques": CHOQUES, "luces": LUCES, "sonidos": SONIDOS, "ambiente": amb, "oclusores": oc, "techos": tc}
+    out = {"piezas": PIEZAS, "choques": CHOQUES, "luces": LUCES, "sonidos": SONIDOS, "ambiente": amb, "oclusores": oc, "techos": tc,
+           "circuitos": CIRCUITOS, "interruptores": INTERRUPTORES, "cuadro": CUADRO}
     json.dump(out, open(os.path.join(ENG, "greywood/amueblado.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     if "--sin-recorte" not in OPC:
         recortar_muebles()
@@ -1279,6 +1638,9 @@ def main():
     print("piezas %d · choques %d · luces %d (%s) · sonidos %d" % (len(PIEZAS), len(CHOQUES), len(LUCES),
           dict(Counter(l["lv"] for l in LUCES)), len(SONIDOS)))
     print("modelos distintos:", len({p["m"] for p in PIEZAS}))
+    print("circuitos %d (%d encendidos) · interruptores %d · luces eléctricas %d (%d fundidas) · cuadro %s" % (
+        len(CIRCUITOS), sum(1 for c in CIRCUITOS.values() if c["on"]), len(INTERRUPTORES), sum(1 for l in LUCES if l.get("circ")),
+        sum(1 for l in LUCES if l.get("fundida")), "sí" if CUADRO else "no"))
     if "--plano" in OPC:
         dibujar(OPC["--plano"])
 
