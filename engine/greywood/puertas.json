@@ -1,0 +1,1739 @@
+{
+"puertas": [
+{
+"id": "0:-0.5:9",
+"lv": "0",
+"k": "principal",
+"m": [
+-0.5,
+9
+],
+"w": 1.8,
+"u": [
+-1.0,
+0.0
+],
+"n": [
+0.0,
+1.0
+],
+"y0": 0.8,
+"alto": 2.6,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+0.4,
+9.0
+],
+"dir": [
+-1.0,
+0.0
+],
+"ancho": 0.9
+},
+{
+"piv": [
+-1.4,
+9.0
+],
+"dir": [
+1.0,
+-0.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Porche",
+"lado_menos_n": "Vestíbulo y escalera principal"
+},
+{
+"id": "0:-0.5:-9",
+"lv": "0",
+"k": "puerta",
+"m": [
+-0.5,
+-9
+],
+"w": 1.0,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+-1.0,
+-9.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Porche trasero",
+"lado_menos_n": "Pasillo trasero"
+},
+{
+"id": "0:-5.5:2",
+"lv": "0",
+"k": "puerta",
+"m": [
+-5.5,
+2
+],
+"w": 0.9,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-5.95,
+2.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Guardarropa",
+"lado_menos_n": "Salón"
+},
+{
+"id": "0:-5.5:-0.5",
+"lv": "0",
+"k": "puerta",
+"m": [
+-5.5,
+-0.5
+],
+"w": 0.8,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-5.9,
+-0.5
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 0.8
+}
+],
+"lado_n": "Aseo",
+"lado_menos_n": "Guardarropa"
+},
+{
+"id": "0:-10:2",
+"lv": "0",
+"k": "cerrada",
+"m": [
+-10,
+2
+],
+"w": 1.0,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-10.5,
+2.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Oficina del padre",
+"lado_menos_n": "Salón"
+},
+{
+"id": "0:-10:-3",
+"lv": "0",
+"k": "secreta",
+"m": [
+-10,
+-3
+],
+"w": 0.9,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-10.45,
+-3.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Biblioteca",
+"lado_menos_n": "Oficina del padre"
+},
+{
+"id": "0:-4:-7",
+"lv": "0",
+"k": "puerta",
+"m": [
+-4,
+-7
+],
+"w": 1.0,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-4.0,
+-6.5
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Biblioteca",
+"lado_menos_n": "Pasillo trasero"
+},
+{
+"id": "0:1:-5",
+"lv": "0",
+"k": "puerta",
+"m": [
+1,
+-5
+],
+"w": 1.2,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+0.4,
+-5.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.2
+}
+],
+"lado_n": "Pasillo trasero",
+"lado_menos_n": "Vestíbulo y escalera principal"
+},
+{
+"id": "0:3:-7",
+"lv": "0",
+"k": "puerta",
+"m": [
+3,
+-7
+],
+"w": 0.9,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+3.0,
+-7.45
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Despensa",
+"lado_menos_n": "Pasillo trasero"
+},
+{
+"id": "0:6:-7",
+"lv": "0",
+"k": "puerta",
+"m": [
+6,
+-7
+],
+"w": 0.9,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+6.0,
+-6.55
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Despensa",
+"lado_menos_n": "Cocina"
+},
+{
+"id": "0:3:0.5",
+"lv": "0",
+"k": "puerta",
+"m": [
+3,
+0.5
+],
+"w": 1.0,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+3.0,
+0.0
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Antecocina",
+"lado_menos_n": "Vestíbulo y escalera principal"
+},
+{
+"id": "0:8:2",
+"lv": "0",
+"k": "puerta",
+"m": [
+8,
+2
+],
+"w": 1.2,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+7.4,
+2.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.2
+}
+],
+"lado_n": "Antecocina",
+"lado_menos_n": "Comedor"
+},
+{
+"id": "0:9.5:-1",
+"lv": "0",
+"k": "puerta",
+"m": [
+9.5,
+-1
+],
+"w": 1.2,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+8.9,
+-1.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.2
+}
+],
+"lado_n": "Cocina",
+"lado_menos_n": "Antecocina"
+},
+{
+"id": "0:4.5:-1",
+"lv": "0",
+"k": "puerta",
+"m": [
+4.5,
+-1
+],
+"w": 1.0,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+4.0,
+-1.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Acceso al sótano",
+"lado_menos_n": "Antecocina"
+},
+{
+"id": "0:13:0.5",
+"lv": "0",
+"k": "puerta",
+"m": [
+13,
+0.5
+],
+"w": 1.0,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+13.0,
+0.0
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Porche",
+"lado_menos_n": "Antecocina"
+},
+{
+"id": "0:9:-9",
+"lv": "0",
+"k": "puerta",
+"m": [
+9,
+-9
+],
+"w": 1.0,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+8.5,
+-9.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Lavadero",
+"lado_menos_n": "Cocina"
+},
+{
+"id": "0:12:-12",
+"lv": "0",
+"k": "puerta",
+"m": [
+12,
+-12
+],
+"w": 1.0,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+12.0,
+-12.5
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "",
+"lado_menos_n": "Lavadero"
+},
+{
+"id": "0:9:-15",
+"lv": "0",
+"k": "puerta",
+"m": [
+9,
+-15
+],
+"w": 1.0,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 0.8,
+"alto": 2.3,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+8.5,
+-15.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "",
+"lado_menos_n": "Lavadero"
+},
+{
+"id": "1:-0.5:9",
+"lv": "1",
+"k": "doble",
+"m": [
+-0.5,
+9
+],
+"w": 1.4,
+"u": [
+-1.0,
+0.0
+],
+"n": [
+0.0,
+1.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+0.2,
+9.0
+],
+"dir": [
+-1.0,
+0.0
+],
+"ancho": 0.7
+},
+{
+"piv": [
+-1.2,
+9.0
+],
+"dir": [
+1.0,
+-0.0
+],
+"ancho": 0.7
+}
+],
+"lado_n": "Balcón delantero",
+"lado_menos_n": "Pasillo de la segunda planta"
+},
+{
+"id": "1:-4:5.5",
+"lv": "1",
+"k": "puerta",
+"m": [
+-4,
+5.5
+],
+"w": 1.0,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-4.0,
+6.0
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Habitación de los padres",
+"lado_menos_n": "Pasillo de la segunda planta"
+},
+{
+"id": "1:-6:2",
+"lv": "1",
+"k": "puerta",
+"m": [
+-6,
+2
+],
+"w": 0.9,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-6.45,
+2.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Vestidor",
+"lado_menos_n": "Habitación de los padres"
+},
+{
+"id": "1:-8:0",
+"lv": "1",
+"k": "puerta",
+"m": [
+-8,
+0
+],
+"w": 0.8,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-8.0,
+0.4
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 0.8
+}
+],
+"lado_n": "Baño de los padres",
+"lado_menos_n": "Vestidor"
+},
+{
+"id": "1:-4:-5.5",
+"lv": "1",
+"k": "cerrada",
+"m": [
+-4,
+-5.5
+],
+"w": 0.8,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-4.0,
+-5.1
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 0.8
+}
+],
+"lado_n": "Antigua habitación de Damian",
+"lado_menos_n": "Pasillo de la segunda planta"
+},
+{
+"id": "1:-4:-6.6",
+"lv": "1",
+"k": "puerta",
+"m": [
+-4,
+-6.6
+],
+"w": 0.8,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-4.0,
+-7.0
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 0.8
+}
+],
+"lado_n": "Pasillo de la segunda planta",
+"lado_menos_n": "Baño"
+},
+{
+"id": "1:3:0.5",
+"lv": "1",
+"k": "puerta",
+"m": [
+3,
+0.5
+],
+"w": 1.2,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+3.0,
+-0.1
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 1.2
+}
+],
+"lado_n": "Pasillo este",
+"lado_menos_n": "Pasillo de la segunda planta"
+},
+{
+"id": "1:8:2",
+"lv": "1",
+"k": "blindada",
+"m": [
+8,
+2
+],
+"w": 1.1,
+"u": [
+-1.0,
+0.0
+],
+"n": [
+0.0,
+1.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+8.55,
+2.0
+],
+"dir": [
+-1.0,
+0.0
+],
+"ancho": 1.1
+}
+],
+"lado_n": "Dormitorio de invitados",
+"lado_menos_n": "Pasillo este"
+},
+{
+"id": "1:9.5:-1",
+"lv": "1",
+"k": "puerta",
+"m": [
+9.5,
+-1
+],
+"w": 1.0,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+9.0,
+-1.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Dormitorio",
+"lado_menos_n": "Pasillo este"
+},
+{
+"id": "1:4.5:-1",
+"lv": "1",
+"k": "puerta",
+"m": [
+4.5,
+-1
+],
+"w": 0.8,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+4.1,
+-1.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 0.8
+}
+],
+"lado_n": "Ropero",
+"lado_menos_n": "Pasillo este"
+},
+{
+"id": "1:3:-6.5",
+"lv": "1",
+"k": "puerta",
+"m": [
+3,
+-6.5
+],
+"w": 0.9,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+3.0,
+-6.95
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Baño principal",
+"lado_menos_n": "Pasillo de la segunda planta"
+},
+{
+"id": "1:6:-6.5",
+"lv": "1",
+"k": "puerta",
+"m": [
+6,
+-6.5
+],
+"w": 0.9,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+6.0,
+-6.05
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Baño principal",
+"lado_menos_n": "Dormitorio"
+},
+{
+"id": "1:9:-9",
+"lv": "1",
+"k": "doble",
+"m": [
+9,
+-9
+],
+"w": 1.4,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+8.3,
+-9.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 0.7
+},
+{
+"piv": [
+9.7,
+-9.0
+],
+"dir": [
+-1.0,
+-0.0
+],
+"ancho": 0.7
+}
+],
+"lado_n": "Balcón trasero",
+"lado_menos_n": "Dormitorio"
+},
+{
+"id": "1:13:0.5",
+"lv": "1",
+"k": "puerta",
+"m": [
+13,
+0.5
+],
+"w": 1.0,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 4.4,
+"alto": 2.3,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+13.0,
+0.0
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Balcón este",
+"lado_menos_n": "Pasillo este"
+},
+{
+"id": "2:-0.5:2",
+"lv": "2",
+"k": "puerta",
+"m": [
+-0.5,
+2
+],
+"w": 1.0,
+"u": [
+-1.0,
+0.0
+],
+"n": [
+0.0,
+1.0
+],
+"y0": 7.9,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+0.0,
+2.0
+],
+"dir": [
+-1.0,
+0.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Archivo",
+"lado_menos_n": "Pasillo de la tercera planta"
+},
+{
+"id": "2:-4:-3.5",
+"lv": "2",
+"k": "puerta",
+"m": [
+-4,
+-3.5
+],
+"w": 1.0,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": 7.9,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-4.0,
+-3.0
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Buhardilla",
+"lado_menos_n": "Pasillo de la tercera planta"
+},
+{
+"id": "2:3:-5.5",
+"lv": "2",
+"k": "puerta",
+"m": [
+3,
+-5.5
+],
+"w": 1.0,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 7.9,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+3.0,
+-6.0
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Almacenes",
+"lado_menos_n": "Pasillo de la tercera planta"
+},
+{
+"id": "2:3:0",
+"lv": "2",
+"k": "puerta",
+"m": [
+3,
+0
+],
+"w": 0.9,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 7.9,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+3.0,
+-0.45
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Zona de mantenimiento",
+"lado_menos_n": "Pasillo de la tercera planta"
+},
+{
+"id": "2:8:4",
+"lv": "2",
+"k": "cerrada",
+"m": [
+8,
+4
+],
+"w": 0.9,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": 7.9,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+8.0,
+3.55
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Habitación cerrada",
+"lado_menos_n": "Zona de mantenimiento"
+},
+{
+"id": "2:-8.5:2",
+"lv": "2",
+"k": "cerrada",
+"m": [
+-8.5,
+2
+],
+"w": 0.9,
+"u": [
+-1.0,
+0.0
+],
+"n": [
+0.0,
+1.0
+],
+"y0": 7.9,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-8.05,
+2.0
+],
+"dir": [
+-1.0,
+0.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Habitación cerrada de la torre",
+"lado_menos_n": "Buhardilla"
+},
+{
+"id": "-1:-4:-4",
+"lv": "-1",
+"k": "puerta",
+"m": [
+-4,
+-4
+],
+"w": 1.0,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": -2.6,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-4.0,
+-3.5
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Almacén",
+"lado_menos_n": "Pasillo del sótano"
+},
+{
+"id": "-1:-4:5",
+"lv": "-1",
+"k": "puerta",
+"m": [
+-4,
+5
+],
+"w": 1.0,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": -2.6,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-4.0,
+5.5
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 1.0
+}
+],
+"lado_n": "Instalaciones",
+"lado_menos_n": "Pasillo del sótano"
+},
+{
+"id": "-1:6:-7.6",
+"lv": "-1",
+"k": "puerta",
+"m": [
+6,
+-7.6
+],
+"w": 1.2,
+"u": [
+0.0,
+1.0
+],
+"n": [
+1.0,
+-0.0
+],
+"y0": -2.6,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+6.0,
+-8.2
+],
+"dir": [
+0.0,
+1.0
+],
+"ancho": 1.2
+}
+],
+"lado_n": "Taller de Damian",
+"lado_menos_n": "Pasillo del sótano"
+},
+{
+"id": "-1:4.5:1",
+"lv": "-1",
+"k": "blindada",
+"m": [
+4.5,
+1
+],
+"w": 1.2,
+"u": [
+-1.0,
+0.0
+],
+"n": [
+0.0,
+1.0
+],
+"y0": -2.6,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+5.1,
+1.0
+],
+"dir": [
+-1.0,
+0.0
+],
+"ancho": 1.2
+}
+],
+"lado_n": "Zona de contención",
+"lado_menos_n": "Pasillo del sótano"
+},
+{
+"id": "-1:-8.5:1",
+"lv": "-1",
+"k": "puerta",
+"m": [
+-8.5,
+1
+],
+"w": 0.9,
+"u": [
+-1.0,
+0.0
+],
+"n": [
+0.0,
+1.0
+],
+"y0": -2.6,
+"alto": 2.3,
+"muro": 0.18,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-8.05,
+1.0
+],
+"dir": [
+-1.0,
+0.0
+],
+"ancho": 0.9
+}
+],
+"lado_n": "Instalaciones",
+"lado_menos_n": "Almacén"
+},
+{
+"id": "-1:-0.5:-9",
+"lv": "-1",
+"k": "secreta",
+"m": [
+-0.5,
+-9
+],
+"w": 1.2,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": -2.6,
+"alto": 2.3,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+-1.1,
+-9.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 1.2
+}
+],
+"lado_n": "Pasadizo oculto",
+"lado_menos_n": "Pasillo del sótano"
+},
+{
+"id": "-1:-13:-6",
+"lv": "-1",
+"k": "cerrada",
+"m": [
+-13,
+-6
+],
+"w": 1.2,
+"u": [
+0.0,
+-1.0
+],
+"n": [
+-1.0,
+-0.0
+],
+"y0": -2.6,
+"alto": 2.3,
+"muro": 0.36,
+"exterior": true,
+"hojas": [
+{
+"piv": [
+-13.0,
+-5.4
+],
+"dir": [
+0.0,
+-1.0
+],
+"ancho": 1.2
+}
+],
+"lado_n": "",
+"lado_menos_n": "Almacén"
+},
+{
+"id": "-2:-0.5:-30",
+"lv": "-2",
+"k": "blindada",
+"m": [
+-0.5,
+-30
+],
+"w": 2.4,
+"u": [
+1.0,
+0.0
+],
+"n": [
+0.0,
+-1.0
+],
+"y0": -8.0,
+"alto": 2.1,
+"muro": 0.62,
+"exterior": false,
+"hojas": [
+{
+"piv": [
+-1.7,
+-30.0
+],
+"dir": [
+1.0,
+0.0
+],
+"ancho": 2.4
+}
+],
+"lado_n": "Cámara central del sello",
+"lado_menos_n": "Galería de los ritualistas"
+}
+]
+}

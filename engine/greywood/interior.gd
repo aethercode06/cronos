@@ -164,20 +164,33 @@ func _preparar(n: Node3D, es_kit: bool, tag: String) -> void:
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## Alfombra: su textura de verdad (alfombras escaneadas de Zarek), algo desvaída por los años.
+## También los cuadros (marco_cuadro): la pintura o la foto va en su material «lienzo» (greywood/texturas o
+## zarek/terror, .jpg o .png).
 func _alfombra(n: Node3D, tex: String) -> void:
+	var cuadro := String(n.scene_file_path).ends_with("marco_cuadro.glb") or String(n.scene_file_path).ends_with("sello_piedra.glb")
 	if not _mats_alfombra.has(tex):
 		var ruta := "res://zarek/texturas/alfombras/%s.jpg" % tex
+		if cuadro:
+			ruta = ""
+			for r in ["res://greywood/texturas/%s.jpg", "res://greywood/texturas/%s.png", "res://zarek/terror/%s.jpg", "res://zarek/terror/%s.png"]:
+				if ResourceLoader.exists(r % tex):
+					ruta = r % tex
+					break
 		var m := StandardMaterial3D.new()
-		if ResourceLoader.exists(ruta):
+		if ruta != "" and ResourceLoader.exists(ruta):
 			m.albedo_texture = load(ruta)
-		m.albedo_color = Color(0.72, 0.68, 0.64)
-		m.roughness = 1.0
+		m.albedo_color = Color(0.42, 0.4, 0.37) if cuadro else Color(0.72, 0.68, 0.64)
+		m.roughness = 0.92 if cuadro else 1.0
+		if String(n.scene_file_path).ends_with("sello_piedra.glb"):
+			# los signos pintados sobre la piedra (lo transparente deja ver la losa de debajo)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.albedo_color = Color(0.75, 0.68, 0.62)
 		_mats_alfombra[tex] = m
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		var g := mi as MeshInstance3D
 		for i in g.mesh.get_surface_count():
 			var mm := g.mesh.surface_get_material(i)
-			if mm and mm.resource_name == "alfombra":
+			if mm and mm.resource_name == ("lienzo" if cuadro else "alfombra"):
 				g.set_surface_override_material(i, _mats_alfombra[tex])
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -306,7 +319,7 @@ func _mat_kit(nom: String) -> Material:
 		"tela":
 			m.albedo_color = Color(0.4, 0.37, 0.32)
 			m.roughness = 1.0
-		"oro", "laton":
+		"oro", "laton", "oro_viejo":
 			m.albedo_color = Color(0.45, 0.35, 0.18)
 			m.metallic = 0.75
 			m.roughness = 0.5

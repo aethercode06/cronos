@@ -49,7 +49,11 @@ EXACTO.update({'s_cizalla': ('m', 0.6), 's_rueda': ('m', 0.66), 's_rueda2': ('m'
     's_telefono': ('h', 0.2), 's_polaroid': ('m', 0.15), 's_mechero': ('h', 0.055)})
 EXACTO.update({'s_pila': ('h', 0.06), 's_llaves_coche': ('m', 0.12), 's_bengala': ('m', 0.3), 's_bengala2': ('m', 0.3), 's_venda': ('m', 0.1), 's_martillo_clavos': ('m', 0.33)})
 EXACTO.update({'s_campanilla': ('h', 0.05), 's_campanilla2': ('h', 0.05), 's_cepo': ('m', 0.42), 's_cepo2': ('m', 0.42), 's_cepo3': ('m', 0.42)})
-GRANDE = ("piano", "wardrobe", "bookcase", "bookshel", "fireplace", "fire_place", "sofa", "lounge", "bathtub", "tree", "pine", "spruce", "fir", "stove", "cabinet", "clock", "desk", "table", "safe", "armchair", "chair", "mirror")
+EXACTO.update({'g_coche_evan': ('m', 4.6), 'g_coche_maya': ('m', 4.3), 'g_coche_chatarra': ('m', 4.2), 'g_coche_abandonado': ('m', 4.1),
+    'g_camioneta_oxidada': ('m', 5.0), 'g_cobertizo': ('m', 6.6), 'g_cobertizo2': ('m', 4.0), 'g_menhir_alto': ('h', 3.0), 'g_menhir': ('h', 2.4),
+    'g_megalito': ('h', 2.2), 'g_altar_piedra': ('m', 2.1), 'g_lapida': ('h', 1.15), 'g_piedras_tumba': ('m', 1.9), 'g_mascara_demonio': ('h', 0.3),
+    'g_mascara_espantapajaros': ('h', 0.32), 'g_mascara_tela': ('h', 0.55), 'g_sierra': ('m', 0.66)})
+GRANDE = ("coche", "camioneta", "cobertizo", "menhir", "megalito", "altar", "piano", "wardrobe", "bookcase", "bookshel", "fireplace", "fire_place", "sofa", "lounge", "bathtub", "tree", "pine", "spruce", "fir", "stove", "cabinet", "clock", "desk", "table", "safe", "armchair", "chair", "mirror")
 os.makedirs(OUT, exist_ok=True)
 info = {}
 for f in sorted(glob.glob(os.path.join(SRC, "*.glb"))):

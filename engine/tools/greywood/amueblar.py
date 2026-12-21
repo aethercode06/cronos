@@ -67,7 +67,7 @@ def caja_glb(path):
 _INFO = {}
 def info(nombre):
     if nombre not in _INFO:
-        for carpeta in ("zarek/muebles", "zarek/objetos", "zarek/kit"):
+        for carpeta in ("zarek/muebles", "zarek/objetos", "zarek/kit", "greywood/objetos"):
             ruta = os.path.join(ENG, carpeta, nombre + ".glb")
             if os.path.exists(ruta):
                 tam, mn = caja_glb(ruta)
@@ -92,7 +92,7 @@ def tam_girado(nombre):
     return t.copy()
 
 # superficie de encima utilizable: alto (en el modelo) y fracción útil del ancho/fondo
-TAPA = {"dining_table": 0.877, "WoodenTable_03": None, "wooden_table_02": None, "vict_table": None, "painted_wooden_table": None,
+TAPA = {"mesa_carnicero": None, "dining_table": 0.877, "WoodenTable_03": None, "wooden_table_02": None, "vict_table": None, "painted_wooden_table": None,
         "WoodenTable_01": None, "s_escritorio": None, "vict_antique_desk": None, "side_table_01": None, "ClassicNightstand_01": None,
         "painted_wooden_nightstand": None, "round_wooden_table_02": None, "round_wooden_table_01": None, "small_wooden_table_01": None,
         "CoffeeTable_01": None, "gothic_coffee_table": None, "coffee_table_round_01": None, "s_comoda": None, "s_comoda2": None,
@@ -375,6 +375,13 @@ PLANO = {
     "maquina": (["caldera"], "pared"),
     "deposito": (["s_deposito"], "pared"),
     "tapado": (["terr_old_and_dusty_multi_crate_st"], "libre"),
+    # lo que en el plano era de código (dic 2026): modelos de verdad
+    "pedestal": (["pedestal_piedra"], "libre"),
+    "altar": (["g_altar_piedra"], "libre"),
+    "lapidas": (["g_piedras_tumba"], "pared"),
+    "sierra": (["mesa_carnicero"], "pared"),
+    "mascaras": (["WoodenTable_03"], "pared"),
+    "ganchos": (["x_carnicero_sacrificial_hook"], "pared"),
 }
 # según la sala, otro modelo (sala, tipo) -> modelos
 PLANO_SALA = {
@@ -418,7 +425,7 @@ PLANO_SALA = {
     ("Almacén", "caja"): ["terr_old_and_dusty_multi_crate_st", "wooden_crate_02"],
     ("Zona de mantenimiento", "deposito"): None,   # se queda el del plano
 }
-NO_TOCAR = {"mascaras", "sierra", "ganchos", "pedestal", "altar", "lapidas", "cortina", "alfombra"}
+NO_TOCAR = {"cortina", "alfombra"}
 # tipos de mueble que tienen espalda: se arriman a la pared más cercana
 CON_ESPALDA = {"pared", "cama", "piano"}
 
@@ -553,7 +560,7 @@ def muebles_del_plano():
         tg = tam_girado(nombre)
         # muebles largos (estanterías de 8 m, encimeras): varios en fila
         n = 1
-        if ancho > tg[0] * 1.45 and t2 in ("estanteria", "encimera", "armario", "armario_bajo", "cadenas", "caja"):
+        if ancho > tg[0] * 1.45 and t2 in ("estanteria", "encimera", "armario", "armario_bajo", "cadenas", "caja", "ganchos"):
             n = max(1, round(ancho / tg[0]))
         if tipo == "mesa" and sala == "Comedor":
             n = 2
@@ -1867,6 +1874,130 @@ def recortar_muebles():
     g.guardar()
     print("muebles.glb: %d triángulos del plano quitados" % quitados)
 
+# ------------------------------------------------------------------------------------------------ 6. historia
+# Lo que cuenta la historia: el reloj de pie y el retrato familiar del acertijo, el cuarto de Maya de cautiva, los
+# tableros de fotos de la torre, los bocetos de la máscara, la celda de la habitación cerrada; y los sitios donde se
+# dejan las llaves y las notas (greywood/historia.gd pone esos objetos y lo que se hace con ellos).
+HISTORIA = {"sitios": {}, "cuadros": []}
+
+def colgar_en(nombre, lv, sala, punto, hacia, y_cent, escala=(1, 1, 1), tag="", tex=""):
+    """Cuelga un modelo en la pared que hay desde `punto` mirando `hacia` (vector x, z), centrado a y_cent de la
+    planta. Devuelve la pieza o None si no hay pared a menos de 3 m."""
+    ly = lv_y(lv)
+    mu = muros_en(lv, ly + y_cent - 0.05, ly + y_cent + 0.05)
+    d = np.array(hacia, float)
+    d /= np.linalg.norm(d)
+    p0 = np.array(punto, float)
+    for k in np.arange(0.0, 3.0, 0.01):
+        q = p0 + d * k
+        if Point(q).buffer(0.015).intersects(mu):
+            tg = tam_girado(nombre) * np.array([escala[0], escala[1], escala[2]])
+            c = q - d * (tg[2] / 2 + 0.012)
+            pz, _, _ = poner(nombre, (float(c[0]), float(c[1])), ly + y_cent, (float(-d[0]), float(-d[1])), escala=escala, lv=lv, sala=sala,
+                             colgado=True, tag=tag, choca=False, tapa=False)
+            if tex:
+                pz["tex"] = tex
+            COLGADOS.setdefault(lv, []).append((float(c[0]), float(c[1])))
+            return pz
+    print("  (historia) no hay pared para", nombre, "en", sala)
+    return None
+
+def arrimar(nombre, lv, sala, punto, hacia, escala=(1, 1, 1), tag="", choca=None):
+    """Pone un mueble de pie con la espalda contra la pared que hay desde `punto` mirando `hacia`."""
+    ly = lv_y(lv)
+    mu = muros_en(lv, ly + 0.3, ly + 1.6)
+    d = np.array(hacia, float)
+    d /= np.linalg.norm(d)
+    p0 = np.array(punto, float)
+    for k in np.arange(0.0, 3.0, 0.01):
+        q = p0 + d * k
+        if Point(q).buffer(0.015).intersects(mu):
+            tg = tam_girado(nombre) * np.array(escala, float)
+            c = q - d * (tg[2] / 2 + 0.02)
+            pz, hu, alto = poner(nombre, (float(c[0]), float(c[1])), ly, (float(-d[0]), float(-d[1])), escala=escala, lv=lv, sala=sala, tag=tag, choca=choca)
+            return pz
+    print("  (historia) no hay pared para", nombre, "en", sala)
+    return None
+
+def en_suelo(nombre, lv, sala, c, giro, escala=(1, 1, 1), tag="", choca=False):
+    pz, hu, alto = poner(nombre, c, lv_y(lv), giro, escala=escala, lv=lv, sala=sala, tag=tag, choca=choca, tapa=False)
+    return pz
+
+def historia_muebles():
+    # vestíbulo: el reloj de pie, parado (contra la pared este, frente a la escalera)
+    arrimar("vintage_grandfather_clock_01", "0", "Vestíbulo y escalera principal", (2.2, 2.6), (1, 0), tag="reloj", choca=True)
+    # salón: el retrato familiar, grande, en la pared del vestíbulo
+    colgar_en("marco_cuadro", "0", "Salón", (-4.8, 3.0), (1, 0), 1.75, escala=(0.95, 1.27, 1), tag="retrato", tex="gw_retrato_familia")
+    # el cuarto de Maya: un jergón en el suelo con su manta, la bandeja con la comida que no tocó, el cubo, una
+    # argolla con cadena en la pared y la cámara (lo demás está en su coche)
+    S, L = "Dormitorio de invitados", "1"
+    en_suelo("jergon", L, S, (10.1, 7.1), 1.57, tag="maya")
+    en_suelo("manta", L, S, (9.85, 7.15), 1.4, escala=(0.9, 1, 0.9), tag="maya")
+    en_suelo("bandeja", L, S, (8.6, 6.1), 0.4, tag="maya")
+    en_suelo("plato_lata", L, S, (8.6, 6.1), 0.9, escala=(0.55, 1, 0.55), tag="maya")
+    en_suelo("wooden_bucket_01", L, S, (12.4, 8.5), 0.0, tag="maya")
+    colgar_en("argolla", L, S, (11.8, 7.4), (1, 0), 0.45, tag="maya")
+    en_suelo("x_tortura_rusted_chain_shackles", L, S, (12.3, 7.6), 2.6, tag="maya")
+    # la torre: los dos tableros (las víctimas y Maya)
+    colgar_en("marco_cuadro", "2", "Habitación cerrada de la torre", (-11.4, 4.5), (0, -1), 1.45, escala=(1.4, 1.05, 1), tag="fotos", tex="fotos_victimas")
+    colgar_en("marco_cuadro", "2", "Habitación cerrada de la torre", (-5.6, 4.5), (0, -1), 1.45, escala=(1.3, 0.98, 1), tag="fotos_maya", tex="gw_fotos_maya")
+    # el taller: la sierra sobre la mesa de carnicero y las máscaras en su mesa; en el cuarto de Damian, una en su
+    # soporte y dos colgadas
+    def sobre(modelo, sala, preferidos, tag, giro=0.0):
+        tps = [t for t in TAPAS if t["sala"] == sala]
+        tps.sort(key=lambda t: 0 if any(n in t.get("m", "") for n in preferidos) else 1)
+        for t in tps:
+            c = encima(modelo, t)
+            if c:
+                poner(modelo, c, t["y"] + 0.002, t["th"] + giro, lv=t["lv"], sala=sala, choca=False, ocupa=False, tapa=False, tag=tag)
+                return True
+        print("  (historia) sin sitio para", modelo, "en", sala)
+        return False
+    sobre("g_sierra", "Taller de Damian", ["mesa_carnicero"], "taller", 0.4)
+    for mk in ["g_mascara_espantapajaros", "g_mascara_demonio", "g_mascara_espantapajaros"]:
+        sobre(mk, "Taller de Damian", ["WoodenTable_03"], "mascaras", rng.uniform(-0.3, 0.3))
+    sobre("g_mascara_tela", "Antigua habitación de Damian", ["WoodenTable_03"], "mascaras")
+    colgar_en("g_mascara_demonio", "1", "Antigua habitación de Damian", (-10.5, -6.2), (-1, 0), 1.75, tag="mascaras")
+    colgar_en("g_mascara_espantapajaros", "1", "Antigua habitación de Damian", (-10.5, -7.3), (-1, 0), 1.7, tag="mascaras")
+    # el sello, en el centro de su cámara, con los signos de los ritualistas
+    pz, _, _ = poner("sello_piedra", (-0.5, -36.6), lv_y("-2"), 0.0, lv="-2", sala="Cámara central del sello", tag="sello", choca=False, tapa=False, ocupa=True)
+    pz["tex"] = "simbolo_ritual"
+    CORTE.append(["-2", -2.4, -38.5, 1.4, -34.7, -8.05, -6.3])   # el sello de código del plano
+    # el cuarto de Damian: los bocetos de la máscara clavados sobre el escritorio
+    colgar_en("marco_cuadro", "1", "Antigua habitación de Damian", (-8.2, -3.5), (0, 1), 1.55, escala=(1.1, 0.82, 1), tag="bocetos", tex="gw_bocetos_mascara")
+
+def hsitio(id_, sala, preferidos=(), tam="obj_envelope", punto=None):
+    """Un hueco libre sobre un mueble (o, si no hay, en el suelo) para dejar un objeto de la historia."""
+    tps = [t for t in TAPAS if t["sala"] == sala]
+    if punto is not None:
+        tps.sort(key=lambda t: math.dist(t["c"], punto))
+    tps.sort(key=lambda t: 0 if any(n in t.get("m", "") for n in preferidos) else 1)
+    for t in tps:
+        c = encima(tam, t)
+        if c:
+            HISTORIA["sitios"][id_] = {"p": [round(c[0], 3), round(t["y"] + 0.004, 3), round(c[1], 3)], "r": round(t["th"] + rng.uniform(-0.5, 0.5), 3),
+                                       "lv": t["lv"], "sala": sala}
+            return
+    # en el suelo, junto al centro de la sala
+    lv = next(l for (l, n) in SALAS if n == sala)
+    P = Polygon(SALAS[(lv, sala)]["p"])
+    c = P.representative_point() if punto is None else Point(punto)
+    HISTORIA["sitios"][id_] = {"p": [round(c.x, 3), round(lv_y(lv) + 0.005, 3), round(c.y, 3)], "r": round(rng.uniform(-3, 3), 3), "lv": lv, "sala": sala}
+    print("  (historia) %s en el suelo de %s" % (id_, sala))
+
+def historia_sitios():
+    hsitio("llave de la torre", "Oficina del padre", ["desk"])
+    hsitio("documentos del padre", "Oficina del padre", ["desk", "secreter"])
+    hsitio("llave del candado", "Taller de Damian", ["Table"])
+    hsitio("llave oxidada", "Antigua habitación de Damian", ["desk"])
+    hsitio("llave de la contención", "Habitación cerrada", [])
+    hsitio("llave de Maya", "Habitación cerrada de la torre", ["round"])
+    hsitio("diario de la madre", "Habitación de los padres", ["side", "Commode", "night"])
+    hsitio("registros antiguos", "Biblioteca", ["table", "desk"])
+    hsitio("registros del sello", "Archivo", ["table"])
+    # la nota de Maya, encima del jergón
+    HISTORIA["sitios"]["nota de Maya"] = {"p": [9.7, round(lv_y("1") + 0.16, 3), 7.0], "r": 0.5, "lv": "1", "sala": "Dormitorio de invitados"}
+
 # ------------------------------------------------------------------------------------------------ dibujo
 def dibujar(ruta):
     import matplotlib
@@ -1909,6 +2040,7 @@ def dibujar(ruta):
 def main():
     muebles_del_plano()
     montajes()
+    historia_muebles()
     instalacion_luces()
     interruptores()
     cuadro_general()
@@ -1920,6 +2052,7 @@ def main():
         vestir(lv, sala)
     lamparas_sueltas()
     radio_y_mecedoras()
+    historia_sitios()
     vive_aqui()
     cosas_encima()
     rutas_ratas()
@@ -1931,7 +2064,7 @@ def main():
     k = len(V) // 3
     oc["-2"] = {"v": V + tc["v"], "i": I + [i + k for i in tc["i"]]}
     out = {"piezas": PIEZAS, "choques": CHOQUES, "luces": LUCES, "sonidos": SONIDOS, "ambiente": amb, "oclusores": oc, "techos": tc,
-           "circuitos": CIRCUITOS, "interruptores": INTERRUPTORES, "cuadro": CUADRO, "vida": VIDA}
+           "circuitos": CIRCUITOS, "interruptores": INTERRUPTORES, "cuadro": CUADRO, "vida": VIDA, "historia": HISTORIA}
     json.dump(out, open(os.path.join(ENG, "greywood/amueblado.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     if "--sin-recorte" not in OPC:
         recortar_muebles()

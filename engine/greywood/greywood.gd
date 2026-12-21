@@ -26,6 +26,8 @@ var bosque_viejo := false
 var interior: GwInterior
 var elec: GwElectricidad
 var vida: GwVida
+var puertas: GwPuertas
+var historia: GwHistoria
 var flash_halo: SpotLight3D
 var lbl_usar: Label
 var _obj := {}
@@ -87,7 +89,19 @@ func _ready() -> void:
 		bosque.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "bosque.json")), self)
 		_n_inst = bosque.arboles_n + bosque.plantas_n
 	_choques()
+	if not "exterior" in sin:
+		_exteriores()
 	_jugador()
+	# puertas de verdad (tools/greywood/puertas.py) y lo que se coge, se lee, se mira y donde esconderse
+	if con_interior and not "historia" in sin and FileAccess.file_exists(D + "puertas.json"):
+		puertas = GwPuertas.new()
+		puertas.name = "Puertas"
+		add_child(puertas)
+		puertas.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "puertas.json")), self)
+		historia = GwHistoria.new()
+		historia.name = "Historia"
+		add_child(historia)
+		historia.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json")), datos, self)
 	# el polvo en el aire se veía en el teléfono como manchas grandes que parpadeaban: solo con GW_POLVO=1
 	if interior and OS.get_environment("GW_POLVO") == "1":
 		interior.crear_polvo(player.camera)
@@ -105,12 +119,18 @@ func _ready() -> void:
 	if not "miedo" in sin:
 		_miedo()
 	_ui()
+	if historia:
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		historia.ajustar_exteriores()
 	if bosque:
 		await get_tree().process_frame
 		await bosque.crear_impostores()
 	if OS.get_environment("GW_FOTOS") != "":
 		_fotos(OS.get_environment("GW_FOTOS"))
 		return
+	if not autotest and historia:
+		aviso("Maya lleva tres días sin contestar. La última señal de su móvil venía de esta casa. Tengo que entrar.")
 	if autotest:
 		print("GREYWOOD cargada · choques %d · instancias %d" % [cuerpo.get_child_count(), _n_inst])
 		_prueba()
@@ -150,7 +170,14 @@ func _prueba() -> void:
 	var a_atico := await _andar([Vector3(2.6, 0, -6.6), Vector3(2.6, 0, -8.2), Vector3(-3.1, 0, -8.2), Vector3(-3.1, 0, -6.6)])
 	var arriba3 := player.global_position.y > 7.6 and a_atico
 	print("GW escalera de la tercera planta: y %.2f %s" % [player.global_position.y, "OK" if arriba3 else "MAL"])
+	var ok_hist := await _prueba_historia() if historia else true
 	# bajar al sótano, cruzar el pasadizo de la estantería y bajar la escalera antigua hasta el sello
+	if puertas:
+		for id in ["0:4.5:-1", "-1:-0.5:-9", "-2:-0.5:-30"]:
+			var dd := puertas.por_id(id)
+			if not dd.is_empty() and not dd["abierta"]:
+				puertas.abrir(dd, true, puertas.centro(dd) + Vector3(0.0, 0.0, 1.0))
+		await get_tree().create_timer(1.6).timeout
 	player.global_position = Vector3(4.5, 1.0, -0.5)
 	for i in 20:
 		await get_tree().physics_frame
@@ -159,7 +186,7 @@ func _prueba() -> void:
 	var ok_luz := await _prueba_luz() if elec else true
 	var ok_vida := await _prueba_vida() if vida else true
 	ok_luz = ok_luz and ok_vida
-	print("GREYWOOD OK" if arriba and arriba3 and ok_sello and ok_luz else "GREYWOOD MAL: escalera %s · tercera %s · sello %s · luz %s" % [arriba, arriba3, ok_sello, ok_luz])
+	print("GREYWOOD OK" if arriba and arriba3 and ok_sello and ok_luz and ok_hist else "GREYWOOD MAL: escalera %s · tercera %s · sello %s · luz %s · historia %s" % [arriba, arriba3, ok_sello, ok_luz, ok_hist])
 	get_tree().quit()
 
 # ---------------------------------------------------------------- materiales
@@ -343,8 +370,11 @@ func material(clave: String) -> Material:
 		"pasto":
 			m = _recorte(D + "texturas/pasto.png", Color(0.85, 0.83, 0.72), 0.35)
 		"vidrio":
-			var v := _liso(Color(0.015, 0.017, 0.02, 0.72), 0.06, 0.5)
+			# cristal viejo y sucio que deja ver fuera (la noche, el bosque, los rayos) y, desde fuera, las salas
+			# con la luz dada; refleja algo la linterna
+			var v := _liso(Color(0.07, 0.08, 0.085, 0.4), 0.05, 0.55)
 			v.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			v.cull_mode = BaseMaterial3D.CULL_DISABLED
 			m = v
 		"vitral":
 			m = _liso(Color(0.12, 0.13, 0.14), 0.25)
@@ -725,10 +755,11 @@ func _choques() -> void:
 	# verja del jardín, cobertizo y coches
 	for seg in [[-24, 46, -3.05, 46], [2.05, 46, 24, 46], [-24, 46, -24, 24], [24, 46, 24, 24]]:
 		_muro(Vector2(seg[0], seg[1]), Vector2(seg[2], seg[3]), 0.0, 2.1, 0.1)
-	for seg in [[24, -10.25, 30, -10.25], [30, -10.25, 30, -5.75], [30, -5.75, 24, -5.75], [24, -5.75, 24, -7.4], [24, -8.6, 24, -10.25]]:
+	for seg in [[24, -10.25, 30, -10.25], [30, -10.25, 30, -5.75], [30, -5.75, 24, -5.75], [24, -5.75, 24, -10.25]]:
 		_muro(Vector2(seg[0], seg[1]), Vector2(seg[2], seg[3]), 0.0, 2.6, 0.12)
-	for c in [[5.5, 53.5, 0.25], [28, 17, 0.4], [33.5, 22, 2.0], [35, 14.5, -1.1]]:
-		_caja(Vector3(c[0], 0.75, c[1]), Vector3(4.4, 1.5, 1.8), Basis(Vector3.UP, -float(c[2])))
+	if not FileAccess.file_exists(D + "exterior.json"):
+		for c in [[5.5, 53.5, 0.25], [28, 17, 0.4], [33.5, 22, 2.0], [35, 14.5, -1.1]]:
+			_caja(Vector3(c[0], 0.75, c[1]), Vector3(4.4, 1.5, 1.8), Basis(Vector3.UP, -float(c[2])))
 	# muebles
 	for m in datos.get("muebles", []):
 		var y := float(m[1])
@@ -1045,7 +1076,7 @@ func _ui() -> void:
 	ui.layer = 50
 	add_child(ui)
 	lbl_info = Label.new()
-	lbl_info.text = "GREYWOOD · recorrido de la casa"
+	lbl_info.text = "GREYWOOD"
 	lbl_fps = Label.new()
 	lbl_fps.position = Vector2(20, 72)
 	lbl_fps.add_theme_font_size_override("font_size", 18)
@@ -1078,9 +1109,11 @@ func _ui() -> void:
 		av.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 		av.offset_left = -420
 		av.offset_right = 420
-		av.offset_top = -140
+		av.offset_top = -230
 		av.offset_bottom = -100
 		av.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		av.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		av.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		av.add_theme_font_size_override("font_size", 20)
 		av.add_theme_color_override("font_color", Color(0.9, 0.86, 0.78))
 		av.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
@@ -1106,13 +1139,7 @@ func _process(delta: float) -> void:
 	# interruptores, lámparas y el general: lo que hay delante a mano
 	if elec and player:
 		elec.tick(delta)
-		_obj = elec.buscar(player.camera)
-		var t := elec.texto(_obj)
-		lbl_usar.text = ("" if t == "" else (t + (" LA LUZ" if t in ["ENCENDER", "APAGAR"] else (" LA CORRIENTE" if t == "CORTAR" else "")) + ("" if touch.enabled() else "  [E]")))
-		touch.set_visible_button("usar", t != "")
-		touch.set_label("usar", t if t != "" else "USAR")
-		if t != "" and Input.is_action_just_pressed("usar"):
-			elec.usar(_obj)
+		_interactuar()
 	_t_sala -= delta
 	if (_t_sala <= 0.0 or OS.get_environment("GW_FOTOS") != "") and player:
 		_t_sala = 0.4
@@ -1135,6 +1162,107 @@ func _process(delta: float) -> void:
 	# bajo tierra la niebla se queda pegada al suelo de cada planta (si no, el sótano y las cámaras salen en una sopa)
 	if player and env:
 		env.fog_height = minf(1.6, player.global_position.y + 1.6)
+
+## Coches, cobertizo y círculo de piedras de modelo real (tools/greywood/exterior.py), con sus choques.
+func _exteriores() -> void:
+	if not FileAccess.file_exists(D + "exterior.json"):
+		return
+	var ex: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "exterior.json"))
+	var raiz := Node3D.new()
+	raiz.name = "Exterior"
+	add_child(raiz)
+	var sucio := StandardMaterial3D.new()
+	for p in ex.get("piezas", []):
+		var ruta := "res://%s.glb" % String(p["m"])
+		if not ResourceLoader.exists(ruta):
+			continue
+		var n: Node3D = (load(ruta) as PackedScene).instantiate()
+		var pa: Array = p["p"]
+		n.position = Vector3(float(pa[0]), float(pa[1]), float(pa[2]))
+		n.rotation.y = float(p["r"])
+		if p.has("s"):
+			var sc: Array = p["s"]
+			n.scale = Vector3(float(sc[0]), float(sc[1]), float(sc[2]))
+		raiz.add_child(n)
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var g := mi as MeshInstance3D
+			g.visibility_range_end = 90.0 if ZarekJuego.movil() else 140.0
+			# el cobertizo, de tablas viejas como las de la casa; el coche de Maya, con polvo y barro de días
+			if p.get("madera", false):
+				g.material_override = material("madera")
+			elif p.get("polvo", false):
+				for i in g.mesh.get_surface_count():
+					var b := g.mesh.surface_get_material(i) as StandardMaterial3D
+					if b:
+						var m2: StandardMaterial3D = b.duplicate()
+						m2.albedo_color = b.albedo_color * Color(0.55, 0.55, 0.5)
+						m2.roughness = minf(1.0, b.roughness + 0.35)
+						g.set_surface_override_material(i, m2)
+	for c in ex.get("choques", []):
+		_caja(Vector3(float(c[0]), float(c[1]), float(c[2])), Vector3(float(c[3]), float(c[4]), float(c[5])), Basis(Vector3.UP, float(c[6])))
+
+## Lo que hay delante a mano (interruptores, lámparas, puertas, objetos, notas, escondites): gana lo más cercano y
+## más de frente; USAR (E o el botón) lo hace.
+func _interactuar() -> void:
+	var quien := ""
+	var mejor := {}
+	var bs := 99.0
+	if historia and not historia.escondido.is_empty():
+		mejor = historia.buscar(player.camera)
+		quien = "h"
+	elif not (historia and historia.panel.visible):
+		for par in [["e", elec], ["p", puertas], ["h", historia]]:
+			if par[1] == null:
+				continue
+			var o: Dictionary = par[1].buscar(player.camera)
+			if o.is_empty():
+				continue
+			var s := float(o.get("s", 1.0))
+			if s < bs:
+				bs = s
+				mejor = o
+				quien = par[0]
+	_obj = mejor
+	var t := ""
+	match quien:
+		"e":
+			t = elec.texto(mejor)
+			t = t + (" LA LUZ" if t in ["ENCENDER", "APAGAR"] else (" LA CORRIENTE" if t == "CORTAR" else ""))
+		"p":
+			t = puertas.texto(mejor)
+		"h":
+			t = historia.texto(mejor)
+	lbl_usar.text = "" if t == "" else (t + ("" if touch.enabled() else "  [E]"))
+	var corto := t.get_slice(" ", 0) if t.begins_with("MOVER") == false else "MOVER"
+	touch.set_visible_button("usar", t != "")
+	touch.set_label("usar", corto if t != "" else "USAR")
+	if t != "" and Input.is_action_just_pressed("usar"):
+		match quien:
+			"e":
+				elec.usar(mejor)
+			"p":
+				puertas.usar(mejor, player.global_position)
+			"h":
+				historia.usar(mejor)
+
+func aviso(t: String) -> void:
+	if t == "":
+		return
+	if elec:
+		elec.aviso(t)
+	else:
+		print("AVISO ", t)
+
+## El flash de la cámara de Maya: un destello blanco un instante.
+func flash_camara() -> void:
+	var l := OmniLight3D.new()
+	l.light_color = Color(0.9, 0.95, 1.0)
+	l.light_energy = 14.0
+	l.omni_range = 9.0
+	player.camera.add_child(l)
+	var tw := create_tween()
+	tw.tween_property(l, "light_energy", 0.0, 0.35)
+	tw.tween_callback(l.queue_free)
 
 const FLASH_E := 9.0
 const HALO_E := 2.4
@@ -1255,6 +1383,87 @@ func _prueba_luz() -> bool:
 	return ofrece == "ENCENDER" and on > 0 and alumbran > 0 and quedan == 0
 
 ## Vida: en la cocina sale una rata a correr, y se pueden dar los sucesos (algo se cae, las luces fallan…).
+## La historia jugada por código: las puertas cerradas no se abren sin su llave, los acertijos dan lo que tienen que
+## dar y al final se abre la puerta del sello.
+func _prueba_historia() -> bool:
+	var h := historia
+	var fallos := []
+	print("GW historia: %d objetos · %d puntos · %d escondites · %d puertas" % [h.objetos.size(), h.puntos.size(), h.escondites.size(), puertas.puertas.size()])
+	if h.objetos.size() < 10:
+		fallos.append("faltan objetos (%d)" % h.objetos.size())
+	var lado := func(id: String, sala: String) -> Vector3:
+		var d := puertas.por_id(id)
+		var n := Vector3(float(d["n"][0]), 0, float(d["n"][1]))
+		var c := puertas.centro(d)
+		return c + n * 0.8 if String(d["lado_n"]) == sala else c - n * 0.8
+	var probar := func(id: String, sala: String, debe: bool, que: String) -> void:
+		var d := puertas.por_id(id)
+		if d.is_empty():
+			fallos.append("no existe la puerta " + id)
+			return
+		if d["abierta"]:
+			puertas.abrir(d, false)
+		puertas.usar({"d": d}, lado.call(id, sala))
+		if bool(d["abierta"]) != debe:
+			fallos.append(que)
+	var coger := func(id: String) -> void:
+		for ob in h.objetos:
+			if String(ob["id"]) == id:
+				h._coger(ob)
+				h.cerrar_nota()
+				return
+		fallos.append("no se puede coger " + id)
+	probar.call("0:-10:2", "Salón", false, "la oficina se abre sin llave")
+	h._pieza("retrato", Vector3.ZERO)
+	h.cerrar_nota()
+	for i in 12:
+		if not h.tiene("llave del padre"):
+			h._pieza("reloj", Vector3(2.6, 2.0, 2.6))
+	if not h.tiene("llave del padre"):
+		fallos.append("el reloj no da la llave")
+	probar.call("0:-10:2", "Salón", true, "la llave del padre no abre la oficina")
+	coger.call("documentos del padre")
+	coger.call("llave de la torre")
+	probar.call("0:-10:-3", "Biblioteca", false, "la estantería se abre desde la biblioteca")
+	probar.call("0:-10:-3", "Oficina del padre", true, "la estantería no se abre desde la oficina")
+	probar.call("2:-8.5:2", "Buhardilla", true, "la llave de la torre no abre")
+	h._pieza("fotos", Vector3.ZERO)
+	h.cerrar_nota()
+	coger.call("llave de Maya")
+	probar.call("1:8:2", "Pasillo este", true, "la llave de Maya no abre")
+	coger.call("nota de Maya")
+	coger.call("diario de la madre")
+	coger.call("registros antiguos")
+	probar.call("1:-4:-5.5", "Pasillo de la segunda planta", false, "el cuarto de Damian se abre sin llave")
+	coger.call("llave del candado")
+	probar.call("1:-4:-5.5", "Pasillo de la segunda planta", true, "la llave del candado no abre")
+	coger.call("llave oxidada")
+	probar.call("2:8:4", "Zona de mantenimiento", true, "la llave oxidada no abre")
+	coger.call("llave de la contención")
+	probar.call("-1:4.5:1", "Pasillo del sótano", true, "la llave de la contención no abre")
+	h._mirar("Cadenas", Vector3.ZERO)
+	h._mirar("Coche de Maya", Vector3.ZERO)
+	h._mirar("Símbolos ocultos", player.global_position)
+	probar.call("-1:-0.5:-9", "Pasillo del sótano", false, "la estantería del sótano se abre sin los registros")
+	coger.call("registros del sello")
+	probar.call("-1:-0.5:-9", "Pasillo del sótano", true, "la estantería del sótano no se abre")
+	probar.call("-2:-0.5:-30", "Galería de los ritualistas", false, "el sello se abre sin el procedimiento")
+	h._mirar("Primer elemento", Vector3.ZERO)
+	h._mirar("Segundo elemento", Vector3.ZERO)
+	probar.call("-2:-0.5:-30", "Galería de los ritualistas", true, "el sello no se abre con el procedimiento")
+	# un escondite: entrar y salir
+	var e: Dictionary = h.escondites[0]
+	var antes := player.global_position
+	h.esconderse(e)
+	await get_tree().physics_frame
+	var dentro := player.global_position.distance_to(e["pos"]) < 0.2
+	h.salir()
+	if not dentro or player.global_position.distance_to(antes) > 0.2:
+		fallos.append("el escondite no funciona")
+	print("GW historia: lleva %s · notas %d · %s" % [h.llevo, h.leidas.size(), "OK" if fallos.is_empty() else "FALLOS " + str(fallos)])
+	await get_tree().create_timer(1.5).timeout
+	return fallos.is_empty()
+
 func _prueba_vida() -> bool:
 	player.global_position = Vector3(9.5, 1.0, -4.0)
 	player.velocity = Vector3.ZERO

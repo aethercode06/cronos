@@ -169,6 +169,8 @@ func buscar(cam: Camera3D) -> Dictionary:
 		if s < bs and (o - (cuadro["pos"] as Vector3)).dot(cuadro["normal"]) > 0.0:
 			bs = s
 			mejor = {"k": "general"}
+	if not mejor.is_empty():
+		mejor["s"] = bs
 	return mejor
 
 func _puntua(o: Vector3, f: Vector3, p: Vector3, alcance: float, cos_min: float) -> float:
@@ -204,7 +206,7 @@ func aviso(t: String) -> void:
 	if lbl:
 		lbl.text = t
 		lbl.modulate.a = 1.0
-	_t_aviso = 3.5
+	_t_aviso = clampf(2.0 + t.length() / 18.0, 3.5, 12.0)
 
 func tick(delta: float) -> void:
 	if lbl and _t_aviso > 0.0:

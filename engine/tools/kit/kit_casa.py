@@ -70,6 +70,8 @@ COLORES = {
     'alfombra_borde': ((0.12, 0.08, 0.06), 0.95, 0.0),
     'fleco': ((0.62, 0.55, 0.42), 0.95, 0.0),
     'tejado': ((0.2, 0.2, 0.22), 0.8, 0.0),
+    'lienzo': ((0.8, 0.78, 0.72), 0.9, 0.0),
+    'oro_viejo': ((0.5, 0.38, 0.18), 0.45, 1.0),
 }
 
 def escena_nueva():
@@ -3243,6 +3245,101 @@ def fleco():
     return [m.objeto('fleco')]
 
 
+def marco_cuadro():
+    """Marco dorado de cuadro de 1 × 1 m por fuera (se estira: X = ancho, Z = alto) con su lienzo (material «lienzo»,
+    UV de 0 a 1: la pintura o la foto va entera) y la trasera de madera. Origen en el centro de la trasera, contra la
+    pared; sale hacia −Y."""
+    escena_nueva()
+    m = Malla(['oro_viejo', 'lienzo', 'madera'])
+    w, h = 0.41, 0.41
+    perfil = [(0.0, 0.0), (0.0, 0.022), (0.008, 0.03), (0.022, 0.034), (0.032, 0.046), (0.048, 0.056), (0.062, 0.05),
+              (0.072, 0.054), (0.083, 0.042), (0.09, 0.026), (0.09, 0.0)]
+    camino = [(0.0, -h), (w, -h), (w, h), (-w, h), (-w, -h), (0.0, -h)]
+    normales = [(0, -1), (1, 0), (0, 1), (-1, 0), (0, -1)]
+    t = barrer(perfil, camino, normales)
+    bmesh.ops.rotate(t, verts=t.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'X'))
+    m.poner(t, 'oro_viejo')
+    # lienzo un poco hundido en el marco, con UV entera
+    t = bmesh.new()
+    uv = t.loops.layers.uv.new('UVMap')
+    V = [t.verts.new((x, -0.016, z)) for (x, z) in ((-w, -h), (w, -h), (w, h), (-w, h))]
+    f = t.faces.new(V)
+    for lp in f.loops:
+        lp[uv].uv = ((lp.vert.co.x + w) / (2 * w), (lp.vert.co.z + h) / (2 * h))
+    f.normal_update()
+    if f.normal.y > 0:
+        f.normal_flip()
+    me = bpy.data.meshes.new('_l')
+    t.to_mesh(me)
+    t.free()
+    m.bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    m.bm.faces.ensure_lookup_table()
+    m.bm.faces[-1].material_index = 1
+    m.poner(caja(-0.5, 0.5, -0.012, 0.0, -0.5, 0.5), 'madera')
+    return [m.objeto('marco_cuadro')]
+
+
+def pedestal_piedra():
+    """Pedestal de piedra de los ritualistas (1 m): basa cuadrada escalonada, fuste torneado algo gastado y un
+    capitel con una pila poco honda arriba. Origen en el centro del suelo."""
+    escena_nueva()
+    m = Malla(['piedra'])
+    rnd = random.Random(5)
+    m.poner(caja(-0.26, 0.26, -0.26, 0.26, 0.0, 0.09, bisel=0.012, seg=2), 'piedra')
+    m.poner(caja(-0.21, 0.21, -0.21, 0.21, 0.09, 0.17, bisel=0.01, seg=2), 'piedra')
+    perfil = [(0.15, 0.17), (0.13, 0.22), (0.115, 0.3)]
+    for k in range(9):
+        z = 0.3 + k * 0.055
+        perfil.append((0.105 + 0.006 * math.sin(k * 1.7) + rnd.uniform(-0.004, 0.004), z))
+    perfil += [(0.12, 0.8), (0.15, 0.84), (0.17, 0.86)]
+    m.poner(torno(perfil, 24), 'piedra')
+    m.poner(caja(-0.23, 0.23, -0.23, 0.23, 0.86, 0.94, bisel=0.012, seg=2), 'piedra')
+    # la pila de arriba: un aro que deja un hueco
+    t = torno([(0.19, 0.94), (0.2, 0.97), (0.2, 1.0), (0.17, 1.0), (0.13, 0.975), (0.0001, 0.965)], 24)
+    m.poner(t, 'piedra')
+    return [m.objeto('pedestal_piedra', angulo=40.0)]
+
+def sello_piedra():
+    """El sello de las cámaras: un disco de piedra de 3,4 m embutido en el suelo, con un aro de hierro remachado,
+    tres zócalos de hierro (los tres mecanismos) a 120° y la cara de arriba con UV de 0 a 1 (material «lienzo»: los
+    signos van en la textura). Origen en el centro, a ras de suelo; sobresale 6 cm."""
+    escena_nueva()
+    m = Malla(['piedra', 'metal', 'lienzo'])
+    R = 1.7
+    n = 64
+    t = bmesh.new()
+    uv = t.loops.layers.uv.new('UVMap')
+    c = t.verts.new((0, 0, 0.06))
+    ring = [t.verts.new((R * 0.86 * math.cos(2 * math.pi * k / n), R * 0.86 * math.sin(2 * math.pi * k / n), 0.06)) for k in range(n)]
+    for k in range(n):
+        f = t.faces.new((c, ring[k], ring[(k + 1) % n]))
+        for lp in f.loops:
+            lp[uv].uv = (lp.vert.co.x / (2 * R * 0.86) + 0.5, lp.vert.co.y / (2 * R * 0.86) + 0.5)
+    me = bpy.data.meshes.new('_s')
+    t.to_mesh(me)
+    t.free()
+    k0 = len(m.bm.faces)
+    m.bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    m.bm.faces.ensure_lookup_table()
+    for f in m.bm.faces[k0:]:
+        f.material_index = 2
+    # canto de piedra y aro de hierro
+    m.poner(torno([(R * 0.86, 0.0), (R * 0.86, 0.059), (R * 0.9, 0.06), (R * 0.9, 0.0)], n), 'piedra')
+    m.poner(torno([(R * 0.9, 0.0), (R * 0.9, 0.075), (R * 0.93, 0.085), (R, 0.075), (R, 0.0)], n), 'metal')
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        m.poner(cilindro((R * 0.95 * math.cos(a), R * 0.95 * math.sin(a), 0.07), (R * 0.95 * math.cos(a), R * 0.95 * math.sin(a), 0.095), 0.018, 8), 'metal')
+    # los tres zócalos de los mecanismos
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + math.pi / 2
+        x, y = R * 0.62 * math.cos(a), R * 0.62 * math.sin(a)
+        m.poner(cilindro((x, y, 0.06), (x, y, 0.22), 0.14, 16), 'metal')
+        m.poner(cilindro((x, y, 0.22), (x, y, 0.25), 0.1, 16), 'metal')
+    return [m.objeto('sello_piedra', angulo=40.0)]
+
+
 PIEZAS = {
     'zocalo': lambda: perfil_simple('zocalo', perfil_zocalo(), 'madera'),
     'guardasilla': lambda: perfil_simple('guardasilla', perfil_guardasilla(), 'madera'),
@@ -3359,6 +3456,9 @@ PIEZAS = {
     'lampara_pie': lampara_pie,
     'alfombra_sala': alfombra_sala,
     'fleco': fleco,
+    'marco_cuadro': marco_cuadro,
+    'pedestal_piedra': pedestal_piedra,
+    'sello_piedra': sello_piedra,
 }
 
 def exportar(nombre, objetos):
