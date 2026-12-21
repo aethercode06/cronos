@@ -132,10 +132,21 @@ func _poner_cosas() -> void:
 			if ps.is_empty():
 				continue
 			sitio = ps[_rng.randi_range(0, ps.size() - 1)][0]
+		if GwEscaleras.reservado(sitio):
+			continue
 		var n: Node3D = (load(ruta) as PackedScene).instantiate()
 		juego.add_child(n)
 		n.global_position = sitio + Vector3(0, 0.004, 0)
-		n.rotation.y = _rng.randf_range(-PI, PI)
+		# que no se meta en un muro ni en una puerta (como lo de GwDetalle)
+		var bien := false
+		for g in [_rng.randf_range(-PI, PI), 0.0, PI * 0.5, PI, PI * 1.5]:
+			n.rotation.y = g
+			if not GwDetalle.choca(n):
+				bien = true
+				break
+		if not bien:
+			n.queue_free()
+			continue
 		if OS.get_environment("GW_VER_TERROR") != "":
 			print("  cosa %s %s %s" % [c[0], c[1], n.global_position])
 		if juego.fisica:
@@ -224,7 +235,7 @@ func _sitios_pared(s: Dictionary, separa := 0.28) -> Array:
 		if not hueco.is_empty() and (hueco["position"] as Vector3).distance_to(h["position"]) > 0.12:
 			continue
 		var abajo := _ray(p + Vector3(0, 0.4, 0), p - Vector3(0, 0.6, 0))
-		if abajo.is_empty():
+		if abajo.is_empty() or GwEscaleras.reservado(abajo["position"]):
 			continue
 		res.append([abajo["position"], atan2(-dir.x, -dir.z)])
 	return res

@@ -99,6 +99,10 @@ rasterizar(prohibido, camino, 0.7)
 obras = tris(os.path.join(ENG, "greywood/modelos/terreno.glb"),
              lambda n: any(n.endswith("_" + k) for k in ("metal", "piedra", "madera", "techo", "oxido", "roca", "moldura", "mueble", "vidrio")))
 rasterizar(prohibido, obras, 0.6)
+# los escalones de piedra de las dos puertas del lavadero (los hace greywood/escaleras.gd) y el paso delante de ellos
+for x0, z0, x1, z1 in ((12.0, -13.0, 16.8, -11.0), (7.9, -19.6, 10.3, -15.0)):
+    prohibido |= (np.abs(((np.arange(N) + 0.5) * RES - EXT)[:, None] - (x0 + x1) / 2) <= (x1 - x0) / 2) & \
+                 (np.abs(((np.arange(N) + 0.5) * RES - EXT)[None, :] - (z0 + z1) / 2) <= (z1 - z0) / 2)
 claro = np.zeros_like(prohibido)
 rasterizar(claro, tris(os.path.join(ENG, "greywood/modelos/terreno.glb"), lambda n: n.endswith("_hierba")), 0.0)
 print("prohibido %.0f m² · camino %.0f m² · claro %.0f m²" % (prohibido.sum() * RES * RES, mask_camino.sum() * RES * RES, claro.sum() * RES * RES))

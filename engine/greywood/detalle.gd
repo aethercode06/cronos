@@ -21,7 +21,7 @@ const SALAS := [
 	[["Baño", "Aseo", "Lavadero"], ["obj_perfume_bottle", "obj_porcelain_perfume_bottle", "ropa_towel", "obj_jar"], ["ropa_towel"]],
 	[["Buhardilla", "Almacén", "Trastero", "Desván"], ["obj_old_lantern", "obj_jar", "obj_birdcage_2", "obj_old_violin"], ["obj_sack_v1", "obj_sack_v2", "obj_ancient_clay_pots", "obj_birdcage", "obj_old_lantern", "ropa_hanger_pile", "obj_book_stack", "obj_dry_firewood", "obj_old_violin"]],
 	[["Taller", "Instalaciones", "Sótano", "sótano", "mantenimiento"], ["obj_old_lantern", "obj_miners_oil_lamp", "obj_jar"], ["obj_old_shovel", "obj_pickaxe", "obj_dirty_shovel", "obj_sack_v1", "obj_dry_firewood", "ropa_old_dirty_boots"]],
-	[["Pasillo", "Vestíbulo", "Recibidor"], ["obj_kerosene_lamp", "obj_candle_holder", "obj_flower_vase", "ropa_folded_newspaper"], ["ropa_umbrella", "ropa_boots", "ropa_old_dirty_boots"]],
+	[["Pasillo", "Vestíbulo", "Recibidor"], ["obj_kerosene_lamp", "obj_candle_holder", "obj_flower_vase", "ropa_folded_newspaper"], ["s_paraguero", "ropa_boots", "ropa_old_dirty_boots"]],
 ]
 
 var juego: Node
@@ -87,6 +87,45 @@ func _area(s: Dictionary) -> float:
 		a += float(p[0]) * float(q[1]) - float(q[0]) * float(p[1])
 	return absf(a) * 0.5
 
+## ¿Se mete en algo que tapa (muros, suelos y techos, hojas de puerta: la capa del oído)? Con la caja del modelo
+## girada como está (2-3 cm de margen, y sin tocar el suelo donde se apoya).
+static func choca(n: Node3D) -> bool:
+	var inv := n.global_transform.affine_inverse()
+	var caja := AABB()
+	var hay := false
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var g := mi as MeshInstance3D
+		if g.mesh == null:
+			continue
+		var c := (inv * g.global_transform) * g.mesh.get_aabb()
+		caja = c if not hay else caja.merge(c)
+		hay = true
+	if not hay:
+		return false
+	var esc := n.global_transform.basis.get_scale()
+	var tam := caja.size * esc - Vector3(0.05, 0.06, 0.05)
+	if tam.x <= 0.0 or tam.y <= 0.0 or tam.z <= 0.0:
+		return false
+	var bx := BoxShape3D.new()
+	bx.size = tam
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = bx
+	var centro := n.global_transform * (caja.get_center() + Vector3(0, 0.015 / maxf(esc.y, 0.001), 0))
+	q.transform = Transform3D(n.global_transform.basis.orthonormalized(), centro)
+	q.collision_mask = GwOido.CAPA
+	return not n.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+## A menos de 1,1 m del centro de una puerta de la misma planta (su hueco y lo que barre la hoja).
+func _junto_a_puerta(p: Vector3) -> bool:
+	var pu = juego.get("puertas")
+	if pu == null:
+		return false
+	for d in pu.puertas:
+		var c: Vector3 = pu.centro(d)
+		if absf(c.y - 1.1 - p.y) < 1.6 and Vector2(c.x - p.x, c.z - p.z).length() < 1.1:
+			return true
+	return false
+
 func _cerca(p: Vector3, r: float) -> bool:
 	for q in _sitios:
 		if (q as Vector3).distance_to(p) < r:
@@ -101,10 +140,24 @@ func _poner(modelo: String, p: Vector3) -> bool:
 			return false
 	if not _cache.has(ruta):
 		_cache[ruta] = load(ruta)
+	# nunca en el hueco de una puerta (ni donde barre la hoja al abrirse), ni en la escalera, su pie o su rellano
+	if _junto_a_puerta(p) or GwEscaleras.reservado(p):
+		return false
 	var n: Node3D = (_cache[ruta] as PackedScene).instantiate()
 	juego.add_child(n)
 	n.global_position = p + Vector3(0, 0.005, 0)
-	n.rotation.y = _rng.randf_range(-PI, PI)
+	# que no se meta en un muro, una puerta o el techo (antes un paraguas abierto atravesaba una pared): se prueba el
+	# giro al azar y, si choca, los cuatro giros a escuadra con las paredes; si ninguno vale, no se pone
+	var giros := [_rng.randf_range(-PI, PI), 0.0, PI * 0.5, PI, PI * 1.5]
+	var bien := false
+	for g in giros:
+		n.rotation.y = g
+		if not choca(n):
+			bien = true
+			break
+	if not bien:
+		n.queue_free()
+		return false
 	var tam := 0.0
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		var g := mi as MeshInstance3D

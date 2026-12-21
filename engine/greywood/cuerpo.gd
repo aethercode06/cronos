@@ -180,7 +180,8 @@ func _paso(ruido: float) -> void:
 	var tono := 1.0
 	var t := String(_salas_t.get(sala, ""))
 	if sala.begins_with("Fuera") or sala == "":
-		sup = "hierba"
+		# fuera: tierra y grava en los caminos, hierba en el resto
+		sup = "grava" if juego.has_method("en_camino") and juego.en_camino(pp) else "hierba"
 	elif t in ["bano", "cocina", "servicio"]:
 		sup = "baldosa"
 	elif pp.y < -0.5 or t in ["tunel", "ritual", "sello", "contencion", "taller", "tecnico"]:

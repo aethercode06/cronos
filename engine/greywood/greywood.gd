@@ -29,6 +29,15 @@ var autotest := false
 var bosque: GwBosque
 var niebla: ZarekNiebla
 var bosque_viejo := false
+## Escaleras de dentro hechas con piezas del kit (greywood/escaleras.gd); GW_SIN=escaleras deja las del plano.
+var escaleras: GwEscaleras
+var con_escaleras := true
+## El suelo de fuera en una sola pieza (bosque, claro y caminos mezclados con texturas/mascara_suelo.png; las mallas
+## planas de la hierba y del camino del terreno ya no se ponen). GW_SUELO_VIEJO=1 vuelve a las mallas.
+var _suelo_unico := false
+const MASCARA_SUELO := "res://greywood/texturas/mascara_suelo.png"
+const MASCARA_CAJA := Rect2(-210.0, -85.0, 260.0, 245.0)   # x0, z0, ancho, fondo (tools/greywood/mascara_suelo.py)
+var _mascara_img: Image
 var interior: GwInterior
 var elec: GwElectricidad
 var vida: GwVida
@@ -62,7 +71,7 @@ var _t0 := 0
 
 func _ready() -> void:
 	_t0 = Time.get_ticks_msec()
-	autotest = OS.get_cmdline_user_args().has("--autotest") or OS.get_environment("GW_TEST") != ""
+	autotest = OS.get_cmdline_user_args().has("--autotest") or OS.get_environment("GW_TEST") != "" or OS.get_environment("GW_BOT") != ""
 	# la carga va por pasos con una pantalla delante: hecha de golpe, en el teléfono la imagen se quedaba
 	# congelada en el título (Android la toma por una app colgada). Mientras carga, nada de la escena se mueve.
 	_pantalla_carga()
@@ -82,7 +91,9 @@ func _ready() -> void:
 	add_child(oido_cuerpo)
 	var sin := OS.get_environment("GW_SIN").split(",")   # para pruebas: partes que no se cargan
 	bosque_viejo = OS.get_environment("GW_BOSQUE_VIEJO") == "1"
+	_suelo_unico = not "bosque" in sin and ResourceLoader.exists(MASCARA_SUELO) and OS.get_environment("GW_SUELO_VIEJO") == ""
 	con_interior = not "interior" in sin and FileAccess.file_exists(D + "amueblado.json")
+	con_escaleras = not "escaleras" in sin and not "casa" in sin
 	_t("entorno")
 	await _paso("La casa", 0.5)
 	for g in ["casa", "muebles", "terreno", "veg"]:
@@ -90,6 +101,10 @@ func _ready() -> void:
 			_cargar(g)
 	if not "casa" in sin:
 		_balaustres()
+	if con_escaleras:
+		escaleras = GwEscaleras.new()
+		add_child(escaleras)
+		escaleras.construir(self)
 	_t("modelos")
 	await _paso("Los muebles", 0.6)
 	# los muebles de verdad, las luces y los sonidos de dentro (tools/greywood/amueblar.py)
@@ -275,6 +290,13 @@ func _ready() -> void:
 		return
 	if autotest:
 		print("GREYWOOD cargada · choques %d · instancias %d" % [cuerpo.get_child_count(), _n_inst])
+		# GW_BOT=1: el bot que recorre escaleras, puertas y salas (greywood/bot.gd)
+		if OS.get_environment("GW_BOT") != "":
+			var bot := GwBot.new()
+			bot.name = "Bot"
+			add_child(bot)
+			bot.correr(self)
+			return
 		# GW_TEST_SOLO=oido: solo la prueba del oído (para no esperar la prueba entera)
 		if OS.get_environment("GW_TEST_SOLO") == "oido":
 			var bien := await _prueba_oido()
@@ -608,7 +630,7 @@ func _prueba() -> void:
 	player.move_override = Vector2.ZERO
 	var arriba := player.global_position.y > 4.2
 	# y la de la tercera planta: el pie junto al pasillo (este) y la llegada al oeste
-	var a_atico := await _andar([Vector3(2.6, 0, -6.6), Vector3(2.6, 0, -8.2), Vector3(-3.1, 0, -8.2), Vector3(-3.1, 0, -6.6)])
+	var a_atico := await _andar([Vector3(2.45, 0, -6.6), Vector3(2.45, 0, -8.15), Vector3(-3.3, 0, -8.15), Vector3(-3.3, 0, -6.4)])
 	var arriba3 := player.global_position.y > 7.6 and a_atico
 	print("GW escalera de la tercera planta: y %.2f %s" % [player.global_position.y, "OK" if arriba3 else "MAL"])
 	var ok_hist := await _prueba_historia() if historia else true
@@ -730,6 +752,13 @@ func _balaustres() -> void:
 	if not FileAccess.file_exists(ruta) or not ResourceLoader.exists(kit):
 		return
 	var lista: Array = JSON.parse_string(FileAccess.get_file_as_string(ruta)).get("balaustres", [])
+	if con_escaleras:
+		# los de las escaleras y sus barandillas: ahora van con las escaleras nuevas (escaleras.gd)
+		var quedan: Array = []
+		for b in lista:
+			if not GwEscaleras.balaustre_viejo(Vector3(float(b[0]), float(b[1]) + 0.2, float(b[2]))):
+				quedan.append(b)
+		lista = quedan
 	var n: Node3D = (load(kit) as PackedScene).instantiate()
 	var mi: MeshInstance3D = n.find_children("*", "MeshInstance3D", true, false)[0]
 	var malla := mi.mesh
@@ -875,6 +904,9 @@ func material(clave: String) -> Material:
 			m = _pbr("Marble012", 1.5, Color(0.2, 0.2, 0.2), 0.3)
 		"alfombra":
 			m = _liso(Color(0.26, 0.09, 0.09))
+		"alfombra_escalera":
+			# la alfombra de las escaleras: lana tejida granate, gastada, con polvo en las huellas
+			m = _pbr("Fabric085", 0.3, Color(0.3, 0.07, 0.065), 1.0)
 		"tela":
 			m = _pbr("Fabric028", 1.0, Color(0.36, 0.28, 0.27))
 		"lienzo":
@@ -922,7 +954,19 @@ func _cargar(grupo: String) -> void:
 		if clave == "luz" and grupo == "casa" and con_interior and partes[1] == "L1":
 			mi.visible = false
 			continue
+		# la escalera de la tercera planta del plano (y el suelo con su hueco viejo): la hace escaleras.gd
+		if grupo == "casa" and con_escaleras:
+			if String(mi.name) in GwEscaleras.OCULTAR:
+				mi.visible = false
+				continue
+			var cajas := GwEscaleras.recortes(String(mi.name))
+			if not cajas.is_empty():
+				GwEscaleras.recortar(mi as MeshInstance3D, cajas)
 		if clave == "hiedra" or (clave == "corteza" and grupo == "terreno" and not bosque_viejo):
+			mi.visible = false
+			continue
+		# la hierba del claro y los caminos: ahora los pinta el suelo de una pieza (bordes difuminados, no rectos)
+		if _suelo_unico and grupo == "terreno" and clave in ["hierba", "camino"]:
 			mi.visible = false
 			continue
 		mi.material_override = m
@@ -978,6 +1022,19 @@ func _hiedra() -> void:
 			var c := L * (k + 0.5) / n + rng.randf_range(-0.6, 0.6)
 			var m := a + (b - a) / L * c
 			if m.distance_to(Vector2(-0.5, 9.0)) < 2.4:      # la puerta principal queda libre
+				continue
+			# y las demás puertas de fuera de la planta baja (la hiedra colgaba delante de las del lavadero)
+			var tapa_puerta := false
+			for pu in datos.get("puertas", []):
+				if String(pu["lv"]) != "0" or String(pu["k"]) == "principal":
+					continue
+				var pa := _v2(pu["a"])
+				# solo las de este trozo de contorno (las de dentro no tienen hiedra) y si el parche llega a ella
+				if Geometry2D.get_closest_point_to_segment(pa, a, b).distance_to(pa) < 0.3:
+					var tp := (pa - a).dot((b - a) / L)
+					if c - w / 2 < tp + 0.9 and c + w / 2 > tp - 0.9:
+						tapa_puerta = true
+			if tapa_puerta:
 				continue
 			parches.append([a, b, L, c - w / 2, c + w / 2, hmax * rng.randf_range(0.55, 1.0)])
 	parches.append([Vector2(-14.12, 4.0), Vector2(-14.12, 5.2), 1.2, 0.0, 1.2, 11.0])   # chimenea del salón
@@ -1052,10 +1109,58 @@ func _suelo_bosque() -> void:
 	# el suelo no da sombra: pasa por encima del sótano (el plano no tiene hueco) y las bombillas del sótano, que cuelgan
 	# entre el plano y su techo, dejaban la sala entera a oscuras con sus sombras
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# hojarasca podrida, barro y manchas de musgo
-	p.material_override = _suelo("ScatteredLeaves009", "Ground085", "Ground037", 0.25, Color(0.5, 0.47, 0.42),
-		Color(0.4, 0.37, 0.34), Color(0.4, 0.44, 0.35), 0.34, 0.26)
+	# hojarasca podrida, barro y manchas de musgo; con la máscara, también el claro (hierba muerta) y los caminos
+	# (barro y tierra con piedras), con bordes difuminados e irregulares
+	if _suelo_unico:
+		p.material_override = _suelo_mezcla()
+	else:
+		p.material_override = _suelo("ScatteredLeaves009", "Ground085", "Ground037", 0.25, Color(0.5, 0.47, 0.42),
+			Color(0.4, 0.37, 0.34), Color(0.4, 0.44, 0.35), 0.34, 0.26)
 	add_child(p)
+
+## El suelo de fuera de una pieza (greywood/suelo_mezcla.gdshader): hojarasca, barro, hierba muerta y tierra seca,
+## mezclados según la máscara (distancia al borde del camino y del claro) con ruido y por alturas.
+func _suelo_mezcla() -> ShaderMaterial:
+	_suelo("ScatteredLeaves009", "Ground085", "Ground037", 0.25, Color.WHITE, Color.WHITE, Color.WHITE, 0.3, 0.3)   # crea el ruido
+	var m := ShaderMaterial.new()
+	m.shader = load(D + "suelo_mezcla.gdshader")
+	for cp in [["ScatteredLeaves009", "1"], ["Ground085", "2"], ["Ground037", "3"], ["Ground110", "4"]]:
+		var base := TX + String(cp[0]) + "/"
+		m.set_shader_parameter("c" + cp[1], load(base + "color.jpg"))
+		m.set_shader_parameter("n" + cp[1], load(base + "normal.jpg"))
+		m.set_shader_parameter("h" + cp[1], load(base + "height.jpg"))
+	m.set_shader_parameter("a1", load(TX + "ScatteredLeaves009/ao.jpg"))
+	m.set_shader_parameter("r1", load(TX + "ScatteredLeaves009/rough.jpg"))
+	m.set_shader_parameter("con_alturas", true)
+	if ZarekJuego.movil():
+		m.set_shader_parameter("max_pasos", 4.0)
+		m.set_shader_parameter("dist_relieve", 7.0)
+	m.set_shader_parameter("ruido", _ruido_suelo)
+	m.set_shader_parameter("mascara", load(MASCARA_SUELO))
+	m.set_shader_parameter("caja", Vector4(MASCARA_CAJA.position.x, MASCARA_CAJA.position.y, 1.0 / MASCARA_CAJA.size.x, 1.0 / MASCARA_CAJA.size.y))
+	m.set_shader_parameter("tinte1", Vector3(0.5, 0.47, 0.42))
+	m.set_shader_parameter("tinte2", Vector3(0.43, 0.39, 0.36))
+	m.set_shader_parameter("tinte3", Vector3(0.44, 0.45, 0.355))
+	m.set_shader_parameter("tinte4", Vector3(0.5, 0.47, 0.43))
+	return m
+
+## ¿Está este punto de fuera sobre un camino? (para los pasos: grava y tierra en vez de hierba)
+func en_camino(p: Vector3) -> bool:
+	if not _suelo_unico:
+		return false
+	if _mascara_img == null:
+		var t := load(MASCARA_SUELO) as Texture2D
+		if t == null:
+			return false
+		_mascara_img = t.get_image()
+		if _mascara_img.is_compressed():
+			_mascara_img.decompress()
+	var u := (p.x - MASCARA_CAJA.position.x) / MASCARA_CAJA.size.x
+	var v := (p.z - MASCARA_CAJA.position.y) / MASCARA_CAJA.size.y
+	if u < 0.0 or u >= 1.0 or v < 0.0 or v >= 1.0:
+		return false
+	var c := _mascara_img.get_pixel(int(u * _mascara_img.get_width()), int(v * _mascara_img.get_height()))
+	return c.r > 0.5
 
 var _ruido_suelo: NoiseTexture2D
 ## Suelo de fuera sin repetición y con relieve (zarek/suelo.gdshader): capa base, manchas de una segunda y de una tercera.
@@ -1258,6 +1363,9 @@ func _choques() -> void:
 		var z1 := float(m[5])
 		var h := float(m[6])
 		if String(m[7]) in ["cortina", "alfombra", "lapidas"] or h < 0.25:
+			continue
+		# los que sustituye un modelo chocan con la caja del modelo (interior.gd)
+		if interior and interior.reemplaza_caja(x0, z0, x1, z1, y):
 			continue
 		_caja(Vector3((x0 + x1) / 2, y + h / 2, (z0 + z1) / 2), Vector3(maxf(absf(x1 - x0), 0.1), h, maxf(absf(z1 - z0), 0.1)))
 	# barandillas (porche, balcones, huecos de escalera)
@@ -1754,6 +1862,8 @@ func _exteriores() -> void:
 ## Lo que hay delante a mano (interruptores, lámparas, puertas, objetos, notas, escondites): gana lo más cercano y
 ## más de frente; USAR (E o el botón) lo hace.
 func _interactuar() -> void:
+	if historia and historia.recien_cerrada():
+		return
 	var quien := ""
 	var mejor := {}
 	var bs := 99.0
@@ -2035,6 +2145,24 @@ func _prueba_historia() -> bool:
 				h.cerrar_nota()
 				return
 		fallos.append("no se puede coger " + id)
+	# el papel de una nota se quita con un toque en la pantalla (en el teléfono se quedaba puesto) y el mismo toque no
+	# lo vuelve a abrir
+	h.leer(String(h.NOTAS.keys()[0]))
+	await get_tree().create_timer(0.4).timeout
+	var toque := InputEventScreenTouch.new()
+	toque.pressed = true
+	toque.position = Vector2(300, 300)
+	get_viewport().push_input(toque)
+	var clic := InputEventMouseButton.new()
+	clic.pressed = true
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.position = Vector2(300, 300)
+	get_viewport().push_input(clic)
+	_interactuar()
+	await get_tree().process_frame
+	if h.panel.visible or player.frozen:
+		fallos.append("el papel de la nota no se quita al tocar la pantalla")
+	await get_tree().create_timer(0.5).timeout
 	probar.call("0:-10:2", "Salón", false, "la oficina se abre sin llave")
 	h._pieza("retrato", Vector3.ZERO)
 	h.cerrar_nota()

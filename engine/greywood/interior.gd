@@ -47,6 +47,7 @@ var polvo: GPUParticles3D
 var piezas_nodos: Array = []   # [nodo, datos] de cada pieza puesta suelta (fisica.gd elige las que se mueven)
 
 func construir(datos: Dictionary, raiz: Node) -> void:
+	_raiz = raiz
 	movil = ZarekJuego.movil()
 	max_luces = 6 if movil else 8
 	ambiente = datos.get("ambiente", {})
@@ -69,6 +70,11 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		idx += 1
 		var ps: PackedScene = escenas.get("res://%s.glb" % String(p["m"]))
 		if ps == null:
+			continue
+		# lo que quedaba en el pie, el hueco o el rellano de la escalera nueva de la tercera planta (un baúl tapaba
+		# la salida del rellano)
+		var pp0: Array = p["p"]
+		if GwEscaleras.reservado(Vector3(float(pp0[0]), float(pp0[1]), float(pp0[2]))):
 			continue
 		var tag0 := String(p.get("t", ""))
 		if tag0 in EN_GRUPO:
@@ -95,6 +101,8 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		n_piezas += 1
 		piezas_nodos.append([n, p])
 		var tag := String(p.get("t", ""))
+		if tag == "plano":
+			_plano.append([n, String(p["lv"])])
 		var es_kit := String(p["m"]).begins_with("zarek/kit/")
 		_preparar(n, es_kit, tag)
 		if p.has("tex"):
@@ -118,6 +126,7 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		_en_grupo(escenas["res://%s.glb" % partes[0]], grupos[clave], partes[1], partes[0].begins_with("zarek/kit/"), partes[2])
 	_techos(datos.get("techos", {}), raiz)
 	_choques(datos.get("choques", []))
+	_choques_plano()
 	if OS.get_environment("GW_SIN_OCLUSORES") == "":
 		_oclusores(datos.get("oclusores", {}))
 	for l in datos.get("luces", []):
@@ -379,11 +388,65 @@ func _mat_kit(nom: String) -> Material:
 	_mats_kit[nom] = m
 	return m
 
+## Los muebles del plano chocan con la caja de su modelo. Antes chocaban con la caja del plano, que no siempre era la
+## del modelo que la sustituye (no se estiran tanto): una estantería del plano de 3,2 m a lo largo de la pared de la
+## despensa cerraba la puerta de la cocina con una pared invisible, y medio sofá del salón se atravesaba.
+var _raiz: Node
+var _plano: Array = []          # [nodo, planta] de cada mueble del plano
+var plano_cajas: Array = []     # {c: centro, lv, base} de cada uno: greywood.gd ya no pone la caja del plano
+func _choques_plano() -> void:
+	var niveles: Dictionary = _raiz.datos.get("niveles", {}) if _raiz and "datos" in _raiz else {}
+	for e in _plano:
+		var n: Node3D = e[0]
+		var lv := String(e[1])
+		var giro := n.global_rotation.y
+		var inv := Basis(Vector3.UP, -giro)
+		var o := n.global_position
+		var lo := Vector3(INF, INF, INF)
+		var hi := Vector3(-INF, -INF, -INF)
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			if m.mesh == null:
+				continue
+			var ab := m.mesh.get_aabb()
+			var t := m.global_transform
+			for k in 8:
+				var q := inv * (t * ab.get_endpoint(k) - o)
+				lo = Vector3(minf(lo.x, q.x), minf(lo.y, q.y), minf(lo.z, q.z))
+				hi = Vector3(maxf(hi.x, q.x), maxf(hi.y, q.y), maxf(hi.z, q.z))
+		if lo.x == INF:
+			continue
+		var centro := o + Basis(Vector3.UP, giro) * ((lo + hi) * 0.5)
+		var tam := hi - lo
+		var suelo := float(niveles.get(lv, {}).get("y", o.y))
+		plano_cajas.append({"c": centro, "lv": lv, "base": o.y + lo.y})
+		# lo que cuelga alto (ganchos del techo) o es muy bajo no choca
+		if tam.y < 0.25 or o.y + lo.y > suelo + 1.0:
+			continue
+		var cs := CollisionShape3D.new()
+		var b := BoxShape3D.new()
+		b.size = Vector3(maxf(0.05, tam.x * 0.96), tam.y, maxf(0.05, tam.z * 0.96))
+		cs.shape = b
+		cs.transform = Transform3D(Basis(Vector3.UP, giro), centro)
+		_cuerpo.add_child(cs)
+
+## ¿Esta caja de mueble del plano la sustituye un modelo? (entonces choca el modelo, no la caja)
+func reemplaza_caja(x0: float, z0: float, x1: float, z1: float, y: float) -> bool:
+	var r := Rect2(Vector2(minf(x0, x1), minf(z0, z1)), Vector2(absf(x1 - x0), absf(z1 - z0))).grow(0.2)
+	for c in plano_cajas:
+		var p: Vector3 = c["c"]
+		if absf(float(c["base"]) - y) < 0.5 and r.has_point(Vector2(p.x, p.z)):
+			return true
+	return false
+
 func _choques(lista: Array) -> void:
 	_cuerpo = StaticBody3D.new()
 	_cuerpo.name = "ChoquesInterior"
 	add_child(_cuerpo)
 	for c in lista:
+		# el mueble que ya no se pone (estaba en una escalera o en su paso) tampoco choca
+		if GwEscaleras.reservado(Vector3(float(c[0]), float(c[1]) - float(c[4]) * 0.5 + 0.05, float(c[2]))):
+			continue
 		var cs := CollisionShape3D.new()
 		var b := BoxShape3D.new()
 		b.size = Vector3(maxf(0.05, float(c[3])), maxf(0.05, float(c[4])), maxf(0.05, float(c[5])))

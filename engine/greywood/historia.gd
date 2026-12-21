@@ -453,14 +453,22 @@ func leer(id: String) -> void:
 	_lbl_titulo.text = String(nota[0])
 	_lbl_texto.text = String(nota[1])
 	panel.visible = true
+	_t_abierta = Time.get_ticks_msec()
 	juego.player.frozen = true
 
 func cerrar_nota() -> void:
 	panel.visible = false
 	juego.player.frozen = false
+	_t_cerrada = Time.get_ticks_msec()
+
+## Recién cerrado el papel: el mismo toque que lo cierra (en el teléfono llega también como clic) no puede pulsar el
+## botón de debajo y volver a abrirlo (parecía que el papel no se quitaba nunca).
+var _t_cerrada := -10000
+func recien_cerrada() -> bool:
+	return Time.get_ticks_msec() - _t_cerrada < 450
 
 func _lista_notas() -> void:
-	if leidas.is_empty():
+	if leidas.is_empty() or recien_cerrada():
 		return
 	# la siguiente de la lista cada vez que se toca
 	var k := int(btn_notas.get_meta("k", -1)) + 1
@@ -503,11 +511,15 @@ func _ui() -> void:
 	panel.visible = false
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	capa.add_child(panel)
+	# el fondo y el papel no se quedan el toque (si no, el panel que cierra no lo recibía nunca y en el teléfono el
+	# papel no se podía quitar: la pantalla se quedaba ahí)
 	var fondo := ColorRect.new()
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fondo.color = Color(0.0, 0.0, 0.0, 0.78)
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(fondo)
 	var papel := ColorRect.new()
+	papel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	papel.set_anchors_preset(Control.PRESET_CENTER)
 	papel.offset_left = -430
 	papel.offset_right = 430
@@ -563,5 +575,15 @@ func _ui() -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if panel and panel.visible and ev is InputEventKey and ev.pressed and ev.keycode in [KEY_E, KEY_ESCAPE, KEY_SPACE]:
+		cerrar_nota()
+		get_viewport().set_input_as_handled()
+
+## Con el papel abierto, cualquier toque de la pantalla lo cierra (también si otra capa se quedara el toque). El
+## toque que lo abrió no cuenta (un cuarto de segundo de margen).
+var _t_abierta := 0
+func _input(ev: InputEvent) -> void:
+	if panel == null or not panel.visible:
+		return
+	if ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed and Time.get_ticks_msec() - _t_abierta > 250:
 		cerrar_nota()
 		get_viewport().set_input_as_handled()

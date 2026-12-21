@@ -7,10 +7,19 @@ Dos casos:
 - Caras en el mismo plano y mirando al mismo lado (un adorno al ras de la pared): el adorno se adelanta 3 mm.
 
 Uso: python3 limpiar_glb.py casa.glb muebles.glb ... (los reescribe en su sitio; mira todos juntos).
+     --comparar=salida.json: no escribe nada; guarda las caras que el criterio viejo (cuatro puntos sueltos) borraba
+     y el nuevo no (huecos que se abrieron en suelos y paredes).
+
+Una cara se borra solo si las caras del otro lado la tapan ENTERA (por área). Antes bastaba con que sus tres esquinas
+y su centro cayeran cada uno dentro de alguna: con triángulos grandes (el suelo de una sala) las esquinas caían bajo
+los pies de los muros y el centro bajo un mueble, y se borraba medio suelo (la zona de mantenimiento, el taller de
+Damian y un trozo de la biblioteca tenían un agujero por el que se caía Evan).
 Las mallas de los GLB no llevan transformación (vértices en coordenadas del mundo) y tienen una sola primitiva.
 """
 import json, struct, sys, collections
 import numpy as np
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
 
 TOL_D = 0.004          # distancia entre planos para contarlos como el mismo (m)
 TOL_CONTACTO = 0.001   # caras en contacto: tienen que estar en el mismo plano de verdad (las láminas finas no)
@@ -37,7 +46,8 @@ class Glb:
         n = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
         assert bv.get("byteStride", 0) in (0, n * np.dtype(comp).itemsize)
         start = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
-        arr = np.frombuffer(self.bin, dtype=comp, count=a["count"] * n, offset=start)
+        # copia: con vistas vivas del búfer no se puede alargar (anadir)
+        arr = np.frombuffer(self.bin, dtype=comp, count=a["count"] * n, offset=start).copy()
         return arr.reshape(a["count"], n) if n > 1 else arr
 
     def escribir(self, acc_i, arr):
@@ -46,6 +56,49 @@ class Glb:
         start = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
         data = np.ascontiguousarray(arr).tobytes()
         self.bin[start:start + len(data)] = data
+
+    def anadir(self, arr, comp, tipo, target, minmax=False):
+        """Añade un accesor nuevo al final del búfer (devuelve su índice)."""
+        datos_b = np.ascontiguousarray(arr).tobytes()
+        while len(self.bin) % 4:
+            self.bin.append(0)
+        off = len(self.bin)
+        self.bin.extend(datos_b)
+        self.j["bufferViews"].append({"buffer": 0, "byteOffset": off, "byteLength": len(datos_b), "target": target})
+        acc = {"bufferView": len(self.j["bufferViews"]) - 1, "componentType": comp, "count": int(len(arr)), "type": tipo}
+        if minmax:
+            acc["min"] = [float(v) for v in np.min(arr, axis=0)]
+            acc["max"] = [float(v) for v in np.max(arr, axis=0)]
+        self.j["accessors"].append(acc)
+        self.j["buffers"][0]["byteLength"] = len(self.bin)
+        return len(self.j["accessors"]) - 1
+
+    def anadir_triangulos(self, pr, tris, normales):
+        """Añade triángulos (lista de 3 puntos, ya en el orden que mira hacia fuera) a una primitiva: vértices e índices
+        nuevos en accesores nuevos al final del búfer (los viejos quedan sin usar)."""
+        atr = pr["attributes"]
+        nv = np.array([p for t in tris for p in t], np.float32).reshape(-1, 3)
+        nn = np.repeat(np.array(normales, np.float32).reshape(-1, 3), 3, axis=0)
+        n_v0 = self.j["accessors"][atr["POSITION"]]["count"]
+        nuevo = {"POSITION": self.anadir(np.vstack([self.vista(atr["POSITION"]).astype(np.float32), nv]), 5126, "VEC3", 34962, True)}
+        for k, acc_i in atr.items():
+            if k == "POSITION":
+                continue
+            viejo = self.vista(acc_i)
+            if k == "NORMAL":
+                extra = nn
+            elif k.startswith("TEXCOORD"):
+                extra = np.stack([nv[:, 0], nv[:, 2]], 1)
+            elif k == "TANGENT":
+                extra = np.tile(np.array([1, 0, 0, 1]), (len(nv), 1))
+            else:
+                extra = np.repeat(viejo[:1], len(nv), axis=0)
+            extra = extra.astype(viejo.dtype)
+            todo = np.vstack([viejo, extra]) if viejo.ndim > 1 else np.concatenate([viejo, extra])
+            nuevo[k] = self.anadir(todo, self.j["accessors"][acc_i]["componentType"], self.j["accessors"][acc_i]["type"], 34962)
+        idx = np.concatenate([self.vista(pr["indices"]).astype(np.uint32), np.arange(len(nv), dtype=np.uint32) + n_v0])
+        pr["indices"] = self.anadir(idx, 5125, "SCALAR", 34963)
+        pr["attributes"] = nuevo
 
     def guardar(self):
         js = json.dumps(self.j, separators=(",", ":")).encode()
@@ -63,6 +116,11 @@ def clave(nombre):
 
 
 def main(rutas):
+    comparar = None
+    for r in list(rutas):
+        if r.startswith("--comparar="):
+            comparar = r.split("=", 1)[1]
+            rutas.remove(r)
     glbs = [Glb(r) for r in rutas]
     prims = []  # (glb, nodo, clave, acc_pos, acc_idx, pos, idx)
     for g in glbs:
@@ -154,13 +212,33 @@ def main(rutas):
 
     borrar = collections.defaultdict(set)   # prim -> triángulos locales
     n_borr = 0
+    viejos = []   # los que el criterio viejo borraba y el nuevo no
     for i, js in cubre.items():
         e = eje[i]
         pi = proy(i, e)
         c = pi.mean(axis=0)
         pts = [c + (v - c) * 0.98 for v in pi] + [c]
-        if all(any(dentro(pt, proy(j, e)) for j in js) for pt in pts):
-            borrar[P[i]].add(int(L[i])); n_borr += 1
+        if not all(any(dentro(pt, proy(j, e)) for j in js) for pt in pts):
+            continue
+        # tapada entera: el área de la cara que cubren las del otro lado
+        ti = Polygon(pi)
+        if ti.area > 1e-9:
+            tapa = unary_union([Polygon(proy(j, e)).buffer(0) for j in js]).buffer(1e-5)
+            cub = ti.intersection(tapa).area
+            if cub < ti.area * 0.995:
+                viejos.append((i, ti.area - cub))
+                continue
+        borrar[P[i]].add(int(L[i])); n_borr += 1
+    if comparar:
+        sal = []
+        for i, falta in viejos:
+            pr = prims[P[i]]
+            sal.append({"nodo": pr[1], "clave": pr[2], "glb": pr[0].path, "tri": [[float(v) for v in p] for p in T[i]],
+                        "n": [float(v) for v in n[i]], "area": float(area[i]), "falta": float(falta), "local": int(L[i])})
+        json.dump(sal, open(comparar, "w"))
+        print("el criterio viejo borraba %d caras más (%.1f m², %.1f m² sin tapar): %s" % (len(viejos), sum(float(area[i]) for i, _ in viejos),
+              sum(f for _, f in viejos), dict(collections.Counter(prims[P[i]][2] for i, _ in viejos).most_common(15))))
+        return
     # al ras: se adelanta el adorno (o, si los dos son adorno o los dos estructura, el más pequeño)
     empujar = collections.defaultdict(dict)  # prim -> {vértice: normal}
     n_emp = 0

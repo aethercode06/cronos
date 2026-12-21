@@ -277,11 +277,17 @@ func abrir(d: Dictionary, si: bool, quien := Vector3.INF) -> void:
 		if d["nodos"].size() == 2 and h != d["nodos"][0]:
 			# la otra hoja de la doble gira al revés para abrirse hacia el mismo lado
 			ss = -1.0
+		var base: Basis = h["base"]
+		# desde donde esté de verdad (si la mecía una corriente, esa se para: antes seguía y la puerta que abrías
+		# volvía a quedarse entornada delante del paso)
 		var desde := float(h["ang"])
+		if h.has("tw") and (h["tw"] as Tween).is_valid():
+			(h["tw"] as Tween).kill()
+			desde = wrapf(piv.basis.get_euler().y - base.get_euler().y, -PI, PI)
 		var hasta := ang * ss
 		h["ang"] = hasta
 		var tw := create_tween()
-		var base: Basis = h["base"]
+		h["tw"] = tw
 		tw.tween_method(func(a: float): piv.basis = Basis(Vector3.UP, a) * base, desde, hasta, 1.3 if secreta else (0.9 if blind else 0.6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _quitar_candado(d: Dictionary) -> void:

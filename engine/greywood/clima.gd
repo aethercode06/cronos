@@ -88,6 +88,9 @@ func _corriente(pos: Vector3) -> void:
 		if absf(c.y - pos.y - 1.0) > 2.0 or c.distance_to(pos) > 11.0 or c.distance_to(pos) < 2.5:
 			continue
 		var h: Dictionary = d["nodos"][0]
+		# no la que se está abriendo o cerrando
+		if h.has("tw") and (h["tw"] as Tween).is_valid() and (h["tw"] as Tween).is_running():
+			continue
 		if absf(float(h["ang"])) > 0.15:
 			cand.append(d)
 	if cand.is_empty():
@@ -100,5 +103,6 @@ func _corriente(pos: Vector3) -> void:
 	var amp := _rng.randf_range(0.12, 0.3) * signf(a0) * (-1.0 if absf(a0) > 1.2 else 1.0)
 	ZarekSonido.en(juego, "puerta_crujido", pu.centro(d), -10.0, 14.0, _rng.randf_range(0.7, 0.9))
 	var tw := create_tween()
+	h["tw"] = tw
 	tw.tween_method(func(a: float): piv.basis = Basis(Vector3.UP, a) * base, a0, a0 + amp, 1.6).set_trans(Tween.TRANS_SINE)
 	tw.tween_method(func(a: float): piv.basis = Basis(Vector3.UP, a) * base, a0 + amp, a0, 2.2).set_trans(Tween.TRANS_SINE)
