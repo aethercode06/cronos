@@ -50,7 +50,7 @@ var _caidos: Array = []
 var _mecedoras: Array = []  # nodos
 var _radio: Node3D
 var _mecer := {}            # nodo -> {t, fase, base}
-var _sombra: MeshInstance3D
+var _figura: Node3D = null
 var _sombra_t := 0.0
 var _sombra_a := Vector3.ZERO
 var _sombra_b := Vector3.ZERO
@@ -515,6 +515,7 @@ func _crear_huellas(lista: Array) -> void:
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.layers = GwInterior.CAPA_MUEBLES
 	mmi.name = "PisadasBarro"
+	mmi.ignore_occlusion_culling = true
 	print("GW pisadas: %d · caja %s" % [mm.instance_count, mm.get_aabb()])
 	add_child(mmi)
 
@@ -579,9 +580,13 @@ func _puerta_cerca(pos: Vector3, dmin: float, dmax: float) -> Vector3:
 	return mejor
 
 # ================================================================== sucesos
+var dirigido := false   # con GwTerror, el director de miedo decide cuándo pasa cada cosa
+
 func _sucesos_tick(pos: Vector3, cam: Camera3D, dentro: bool, sala: String, delta: float) -> void:
 	_mecer_tick(delta)
 	_sombra_tick(delta)
+	if dirigido:
+		return
 	if not dentro and _forzado == "":
 		return
 	_t_suceso -= delta
@@ -718,60 +723,135 @@ func _mecer_tick(delta: float) -> void:
 			nd.rotation = m["base"]
 			_mecer.erase(n)
 
-## Una figura oscura cruza al fondo de lo que alumbras (entre 6 y 12 m), de lado a lado, y no está.
+## Una figura cruza al fondo de lo que miras (entre 6 y 11 m): no una silueta plana, sino la madre de verdad
+## (elena.glb con su animación de andar), oscurecida como alguien en penumbra, a paso de persona. Sale de detrás
+## de un muro o del marco de una puerta y se mete detrás de otro; solo donde hay paso libre (no atraviesa nada).
+## Si te acercas, ya no está.
 func _sombra_cruza(cam: Camera3D) -> bool:
-	if _sombra == null:
-		_sombra = MeshInstance3D.new()
-		var q := QuadMesh.new()
-		q.size = Vector2(0.9, 1.9)
-		_sombra.mesh = q
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = load(D + "texturas/silueta.png") if ResourceLoader.exists(D + "texturas/silueta.png") else null
-		m.albedo_color = Color(0.03, 0.03, 0.035)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-		m.roughness = 1.0
-		_sombra.material_override = m
-		_sombra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_sombra.visible = false
-		add_child(_sombra)
+	if _figura == null:
+		_figura = figura_oscura()
+		if _figura == null:
+			return false
+		add_child(_figura)
+		_figura.visible = false
 	var o := cam.global_position
 	var f := -cam.global_transform.basis.z
 	f.y = 0.0
+	if f.length() < 0.1:
+		return false
 	f = f.normalized()
+	var lado := f.cross(Vector3.UP).normalized()
 	var espacio := get_world_3d().direct_space_state
-	for d in [11.0, 9.0, 7.0]:
+	for d in [11.0, 9.0, 7.5, 6.0]:
 		var c: Vector3 = o + f * d
-		var q := PhysicsRayQueryParameters3D.create(o, c, 1)
-		if not espacio.intersect_ray(q).is_empty():
+		if not espacio.intersect_ray(PhysicsRayQueryParameters3D.create(o, c, 1)).is_empty():
 			continue
-		var abajo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(c, c - Vector3(0, 3.0, 0), 1))
+		var abajo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(c, c - Vector3(0, 3.2, 0), 1))
 		if abajo.is_empty():
 			continue
 		var suelo: Vector3 = abajo["position"]
-		var lado := f.cross(Vector3.UP).normalized()
-		var a := suelo - lado * 1.4 + Vector3(0, 0.95, 0)
-		var b := suelo + lado * 1.4 + Vector3(0, 0.95, 0)
-		# que haya paso de lado a lado
-		if not espacio.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty():
+		# en tu planta (los ojos van ~1,6 m sobre el suelo)
+		if absf(suelo.y - (o.y - 1.6)) > 1.0:
 			continue
-		_sombra_a = a
-		_sombra_b = b
-		_sombra_t = 0.0
-		_sombra.global_position = a
-		_sombra.visible = true
-		ZarekSonido.en(self, "aliento", suelo + Vector3(0, 1.5, 0), -10.0, 16.0)
-		return true
+		for sg in [1.0, -1.0]:
+			var fin_p := _punto_oculto(o, suelo, lado * sg, espacio)
+			if fin_p == Vector3.INF:
+				continue
+			var ini_p := _punto_oculto(o, suelo, -lado * sg, espacio)
+			if ini_p == Vector3.INF:
+				ini_p = suelo - lado * sg * 1.6
+				if not espacio.intersect_ray(PhysicsRayQueryParameters3D.create(suelo + Vector3(0, 1.0, 0), ini_p + Vector3(0, 1.0, 0), 1)).is_empty():
+					continue
+			_sombra_a = ini_p
+			_sombra_b = fin_p
+			_sombra_t = 0.0
+			_figura.global_position = ini_p
+			var dir := (fin_p - ini_p)
+			dir.y = 0.0
+			_figura.rotation.y = atan2(dir.x, dir.z)
+			_figura.visible = true
+			_figura_anim("walk")
+			ZarekSonido.en(self, "aliento", suelo + Vector3(0, 1.5, 0), -10.0, 16.0)
+			return true
 	return false
 
+## Desde el centro del paso hacia un lado: el primer sitio donde la figura queda tapada (por un muro o el marco
+## de una puerta) con el paso libre hasta allí; INF si no lo hay a menos de 4 m.
+func _punto_oculto(o: Vector3, suelo: Vector3, dir: Vector3, espacio: PhysicsDirectSpaceState3D) -> Vector3:
+	var s := 0.8
+	while s <= 4.0:
+		var p := suelo + dir * s
+		# el camino hasta ahí, libre a la altura del pecho y de las rodillas
+		for h in [1.1, 0.35]:
+			if not espacio.intersect_ray(PhysicsRayQueryParameters3D.create(suelo + Vector3(0, h, 0), p + dir * 0.35 + Vector3(0, h, 0), 1)).is_empty():
+				return Vector3.INF
+		# y con suelo debajo
+		if espacio.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p - Vector3(0, 0.6, 0), 1)).is_empty():
+			return Vector3.INF
+		# ¿ya no se la ve desde tus ojos? (cabeza y hombros tapados)
+		var tapada := true
+		for h in [1.55, 1.1]:
+			if espacio.intersect_ray(PhysicsRayQueryParameters3D.create(o, p + Vector3(0, h, 0), 1)).is_empty():
+				tapada = false
+		if tapada:
+			return p + dir * 0.45
+		s += 0.3
+	return Vector3.INF
+
+## La madre como figura en penumbra (también la usa greywood.gd en la ventana del archivo).
+static func figura_oscura() -> Node3D:
+	if not ResourceLoader.exists("res://zarek/modelos/elena.glb"):
+		return null
+	var n: Node3D = (load("res://zarek/modelos/elena.glb") as PackedScene).instantiate()
+	ZarekMateriales.arreglar(n, true)
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var g := mi as MeshInstance3D
+		if g.mesh == null:
+			continue
+		for i in g.mesh.get_surface_count():
+			var m: Material = g.get_surface_override_material(i)
+			if m == null:
+				m = g.mesh.surface_get_material(i)
+			if m is BaseMaterial3D:
+				var m2 := (m as BaseMaterial3D).duplicate() as BaseMaterial3D
+				m2.albedo_color = Color(0.11, 0.105, 0.1)
+				m2.roughness = 0.95
+				m2.metallic = 0.0
+				g.set_surface_override_material(i, m2)
+	for ap in n.find_children("*", "AnimationPlayer", true, false):
+		var a := ap as AnimationPlayer
+		for nombre in ["walk", "idle"]:
+			if a.has_animation(nombre):
+				a.get_animation(nombre).loop_mode = Animation.LOOP_LINEAR
+	return n
+
+func _figura_anim(nombre: String) -> void:
+	if _figura == null:
+		return
+	for ap in _figura.find_children("*", "AnimationPlayer", true, false):
+		var a := ap as AnimationPlayer
+		if a.has_animation(nombre):
+			a.play(nombre)
+			a.speed_scale = 0.9
+
+var pausa_sombra := false   # para las fotos: la figura se queda donde está
+
 func _sombra_tick(delta: float) -> void:
-	if _sombra == null or not _sombra.visible:
+	if _figura == null or not _figura.visible or pausa_sombra:
 		return
 	_sombra_t += delta
-	var k := _sombra_t / 0.75
-	_sombra.global_position = _sombra_a.lerp(_sombra_b, clampf(k, 0.0, 1.0))
-	if k >= 1.0:
-		_sombra.visible = false
+	var largo := _sombra_a.distance_to(_sombra_b)
+	var k := _sombra_t * 1.25 / maxf(0.5, largo)
+	_figura.global_position = _sombra_a.lerp(_sombra_b, clampf(k, 0.0, 1.0))
+	# pasos que crujen, muy suaves
+	if fmod(_sombra_t, 0.55) < delta:
+		ZarekSonido.en(self, "paso_madera", _figura.global_position + Vector3(0, 0.1, 0), -22.0, 14.0, 0.85)
+	var jug: Node3D = get_parent().get("player")
+	var cerca := jug != null and jug.global_position.distance_to(_figura.global_position) < 2.5
+	if k >= 1.0 or cerca or _sombra_t > 8.0:
+		_figura.visible = false
+		for ap in _figura.find_children("*", "AnimationPlayer", true, false):
+			(ap as AnimationPlayer).stop()
 
 # ================================================================== cada fotograma
 func tick(pos: Vector3, cam: Camera3D, dentro: bool, sala: String, delta: float) -> void:

@@ -44,6 +44,7 @@ var nodos_tag := {}
 var pieza_nodo := {}
 var _mats_alfombra := {}
 var polvo: GPUParticles3D
+var piezas_nodos: Array = []   # [nodo, datos] de cada pieza puesta suelta (fisica.gd elige las que se mueven)
 
 func construir(datos: Dictionary, raiz: Node) -> void:
 	movil = ZarekJuego.movil()
@@ -92,6 +93,7 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		var padre: Node3D = plantas.get(String(p["lv"]), self)
 		padre.add_child(n)
 		n_piezas += 1
+		piezas_nodos.append([n, p])
 		var tag := String(p.get("t", ""))
 		var es_kit := String(p["m"]).begins_with("zarek/kit/")
 		_preparar(n, es_kit, tag)

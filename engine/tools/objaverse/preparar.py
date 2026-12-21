@@ -53,6 +53,7 @@ EXACTO.update({'g_coche_evan': ('m', 4.6), 'g_coche_maya': ('m', 4.3), 'g_coche_
     'g_camioneta_oxidada': ('m', 5.0), 'g_cobertizo': ('m', 6.6), 'g_cobertizo2': ('m', 4.0), 'g_menhir_alto': ('h', 3.0), 'g_menhir': ('h', 2.4),
     'g_megalito': ('h', 2.2), 'g_altar_piedra': ('m', 2.1), 'g_lapida': ('h', 1.15), 'g_piedras_tumba': ('m', 1.9), 'g_mascara_demonio': ('h', 0.3),
     'g_mascara_espantapajaros': ('h', 0.32), 'g_mascara_tela': ('h', 0.55), 'g_sierra': ('m', 0.66)})
+EXACTO.update({'o_mochila': ('h', 0.5), 'o_camara': ('m', 0.14), 'o_muneca': ('h', 0.5), 'o_botiquin': ('m', 0.32), 'o_bidon': ('h', 0.47), 'o_caja_herramientas': ('m', 0.5), 'o_llave_ruedas': ('m', 0.55), 'o_movil': ('m', 0.15), 'o_cartera': ('m', 0.11), 'o_llaves_coche': ('m', 0.12), 'o_llave_vieja': ('m', 0.1), 'o_vaso_cafe': ('h', 0.13), 'o_cenicero': ('m', 0.15), 'o_cuchillo_sangre': ('m', 0.3), 'o_saco_dormir': ('m', 0.7), 'o_foto_rota': ('m', 0.15)})
 GRANDE = ("coche", "camioneta", "cobertizo", "menhir", "megalito", "altar", "piano", "wardrobe", "bookcase", "bookshel", "fireplace", "fire_place", "sofa", "lounge", "bathtub", "tree", "pine", "spruce", "fir", "stove", "cabinet", "clock", "desk", "table", "safe", "armchair", "chair", "mirror")
 os.makedirs(OUT, exist_ok=True)
 info = {}
@@ -80,6 +81,13 @@ for f in sorted(glob.glob(os.path.join(SRC, "*.glb"))):
     ob = bpy.context.view_layer.objects.active
     for o in list(bpy.data.objects):
         if o != ob: bpy.data.objects.remove(o)
+    # modelos que vienen tumbados o de pie al revés: (eje de Blender, grados) antes de medir
+    GIRAR = {'o_muneca': ('X', 90), 'o_movil': ('X', -90), 'o_foto_rota': ('Y', 90), 'o_llave_ruedas': ('X', 90)}
+    if name in GIRAR:
+        import math as _m
+        ax, gr = GIRAR[name]
+        ob.data.transform(mathutils.Matrix.Rotation(_m.radians(gr), 4, ax))
+        ob.data.update()
     pts = [ob.matrix_world @ mathutils.Vector(c) for c in ob.bound_box]
     mn = mathutils.Vector([min(p[i] for p in pts) for i in range(3)]); mx = mathutils.Vector([max(p[i] for p in pts) for i in range(3)])
     h = mx.z - mn.z

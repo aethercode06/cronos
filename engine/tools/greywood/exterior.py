@@ -19,18 +19,24 @@ ENG = sys.argv[1] if len(sys.argv) > 1 else "."
 CIRCULO = (-4.0, -78.0)
 
 # los coches del plano: x, z, giro del plano (el largo va a lo largo de su X), modelo
-COCHES = [(5.5, 53.5, 0.25, "g_coche_evan"), (28.0, 17.0, 0.4, "g_coche_maya"), (33.5, 22.0, 2.0, "g_coche_chatarra"),
-          (35.0, 14.5, -1.1, "g_camioneta_oxidada"), (30.6, 27.0, 0.95, "g_coche_abandonado")]
+# (coches_prep.py: los dos primeros se abren y se registran; los otros son escaneos de coches abandonados)
+COCHES = [(5.5, 53.5, 0.25, "g_coche_evan2"), (28.0, 17.0, 0.4, "g_coche_maya2"), (33.5, 22.0, 2.0, "g_ruina_camion"),
+          (35.0, 14.5, -1.1, "g_ruina_pickup"), (30.6, 27.0, 0.95, "g_ruina_plymouth")]
 
 def caja_glb(ruta):
+    """Caja de todas las mallas, con el desplazamiento de su nodo (las puertas de los coches llevan el origen en
+    la bisagra)."""
     g = Glb(ruta)
     mn = np.array([1e9] * 3)
     mx = -mn
-    for m in g.j["meshes"]:
-        for pr in m["primitives"]:
+    for nd in g.j.get("nodes", []):
+        if "mesh" not in nd:
+            continue
+        t = np.array(nd.get("translation", [0.0, 0.0, 0.0]))
+        for pr in g.j["meshes"][nd["mesh"]]["primitives"]:
             a = g.j["accessors"][pr["attributes"]["POSITION"]]
-            mn = np.minimum(mn, a["min"])
-            mx = np.maximum(mx, a["max"])
+            mn = np.minimum(mn, np.array(a["min"]) + t)
+            mx = np.maximum(mx, np.array(a["max"]) + t)
     return mn, mx
 
 piezas = []
@@ -43,7 +49,7 @@ for x, z, yaw, m in COCHES:
     largo_z = tam[2] >= tam[0]
     # el largo del coche a lo largo de (cos yaw, sin yaw): giro de Godot θ con Basis(UP, θ)·eje_largo = esa dirección
     th = (math.pi / 2 - yaw) if largo_z else -yaw
-    piezas.append({"m": "greywood/objetos/" + m, "p": [x, 0.0, z], "r": round(th, 4), "suelo": True, "polvo": m == "g_coche_maya"})
+    piezas.append({"m": "greywood/objetos/" + m, "p": [x, 0.0, z], "r": round(th, 4), "suelo": True, "polvo": m == "g_coche_maya2", "coche": True})
     largo = max(tam[0], tam[2])
     ancho = min(tam[0], tam[2])
     choques.append([x, tam[1] / 2, z, largo * 0.92, tam[1], ancho * 0.9, round(-yaw, 4)])

@@ -111,6 +111,9 @@ func construir(amu: Dictionary, datos: Dictionary, j: Node) -> void:
 		elif mk == "int":
 			if t == "Cobertizo de Damian":
 				p = Vector3(23.3, 0.0, -8.0)   # se mira por la ventana del lado oeste (dentro no se entra)
+			# con coches de verdad (coches.gd), los coches se abren y se registran: sin punto para mirarlos
+			if t in ["Coche de Maya", "Coche de Evan"] and juego.get("coches") != null and not juego.coches.coches.is_empty():
+				continue
 			if MIRAR.has(t) or t in ["Cadenas", "Símbolos ocultos", "Primer elemento", "Segundo elemento", "Coche de Maya"]:
 				puntos.append({"k": "mirar", "t": t, "pos": p + Vector3(0, 1.0, 0), "ext": lv == "ext"})
 	_ui()
@@ -172,7 +175,8 @@ func _pintadas() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var x := Vector3.UP.cross(n).normalized()
 		mi.basis = Basis(x, Vector3.UP, n)
-		mi.position = (r["position"] as Vector3) + n * 0.012
+		mi.position = (r["position"] as Vector3) + n * 0.04
+		mi.ignore_occlusion_culling = true
 		add_child(mi)
 		if OS.get_environment("GW_VER_PINTADAS") != "":
 			print("GW pintada ", String(pd[0]).get_file(), " en ", mi.position, " normal ", n, " choca con ", r["collider"])
@@ -432,14 +436,22 @@ func salir() -> void:
 	_rendija.visible = false
 
 # ------------------------------------------------------------------------------------------------- notas
+var extra_notas := {}   # recuerdos que salen al registrar muebles (GwRegistro)
+
+## Una nota nueva (un recuerdo encontrado en un cajón): se guarda en NOTAS y se lee ya.
+func nota_extra(id: String, titulo: String, texto: String) -> void:
+	extra_notas[id] = [titulo, texto]
+	leer(id)
+
 func leer(id: String) -> void:
-	if not NOTAS.has(id):
+	var nota: Array = NOTAS[id] if NOTAS.has(id) else extra_notas.get(id, [])
+	if nota.is_empty():
 		return
 	if not id in leidas:
 		leidas.append(id)
 	btn_notas.visible = true
-	_lbl_titulo.text = String(NOTAS[id][0])
-	_lbl_texto.text = String(NOTAS[id][1])
+	_lbl_titulo.text = String(nota[0])
+	_lbl_texto.text = String(nota[1])
 	panel.visible = true
 	juego.player.frozen = true
 

@@ -75,7 +75,7 @@ static func cerca(lista: Array, p: Vector3, mira: Vector3) -> Dictionary:
 ## inventaban piezas nuevas (una caja, una tabla) pegadas al mueble según su tamaño, y en muchos modelos salían
 ## flotando encima o al lado (lo vio el usuario en un cofre). Si el modelo es de una sola pieza, el mueble solo se
 ## sacude un poco al rebuscar. Devuelve lo que se ha movido: "cajon", "puerta", "tapa" o "nada".
-static func abrir(m: ZarekMansion, x: Dictionary, ojos := Vector3.ZERO) -> String:
+static func abrir(m: Node3D, x: Dictionary, ojos := Vector3.ZERO) -> String:
 	x.hecho = true
 	var n: Node3D = x.nodo
 	if not is_instance_valid(n):
@@ -200,13 +200,15 @@ static func abrir(m: ZarekMansion, x: Dictionary, ojos := Vector3.ZERO) -> Strin
 ## El frente del mueble en el mundo (horizontal) y su centro: de los cuatro lados del modelo, aquel al que la pieza
 ## llega más (las puertas y los cajones están en el frente), que no esté contra una pared y, a igualdad, el que
 ## mira hacia quien lo abre.
-static func _frente(m: ZarekMansion, n: Node3D, pieza: MeshInstance3D, tela: Node3D, ojos: Vector3) -> Array:
+static func _frente(m: Node3D, n: Node3D, pieza: MeshInstance3D, tela: Node3D, ojos: Vector3) -> Array:
 	var inv := n.global_transform.affine_inverse()
 	var fur := AABB()
 	var primero := true
+	# (también lo usa Greywood, que no tiene sombras de contacto)
+	var sombra_mat = m.get("_sombra_mat")
 	for c in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
-		if mi.mesh == null or (tela and tela.is_ancestor_of(mi)) or mi.material_override == m._sombra_mat:
+		if mi.mesh == null or (tela and tela.is_ancestor_of(mi)) or (sombra_mat != null and mi.material_override == sombra_mat):
 			continue
 		var bb := (inv * mi.global_transform) * mi.mesh.get_aabb()
 		fur = bb if primero else fur.merge(bb)
@@ -260,7 +262,7 @@ static func sabana_de(n: Node3D) -> Node3D:
 
 ## Quita la sábana: se levanta un poco, cae hacia quien la quita y se queda arrugada en el suelo (la tela aplastada
 ## sobre su propio origen, que está en el suelo del mueble).
-static func _quitar_sabana(m: ZarekMansion, n: Node3D, tela: Node3D, ojos: Vector3) -> void:
+static func _quitar_sabana(m: Node3D, n: Node3D, tela: Node3D, ojos: Vector3) -> void:
 	var hacia := (ojos - n.global_position) if ojos != Vector3.ZERO else n.global_basis.z
 	hacia.y = 0.0
 	hacia = hacia.normalized() if hacia.length() > 0.01 else Vector3(0, 0, 1)
@@ -281,7 +283,7 @@ static func _pivote(pieza: Node3D, padre: Node3D, bisagra: Vector3) -> Node3D:
 	return piv
 
 ## Un mueble de una sola pieza: se mueve un poco, como cuando se rebusca dentro, y vuelve a su sitio exacto.
-static func _sacudir(m: ZarekMansion, n: Node3D) -> void:
+static func _sacudir(m: Node3D, n: Node3D) -> void:
 	var t0 := n.transform
 	var tw := m.create_tween()
 	for k in 4:

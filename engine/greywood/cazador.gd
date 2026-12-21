@@ -45,6 +45,7 @@ var _rng := RandomNumberGenerator.new()
 func construir(datos: Dictionary, j: Node) -> void:
 	juego = j
 	_rng.randomize()
+	add_to_group("zarek_oyentes")
 	collision_layer = 0
 	collision_mask = 1
 	var cs := CollisionShape3D.new()
@@ -359,6 +360,10 @@ func _me_ve_evan() -> bool:
 	return _ve_punto(cam.global_position, global_position + Vector3(0, 1.2, 0))
 
 ## Un ruido: Evan corriendo cerca, una puerta, algo que cae.
+## Lo que suena al caer, romperse o chocar (ZarekObjetoFisico y botellas llaman a todo el grupo «zarek_oyentes»).
+func oir_ruido(p: Vector3, fuerza: float) -> void:
+	oir(p, fuerza)
+
 func oir(p: Vector3, fuerza: float) -> void:
 	if estado in [S.DORMIDO, S.PERSIGUE]:
 		return

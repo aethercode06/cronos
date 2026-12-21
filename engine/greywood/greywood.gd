@@ -33,6 +33,12 @@ var madre: GwMadre
 var evan: GwCuerpo
 var clima: GwClima
 var ambiente: GwAmbiente
+var fisica: GwFisica
+var coches: GwCoches
+var terror: GwTerror
+var registro: GwRegistro
+var post_mat: ShaderMaterial
+var falla_linterna := 0.0   # s que le quedan a la linterna fallando (GwTerror)
 var _t_ruido := 0.0
 var flash_halo: SpotLight3D
 var lbl_usar: Label
@@ -201,6 +207,26 @@ func _ready() -> void:
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		historia.ajustar_exteriores()
+	# las cosas sueltas de la casa pasan a tener física (con los choques ya en el mundo)
+	if interior and not "fisica" in OS.get_environment("GW_SIN").split(","):
+		if not historia:
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+		fisica = GwFisica.new()
+		fisica.name = "Fisica"
+		add_child(fisica)
+		fisica.construir(self, interior)
+	# muebles que se registran y el director del miedo sobrenatural
+	if interior and not "registro" in OS.get_environment("GW_SIN").split(","):
+		registro = GwRegistro.new()
+		registro.name = "Registro"
+		add_child(registro)
+		registro.construir(self)
+	if not "terror" in OS.get_environment("GW_SIN").split(","):
+		terror = GwTerror.new()
+		terror.name = "Terror"
+		add_child(terror)
+		terror.construir(self)
 	if bosque:
 		await get_tree().process_frame
 		await bosque.crear_impostores()
@@ -438,7 +464,10 @@ func _prueba() -> void:
 	var ok_sello := player.global_position.y < -7.5 and player.global_position.z < -31.0
 	var ok_luz := await _prueba_luz() if elec else true
 	var ok_vida := await _prueba_vida() if vida else true
-	ok_luz = ok_luz and ok_vida
+	var ok_cf := await _prueba_coches_fisica()
+	var ok_terror := await _prueba_terror() if terror else true
+	ok_cf = ok_cf and ok_terror
+	ok_luz = ok_luz and ok_vida and ok_cf
 	print("GREYWOOD OK" if arriba and arriba3 and ok_sello and ok_luz and ok_hist else "GREYWOOD MAL: escalera %s · tercera %s · sello %s · luz %s · historia %s" % [arriba, arriba3, ok_sello, ok_luz, ok_hist])
 	get_tree().quit()
 
@@ -1122,6 +1151,7 @@ func _cine() -> void:
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pm := ShaderMaterial.new()
 	pm.shader = load("res://zarek/post.gdshader")
+	post_mat = pm
 	# paleta de terror: sombras frías verdeazuladas, medios grises con un punto enfermizo, luces apagadas
 	pm.set_shader_parameter("saturacion", 0.6)
 	pm.set_shader_parameter("vineta", 0.55)
@@ -1144,7 +1174,7 @@ var _t_crujido := 9.0
 var _fuera_snd: AudioStreamPlayer
 var _dentro_snd: AudioStreamPlayer
 var _vela: OmniLight3D
-var _figura: MeshInstance3D
+var _figura: Node3D
 var _luz_figura: OmniLight3D
 var _t_mira := 0.0
 var _t_figura := 0.0
@@ -1180,20 +1210,28 @@ func _miedo() -> void:
 	_vela.position = Vector3(6.9, 5.55, 9.75) if con_interior else Vector3(8.0, 5.5, 8.2)
 	add_child(_vela)
 	# una figura quieta detrás de la ventana del archivo (tercera planta) que mira hacia el camino
-	_figura = MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(0.9, 1.8)
-	_figura.mesh = q
-	var fm := StandardMaterial3D.new()
-	fm.albedo_texture = load(D + "texturas/silueta.png")
-	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	fm.disable_fog = false
-	_figura.material_override = fm
-	_figura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_figura.position = Vector3(-0.5, 8.82, 8.55)
-	add_child(_figura)
+	# la figura es la madre de verdad (3D, respirando quieta), en penumbra, a contraluz (antes una silueta plana)
+	var fig := GwVida.figura_oscura()
+	if fig:
+		_figura = fig
+		_figura.position = Vector3(-0.5, 7.92, 8.35)
+		add_child(_figura)
+		for ap in _figura.find_children("*", "AnimationPlayer", true, false):
+			if (ap as AnimationPlayer).has_animation("idle"):
+				(ap as AnimationPlayer).play("idle")
+	else:
+		_figura = MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.9, 1.8)
+		(_figura as MeshInstance3D).mesh = q
+		var fm := StandardMaterial3D.new()
+		fm.albedo_texture = load(D + "texturas/silueta.png")
+		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		(_figura as MeshInstance3D).material_override = fm
+		_figura.position = Vector3(-0.5, 8.82, 8.55)
+		add_child(_figura)
 	_luz_figura = OmniLight3D.new()
 	_luz_figura.light_color = Color(0.9, 0.6, 0.35)
 	_luz_figura.light_energy = 3.0
@@ -1264,7 +1302,7 @@ func _miedo_tick(delta: float) -> void:
 	# la figura de la ventana: se ve desde el camino; si la miras un rato o te acercas, ya no está
 	if player:
 		var hasta := player.global_position.distance_to(_figura.global_position)
-		var dir := (_figura.global_position - player.camera.global_position).normalized()
+		var dir := (_figura.global_position + Vector3(0, 0.9, 0) - player.camera.global_position).normalized()
 		var mirando := -player.camera.global_transform.basis.z.dot(dir) > 0.985
 		if _figura.visible:
 			_t_mira = _t_mira + delta if mirando and hasta < 45.0 else maxf(0.0, _t_mira - delta)
@@ -1281,7 +1319,7 @@ func _miedo_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- jugador, linterna y controles
 func _inputs() -> void:
-	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E]}
+	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R]}
 	for a in map:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
@@ -1303,7 +1341,7 @@ func _jugador() -> void:
 	flash.light_energy = FLASH_E
 	flash.spot_range = 45.0
 	flash.spot_angle = 30.0
-	flash.spot_angle_attenuation = 1.4
+	flash.spot_angle_attenuation = 0.95   # centro menos picudo: la pared de enfrente no se quema de blanco
 	flash.spot_attenuation = 0.6
 	flash.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "1"
 	flash.shadow_bias = 0.03
@@ -1326,9 +1364,12 @@ func _jugador() -> void:
 	touch = AetherTouchFP.new()
 	touch.player = player
 	touch.buttons = [["linterna", "LUZ", Vector2(-150, -175), 80.0], ["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
-		["usar", "USAR", Vector2(-320, -150), 70.0]]
+		["usar", "USAR", Vector2(-320, -150), 70.0], ["lanzar", "LANZAR", Vector2(-320, -300), 58.0],
+		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0]]
 	add_child(touch)
 	touch.set_visible_button("usar", false)
+	touch.set_visible_button("lanzar", false)
+	touch.set_visible_button("examinar", false)
 
 func _ui() -> void:
 	ui = CanvasLayer.new()
@@ -1436,6 +1477,8 @@ func _process(delta: float) -> void:
 			damian.oir(player.global_position, 13.0)
 	if madre and player and not autotest:
 		madre.tick(delta, lbl_sala.text.get_slice(" · ", 0))
+	if terror and player and not autotest and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_SUCESO") != ""):
+		terror.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if clima and player:
 		clima.tick(delta, _dentro, player.global_position)
 	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
@@ -1454,7 +1497,11 @@ func _exteriores() -> void:
 	var raiz := Node3D.new()
 	raiz.name = "Exterior"
 	add_child(raiz)
-	var sucio := StandardMaterial3D.new()
+	# los coches se abren y se registran (coches.gd)
+	coches = GwCoches.new()
+	coches.name = "Coches"
+	add_child(coches)
+	coches.construir(self)
 	for p in ex.get("piezas", []):
 		var ruta := "res://%s.glb" % String(p["m"])
 		if not ResourceLoader.exists(ruta):
@@ -1467,6 +1514,10 @@ func _exteriores() -> void:
 			var sc: Array = p["s"]
 			n.scale = Vector3(float(sc[0]), float(sc[1]), float(sc[2]))
 		raiz.add_child(n)
+		if p.get("coche", false):
+			# cristales que no parpadeen y carrocerías opacas (el cuerpo del de Evan venía «con mezcla»)
+			ZarekMateriales.arreglar(n)
+			coches.registrar_coche(String(p["m"]).get_file(), n)
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
 			var g := mi as MeshInstance3D
 			g.visibility_range_end = 90.0 if ZarekJuego.movil() else 140.0
@@ -1493,8 +1544,12 @@ func _interactuar() -> void:
 	if historia and not historia.escondido.is_empty():
 		mejor = historia.buscar(player.camera)
 		quien = "h"
+	elif fisica and fisica.llevado:
+		# con algo en las manos, USAR lo suelta, LANZAR lo tira y EXAMINAR lo mira de cerca
+		mejor = fisica.buscar(player.camera)
+		quien = "f"
 	elif not (historia and historia.panel.visible):
-		for par in [["e", elec], ["p", puertas], ["h", historia]]:
+		for par in [["e", elec], ["p", puertas], ["h", historia], ["f", fisica], ["c", coches], ["t", terror], ["r", registro]]:
 			if par[1] == null:
 				continue
 			var o: Dictionary = par[1].buscar(player.camera)
@@ -1515,6 +1570,32 @@ func _interactuar() -> void:
 			t = puertas.texto(mejor)
 		"h":
 			t = historia.texto(mejor)
+		"f":
+			t = fisica.texto(mejor)
+		"c":
+			t = coches.texto(mejor)
+		"t":
+			t = terror.texto(mejor)
+		"r":
+			t = registro.texto(mejor)
+	var lleva := fisica != null and fisica.llevado != null
+	var ex := lleva and fisica.examinando
+	touch.set_visible_button("lanzar", lleva and not ex)
+	touch.set_visible_button("examinar", lleva)
+	touch.set_label("examinar", "DEJAR DE MIRAR" if ex else "EXAMINAR")
+	if lleva and Input.is_action_just_pressed("examinar"):
+		fisica.examinar(not ex)
+		return
+	if ex:
+		# mirándolo de cerca: USAR vuelve a las manos
+		if Input.is_action_just_pressed("usar"):
+			fisica.examinar(false)
+		lbl_usar.text = ""
+		touch.set_visible_button("usar", false)
+		return
+	if lleva and Input.is_action_just_pressed("lanzar"):
+		fisica.soltar(true)
+		return
 	lbl_usar.text = "" if t == "" else (t + ("" if touch.enabled() else "  [E]"))
 	var corto := t.get_slice(" ", 0) if t.begins_with("MOVER") == false else "MOVER"
 	touch.set_visible_button("usar", t != "")
@@ -1527,6 +1608,14 @@ func _interactuar() -> void:
 				puertas.usar(mejor, player.global_position)
 			"h":
 				historia.usar(mejor)
+			"f":
+				fisica.usar(mejor)
+			"c":
+				coches.usar(mejor)
+			"t":
+				terror.usar(mejor)
+			"r":
+				registro.usar(mejor)
 
 func aviso(t: String) -> void:
 	if t == "":
@@ -1564,8 +1653,15 @@ func _linterna_tick() -> void:
 	_d_haz = lerpf(_d_haz, d, 0.25)
 	# cerca de una pared baja para no quemarla de blanco (a 5 m o más, entera; nunca menos del 30 %):
 	# a 3 m quedaba un círculo blanco sin textura
-	var k := clampf(0.3 + 0.7 * (_d_haz - 0.4) / 4.6, 0.3, 1.0)
+	# casi la misma luz sobre lo que alumbras a 1 m que a 8 m (el haz cae poco con la distancia: 1/d^0,6)
+	var k := clampf(pow(_d_haz / 8.0, 0.8), 0.15, 1.0)
 	var f := 1.0 if _dentro else FLASH_FUERA
+	# algo la hace fallar: parpadea a golpes y al final se apaga del todo un momento
+	if falla_linterna > 0.0:
+		falla_linterna -= get_process_delta_time()
+		var tt := Time.get_ticks_msec() / 1000.0
+		var on := falla_linterna > 0.5 and fmod(tt * 9.0 + sin(tt * 23.0) * 2.0, 2.0) > 0.8
+		k *= 1.0 if on else 0.03
 	flash.light_energy = FLASH_E * k * f
 	flash_halo.light_energy = HALO_E * (0.6 + 0.4 * k) * f
 
@@ -1573,6 +1669,8 @@ func _linterna_tick() -> void:
 func _fotos(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var vistas := OS.get_environment("GW_VISTAS")
+	if coches and OS.get_environment("GW_COCHES_ABIERTOS") != "":
+		coches.abrir_todo()
 	if vistas == "":
 		vistas = "llegada,3,0,40,0.12,0.05,0;fachada,13,0,27,0.62,0.12,0;porche,4,0.8,10.6,1.2,0.05,0;vestibulo,0.8,0.8,7.6,0.15,0.08,1;salon,-4.6,0.8,7.8,0.9,-0.05,1;sotano,1,-2.6,4,0,0,1;sello,-0.5,-8,-29.5,0,-0.1,1"
 	for v in vistas.split(";"):
@@ -1586,6 +1684,30 @@ func _fotos(dir: String) -> void:
 			interior.corriente = elec.corriente
 			interior.aplicar_estado()
 		_rayo_fijo = c.size() > 7 and c[7] == "1"
+		# 10.º campo: un suceso de vida.gd en ese sitio (la sombra se para a mitad de camino para la foto)
+		if vida and c.size() > 9 and c[9] != "":
+			for i in 4:
+				await get_tree().process_frame
+			var nom := c[9].trim_suffix("+vuelta")
+			var hecho: bool = terror.hacer(nom) if terror else vida._suceso(nom, player.global_position, player.camera, _donde(player.global_position))
+			if c[9].ends_with("+vuelta"):
+				player.set_look(float(c[4]) + PI, float(c[5]))
+				if terror and terror.ultimo_sitio != Vector3.INF:
+					var hacia: Vector3 = terror.ultimo_sitio - player.camera.global_position
+					player.set_look(atan2(-hacia.x, -hacia.z), atan2(hacia.y, Vector2(hacia.x, hacia.z).length()))
+			# la sombra solo cruza por donde hay paso: si desde ahí no puede, se busca otro giro cerca
+			if not hecho and nom == "sombra":
+				for k in 16:
+					player.set_look(float(c[4]) + k * TAU / 16.0, float(c[5]))
+					await get_tree().physics_frame
+					if vida._sombra_cruza(player.camera):
+						hecho = true
+						break
+			if hecho and nom == "sombra":
+				vida._sombra_t = vida._sombra_a.distance_to(vida._sombra_b) / 1.25 * 0.5
+				vida._sombra_tick(0.0)
+				vida.pausa_sombra = true
+			print("GW foto %s: suceso %s %s" % [c[0], c[9], hecho])
 		for i in (int(OS.get_environment("GW_ESPERA")) if OS.get_environment("GW_ESPERA") != "" else 12):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -1726,7 +1848,10 @@ func _prueba_historia() -> bool:
 	coger.call("llave de la contención")
 	probar.call("-1:4.5:1", "Pasillo del sótano", true, "la llave de la contención no abre")
 	h._mirar("Cadenas", Vector3.ZERO)
-	h._mirar("Coche de Maya", Vector3.ZERO)
+	if coches and not coches.coches.is_empty():
+		await coches.probar("g_coche_maya2", "asiento")
+	else:
+		h._mirar("Coche de Maya", Vector3.ZERO)
 	h._mirar("Símbolos ocultos", player.global_position)
 	probar.call("-1:-0.5:-9", "Pasillo del sótano", false, "la estantería del sótano se abre sin los registros")
 	coger.call("registros del sello")
@@ -1787,6 +1912,127 @@ func _prueba_habitantes() -> bool:
 	print("GW habitantes: madre aparece %s a %.1f m · se va al alumbrarla %s · Damian persigue %s · atrapa %d · despiertas junto al coche %s" % [aparece, dist_m, se_fue, persigue, damian.atrapadas, junto_coche])
 	return aparece and se_fue and persigue and damian.atrapadas > 0 and junto_coche
 
+## El director del miedo: cada suceso nuevo una vez (en el vestíbulo y alrededores), el teléfono, el clímax; y
+## registrar un mueble.
+func _prueba_terror() -> bool:
+	var tr := terror
+	player.global_position = Vector3(-0.5, 0.85, 2.0)
+	player.velocity = Vector3.ZERO
+	player.set_look(PI, 0.0)
+	flash.visible = true
+	if elec:
+		elec.corriente = true
+		interior.corriente = true
+		for c in interior.circ_on.keys():
+			interior.circ_on[c] = true
+		interior.aplicar_estado()
+	for i in 30:
+		await get_tree().physics_frame
+	var bien := []
+	var mal := []
+	for s in ["huellas", "escritura", "linterna", "frio", "golpes_siguen", "susurro", "grifo", "bombilla", "telefono", "nana", "munecas", "puerta_detras", "detras"]:
+		if s == "puerta_detras" and puertas:
+			# abrir una cercana para que haya algo que cerrar
+			for d in puertas.puertas:
+				var c: Vector3 = puertas.centro(d)
+				if c.distance_to(player.global_position) < 6.0 and c.distance_to(player.global_position) > 1.6 and d.get("cerrojo", {}).is_empty():
+					puertas.abrir(d, true, player.global_position)
+					break
+			await get_tree().create_timer(1.0).timeout
+		var ok: bool = tr.hacer(s)
+		(bien if ok else mal).append(s)
+		for i in 10:
+			await get_tree().process_frame
+	# las huellas llegan, el teléfono se contesta, la figura se va
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 6000:
+		tr.tick(1.0 / 60.0, true, "Vestíbulo y escalera principal")
+		await get_tree().process_frame
+	var huellas: int = tr._huellas.size()
+	var sonaba: bool = tr._sonando > 0.0
+	if sonaba:
+		tr.usar({})
+	var contestado: bool = tr._contestado
+	# el clímax: se apaga todo y luego, respiro
+	tr._climax_t = -1.0
+	var climax: bool = tr.hacer("climax")
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 6500 and tr._climax_t >= 0.0:
+		tr.tick(1.0 / 30.0, true, "Vestíbulo y escalera principal")
+		await get_tree().process_frame
+	var respiro: bool = tr._respiro > 0.0
+	print("GW terror: bien %s · mal %s · huellas %d · teléfono %s/%s · clímax %s, respiro %s · muñecas %d · escritos %d" % [bien, mal, huellas, sonaba, contestado, climax, respiro, tr.munecas.size(), tr._escritos_puestos])
+	var ok_t := bien.size() >= 9 and huellas >= 4 and climax and respiro
+	# registrar el mueble más cercano
+	var ok_r := true
+	if registro and not registro.muebles.is_empty():
+		var x: Dictionary = registro.muebles[0]
+		player.global_position = (x["centro"] as Vector3) + Vector3(0, 0, 1.2)
+		for i in 10:
+			await get_tree().physics_frame
+		registro.usar({"x": x})
+		await get_tree().create_timer(1.2).timeout
+		ok_r = registro.registros == 1 and x["hecho"]
+		print("GW registro: %d muebles · registrado %s (%s) · recuerdos %d %s" % [registro.muebles.size(), x["hecho"], x["nodo"].name, registro.encontrados.size(), "OK" if ok_r else "MAL"])
+	return ok_t and ok_r
+
+## Coches que se abren y se registran; objetos que se cogen, se llevan y se lanzan.
+func _prueba_coches_fisica() -> bool:
+	var ok := true
+	if coches and not coches.coches.is_empty():
+		var c: Dictionary = coches.coches[0]
+		var abiertas := 0
+		for pz in c["piezas"]:
+			var b0: Basis = (pz["nodo"] as Node3D).transform.basis
+			coches.mover(pz, true)
+			await get_tree().create_timer(0.9).timeout
+			if not (pz["nodo"] as Node3D).transform.basis.is_equal_approx(b0):
+				abiertas += 1
+		var antes := coches.registros
+		await coches.probar(String(c["nombre"]), "guantera")
+		await coches.probar(String(c["nombre"]), "maletero")
+		var ok_c: bool = abiertas == (c["piezas"] as Array).size() and abiertas >= 4 and coches.registros >= antes + 2
+		print("GW coches: %d coches · %s: %d de %d piezas se abren · registros %d %s" % [coches.coches.size(), c["nombre"], abiertas, (c["piezas"] as Array).size(), coches.registros - antes, "OK" if ok_c else "MAL"])
+		ok = ok and ok_c
+	if fisica and not fisica.cuerpos.is_empty():
+		# uno ligero de la planta baja: cogerlo, llevarlo delante y lanzarlo
+		var rb: RigidBody3D = null
+		for cu in fisica.cuerpos:
+			if is_instance_valid(cu) and (cu as RigidBody3D).mass <= GwFisica.MAX_COGER and absf((cu as Node3D).global_position.y - 0.8) < 0.6:
+				rb = cu
+				break
+		if rb:
+			player.global_position = rb.global_position + Vector3(0, 0.3, 1.5)
+			player.set_look(0.0, -0.3)
+			for i in 10:
+				await get_tree().physics_frame
+			fisica.coger(rb)
+			for i in 40:
+				await get_tree().physics_frame
+			var meta := player.camera.global_position - player.camera.global_transform.basis.z * 1.0
+			var cerca := rb.global_position.distance_to(meta) < 0.9
+			# mirarlo de cerca y girarlo
+			var b0 := rb.global_transform.basis
+			fisica.examinar(true)
+			fisica._ex_giro = Vector2(2.0, 0.6)
+			for i in 30:
+				await get_tree().physics_frame
+			var de_cerca := rb.global_position.distance_to(player.camera.global_position) < 1.3
+			var girado := not rb.global_transform.basis.is_equal_approx(b0)
+			fisica.examinar(false)
+			print("GW examinar: de cerca %s · girado %s · %s" % [de_cerca, girado, "OK" if de_cerca and girado else "MAL"])
+			cerca = cerca and de_cerca and girado
+			for i in 20:
+				await get_tree().physics_frame
+			var p0 := rb.global_position
+			fisica.soltar(true)
+			for i in 60:
+				await get_tree().physics_frame
+			var vuela := rb.global_position.distance_to(p0) > 1.0
+			print("GW física: %d objetos · coger %s (a %.2f m) · lanzar %s (%.2f m) %s" % [fisica.cuerpos.size(), cerca, rb.global_position.distance_to(meta), vuela, rb.global_position.distance_to(p0), "OK" if cerca and vuela else "MAL"])
+			ok = ok and cerca and vuela
+	return ok
+
 func _prueba_vida() -> bool:
 	player.global_position = Vector3(9.5, 1.0, -4.0)
 	player.velocity = Vector3.ZERO
@@ -1807,7 +2053,40 @@ func _prueba_vida() -> bool:
 			hechos.append(s)
 	await get_tree().create_timer(1.5).timeout
 	print("GW vida: rata corriendo %s · sucesos %s · objetos caídos %d" % [corre, hechos, vida._caidos.size()])
-	return hechos.size() >= 3
+	# la figura que cruza: buscar sitios de la casa donde puede pasar y verla andar hasta esconderse
+	var sitios := 0
+	var probados := 0
+	var anda := false
+	var donde_ok := ""
+	for s in datos.get("suelos", []):
+		if int(s.get("lv", 0)) < -1 or int(s.get("lv", 0)) > 1 or s.get("ext", false):
+			continue
+		var cx := 0.0
+		var cz := 0.0
+		for q in s["p"]:
+			cx += float(q[0])
+			cz += float(q[1])
+		cx /= (s["p"] as Array).size()
+		cz /= (s["p"] as Array).size()
+		for k in 8:
+			probados += 1
+			player.global_position = Vector3(cx, float(s["y"]) + 0.05, cz)
+			player.velocity = Vector3.ZERO
+			player.set_look(k * TAU / 8.0, 0.0)
+			await get_tree().physics_frame
+			if vida._sombra_cruza(player.camera):
+				sitios += 1
+				print("   sombra puede cruzar: %s,%.2f,%.2f,%.2f,%.2f" % [s["n"], cx, float(s["y"]), cz, k * TAU / 8.0])
+				if donde_ok == "":
+					donde_ok = "%s (%.1f, %.1f, %.1f) giro %.2f" % [s["n"], cx, float(s["y"]), cz, k * TAU / 8.0]
+					var p0: Vector3 = vida._figura.global_position
+					player.global_position += Vector3(0, 0, 0)
+					for i in 30:
+						await get_tree().physics_frame
+					anda = vida._figura.global_position.distance_to(p0) > 0.3
+				vida._figura.visible = false
+	print("GW sombra: cruza en %d de %d vistas · anda %s · primera: %s" % [sitios, probados, anda, donde_ok])
+	return hechos.size() >= 3 and sitios > 0 and anda
 
 ## Nombre de la sala (y la planta) donde está un punto.
 func _donde(p: Vector3) -> String:
