@@ -246,6 +246,9 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 			elif String(d["k"]) == "secreta":
 				juego.aviso("La estantería cede y gira sobre sí misma.")
 	abrir(d, not d["abierta"], quien)
+	# Damian oye las puertas
+	if juego.get("damian") != null:
+		juego.damian.oir(centro(d), 10.0)
 
 func abrir(d: Dictionary, si: bool, quien := Vector3.INF) -> void:
 	var ang := 0.0

@@ -28,6 +28,9 @@ var elec: GwElectricidad
 var vida: GwVida
 var puertas: GwPuertas
 var historia: GwHistoria
+var damian: GwDamian
+var madre: GwMadre
+var _t_ruido := 0.0
 var flash_halo: SpotLight3D
 var lbl_usar: Label
 var _obj := {}
@@ -102,6 +105,18 @@ func _ready() -> void:
 		historia.name = "Historia"
 		add_child(historia)
 		historia.construir(JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json")), datos, self)
+		# los que viven en la casa (en las fotos solo si se piden: GW_HABITANTES=1)
+		var fotos := OS.get_environment("GW_FOTOS") != "" and OS.get_environment("GW_HABITANTES") == ""
+		if not "damian" in sin and not fotos:
+			damian = GwDamian.new()
+			damian.name = "Damian"
+			add_child(damian)
+			damian.construir(datos, self)
+		if not "madre" in sin and not fotos:
+			madre = GwMadre.new()
+			madre.name = "Madre"
+			add_child(madre)
+			madre.construir(datos, self)
 	# el polvo en el aire se veía en el teléfono como manchas grandes que parpadeaban: solo con GW_POLVO=1
 	if interior and OS.get_environment("GW_POLVO") == "1":
 		interior.crear_polvo(player.camera)
@@ -171,6 +186,8 @@ func _prueba() -> void:
 	var arriba3 := player.global_position.y > 7.6 and a_atico
 	print("GW escalera de la tercera planta: y %.2f %s" % [player.global_position.y, "OK" if arriba3 else "MAL"])
 	var ok_hist := await _prueba_historia() if historia else true
+	var ok_hab := await _prueba_habitantes() if damian and madre else true
+	ok_hist = ok_hist and ok_hab
 	# bajar al sótano, cruzar el pasadizo de la estantería y bajar la escalera antigua hasta el sello
 	if puertas:
 		for id in ["0:4.5:-1", "-1:-0.5:-9", "-2:-0.5:-30"]:
@@ -1155,6 +1172,15 @@ func _process(delta: float) -> void:
 		interior.actualizar(player.global_position, _dentro, delta, OS.get_environment("GW_FOTOS") != "", lbl_sala.text.get_slice(" · ", 0))
 	if vida and player:
 		vida.tick(player.global_position, player.camera, _dentro, lbl_sala.text.get_slice(" · ", 0), delta)
+	if damian and player and not autotest:
+		damian.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
+		# correr hace ruido
+		_t_ruido -= delta
+		if _t_ruido <= 0.0 and player.running and Vector2(player.velocity.x, player.velocity.z).length() > 3.0:
+			_t_ruido = 0.5
+			damian.oir(player.global_position, 13.0)
+	if madre and player and not autotest:
+		madre.tick(delta, lbl_sala.text.get_slice(" · ", 0))
 	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
 	_t_viento += delta
 	var racha := clampf(sin(_t_viento * 0.37) * 0.5 + sin(_t_viento * 1.13 + 1.7) * 0.35 + 0.15, 0.0, 1.0)
@@ -1463,6 +1489,45 @@ func _prueba_historia() -> bool:
 	print("GW historia: lleva %s · notas %d · %s" % [h.llevo, h.leidas.size(), "OK" if fallos.is_empty() else "FALLOS " + str(fallos)])
 	await get_tree().create_timer(1.5).timeout
 	return fallos.is_empty()
+
+## Damian ve a Evan, le persigue y le atrapa (despierta junto al coche); la madre se aparece y se va al alumbrarla.
+func _prueba_habitantes() -> bool:
+	# la madre, en su dormitorio
+	player.global_position = Vector3(-6.0, 4.6, 4.0)
+	player.velocity = Vector3.ZERO
+	player.set_look(1.2, 0.0)
+	for i in 20:
+		await get_tree().physics_frame
+	var z := madre._zona_de(player.global_position)
+	var aparece := not z.is_empty() and madre._aparecer(z, "Habitación de los padres")
+	var dist_m := madre.global_position.distance_to(player.global_position) if aparece else -1.0
+	# la mira con la linterna
+	if aparece:
+		var d := madre.global_position + Vector3(0, 1.4, 0) - player.camera.global_position
+		player.set_look(atan2(-d.x, -d.z), asin(clampf(d.normalized().y, -1.0, 1.0)))
+	flash.visible = true
+	for i in 70:
+		madre.tick(1.0 / 60.0, "Habitación de los padres")
+		await get_tree().process_frame
+	var se_fue := not madre.activa
+	# Damian, en el vestíbulo, de cara a Evan
+	player.global_position = Vector3(-0.5, 1.0, 2.0)
+	player.velocity = Vector3.ZERO
+	for i in 20:
+		await get_tree().physics_frame
+	damian.aparecer("0")
+	damian.global_position = Vector3(-0.5, 0.85, 6.5)
+	damian.rotation.y = 0.0
+	var persigue := false
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 12000 and damian.atrapadas == 0:
+		await get_tree().physics_frame
+		if damian.estado == GwDamian.S.PERSIGUE:
+			persigue = true
+	await get_tree().create_timer(2.5).timeout
+	var junto_coche := player.global_position.distance_to(Vector3(2.0, 0.2, 49.0)) < 2.0
+	print("GW habitantes: madre aparece %s a %.1f m · se va al alumbrarla %s · Damian persigue %s · atrapa %d · despiertas junto al coche %s" % [aparece, dist_m, se_fue, persigue, damian.atrapadas, junto_coche])
+	return aparece and se_fue and persigue and damian.atrapadas > 0 and junto_coche
 
 func _prueba_vida() -> bool:
 	player.global_position = Vector3(9.5, 1.0, -4.0)
