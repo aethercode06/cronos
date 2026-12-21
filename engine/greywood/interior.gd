@@ -54,15 +54,14 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		n.name = "Planta_" + lv
 		add_child(n)
 		plantas[lv] = n
-	# cargar todos los modelos a la vez (en hilos) y luego ponerlos
+	# los modelos (ya cargados uno a uno por la pantalla de carga de greywood.gd, así que aquí salen de la caché).
+	# Sin hilos: en el teléfono la carga en hilos se quedaba parada y la pantalla congelada.
 	var rutas := {}
 	for p in datos.get("piezas", []):
 		rutas["res://%s.glb" % String(p["m"])] = true
-	for r in rutas:
-		ResourceLoader.load_threaded_request(r)
 	var escenas := {}
 	for r in rutas:
-		escenas[r] = ResourceLoader.load_threaded_get(r)
+		escenas[r] = load(r) if ResourceLoader.exists(r) else null
 	var grupos := {}
 	var idx := -1
 	for p in datos.get("piezas", []):

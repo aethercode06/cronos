@@ -223,6 +223,7 @@ func _ready() -> void:
 var _carga: CanvasLayer
 var _carga_barra: ColorRect
 var _carga_txt: Label
+var _carga_archivo: Label
 var _precarga: Array = []    # lo cargado en hilos se guarda aquí hasta que la escena lo usa
 const FRASES := ["Maya lleva tres días sin contestar.", "La última señal de su móvil venía de esta casa.",
 	"Nadie vive en Greywood desde hace años. Eso dicen.", "Si oyes pasos arriba, no subas corriendo."]
@@ -263,6 +264,12 @@ func _pantalla_carga() -> void:
 	_carga_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_centrado(_carga_txt, -300, 60, 600, 30)
 	fondo.add_child(_carga_txt)
+	_carga_archivo = Label.new()
+	_carga_archivo.add_theme_font_size_override("font_size", 14)
+	_carga_archivo.add_theme_color_override("font_color", Color(0.32, 0.32, 0.32))
+	_carga_archivo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_centrado(_carga_archivo, -300, 92, 600, 22)
+	fondo.add_child(_carga_archivo)
 
 ## Un control colocado respecto al centro de la pantalla.
 func _centrado(c: Control, x: float, y: float, w: float, h: float) -> void:
@@ -276,46 +283,57 @@ func _centrado(c: Control, x: float, y: float, w: float, h: float) -> void:
 	c.offset_bottom = y + h
 
 ## Un paso de la carga: pone el texto y la barra y deja que se dibuje la pantalla.
-func _paso(txt: String, f: float) -> void:
+func _paso(txt: String, f: float, fotogramas := 2) -> void:
 	if _carga_txt:
 		_carga_txt.text = txt + "…"
 		_carga_barra.size.x = 520.0 * clampf(f, 0.0, 1.0)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	if OS.get_environment("GW_TIEMPOS") != "" and fotogramas > 1:
+		print("GW paso: %s" % txt)
+	for i in fotogramas:
+		await get_tree().process_frame
 	# foto de la pantalla de carga (GW_FOTO_CARGA=archivo.jpg): al pasar del 60 %
 	if f > 0.6 and OS.get_environment("GW_FOTO_CARGA") != "" and _carga:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(OS.get_environment("GW_FOTO_CARGA"), 0.88)
 		get_tree().quit()
 
-## Los modelos grandes en hilos, sin bloquear la pantalla (la casa, los muebles, Damian y la madre).
+## Los modelos grandes, uno a uno, dejando que la pantalla se dibuje entre uno y otro (la casa, los muebles,
+## Damian y la madre). SIN HILOS: en el teléfono la carga en hilos se quedaba parada a un tercio (actualización 37)
+## y, esperándola, la pantalla se congelaba (actualización 35). Zarek carga así y en el teléfono va bien.
+## Debajo de la barra sale el archivo que se está cargando: si algo se atasca, la captura dice cuál.
 func _precargar() -> void:
-	var rutas := {}
+	var rutas: Array = []
+	var vistas := {}
+	var lista: Array = []
 	for g in ["casa", "muebles", "terreno", "veg"]:
-		rutas[D + "modelos/%s.glb" % g] = true
+		lista.append(D + "modelos/%s.glb" % g)
 	if FileAccess.file_exists(D + "amueblado.json"):
 		var amu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json"))
 		for p in amu.get("piezas", []):
-			rutas["res://%s.glb" % String(p["m"])] = true
-	rutas["res://zarek/modelos/damian.glb"] = true
-	rutas["res://zarek/modelos/elena.glb"] = true
-	var lista: Array = []
-	for r in rutas:
-		if ResourceLoader.exists(r) and ResourceLoader.load_threaded_request(r) == OK:
-			lista.append(r)
-	var n := lista.size()
-	var listos := {}
-	var t0 := Time.get_ticks_msec()
-	while listos.size() < n and Time.get_ticks_msec() - t0 < 120000:
-		for r in lista:
-			if listos.has(r):
-				continue
-			var st := ResourceLoader.load_threaded_get_status(r)
-			if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				listos[r] = true
-				if st == ResourceLoader.THREAD_LOAD_LOADED:
-					_precarga.append(ResourceLoader.load_threaded_get(r))
-		await _paso("Abriendo el camino", 0.02 + 0.46 * float(listos.size()) / maxf(1.0, float(n)))
+			lista.append("res://%s.glb" % String(p["m"]))
+	lista.append("res://zarek/modelos/damian.glb")
+	lista.append("res://zarek/modelos/elena.glb")
+	for r in lista:
+		if not vistas.has(r):
+			vistas[r] = true
+			rutas.append(r)
+	var n := rutas.size()
+	for i in n:
+		var r: String = rutas[i]
+		if not ResourceLoader.exists(r):
+			continue
+		if _carga_archivo:
+			_carga_archivo.text = r.get_file()
+		# un fotograma antes de cada archivo: así la pantalla enseña cuál se va a cargar
+		await _paso("Abriendo el camino", 0.02 + 0.46 * float(i) / maxf(1.0, float(n)), 1)
+		var t0 := Time.get_ticks_msec()
+		var res = load(r)
+		if res:
+			_precarga.append(res)
+		if OS.get_environment("GW_TIEMPOS") != "":
+			print("GW carga %d/%d %s %d ms" % [i + 1, n, r.get_file(), Time.get_ticks_msec() - t0])
+	if _carga_archivo:
+		_carga_archivo.text = ""
 
 func _fin_carga() -> void:
 	await _paso("Ya", 1.0)
