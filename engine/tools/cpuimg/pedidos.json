@@ -1,8 +1,30 @@
 [
- {"nombre": "gw_cena_1", "w": 768, "h": 768, "seed": 1407,
-  "prompt": "amateur flash photograph, five friends in their late twenties having dinner together at a long old wooden table in a dark old mansion dining room at night, candles, plates of stew, wet hair and rain jackets. Four of them look down at their plates and eat with spoons. In the middle, one dark haired young woman does not eat and stares straight into the camera with a sad serious face. Hard direct camera flash, black background, faded instant film colors, realistic photo"},
- {"nombre": "gw_cena_2", "w": 768, "h": 768, "seed": 77,
-  "prompt": "old polaroid photo with harsh direct flash, three men and two women, all adults around thirty, sitting side by side behind a long dining table with candles and soup bowls inside a dark decaying victorian house, damp raincoats, four are eating and smiling, the dark haired woman in the center is not eating and looks at the viewer, unsettling mood, deep black shadows behind them, realistic, grain"},
- {"nombre": "gw_cena_3", "w": 768, "h": 768, "seed": 2024,
-  "prompt": "realistic snapshot photo with on-camera flash of exactly five adult friends at a dinner table, seated in a row facing the camera, dark wood panelled room, candlelight, bowls of stew, the woman in the middle has long dark hair and a frightened calm look directly at the lens, the others are looking down eating, muted greenish faded colors, vignette"}
+ {
+  "nombre": "madre_a",
+  "w": 576,
+  "h": 1024,
+  "seed": 11,
+  "prompt": "full body concept art of a horror game character, realistic, cinematic, standing facing the camera in front of a plain dark grey background, whole body visible from head to bare feet, arms slightly away from the body, soft studio light, highly detailed skin and cloth, a very tall emaciated woman who died in childbirth in 1924 and never decomposed, grey waxy skin with thin black veins, extremely long thin arms, sunken cheeks, milky white wide open eyes, long thin wet grey hair falling to the waist, loose old ivory cotton nightgown with long sleeves, lace collar, large old dried dark stain on the belly, rusty iron shackle marks on the wrists"
+ },
+ {
+  "nombre": "madre_b",
+  "w": 576,
+  "h": 1024,
+  "seed": 23,
+  "prompt": "full body concept art of a horror game character, realistic, cinematic, standing facing the camera in front of a plain dark grey background, whole body visible from head to bare feet, arms slightly away from the body, soft studio light, highly detailed skin and cloth, a possessed gaunt old mother, 1920s victorian mourning dress, high collar black lace torn and rotten, long sleeves, hair in a collapsed bun with loose grey strands, pale cracked porcelain-like face, unnaturally wide smile, dark hollow eyes, long bony fingers blackened like burnt wood"
+ },
+ {
+  "nombre": "madre_c",
+  "w": 576,
+  "h": 1024,
+  "seed": 37,
+  "prompt": "full body concept art of a horror game character, realistic, cinematic, standing facing the camera in front of a plain dark grey background, whole body visible from head to bare feet, arms slightly away from the body, soft studio light, highly detailed skin and cloth, a terrifying tall thin woman with a dirty white 1920s nightgown and a long torn lace shawl over her head like a veil, face half hidden behind long black hair with grey streaks, one pale clouded eye visible, mouth hanging open too wide and black inside, neck slightly too long, hands and forearms covered with old burns and soot"
+ },
+ {
+  "nombre": "madre_cara",
+  "w": 768,
+  "h": 768,
+  "seed": 5,
+  "prompt": "extreme close-up portrait for a horror film, face of a gaunt sixty year old possessed woman, grey waxy dead skin, thin black veins around milky white eyes, sunken cheeks, cracked dry lips slightly open showing dark rotten teeth, long thin wet grey hair stuck to the forehead, calm motherly expression, darkness behind, realistic photograph, skin pores"
+ }
 ]
