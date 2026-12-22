@@ -1,12 +1,13 @@
 {
- "_nota": "GREYWOOD: Maya (mujer joven vestida, a ser posible sentada o encogida)",
- "mujer_sentada": {
+ "_nota": "GREYWOOD 49: armas y trampas",
+ "revolver": {
   "k": [
-   "woman sitting",
-   "sitting woman",
-   "girl sitting floor",
-   "female sitting",
-   "sitting girl"
+   "old revolver",
+   "colt revolver",
+   "revolver",
+   "webley",
+   "smith wesson",
+   "antique pistol"
   ],
   "no": [
    "low poly",
@@ -21,110 +22,141 @@
    "lego",
    "voxel",
    "roblox",
-   "nude",
-   "naked",
-   "sexy",
-   "bikini",
-   "lingerie",
-   "zombie",
-   "nsfw",
-   "statue",
-   "sculpture",
-   "bust",
-   "chibi",
-   "robot",
-   "alien",
-   "elf",
-   "mmd",
-   "vrchat"
-  ],
-  "n": 20,
-  "max_caras": 90000
- },
- "mujer_asustada": {
-  "k": [
-   "scared woman",
-   "frightened woman",
-   "crying woman",
-   "kneeling woman",
-   "hostage",
-   "prisoner woman",
-   "kidnapped"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox",
-   "nude",
-   "naked",
-   "sexy",
-   "bikini",
-   "lingerie",
-   "zombie",
-   "nsfw",
-   "statue",
-   "sculpture",
-   "bust",
-   "chibi",
-   "robot",
-   "alien",
-   "elf",
-   "mmd",
-   "vrchat"
-  ],
-  "n": 20,
-  "max_caras": 90000
- },
- "mujer_casual": {
-  "k": [
-   "realistic woman",
-   "casual woman",
-   "female character rigged",
-   "woman jeans",
-   "young woman",
-   "survivor female",
-   "female survivor"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox",
-   "nude",
-   "naked",
-   "sexy",
-   "bikini",
-   "lingerie",
-   "zombie",
-   "nsfw",
-   "statue",
-   "sculpture",
-   "bust",
-   "chibi",
-   "robot",
-   "alien",
-   "elf",
-   "mmd",
-   "vrchat"
+   "futuristic",
+   "cyberpunk"
   ],
   "n": 30,
-  "max_caras": 90000
+  "max_caras": 60000
+ },
+ "machete": {
+  "k": [
+   "machete",
+   "old machete",
+   "rusty machete"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego",
+   "voxel",
+   "roblox",
+   "futuristic",
+   "cyberpunk"
+  ],
+  "n": 20,
+  "max_caras": 60000
+ },
+ "balas": {
+  "k": [
+   "bullet box",
+   "ammo box",
+   "revolver bullets",
+   "38 special",
+   "cartridge box"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego",
+   "voxel",
+   "roblox",
+   "futuristic",
+   "cyberpunk"
+  ],
+  "n": 20,
+  "max_caras": 60000
+ },
+ "cepo": {
+  "k": [
+   "bear trap",
+   "leg trap",
+   "animal trap",
+   "rusty trap"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego",
+   "voxel",
+   "roblox",
+   "futuristic",
+   "cyberpunk"
+  ],
+  "n": 20,
+  "max_caras": 60000
+ },
+ "cable_roto": {
+  "k": [
+   "broken cable",
+   "frayed wire",
+   "electric cable",
+   "extension cord",
+   "electric wires"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego",
+   "voxel",
+   "roblox",
+   "futuristic",
+   "cyberpunk"
+  ],
+  "n": 20,
+  "max_caras": 60000
+ },
+ "grifo": {
+  "k": [
+   "old faucet",
+   "water valve",
+   "rusty valve",
+   "brass tap"
+  ],
+  "no": [
+   "low poly",
+   "lowpoly",
+   "cartoon",
+   "stylized",
+   "toy",
+   "sci-fi",
+   "pixel",
+   "minecraft",
+   "anime",
+   "lego",
+   "voxel",
+   "roblox",
+   "futuristic",
+   "cyberpunk"
+  ],
+  "n": 20,
+  "max_caras": 60000
  }
 }
