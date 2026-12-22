@@ -1,26 +1,10 @@
 [
  {
-  "nombre": "gw_damian_0",
-  "w": 768,
-  "h": 1344,
-  "seed": 77,
+  "nombre": "gw_dm_cara",
+  "w": 1024,
+  "h": 1024,
+  "seed": 7616,
   "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "full body of a tall broad strong man standing, very long messy unkempt dark hair falling over his shoulders, handmade mask covering his whole face, sewn from irregular patches of thick aged cream coloured leather, thick visible dark stitches between the patches, faded reddish stains around the eye holes and the mouth slit, only dark eyes visible, wearing a long worn dark charcoal wool coat, torn hem, dark shirt, dark trousers and heavy old leather boots, photorealistic photograph, horror film costume test, whole figure visible from head to boots and centered, arms slightly away from the body, front view, plain flat light grey background, soft even studio lighting, sharp focus, highly detailed, single person"
- },
- {
-  "nombre": "gw_damian_1",
-  "w": 768,
-  "h": 1344,
-  "seed": 1204,
-  "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "full body of a tall broad strong man standing, very long messy unkempt dark hair falling over his shoulders, handmade mask covering his whole face, sewn from irregular patches of thick aged cream coloured leather, thick visible dark stitches between the patches, faded reddish stains around the eye holes and the mouth slit, only dark eyes visible, wearing a dirty black heavy leather apron over a dark long sleeved henley shirt with rolled sleeves, dark worn trousers with suspenders and heavy old boots, photorealistic photograph, horror film costume test, whole figure visible from head to boots and centered, arms slightly away from the body, front view, plain flat light grey background, soft even studio lighting, sharp focus, highly detailed, single person"
- },
- {
-  "nombre": "gw_damian_2",
-  "w": 768,
-  "h": 1344,
-  "seed": 391,
-  "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "full body of a tall broad strong man standing, very long messy unkempt dark hair falling over his shoulders, handmade mask covering his whole face, sewn from irregular patches of thick aged cream coloured leather, thick visible dark stitches between the patches, faded reddish stains around the eye holes and the mouth slit, only dark eyes visible, wearing a ragged dark brown hunting jacket with a fur collar, dark layered shirt, leather belt with tools, dark trousers and muddy boots, photorealistic photograph, horror film costume test, whole figure visible from head to boots and centered, arms slightly away from the body, front view, plain flat light grey background, soft even studio lighting, sharp focus, highly detailed, single person"
+  "prompt": "extreme detail photorealistic portrait, head and shoulders of a tall broad man wearing a crude handmade full face mask stitched together from many mismatched irregular scraps of thick old cream and yellowed leather, big rough dark thread stitches crossing between every scrap, some scraps stained faded red, ragged uneven eye holes with dark tired human eyes behind, a crooked stitched mouth slit, very long messy greasy dark hair hanging around the mask, wearing a dark worn heavy coat and dirty dark shirt, horror film, plain light grey background, soft studio light, front view"
  }
 ]
