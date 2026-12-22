@@ -357,6 +357,11 @@ func _ready() -> void:
 			print("GREYWOOD ENTIDAD " + ("OK" if bien2 else "MAL"))
 			get_tree().quit()
 			return
+		if OS.get_environment("GW_TEST_SOLO") == "defensa":
+			var bien4 := await _prueba_defensa()
+			print("GREYWOOD DEFENSA " + ("OK" if bien4 else "MAL"))
+			get_tree().quit()
+			return
 		if OS.get_environment("GW_TEST_SOLO") == "partida":
 			var bien3 := await _prueba_partida()
 			print("GREYWOOD PARTIDA " + ("OK" if bien3 else "MAL"))
@@ -1890,7 +1895,7 @@ func _miedo_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- jugador, linterna y controles
 func _inputs() -> void:
-	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R], "aliento": [KEY_SPACE], "curar": [KEY_H], "flash": [KEY_V]}
+	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R], "aliento": [KEY_SPACE], "curar": [KEY_H], "flash": [KEY_V], "atacar": [KEY_G], "extra": [KEY_X], "poner": [KEY_T], "cambiar": [KEY_1]}
 	for a in map:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
@@ -1953,12 +1958,13 @@ func _jugador() -> void:
 	touch.buttons = [["linterna", "LUZ", Vector2(-150, -175), 80.0], ["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
 		["usar", "USAR", Vector2(-320, -150), 70.0], ["lanzar", "LANZAR", Vector2(-320, -300), 58.0],
 		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0], ["aliento", "AGUANTAR", Vector2(-320, -300), 74.0],
-		["curar", "VENDAR", Vector2(-250, -420), 46.0], ["flash", "FLASH", Vector2(-120, -455), 46.0]]
+		["curar", "VENDAR", Vector2(-250, -420), 46.0], ["flash", "FLASH", Vector2(-120, -455), 46.0], ["atacar", "ATACAR", Vector2(-480, -140), 66.0],
+		["extra", "BLOQUEAR", Vector2(-320, -300), 60.0], ["poner", "PONER", Vector2(-470, -290), 54.0], ["cambiar", "CAMBIAR", Vector2(-370, -430), 44.0]]
 	add_child(touch)
 	touch.set_visible_button("usar", false)
 	touch.set_visible_button("lanzar", false)
 	touch.set_visible_button("examinar", false)
-	for b in ["aliento", "curar", "flash"]:
+	for b in ["aliento", "curar", "flash", "atacar", "extra", "poner", "cambiar"]:
 		touch.set_visible_button(b, false)
 
 func _ui() -> void:
@@ -2055,6 +2061,7 @@ func _rendimiento(delta: float) -> void:
 			_fps[2] = 0.0
 
 var partida: GwPartida
+var bloqueos: GwBloqueos
 var prueba_viva := false    # en la prueba de la partida, Damian y la madre se mueven solos
 var _t_hud := 4.5
 var _t_listo := 0
@@ -2216,6 +2223,9 @@ func _interactuar() -> void:
 				bs = s
 				mejor = o
 				quien = par[0]
+	if partida and partida.bloqueos and partida.bloqueos.mirando:
+		mejor = {}
+		quien = ""
 	_obj = mejor
 	var t := ""
 	match quien:
@@ -2455,6 +2465,9 @@ func _foto_partida(que: String) -> void:
 	p.sin_linterna = false
 	p.maya.escena = false
 	p.maya._capa.visible = false
+	p.diario.cerrar()
+	p.diario.set_process(true)
+	p.bloqueos.dejar_de_mirar()
 	p.salud = 100.0
 	p.sangrando = false
 	p.aire = 1.0
@@ -2488,6 +2501,114 @@ func _foto_partida(que: String) -> void:
 			p._menu_nuevo(GwPartida.FINALES["sello"][0], GwPartida.FINALES["sello"][1], "Tiempo 74:12 · te capturó 2 veces · recuerdos 7 de 12 · finales 2 de 4")
 			p._boton("JUGAR OTRA VEZ", func(): pass)
 			p._boton("SALIR AL TÍTULO", func(): pass)
+		"hacha", "machete", "revolver", "tiro", "tajo":
+			p.cap = 3
+			var k: String = {"tiro": "revolver", "tajo": "hacha"}.get(que, que)
+			for c in p.armas.cosas.duplicate():
+				if c["k"] == k:
+					p.armas.coger(c)
+			if k == "revolver":
+				p.armas.revolver = true
+				p.armas.balas = 3
+			await get_tree().create_timer(0.8).timeout
+			if que in ["tiro", "tajo"]:
+				damian.planta = "0"
+				damian.visible = true
+				damian.global_position = player.global_position - player.global_transform.basis.z * (2.6 if que == "tiro" else 1.7)
+				damian.global_position.y = player.global_position.y
+				damian.rotation.y = player.rotation.y + PI
+				damian._cur = ""
+				damian._animar("attack")
+				player.stamina = 6.0
+				p.armas.atacar()
+				for i in 2 if que == "tiro" else 6:
+					await get_tree().process_frame
+		"caido":
+			damian.descansar(0.0)
+			damian.aparecer("0")
+			damian.visible = true
+			damian.global_position = player.global_position - player.global_transform.basis.z * 2.6
+			damian.rotation.y = player.rotation.y + PI
+			damian.inmune = 0.0
+			damian._poner(GwDamian.S.PATRULLA)
+			damian.herir("caido", 999.0, 1.0)
+			await get_tree().create_timer(1.2).timeout
+		"cepo", "cepo_caza":
+			p.trampas.llevo["cepo"] = 2
+			player.set_look(player.rotation.y, -0.62)
+			await get_tree().process_frame
+			if que == "cepo_caza":
+				p.trampas.poner()
+				damian.descansar(0.0)
+				damian.aparecer("0")
+				damian.visible = true
+				damian.global_position = player.global_position - player.global_transform.basis.z * 1.05
+				damian.rotation.y = player.rotation.y + PI
+				damian.set_physics_process(false)
+				player.global_position += player.global_transform.basis.z * 1.6
+				player.set_look(player.rotation.y, -0.35)
+				damian._cur = ""
+				damian._animar("dolor")
+			for i in 3:
+				await get_tree().process_frame
+		"latas":
+			p.trampas.llevo["latas"] = 2
+			for d in puertas.puertas:
+				if String(d["id"]) == "0:1:-5" and not d["abierta"]:
+					puertas.abrir(d, true, player.global_position)
+			await get_tree().create_timer(1.0).timeout
+			var c := p.trampas.colocable()
+			print("GW foto latas: ", c.get("k", "nada"))
+			p.trampas.poner()
+			p.trampas.llevo["latas"] = 0
+		"lampara", "lampara_cae":
+			var l: Dictionary = p.trampas.lamparas[0]
+			var d := (l["suelo"] as Vector3) - (l["p"] as Vector3)
+			d.y = 0.0
+			d = d.normalized()
+			player.global_position = (l["p"] as Vector3) + d * 1.5
+			player.global_position.y = (l["suelo"] as Vector3).y + 0.02
+			player.set_look(atan2(d.x, d.z), -0.05)
+			print("GW foto lámpara: nudo %s suelo %s" % [l["p"], l["suelo"]])
+			if que == "lampara_cae":
+				player.global_position = (l["suelo"] as Vector3) + d * -3.0
+				player.set_look(atan2(-d.x, -d.z), -0.3)
+				p.trampas.soltar_lampara(p.trampas.lamparas[0])
+				await get_tree().create_timer(1.6).timeout
+		"agua":
+			var a: Dictionary = p.trampas.aguas[0]
+			var da := Vector3(a["pg"].x - a["p"].x, 0, a["pg"].z - a["p"].z).normalized()
+			player.global_position = (a["p"] as Vector3) - da * 1.7 + Vector3(0, 0.02, 0)
+			player.set_look(atan2(-da.x, -da.z), -0.5)
+			p.trampas.usar({"k": "grifo", "a": a, "p": a["pg"]})
+			p.trampas.usar({"k": "cable", "a": a, "p": a["pc"]})
+			a["nivel"] = 1.0
+			await get_tree().create_timer(0.8).timeout
+		"bloqueo", "cerradura":
+			for d in puertas.puertas:
+				if puertas.centro(d).distance_to(player.global_position) < 2.4 and not d["abierta"]:
+					if que == "cerradura":
+						p.bloqueos._mirar(d)
+						break
+					var m := p.bloqueos.mueble_para(d)
+					print("GW foto bloqueo: ", d["id"], " ", m.get("m", "nada"))
+					if not m.is_empty():
+						p.bloqueos.bloquear(d, m)
+						await get_tree().create_timer(1.6).timeout
+					break
+		"mision", "mapa", "notas", "cosas":
+			p.cap = 3
+			p._entro = true
+			for x in ["Vestíbulo", "Salón principal", "Cocina", "Comedor", "Pasillo trasero", "Biblioteca"]:
+				p.diario.visitadas["0|" + x] = true
+			historia._dar("llave de la torre")
+			p.vendas = 2
+			p.diario.abrir()
+			p.diario.mostrar(que)
+			get_tree().paused = false
+			p.diario.set_process(false)
+			for i in 3:
+				await get_tree().process_frame
 		"capitulo":
 			p.cap = 4
 			p.capitulo(5)
@@ -2760,6 +2881,285 @@ func _prueba_historia() -> bool:
 	print("GW historia: lleva %s · notas %d · %s" % [h.llevo, h.leidas.size(), "OK" if fallos.is_empty() else "FALLOS " + str(fallos)])
 	await get_tree().create_timer(1.5).timeout
 	return fallos.is_empty()
+
+## Defenderse: armas, trampas, lámparas, agua y corriente, radios, puertas bloqueadas, la cerradura y el diario.
+func _prueba_defensa() -> bool:
+	var p := partida
+	var mal := []
+	var exige := func(c: bool, q: String) -> void:
+		print("GW defensa: %s %s" % ["bien ·" if c else "MAL ···", q])
+		if not c:
+			mal.append(q)
+	var espera := func(seg: float) -> void:
+		var t := 0.0
+		while t < seg:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+	var poner := func(q: Vector3, yaw := 0.0, pitch := 0.0) -> void:
+		player.global_position = q
+		player.velocity = Vector3.ZERO
+		player.set_look(yaw, pitch)
+	# Damian ahí mismo, de cara a donde se diga
+	var trae := func(lv: String, q: Vector3, e: int) -> void:
+		damian.descansar(0.0)
+		damian._t_descanso = 0.0
+		damian.aparecer(lv)
+		damian.global_position = q
+		damian.heridas = 0.0
+		damian.retiradas = 0
+		damian.inmune = 0.0
+		damian._poner(e)
+	prueba_viva = true
+	p._entro = true
+	p.cap = 3
+	await espera.call(1.0)
+	var a := p.armas
+	var t := p.trampas
+	exige.call(a.cosas.size() >= 5, "%d armas y balas por la casa" % a.cosas.size())
+	exige.call(t.cosas.size() >= 8 and t.lamparas.size() == 3 and t.aguas.size() == 2 and t.radios.size() == 3, "%d trampas por coger, %d lámparas, %d charcos, %d radios" % [t.cosas.size(), t.lamparas.size(), t.aguas.size(), t.radios.size()])
+	var saca := func(k: String) -> bool:
+		for c in a.cosas:
+			if c["k"] == k:
+				a.coger(c)
+				return true
+		return false
+	# --- golpear hasta que se retira
+	exige.call(saca.call("hacha") and a.saca == "hacha", "coge el hacha")
+	poner.call(Vector3(-0.5, 0.9, 4.0), 0.0)
+	trae.call("0", Vector3(-0.5, 0.85, 2.5), GwDamian.S.PERSIGUE)
+	damian.rotation.y = PI
+	var dados := 0
+	var t0 := 0.0
+	while t0 < 45.0 and damian.estado != GwDamian.S.RETIRA:
+		await espera.call(0.1)
+		t0 += 0.1
+		p._inv = 5.0
+		p.salud = 100.0
+		player.stamina = 6.0
+		var v := damian.global_position - player.global_position
+		player.set_look(atan2(-v.x, -v.z), 0.0)
+		a.atacar()
+	dados = a.dados
+	exige.call(damian.estado == GwDamian.S.RETIRA and dados >= 3 and dados <= 6, "con %d hachazos se retira (%.0f s)" % [dados, t0])
+	t0 = 0.0
+	poner.call(Vector3(8.0, 4.5, 0.5))
+	while t0 < 25.0 and damian.estado == GwDamian.S.RETIRA:
+		await espera.call(0.2)
+		t0 += 0.2
+	exige.call(damian.estado == GwDamian.S.DORMIDO and damian._t_descanso > 20.0, "y tarda en volver (%.0f s)" % damian._t_descanso)
+	# --- el revólver
+	exige.call(saca.call("revolver") and a.balas >= 2, "coge el revólver (%d balas)" % a.balas)
+	poner.call(Vector3(-0.5, 0.9, 6.0), 0.0)
+	trae.call("0", Vector3(-0.5, 0.85, 0.5), GwDamian.S.PERSIGUE)
+	await espera.call(0.4)
+	var w := damian.global_position + Vector3(0, 1.2, 0) - player.camera.global_position
+	player.set_look(atan2(-w.x, -w.z), asin(w.normalized().y))
+	var b0 := a.balas
+	a.atacar()
+	await espera.call(1.0)
+	exige.call(a.balas == b0 - 1 and damian.fuera_modo == "caido" and damian.model.rotation.x < -1.3, "un tiro lo tumba (giro %.2f)" % damian.model.rotation.x)
+	await espera.call(6.5)
+	exige.call(absf(damian.model.rotation.x) < 0.05 and damian.estado != GwDamian.S.FUERA, "y se levanta")
+	# --- el cepo
+	damian.descansar(9999.0)
+	t.llevo["cepo"] = 2
+	t.llevo["latas"] = 2
+	poner.call(Vector3(-0.5, 0.9, 6.0), 0.0, -0.8)
+	await espera.call(0.4)
+	var c := t.colocable()
+	exige.call(c.get("k", "") == "cepo", "se puede poner el cepo mirando al suelo (%s)" % c.get("k", "nada"))
+	t.poner()
+	poner.call(Vector3(-0.5, 0.9, 8.0), 0.0)
+	trae.call("0", Vector3(-0.5, 0.85, 1.5), GwDamian.S.PERSIGUE)
+	t0 = 0.0
+	while t0 < 10.0 and t.cazados == 0:
+		await espera.call(0.1)
+		t0 += 0.1
+	exige.call(t.cazados == 1 and damian.fuera_modo == "cepo" and t.puestas.is_empty(), "Damian cae en el cepo (%.1f s)" % t0)
+	# --- las latas
+	damian.descansar(9999.0)
+	var pu: Dictionary = {}
+	for d in puertas.puertas:
+		if String(d["id"]) == "0:1:-5":
+			pu = d
+	if not pu["abierta"]:
+		puertas.abrir(pu, true, Vector3(1.0, 0.9, -3.0))
+	await espera.call(1.0)
+	poner.call(Vector3(1.0, 0.9, -3.6), 0.0)
+	await espera.call(0.3)
+	c = t.colocable()
+	exige.call(c.get("k", "") == "latas", "se pueden atar las latas en la puerta (%s)" % c.get("k", "nada"))
+	t.poner()
+	poner.call(Vector3(1.0, 0.9, 1.0), 0.0)
+	trae.call("0", Vector3(1.0, 0.85, -7.0), GwDamian.S.PERSIGUE)
+	damian.visto = player.global_position
+	t0 = 0.0
+	while t0 < 10.0 and not t.puestas.is_empty():
+		await espera.call(0.1)
+		t0 += 0.1
+	exige.call(t.puestas.is_empty(), "las latas suenan al cruzar (%.1f s)" % t0)
+	# --- agua y corriente
+	damian.descansar(9999.0)
+	var ag: Dictionary = t.aguas[0]
+	if not elec.corriente:
+		elec.pulsar_general()
+	t.usar({"k": "grifo", "a": ag, "p": ag["pg"]})
+	t.usar({"k": "cable", "a": ag, "p": ag["pc"]})
+	poner.call(Vector3(9.5, 0.9, 1.0), 0.0)
+	await espera.call(8.0)
+	exige.call(t.viva(ag), "el charco tiene corriente (nivel %.2f)" % float(ag["nivel"]))
+	trae.call("0", (ag["p"] as Vector3) + Vector3(0.9, 0.05, 0.0), GwDamian.S.PATRULLA)
+	t0 = 0.0
+	while t0 < 8.0 and damian.fuera_modo != "chispa":
+		damian.global_position = (ag["p"] as Vector3) + Vector3(0.3, 0.05, 0.0)
+		await espera.call(0.1)
+		t0 += 0.1
+	await espera.call(1.6)
+	exige.call(damian.fuera_modo == "chispa" and not elec.corriente and not t.viva(ag), "se electrocuta y salta el general")
+	# --- la lámpara
+	damian.descansar(9999.0)
+	elec.pulsar_general()
+	var la: Dictionary = t.lamparas[0]
+	poner.call(la["p"] as Vector3 + Vector3(0, -0.3, 0), 0.0)
+	trae.call("0", (la["suelo"] as Vector3) + Vector3(0.3, 0.05, 0.2), GwDamian.S.PATRULLA)
+	damian.set_physics_process(false)
+	t.soltar_lampara(la)
+	await espera.call(1.2)
+	damian.set_physics_process(true)
+	var caja := terror._caja_mundo(la["nodo"])
+	exige.call(damian.fuera_modo == "caido" and damian.heridas >= 2.9 and absf(caja.position.y - float((la["suelo"] as Vector3).y)) < 0.25, "la lámpara le cae encima (queda a %.2f del suelo)" % (caja.position.y - float((la["suelo"] as Vector3).y)))
+	# --- la radio
+	damian.descansar(9999.0)
+	poner.call(Vector3(8.0, 4.5, 0.5))
+	trae.call("0", Vector3(9.5, 0.85, -7.0), GwDamian.S.PATRULLA)
+	damian.tarea = {}
+	var ra: Dictionary = t.radios[0]
+	t.usar({"k": "radio", "x": ra, "p": ra["p"]})
+	t0 = 0.0
+	var cerca := 99.0
+	while t0 < 60.0 and cerca > 2.0:
+		await espera.call(0.2)
+		t0 += 0.2
+		cerca = minf(cerca, damian.global_position.distance_to(ra["p"]))
+	exige.call(cerca <= 2.0, "va a la radio (a %.1f m a los %.0f s)" % [cerca, t0])
+	# --- lanzarle algo
+	trae.call("0", Vector3(-0.5, 0.85, 2.0), GwDamian.S.PATRULLA)
+	damian.set_physics_process(false)
+	poner.call(Vector3(-0.5, 0.9, 5.0), 0.0, 0.0)
+	await espera.call(0.3)
+	var rb: RigidBody3D = null
+	for x in fisica.cuerpos:
+		if is_instance_valid(x) and (x as RigidBody3D).mass < 3.0 and (x as RigidBody3D).mass > 0.6 and not (x as ZarekObjetoFisico).rompible:
+			rb = x
+			break
+	if rb:
+		rb.global_position = player.camera.global_position + Vector3(0, -0.1, -0.7)
+		fisica.coger(rb)
+		await espera.call(0.3)
+		damian.inmune = 0.0
+		var h0 := damian.heridas
+		fisica.soltar(true)
+		await espera.call(0.9)
+		exige.call(damian.heridas > h0, "lo que le lanzas le aturde (%s)" % fisica._modelo_de(rb))
+	damian.set_physics_process(true)
+	damian.descansar(9999.0)
+	# --- bloquear puertas
+	var con := 0
+	var total := 0
+	var buena: Dictionary = {}
+	var ml: Dictionary = {}
+	for d in puertas.puertas:
+		if String(d["k"]) in ["secreta", "principal"] or not (d["cerrojo"] as Dictionary).is_empty() or d.get("exterior", false):
+			continue
+		var n := Vector3(float(d["n"][0]), 0, float(d["n"][1]))
+		for lado in [1.0, -1.0]:
+			total += 1
+			player.global_position = Vector3(float(d["m"][0]), float(d["y0"]) + 0.05, float(d["m"][1])) + n * lado * 1.2
+			var m := p.bloqueos.mueble_para(d)
+			if not m.is_empty():
+				con += 1
+				# Damian, por fuera, en su planta y con sitio para llegar
+				if buena.is_empty() and String(d["lv"]) == "0" and int(m["ag"]) >= 2:
+					buena = d
+					ml = {"m": m, "p": player.global_position, "o": Vector3(float(d["m"][0]), float(d["y0"]) + 0.05, float(d["m"][1])) - n * lado * 1.6, "lado": n * lado}
+	exige.call(con >= 14 and not buena.is_empty(), "%d de %d lados de puerta tienen un mueble con el que bloquearlos" % [con, total])
+	if not buena.is_empty():
+		if buena["abierta"]:
+			puertas.abrir(buena, false)
+		poner.call(ml["p"], 0.0)
+		await espera.call(1.0)
+		p.bloqueos.bloquear(buena, ml["m"])
+		await espera.call(1.4)
+		var mu: Node3D = buena["bloqueo"]["n"]
+		var ce := terror._caja_mundo(mu).get_center()
+		var c2 := puertas.centro(buena)
+		exige.call(buena.has("bloqueo") and Vector2(ce.x - c2.x, ce.z - c2.z).length() < 0.8 and not player.pies_quietos, "%s delante de %s (a %.2f m)" % [ml["m"]["m"], buena["id"], Vector2(ce.x - c2.x, ce.z - c2.z).length()])
+		# la cerradura
+		p.bloqueos._mirar(buena)
+		await espera.call(0.3)
+		exige.call(p.bloqueos.mirando and p.bloqueos._ojo.current, "mira por la cerradura (%s, mov %.2f, atado %s, daño %.0f)" % [p.bloqueos.mirando, player.move_override.length(), p.preso, p.salud])
+		p.bloqueos.dejar_de_mirar()
+		exige.call(player.camera.current, "y vuelve")
+		poner.call(ml["p"] + ml["lado"] * 1.5, 0.0)
+		trae.call("0", ml["o"], GwDamian.S.PERSIGUE)
+		damian.visto = player.global_position
+		var vida := int(buena["bloqueo"]["vida"])
+		p._inv = 99.0
+		t0 = 0.0
+		while t0 < 30.0 and buena.has("bloqueo"):
+			damian.t_sin_ver = 0.0
+			await espera.call(0.1)
+			t0 += 0.1
+		await espera.call(1.2)
+		exige.call(not buena.has("bloqueo") and buena["abierta"] and p.bloqueos.tiradas == 1, "Damian la tira a golpes (%d golpes, %.1f s; él en %s haciendo %s, Evan en %s)" % [vida, t0, damian.global_position.snapped(Vector3.ONE * 0.1), GwDamian.S.keys()[damian.estado], player.global_position.snapped(Vector3.ONE * 0.1)])
+	damian.descansar(9999.0)
+	# --- guardar y cargar
+	t.llevo["cepo"] = 2
+	poner.call(Vector3(-0.5, 0.9, 7.0), 0.0, -0.8)
+	await espera.call(0.3)
+	t.poner()
+	var s: Dictionary = JSON.parse_string(JSON.stringify(p.estado_partida()))
+	a.cuerpo = ""
+	a.balas = 0
+	t.llevo["cepo"] = 0
+	p.aplicar(s)
+	exige.call(a.cuerpo == "hacha" and a.revolver and a.balas == b0 - 1 and int(t.llevo["cepo"]) == 1 and t.puestas.size() == 1 and t.lamparas[0]["caida"], "guardar y cargar")
+	# --- la captura te quita las armas, y se recuperan
+	p.capturas = 0
+	p.capturar()
+	await espera.call(4.5)
+	exige.call(a.cuerpo == "" and not a.revolver and a.cosas.any(func(x): return x["k"] == "hacha" and x["sala"] == "Taller de Damian"), "al capturarte te quita las armas")
+	for i in 40:
+		if p.preso:
+			p.tirar()
+			await espera.call(0.1)
+	damian.descansar(9999.0)
+	exige.call(saca.call("revolver") and a.balas == b0 - 1, "y las recuperas en su mesa (%d balas)" % a.balas)
+	# --- el diario
+	var di := p.diario
+	exige.call(di.frase("buscar") != "" and di.PASOS.size() >= 18, "%d pasos con sus pistas" % di.PASOS.size())
+	for k in di.PASOS:
+		var ps: Array = di.PASOS[k]
+		if String(ps[5]) != "" and not datos["suelos"].any(func(x): return String(x["n"]) == ps[5] and String(x["lv"]) == ps[4]):
+			exige.call(false, "la sala de «%s» no existe" % k)
+	p.preso = false
+	await espera.call(0.8)
+	di.t_paso = 151.0
+	await espera.call(0.8)
+	var n1 := int(di.pistas.get(di.paso, 0))
+	di.t_paso = 331.0
+	await espera.call(0.8)
+	exige.call(n1 == 1 and int(di.pistas.get(di.paso, 0)) == 2, "si te atascas, dos pistas (paso «%s»)" % di.paso)
+	di.abrir()
+	var abre := di.abierto and get_tree().paused
+	for q in ["mapa", "notas", "cosas", "mision"]:
+		di.mostrar(q)
+		await get_tree().process_frame
+	di.cerrar()
+	exige.call(abre and not get_tree().paused, "el diario se abre y se cierra (%d salas en el mapa)" % di.visitadas.size())
+	prueba_viva = false
+	print("GW defensa: %s" % ("sin fallos" if mal.is_empty() else "FALLOS " + str(mal)))
+	return mal.is_empty()
 
 ## La partida de principio a fin sin nadie jugando: objetivos y capítulos en orden, el golpe, la captura y la cuerda,
 ## los escondites y la respiración, la sangre, guardar y cargar, Maya, la madre suelta, el ritual y los cuatro finales.

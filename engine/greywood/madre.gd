@@ -412,6 +412,9 @@ func _andar(p: Vector3, v: float, delta: float) -> void:
 				continue
 			var c: Vector3 = juego.puertas.centro(dd)
 			if absf(c.y - global_position.y - 1.1) < 1.2 and Vector2(c.x - q.x, c.z - q.y).length() < 1.3:
+				if dd.has("bloqueo") and juego.get("bloqueos") != null:
+					juego.bloqueos.porrazo(dd, 99)     # a ella un mueble no la para
+					continue
 				juego.puertas.abrir(dd, true, global_position)
 
 func _humo_crear() -> void:

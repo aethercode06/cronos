@@ -245,6 +245,8 @@ const DETALLES := {
 	"o_foto_rota": "Detrás de la foto hay una fecha (1902) y una lista de nombres. El último está tachado con fuerza.",
 }
 var examinando := false
+var ultimo_lanzado: RigidBody3D = null     # armas.gd mira si le da a Damian
+var t_lanzado := 0
 var _ex_luz: OmniLight3D = null
 var _ex_attr: CameraAttributes = null
 var _ex_giro := Vector2.ZERO
@@ -372,6 +374,8 @@ func soltar(lanzar: bool) -> void:
 		rb.linear_velocity = f * v + Vector3(0, 1.2, 0)
 		rb.angular_velocity = Vector3(randf_range(-6, 6), randf_range(-4, 4), randf_range(-6, 6))
 		lanzados += 1
+		ultimo_lanzado = rb
+		t_lanzado = Time.get_ticks_msec()
 	else:
 		rb.linear_velocity *= 0.3
 

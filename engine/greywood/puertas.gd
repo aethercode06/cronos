@@ -230,6 +230,10 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.6)
 		juego.aviso("La losa no se mueve. No va a dejarme salir.")
 		return
+	if d.has("bloqueo"):
+		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.9)
+		juego.aviso("Está bloqueada con un mueble.")
+		return
 	if not d["abierta"]:
 		var c: Dictionary = d["cerrojo"]
 		if not c.is_empty() and not bool(d.get("libre", false)):

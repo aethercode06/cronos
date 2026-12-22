@@ -34,7 +34,7 @@ const ESCALA := 0.4655
 const MANGO_HACHA := Vector3(-4.0, 0.5, -3.8)
 ## cada arma: qué parte del largo (desde el extremo del mango) queda en el puño, y si va del revés
 const AGARRE := {"cuchillo": {"agarre": 0.18}, "martillo": {"agarre": 0.2, "invertir": true}, "atizador": {"agarre": 0.12},
-	"palanca": {"agarre": 0.12}, "escopeta": {"agarre": 0.3}, "hacha": {"agarre": 0.14}}
+	"palanca": {"agarre": 0.12}, "escopeta": {"agarre": 0.3}, "hacha": {"agarre": 0.14}, "machete": {"agarre": 0.12, "invertir": true}}
 const ANIM := {"reposo": "Tomahawk_IDLE", "andar": "Tomahawk_WALK", "correr": "Tomahawk_RUN",
 	"golpe": "Tomahawk_ATK1(hit)", "golpe2": "Tomahawk_ATK2(hit)"}
 

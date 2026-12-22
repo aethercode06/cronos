@@ -8,7 +8,7 @@ class_name GwDamian
 ## lleva partida.gd. En los escondites no le ve, salvo si le vio meterse; pero aprende: los que Evan repite los revisa,
 ## y delante de uno escucha (hay que contener la respiración). También sigue las gotas de sangre.
 
-enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE, GOLPE, CIEGO, REVISA }
+enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE, GOLPE, CIEGO, REVISA, FUERA, ROMPE, RETIRA }
 
 const ANDA := 1.55
 const INVESTIGA_V := 2.3
@@ -65,6 +65,16 @@ var _t_ciego := 0.0
 var _t_sangre := 0.0
 var _t_descanso := 0.0
 var _t_revisa := 0.0
+## Le han dado: aturdido de pie («golpe»), en el suelo («caido»), con el pie en un cepo («cepo») o electrocutado
+## («chispa»). Suma heridas; con bastantes se retira a curarse y tarda en volver (cada vez menos).
+var fuera_modo := ""
+var _t_fuera := 0.0
+var heridas := 0.0
+var retiradas := 0
+var _puerta := {}            # la que está intentando tirar
+var _t_golpe_puerta := 0.0
+var _porrazos := 0
+var inmune := 0.0
 var _revisado := false
 
 func construir(datos: Dictionary, j: Node) -> void:
@@ -145,6 +155,9 @@ func construir(datos: Dictionary, j: Node) -> void:
 
 func _dormir() -> void:
 	estado = S.DORMIDO
+	if model:
+		model.rotation.x = 0.0
+		model.position = Vector3.ZERO
 	visible = false
 	global_position = Vector3(0, -40, 0)
 	set_physics_process(false)
@@ -239,8 +252,11 @@ func _habitos(delta: float) -> void:
 var t_reloj := 0.0
 
 func _poner(e: S) -> void:
+	if e == S.ROMPE:
+		_persiguiendo = estado == S.PERSIGUE
 	estado = e
 	t_estado = 0.0
+	_t_invest = 14.0
 	t_atasco = 0.0
 	match e:
 		S.PERSIGUE:
@@ -304,6 +320,7 @@ func _physics_process(delta: float) -> void:
 		return
 	t_estado += delta
 	t_reloj += delta
+	inmune = maxf(0.0, inmune - delta)
 	var pl: AetherPlayerFP = juego.player
 	if estado != S.PATRULLA and not tarea.is_empty():
 		tarea = {}
@@ -311,7 +328,7 @@ func _physics_process(delta: float) -> void:
 	if estado in [S.PATRULLA, S.VUELVE]:
 		_habitos(delta)
 	var escondido: bool = juego.historia != null and not juego.historia.escondido.is_empty()
-	le_ve = not escondido and _ve_a_evan()
+	le_ve = not escondido and not estado in [S.FUERA, S.RETIRA] and _ve_a_evan()
 	var pj := pl.global_position
 	match estado:
 		S.PATRULLA:
@@ -340,7 +357,7 @@ func _physics_process(delta: float) -> void:
 			if le_ve:
 				visto = pj
 				_poner(S.PERSIGUE)
-			elif _ir(objetivo, INVESTIGA_V, delta) or t_estado > 14.0:
+			elif _ir(objetivo, INVESTIGA_V, delta) or t_estado > _t_invest:
 				_animar("buscar")
 				velocity = Vector3.ZERO
 				if escondido and not _revisado and _toca_revisar():
@@ -349,7 +366,7 @@ func _physics_process(delta: float) -> void:
 					pass
 				elif t_estado > 5.0 and _llego(objetivo):
 					_poner(S.VUELVE)
-				elif t_estado > 14.0:
+				elif t_estado > _t_invest:
 					_poner(S.VUELVE)
 		S.PERSIGUE:
 			if le_ve:
@@ -403,6 +420,19 @@ func _physics_process(delta: float) -> void:
 				objetivo = visto
 				_revisado = false
 				_poner(S.INVESTIGA)
+		S.FUERA:
+			velocity = Vector3.ZERO
+			_t_fuera -= delta
+			if fuera_modo == "chispa":
+				model.position = Vector3(_rng.randf_range(-0.025, 0.025), 0, _rng.randf_range(-0.025, 0.025))
+			if _t_fuera <= 0.0:
+				_levantarse()
+		S.ROMPE:
+			_romper_puerta(delta)
+		S.RETIRA:
+			var lejos: Vector3 = objetivo
+			if (_ir(lejos, INVESTIGA_V, delta) or t_estado > 9.0) and not _me_ve_evan() or t_estado > 16.0:
+				descansar([70.0, 55.0, 42.0, 35.0][mini(retiradas - 1, 3)])
 		S.REVISA:
 			_revisar_escondite(delta, escondido)
 		S.VUELVE:
@@ -468,6 +498,9 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 	var falta := absf(wrapf(yaw + PI - rotation.y, -PI, PI))
 	rotation.y = lerp_angle(rotation.y, yaw + PI, minf(1.0, delta * (9.0 if v >= CORRE else 5.0)))
 	_abrir_puertas(dir)
+	if estado == S.ROMPE:
+		velocity = Vector3.ZERO
+		return false
 	# al girar mucho, frena (no patina de lado)
 	var vv := v * lerpf(1.0, 0.35, clampf((falta - 0.6) / 1.6, 0.0, 1.0))
 	var paso := minf(vv * delta, d.length())
@@ -500,6 +533,16 @@ func _abrir_puertas(dir: Vector3) -> void:
 		var v := c - global_position
 		v.y = 0.0
 		if v.length() < 1.35 and v.normalized().dot(dir) > 0.3:
+			# bloqueada con un mueble: hay que tirarla (paseando, da media vuelta)
+			if dd.has("bloqueo"):
+				if estado == S.RETIRA:
+					t_estado = 99.0
+					return
+				_puerta = dd
+				_porrazos = 0
+				_t_golpe_puerta = 0.5
+				_poner(S.ROMPE)
+				return
 			dd["libre"] = true
 			juego.puertas.abrir(dd, true, global_position)
 			if estado == S.PERSIGUE:
@@ -568,7 +611,7 @@ func oir_ruido(p: Vector3, fuerza: float) -> void:
 	oir(p, fuerza)
 
 func oir(p: Vector3, fuerza: float) -> void:
-	if estado in [S.DORMIDO, S.PERSIGUE, S.GOLPE, S.CIEGO]:
+	if estado in [S.DORMIDO, S.PERSIGUE, S.GOLPE, S.CIEGO, S.FUERA, S.ROMPE, S.RETIRA]:
 		return
 	if absf(p.y - global_position.y) > 3.0:
 		return
@@ -590,6 +633,95 @@ func _sacar() -> void:
 	vio_esconderse = false
 	_poner(S.GOLPE)
 	t_estado = 0.25
+
+## Un golpe, un tiro, una trampa. modo: golpe | caido | cepo | chispa. Devuelve false si no le afecta.
+func herir(modo: String, t: float, dano: float) -> bool:
+	if estado in [S.DORMIDO, S.RETIRA] or inmune > 0.0:
+		return false
+	# ya aturdido, otro golpe duele pero no le deja clavado para siempre: con bastante, se levanta y se va
+	if estado == S.FUERA and modo == "golpe":
+		heridas += dano * 0.6
+		if heridas >= 3.0 + retiradas:
+			_t_fuera = minf(_t_fuera, 0.25)
+		return true
+	heridas += dano
+	fuera_modo = modo
+	_t_fuera = t
+	tarea = {}
+	_musica_obj = -60.0
+	vio_esconderse = false
+	_poner(S.FUERA)
+	_cur = ""
+	_animar("dolor", 1.0 if modo != "chispa" else 2.4)
+	ZarekSonido.en(self, "damian_rugido" if dano >= 1.0 else "damian_gruñe", global_position + Vector3(0, 1.6, 0), 3.0, 30.0, 1.15)
+	if modo == "caido":
+		var tw := create_tween()
+		tw.tween_property(model, "rotation:x", -PI * 0.5, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(model, "position:y", 0.16, 0.45)
+		tw.tween_callback(func(): ZarekSonido.en(self, "impacto_mueble", global_position + Vector3(0, 0.2, 0), 2.0, 26.0, 0.6))
+	return true
+
+func _levantarse() -> void:
+	model.position = Vector3.ZERO
+	if fuera_modo == "caido":
+		# del suelo se levanta despacio
+		fuera_modo = "levanta"
+		_t_fuera = 0.95
+		inmune = 1.4
+		create_tween().tween_property(model, "rotation:x", 0.0, 0.85).set_trans(Tween.TRANS_SINE)
+		ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 0.8, 0), 0.0, 22.0, 0.85)
+		return
+	model.rotation.x = 0.0
+	inmune = maxf(inmune, 0.7)
+	_cur = ""
+	if heridas >= 3.0 + retiradas:
+		_retirarse()
+		return
+	if global_position.distance_to(juego.player.global_position) < 12.0:
+		visto = juego.player.global_position
+	objetivo = visto
+	_revisado = false
+	_poner(S.INVESTIGA)
+
+func _retirarse() -> void:
+	heridas = 0.0
+	retiradas += 1
+	# al punto de su ruta más lejos de Evan
+	var pj: Vector3 = juego.player.global_position
+	var md := -1.0
+	for q in ruta:
+		var dd: float = (q as Vector3).distance_to(pj)
+		if dd > md:
+			md = dd
+			objetivo = q
+	_poner(S.RETIRA)
+	if partida:
+		partida.consejo("retira", "Se va, cojeando. Volverá, y cada vez tardará menos. Aprovecha.")
+
+## Tira la puerta a golpes. Si no te ha visto entrar, prueba un par de veces y se va.
+func _romper_puerta(delta: float) -> void:
+	velocity = Vector3.ZERO
+	if _puerta.is_empty() or not _puerta.has("bloqueo"):
+		if not _puerta.is_empty() and not _puerta["abierta"]:
+			juego.puertas.abrir(_puerta, true, global_position)
+		t_sin_ver = 0.0
+		_poner(S.PERSIGUE)
+		return
+	var c: Vector3 = juego.puertas.centro(_puerta)
+	rotation.y = lerp_angle(rotation.y, atan2(c.x - global_position.x, c.z - global_position.z) + PI, minf(1.0, delta * 6.0))
+	_t_golpe_puerta -= delta
+	if _t_golpe_puerta > 0.0:
+		return
+	_t_golpe_puerta = 1.25
+	_porrazos += 1
+	_cur = ""
+	_animar("attack", 1.4)
+	juego.bloqueos.porrazo(_puerta)
+	if not _persiguiendo and _porrazos >= 2 and _puerta.has("bloqueo"):
+		ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), -2.0, 18.0)
+		_poner(S.VUELVE)
+		dir_ruta = -dir_ruta
+var _persiguiendo := false
 
 ## Se queda sin aparecer un rato (te ha atado, o te ha dejado).
 func descansar(t: float) -> void:
@@ -616,7 +748,7 @@ func entrar_taller() -> void:
 
 ## El flash en la cara.
 func cegar(t: float) -> void:
-	if estado == S.DORMIDO:
+	if estado in [S.DORMIDO, S.FUERA, S.RETIRA]:
 		return
 	_t_ciego = t
 	visto = global_position
@@ -635,6 +767,22 @@ func oir_escondido() -> void:
 		_poner(S.PERSIGUE)
 
 ## ¿Hay gotas de sangre cerca? Las sigue hasta la más nueva.
+## Algo que suena fuerte en cualquier sitio de la casa (una radio, una lámpara que cae): va, aunque sea en otra planta.
+func atraer(p: Vector3) -> void:
+	if estado in [S.DORMIDO, S.PERSIGUE, S.GOLPE, S.CIEGO, S.FUERA, S.ROMPE, S.RETIRA]:
+		return
+	var lv := _planta_de(p.y)
+	if lv != planta:
+		if not rutas.has(lv) or _me_ve_evan():
+			return
+		aparecer(lv)
+	tarea = {}
+	objetivo = p
+	_revisado = false
+	_poner(S.INVESTIGA)
+	_t_invest = 32.0
+var _t_invest := 14.0
+
 func _oler(delta: float) -> bool:
 	_t_sangre -= delta
 	if _t_sangre > 0.0 or partida == null:

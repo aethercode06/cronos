@@ -1,0 +1,487 @@
+extends CanvasLayer
+class_name GwDiario
+## El diario de Evan (botón DIARIO, tecla TAB): para que nunca te sientas perdido. Para el juego mientras se mira.
+## - MISIÓN: qué hay que hacer ahora y por qué, lo que ya está hecho y las pistas que ya se le han ocurrido;
+## - MAPA: se dibuja solo al pisar las salas, planta por planta, con las puertas cerradas en rojo y, cuando Evan ya
+##   ha caído en la cuenta, la sala a la que hay que ir;
+## - NOTAS: todo lo leído;  - COSAS: lo que llevas y para qué sirve.
+## Las pistas: si un paso se atasca, Evan piensa en voz baja una; si sigue atascado, otra que ya lo dice claro.
+
+const PLANTAS := [["2", "3.ª planta"], ["1", "2.ª planta"], ["0", "1.ª planta"], ["-1", "Sótano"], ["-2", "Cámaras"]]
+const CORTO := {"Vestíbulo y escalera principal": "Vestíbulo", "Pasillo de la segunda planta": "Pasillo", "Pasillo de la tercera planta": "Pasillo", "Antigua habitación de Damian": "Cuarto de Damian",
+	"Habitación cerrada de la torre": "Torre", "Dormitorio de invitados": "Dormitorio de invitados", "Habitación de los padres": "Cuarto de los padres", "Cámara central del sello": "El sello",
+	"Galería de los ritualistas": "Galería", "Cámara de las ofrendas": "Ofrendas", "Cámara de los nombres": "Nombres", "Túnel de los ritualistas": "Túnel", "Zona de mantenimiento": "Mantenimiento",
+	"Zona de contención": "Contención", "Taller de Damian": "Taller", "Acceso al sótano": "Bajada", "Baño de los padres": "Baño", "Pasillo del sótano": "Pasillo", "Escalera antigua": "Escalera", "Pasadizo oculto": "Pasadizo"}
+
+## Cada paso: [frase, por qué, primera pista, segunda pista (clara), planta, sala]
+const PASOS := {
+	"coche": ["El coche de Maya está cerca de la casa. Búscalo antes de entrar", "Vino en su coche. Si está aquí, habrá dejado algo.", "«El camino rodea la casa por la derecha. Su coche tiene que estar por ahí».", "«Está al este de la casa. Abro la puerta y registro el asiento».", "", ""],
+	"entrar": ["Entra en la casa", "La última señal del móvil de Maya salía de aquí dentro.", "«La puerta principal está al final del camino, bajo el porche».", "«Subo los escalones del porche y empujo la puerta doble».", "0", "Vestíbulo y escalera principal"],
+	"buscar": ["La luz venía de la segunda planta. Encuentra a Maya", "Desde fuera se veía una vela en una ventana de arriba.", "«La vela estaba a la derecha de la casa, mirando desde el camino. Segunda planta».", "«Subo la escalera del vestíbulo y sigo el pasillo este hasta la puerta con chapa».", "1", "Pasillo este"],
+	"retrato": ["Falta la llave de Maya. El retrato familiar del salón tiene algo raro", "La puerta de Maya tiene candado. En esta casa las llaves no se pierden: se esconden.", "«En el retrato hay un reloj detrás de la familia. Y una placa debajo».", "«Está colgado en el salón, al lado del arco que da al vestíbulo. Lo miro de cerca y leo la placa».", "0", "Salón"],
+	"reloj": ["«A las cuatro en punto, siempre juntos». El reloj de pie del vestíbulo", "La placa del retrato habla de una hora, y el reloj del cuadro está en el vestíbulo.", "«El reloj de pie sigue ahí, parado en otra hora».", "«Muevo las agujas del reloj de pie del vestíbulo hasta que marque las cuatro».", "0", "Vestíbulo y escalera principal"],
+	"despacho": ["Registra el despacho del padre, en la primera planta", "La llave del reloj es la del padre. Su despacho está cerrado.", "«Se entra por el salón. Algo tuvo que dejar en su mesa».", "«En el despacho hay una llave con una etiqueta que pone Torre, y unos documentos. Están sobre el escritorio».", "0", "Oficina del padre"],
+	"torre": ["Sube a la torre: tercera planta, al fondo de la buhardilla", "La nota decía que la llave de Maya está en la torre, con las fotos.", "«La escalera estrecha del pasillo de la segunda planta sube a la buhardilla».", "«Cruzo la buhardilla hasta la puerta de la torre. La llave de Maya está con las fotos».", "2", "Habitación cerrada de la torre"],
+	"maya": ["Saca a Maya: segunda planta, pasillo este", "Tienes su llave.", "«Su puerta es la que tiene chapa y candado».", "«Segunda planta, pasillo este, la puerta del sur. Abro y la suelto».", "1", "Dormitorio de invitados"],
+	"taller": ["La madre anda suelta. Busca en el taller de Damian, en el sótano, cómo llegar a su celda", "Para cerrar el sello hace falta algo que ella llevara encima. Estaba encadenada en el sótano.", "«Damian guarda las llaves que usa a diario en su taller».", "«Sótano, la sala grande del noreste, encima del banco de trabajo: una llave pequeña de candado».", "-1", "Taller de Damian"],
+	"cuarto_damian": ["Abre el candado del cuarto de Damian, en la segunda planta", "La llave pequeña es de un candado nuevo.", "«Había un candado nuevo en una puerta vieja, arriba».", "«Segunda planta, al fondo del pasillo a la izquierda. Dentro hay una llave oxidada en el escritorio».", "1", "Antigua habitación de Damian"],
+	"cerrada": ["La llave oxidada abre una habitación cerrada de la tercera planta", "Damian la usa a menudo: el óxido está rayado.", "«En la tercera planta hay una puerta cerrada que huele agrio, pasada la zona de mantenimiento».", "«Tercera planta, al este. Sobre la silla está la llave de la contención».", "2", "Habitación cerrada"],
+	"contencion": ["Entra donde estaba encadenada, en el sótano: necesitas algo suyo", "«Algo que haya llevado encima el que está poseído».", "«La puerta de hierro del pasillo del sótano».", "«Zona de contención: miro las cadenas de la pared del fondo».", "-1", "Zona de contención"],
+	"registros": ["El procedimiento del sello está en el archivo, en la tercera planta", "Maya lo vio: ahí explica cómo volver a cerrarlo.", "«El archivo está en la tercera planta, encima de la puerta principal».", "«Sobre la mesa del archivo hay un libro grande. Lo leo».", "2", "Archivo"],
+	"camara": ["Hará falta luz: la cámara de Maya, en su coche", "A ella la luz le duele, y el sello pide luz al final.", "«Maya dijo que la dejó en su coche».", "«Fuera, al este de la casa. Registro el asiento de su coche».", "", ""],
+	"bajar": ["Baja a las cámaras: detrás de la estantería del pasillo del sótano", "Los ritualistas cerraron esto desde abajo.", "«Hay que tirar del tomo rojo de la balda de abajo».", "«Al final del pasillo del sótano, la estantería gira. Detrás hay una escalera antigua».", "-1", "Pasillo del sótano"],
+	"ofrenda": ["Lleva el colgante a la cámara de las ofrendas", "Primera parte del procedimiento.", "«La cámara de la izquierda, la del altar».", "«Pongo el colgante de la madre en el hueco del altar».", "-2", "Cámara de las ofrendas"],
+	"nombre": ["Encuentra el apellido en la cámara de los nombres", "Segunda parte: el nombre de la sangre que guarda la casa.", "«La cámara de la derecha tiene cientos de nombres. Busco el de la familia».", "«Toco las piedras del fondo: GREYWOOD».", "-2", "Cámara de los nombres"],
+	"sello": ["Abre la puerta del sello", "La ofrenda y el nombre están en su sitio.", "«Al fondo de la galería. Antes convendría fijarse en las paredes de la antecámara con el flash».", "«La losa del final de la galería ya se abre. El orden de dentro: ofrenda, nombre, luz».", "-2", "Cámara central del sello"],
+	"preso": ["Suéltate antes de que vuelva", "Te ha atado en su taller.", "«La cuerda cede si tiro sin parar».", "«Toco USAR una y otra vez».", "-1", "Taller de Damian"],
+}
+## Los pasos grandes, en orden, para ver lo que ya está hecho.
+const HECHOS := [["entrar", "Entrar en la casa de los Greywood"], ["retrato", "Dar con la llave del padre"], ["despacho", "Registrar el despacho"], ["torre", "Encontrar la llave de Maya en la torre"], ["maya", "Sacar a Maya"],
+	["contencion", "Conseguir algo que llevara la madre"], ["registros", "Leer el procedimiento del sello"], ["bajar", "Bajar a las cámaras"], ["sello", "Cerrar el sello"]]
+
+const PARA_QUE := {"cámara de Maya": "el flash ciega a Damian, echa a la madre y enseña lo que no se ve", "colgante de la madre": "lo llevaba ella: sirve de ofrenda", "llave del padre": "abre su despacho, junto al salón",
+	"llave de la torre": "abre la torre, en la tercera planta", "llave de Maya": "abre su puerta, segunda planta, pasillo este", "llave del candado": "abre el cuarto de Damian, segunda planta",
+	"llave oxidada": "abre una habitación cerrada de la tercera planta", "llave de la contención": "abre la puerta de hierro del sótano"}
+
+var juego: Node3D
+var partida: GwPartida
+var abierto := false
+var visitadas := {}         # "lv|sala" -> true
+var paso := ""
+var t_paso := 0.0
+var pistas := {}            # paso -> cuántas se le han ocurrido (0-2)
+var pestana := "mision"
+var planta := "0"
+var nota := ""
+var _raiz: Control
+var _cuerpo: Control
+var _mapa: Control
+var _t := 0.0
+var _t_rev := 0.0
+var _boton: Button
+
+func construir(j: Node3D, p: GwPartida) -> void:
+	juego = j
+	partida = p
+	layer = 65
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_raiz = Control.new()
+	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_raiz.mouse_filter = Control.MOUSE_FILTER_STOP
+	_raiz.visible = false
+	add_child(_raiz)
+	_boton = Button.new()
+	_boton.text = "DIARIO"
+	_boton.add_theme_font_size_override("font_size", 19)
+	_boton.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_boton.offset_left = -206
+	_boton.offset_right = -96
+	_boton.offset_top = 14
+	_boton.offset_bottom = 66
+	_boton.modulate.a = 0.6
+	_boton.visible = false
+	_boton.pressed.connect(abrir)
+	add_child(_boton)
+
+# ================================================================================================== el paso y sus pistas
+## Lo llama partida.gd cada 0,3 s con el paso en el que está.
+func revisar(id: String, dt: float) -> void:
+	var sala: String = juego.lbl_sala.text.get_slice(" · ", 0)
+	for s in juego.datos.get("suelos", []):
+		if String(s["n"]) == sala:
+			visitadas["%s|%s" % [String(s["lv"]), sala]] = true
+	if id != paso:
+		paso = id
+		t_paso = 0.0
+		return
+	var dm: GwDamian = juego.damian
+	if dm and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE, GwDamian.S.ROMPE] or partida.preso or not juego.historia.escondido.is_empty():
+		return
+	t_paso += dt
+	var n := int(pistas.get(id, 0))
+	var k: float = [0.75, 1.0, 1.4, 1.8][partida.dif]
+	if n == 0 and t_paso > 150.0 * k or n == 1 and t_paso > 330.0 * k:
+		dar_pista(id)
+
+func dar_pista(id: String) -> void:
+	if not PASOS.has(id):
+		return
+	var n := int(pistas.get(id, 0))
+	if n >= 2:
+		return
+	pistas[id] = n + 1
+	juego.aviso(String(PASOS[id][2 + n]))
+	if n == 1:
+		_boton.modulate = Color(1.0, 0.85, 0.5, 1.0)     # el mapa ya marca la sala
+	partida.consejo("diario", "En el DIARIO está todo: la misión, el mapa que vas dibujando y lo que se te va ocurriendo.")
+
+func frase(id: String) -> String:
+	return String(PASOS[id][0]) if PASOS.has(id) else ""
+
+# ================================================================================================== abrir y cerrar
+func boton(v: bool) -> void:
+	_boton.visible = v and not partida.prueba and not partida.explorar
+
+func abrir() -> void:
+	if abierto or not partida.jugando or partida.menu != null or partida.maya.escena or get_tree().paused:
+		return
+	abierto = true
+	layer = 126     # por encima de todos los avisos
+	get_tree().paused = true
+	_boton.modulate = Color(1, 1, 1, 0.6)
+	planta = _planta_de_evan()
+	nota = ""
+	_raiz.visible = true
+	juego.touch.visible = false
+	ZarekSonido.en(juego, "pagina", juego.player.camera.global_position, -10.0, 5.0)
+	mostrar("mision")
+
+func cerrar() -> void:
+	if not abierto:
+		return
+	abierto = false
+	layer = 65
+	_raiz.visible = false
+	get_tree().paused = false
+	juego.touch.visible = true
+
+func _planta_de_evan() -> String:
+	return juego.damian._planta_de(juego.player.global_position.y) if juego.damian else "0"
+
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and (ev as InputEventKey).keycode in [KEY_TAB, KEY_M]:
+		if abierto:
+			cerrar()
+		else:
+			abrir()
+		get_viewport().set_input_as_handled()
+
+const PAPEL := Color(0.8, 0.75, 0.63)
+const TINTA := Color(0.14, 0.1, 0.07)
+const ROJO := Color(0.55, 0.1, 0.07)
+
+func mostrar(p: String) -> void:
+	pestana = p
+	for c in _raiz.get_children():
+		c.queue_free()
+	_mapa = null
+	var f := ColorRect.new()
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.color = Color(0, 0, 0, 0.82)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raiz.add_child(f)
+	var papel := TextureRect.new()
+	papel.texture = load("res://greywood/texturas/papel_diario.jpg")
+	papel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	papel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	papel.offset_left = 60
+	papel.offset_right = -60
+	papel.offset_top = 74
+	papel.offset_bottom = -22
+	papel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raiz.add_child(papel)
+	var fila := HBoxContainer.new()
+	fila.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	fila.offset_left = 60
+	fila.offset_right = -60
+	fila.offset_top = 14
+	fila.offset_bottom = 68
+	fila.add_theme_constant_override("separation", 8)
+	_raiz.add_child(fila)
+	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["notas", "NOTAS"], ["cosas", "COSAS"]]:
+		var b := _pest(q[1], q[0] == p)
+		b.pressed.connect(func(): nota = ""; mostrar(q[0]))
+		fila.add_child(b)
+	var hueco := Control.new()
+	hueco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fila.add_child(hueco)
+	var x := _pest("CERRAR", false)
+	x.pressed.connect(cerrar)
+	fila.add_child(x)
+	_cuerpo = Control.new()
+	_cuerpo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cuerpo.offset_left = 28
+	_cuerpo.offset_right = -28
+	_cuerpo.offset_top = 18
+	_cuerpo.offset_bottom = -14
+	_cuerpo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	papel.add_child(_cuerpo)
+	match p:
+		"mision":
+			_mision()
+		"mapa":
+			_pon_mapa()
+		"notas":
+			_notas()
+		"cosas":
+			_cosas()
+
+func _pest(t: String, activa: bool, tam := 24) -> Button:
+	var b := Button.new()
+	b.text = t
+	b.add_theme_font_size_override("font_size", tam)
+	b.custom_minimum_size = Vector2(136, 54)
+	var st := StyleBoxFlat.new()
+	st.bg_color = PAPEL if activa else Color(0.2, 0.17, 0.13)
+	st.set_content_margin_all(8)
+	for e in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(e, st)
+	for e in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(e, TINTA if activa else Color(0.8, 0.75, 0.63))
+	return b
+
+func _lista() -> VBoxContainer:
+	var s := ScrollContainer.new()
+	s.set_anchors_preset(Control.PRESET_FULL_RECT)
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_cuerpo.add_child(s)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 7)
+	s.add_child(v)
+	return v
+
+func _txt(v: Control, t: String, tam := 19, col := TINTA) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_theme_font_size_override("font_size", int(tam * 1.3))
+	l.add_theme_color_override("font_color", col)
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	v.add_child(l)
+	return l
+
+# ================================================================================================== las páginas
+func _mision() -> void:
+	var v := _lista()
+	_txt(v, "Capítulo %d · %s" % [partida.cap, GwPartida.CAPITULOS[partida.cap].capitalize()], 16, Color(0.4, 0.3, 0.2))
+	var r: Dictionary = {}
+	if partida.ritual.estado >= 1:
+		_txt(v, partida.ritual.objetivo(), 27)
+	elif PASOS.has(paso):
+		_txt(v, String(PASOS[paso][0]), 27)
+		_txt(v, String(PASOS[paso][1]), 19, Color(0.25, 0.19, 0.13))
+		var n := int(pistas.get(paso, 0))
+		for i in n:
+			_txt(v, String(PASOS[paso][2 + i]), 19, ROJO)
+		if n < 2:
+			var b := _pest("PENSAR UNA PISTA", false, 18)
+			b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			b.pressed.connect(func(): dar_pista(paso); mostrar("mision"))
+			v.add_child(b)
+		elif String(PASOS[paso][4]) != "":
+			_txt(v, "Está marcado en el mapa.", 17, Color(0.4, 0.3, 0.2))
+	var hechos := hechos()
+	var l := PackedStringArray()
+	for h in HECHOS:
+		if h[0] in hechos:
+			l.append("✓ " + String(h[1]))
+	if not l.is_empty():
+		_txt(v, "", 8)
+		_txt(v, "Hecho", 16, Color(0.4, 0.3, 0.2))
+		_txt(v, "\n".join(l), 18, Color(0.3, 0.26, 0.2))
+
+func hechos() -> Array:
+	var h: GwHistoria = juego.historia
+	var r := []
+	if partida._entro:
+		r.append("entrar")
+	if h.tiene("llave del padre"):
+		r.append("retrato")
+	if h.tiene("llave de la torre"):
+		r.append("despacho")
+	if h.tiene("llave de Maya"):
+		r.append("torre")
+	if partida.maya_libre:
+		r.append("maya")
+	if h.tiene("colgante de la madre") or h.marcado("elemento1"):
+		r.append("contencion")
+	if h.marcado("registros"):
+		r.append("registros")
+	if partida.cap >= 7:
+		r.append("bajar")
+	return r
+
+func _notas() -> void:
+	var h: GwHistoria = juego.historia
+	if nota != "":
+		var n: Array = h.NOTAS[nota] if h.NOTAS.has(nota) else h.extra_notas.get(nota, [])
+		var v := _lista()
+		var b := _pest("‹ TODAS", false, 17)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.pressed.connect(func(): nota = ""; mostrar("notas"))
+		v.add_child(b)
+		if not n.is_empty():
+			_txt(v, String(n[0]), 25)
+			_txt(v, String(n[1]), 19)
+		return
+	var v := _lista()
+	if h.leidas.is_empty():
+		_txt(v, "Todavía no has leído nada.", 19)
+	for id in h.leidas:
+		var n: Array = h.NOTAS[id] if h.NOTAS.has(id) else h.extra_notas.get(id, [])
+		if n.is_empty():
+			continue
+		var b := _pest(String(n[0]), false, 18)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(func(): nota = String(id); mostrar("notas"))
+		v.add_child(b)
+
+func _cosas() -> void:
+	var v := _lista()
+	var h: GwHistoria = juego.historia
+	for c in h.llevo:
+		_txt(v, "%s: %s." % [String(c).left(1).to_upper() + String(c).substr(1), PARA_QUE.get(c, "algo abrirá")], 20)
+	var a: GwArmas = partida.armas
+	if a.cuerpo != "":
+		_txt(v, "%s: para a Damian un momento. Cansa." % a.cuerpo.capitalize(), 20)
+	if a.revolver:
+		_txt(v, "Revólver: %d %s. Lo tumba, y lo oye toda la casa." % [a.balas, "bala" if a.balas == 1 else "balas"], 20)
+	elif a.balas > 0:
+		_txt(v, "Balas: %d, pero nada con qué dispararlas." % a.balas, 20)
+	if partida.vendas > 0:
+		_txt(v, "Vendas: %d. Paran la sangre y curan." % partida.vendas, 20)
+	var t: GwTrampas = partida.trampas
+	if int(t.llevo["cepo"]) > 0:
+		_txt(v, "Cepos: %d. Mira al suelo y toca PONER." % int(t.llevo["cepo"]), 20)
+	if int(t.llevo["latas"]) > 0:
+		_txt(v, "Latas con cordel: %d. Se atan en una puerta abierta." % int(t.llevo["latas"]), 20)
+	if v.get_child_count() == 0:
+		_txt(v, "Nada en los bolsillos.", 20)
+	_txt(v, "", 6)
+	_txt(v, "Contra Damian", 16, Color(0.4, 0.3, 0.2))
+	_txt(v, "No se le mata: se le para. Con unas cuantas heridas se va un rato. Lánzale cosas, bloquea las puertas con muebles, llévale con la radio a donde quieras, suelta una lámpara cuando pase por debajo, o moja el suelo de la cocina y tira el cable pelado.", 18, Color(0.25, 0.19, 0.13))
+	if partida.maya_libre:
+		_txt(v, "Contra la madre", 16, Color(0.4, 0.3, 0.2))
+		_txt(v, "Solo la luz. La linterna en la cara un par de segundos, o el flash.", 18, Color(0.25, 0.19, 0.13))
+
+# ================================================================================================== el mapa
+func _pon_mapa() -> void:
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	col.offset_right = 150
+	col.add_theme_constant_override("separation", 6)
+	_cuerpo.add_child(col)
+	for p in PLANTAS:
+		var alguna := visitadas.keys().any(func(k): return String(k).begins_with(String(p[0]) + "|"))
+		if not alguna and _marca_lv() != String(p[0]):
+			continue
+		var b := _pest(String(p[1]), false, 17)
+		if String(p[0]) == planta:
+			var st := StyleBoxFlat.new()
+			st.bg_color = Color(0.45, 0.33, 0.2)
+			st.set_content_margin_all(8)
+			for e in ["normal", "hover", "pressed", "focus"]:
+				b.add_theme_stylebox_override(e, st)
+		b.pressed.connect(func(): planta = String(p[0]); mostrar("mapa"))
+		col.add_child(b)
+	_txt(col, "● tú\n— puerta\n▬ cerrada\n◎ adonde ir", 15, Color(0.3, 0.24, 0.17))
+	_mapa = Control.new()
+	_mapa.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mapa.offset_left = 165
+	_mapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mapa.draw.connect(_dibujar)
+	_cuerpo.add_child(_mapa)
+
+func _marca_lv() -> String:
+	return String(PASOS[paso][4]) if PASOS.has(paso) and int(pistas.get(paso, 0)) >= 2 else "x"
+
+func _process(delta: float) -> void:
+	_t += delta
+	if abierto and _mapa and is_instance_valid(_mapa):
+		_mapa.queue_redraw()
+
+func _dibujar() -> void:
+	var salas: Array = []
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for s in juego.datos.get("suelos", []):
+		if String(s["lv"]) != planta or bool(s.get("ext", false)):
+			continue
+		var pg := PackedVector2Array()
+		for q in s["p"]:
+			var v := Vector2(float(q[0]), float(q[1]))
+			pg.append(v)
+			lo = lo.min(v)
+			hi = hi.max(v)
+		salas.append([String(s["n"]), pg])
+	if salas.is_empty():
+		return
+	# el norte arriba (−z)
+	var tam := hi - lo
+	var e := minf(_mapa.size.x / tam.x, _mapa.size.y / tam.y) * 0.97
+	var o := (_mapa.size - tam * e) * 0.5 - lo * e
+	var fuente := _mapa.get_theme_default_font()
+	var ida := _marca_lv() == planta
+	var meta := Vector2.INF
+	for s in salas:
+		var vista: bool = visitadas.has("%s|%s" % [planta, s[0]])
+		var pg := PackedVector2Array()
+		var c := Vector2.ZERO
+		var a := Vector2(INF, INF)
+		var b := Vector2(-INF, -INF)
+		for v in s[1]:
+			var q: Vector2 = o + v * e
+			pg.append(q)
+			c += q
+			a = a.min(q)
+			b = b.max(q)
+		c /= pg.size()
+		if ida and s[0] == String(PASOS[paso][5]):
+			meta = c
+		var cierra := pg.duplicate()
+		cierra.append(pg[0])
+		if vista:
+			_mapa.draw_colored_polygon(pg, Color(0.66, 0.58, 0.44, 0.75))
+			_mapa.draw_polyline(cierra, TINTA, 2.5, true)
+			var nom := String(CORTO.get(s[0], s[0]))
+			var ancho := b.x - a.x - 6.0
+			var ts := 15
+			while ts > 9 and fuente.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x > ancho * 1.7:
+				ts -= 1
+			_mapa.draw_multiline_string(fuente, Vector2(a.x + 3.0, c.y - (4.0 if fuente.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x > ancho else -4.0)), nom, HORIZONTAL_ALIGNMENT_CENTER, ancho, ts, 3, TINTA)
+		else:
+			_mapa.draw_polyline(cierra, Color(TINTA, 0.32), 1.5, true)
+			_mapa.draw_string(fuente, c + Vector2(-4, 5), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(TINTA, 0.45))
+	# puertas de lo que ya conoces
+	for d in juego.puertas.puertas:
+		if String(d["lv"]) != planta:
+			continue
+		if not visitadas.has("%s|%s" % [planta, d["lado_n"]]) and not visitadas.has("%s|%s" % [planta, d["lado_menos_n"]]):
+			continue
+		var cerrada: bool = not (d["cerrojo"] as Dictionary).is_empty() and not bool(d.get("libre", false))
+		if String(d["k"]) == "secreta" and cerrada:
+			continue     # una estantería es una estantería
+		var m := o + Vector2(float(d["m"][0]), float(d["m"][1])) * e
+		var u := Vector2(float(d["u"][0]), float(d["u"][1])) * float(d["w"]) * 0.5 * e
+		_mapa.draw_line(m - u, m + u, PAPEL, 7.0)
+		_mapa.draw_line(m - u, m + u, ROJO if cerrada else Color(0.45, 0.33, 0.2), 6.0 if cerrada else 2.5)
+	# tus trampas
+	for t in partida.trampas.puestas:
+		var tp: Vector3 = t["p"]
+		if juego.damian and juego.damian._planta_de(tp.y + 0.3) == planta:
+			_mapa.draw_string(fuente, o + Vector2(tp.x, tp.z) * e + Vector2(-5, 6), "×", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ROJO)
+	if meta != Vector2.INF:
+		var r := 15.0 + 4.0 * sin(_t * 3.0)
+		_mapa.draw_arc(meta, r, 0, TAU, 32, ROJO, 3.0, true)
+		_mapa.draw_circle(meta, 4.0, ROJO)
+	if _planta_de_evan() == planta:
+		var pj: Vector3 = juego.player.global_position
+		var c := o + Vector2(pj.x, pj.z) * e
+		var yaw: float = juego.player.rotation.y
+		var f := Vector2(-sin(yaw), -cos(yaw))
+		_mapa.draw_colored_polygon(PackedVector2Array([c + f * 17.0, c + f.orthogonal() * 7.0, c - f.orthogonal() * 7.0]), Color(ROJO, 0.55))
+		_mapa.draw_circle(c, 6.5, ROJO)
+
+# ================================================================================================== guardado
+func estado() -> Dictionary:
+	return {"vis": visitadas.keys(), "pistas": pistas.duplicate(), "t": t_paso, "paso": paso}
+
+func aplicar(s: Dictionary) -> void:
+	visitadas.clear()
+	for k in s.get("vis", []):
+		visitadas[String(k)] = true
+	pistas = s.get("pistas", {})
+	paso = String(s.get("paso", ""))
+	t_paso = float(s.get("t", 0.0))

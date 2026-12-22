@@ -3,7 +3,9 @@ extends Node
 func _ready() -> void:
 	var g: Node = load("res://greywood/greywood.tscn").instantiate()
 	add_child(g)
-	for i in 30:
+	while g.get("_carga") != null and is_instance_valid(g.get("_carga")):
+		await get_tree().process_frame
+	for i in 60:
 		await get_tree().process_frame
 	var v := OS.get_environment("GW_PUNTO").split(",")
 	var p := Vector3(float(v[0]), float(v[1]), float(v[2]))

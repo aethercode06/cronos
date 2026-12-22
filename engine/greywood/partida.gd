@@ -53,6 +53,10 @@ var vibracion := true
 var rastro: Array = []       # gotas de sangre: {p, t, lv}
 var maya: GwMaya
 var ritual: GwRitual
+var armas: GwArmas
+var trampas: GwTrampas
+var bloqueos: GwBloqueos
+var diario: GwDiario
 
 var _punto := {}             # último punto de guardado: {p, yaw}
 var _guardar_pend := false
@@ -108,6 +112,23 @@ func construir(j: Node3D) -> void:
 	ritual.name = "Ritual"
 	juego.add_child(ritual)
 	ritual.construir(juego, self)
+	armas = GwArmas.new()
+	armas.name = "Armas"
+	juego.add_child(armas)
+	armas.construir(juego, self)
+	trampas = GwTrampas.new()
+	trampas.name = "Trampas"
+	juego.add_child(trampas)
+	trampas.construir(juego, self)
+	bloqueos = GwBloqueos.new()
+	bloqueos.name = "Bloqueos"
+	juego.add_child(bloqueos)
+	bloqueos.construir(juego, self)
+	juego.bloqueos = bloqueos
+	diario = GwDiario.new()
+	diario.name = "Diario"
+	add_child(diario)
+	diario.construir(juego, self)
 	if prueba:
 		jugando = true
 
@@ -134,46 +155,45 @@ func capitulo(n: int) -> void:
 	cambio_capitulo.emit(n)
 	guardar()
 
-## El siguiente paso, en una frase. Dice dónde mirar, no con una flecha: el juego es encontrarlo.
-func objetivo() -> String:
+## En qué paso está (los textos y las pistas, en diario.gd). Dice dónde mirar, no con una flecha: el juego es encontrarlo.
+func paso() -> String:
 	var h: GwHistoria = juego.historia
 	if explorar or h == null:
 		return ""
 	if preso:
-		return "Suéltate antes de que vuelva"
+		return "preso"
 	if not _entro:
-		return "Entra en la casa" if h.tiene("cámara de Maya") else "El coche de Maya está cerca de la casa. Búscalo antes de entrar"
+		return "entrar" if h.tiene("cámara de Maya") else "coche"
 	if not maya_libre:
 		if h.tiene("llave de Maya"):
-			return "Saca a Maya: segunda planta, pasillo este"
+			return "maya"
 		if h.tiene("llave de la torre"):
-			return "Sube a la torre: tercera planta, al fondo de la buhardilla"
+			return "torre"
 		if h.tiene("llave del padre"):
-			return "Registra el despacho del padre, en la primera planta"
+			return "despacho"
 		if "retrato" in h.leidas:
-			return "«A las cuatro en punto, siempre juntos». El reloj de pie del vestíbulo"
-		return "La luz venía de la segunda planta. Encuentra a Maya" if not h.marcas.get("maya_vista", false) else "Falta la llave de Maya. El retrato familiar, junto al salón, tiene algo raro"
+			return "reloj"
+		return "retrato" if h.marcas.get("maya_vista", false) else "buscar"
 	if ritual.estado >= 1:
-		return ritual.objetivo()
+		return "sello"
 	if not h.marcado("elemento1") and not h.tiene("colgante de la madre"):
 		if h.tiene("llave de la contención"):
-			return "Entra donde estaba encadenada, en el sótano: necesitas algo suyo"
+			return "contencion"
 		if h.tiene("llave oxidada"):
-			return "La llave oxidada abre una habitación cerrada de la tercera planta"
-		if h.tiene("llave del candado"):
-			return "Abre el candado del cuarto de Damian, en la segunda planta"
-		return "La madre anda suelta. Busca en el taller de Damian, en el sótano, cómo llegar a su celda"
+			return "cerrada"
+		return "cuarto_damian" if h.tiene("llave del candado") else "taller"
 	if not h.marcado("registros"):
-		return "El procedimiento del sello está en el archivo, en la tercera planta"
+		return "registros"
 	if not h.tiene("cámara de Maya"):
-		return "Hará falta luz: la cámara de Maya, en su coche"
+		return "camara"
 	if juego.player.global_position.y > -5.0:
-		return "Baja a las cámaras: detrás de la estantería del pasillo del sótano"
+		return "bajar"
 	if not h.marcado("elemento1"):
-		return "Lleva el colgante a la cámara de las ofrendas"
-	if not h.marcado("elemento2"):
-		return "Encuentra el apellido en la cámara de los nombres"
-	return "Abre la puerta del sello"
+		return "ofrenda"
+	return "sello" if h.marcado("elemento2") else "nombre"
+
+func objetivo() -> String:
+	return ritual.objetivo() if ritual.estado >= 1 else diario.frase(paso())
 
 func _revisar() -> void:
 	var h: GwHistoria = juego.historia
@@ -193,6 +213,7 @@ func _revisar() -> void:
 		capitulo(5)
 	if cap < 7 and maya_libre and juego.player.global_position.y < -6.0:
 		capitulo(7)
+	diario.revisar(paso(), 0.3)
 	var o := objetivo()
 	if o != _obj:
 		_obj = o
@@ -255,6 +276,11 @@ func botin() -> bool:
 		_sin_venda = 0
 		_dar_venda("Un rollo de vendas, todavía en su papel. Lo guardas.")
 		return true
+	if _rng.randf() < (0.1 if dif < 2 else 0.05) * (1.6 if armas.revolver else 0.6):
+		armas.balas += 1
+		ZarekSonido.en(juego, "tintineo", juego.player.camera.global_position, -8.0, 5.0)
+		juego.aviso("Una bala suelta, rodando por el cajón.")
+		return true
 	_sin_venda += 1
 	return false
 
@@ -289,6 +315,9 @@ func _gota(p: Vector3) -> void:
 	rastro.append({"p": p, "t": tiempo})
 	if rastro.size() > 60:
 		rastro.pop_front()
+	_mancha(p)
+
+func _mancha(p: Vector3) -> void:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p - Vector3(0, 0.6, 0), 1)
 	var r: Dictionary = juego.get_world_3d().direct_space_state.intersect_ray(q)
 	if r.is_empty():
@@ -367,6 +396,9 @@ func _despertar_taller() -> void:
 	salud = [58.0, 46.0, 38.0][mini(capturas - 1, 2)]
 	sangrando = true
 	_inv = 2.0
+	bloqueos.dejar_de_mirar()
+	var tenia: bool = armas.cuerpo != "" or armas.revolver
+	armas.quitar_todo(_mesa())
 	t_vuelve = [44.0, 33.0, 25.0][mini(capturas - 1, 2)]
 	if juego.damian:
 		juego.damian.descansar(t_vuelve)
@@ -380,8 +412,16 @@ func _despertar_taller() -> void:
 		juego.flash.visible = false
 		_linterna_en_mesa(true)
 		txt = "Otra vez su taller. Más prieto. Y te ha quitado la linterna: está en su mesa."
+	if tenia:
+		txt += " Tus armas están en su mesa."
 	juego.aviso(txt + " Toca USAR muchas veces para soltarte.")
 	ZarekSonido.en(juego, "damian_resp", TALLER + Vector3(-2, 1.6, -3), -2.0, 14.0)
+
+## La tapa de la mesa de su taller.
+func _mesa() -> Vector3:
+	var o := Vector3(8.75, -0.9, -2.7)
+	var r: Dictionary = juego.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o - Vector3(0, 1.6, 0), 1))
+	return Vector3(o.x, float(r["position"].y) if not r.is_empty() else -1.75, o.z)
 
 func _poner_silla(si: bool) -> void:
 	if si and _silla == null:
@@ -591,7 +631,8 @@ func estado_partida() -> Dictionary:
 		"cogidos": GwHistoria.OBJETOS.keys().filter(func(k): return not k in quedan), "llevo": h.llevo.duplicate(), "marcas": h.marcas.duplicate(),
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
-		"corriente": juego.elec.corriente if juego.elec else true}
+		"corriente": juego.elec.corriente if juego.elec else true,
+		"armas": armas.estado(), "trampas": trampas.estado(), "diario": diario.estado()}
 
 func aplicar(s: Dictionary) -> void:
 	var h: GwHistoria = juego.historia
@@ -613,7 +654,6 @@ func aplicar(s: Dictionary) -> void:
 	h.marcas = s.get("marcas", {})
 	h.leidas = Array(s.get("leidas", []))
 	h.extra_notas = s.get("extra", {})
-	h.btn_notas.visible = not h.leidas.is_empty()
 	h._actualizar_llevo()
 	for p in juego.puertas.puertas:
 		var id := String(p["id"])
@@ -643,6 +683,9 @@ func aplicar(s: Dictionary) -> void:
 				for o in c.get("cosas", {}).get("asiento", []):
 					if is_instance_valid(o):
 						(o as Node3D).visible = false
+	armas.aplicar(s.get("armas", {}))
+	trampas.aplicar(s.get("trampas", {}))
+	diario.aplicar(s.get("diario", {}))
 	if maya_libre:
 		maya.irse_ya()
 		if juego.madre:
@@ -723,7 +766,11 @@ func buscar(cam: Camera3D) -> Dictionary:
 	var f := -cam.global_transform.basis.z
 	var mejor := {}
 	var bs := 99.0
+	if bloqueos.mirando:
+		return {}
 	var lista := maya.puntos() + ritual.puntos()
+	if not explorar:
+		lista += armas.puntos() + trampas.puntos()
 	if sin_linterna and _linterna_mesa:
 		lista.append({"k": "linterna", "p": _linterna_mesa.global_position, "txt": "COGER LA LINTERNA", "r": 2.4})
 	for b in _botiquines:
@@ -764,6 +811,10 @@ func usar(o: Dictionary) -> void:
 			maya.usar(o)
 		"ritual":
 			ritual.usar(o)
+		"arma":
+			armas.coger(o["c"])
+		"trampa_coger", "trampa_quitar", "lampara", "grifo", "cable", "radio":
+			trampas.usar(o)
 
 func _preguntar_marcha() -> void:
 	get_tree().paused = true
@@ -827,11 +878,81 @@ func _process(delta: float) -> void:
 		flash()
 	if Input.is_action_just_pressed("pausa") and not prueba:
 		pausa()
+	_acciones(delta)
 	# el objetivo sale al cambiar y vuelve de vez en cuando
 	_t_obj -= delta
 	if _t_obj < -100.0:
 		_t_obj = 7.0
 	_lbl_obj.modulate.a = clampf(_t_obj, 0.0, 1.0) * 0.95
+
+## Atacar, cambiar de arma, poner trampas, bloquear puertas y mirar por la cerradura.
+func _acciones(delta: float) -> void:
+	armas.tick(delta)
+	trampas.tick(delta)
+	bloqueos.tick(delta)
+	diario.boton(menu == null and not maya.escena)
+	var libre: bool = not preso and juego.historia.escondido.is_empty() and not maya.escena
+	var lleva: bool = juego.fisica != null and juego.fisica.llevado != null
+	var to: AetherTouchFP = juego.touch
+	var pega: bool = libre and not lleva and armas.saca != "" and not bloqueos.mirando
+	to.set_visible_button("atacar", pega)
+	if pega:
+		to.set_label("atacar", ("DISPARAR\n%d" % armas.balas) if armas.saca == "revolver" else "ATACAR")
+		if Input.is_action_just_pressed("atacar"):
+			armas.atacar()
+	to.set_visible_button("cambiar", libre and not lleva and (armas.revolver or armas.cuerpo != ""))
+	to.set_label("cambiar", "SACAR" if armas.saca == "" else ("CAMBIAR" if armas.revolver and armas.cuerpo != "" else "GUARDAR"))
+	if libre and Input.is_action_just_pressed("cambiar"):
+		armas.cambiar()
+	var ex: String = bloqueos.opcion() if libre and not lleva else ""
+	to.set_visible_button("extra", ex != "")
+	to.set_label("extra", {"APARTAR EL MUEBLE": "APARTAR", "DEJAR DE MIRAR": "DEJAR"}.get(ex, ex))
+	if ex != "" and Input.is_action_just_pressed("extra"):
+		bloqueos.hacer()
+	var co: Dictionary = trampas.colocable() if libre and not lleva and ex == "" else {}
+	to.set_visible_button("poner", not co.is_empty())
+	if not co.is_empty():
+		to.set_label("poner", "PONER\n" + ("CEPO" if co["k"] == "cepo" else "LATAS"))
+		if Input.is_action_just_pressed("poner"):
+			trampas.poner()
+	_guia_tick(delta)
+
+# ---- los primeros pasos: una frase cada vez, y se va en cuanto lo haces
+var _guia := -1
+var _lbl_guia: Label
+var _gv := {}
+const GUIA := ["Arrastra el dedo por la derecha para mirar", "Pon el dedo en la izquierda y muévelo para andar", "Empuja hasta el borde para correr. Correr hace ruido", "LUZ apaga y enciende la linterna. Sin ella te ven peor",
+	"AGACHAR: más lento, casi sin ruido", "Acércate a las cosas: USAR dice qué puedes hacer con ellas"]
+func _guia_tick(delta: float) -> void:
+	if _guia < 0:
+		return
+	var pl: AetherPlayerFP = juego.player
+	if _gv.is_empty():
+		_gv = {"yaw": pl.rotation.y, "p": pl.global_position, "luz": juego.flash.visible, "t": 0.0, "corre": 0.0, "h": -1.0}
+		_lbl_guia.text = GUIA[_guia]
+	_gv["t"] = float(_gv["t"]) + delta
+	if pl.running:
+		_gv["corre"] = float(_gv["corre"]) + delta
+	var bien := false
+	match _guia:
+		0: bien = absf(wrapf(pl.rotation.y - float(_gv["yaw"]), -PI, PI)) > 0.5
+		1: bien = pl.global_position.distance_to(_gv["p"]) > 3.0
+		2: bien = float(_gv["corre"]) > 0.8
+		3: bien = juego.flash.visible != bool(_gv["luz"])
+		4: bien = pl.crouching
+		5: bien = Input.is_action_just_pressed("usar")
+	if float(_gv["h"]) < 0.0 and (bien and float(_gv["t"]) > 1.2 or float(_gv["t"]) > 22.0):
+		_gv["h"] = 0.0
+	if float(_gv["h"]) >= 0.0:
+		_gv["h"] = float(_gv["h"]) + delta
+	_lbl_guia.modulate.a = minf(clampf(float(_gv["t"]) * 2.0, 0.0, 1.0), clampf(1.0 - maxf(0.0, float(_gv["h"]) * 2.0), 0.0, 1.0))
+	if float(_gv["h"]) > 0.9:
+		_guia += 1
+		_gv = {}
+		if _guia >= GUIA.size():
+			_guia = -1
+			_lbl_guia.modulate.a = 0.0
+			Aether.save.set_value("gw_guia", true)
 
 func _velo_tick(delta: float) -> void:
 	_rojo = maxf(0.0, _rojo - delta * 0.9)
@@ -899,6 +1020,16 @@ void fragment() {
 		l.offset_bottom = l.offset_top + float(par[2])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caja.add_child(l)
+	_lbl_guia = _etiqueta(27, TINTA)
+	_lbl_guia.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_lbl_guia.offset_left = -430
+	_lbl_guia.offset_right = 430
+	_lbl_guia.offset_top = 150
+	_lbl_guia.offset_bottom = 230
+	_lbl_guia.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lbl_guia.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_guia.modulate.a = 0.0
+	capa.add_child(_lbl_guia)
 	_negro = ColorRect.new()
 	_negro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_negro.color = Color(0, 0, 0, 0)
@@ -982,6 +1113,8 @@ func _menu_nuevo(titulo: String, txt := "", pie := "", fondo := 0.8) -> void:
 	juego.touch.visible = false
 	juego.ui.visible = false
 	_btn_pausa.visible = false
+	diario.boton(false)
+	bloqueos.dejar_de_mirar()
 
 func _texto_menu(txt: String, tam: int, col: Color) -> void:
 	var l := _etiqueta(tam, col)
@@ -1083,6 +1216,9 @@ func _empezar() -> void:
 	Aether.save.set_value(CLAVE, {})
 	_arrancar()
 	juego.aviso("Maya lleva tres días sin contestar. La última señal de su móvil venía de esta casa.")
+	if not bool(Aether.save.get_value("gw_guia", false)):
+		_guia = 0
+		_gv = {}
 
 func _continuar() -> void:
 	_negro.color.a = 1.0
@@ -1102,7 +1238,7 @@ func _explorar() -> void:
 	juego.aviso("La casa entera abierta y nadie dentro. En la pausa puedes volver al menú.")
 
 func pausa() -> void:
-	if not jugando or menu != null or maya.escena:
+	if not jugando or menu != null or maya.escena or diario.abierto:
 		return
 	get_tree().paused = true
 	var h: GwHistoria = juego.historia

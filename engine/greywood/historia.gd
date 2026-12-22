@@ -459,7 +459,7 @@ func leer(id: String) -> void:
 		return
 	if not id in leidas:
 		leidas.append(id)
-	btn_notas.visible = true
+	btn_notas.visible = juego.get("partida") == null     # con partida, las notas están en el DIARIO
 	_lbl_titulo.text = String(nota[0])
 	_lbl_texto.text = String(nota[1])
 	panel.visible = true
