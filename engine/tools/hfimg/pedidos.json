@@ -1,26 +1,26 @@
 [
  {
-  "nombre": "gw_retrato_familia",
-  "w": 768,
+  "nombre": "gw_maya_0",
+  "w": 1024,
   "h": 1024,
-  "seed": 1931,
+  "seed": 2611,
   "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "antique victorian oil painting portrait of a stern wealthy family of three posing in a dark wood paneled hallway beside a tall grandfather clock: a severe father in a black frock coat with a moustache, a pale beautiful mother in a high collared dark blue dress with sad eyes, and a thin serious boy of about ten in a dark suit standing in front, muted dark colors, cracked old varnish, craquelure, darkened by age, gloomy, dramatic chiaroscuro lighting, museum quality, the painting fills the whole image edge to edge, no frame"
+  "prompt": "full body realistic photograph of a frightened exhausted 26 year old woman with messy dark brown shoulder length hair, sitting on the floor hugging her knees against her chest, both arms wrapped around her shins, head slightly raised looking forward, wearing a dirty worn dark green jacket, grey t-shirt, dirty blue jeans and old boots, whole figure visible and centered, three quarter front view from slightly above, plain flat light grey background, soft even studio lighting, no shadows, sharp focus, highly detailed, single person"
  },
  {
-  "nombre": "gw_bocetos_mascara",
+  "nombre": "gw_maya_1",
   "w": 1024,
-  "h": 768,
-  "seed": 77,
+  "h": 1024,
+  "seed": 408,
   "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "old yellowed sketchbook pages pinned flat, covered with obsessive pencil and charcoal drawings of a crude handmade horror mask made of stitched leather and burlap, front view and side view studies, measurements and arrows, scribbled notes in messy handwriting, smudges, coffee stains, torn edges, creepy, realistic photo of paper, top down view, the paper fills the whole image edge to edge"
+  "prompt": "full body realistic photograph of a frightened exhausted 26 year old woman with messy dark brown shoulder length hair, sitting on the floor hugging her knees against her chest, both arms wrapped around her shins, head slightly raised looking forward, wearing a dirty worn dark green jacket, grey t-shirt, dirty blue jeans and old boots, whole figure visible and centered, three quarter front view from slightly above, plain flat light grey background, soft even studio lighting, no shadows, sharp focus, highly detailed, single person"
  },
  {
-  "nombre": "gw_fotos_maya",
+  "nombre": "gw_maya_2",
   "w": 1024,
-  "h": 768,
-  "seed": 523,
+  "h": 1024,
+  "seed": 93,
   "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "a dozen old instant polaroid photographs pinned on a dark stained wooden wall, all secretly taken from far away of the same young woman with dark hair and a green jacket: walking alone by a forest road, getting out of a car, looking at an old house, through a window at night, some photos circled in red marker, handwritten dates, stalker wall, harsh flash, realistic photograph, highly detailed, the wall fills the entire frame"
+  "prompt": "full body realistic photograph of a frightened exhausted 26 year old woman with messy dark brown shoulder length hair, sitting on the floor hugging her knees against her chest, both arms wrapped around her shins, head slightly raised looking forward, wearing a dirty worn dark green jacket, grey t-shirt, dirty blue jeans and old boots, whole figure visible and centered, three quarter front view from slightly above, plain flat light grey background, soft even studio lighting, no shadows, sharp focus, highly detailed, single person"
  }
 ]
