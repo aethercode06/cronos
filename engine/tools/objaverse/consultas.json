@@ -1,12 +1,12 @@
 {
- "_nota": "GREYWOOD: casa llena y baños (dic 2026)",
- "lavabo": {
+ "_nota": "GREYWOOD: Maya (mujer joven vestida, a ser posible sentada o encogida)",
+ "mujer_sentada": {
   "k": [
-   "pedestal sink",
-   "old bathroom sink",
-   "vintage sink",
-   "dirty sink",
-   "bathroom basin"
+   "woman sitting",
+   "sitting woman",
+   "girl sitting floor",
+   "female sitting",
+   "sitting girl"
   ],
   "no": [
    "low poly",
@@ -20,18 +20,36 @@
    "anime",
    "lego",
    "voxel",
-   "roblox"
+   "roblox",
+   "nude",
+   "naked",
+   "sexy",
+   "bikini",
+   "lingerie",
+   "zombie",
+   "nsfw",
+   "statue",
+   "sculpture",
+   "bust",
+   "chibi",
+   "robot",
+   "alien",
+   "elf",
+   "mmd",
+   "vrchat"
   ],
   "n": 20,
-  "max_caras": 60000
+  "max_caras": 90000
  },
- "vater": {
+ "mujer_asustada": {
   "k": [
-   "old toilet",
-   "dirty toilet",
-   "vintage toilet",
-   "victorian toilet",
-   "high tank toilet"
+   "scared woman",
+   "frightened woman",
+   "crying woman",
+   "kneeling woman",
+   "hostage",
+   "prisoner woman",
+   "kidnapped"
   ],
   "no": [
    "low poly",
@@ -45,14 +63,36 @@
    "anime",
    "lego",
    "voxel",
-   "roblox"
+   "roblox",
+   "nude",
+   "naked",
+   "sexy",
+   "bikini",
+   "lingerie",
+   "zombie",
+   "nsfw",
+   "statue",
+   "sculpture",
+   "bust",
+   "chibi",
+   "robot",
+   "alien",
+   "elf",
+   "mmd",
+   "vrchat"
   ],
   "n": 20,
-  "max_caras": 60000
+  "max_caras": 90000
  },
- "cortina_ducha": {
+ "mujer_casual": {
   "k": [
-   "shower curtain"
+   "realistic woman",
+   "casual woman",
+   "female character rigged",
+   "woman jeans",
+   "young woman",
+   "survivor female",
+   "female survivor"
   ],
   "no": [
    "low poly",
@@ -66,496 +106,25 @@
    "anime",
    "lego",
    "voxel",
-   "roblox"
+   "roblox",
+   "nude",
+   "naked",
+   "sexy",
+   "bikini",
+   "lingerie",
+   "zombie",
+   "nsfw",
+   "statue",
+   "sculpture",
+   "bust",
+   "chibi",
+   "robot",
+   "alien",
+   "elf",
+   "mmd",
+   "vrchat"
   ],
-  "n": 20,
-  "max_caras": 60000
- },
- "radiador": {
-  "k": [
-   "cast iron radiator",
-   "old radiator",
-   "radiator heater"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "botiquin_pared": {
-  "k": [
-   "medicine cabinet",
-   "bathroom cabinet",
-   "mirror cabinet"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "papel_vater": {
-  "k": [
-   "toilet paper"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "cepillo": {
-  "k": [
-   "toothbrush",
-   "shaving brush",
-   "straight razor",
-   "shaving kit"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "pastillas": {
-  "k": [
-   "pill bottle",
-   "medicine bottle",
-   "apothecary bottle"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "jabon": {
-  "k": [
-   "soap bar",
-   "soap dish",
-   "soap dispenser old"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "basura": {
-  "k": [
-   "garbage bag",
-   "trash bag",
-   "trash can old",
-   "pile of trash"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "bicicleta": {
-  "k": [
-   "old bicycle",
-   "rusty bicycle",
-   "vintage bicycle"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "platos_sucios": {
-  "k": [
-   "dirty dishes",
-   "stack of plates",
-   "dirty plate",
-   "pile of dishes"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "conservas": {
-  "k": [
-   "preserve jar",
-   "pickle jar",
-   "mason jar",
-   "canned food"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "cerveza": {
-  "k": [
-   "beer bottle",
-   "whiskey bottle",
-   "empty bottle"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "cartas": {
-  "k": [
-   "playing cards",
-   "deck of cards"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "ropa_monton": {
-  "k": [
-   "pile of clothes",
-   "clothes pile",
-   "laundry"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "cama_deshecha": {
-  "k": [
-   "messy bed",
-   "unmade bed",
-   "dirty bed",
-   "old mattress bed"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "mueble_sabana": {
-  "k": [
-   "covered furniture",
-   "sheet covered",
-   "furniture under sheet"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "cajas": {
-  "k": [
-   "cardboard boxes",
-   "old cardboard box",
-   "box stack"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "herramientas": {
-  "k": [
-   "old tools",
-   "tool box rusty",
-   "tool wall",
-   "vise"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "bici_nino": {
-  "k": [
-   "tricycle",
-   "baby stroller",
-   "pram"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "carton_huevos": {
-  "k": [
-   "frying pan",
-   "cast iron pan",
-   "cooking pot old"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "correo": {
-  "k": [
-   "pile of letters",
-   "mail pile",
-   "stack of papers",
-   "newspaper stack"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
- },
- "plancha": {
-  "k": [
-   "ironing board",
-   "washing machine old",
-   "washboard"
-  ],
-  "no": [
-   "low poly",
-   "lowpoly",
-   "cartoon",
-   "stylized",
-   "toy",
-   "sci-fi",
-   "pixel",
-   "minecraft",
-   "anime",
-   "lego",
-   "voxel",
-   "roblox"
-  ],
-  "n": 20,
-  "max_caras": 60000
+  "n": 30,
+  "max_caras": 90000
  }
 }
