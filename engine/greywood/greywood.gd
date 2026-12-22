@@ -357,6 +357,11 @@ func _ready() -> void:
 			print("GREYWOOD ENTIDAD " + ("OK" if bien2 else "MAL"))
 			get_tree().quit()
 			return
+		if OS.get_environment("GW_TEST_SOLO") == "acertijos":
+			var bien5 := await _prueba_acertijos()
+			print("GREYWOOD ACERTIJOS " + ("OK" if bien5 else "MAL"))
+			get_tree().quit()
+			return
 		if OS.get_environment("GW_TEST_SOLO") == "defensa":
 			var bien4 := await _prueba_defensa()
 			print("GREYWOOD DEFENSA " + ("OK" if bien4 else "MAL"))
@@ -2468,6 +2473,8 @@ func _foto_partida(que: String) -> void:
 	p.diario.cerrar()
 	p.diario.set_process(true)
 	p.bloqueos.dejar_de_mirar()
+	p.acertijos.cerrar()
+	p.acertijos.set_process(true)
 	p.salud = 100.0
 	p.sangrando = false
 	p.aire = 1.0
@@ -2607,6 +2614,38 @@ func _foto_partida(que: String) -> void:
 			p.diario.mostrar(que)
 			get_tree().paused = false
 			p.diario.set_process(false)
+			for i in 3:
+				await get_tree().process_frame
+		"ac_caja", "ac_fusibles", "ac_revelado", "ac_foto", "ac_mascaras", "ac_nana":
+			p.cap = 3
+			var ac := p.acertijos
+			if que == "ac_fusibles":
+				historia._dar("fusible de 10")
+				historia._dar("fusible de 15")
+			if que == "ac_nana":
+				historia.leidas.append("nana2")
+			if que == "ac_foto":
+				historia.marcas["revelado"] = true
+			ac.abrir({"ac_foto": "revelado"}.get(que, que.trim_prefix("ac_")))
+			if que == "ac_caja":
+				ac._nums = [14, 7, 0]
+				ac._sel = 1
+				ac._ang = -7.0 * TAU / 40.0
+			elif que == "ac_fusibles":
+				ac._puestos = ["5", "", ""]
+				ac._agarra = "10"
+				ac._pos = Vector2(620, 330)
+			elif que == "ac_revelado":
+				ac._en = 2
+				ac._papel = ac.bandeja(2)
+				ac._rev = 0.7
+				ac.set_process(false)
+			elif que == "ac_foto":
+				ac._fin = 1.0
+			elif que == "ac_nana":
+				ac._tecla = 4
+				ac._t_tecla = 9.0
+			ac._lienzo.queue_redraw()
 			for i in 3:
 				await get_tree().process_frame
 		"capitulo":
@@ -2881,6 +2920,204 @@ func _prueba_historia() -> bool:
 	print("GW historia: lleva %s · notas %d · %s" % [h.llevo, h.leidas.size(), "OK" if fallos.is_empty() else "FALLOS " + str(fallos)])
 	await get_tree().create_timer(1.5).timeout
 	return fallos.is_empty()
+
+## Los acertijos con el dedo, uno a uno: primero mal (no puede pasar nada) y luego bien, en el orden de la historia.
+func _prueba_acertijos() -> bool:
+	var p := partida
+	var a := p.acertijos
+	var h := historia
+	var mal := []
+	var exige := func(c: bool, q: String) -> void:
+		print("GW acertijo: %s %s" % ["bien ·" if c else "MAL ···", q])
+		if not c:
+			mal.append(q)
+	var espera := func(seg: float) -> void:
+		var t := 0.0
+		while t < seg:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+	var hay := func(id: String) -> Dictionary:
+		for x in a.puntos():
+			if x["id"] == id:
+				return x
+		return {}
+	# se llega de verdad: de pie en algún sitio cercano, mirándolo, sale el botón de esa acción
+	var alcanza := func(id: String) -> bool:
+		var x: Dictionary = hay.call(id)
+		if x.is_empty():
+			return false
+		var q: Vector3 = x["p"]
+		var y0 := 0.8
+		for lv in datos["niveles"]:
+			var yy := float(datos["niveles"][lv]["y"])
+			if yy <= q.y + 0.1 and yy > q.y - 3.2:
+				y0 = yy
+		for r in [0.9, 1.2, 1.5]:
+			for k in 12:
+				var pp := Vector3(q.x + cos(k * TAU / 12.0) * r, y0 + 0.02, q.z + sin(k * TAU / 12.0) * r)
+				var cf := PhysicsShapeQueryParameters3D.new()
+				var cs := CapsuleShape3D.new()
+				cs.radius = 0.24
+				cs.height = 1.5
+				cf.shape = cs
+				cf.transform = Transform3D(Basis(), pp + Vector3(0, 0.95, 0))
+				cf.exclude = [player.get_rid()]
+				if not get_world_3d().direct_space_state.intersect_shape(cf, 1).is_empty():
+					continue
+				player.global_position = pp
+				player.velocity = Vector3.ZERO
+				await get_tree().physics_frame
+				var w := q - player.camera.global_position
+				player.set_look(atan2(-w.x, -w.z), asin(w.normalized().y))
+				await get_tree().physics_frame
+				_interactuar()
+				if String(_obj.get("k", "")) == "acertijo" and String(_obj.get("id", "")) == id:
+					return true
+		return false
+	prueba_viva = true
+	p._entro = true
+	p.cap = 3
+	damian.descansar(9999.0)
+	await espera.call(0.6)
+	for id in ["caja", "cuna", "fusibles", "revelado", "cuaderno", "bocetos2", "mascaras", "nana", "archivo", "fusible"]:
+		exige.call(await alcanza.call(id), "se puede usar «%s» desde donde se anda" % id)
+	p.maya_libre = true
+	exige.call(await alcanza.call("pared"), "se puede leer la pared")
+	p.maya_libre = false
+	exige.call(h.objetos.filter(func(o): return String(o.get("cerrado", "")) != "").size() == 4, "cuatro cosas guardadas hasta resolver lo suyo")
+	# --- la caja
+	h._dar("llave del padre")
+	h.leer("documentos del padre")
+	h.cerrar_nota()
+	exige.call(p.paso() == "caja", "paso «caja» (%s)" % p.paso())
+	var gira := func(n: int) -> void:
+		a.pulsar(a.C_DIAL + Vector2(0, -180))
+		var f := 0.0
+		var giro := -float(posmod(n - int(a._nums[a._sel]) + 20, 40) - 20) * TAU / 40.0
+		while f < 1.0:
+			f = minf(1.0, f + 0.05)
+			a.mover(a.C_DIAL + Vector2(0, -180).rotated(giro * f))
+		a.soltar(Vector2.ZERO)
+	a.abrir("caja")
+	gira.call(9)
+	exige.call(int(a._nums[0]) == 9 and int(a._nums[1]) == 0, "la rueda marca el 9 (%s)" % str(a._nums))
+	a.pulsar(Vector2(1020, 488))
+	exige.call(not a.m("caja"), "con otro número no se abre")
+	for i in 3:
+		a.pulsar(a.ventanilla(i))
+		gira.call(a.CAJA[i])
+	exige.call(a._nums == a.CAJA, "14 · 7 · 24 (%s)" % str(a._nums))
+	a.pulsar(Vector2(1020, 488))
+	await espera.call(1.8)
+	exige.call(h.tiene("llave de la torre") and a.activo == "" and not player.frozen, "se abre y da la llave de la torre")
+	# --- los fusibles
+	exige.call(p.paso() == "torre", "paso «torre» (%s)" % p.paso())
+	a.usar({"id": "revelado"})
+	exige.call(p.paso() == "fusibles" and a.activo == "", "sin luz no se revela; paso «fusibles»")
+	a.abrir("fusibles")
+	exige.call(a._tengo().size() == 1, "solo hay un fusible")
+	a.cerrar()
+	for f in a.fusibles.duplicate():
+		a.usar({"id": "fusible", "f": f})
+	var lleva := func(i: int, d: int) -> void:
+		a.pulsar(a.repuesto(i))
+		a.mover(a.portafusible(d))
+		a.soltar(a.portafusible(d))
+	a.abrir("fusibles")
+	lleva.call(0, 1)
+	lleva.call(1, 0)
+	lleva.call(2, 2)
+	exige.call(not a.m("fusibles") and a._puestos == ["", "", ""], "mal puestos, chispazo")
+	for i in 3:
+		lleva.call(i, i)
+	await espera.call(2.0)
+	exige.call(a.m("fusibles") and not h.tiene("fusible de 10"), "bien puestos, luz en la torre")
+	# --- el laboratorio
+	exige.call(p.paso() == "revelar", "paso «revelar» (%s)" % p.paso())
+	var mete := func(b: String) -> void:
+		var i: int = a.BANDEJAS.find(b)
+		a.pulsar(a._papel)
+		a.mover(a.bandeja(i))
+		a.soltar(a.bandeja(i))
+	a.abrir("revelado")
+	mete.call("SAL")
+	await espera.call(3.0)
+	exige.call(a._rev == 0.0 and not a.m("revelado"), "la sal primero no hace nada")
+	mete.call("METOL")
+	await espera.call(4.6)
+	exige.call(a._rev >= 1.0, "el metol saca la imagen")
+	mete.call("SAL")
+	await espera.call(2.6)
+	exige.call(a._negro >= 1.0, "sin vinagre se pone negra")
+	a.pulsar(Vector2(700, 300))
+	a.soltar(Vector2(700, 300))
+	mete.call("METOL")
+	await espera.call(4.6)
+	mete.call("VINAGRE")
+	await espera.call(2.0)
+	mete.call("SAL")
+	await espera.call(4.0)
+	exige.call(a.m("revelado"), "metol, vinagre, sal: la foto")
+	a.pulsar(Vector2(700, 300))
+	exige.call(a.activo == "" and p.paso() == "reloj_foto", "se cierra; paso «reloj_foto» (%s)" % p.paso())
+	# --- los relojes
+	exige.call(a.relojes.size() >= 4 and a.relojes.filter(func(x): return x["bueno"]).size() == 1, "%d relojes, uno bueno" % a.relojes.size())
+	exige.call(await alcanza.call("reloj"), "se puede abrir un reloj")
+	for x in a.relojes:
+		if not x["bueno"]:
+			a.usar({"id": "reloj", "x": x})
+	exige.call(not h.tiene("llave de Maya"), "los otros relojes están vacíos")
+	for x in a.relojes:
+		if x["bueno"]:
+			a.usar({"id": "reloj", "x": x})
+	exige.call(h.tiene("llave de Maya") and p.paso() == "maya", "la llave de Maya; paso «maya»")
+	await espera.call(3.0)
+	damian.descansar(9999.0)
+	# --- guardar a medias
+	var s: Dictionary = JSON.parse_string(JSON.stringify(p.estado_partida()))
+	h.marcas.clear()
+	p.aplicar(s)
+	exige.call(a.m("caja") and a.m("reloj_abierto") and a._nums == a.CAJA and a.fusibles.is_empty(), "guardar y cargar")
+	damian.descansar(9999.0)
+	# --- las máscaras
+	p.maya_libre = true
+	exige.call(p.paso() == "taller", "paso «taller» (%s)" % p.paso())
+	a.abrir("mascaras")
+	exige.call(p.paso() == "mascaras", "paso «mascaras»")
+	for i in 4:
+		var de: int = a._orden.find(a.ORDEN_MASCARAS[i])
+		if de == i:
+			continue
+		a.pulsar(a.gancho(de))
+		a.mover(a.gancho(i))
+		a.soltar(a.gancho(i))
+	await espera.call(2.4)
+	exige.call(a.m("mascaras") and h.tiene("llave del candado"), "en su orden, la llave del candado")
+	await espera.call(2.5)
+	# --- el piano y el archivo
+	h._dar("colgante de la madre")
+	exige.call(p.paso() == "registros", "paso «registros» (%s)" % p.paso())
+	a.usar({"id": "archivo"})
+	exige.call(p.paso() == "nana" and not h.marcado("registros"), "cerrado; paso «nana»")
+	a.abrir("nana")
+	for k in [2, 4, 5, 4, 2, 3, 1, 1]:
+		a.pulsar(Vector2(88 + 136 * k, 560))
+	exige.call(not a.m("nana"), "con una nota mal no pasa nada")
+	for k in a.NANA:
+		a.pulsar(Vector2(88 + 136 * k, 560))
+	await espera.call(3.0)
+	exige.call(h.tiene("llave del archivo") and p.paso() == "cajon", "la nana da la llave; paso «cajon»")
+	a.usar({"id": "archivo"})
+	h.cerrar_nota()
+	exige.call(h.marcado("registros"), "el cajón da los registros del sello")
+	# --- si algo te golpea, se cierra
+	a.abrir("nana")
+	p._inv = 0.0
+	p.danar(5.0, "casa")
+	exige.call(a.activo == "" and not player.frozen, "un golpe te saca del acertijo")
+	prueba_viva = false
+	print("GW acertijo: %s" % ("sin fallos" if mal.is_empty() else "FALLOS " + str(mal)))
+	return mal.is_empty()
 
 ## Defenderse: armas, trampas, lámparas, agua y corriente, radios, puertas bloqueadas, la cerradura y el diario.
 func _prueba_defensa() -> bool:

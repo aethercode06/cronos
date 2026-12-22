@@ -23,6 +23,7 @@ enum C { FUERA, AVISO, VIENE, ATACA, HUYE, QUIETA }
 const LLEGA := 1.45
 var partida: GwPartida
 var suelta := false
+var _oye := false          # está escuchando la nana
 var final_ := false
 var rabia := 0
 var caza := C.FUERA
@@ -94,7 +95,7 @@ func tick(delta: float, sala: String) -> void:
 		var de_frente := (-cam.global_transform.basis.z).dot(v.normalized()) > 0.93
 		if de_frente and juego.flash.visible:
 			t_mirada += delta
-		if t_mirada > 0.7 or t > 4.5 or v.length() < 2.2:
+		if t_mirada > 0.7 and not _oye or t > (6.5 if _oye else 4.5) or v.length() < 2.2:
 			_irse(sala)
 		else:
 			# siempre mirándote
@@ -191,6 +192,30 @@ func final_acaba() -> void:
 	final_ = false
 	rabia = 0
 	calmar(50.0)
+
+## La nana: aparece lejos del piano, quieta, escuchando. No ataca. Al rato ya no está, y tarda en volver.
+func escuchar(_p: Vector3) -> void:
+	calmar(120.0)
+	t_espera = 60.0
+	var pl: AetherPlayerFP = juego.player
+	await get_tree().create_timer(3.4).timeout
+	if caza != C.FUERA or partida and partida.preso:
+		return
+	var era := suelta
+	suelta = false
+	pl.camera.force_update_transform()
+	if not _aparecer({}, ""):
+		suelta = era
+		return
+	_anim("idle", 0.5)
+	_oye = true
+	partida.consejo("nana_madre", "Te mira. No se mueve. Por un momento es solo una mujer que oye la canción de su hijo.")
+	await get_tree().create_timer(6.0).timeout
+	suelta = era
+	_oye = false
+	activa = false
+	visible = false
+	ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), -8.0, 12.0, 0.8)
 
 func atacar_ya() -> void:
 	if caza == C.FUERA:

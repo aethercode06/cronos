@@ -56,6 +56,7 @@ var ritual: GwRitual
 var armas: GwArmas
 var trampas: GwTrampas
 var bloqueos: GwBloqueos
+var acertijos: GwAcertijos
 var diario: GwDiario
 
 var _punto := {}             # último punto de guardado: {p, yaw}
@@ -125,6 +126,9 @@ func construir(j: Node3D) -> void:
 	juego.add_child(bloqueos)
 	bloqueos.construir(juego, self)
 	juego.bloqueos = bloqueos
+	acertijos = GwAcertijos.new()
+	add_child(acertijos)
+	acertijos.construir(juego, self)
 	diario = GwDiario.new()
 	diario.name = "Diario"
 	add_child(diario)
@@ -168,9 +172,15 @@ func paso() -> String:
 		if h.tiene("llave de Maya"):
 			return "maya"
 		if h.tiene("llave de la torre"):
+			if h.marcas.get("revelado", false):
+				return "reloj_foto"
+			if h.marcas.get("fusibles", false):
+				return "revelar"
+			if h.marcas.get("torre_vista", false):
+				return "fusibles"
 			return "torre"
 		if h.tiene("llave del padre"):
-			return "despacho"
+			return "caja" if "documentos del padre" in h.leidas else "despacho"
 		if "retrato" in h.leidas:
 			return "reloj"
 		return "retrato" if h.marcas.get("maya_vista", false) else "buscar"
@@ -181,9 +191,11 @@ func paso() -> String:
 			return "contencion"
 		if h.tiene("llave oxidada"):
 			return "cerrada"
-		return "cuarto_damian" if h.tiene("llave del candado") else "taller"
+		return "cuarto_damian" if h.tiene("llave del candado") else ("mascaras" if h.marcas.get("mascaras_vistas", false) else "taller")
 	if not h.marcado("registros"):
-		return "registros"
+		if h.tiene("llave del archivo"):
+			return "cajon"
+		return "nana" if h.marcas.get("archivo_visto", false) else "registros"
 	if not h.tiene("cámara de Maya"):
 		return "camara"
 	if juego.player.global_position.y > -5.0:
@@ -222,6 +234,8 @@ func _revisar() -> void:
 
 # ================================================================================================== golpes y salud
 func danar(k: float, causa: String) -> void:
+	if acertijos:
+		acertijos.cerrar()
 	if not jugando or explorar or fin != "" or _inv > 0.0 or maya.escena:
 		return
 	salud -= k * float(d()["dano"])
@@ -366,6 +380,7 @@ func olfatear(p: Vector3) -> Vector3:
 ## Damian se lo lleva al taller y lo ata. Cada vez vuelve antes y le deja peor; la segunda le quita la linterna.
 const TALLER := Vector3(10.2, -2.6, -0.9)
 func capturar() -> void:
+	acertijos.cerrar()
 	capturas += 1
 	preso = true
 	cuerda = 0.0
@@ -632,7 +647,7 @@ func estado_partida() -> Dictionary:
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
 		"corriente": juego.elec.corriente if juego.elec else true,
-		"armas": armas.estado(), "trampas": trampas.estado(), "diario": diario.estado()}
+		"armas": armas.estado(), "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado()}
 
 func aplicar(s: Dictionary) -> void:
 	var h: GwHistoria = juego.historia
@@ -685,6 +700,7 @@ func aplicar(s: Dictionary) -> void:
 						(o as Node3D).visible = false
 	armas.aplicar(s.get("armas", {}))
 	trampas.aplicar(s.get("trampas", {}))
+	acertijos.aplicar(s.get("acertijos", {}))
 	diario.aplicar(s.get("diario", {}))
 	if maya_libre:
 		maya.irse_ya()
@@ -769,6 +785,7 @@ func buscar(cam: Camera3D) -> Dictionary:
 	if bloqueos.mirando:
 		return {}
 	var lista := maya.puntos() + ritual.puntos()
+	lista += acertijos.puntos()
 	if not explorar:
 		lista += armas.puntos() + trampas.puntos()
 	if sin_linterna and _linterna_mesa:
@@ -813,6 +830,8 @@ func usar(o: Dictionary) -> void:
 			ritual.usar(o)
 		"arma":
 			armas.coger(o["c"])
+		"acertijo":
+			acertijos.usar(o)
 		"trampa_coger", "trampa_quitar", "lampara", "grifo", "cable", "radio":
 			trampas.usar(o)
 

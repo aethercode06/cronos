@@ -27,8 +27,20 @@ const OBJETOS := {
 }
 
 const NOTAS := {
+	"cuna": ["La cuna",
+		"Una cuna de madera, con la sábana todavía puesta.\n\nEn el cabecero, grabado a navaja y con mucho cuidado:\n\nDAMIAN\n14 · 7 · 24\n\nSi nació en 1924… no puede ser. El hombre que anda por esta casa no tiene cien años. Lo que duerme debajo cuida de los suyos."],
+	"laboratorio": ["Cómo se hace una foto",
+		"Una hoja clavada en la tapa del baúl, con letra de niño y manchas de líquido:\n\n«Solo con la luz roja.\n\nPrimero el metol, hasta que salgan las caras.\nLuego el vinagre, para que se queden quietas.\nAl final la sal, para que no se vayan nunca.»"],
+	"mascaras": ["Cuaderno de Damian",
+		"«La primera me la cosí de niño, con un saco de la despensa.\n\nLa segunda es del invierno en que murió padre. La pinté de rojo porque por dentro yo estaba así.\n\nLuego encontré un ciervo en la verja y le pedí la cara. Me la dio.\n\nLa última tiene barba, como los hombres que vienen a buscar a los otros. Con esa bajo a ver a madre.\n\nCada una en su gancho. Si están bien puestas, la trampilla me conoce.»"],
+	"nana1": ["Partitura de la nana",
+		"Media hoja de música, en el atril del piano del salón. Arriba, a mano: «Para Damian, para que duerma».\n\nMI · SOL · LA · SOL …\n\nLa otra mitad está arrancada."],
+	"nana2": ["La canción en la pared",
+		"Maya la arañó junto a la cama, noche tras noche:\n\n«Ella la canta siempre igual. Primero sube. Y luego acaba así:\n\nMI · FA · RE · DO\n\nCuando la canta, él se queda quieto. Toda la casa se queda quieta.»"],
+	"foto": ["La foto del reloj",
+		"La última foto del carrete. Damian se fotografía a sí mismo guardando cosas.\n\nUn reloj de pie contra un papel de pared oscuro. A su izquierda, un aparador con copas de vino y una botella. A la derecha, una cortina blanca. Detrás de la cortina hay alguien.\n\nEn la casa hay varios relojes iguales."],
 	"documentos del padre": ["Documentos del padre",
-		"Escrituras de la finca, compradas en 1902 a los últimos de «la congregación del bosque».\n\nUna carta sin enviar, con la letra del padre:\n«Mi mujer ya no duerme. Dice que algo le habla desde abajo, desde debajo de la casa. Los antiguos dueños sellaron algo en las cámaras y nosotros construimos encima. He mandado tapiar la bajada. Si el sello se debilita, que Dios nos ayude.»\n\nAl pie, otra mano añadió: «Demasiado tarde, padre.»"],
+		"Escrituras de la finca, compradas en 1902 a los últimos de «la congregación del bosque».\n\nUna carta sin enviar, con la letra del padre:\n«Mi mujer ya no duerme. Dice que algo le habla desde abajo, desde debajo de la casa. Los antiguos dueños sellaron algo en las cámaras y nosotros construimos encima. He mandado tapiar la bajada. Si el sello se debilita, que Dios nos ayude.»\n\nAl margen, para la caja fuerte de su despacho: «Día, mes y año en que nació el niño. Lo tengo grabado en su cuna.»\n\nAl pie, otra mano añadió: «Demasiado tarde, padre.»"],
 	"diario de la madre": ["Diario de la madre",
 		"«12 de octubre. Otra vez la voz. Es amable. Dice que tiene frío y que está sola ahí abajo.»\n\n«3 de noviembre. Damian me ha visto bajar de noche al sótano. No sabe que no era yo la que andaba.»\n\n«Diciembre. Ya casi no me acuerdo de mi nombre. El Huésped dice que pronto no hará falta.»\n\nLas últimas páginas están arrancadas. En la última que queda, en letras enormes: «QUE NO ME SUELTE».",],
 	"registros antiguos": ["Registros antiguos",
@@ -36,7 +48,7 @@ const NOTAS := {
 	"registros del sello": ["Registros del sello",
 		"El procedimiento, copiado a máquina por el padre:\n\n1. En la cámara de las ofrendas: algo que haya llevado encima el que está poseído.\n2. En la cámara de los nombres: hundir la piedra con el apellido de la familia que guarda la casa.\n3. Solo entonces la puerta del sello se abre.\n\nY una nota pegada: «El acceso a las cámaras está detrás de la estantería del pasillo del sótano. Hay que tirar del tomo rojo de la balda de abajo.»"],
 	"nota de Maya": ["Nota de Maya",
-		"«Quien encuentre esto: me llamo Maya. Estoy al otro lado de esta puerta. Hay una mujer en el sótano; él le baja comida y le habla como a su madre. Por las noches ella canta, y la casa entera escucha.\n\nMi llave la guarda en la torre, con sus fotos. La llave de la torre está en el despacho de abajo.\n\nMi cámara está en mi coche. El flash enseña cosas escritas en la piedra que no se ven a simple vista. Y a ella la luz le duele. —M.»"],
+		"«Quien encuentre esto: me llamo Maya. Estoy al otro lado de esta puerta. Hay una mujer en el sótano; él le baja comida y le habla como a su madre. Por las noches ella canta, y la casa entera escucha.\n\nNo sé dónde esconde mi llave, pero lo fotografía todo, hasta eso. En la torre tiene un cuarto para revelar. Y la llave de la torre está en el despacho de abajo.\n\nMi cámara está en mi coche. El flash enseña cosas escritas en la piedra que no se ven a simple vista. Y a ella la luz le duele. —M.»"],
 	"retrato": ["Retrato familiar",
 		"Los Greywood: el padre, de negro y muy serio; la madre, pálida, con los ojos tristes; y delante un niño delgado: Damian.\n\nDetrás de ellos, el reloj de pie del vestíbulo.\n\nEn la placa de latón del marco: «Greywood, 1931. A las cuatro en punto, siempre juntos.»"],
 	"fotos": ["Las fotos de la torre",
@@ -140,6 +152,7 @@ const PINTADAS := [
 	["res://greywood/texturas/nombres_grabados.png", "-2", Vector2(6.0, -26.0), Vector2(1, 0), 5.4, 1.9, 2.05],
 	["res://greywood/texturas/nombres_grabados.png", "-2", Vector2(6.0, -26.0), Vector2(0, -1), 7.4, 1.9, 2.05],
 	["res://zarek/terror/esc_palotes.png", "1", Vector2(11.0, 6.6), Vector2(1, 0), 1.3, 0.9, 0.75],
+	["res://greywood/texturas/cancion_maya.png", "1", Vector2(11.0, 8.0), Vector2(1, 0), 1.35, 0.64, 1.45],
 	["res://zarek/terror/aranazos_1.png", "1", Vector2(6.6, 3.2), Vector2(0, -1), 1.0, 1.4, 1.0],
 	["res://zarek/terror/manos_sangre.png", "-1", Vector2(8.0, 5.0), Vector2(0, 1), 1.7, 1.3, 1.2],
 	["res://zarek/terror/aranazos_2.png", "-1", Vector2(10.0, 5.0), Vector2(1, 0), 1.4, 1.6, 0.9],
@@ -253,6 +266,8 @@ func buscar(cam: Camera3D) -> Dictionary:
 	var mejor := {}
 	var bs := 99.0
 	for ob in objetos:
+		if String(ob.get("cerrado", "")) != "":
+			continue
 		var s := _puntua(o, f, ob["pos"], 2.0, 0.8)
 		if s < bs:
 			bs = s
