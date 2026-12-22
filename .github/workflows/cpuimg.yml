@@ -1,0 +1,25 @@
+name: Imágenes en el procesador (FLUX schnell)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["engine/tools/cpuimg/**", ".github/workflows/cpuimg.yml"]
+permissions:
+  contents: write
+jobs:
+  imagenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: engine/tools/cpuimg}
+      - uses: actions/cache@v4
+        with: {path: m, key: flux-schnell-q4-1}
+      - name: Generar
+        run: bash engine/tools/cpuimg/gen.sh engine/tools/cpuimg/pedidos.json
+      - name: Guardar en la rama aether-cpuimg
+        if: always()
+        run: |
+          mkdir -p /tmp/r && cp -r out/. /tmp/r/ 2>/dev/null; cp build.log /tmp/r/ 2>/dev/null || true
+          cd /tmp/r && git init -q -b aether-cpuimg && git config user.name bot && git config user.email bot@aether
+          git add -A && git commit -qm "imágenes" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" aether-cpuimg
