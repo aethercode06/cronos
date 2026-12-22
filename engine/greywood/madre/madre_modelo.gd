@@ -71,6 +71,7 @@ func _material(n: String) -> Material:
 			m.albedo_color = Color(0.66, 0.68, 0.7)
 			m.normal_enabled = true
 			m.normal_texture = load(RUTA + "vestido_n.webp")
+			m.normal_scale = 0.4
 			m.roughness = 0.95
 			m.metallic_specular = 0.15
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -119,11 +120,11 @@ func _fisica() -> void:
 		muelles.set_extend_end_bone(i, true)
 		muelles.set_end_bone_direction(i, SkeletonModifier3D.BONE_DIRECTION_FROM_PARENT)
 		muelles.set_end_bone_length(i, 0.07 if pelo else 0.15)
-		muelles.set_stiffness(i, 0.85 if pelo else 0.9)
+		muelles.set_stiffness(i, 0.85 if pelo else 1.6)
 		muelles.set_drag(i, 0.36 if pelo else 0.5)
 		muelles.set_gravity(i, 0.9 if pelo else 0.8)
 		muelles.set_gravity_direction(i, Vector3.DOWN)
-		muelles.set_radius(i, 0.012 if pelo else 0.05)
+		muelles.set_radius(i, 0.012 if pelo else 0.015)
 		muelles.set_enable_all_child_collisions(i, not cruza)
 	_esfera("mixamorig:Head", 0.088, _local("mixamorig:Head", Vector3(0, 1.725, 0.075)))
 	_esfera("mixamorig:Neck", 0.052, _local("mixamorig:Neck", Vector3(0, 1.555, 0.045)))
@@ -134,7 +135,7 @@ func _fisica() -> void:
 		_esfera("mixamorig:%sShoulder" % l, 0.06, _local("mixamorig:%sShoulder" % l, Vector3(0.09 * s, 1.455, 0.045)))
 		for k in ["UpLeg", "Leg"]:
 			var c := SpringBoneCollisionCapsule3D.new()
-			c.radius = 0.085 if k == "UpLeg" else 0.06
+			c.radius = 0.07 if k == "UpLeg" else 0.045
 			c.height = 0.44
 			muelles.add_child(c)
 			c.bone_name = esqueleto.get_bone_name(_hueso("mixamorig:" + l + str(k)))
