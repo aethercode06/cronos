@@ -62,6 +62,10 @@ func _material(n: String) -> Material:
 			m.normal_texture = load(RUTA + q + "_n.webp")
 			m.normal_scale = 0.9
 			m.roughness = 0.52
+			if q == "cabeza":      # el cuero cabelludo no brilla bajo el pelo
+				m.roughness = 1.0
+				m.roughness_texture = load(RUTA + "cabeza_r.png")
+				m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 		"madre_vestido":
 			m.albedo_texture = load(RUTA + "vestido.webp")
 			m.albedo_color = Color(0.66, 0.68, 0.7)

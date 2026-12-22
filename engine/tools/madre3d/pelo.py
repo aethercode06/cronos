@@ -110,7 +110,7 @@ grupo(150, lambda p: True, [0, 0, 1], .024, (.25, .6), .010, .25, (.70, .95), (.
 grupo(305, lambda p: True, lambda p: [0, 1, 1, 2, 3, 5] if al_(p) > .5 else [0, 0, 1, 1, 4, 2], .0125, (.55, .95), .009, .8)         # mechones
 grupo(60, lambda p: p.z < liz(p)+.012 and abs(azi(p)) < 1.4, [1, 2, 5, 5], .009, (.35, .85), .008, .6, (.8, 1.))                     # nacimiento de la frente
 grupo(70, lambda p: p.z > 1.70, [4, 6, 6, 5], .013, (.0, .35), .020, 1.2, (.85, 1.), (.8, 1.3))                                      # sueltos
-grupo(45, lambda p: abs(p.x-.01) < .028 and p.z > 1.785, [0, 1, 2, 4], .013, (.3, .7), .008, .4, (.8, 1.), (.8, 1.2))                # la raya
+grupo(95, lambda p: abs(p.x-.01) < .034 and p.z > 1.776, [0, 0, 1, 2], .019, (.0, .45), .006, .15, (.8, 1.), (.7, 1.1))                # la raya
 for i in np.where(cruza)[0]:
     for _ in range(3): P, m = sigue(Vector(R0[i]), Vector(N0[i]), 1., .004, rng.uniform(.8, 1), 1, i); tira(limpia(P), rng.uniform(.006, .010), int(rng.choice([4, 6, 6])), 1., (0, rng.normal()*.5), int(i))
 me = bpy.data.meshes.new('pelo'); bm.normal_update(); bm.to_mesh(me); bm.free(); ob = bpy.data.objects.new('pelo', me); bpy.context.scene.collection.objects.link(ob); print('tiras', CNT, 'triángulos', sum(len(p.vertices)-2 for p in me.polygons))

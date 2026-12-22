@@ -124,4 +124,5 @@ def mat(n, img, rug=.55):
     m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(img); m.node_tree.links.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rug; return m
 me.materials.append(mat('madre_cabeza', out+'/cabeza.png')); me.materials.append(mat('madre_cuerpo', out+'/cuerpo.png'))
 for p in me.polygons: p.material_index = 0 if cab[p.index] else 1
+cv2.imwrite(out+'/cabeza_r.png', cv2.resize(np.clip(140+110*pel, 0, 255).astype(np.uint8), (512, 512), interpolation=cv2.INTER_AREA))      # aspereza: el cuero cabelludo no brilla
 bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=out+'/piel.blend'); print('PIEL OK')
