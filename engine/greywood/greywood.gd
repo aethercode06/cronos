@@ -55,6 +55,7 @@ var fisica: GwFisica
 var coches: GwCoches
 var terror: GwTerror
 var detalle: GwDetalle
+var lleno: GwLleno
 var bichos: GwBichos
 var registro: GwRegistro
 var post_mat: ShaderMaterial
@@ -116,7 +117,15 @@ func _ready() -> void:
 		interior.name = "Interior"
 		add_child(interior)
 		var amu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json"))
+		var cosas := GwLleno.leer()
+		GwLleno.mezclar(amu, cosas)
 		interior.construir(amu, self)
+		if not cosas.is_empty():
+			lleno = GwLleno.new()
+			lleno.name = "Lleno"
+			add_child(lleno)
+			await lleno.construir(self, cosas)
+			_t("lleno")
 		_t("interior")
 		await _paso("La luz", 0.66)
 		# la instalación eléctrica: interruptores, lámparas y el general del sótano
@@ -439,6 +448,11 @@ func _precargar() -> void:
 		var amu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "amueblado.json"))
 		for p in amu.get("piezas", []):
 			lista.append("res://%s.glb" % String(p["m"]))
+	var cosas := GwLleno.leer()
+	for p in cosas.get("modelos", []):
+		lista.append("res://%s.glb" % String(p["m"]))
+	for h in cosas.get("hogar", []):
+		lista.append(GwLleno.H % String(h))
 	lista.append("res://zarek/modelos/damian.glb")
 	lista.append("res://zarek/modelos/elena.glb")
 	for r in lista:

@@ -16,6 +16,7 @@ uniform float metal = 0.0;
 uniform vec3 uv_esc = vec3(1.0);
 uniform vec3 uv_mov = vec3(0.0);
 uniform bool usa_vertice = false;
+uniform bool rug_vertice = false;   // el alfa del vértice multiplica la rugosidad (cosas de greywood/hogar)
 uniform float suciedad = 1.0;
 uniform vec4 suelos = vec4(-8.0, -2.6, 0.8, 4.4);   // altura de cada planta
 uniform float suelo_alto = 7.9;
@@ -25,11 +26,13 @@ uniform vec3 c_polvo : source_color = vec3(0.3, 0.28, 0.24);
 varying vec3 pm;
 varying vec3 nm;
 varying vec3 vc;
+varying float va;
 
 void vertex() {
 	pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	nm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vc = usa_vertice ? COLOR.rgb : vec3(1.0);
+	va = rug_vertice ? COLOR.a : 1.0;
 	UV = UV * uv_esc.xy + uv_mov.xy;
 }
 
@@ -73,7 +76,7 @@ void fragment() {
 	float pv = smoothstep(0.55, 0.95, n.y) * (0.3 + 0.7 * smoothstep(0.25, 0.7, m * 0.6 + f * 0.5)) * suciedad;
 	c = mix(c, c_polvo * (0.65 + f * 0.5), clamp(pv * 0.6, 0.0, 0.75));
 	ALBEDO = c;
-	ROUGHNESS = clamp(orm.g * rugoso + man * 0.12 + pv * 0.45, 0.12, 1.0);
+	ROUGHNESS = clamp(orm.g * rugoso * va + man * 0.12 + pv * 0.45, 0.12, 1.0);
 	METALLIC = orm.b * metal * (1.0 - pv * 0.8) * (1.0 - man * 0.4);
 	SPECULAR = 0.4;
 	NORMAL_MAP = texture(t_normal, UV).rgb;

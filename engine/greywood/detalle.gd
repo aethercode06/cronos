@@ -16,7 +16,7 @@ const SALAS := [
 	[["Biblioteca", "Archivo"], ["obj_old_books", "obj_stack_of_old_books", "obj_old_book_2", "obj_old_book_3", "obj_scroll", "obj_scroll_2", "obj_quill", "obj_inkwell_from_bell_rock_light", "obj_globe", "obj_hourglass", "obj_old_map_3d_model", "obj_museums_old_book_1767"], ["obj_stack_of_old_books", "obj_book_stack", "obj_old_books"]],
 	[["Oficina", "Despacho"], ["obj_victorian_typewriter", "obj_fountain_pens", "obj_envelope", "obj_seal_and_letter", "obj_quill", "obj_old_book_4", "obj_hour_glass", "obj_pocket_watch", "obj_scroll"], ["obj_stack_of_old_books"]],
 	[["habitación de Damian", "Habitación de Damian"], ["obj_wooden_toy_train", "obj_pecking_chicken_wooden_toy", "obj_teddy_bear_2", "obj_old_book_5", "obj_candlestick_2"], ["obj_wooden_toy_train", "ropa_old_shoes", "obj_teddy_bear_2"]],
-	[["Habitación", "Dormitorio", "Cuarto"], ["obj_perfume_bottle", "obj_porcelain_perfume_bottle", "obj_oriental_perfume_bottle", "obj_jewelry_box_2", "obj_old_jewelry_box", "obj_kerosene_lamp", "obj_candlestick_2", "obj_old_bible", "obj_pocket_watch_model", "ropa_ladies_handbag_vol_1", "ropa_sunday_hat", "ropa_worn_leather_glove"], ["ropa_old_shoes", "ropa_boots", "ropa_shoes", "ropa_dress_shoe_left", "ropa_gray_sweater", "ropa_leather_bag"]],
+	[["Habitación", "Dormitorio", "Cuarto"], ["obj_perfume_bottle", "obj_porcelain_perfume_bottle", "obj_oriental_perfume_bottle", "obj_jewelry_box_2", "obj_old_jewelry_box", "obj_kerosene_lamp", "obj_candlestick_2", "obj_old_bible", "obj_pocket_watch_model", "ropa_ladies_handbag_vol_1", "ropa_sunday_hat", "ropa_worn_leather_glove"], ["ropa_old_shoes", "ropa_boots", "ropa_shoes", "ropa_dress_shoe_left", "ropa_leather_bag"]],
 	[["Guardarropa", "Ropero", "Vestidor"], ["ropa_sunday_hat", "ropa_bowler_hat", "ropa_worn_leather_glove", "ropa_ladies_handbag_vol_1", "ropa_leather_belt"], ["ropa_boots", "ropa_old_shoes", "ropa_dress_shoe_left", "ropa_hanger_pile", "ropa_leather_bag"]],
 	[["Baño", "Aseo", "Lavadero"], ["obj_perfume_bottle", "obj_porcelain_perfume_bottle", "ropa_towel", "obj_jar"], ["ropa_towel"]],
 	[["Buhardilla", "Almacén", "Trastero", "Desván"], ["obj_old_lantern", "obj_jar", "obj_birdcage_2", "obj_old_violin"], ["obj_sack_v1", "obj_sack_v2", "obj_ancient_clay_pots", "obj_birdcage", "obj_old_lantern", "ropa_hanger_pile", "obj_book_stack", "obj_dry_firewood", "obj_old_violin"]],
@@ -127,6 +127,8 @@ func _junto_a_puerta(p: Vector3) -> bool:
 	return false
 
 func _cerca(p: Vector3, r: float) -> bool:
+	if juego.lleno and juego.lleno.ocupado(p, r * 0.6):
+		return true
 	for q in _sitios:
 		if (q as Vector3).distance_to(p) < r:
 			return true

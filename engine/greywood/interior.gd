@@ -81,7 +81,7 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 	for p in datos.get("piezas", []):
 		idx += 1
 		var ps: PackedScene = escenas.get("res://%s.glb" % String(p["m"]))
-		if ps == null:
+		if ps == null or p.has("quitar"):   # quitar: lo que cambia lleno.json (los lavabos y váteres de antes)
 			continue
 		# lo que quedaba en el pie, el hueco o el rellano de la escalera nueva de la tercera planta (un baúl tapaba
 		# la salida del rellano)

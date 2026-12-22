@@ -191,6 +191,8 @@ func _encima_de_algo(sala: String) -> Vector3:
 			q.collision_mask = 1 | 8
 			if not esp.intersect_shape(q, 1).is_empty():
 				continue
+			if juego.lleno and juego.lleno.ocupado(h["position"]):
+				continue
 			return h["position"]
 	return Vector3.INF
 
@@ -236,6 +238,8 @@ func _sitios_pared(s: Dictionary, separa := 0.28) -> Array:
 			continue
 		var abajo := _ray(p + Vector3(0, 0.4, 0), p - Vector3(0, 0.6, 0))
 		if abajo.is_empty() or GwEscaleras.reservado(abajo["position"]):
+			continue
+		if juego.lleno and juego.lleno.ocupado(abajo["position"], 0.2):
 			continue
 		res.append([abajo["position"], atan2(-dir.x, -dir.z)])
 	return res
