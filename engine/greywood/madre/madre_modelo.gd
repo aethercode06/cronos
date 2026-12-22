@@ -1,0 +1,167 @@
+class_name GwMadreModelo
+extends Node3D
+## El cuerpo de la madre: materiales, pelo y falda con física en tiempo real y gestos de la cara.
+## Lo usan madre.gd (en el juego) y tests/madre_vista (para verla).
+
+const RUTA := "res://greywood/madre/"
+## La malla base sonríe; «neutra» quita la sonrisa y los demás se suman
+const GESTOS := {
+	"seria": {"neutra": 1.0},
+	"sonrisa": {},
+	"grito": {"neutra": 1.0, "boca_abierta": 1.2, "ojos_abiertos": 1.0, "estira": 0.4, "ceno": 0.4},
+	"gruñe": {"neutra": 0.8, "gruñido": 1.0, "ceno": 1.0, "entrecierra": 0.4},
+	"pena": {"neutra": 1.0, "pena": 1.0},
+	"tic": {"boca_torcida": 0.8, "ceja_torcida": 1.0, "sonrie_mas": 0.4},
+	"susurra": {"neutra": 1.0, "sopla": 0.5, "boca_abierta": 0.12},
+	"dolor": {"neutra": 1.0, "parpadea": 0.75, "ceno": 1.0, "estira": 1.0, "gruñido": 0.6, "boca_abierta": 0.45},
+}
+
+var esqueleto: Skeleton3D
+var anim: AnimationPlayer
+var cara: MeshInstance3D
+var muelles: SpringBoneSimulator3D
+var viento := Vector3.ZERO
+var _obj := {}
+var _val := {}
+var _rapidez := 4.0
+var _parp := 2.0
+var _k_parp := 0.0
+
+func _ready() -> void:
+	var g: Node3D = (load(RUTA + "madre.glb") as PackedScene).instantiate()
+	add_child(g)
+	esqueleto = g.find_children("*", "Skeleton3D", true, false)[0]
+	var ap := g.find_children("*", "AnimationPlayer", true, false)
+	if ap.size() > 0:
+		anim = ap[0]
+	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var n := str(m.mesh.surface_get_material(i).resource_name) if m.mesh.surface_get_material(i) else ""
+			m.set_surface_override_material(i, _material(n))
+		m.extra_cull_margin = 1.0
+		if m.mesh.get_blend_shape_count() > 0:
+			cara = m
+	for i in cara.mesh.get_blend_shape_count():
+		_val[str(cara.mesh.get_blend_shape_name(i))] = 0.0
+	_fisica()
+
+func _material(n: String) -> Material:
+	if n == "madre_pelo":
+		var s := ShaderMaterial.new()
+		s.shader = load(RUTA + "pelo.gdshader")
+		s.set_shader_parameter("tex", load(RUTA + "pelo.webp"))
+		return s
+	var m := StandardMaterial3D.new()
+	m.metallic_specular = 0.5
+	match n:
+		"madre_cabeza", "madre_cuerpo":
+			var q := n.trim_prefix("madre_")
+			m.albedo_texture = load(RUTA + q + ".webp")
+			m.albedo_color = Color(0.86, 0.84, 0.83)
+			m.normal_enabled = true
+			m.normal_texture = load(RUTA + q + "_n.webp")
+			m.normal_scale = 0.9
+			m.roughness = 0.52
+		"madre_vestido":
+			m.albedo_texture = load(RUTA + "vestido.webp")
+			m.albedo_color = Color(0.66, 0.68, 0.7)
+			m.normal_enabled = true
+			m.normal_texture = load(RUTA + "vestido_n.webp")
+			m.roughness = 0.95
+			m.metallic_specular = 0.15
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			m.alpha_scissor_threshold = 0.4
+		"madre_dientes":
+			m.albedo_texture = load(RUTA + "dientes.webp")
+			m.roughness = 0.3
+		"madre_ojos":
+			m.albedo_color = Color(0.012, 0.009, 0.009)
+			m.roughness = 0.07
+			m.metallic_specular = 0.7
+		"madre_lengua":
+			m.albedo_color = Color(0.09, 0.03, 0.035)
+			m.roughness = 0.3
+		_:
+			m.albedo_color = Color(0.03, 0.025, 0.025)
+			m.roughness = 0.8
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+func _hueso(n: String) -> int:
+	var i := esqueleto.find_bone(n)
+	return i if i >= 0 else esqueleto.find_bone(n.replace(":", "_"))
+
+## Pelo y falda: cadenas de huesos con peso, inercia y choques contra la cabeza, el cuello, los hombros, el pecho y las piernas
+func _fisica() -> void:
+	muelles = SpringBoneSimulator3D.new()
+	muelles.name = "muelles"
+	esqueleto.add_child(muelles)
+	var cad: Array[Array] = []
+	for i in esqueleto.get_bone_count():
+		var n := esqueleto.get_bone_name(i)
+		if (n.begins_with("pelo_") or n.begins_with("falda_")) and n.ends_with("_1"):
+			var u := n
+			for k in range(2, 6):
+				if esqueleto.find_bone(n.trim_suffix("_1") + "_%d" % k) >= 0:
+					u = n.trim_suffix("_1") + "_%d" % k
+			cad.append([n, u])
+	muelles.set_setting_count(cad.size())
+	for i in cad.size():
+		var pelo := str(cad[i][0]).begins_with("pelo_")
+		var cruza := str(cad[i][0]).begins_with("pelo_c")
+		muelles.set_root_bone_name(i, cad[i][0])
+		muelles.set_end_bone_name(i, cad[i][1])
+		muelles.set_extend_end_bone(i, true)
+		muelles.set_end_bone_direction(i, SkeletonModifier3D.BONE_DIRECTION_FROM_PARENT)
+		muelles.set_end_bone_length(i, 0.07 if pelo else 0.15)
+		muelles.set_stiffness(i, 0.85 if pelo else 0.9)
+		muelles.set_drag(i, 0.36 if pelo else 0.5)
+		muelles.set_gravity(i, 0.9 if pelo else 0.8)
+		muelles.set_gravity_direction(i, Vector3.DOWN)
+		muelles.set_radius(i, 0.012 if pelo else 0.05)
+		muelles.set_enable_all_child_collisions(i, not cruza)
+	_esfera("mixamorig:Head", 0.088, _local("mixamorig:Head", Vector3(0, 1.725, 0.075)))
+	_esfera("mixamorig:Neck", 0.052, _local("mixamorig:Neck", Vector3(0, 1.555, 0.045)))
+	_esfera("mixamorig:Spine2", 0.118, _local("mixamorig:Spine2", Vector3(0, 1.40, 0.035)))
+	for s in [1.0, -1.0]:
+		var l := "Left" if s > 0 else "Right"
+		_esfera("mixamorig:%sArm" % l, 0.062, Vector3.ZERO)
+		_esfera("mixamorig:%sShoulder" % l, 0.06, _local("mixamorig:%sShoulder" % l, Vector3(0.09 * s, 1.455, 0.045)))
+		for k in ["UpLeg", "Leg"]:
+			var c := SpringBoneCollisionCapsule3D.new()
+			c.radius = 0.085 if k == "UpLeg" else 0.06
+			c.height = 0.44
+			muelles.add_child(c)
+			c.bone_name = esqueleto.get_bone_name(_hueso("mixamorig:" + l + str(k)))
+			c.position_offset = Vector3(0, 0.21, 0)
+
+func _local(h: String, p: Vector3) -> Vector3:
+	return esqueleto.get_bone_global_rest(_hueso(h)).affine_inverse() * p
+
+func _esfera(h: String, r: float, p: Vector3) -> void:
+	var c := SpringBoneCollisionSphere3D.new()
+	c.radius = r
+	muelles.add_child(c)
+	c.bone_name = esqueleto.get_bone_name(_hueso(h))
+	c.position_offset = p
+
+## Cambia la cara poco a poco (rapidez alta = de golpe). Admite un nombre de GESTOS o un diccionario propio.
+func gesto(g: Variant, rapidez := 4.0) -> void:
+	_obj = GESTOS.get(g, {}) if g is String else g
+	_rapidez = rapidez
+
+func _process(d: float) -> void:
+	_parp -= d
+	if _parp < 0.0:      # parpadea muy de vez en cuando
+		_parp = randf_range(5.0, 13.0)
+		_k_parp = 1.0
+	_k_parp = maxf(0.0, _k_parp - d * 3.2)
+	for k: String in _val:
+		var o: float = _obj.get(k, 0.0)
+		_val[k] = move_toward(_val[k], o, d * _rapidez * maxf(0.15, absf(o - _val[k])))
+		var v: float = _val[k]
+		if k == "parpadea":
+			v = maxf(v, sin(_k_parp * PI))
+		cara.set("blend_shapes/" + k, v)
+	muelles.external_force = viento
