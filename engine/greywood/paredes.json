@@ -1,0 +1,626 @@
+{
+ "plantas": [
+  "-2",
+  "-1",
+  "0",
+  "1",
+  "2"
+ ],
+ "origen": {
+  "-2": [
+   -17.0,
+   -52.0
+  ],
+  "-1": [
+   -17.0,
+   -17.0
+  ],
+  "0": [
+   -17.0,
+   -17.0
+  ],
+  "1": [
+   -17.0,
+   -17.0
+  ],
+  "2": [
+   -17.0,
+   -17.0
+  ]
+ },
+ "px": 0.1,
+ "n": 400,
+ "techos": {
+  "-2": 3.42,
+  "-1": 3.22,
+  "0": 3.42,
+  "1": 3.32,
+  "2": 2.82
+ },
+ "suelos": {
+  "-2": -8.0,
+  "-1": -2.6,
+  "0": 0.8,
+  "1": 4.4,
+  "2": 7.9
+ },
+ "altos": {
+  "-2": 3.6,
+  "-1": 3.2,
+  "0": 3.6,
+  "1": 3.5,
+  "2": 3.0
+ },
+ "acabados": [
+  {
+   "nombre": "canto",
+   "capa": 12,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.5,
+    0.48,
+    0.44
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.4,
+   "esc_abajo": 1.0,
+   "desgaste": 0.6,
+   "normal": 1,
+   "normal_abajo": 1,
+   "molduras": "ninguna"
+  },
+  {
+   "nombre": "hueco",
+   "capa": 12,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.5,
+    0.47,
+    0.43
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.4,
+   "esc_abajo": 1.0,
+   "desgaste": 0.4,
+   "normal": 1,
+   "normal_abajo": 1,
+   "molduras": "ninguna"
+  },
+  {
+   "nombre": "salon_noble",
+   "capa": 2,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.82,
+    0.78,
+    0.7
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.7,
+   "esc_abajo": 1.0,
+   "desgaste": 0.55,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "arrimadero"
+  },
+  {
+   "nombre": "vestibulo",
+   "capa": 0,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.85,
+    0.8,
+    0.78
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.8,
+   "esc_abajo": 1.0,
+   "desgaste": 0.6,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "arrimadero"
+  },
+  {
+   "nombre": "comedor",
+   "capa": 0,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.78,
+    0.74,
+    0.72
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.8,
+   "esc_abajo": 1.0,
+   "desgaste": 0.55,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "arrimadero"
+  },
+  {
+   "nombre": "biblioteca",
+   "capa": 1,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.85,
+    0.85,
+    0.82
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.8,
+   "esc_abajo": 1.0,
+   "desgaste": 0.5,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "arrimadero"
+  },
+  {
+   "nombre": "oficina",
+   "capa": 3,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.85,
+    0.82,
+    0.8
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.4,
+   "esc_abajo": 1.0,
+   "desgaste": 0.5,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "arrimadero"
+  },
+  {
+   "nombre": "pasillo",
+   "capa": 8,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.82,
+    0.78,
+    0.72
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.5,
+   "esc_abajo": 1.0,
+   "desgaste": 0.7,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "arrimadero"
+  },
+  {
+   "nombre": "pasillo_alto",
+   "capa": 10,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.8,
+    0.76,
+    0.7
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.8,
+   "esc_abajo": 1.0,
+   "desgaste": 0.65,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "arrimadero"
+  },
+  {
+   "nombre": "padres",
+   "capa": 4,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.82,
+    0.78,
+    0.76
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.5,
+   "esc_abajo": 1.0,
+   "desgaste": 0.6,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "guardasilla"
+  },
+  {
+   "nombre": "invitados",
+   "capa": 5,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.82,
+    0.8,
+    0.8
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.5,
+   "esc_abajo": 1.0,
+   "desgaste": 0.6,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "guardasilla"
+  },
+  {
+   "nombre": "dormitorio",
+   "capa": 6,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.82,
+    0.78,
+    0.74
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.5,
+   "esc_abajo": 1.0,
+   "desgaste": 0.65,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "guardasilla"
+  },
+  {
+   "nombre": "nino",
+   "capa": 7,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.8,
+    0.78,
+    0.76
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.4,
+   "esc_abajo": 1.0,
+   "desgaste": 0.95,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "guardasilla"
+  },
+  {
+   "nombre": "ropero",
+   "capa": 9,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.8,
+    0.76,
+    0.7
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.5,
+   "esc_abajo": 1.0,
+   "desgaste": 0.6,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "zocalo"
+  },
+  {
+   "nombre": "cerrada",
+   "capa": 10,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.72,
+    0.66,
+    0.58
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.8,
+   "esc_abajo": 1.0,
+   "desgaste": 0.95,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "zocalo"
+  },
+  {
+   "nombre": "cerrada_azul",
+   "capa": 11,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.72,
+    0.7,
+    0.68
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.5,
+   "esc_abajo": 1.0,
+   "desgaste": 0.95,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "zocalo"
+  },
+  {
+   "nombre": "archivo",
+   "capa": 1,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.72,
+    0.72,
+    0.68
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.8,
+   "esc_abajo": 1.0,
+   "desgaste": 0.8,
+   "normal": 0,
+   "normal_abajo": 0,
+   "molduras": "zocalo"
+  },
+  {
+   "nombre": "cocina",
+   "capa": 12,
+   "abajo": 13,
+   "corte": 1.5,
+   "tinte": [
+    0.52,
+    0.47,
+    0.38
+   ],
+   "tinte_abajo": [
+    0.68,
+    0.64,
+    0.53
+   ],
+   "esc": 1.4,
+   "esc_abajo": 1.2,
+   "desgaste": 0.7,
+   "normal": 1,
+   "normal_abajo": 2,
+   "molduras": "ninguna"
+  },
+  {
+   "nombre": "bano",
+   "capa": 12,
+   "abajo": 13,
+   "corte": 1.35,
+   "tinte": [
+    0.55,
+    0.53,
+    0.46
+   ],
+   "tinte_abajo": [
+    0.72,
+    0.7,
+    0.62
+   ],
+   "esc": 1.4,
+   "esc_abajo": 1.2,
+   "desgaste": 0.75,
+   "normal": 1,
+   "normal_abajo": 2,
+   "molduras": "ninguna"
+  },
+  {
+   "nombre": "servicio",
+   "capa": 12,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.55,
+    0.51,
+    0.44
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.4,
+   "esc_abajo": 1.0,
+   "desgaste": 0.8,
+   "normal": 1,
+   "normal_abajo": 1,
+   "molduras": "zocalo"
+  },
+  {
+   "nombre": "buhardilla",
+   "capa": 12,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.48,
+    0.45,
+    0.4
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 1.4,
+   "esc_abajo": 1.0,
+   "desgaste": 1.0,
+   "normal": 1,
+   "normal_abajo": 1,
+   "molduras": "ninguna"
+  },
+  {
+   "nombre": "sotano",
+   "capa": 14,
+   "abajo": -1,
+   "corte": 0.0,
+   "tinte": [
+    0.62,
+    0.55,
+    0.5
+   ],
+   "tinte_abajo": [
+    1,
+    1,
+    1
+   ],
+   "esc": 2.2,
+   "esc_abajo": 1.0,
+   "desgaste": 0.6,
+   "normal": 3,
+   "normal_abajo": 3,
+   "molduras": "ninguna"
+  },
+  {
+   "nombre": "contencion",
+   "capa": 15,
+   "abajo": 13,
+   "corte": 1.8,
+   "tinte": [
+    0.6,
+    0.6,
+    0.58
+   ],
+   "tinte_abajo": [
+    0.75,
+    0.74,
+    0.7
+   ],
+   "esc": 2.5,
+   "esc_abajo": 1.2,
+   "desgaste": 0.8,
+   "normal": 4,
+   "normal_abajo": 2,
+   "molduras": "ninguna"
+  }
+ ],
+ "salas": {
+  "Vestíbulo y escalera principal": "vestibulo",
+  "Pasillo trasero": "pasillo",
+  "Salón": "salon_noble",
+  "Guardarropa": "ropero",
+  "Aseo": "bano",
+  "Oficina del padre": "oficina",
+  "Biblioteca": "biblioteca",
+  "Comedor": "comedor",
+  "Antecocina": "cocina",
+  "Cocina": "cocina",
+  "Despensa": "servicio",
+  "Acceso al sótano": "servicio",
+  "Lavadero": "bano",
+  "Pasillo de la segunda planta": "pasillo_alto",
+  "Habitación de los padres": "padres",
+  "Vestidor": "ropero",
+  "Baño de los padres": "bano",
+  "Antigua habitación de Damian": "nino",
+  "Baño": "bano",
+  "Pasillo este": "pasillo_alto",
+  "Dormitorio de invitados": "invitados",
+  "Dormitorio": "dormitorio",
+  "Baño principal": "bano",
+  "Ropero": "ropero",
+  "Pasillo de la tercera planta": "pasillo",
+  "Buhardilla": "buhardilla",
+  "Habitación cerrada de la torre": "cerrada",
+  "Archivo": "archivo",
+  "Zona de mantenimiento": "buhardilla",
+  "Almacenes": "buhardilla",
+  "Habitación cerrada": "cerrada_azul",
+  "Pasillo del sótano": "sotano",
+  "Taller de Damian": "sotano",
+  "Zona de contención": "contencion",
+  "Almacén": "sotano",
+  "Instalaciones": "sotano",
+  "Pasadizo oculto": "sotano"
+ },
+ "capas": [
+  "damasco_rojo",
+  "damasco_verde",
+  "medallones_oro",
+  "tartan",
+  "floral_rosa",
+  "lirios_azul",
+  "floral_palido",
+  "estrellas_ninos",
+  "rombos_ocre",
+  "enredadera",
+  "damasco_crema",
+  "floral_azul",
+  "yeso",
+  "azulejo",
+  "ladrillo",
+  "hormigon"
+ ],
+ "normales": [
+  "papel",
+  "yeso",
+  "azulejo",
+  "ladrillo",
+  "hormigon"
+ ]
+}

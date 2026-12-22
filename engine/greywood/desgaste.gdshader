@@ -43,6 +43,13 @@ uniform sampler2D techo_color : source_color, filter_linear_mipmap_anisotropic, 
 uniform sampler2D techo_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 techo_tinte : source_color = vec3(0.55, 0.54, 0.51);
 uniform float techo_escala = 2.6;
+// mapa de la casa (tools/greywood/paredes.py): en suelos y techos, junto a las paredes y alrededor de los muebles más
+// oscuro y con más polvo y mugre (oclusión ambiental)
+uniform bool usar_mapa = false;
+uniform sampler2D mapa : filter_linear, repeat_disable;
+uniform vec4 planta_o[5];
+uniform float mapa_n = 400.0;
+uniform float mapa_px = 0.1;
 
 varying vec3 p_mundo;
 varying vec3 n_mundo;
@@ -68,6 +75,21 @@ float suelo_de(float y) {
 
 float gris(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+int planta(float y) {
+	if (y < -3.2) return 0;
+	if (y < 0.6) return 1;
+	if (y < 4.3) return 2;
+	if (y < 7.8) return 3;
+	return 4;
+}
+
+vec4 mapa_en(vec2 xz, int lv) {
+	vec2 px = (xz - planta_o[lv].xy) / mapa_px;
+	px = clamp(px, vec2(0.5), vec2(mapa_n - 0.5));
+	px.x += float(lv) * mapa_n;
+	return texture(mapa, px / vec2(mapa_n * 5.0, mapa_n));
 }
 
 void fragment() {
@@ -144,9 +166,12 @@ void fragment() {
 	float got = (reguero * 0.9 + lavado * 0.45) * goteras * step(0.5, por_plantas);
 	// manchas de agua en el techo: cercos marrones
 	float cerco = 0.0;
+	float cerco_borde = 0.0;
 	if (techo) {
-		float g = grande * 0.8 + medio * 0.4;
-		cerco = smoothstep(0.62, 0.7, g) * (1.0 - smoothstep(0.7, 0.9, g) * 0.6) * (0.5 + goteras);
+		// manchas de agua del techo: dentro amarillentas y con el borde (la marca de hasta dónde llegó el agua) marrón
+		float g = grande * 0.75 + medio * 0.3 + fino * 0.06;
+		cerco = smoothstep(0.7, 0.74, g) * (0.4 + goteras * 0.6);
+		cerco_borde = (smoothstep(0.69, 0.71, g) - smoothstep(0.715, 0.735, g)) * (0.5 + goteras * 0.5);
 	}
 	// musgo: en lo que mira hacia arriba, en lo bajo y en las grietas (oclusión)
 	float verd = musgo * clamp(smoothstep(0.35, 0.9, n.y) * 0.9 + (1.0 - smoothstep(0.0, 0.9, h)) * 0.6 * (1.0 - por_plantas) * vertical + (1.0 - ao) * 0.5, 0.0, 1.0);
@@ -169,16 +194,34 @@ void fragment() {
 	vec3 c = mix(vec3(gris(col)), col, saturacion) * tinte;
 	c *= mix(1.0, ao, cavidad);
 	c *= 0.86 + grande * 0.28;
-	c = mix(c, c * 0.55 + color_mugre * 0.45, clamp(mancha * 0.75, 0.0, 1.0));
+	c = mix(c, c * 0.55 + color_mugre * 0.45, clamp(mancha * (techo ? 0.3 : 0.75), 0.0, 1.0));
 	c = mix(c, c * 0.42, clamp(hum, 0.0, 1.0));
 	c = mix(c, color_mugre, clamp(chor * 0.7 + got * 0.8, 0.0, 1.0));
-	c = mix(c, c * vec3(0.55, 0.45, 0.33), clamp(cerco, 0.0, 1.0));
+	c = mix(c, c * vec3(0.82, 0.7, 0.5), clamp(cerco, 0.0, 1.0));
+	c = mix(c, c * vec3(0.38, 0.28, 0.17), clamp(cerco_borde, 0.0, 1.0));
 	c = mix(c, color_musgo * (0.7 + fino * 0.6), clamp(verd, 0.0, 1.0));
 	float pv = polvo * smoothstep(0.5, 0.95, n.y) * (0.45 + 0.55 * smoothstep(0.3, 0.8, medio * 0.7 + fino * 0.4));
 	c = mix(c, color_polvo * (0.85 + fino * 0.3), clamp(pv, 0.0, 0.85));
+	float ao_mapa = 1.0;
+	if (usar_mapa && abs(n.y) > 0.5) {
+		// en el techo (cara de abajo del suelo de arriba) se mira la planta de abajo
+		int lv = planta(p_mundo.y + (n.y < 0.0 ? -0.3 : 0.05));
+		vec4 m = mapa_en(p_mundo.xz, lv);
+		float junto_pared = 1.0 - smoothstep(0.0, 0.6, m.r * 2.55);
+		float junto_mueble = (1.0 - smoothstep(0.0, 0.45, m.g * 2.55)) * step(0.0, n.y);
+		float borde = clamp(junto_pared + junto_mueble * 0.8, 0.0, 1.0);
+		// suelo: polvo y mugre pegados a las paredes y a los pies de los muebles; techo: hollín junto a las paredes
+		float sucio = borde * (0.55 + fino * 0.5);
+		if (n.y > 0.0) {
+			c = mix(c, c * 0.5 + color_polvo * 0.18, clamp(sucio * 0.7, 0.0, 0.85));
+		} else {
+			c = mix(c, c * 0.55 + color_mugre * 0.3, clamp(sucio * 0.6, 0.0, 0.8));
+		}
+		ao_mapa = 1.0 - clamp(junto_pared * 0.5 + junto_mueble * 0.55, 0.0, 0.8);
+	}
 	ALBEDO = c;
 	ROUGHNESS = clamp(rgh * rugosidad - hum * 0.3 + verd * 0.1 + pv * 0.4, 0.22, 1.0);
-	AO = ao;
-	AO_LIGHT_AFFECT = 0.35;
+	AO = ao * ao_mapa;
+	AO_LIGHT_AFFECT = usar_mapa ? 0.45 : 0.35;
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 }

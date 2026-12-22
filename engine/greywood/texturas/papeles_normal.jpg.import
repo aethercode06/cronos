@@ -1,0 +1,30 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://dabu385q5mn72"
+path.s3tc="res://.godot/imported/papeles_normal.jpg-61f0d612251ce8f9b73fad2bc1925951.s3tc.ctexarray"
+path.etc2="res://.godot/imported/papeles_normal.jpg-61f0d612251ce8f9b73fad2bc1925951.etc2.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://greywood/texturas/papeles_normal.jpg"
+dest_files=["res://.godot/imported/papeles_normal.jpg-61f0d612251ce8f9b73fad2bc1925951.s3tc.ctexarray", "res://.godot/imported/papeles_normal.jpg-61f0d612251ce8f9b73fad2bc1925951.etc2.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=1
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=5
+slices/vertical=1

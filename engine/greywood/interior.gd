@@ -30,8 +30,12 @@ const CAPA_MUEBLES := 1 << 9
 ## Las lámparas (arañas, colgantes, pantallas) en su capa: las luces de la casa no las dibujan en su sombra (la luz
 ## va dentro de la lámpara y, aunque la malla no dé sombra, el sombreado del renderizador la dejaba a oscuras).
 const CAPA_LAMPARAS := 1 << 10
+## Lo que dibuja sombra con la linterna y los focos de las lámparas: la casa, las puertas y los que viven en ella (capa 1)
+## y los muebles de más de medio metro. Lo pequeño no (cientos de llamadas para sombras que apenas se ven).
+const CAPA_SOMBRA := 1 << 11
+const MASCARA_SOMBRA := 1 | CAPA_SOMBRA
 ## cuánto más fuertes que en amueblado.json van las luces eléctricas
-const LUZ_K := 1.7
+const LUZ_K := 2.2
 const EN_GRUPO := ["tela", "cirio", "llama", "mesa_puesta"]
 var _llamas_mm: Array = []   # {mm, base: Array[Transform3D]}
 ## electricidad (GwElectricidad): qué circuitos tienen la luz dada y si hay corriente
@@ -44,6 +48,14 @@ var nodos_tag := {}
 var pieza_nodo := {}
 var _mats_alfombra := {}
 var polvo: GPUParticles3D
+## Focos con sombra bajo las lámparas de techo más cercanas (el teléfono no da para la sombra de una luz que alumbra a
+## todos lados —seis pasadas—, pero sí para un cono hacia abajo —una, y Godot la guarda mientras nada se mueva—):
+## los muebles, las barandillas y las puertas dibujan su sombra y la sala deja de verse plana.
+const FOCO_ANG := 74.0
+var focos: Array = []          # {sp, e}
+var max_focos := 3
+## lo que hace la entidad con las luces (GwEntidad): recibe la posición de la luz y devuelve cuánto queda (0-1)
+var atenua := Callable()
 var piezas_nodos: Array = []   # [nodo, datos] de cada pieza puesta suelta (fisica.gd elige las que se mueven)
 
 func construir(datos: Dictionary, raiz: Node) -> void:
@@ -137,6 +149,10 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		for n in _piezas_luz[li]:
 			for mi in (n as Node).find_children("*", "MeshInstance3D", true, false):
 				(mi as MeshInstance3D).layers = CAPA_LAMPARAS
+		if li < luces.size():
+			_balanceo(luces[li], _piezas_luz[li])
+	_crear_focos()
+	_ensuciar_todo()
 	if OS.get_environment("GW_SIN_LAMPARAS") != "":
 		for li in _piezas_luz:
 			for n in _piezas_luz[li]:
@@ -144,6 +160,158 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 	for s in datos.get("sonidos", []):
 		_sonido(s)
 	print("GREYWOOD interior: %d piezas · %d choques · %d luces · %d sonidos" % [n_piezas, _cuerpo.get_child_count(), luces.size(), sonidos.size()])
+
+## Todo lo de dentro, sucio (mugre.gdshader). Cada material importado se cambia una sola vez por su versión sucia; no
+## se tocan los que brillan, los transparentes ni las lámparas. GW_SIN_MUGRE=1 lo quita.
+var _sucios := {}
+func _ensuciar_todo() -> void:
+	if OS.get_environment("GW_SIN_MUGRE") == "1":
+		return
+	var n := 0
+	for lv in plantas:
+		for mi in (plantas[lv] as Node).find_children("*", "GeometryInstance3D", true, false):
+			var g := mi as GeometryInstance3D
+			if g.layers & CAPA_LAMPARAS or g.material_override != null:
+				continue
+			if g is MeshInstance3D and (g as MeshInstance3D).mesh:
+				var m3 := g as MeshInstance3D
+				for i in m3.mesh.get_surface_count():
+					var ma := m3.get_active_material(i)
+					# las alfombras, menos: que se les vea el dibujo
+					var s := sucio(ma, 0.5 if ma in _mats_alfombra.values() else 1.0)
+					if s:
+						m3.set_surface_override_material(i, s)
+						n += 1
+			elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh:
+				var mal: Mesh = (g as MultiMeshInstance3D).multimesh.mesh
+				if mal and mal.get_surface_count() == 1:
+					var s2 := sucio(mal.surface_get_material(0))
+					if s2:
+						g.material_override = s2
+	print("GREYWOOD mugre: %d superficies con %d materiales" % [n, _sucios.size()])
+
+## La versión sucia de un material (o null si ese no se toca).
+func sucio(m: Material, k := 1.0) -> Material:
+	var b := m as BaseMaterial3D
+	if b == null or b.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or b.emission_enabled or b.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+		return null
+	if b.uv1_triplanar or b.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED:
+		return null
+	if _sucios.has(b):
+		return _sucios[b]
+	var r := ShaderMaterial.new()
+	r.resource_name = b.resource_name
+	var sh: Shader = load("res://greywood/mugre.gdshader")
+	if b.cull_mode == BaseMaterial3D.CULL_DISABLED:
+		if _sh_doble == null:
+			_sh_doble = Shader.new()
+			_sh_doble.code = sh.code.replace("render_mode cull_back;", "render_mode cull_disabled;")
+		sh = _sh_doble
+	r.shader = sh
+	r.set_shader_parameter("color", b.albedo_color)
+	if b.albedo_texture:
+		r.set_shader_parameter("t_color", b.albedo_texture)
+	if b.normal_enabled and b.normal_texture:
+		r.set_shader_parameter("t_normal", b.normal_texture)
+		r.set_shader_parameter("normal_k", b.normal_scale)
+	else:
+		r.set_shader_parameter("normal_k", 0.0)
+	var orm: Texture2D = null
+	if b is ORMMaterial3D:
+		orm = (b as ORMMaterial3D).orm_texture
+	else:
+		orm = b.roughness_texture if b.roughness_texture else b.metallic_texture
+	if orm:
+		r.set_shader_parameter("t_orm", orm)
+	r.set_shader_parameter("rugoso", b.roughness)
+	# sin textura de metal propia, el canal azul es blanco: vale lo que diga el material
+	r.set_shader_parameter("metal", b.metallic if (b.metallic_texture or not orm) else 0.0)
+	r.set_shader_parameter("uv_esc", b.uv1_scale)
+	r.set_shader_parameter("uv_mov", b.uv1_offset)
+	r.set_shader_parameter("usa_vertice", b.vertex_color_use_as_albedo)
+	r.set_shader_parameter("ruido", load("res://greywood/texturas/ruido.png"))
+	r.set_shader_parameter("suciedad", k)
+	_sucios[b] = r
+	return r
+var _sh_doble: Shader
+
+func _crear_focos() -> void:
+	if OS.get_environment("GW_SIN_FOCOS") != "":
+		return
+	for k in (2 if movil else 3):
+		var sp := SpotLight3D.new()
+		sp.rotation.x = -PI * 0.5
+		sp.spot_angle = FOCO_ANG
+		sp.spot_angle_attenuation = 0.55
+		sp.shadow_enabled = true
+		sp.shadow_bias = 0.04
+		sp.shadow_normal_bias = 1.6
+		sp.shadow_blur = 1.3
+		sp.light_specular = 0.35
+		sp.shadow_caster_mask = MASCARA_SOMBRA
+		sp.visible = false
+		add_child(sp)
+		focos.append({"sp": sp, "e": {}})
+
+## Las lámparas que cuelgan se pueden balancear (una corriente, un portazo, la entidad al pasar): su luz y las
+## sombras de toda la sala se mueven con ellas.
+func _balanceo(e: Dictionary, nodos: Array) -> void:
+	if e.has("pivote") or not e["elec"]:
+		return
+	var o: OmniLight3D = e["luz"]
+	var lista: Array = []
+	var alto := -INF
+	for n in nodos:
+		var nd := n as Node3D
+		for mi in nd.find_children("*", "MeshInstance3D", true, false):
+			var ab: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			alto = maxf(alto, ab.end.y)
+		lista.append({"nodo": nd, "p": nd.position, "b": nd.basis})
+	# solo las que cuelgan: la luz bien por debajo de donde se sujetan y lejos de la pared (los apliques no)
+	if alto - o.position.y < 0.12 or alto - o.position.y > 2.2 or e.get("de_pared", false):
+		return
+	var n0: Node3D = nodos[0]
+	if Vector2(n0.position.x - o.position.x, n0.position.z - o.position.z).length() > 0.3:
+		return
+	e["cuelga"] = {"piv": Vector3(o.position.x, alto, o.position.z), "nodos": lista, "amp": 0.0, "fase": randf() * TAU,
+		"eje": Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized(), "largo": alto - o.position.y}
+	e["pos0"] = o.position
+
+func mecer(e: Dictionary, amp: float) -> void:
+	if e.has("cuelga"):
+		e["cuelga"]["amp"] = maxf(float(e["cuelga"]["amp"]), amp)
+
+## Todas las que cuelgan a menos de r metros.
+func mecer_cerca(p: Vector3, r: float, amp: float) -> void:
+	for e in luces:
+		if e.has("cuelga"):
+			var d: float = (e["pos0"] as Vector3).distance_to(p)
+			if d < r:
+				mecer(e, amp * (1.0 - d / r * 0.6))
+
+func _mecer_tick(e: Dictionary, delta: float) -> void:
+	var c: Dictionary = e["cuelga"]
+	var amp := float(c["amp"])
+	if amp <= 0.0:
+		return
+	amp = maxf(0.0, amp * (1.0 - delta * 0.16) - delta * 0.002)
+	c["amp"] = amp
+	c["fase"] = float(c["fase"]) + delta * TAU / (2.0 * sqrt(maxf(0.25, float(c["largo"]) + 0.3)))
+	var f := float(c["fase"])
+	var eje: Vector3 = c["eje"]
+	var b := Basis(eje, sin(f) * amp) * Basis(Vector3(eje.z, 0, -eje.x), sin(f * 0.93 + 0.8) * amp * 0.35)
+	var piv: Vector3 = c["piv"]
+	for q in c["nodos"]:
+		var nd: Node3D = q["nodo"]
+		if not is_instance_valid(nd):
+			continue
+		nd.position = piv + b * ((q["p"] as Vector3) - piv)
+		nd.basis = b * (q["b"] as Basis)
+	var o: OmniLight3D = e["luz"]
+	o.position = piv + b * ((e["pos0"] as Vector3) - piv)
+	for k in ["halo", "nucleo"]:
+		if e.has(k):
+			(e[k] as Node3D).position = o.position
 
 ## Materiales del kit (llama, cera, mantel...), sombras y distancia de dibujo según el tamaño de cada malla.
 func _preparar(n: Node3D, es_kit: bool, tag: String) -> void:
@@ -161,7 +329,7 @@ func _preparar(n: Node3D, es_kit: bool, tag: String) -> void:
 				var km := _mat_kit(nom)
 				if km:
 					g.set_surface_override_material(i, km)
-		g.layers = CAPA_MUEBLES
+		g.layers = CAPA_MUEBLES | (CAPA_SOMBRA if tam > 0.55 else 0)
 		var lejos := 7.0 if tam < 0.35 else (13.0 if tam < 1.0 else 24.0)
 		if not movil:
 			lejos *= 1.35
@@ -497,10 +665,11 @@ func _luz(l: Dictionary) -> void:
 	o.omni_range = float(l["r"])
 	o.omni_attenuation = float(l.get("at", 1.6))
 	if l.has("circ"):
-		# las eléctricas alumbran la sala entera (en el teléfono se veían flojas)
+		# las eléctricas: fuertes cerca y cayendo con la distancia (charcos de luz con los rincones en penumbra;
+		# antes alumbraban la sala entera igual y se veía plana)
 		o.light_energy *= LUZ_K
-		o.omni_range *= 1.25
-		o.omni_attenuation = 0.95
+		o.omni_range *= 1.1
+		o.omni_attenuation = 1.5
 	o.shadow_enabled = false
 	o.shadow_bias = 0.06
 	o.shadow_normal_bias = 1.5
@@ -523,6 +692,8 @@ func _luz(l: Dictionary) -> void:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		# sin niebla: a lo que se suma a la imagen, la niebla le pinta su cuadro entero de gris
+		m.disable_fog = true
 		m.albedo_texture = _halo_tex()
 		m.albedo_color = Color(o.light_color.r, o.light_color.g * 0.95, o.light_color.b * 0.85, 0.6)
 		mi.material_override = m
@@ -662,8 +833,8 @@ func ambiente_de(sala: String) -> float:
 	var mejor := 0.0
 	for e in luces:
 		if e["elec"] and e["sala"] == sala and e["on"]:
-			mejor = maxf(mejor, 1.7 if float(e["base"]) >= 3.0 else 1.1)
-	return maxf(base * 0.8, mejor)
+			mejor = maxf(mejor, 0.75 if float(e["base"]) >= 3.0 else 0.6)
+	return maxf(base * 1.15, mejor)
 
 func planta_de(y: float) -> String:
 	if y < -5.3:
@@ -733,6 +904,7 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 					sombras += 1
 		for e in luces:
 			e["quiere"] = on.has(e)
+		_elegir_focos(cand, lv, dentro)
 		for s in sonidos:
 			var a: AudioStreamPlayer3D = s["a"]
 			var cerca: bool = ver.has(s["lv"]) and a.global_position.distance_to(pos) < float(s["d"]) + 2.0 and not s.get("muda", false)
@@ -762,7 +934,20 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 				f *= 0.03 if randf() < 0.55 else randf_range(0.3, 1.1)
 		if not e["on"]:
 			f = 0.0
+		if atenua.is_valid() and k > 0.01:
+			f *= float(atenua.call(o.global_position, e["elec"]))
+		if e.has("cuelga"):
+			_mecer_tick(e, delta)
 		o.light_energy = float(e["base"]) * f * k
+		if e.has("foco_i"):
+			# con su foco debajo, la luz de alrededor baja (si no, taparía las sombras)
+			var fo: Dictionary = focos[int(e["foco_i"])]
+			var sp: SpotLight3D = fo["sp"]
+			fo["k"] = 1.0 if foto else move_toward(float(fo["k"]), 1.0, delta * 3.0)
+			sp.visible = k > 0.01 and f > 0.005
+			sp.position = o.position + Vector3(0, 0.05, 0)
+			sp.light_energy = o.light_energy * 1.15 * float(fo["k"])
+			o.light_energy *= lerpf(1.0, 0.34, float(fo["k"]))
 		if e.has("halo"):
 			(e["halo"] as MeshInstance3D).visible = e["on"] and f > 0.15 and (plantas.get(e["lv"]) as Node3D).visible
 			((e["halo"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = 0.55 * clampf(f, 0.0, 1.3)
@@ -797,6 +982,43 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 				mm.set_instance_transform(k, Transform3D(t.basis * Basis.from_scale(Vector3(0.9 + 0.15 * randf(), 0.8 + 0.35 * randf(), 0.9 + 0.15 * randf())), t.origin))
 	if polvo:
 		polvo.emitting = dentro
+
+## Los focos con sombra, para las lámparas que cuelgan más cerca (cambian solo cuando hace falta: cada cambio obliga
+## a dibujar su sombra otra vez).
+func _elegir_focos(cand: Array, lv: String, dentro: bool) -> void:
+	if focos.is_empty():
+		return
+	var quieren: Array = []
+	if dentro:
+		for c in cand:
+			var e: Dictionary = c[1]
+			# en el teléfono, el segundo foco solo si está muy cerca
+			if quieren.size() >= mini(focos.size(), max_focos) or float(c[0]) > (5.0 if movil and not quieren.is_empty() else 11.0):
+				break
+			if e.get("quiere", false) and e["lv"] == lv and (e.has("cuelga") or e.has("pivote")):
+				quieren.append(e)
+	for fo in focos:
+		var e: Dictionary = fo["e"]
+		if not e.is_empty() and not quieren.any(func(x): return is_same(x, e)):
+			e.erase("foco_i")
+			fo["e"] = {}
+			(fo["sp"] as SpotLight3D).visible = false
+	for e in quieren:
+		if e.has("foco_i"):
+			continue
+		for i in focos.size():
+			var fo: Dictionary = focos[i]
+			if (fo["e"] as Dictionary).is_empty():
+				fo["e"] = e
+				fo["k"] = 0.0
+				# el número, no el foco: un diccionario dentro de otro que lo contiene no se puede comparar
+				e["foco_i"] = i
+				var sp: SpotLight3D = fo["sp"]
+				var o: OmniLight3D = e["luz"]
+				sp.light_color = o.light_color
+				sp.spot_range = o.omni_range * 1.15
+				sp.spot_attenuation = o.omni_attenuation * 0.85
+				break
 
 func _parpadeo(e: Dictionary, delta: float) -> float:
 	var t: float = _t + float(e["fase"])

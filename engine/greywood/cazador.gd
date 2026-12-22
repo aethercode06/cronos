@@ -11,7 +11,7 @@ enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE }
 
 const ANDA := 1.55
 const INVESTIGA_V := 2.3
-const CORRE := 4.3
+const CORRE := 4.1
 const VE_LEJOS := 15.0
 
 var juego: Node
@@ -41,6 +41,23 @@ var musica: AudioStreamPlayer
 var _musica_obj := -60.0
 var _negro: ColorRect
 var _rng := RandomNumberGenerator.new()
+## Las plantas que el plano no traía: por arriba también anda (antes, en las dos plantas de arriba no había nadie).
+const RUTAS_EXTRA := {
+	"1": [[0.6, 7.2], [0.6, 4.0], [1.9, 2.5], [2.2, 1.2], [2.3, 0.5], [5.0, 0.5], [2.3, 0.5], [2.2, -4.4], [1.9, -6.2], [2.2, -4.4], [2.2, 1.2],
+		[1.9, 2.5], [0.4, 3.6], [-2.0, 5.5], [-5.4, 5.5], [-6.6, 6.0], [-5.4, 5.5], [-2.0, 5.5], [0.6, 7.2]],
+	"2": [[-0.3, -5.6], [-0.3, -0.4], [-0.4, -3.5], [-2.6, -3.5], [-5.4, -3.4], [-5.9, -2.2], [-8.6, -2.1], [-5.9, -2.2], [-5.4, -3.4],
+		[-2.6, -3.5], [-0.3, -3.6], [-0.3, -5.6]],
+}
+## Lo que hace en la casa: en estos puntos de su ruta se para a trabajar (se le oye desde lejos). Cada una: planta,
+## dónde se pone, hacia dónde mira, qué suena.
+const TAREAS := [
+	["0", Vector2(9.5, -7.0), Vector2(9.3, -5.2), "cortar"],
+	["-1", Vector2(9.0, -7.6), Vector2(11.4, -5.5), "serrar"],
+]
+var tarea := {}            # {que, t, golpe}
+var _t_habito := 0.0
+var _luz_t := {}           # interruptor -> cuándo lo tocó
+var _tarea_hecha := -1
 
 func construir(datos: Dictionary, j: Node) -> void:
 	juego = j
@@ -64,6 +81,14 @@ func construir(datos: Dictionary, j: Node) -> void:
 		for q in m["ruta"]:
 			pts.append(Vector3(float(q[0]), y, float(q[1])))
 		rutas[lv] = pts
+	for lv in RUTAS_EXTRA:
+		var y := float(datos.get("niveles", {}).get(lv, {}).get("y", 0.0))
+		var pts: Array = []
+		for q in RUTAS_EXTRA[lv]:
+			pts.append(Vector3(float(q[0]), y, float(q[1])))
+		rutas[lv] = pts
+	camino = GwCamino.new()
+	camino.cargar(juego)
 	var ps: PackedScene = load("res://zarek/modelos/damian.glb")
 	model = ps.instantiate()
 	model.rotation.y = PI
@@ -132,9 +157,78 @@ func aparecer(lv: String) -> void:
 			mejor = k
 	i_ruta = mejor
 	global_position = ruta[mejor] + Vector3(0, 0.05, 0)
+	_cam = PackedVector2Array()
+	_cam_p = Vector3.INF
 	visible = true
+	tarea = {}
+	_tarea_hecha = -1
 	set_physics_process(true)
 	_poner(S.PATRULLA)
+
+## La primera vez: ya está ahí, trabajando en la cocina. Lo primero que se sabe de él son los golpes del cuchillo.
+func empezar_en_casa() -> void:
+	aparecer("0")
+	var t: Array = TAREAS[0]
+	var q := Vector3((t[1] as Vector2).x, global_position.y, (t[1] as Vector2).y)
+	if juego.player.global_position.distance_to(q) < 9.0 or _ve_punto(q + Vector3(0, 1.6, 0), juego.player.camera.global_position):
+		return
+	global_position = q
+	i_ruta = _punto_ruta_cercano()
+	_empezar_tarea(0, 26.0)
+
+func _empezar_tarea(i: int, t: float) -> void:
+	_tarea_hecha = i
+	tarea = {"i": i, "que": String(TAREAS[i][3]), "t": t, "golpe": 0.4}
+
+func _tarea_tick(delta: float) -> void:
+	tarea["t"] = float(tarea["t"]) - delta
+	tarea["golpe"] = float(tarea["golpe"]) - delta
+	velocity = Vector3.ZERO
+	var m: Vector2 = TAREAS[int(tarea["i"])][2]
+	rotation.y = lerp_angle(rotation.y, atan2(m.x - global_position.x, m.y - global_position.z) + PI, minf(1.0, delta * 5.0))
+	if float(tarea["golpe"]) <= 0.0:
+		var o := global_position + Vector3(0, 1.0, 0)
+		if tarea["que"] == "cortar":
+			# tres o cuatro golpes seguidos y una pausa
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			tarea["golpe"] = 1.05 if int(tarea["n"]) % 4 != 0 else _rng.randf_range(2.2, 3.6)
+			_cur = ""
+			_animar("attack", 1.25)
+			var dd := o
+			get_tree().create_timer(0.45).timeout.connect(func():
+				ZarekSonido.en(self, "golpe_madera", dd, 3.0, 34.0, 0.72)
+				ZarekSonido.en(self, "carne", dd, 0.0, 22.0, 0.9))
+		else:
+			tarea["golpe"] = _rng.randf_range(0.75, 0.95)
+			_animar("buscar")
+			ZarekSonido.en(self, "gw_arrastre", o, -3.0, 24.0, 1.7)
+	if float(tarea["t"]) <= 0.0:
+		tarea = {}
+		_cur = ""
+
+## Anda por su casa: apaga la luz de las salas que deja (también la que diste tú) y a veces enciende otra.
+func _habitos(delta: float) -> void:
+	_t_habito -= delta
+	if _t_habito > 0.0 or juego.elec == null:
+		return
+	_t_habito = 0.5
+	var sala_e: String = juego.lbl_sala.text.get_slice(" · ", 0)
+	for it in juego.elec.interruptores:
+		var q: Vector3 = it["pos"]
+		if absf(q.y - global_position.y - 1.25) > 1.0 or Vector2(q.x - global_position.x, q.z - global_position.z).length() > 1.9:
+			continue
+		var cid: String = it["c"]
+		if t_reloj - float(_luz_t.get(cid, -99.0)) < 35.0:
+			continue
+		_luz_t[cid] = t_reloj
+		var sala := cid.get_slice("|", 1)
+		var on: bool = juego.elec.sala_encendida(cid)
+		if on and (sala != sala_e or _rng.randf() < 0.35) and _rng.randf() < 0.75:
+			juego.elec.pulsar_interruptor(it)
+		elif not on and _rng.randf() < 0.3 and juego.elec.corriente and not juego.interior.todas_fundidas(cid):
+			juego.elec.pulsar_interruptor(it)
+		return
+var t_reloj := 0.0
 
 func _poner(e: S) -> void:
 	estado = e
@@ -161,7 +255,9 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 		# despierta cuando Evan lleva un rato dentro de la casa
 		if dentro:
 			t_activo += delta
-		if t_activo > 55.0:
+		if t_activo > 24.0 and atrapadas == 0:
+			empezar_en_casa()
+		elif t_activo > 45.0:
 			var lv := _planta_de(juego.player.global_position.y)
 			aparecer(lv if rutas.has(lv) else "0")
 		return
@@ -172,7 +268,7 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 			lvj = "ext"
 		if lvj != planta and rutas.has(lvj):
 			t_cambio += delta
-			if t_cambio > 40.0 and not _me_ve_evan():
+			if t_cambio > 30.0 and tarea.is_empty() and not _me_ve_evan():
 				t_cambio = 0.0
 				aparecer(lvj)
 		else:
@@ -182,7 +278,13 @@ func _physics_process(delta: float) -> void:
 	if estado == S.DORMIDO:
 		return
 	t_estado += delta
+	t_reloj += delta
 	var pl: AetherPlayerFP = juego.player
+	if estado != S.PATRULLA and not tarea.is_empty():
+		tarea = {}
+		_cur = ""
+	if estado in [S.PATRULLA, S.VUELVE]:
+		_habitos(delta)
 	var escondido: bool = juego.historia != null and not juego.historia.escondido.is_empty()
 	le_ve = not escondido and _ve_a_evan()
 	var pj := pl.global_position
@@ -191,9 +293,18 @@ func _physics_process(delta: float) -> void:
 			if le_ve:
 				visto = pj
 				_poner(S.PERSIGUE)
+			elif not tarea.is_empty():
+				_tarea_tick(delta)
 			else:
 				var p: Vector3 = ruta[i_ruta]
 				if _ir(p, ANDA, delta):
+					for k in TAREAS.size():
+						var tt: Array = TAREAS[k]
+						if String(tt[0]) == planta and _tarea_hecha != k and Vector2(p.x, p.z).distance_to(tt[1]) < 0.6:
+							_empezar_tarea(k, _rng.randf_range(9.0, 16.0))
+							break
+					if tarea.is_empty() and _tarea_hecha >= 0 and _rng.randf() < 0.1:
+						_tarea_hecha = -1
 					i_ruta += dir_ruta
 					if i_ruta >= ruta.size() or i_ruta < 0:
 						dir_ruta = -dir_ruta
@@ -204,7 +315,7 @@ func _physics_process(delta: float) -> void:
 				_poner(S.PERSIGUE)
 			elif _ir(objetivo, INVESTIGA_V, delta) or t_estado > 14.0:
 				_animar("buscar")
-				velocity = Vector3(0, velocity.y, 0)
+				velocity = Vector3.ZERO
 				if t_estado > 5.0 and _llego(objetivo):
 					_poner(S.VUELVE)
 				elif t_estado > 14.0:
@@ -251,38 +362,59 @@ func _physics_process(delta: float) -> void:
 		ZarekSonido.en(self, ["damian_resp", "damian_gruñe", "damian_olfatea", "damian_risa"][_rng.randi() % 4], global_position + Vector3(0, 1.7, 0), -6.0, 18.0)
 	farol.light_energy = 1.6 + sin(Time.get_ticks_msec() * 0.011) * 0.12
 
-## Anda hacia p; true al llegar. Abre las puertas que tiene delante y, si se atasca, resbala o se rinde.
+## Anda hacia p por el mapa de caminos; true al llegar (o cuando no se puede llegar más cerca).
+var camino: GwCamino
+var _cam: PackedVector2Array = []
+var _cam_i := 0
+var _cam_p := Vector3.INF
+var _t_cam := 0.0
 func _ir(p: Vector3, v: float, delta: float) -> bool:
-	var d := p - global_position
-	d.y = 0.0
-	if d.length() < 0.45:
-		velocity.x = 0.0
-		velocity.z = 0.0
-		_animar("idle")
+	var aqui := Vector2(global_position.x, global_position.z)
+	_t_cam -= delta
+	if _cam_p.distance_to(p) > 0.4 or _t_cam <= 0.0 or _cam.is_empty():
+		if _cam_p.distance_to(p) > 0.4 or _t_cam <= 0.0:
+			_t_cam = 0.35 if v >= CORRE else 1.5
+			_cam_p = p
+			_cam = camino.ruta(planta, global_position, p) if camino and camino.hay else PackedVector2Array([aqui, Vector2(p.x, p.z)])
+			_cam_i = mini(1, _cam.size() - 1)
+	if _cam.is_empty():
+		_parar()
 		return true
-	var dir := d.normalized()
-	_abrir_puertas(dir)
-	velocity.x = dir.x * v
-	velocity.z = dir.z * v
-	velocity.y = velocity.y - 18.0 * delta if not is_on_floor() else -0.5
-	var antes := global_position
-	move_and_slide()
-	var movido := Vector2(global_position.x - antes.x, global_position.z - antes.z).length()
-	if movido < v * delta * 0.25:
-		t_atasco += delta
-	else:
-		t_atasco = maxf(0.0, t_atasco - delta)
-	if t_atasco > 2.2:
-		t_atasco = 0.0
-		# atascado: vuelve a la ruta (o, si estaba en ella, al siguiente punto)
-		if estado == S.PATRULLA:
-			i_ruta = clampi(i_ruta + dir_ruta, 0, ruta.size() - 1)
-		else:
-			_poner(S.VUELVE)
+	var fin := _cam[_cam.size() - 1]
+	if aqui.distance_to(fin) < 0.32 or aqui.distance_to(Vector2(p.x, p.z)) < 0.32:
+		_parar()
+		return true
+	# el punto más lejano al que se llega recto
+	while _cam_i < _cam.size() - 1 and aqui.distance_to(_cam[_cam_i]) < 0.2:
+		_cam_i += 1
+	var meta := _cam[_cam_i]
+	if camino and camino.hay:
+		for k in [14, 9, 5, 2]:
+			if _cam_i + k < _cam.size() and camino.recto(planta, aqui, _cam[_cam_i + k]):
+				meta = _cam[_cam_i + k]
+				_cam_i += maxi(0, k - 6) if k > 6 else 0
+				break
+	var d := meta - aqui
+	if d.length() < 0.02:
+		return false
+	var dir := Vector3(d.x, 0, d.y).normalized()
 	var yaw := atan2(dir.x, dir.z)
-	rotation.y = lerp_angle(rotation.y, yaw + PI, minf(1.0, delta * 8.0))
+	var falta := absf(wrapf(yaw + PI - rotation.y, -PI, PI))
+	rotation.y = lerp_angle(rotation.y, yaw + PI, minf(1.0, delta * (9.0 if v >= CORRE else 5.0)))
+	_abrir_puertas(dir)
+	# al girar mucho, frena (no patina de lado)
+	var vv := v * lerpf(1.0, 0.35, clampf((falta - 0.6) / 1.6, 0.0, 1.0))
+	var paso := minf(vv * delta, d.length())
+	velocity = dir * vv
+	global_position += dir * paso
+	var y := camino.altura(planta, Vector2(global_position.x, global_position.z), global_position.y) if camino else global_position.y
+	global_position.y = move_toward(global_position.y, y, delta * 2.6)
 	_animar("run" if v >= CORRE else "walk", 1.0 if v >= CORRE else v / ANDA * 0.9)
 	return false
+
+func _parar() -> void:
+	velocity = Vector3.ZERO
+	_animar("idle")
 
 func _llego(p: Vector3) -> bool:
 	return Vector2(p.x - global_position.x, p.z - global_position.z).length() < 0.6
@@ -292,6 +424,9 @@ func _abrir_puertas(dir: Vector3) -> void:
 		return
 	for dd in juego.puertas.puertas:
 		if dd["abierta"] or String(dd["k"]) == "secreta":
+			continue
+		# las que tienen llave las deja como están (abrirlas él te quitaría el acertijo)
+		if not (dd["cerrojo"] as Dictionary).is_empty() and not bool(dd.get("libre", false)):
 			continue
 		var c: Vector3 = juego.puertas.centro(dd)
 		if absf(c.y - (global_position.y + 1.1)) > 1.2:

@@ -39,6 +39,9 @@ const MASCARA_SUELO := "res://greywood/texturas/mascara_suelo.png"
 const MASCARA_CAJA := Rect2(-210.0, -85.0, 260.0, 245.0)   # x0, z0, ancho, fondo (tools/greywood/mascara_suelo.py)
 var _mascara_img: Image
 var interior: GwInterior
+var atmosfera: GwAtmosfera
+var rastros: GwRastros
+var entidad: GwEntidad
 var elec: GwElectricidad
 var vida: GwVida
 var puertas: GwPuertas
@@ -128,6 +131,19 @@ func _ready() -> void:
 			vida.name = "Vida"
 			add_child(vida)
 			vida.construir(amu, interior, self)
+		# la luz de fuera que entra por las ventanas (y los rayos que las encienden)
+		if not "atmosfera" in sin:
+			atmosfera = GwAtmosfera.new()
+			atmosfera.name = "Atmosfera"
+			add_child(atmosfera)
+			atmosfera.crear(self, interior.plantas)
+		# zócalos, arrimaderos, guardasillas, rieles, cornisas y los marcos de las ventanas por dentro
+		if not "molduras" in sin:
+			var mol := GwParedes.new()
+			mol.name = "Molduras"
+			add_child(mol)
+			mol.construir(self, interior.plantas)
+			_t("molduras")
 		if OS.get_environment("GW_LUCES") == "todas":
 			for cid in elec.circuitos:
 				elec.circuitos[cid]["on"] = true
@@ -192,7 +208,7 @@ func _ready() -> void:
 	if interior and OS.get_environment("GW_POLVO") == "1":
 		interior.crear_polvo(player.camera)
 	if interior and luna:
-		luna.shadow_caster_mask = luna.shadow_caster_mask & ~GwInterior.CAPA_MUEBLES
+		luna.shadow_caster_mask = luna.shadow_caster_mask & ~(GwInterior.CAPA_MUEBLES | GwInterior.CAPA_SOMBRA)
 	_t("varios")
 	await _paso("Evan", 0.92)
 	# estar dentro: la linterna en la mano, pasos, respiración, latidos; y la lluvia y las corrientes de aire
@@ -263,6 +279,19 @@ func _ready() -> void:
 		terror.name = "Terror"
 		add_child(terror)
 		terror.construir(self)
+	# por dónde los mete, qué hace con ellos, y la mugre (rastros.gd)
+	if interior and not "rastros" in OS.get_environment("GW_SIN").split(","):
+		rastros = GwRastros.new()
+		rastros.name = "Rastros"
+		add_child(rastros)
+		rastros.construir(self)
+		_t("rastros")
+	# lo que se mueve por la casa sin que se le vea (entidad.gd)
+	if interior and terror and not "entidad" in OS.get_environment("GW_SIN").split(","):
+		entidad = GwEntidad.new()
+		entidad.name = "Entidad"
+		add_child(entidad)
+		entidad.construir(self)
 	# las cosas de la gente que vive aquí, y sus animales
 	if interior and terror and not "detalle" in OS.get_environment("GW_SIN").split(","):
 		detalle = GwDetalle.new()
@@ -283,6 +312,8 @@ func _ready() -> void:
 	if OS.get_environment("GW_FOTOS") != "":
 		_fotos(OS.get_environment("GW_FOTOS"))
 		return
+	if OS.get_environment("GW_VIVIR") != "":
+		_vivir(float(OS.get_environment("GW_VIVIR")))
 	if not autotest and historia:
 		aviso("Maya lleva tres días sin contestar. La última señal de su móvil venía de esta casa. Tengo que entrar.")
 	if OS.get_environment("GW_OIR") != "":
@@ -296,6 +327,17 @@ func _ready() -> void:
 			bot.name = "Bot"
 			add_child(bot)
 			bot.correr(self)
+			return
+		# GW_CAMINO=1: rehace el mapa por donde anda Damian (greywood/camino.gd)
+		if OS.get_environment("GW_CAMINO") != "":
+			await get_tree().physics_frame
+			GwCamino.hornear(self)
+			get_tree().quit()
+			return
+		if OS.get_environment("GW_TEST_SOLO") == "entidad":
+			var bien2 := await _prueba_entidad()
+			print("GREYWOOD ENTIDAD " + ("OK" if bien2 else "MAL"))
+			get_tree().quit()
 			return
 		# GW_TEST_SOLO=oido: solo la prueba del oído (para no esperar la prueba entera)
 		if OS.get_environment("GW_TEST_SOLO") == "oido":
@@ -725,6 +767,80 @@ func _desgaste(carpeta: String, escala: float, tinte: Color, p := {}) -> Materia
 		m.set_shader_parameter(k, p[k])
 	return m
 
+## Paredes de dentro (paredes.gdshader): cada cara con el acabado de la sala que tiene delante, sacado del mapa de la
+## casa (tools/greywood/paredes.py): papel pintado viejo, azulejo, yeso, ladrillo u hormigón, con el desgaste encima.
+## GW_PAREDES_VIEJAS=1 vuelve al yeso de antes.
+var _mat_paredes: ShaderMaterial
+var _paredes_info: Dictionary
+func paredes_info() -> Dictionary:
+	if _paredes_info.is_empty() and FileAccess.file_exists(D + "paredes.json"):
+		_paredes_info = JSON.parse_string(FileAccess.get_file_as_string(D + "paredes.json"))
+	return _paredes_info
+
+func _planta_o() -> Array:
+	var pj := paredes_info()
+	var po: Array = []
+	for lv in pj["plantas"]:
+		var o: Array = pj["origen"][lv]
+		po.append(Vector4(float(o[0]), float(o[1]), float(pj["suelos"][lv]), float(pj["techos"][lv])))
+	return po
+
+func _paredes_mat() -> Material:
+	if _mat_paredes:
+		return _mat_paredes
+	if OS.get_environment("GW_PAREDES_VIEJAS") == "1" or paredes_info().is_empty() or not ResourceLoader.exists(D + "texturas/papeles_color.jpg"):
+		return null
+	var pj := paredes_info()
+	var m := ShaderMaterial.new()
+	m.shader = load(D + "paredes.gdshader")
+	m.set_shader_parameter("capas_color", load(D + "texturas/papeles_color.jpg"))
+	m.set_shader_parameter("capas_normal", load(D + "texturas/papeles_normal.jpg"))
+	m.set_shader_parameter("mapa", load(D + "texturas/mapa_casa.png"))
+	if _ruido == null:
+		_ruido = load(D + "texturas/ruido.png")
+	m.set_shader_parameter("ruido", _ruido)
+	var a: Array = []
+	var b: Array = []
+	var c: Array = []
+	var d: Array = []
+	for t in pj["acabados"]:
+		var ti: Array = t["tinte"]
+		var tj: Array = t["tinte_abajo"]
+		a.append(Vector4(float(t["capa"]), float(t["abajo"]), float(t["corte"]), float(t["desgaste"])))
+		b.append(Vector4(float(ti[0]), float(ti[1]), float(ti[2]), float(t["esc"])))
+		c.append(Vector4(float(tj[0]), float(tj[1]), float(tj[2]), float(t["esc_abajo"])))
+		d.append(Vector4(float(t["normal"]), float(t["normal_abajo"]), 0.0, 0.0))
+	while a.size() < 24:
+		a.append(a[0])
+		b.append(b[0])
+		c.append(c[0])
+		d.append(d[0])
+	m.set_shader_parameter("trat_a", a)
+	m.set_shader_parameter("trat_b", b)
+	m.set_shader_parameter("trat_c", c)
+	m.set_shader_parameter("trat_d", d)
+	m.set_shader_parameter("planta_o", _planta_o())
+	m.set_shader_parameter("mapa_n", float(pj["n"]))
+	m.set_shader_parameter("mapa_px", float(pj["px"]))
+	m.set_shader_parameter("capa_yeso", float((pj["capas"] as Array).find("yeso")))
+	var focos: Array = []
+	for i in 8:
+		focos.append(Vector4(0, 0, 0, 0))
+	m.set_shader_parameter("focos", focos)
+	_mat_paredes = m
+	return m
+
+## Suelos y techos: junto a las paredes y alrededor de los muebles, más oscuros y sucios (el mismo mapa).
+func _con_mapa(m: Material) -> Material:
+	if m is ShaderMaterial and not paredes_info().is_empty() and OS.get_environment("GW_PAREDES_VIEJAS") != "1":
+		var sm := m as ShaderMaterial
+		sm.set_shader_parameter("usar_mapa", true)
+		sm.set_shader_parameter("mapa", load(D + "texturas/mapa_casa.png"))
+		sm.set_shader_parameter("planta_o", _planta_o())
+		sm.set_shader_parameter("mapa_n", float(paredes_info()["n"]))
+		sm.set_shader_parameter("mapa_px", float(paredes_info()["px"]))
+	return m
+
 func _liso(c: Color, rough := 1.0, metal := 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
@@ -806,12 +922,16 @@ func material(clave: String) -> Material:
 				"color_fondo": Color(0.43, 0.4, 0.36), "desconchado": 0.35, "desvaido": 0.5, "relieve": 1.35,
 				"suciedad": 0.8, "humedad": 0.75, "chorreones": 0.9, "musgo": 0.35, "cavidad": 0.55})
 		"muroInt", "muroDentro", "muroDentro2", "muroDentro3":
-			# yeso pintado con desconchones; humedad desde el suelo de cada planta y goteras desde el techo
-			m = _desgaste("PaintedPlaster006", 2.4, Color(0.66, 0.64, 0.6), {"saturacion": 0.4, "relieve": 1.2,
-				"por_plantas": 1.0, "suciedad": 0.65, "humedad": 0.55, "chorreones": 0.25, "goteras": 0.5, "musgo": 0.04})
+			m = _paredes_mat()
+			if m == null:
+				# yeso pintado con desconchones; humedad desde el suelo de cada planta y goteras desde el techo
+				m = _desgaste("PaintedPlaster006", 2.4, Color(0.66, 0.64, 0.6), {"saturacion": 0.4, "relieve": 1.2,
+					"por_plantas": 1.0, "suciedad": 0.65, "humedad": 0.55, "chorreones": 0.25, "goteras": 0.5, "musgo": 0.04})
 		"muroSot":
-			m = _desgaste("Concrete036", 2.6, Color(0.72, 0.72, 0.7), {"saturacion": 0.45, "relieve": 1.2,
-				"por_plantas": 1.0, "suciedad": 0.6, "humedad": 0.95, "chorreones": 0.6, "goteras": 0.6, "musgo": 0.18})
+			m = _paredes_mat()
+			if m == null:
+				m = _desgaste("Concrete036", 2.6, Color(0.72, 0.72, 0.7), {"saturacion": 0.45, "relieve": 1.2,
+					"por_plantas": 1.0, "suciedad": 0.6, "humedad": 0.95, "chorreones": 0.6, "goteras": 0.6, "musgo": 0.18})
 		"roca":
 			m = _desgaste("Rock030", 3.0, Color(0.66, 0.64, 0.62), {"por_plantas": 1.0, "humedad": 0.6, "musgo": 0.15,
 				"chorreones": 0.4, "goteras": 0.4, "saturacion": 0.6})
@@ -879,6 +999,11 @@ func material(clave: String) -> Material:
 			var v := _liso(Color(0.07, 0.08, 0.085, 0.4), 0.05, 0.55)
 			v.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			v.cull_mode = BaseMaterial3D.CULL_DISABLED
+			# por dentro, la noche se adivina en el cristal (un azul muy apagado); con los rayos, se enciende
+			v.disable_fog = true
+			v.emission_enabled = true
+			v.emission = Color(0.05, 0.075, 0.11)
+			v.emission_energy_multiplier = 0.32
 			m = v
 		"vitral":
 			m = _liso(Color(0.12, 0.13, 0.14), 0.25)
@@ -896,6 +1021,16 @@ func material(clave: String) -> Material:
 		"marmol":
 			# mármol gris viejo (blanco puro, los cantos de los peldaños parecían tubos)
 			m = _pbr("Marble012", 1.5, Color(0.6, 0.58, 0.55), 0.4)
+		"moldura_madera", "moldura_panel":
+			# molduras de dentro: madera oscura barnizada hace un siglo, con polvo encima y mugre en las juntas
+			var tm := Color(0.3, 0.24, 0.19) if clave == "moldura_madera" else Color(0.34, 0.27, 0.21)
+			m = _desgaste("Wood066", 0.8, tm, {"saturacion": 0.6, "relieve": 0.8, "rugosidad": 0.72,
+				"suciedad": 0.7, "humedad": 0.0, "chorreones": 0.0, "musgo": 0.0, "polvo": 0.55, "cavidad": 0.7})
+		"moldura_yeso":
+			# cornisas de yeso: amarillentas, con hollín y polvo
+			m = _desgaste("PaintedPlaster006", 1.2, Color(0.56, 0.53, 0.47), {"saturacion": 0.5, "relieve": 1.0,
+				"suciedad": 0.85, "humedad": 0.0, "chorreones": 0.2, "goteras": 0.3, "musgo": 0.0, "polvo": 0.6,
+				"cavidad": 0.85, "por_plantas": 1.0})
 		"balaustre_madera":
 			# madera torneada oscura, barnizada y con polvo: la de la escalera y el pasamanos
 			m = _desgaste("Wood066", 0.6, Color(0.42, 0.36, 0.31), {"saturacion": 0.6, "relieve": 0.8, "rugosidad": 0.7,
@@ -930,6 +1065,8 @@ func material(clave: String) -> Material:
 					"chorreones": 0.0, "musgo": 0.0, "por_plantas": 1.0, "techo": "Plaster007", "goteras": 0.6})
 			else:
 				m = _liso(Color(0.45, 0.45, 0.44))
+	if clave.begins_with("suelo_") and m != null:
+		_con_mapa(m)
 	mats[clave] = m
 	return m
 
@@ -1448,10 +1585,13 @@ var luna: DirectionalLight3D
 ## Valores de la noche (los rayos parten de aquí y vuelven aquí).
 const LUNA_E := 1.3
 const AMB_E := 6.5
-const AMB_DENTRO := 0.35   # dentro de la casa no llega la luz del cielo
+const AMB_DENTRO := 0.3   # dentro de la casa no llega la luz del cielo: lo que se ve lo dan las lámparas y la linterna
 const EXP_FUERA := 1.5
-const EXP_DENTRO := 1.55
+const EXP_DENTRO := 1.4
 const NIEBLA_C := Color(0.17, 0.2, 0.215)
+## Dentro no hay niebla gris (dejaba un velo sobre todo y ninguna sombra era negra): la oscuridad se come lo lejano.
+const NIEBLA_DENTRO := Color(0.006, 0.007, 0.0065)
+var _k_dentro := 0.0        # 0 fuera, 1 dentro (con transición al cruzar la puerta)
 var cielo_mat: ShaderMaterial
 func _entorno() -> void:
 	env = Environment.new()
@@ -1513,6 +1653,13 @@ func _entorno() -> void:
 	luna.shadow_normal_bias = 2.5
 	luna.shadow_blur = 1.5
 	add_child(luna)
+	# sombras de la linterna y las lámparas: la linterna, sola en un cuarto del mapa (como en Zarek)
+	var vp := get_viewport()
+	vp.positional_shadow_atlas_size = 4096 if OS.get_processor_count() >= 6 or not ZarekJuego.movil() else 2048
+	vp.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
+	vp.set_positional_shadow_atlas_quadrant_subdiv(1, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)
+	vp.set_positional_shadow_atlas_quadrant_subdiv(2, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4)
+	vp.set_positional_shadow_atlas_quadrant_subdiv(3, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4)
 	_cine()
 
 ## Grano, viñeta, colores fríos y algo de contraste (el mismo posprocesado de Zarek).
@@ -1630,6 +1777,11 @@ func _miedo_tick(delta: float) -> void:
 		env.tonemap_exposure = EXP_DENTRO if cubierto else EXP_FUERA
 	if OS.get_environment("GW_FOTOS") != "":
 		_amb = amb_dentro if cubierto else AMB_E
+	_k_dentro = (1.0 if cubierto else 0.0) if OS.get_environment("GW_FOTOS") != "" else move_toward(_k_dentro, 1.0 if cubierto else 0.0, delta * 0.9)
+	var niebla_c := NIEBLA_C.lerp(NIEBLA_DENTRO, _k_dentro)
+	env.fog_density = lerpf(0.024, 0.032, _k_dentro)
+	env.fog_height_density = lerpf(0.26, 0.0, _k_dentro)
+	env.fog_sun_scatter = lerpf(0.08, 0.0, _k_dentro)
 	var t := Time.get_ticks_msec() / 1000.0
 	_vela.light_energy = 1.4 + 0.35 * sin(t * 7.3) + 0.15 * sin(t * 13.1) + (randf() * 0.2 if randf() < 0.1 else 0.0)
 	# rayos: un fogonazo doble, la casa se ve un instante y luego el trueno
@@ -1655,13 +1807,17 @@ func _miedo_tick(delta: float) -> void:
 			k = 1.0
 		luna.light_energy = lerpf(LUNA_E, 1.9, k)
 		env.ambient_light_energy = lerpf(_amb, _amb * 1.5, k)
-		env.fog_light_color = NIEBLA_C.lerp(Color(0.24, 0.27, 0.32), k)
+		if atmosfera:
+			atmosfera.actualizar(k)
+		env.fog_light_color = niebla_c.lerp(Color(0.24, 0.27, 0.32) * lerpf(1.0, 0.15, _k_dentro), k)
 		if cielo_mat:
 			cielo_mat.set_shader_parameter("rayo", k)
 	else:
 		luna.light_energy = LUNA_E
 		env.ambient_light_energy = _amb
-		env.fog_light_color = NIEBLA_C
+		env.fog_light_color = niebla_c
+		if atmosfera:
+			atmosfera.actualizar(0.0)
 		if cielo_mat:
 			cielo_mat.set_shader_parameter("rayo", 0.0)
 	# dentro de la casa: crujidos y el ambiente de la casa; fuera, el viento
@@ -1718,13 +1874,16 @@ func _jugador() -> void:
 	flash.light_color = Color(1.0, 0.95, 0.86)
 	flash.light_energy = FLASH_E
 	flash.spot_range = 45.0
+	# un haz de linterna de verdad: centro fuerte que se va apagando hacia el borde (antes un disco plano que lo
+	# alumbraba todo igual) y que pierde fuerza con la distancia
 	flash.spot_angle = 30.0
-	flash.spot_angle_attenuation = 0.95   # centro menos picudo: la pared de enfrente no se quema de blanco
-	flash.spot_attenuation = 0.6
+	flash.spot_angle_attenuation = 2.4
+	flash.spot_attenuation = 0.75
 	flash.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "1"
 	flash.shadow_bias = 0.03
 	flash.shadow_normal_bias = 1.8
 	flash.shadow_blur = 1.4
+	flash.shadow_caster_mask = GwInterior.MASCARA_SOMBRA
 	flash.position = Vector3(0.15, -0.2, 0)
 	flash.visible = true
 	player.camera.add_child(flash)
@@ -1732,9 +1891,9 @@ func _jugador() -> void:
 	flash_halo.light_color = Color(1.0, 0.93, 0.82)
 	flash_halo.light_energy = HALO_E
 	flash_halo.spot_range = 30.0
-	flash_halo.spot_angle = 52.0
-	flash_halo.spot_angle_attenuation = 0.8
-	flash_halo.spot_attenuation = 1.0
+	flash_halo.spot_angle = 46.0
+	flash_halo.spot_angle_attenuation = 2.0
+	flash_halo.spot_attenuation = 1.2
 	flash_halo.shadow_enabled = false
 	flash_halo.position = flash.position
 	flash.add_child(flash_halo)
@@ -1758,7 +1917,7 @@ func _ui() -> void:
 	lbl_fps = Label.new()
 	lbl_fps.position = Vector2(20, 72)
 	lbl_fps.add_theme_font_size_override("font_size", 18)
-	lbl_fps.add_theme_color_override("font_color", Color(0.6, 0.65, 0.6))
+	lbl_fps.add_theme_color_override("font_color", Color(0.6, 0.65, 0.6, 0.4))
 	ui.add_child(lbl_fps)
 	lbl_info.position = Vector2(20, 14)
 	lbl_info.add_theme_font_size_override("font_size", 22)
@@ -1807,10 +1966,46 @@ func _ui() -> void:
 	b.offset_right = -18
 	b.offset_top = 16
 	b.offset_bottom = 64
+	b.modulate.a = 0.45
 	b.pressed.connect(func(): get_tree().change_scene_to_file("res://zarek/zarek.tscn"))
 	ui.add_child(b)
 
+## En el teléfono: si los fotogramas bajan de 48 por segundo, menos resolución 3D (la interfaz sigue entera) y, si ni así,
+## menos focos con sombra; cuando sobra, vuelve.
+var _fps := [0.0, 0, 0.0, 0.0]     # suma de tiempo, fotogramas, rato bien, resolución de partida
+func _rendimiento(delta: float) -> void:
+	if not ZarekJuego.movil() or OS.get_environment("GW_FOTOS") != "":
+		return
+	var vp := get_viewport()
+	if float(_fps[3]) == 0.0:
+		var t := DisplayServer.screen_get_size()
+		_fps[3] = clampf(800.0 / maxf(1.0, float(mini(t.x, t.y))), 0.45, 0.8)
+		vp.scaling_3d_scale = _fps[3]
+	_fps[0] = float(_fps[0]) + delta
+	_fps[1] = int(_fps[1]) + 1
+	if float(_fps[0]) < 2.0:
+		return
+	var f := float(_fps[1]) / float(_fps[0])
+	_fps[0] = 0.0
+	_fps[1] = 0
+	if f < 48.0:
+		_fps[2] = 0.0
+		if vp.scaling_3d_scale > 0.43:
+			vp.scaling_3d_scale = maxf(0.42, vp.scaling_3d_scale - 0.05)
+		elif interior and interior.max_focos > 0 and f < 42.0:
+			interior.max_focos -= 1
+	elif f > 56.0:
+		_fps[2] = float(_fps[2]) + 2.0
+		if float(_fps[2]) >= 10.0 and vp.scaling_3d_scale < float(_fps[3]) - 0.01:
+			vp.scaling_3d_scale += 0.05
+			_fps[2] = 0.0
+
+var _t_hud := 4.5
+var _t_listo := 0
 func _process(delta: float) -> void:
+	if _t_listo == 0:
+		_t_listo = Time.get_ticks_msec()
+	_rendimiento(delta)
 	if Input.is_action_just_pressed("linterna"):
 		flash.visible = not flash.visible
 		ZarekSonido.en(self, "interruptor", player.camera.global_position, -14.0, 4.0, 1.6)
@@ -1828,13 +2023,22 @@ func _process(delta: float) -> void:
 	_t_sala -= delta
 	if (_t_sala <= 0.0 or OS.get_environment("GW_FOTOS") != "") and player:
 		_t_sala = 0.4
-		lbl_sala.text = _donde(player.global_position)
+		var donde := _donde(player.global_position)
+		if donde != lbl_sala.text:
+			_t_hud = 4.5
+		lbl_sala.text = donde
 		if lbl_fps:
 			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second()
 		_dentro = not lbl_sala.text.begins_with("Fuera")
 		# la primera vez que entra de verdad: a los pocos segundos la puerta principal se cierra de golpe detrás
 		if _t_bienvenida < 0.0 and _dentro and not lbl_sala.text.begins_with("Porche") and not autotest and OS.get_environment("GW_FOTOS") == "":
 			_t_bienvenida = 3.5
+	# lo escrito en la pantalla se va solo: el nombre de la sala sale al entrar y se apaga (estás dentro de una casa,
+	# no mirando un plano)
+	_t_hud = maxf(0.0, _t_hud - delta)
+	if lbl_info:
+		lbl_info.modulate.a = 0.0 if Time.get_ticks_msec() - _t_listo > 9000 else 1.0
+		lbl_sala.modulate.a = minf(1.0, _t_hud)
 	if _t_bienvenida > 0.0:
 		_t_bienvenida -= delta
 		if _t_bienvenida <= 0.0:
@@ -1861,6 +2065,10 @@ func _process(delta: float) -> void:
 		terror.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if bichos and player and not autotest and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_BICHO") != ""):
 		bichos.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
+	if rastros and player:
+		rastros.tick(delta, lbl_sala.text.get_slice(" · ", 0))
+	if entidad and player and not autotest and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_ENTIDAD") != ""):
+		entidad.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if clima and player:
 		clima.tick(delta, _dentro, player.global_position)
 	# viento con rachas para las plantas (variable global «viento» de vegetacion.gdshader)
@@ -2021,11 +2229,12 @@ func flash_camara() -> void:
 	tw.tween_property(l, "light_energy", 0.0, 0.35)
 	tw.tween_callback(l.queue_free)
 
-const FLASH_E := 9.0
-const HALO_E := 2.4
+const FLASH_E := 10.0
+const HALO_E := 0.9
 ## fuera la linterna tiene que atravesar la niebla y competir con la luz del cielo
 const FLASH_FUERA := 1.5
 var _d_haz := 10.0
+var linterna_k := 1.0       # la entidad la hace flojear
 ## La linterna: entera salvo pegada a una pared (no la quema de blanco) y más fuerte fuera (niebla y cielo).
 func _linterna_tick() -> void:
 	if not flash or not flash.visible or not player:
@@ -2040,7 +2249,7 @@ func _linterna_tick() -> void:
 	# a 3 m quedaba un círculo blanco sin textura
 	# casi la misma luz sobre lo que alumbras a 1 m que a 8 m (el haz cae poco con la distancia: 1/d^0,6)
 	var k := clampf(pow(_d_haz / 8.0, 0.8), 0.15, 1.0)
-	var f := 1.0 if _dentro else FLASH_FUERA
+	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k
 	# algo la hace fallar: parpadea a golpes y al final se apaga del todo un momento
 	if falla_linterna > 0.0:
 		falla_linterna -= get_process_delta_time()
@@ -2070,7 +2279,31 @@ func _fotos(dir: String) -> void:
 			interior.aplicar_estado()
 		_rayo_fijo = c.size() > 7 and c[7] == "1"
 		# 10.º campo: un suceso de vida.gd en ese sitio (la sombra se para a mitad de camino para la foto)
-		if vida and c.size() > 9 and c[9] != "":
+		if entidad and c.size() > 9 and c[9].begins_with("ent:"):
+			var pe := c[9].split(":")
+			for i in 4:
+				await get_tree().process_frame
+			entidad.p = player.global_position + player.camera.global_basis.z * 0.5
+			entidad.p.y = player.global_position.y
+			entidad.fuerza = 1.0
+			if pe[1] == "venas":
+				var rv := entidad._rayo(player.camera.global_position, player.camera.global_position - player.camera.global_basis.z * 9.0)
+				if not rv.is_empty():
+					entidad.poner_foco(rv["position"], 1.9)
+				entidad._focos_tick(20.0)
+				print("GW foto venas %s" % rv.has("position"))
+			else:
+				print("GW foto entidad %s: %s" % [pe[1], entidad.hacer(pe[1], player.camera, _donde(player.global_position).get_slice(" · ", 0))])
+			for i in int(float(pe[2]) / 0.1):
+				entidad._lev_tick(0.1)
+				entidad._manos_tick(0.1, player.camera)
+				entidad._sombra_tick(0.1)
+				entidad._ojos_tick(0.02, player.camera)
+				if rastros:
+					rastros._cucas_tick(0.1)
+				if pe[1] == "cruces":
+					await get_tree().create_timer(0.12).timeout
+		elif vida and c.size() > 9 and c[9] != "":
 			for i in 4:
 				await get_tree().process_frame
 			var nom := c[9].trim_suffix("+vuelta")
@@ -2108,10 +2341,59 @@ func _fotos(dir: String) -> void:
 							var g := mi as MeshInstance3D
 							if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and g.is_visible_in_tree() and (g.global_transform * g.get_aabb()).grow(0.05).has_point(o.global_position):
 								print("     la envuelve: %s (%s)" % [g.get_path(), g.get_parent().get_parent().name if g.get_parent() and g.get_parent().get_parent() else ""])
+		if OS.get_environment("GW_REPITE") != "":
+			for v2 in 3:
+				await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				print("   repite: llamadas %d · triángulos %d" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 		print("GW foto %s · llamadas %d · triángulos %d · objetos %d" % [c[0],
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
+	get_tree().quit()
+
+## GW_VIVIR=<segundos>: Evan dentro de la casa, andando de sala en sala como en una partida de verdad (con Damian, la
+## madre y la entidad); apunta cuándo pasa cada cosa y cuánto rato seguido no pasa nada.
+func _vivir(seg: float) -> void:
+	var sitios := [["0", -0.4, 5.0], ["0", -9.0, 5.2], ["0", 0.8, -3.0], ["0", -1.0, -6.6], ["0", 4.5, -7.0], ["0", 7.4, -3.4], ["0", 9.5, 0.4], ["0", 5.0, 3.2],
+		["1", 0.6, 5.0], ["1", -6.2, 6.0], ["1", 2.2, 0.5], ["1", 6.0, 0.5], ["2", -0.3, -2.0], ["2", -6.0, -2.2], ["-1", 1.0, -5.0], ["-1", 8.8, -7.0], ["-1", 1.0, 5.0]]
+	var t := 0.0
+	var i := 0
+	var ult := 0
+	var nada := 0.0
+	var peor := 0.0
+	var t_sitio := 0.0
+	var dam := 0.0
+	var ent := 0.0
+	print("GW vivir: empieza")
+	while t < seg:
+		if t_sitio <= 0.0:
+			var q: Array = sitios[i % sitios.size()]
+			i += 1
+			t_sitio = 16.0
+			player.global_position = Vector3(float(q[1]), float(datos["niveles"][q[0]]["y"]) + 0.1, float(q[2]))
+			player.velocity = Vector3.ZERO
+		player.set_look(sin(t * 0.21 + i) * 3.0, sin(t * 0.13) * 0.1)
+		player.move_override = Vector2(0, -0.6) if fmod(t, 5.0) < 2.0 else Vector2.ZERO
+		await get_tree().physics_frame
+		var d := get_physics_process_delta_time()
+		t += d
+		t_sitio -= d
+		var n: int = (terror.hechos.size() if terror else 0) + (entidad.hechos.size() if entidad else 0) + (madre.apariciones if madre else 0) + (entidad.visitas if entidad else 0)
+		if damian and damian.visible and damian.global_position.distance_to(player.global_position) < 14.0:
+			dam += d
+			nada = 0.0
+		if entidad and entidad.cerca > 0.2:
+			ent += d
+			nada = 0.0
+		if n != ult:
+			ult = n
+			nada = 0.0
+		nada += d
+		peor = maxf(peor, nada)
+		if int(t / 30.0) != int((t - d) / 30.0):
+			print("GW vivir %3.0f s · miedo %.0f · sucesos %d · entidad cerca %.0f s · Damian cerca %.0f s · atrapado %d · madre %d · peor hueco %.0f s" % [t,
+				terror.miedo, terror.hechos.size() + entidad.hechos.size(), ent, dam, damian.atrapadas, madre.apariciones, peor])
 	get_tree().quit()
 
 func _andar(ruta: Array) -> bool:
@@ -2405,6 +2687,72 @@ func _prueba_oido() -> bool:
 	print("GW oído: fuego sin muros %s · arriba tapado %s · puerta %s (%s) · ventanas %d · chimenea %s · fondos a los lados %s · nuevos %d · panorámica ≤2 %s · %s" % [
 		m_sala == 0, m_arriba >= 1, ok_puerta, txt_puerta, ventanas, fuego, ok_lecho, nuevos, pan_ok, "OK" if ok else "MAL"])
 	return ok
+
+## Damian recorre entera la ruta de cada planta sin atascarse y se para a trabajar; la entidad viene, se queda, hace
+## algo y se va, y las luces vuelven a su sitio.
+func _prueba_entidad() -> bool:
+	var fallos: Array = []
+	if entidad:
+		player.global_position = Vector3(-0.4, 1.0, 5.0)
+		player.set_look(0.0, 0.0)
+		entidad._dur = 1.0
+		var bajo := 1.0
+		var est := {}
+		for i in 60 * 70:
+			await get_tree().physics_frame
+			entidad.tick(1.0 / 60.0, true, "Vestíbulo y escalera principal")
+			est[entidad.estado] = true
+			for e in interior.luces:
+				if e["on"] and e["elec"] and e["sala"] == "Vestíbulo y escalera principal":
+					bajo = minf(bajo, entidad._atenua((e["luz"] as OmniLight3D).global_position, true))
+			if entidad.estado == GwEntidad.E.LEJOS and est.size() == 4 and entidad.fuerza < 0.01:
+				break
+		print("GW entidad: estados %d · visitas %d · actos %s · la luz bajó al %.0f %%" % [est.size(), entidad.visitas, entidad.hechos, bajo * 100.0])
+		if est.size() < 4 or entidad.hechos.is_empty() or bajo > 0.5:
+			fallos.append("la entidad no hace su visita")
+		var sueltos := 0
+		for rb in fisica.cuerpos:
+			if is_instance_valid(rb) and rb.freeze:
+				sueltos += 1
+		if sueltos > 0 and entidad._lev.is_empty():
+			fallos.append("%d objetos congelados en el aire" % sueltos)
+	if damian:
+		player.global_position = Vector3(30, 0.3, 40)
+		for lv in damian.rutas:
+			damian.aparecer(lv)
+			damian.global_position = damian.rutas[lv][0] + Vector3(0, 0.05, 0)
+			damian.i_ruta = 1
+			damian.dir_ruta = 1
+			var n: int = damian.rutas[lv].size()
+			var t0 := 0.0
+			var ant := 1
+			var t_p := 0.0
+			var lentos: Array = []
+			var tareas := 0
+			while t0 < 260.0 and damian.dir_ruta == 1:
+				await get_tree().physics_frame
+				t0 += 1.0 / 60.0
+				t_p += 1.0 / 60.0
+				# si oye algo se va a mirar (es lo suyo): aquí solo se prueba la ruta
+				if damian.estado != GwDamian.S.PATRULLA:
+					print("GW damian: algo le llamó la atención en %s" % damian.global_position.snapped(Vector3.ONE * 0.1))
+					damian._poner(GwDamian.S.PATRULLA)
+				if not damian.tarea.is_empty():
+					tareas += 1
+					damian.tarea["t"] = minf(float(damian.tarea["t"]), 0.6)
+					t_p = 0.0
+				if damian.i_ruta != ant:
+					var dd: float = (damian.rutas[lv][clampi(ant, 0, n - 1)] as Vector3).distance_to(damian.global_position)
+					if dd > 1.5:
+						lentos.append("punto %d a %.1f m (en %s)" % [ant, dd, damian.global_position.snapped(Vector3.ONE * 0.1)])
+					ant = damian.i_ruta
+					t_p = 0.0
+			print("GW damian ruta %s: %d puntos en %.0f s · tareas %s · %s" % [lv, n, t0, tareas > 0, "bien" if lentos.is_empty() else str(lentos)])
+			if not lentos.is_empty():
+				fallos.append("ruta " + String(lv))
+		damian._dormir()
+	print("GW entidad: %s" % ("OK" if fallos.is_empty() else str(fallos)))
+	return fallos.is_empty()
 
 func _prueba_vivos() -> bool:
 	var n_cosas := detalle.puestas if detalle else 0

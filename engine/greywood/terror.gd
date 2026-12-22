@@ -27,7 +27,7 @@ var fase := 0
 var hechos: Array = []         # sucesos que han pasado, en orden
 var _rng := RandomNumberGenerator.new()
 var _t := 0.0
-var _t_ev := 45.0
+var _t_ev := 11.0     # la casa se nota desde que entras
 var _respiro := 0.0
 var _pico := 0.0               # golpe de miedo que se apaga solo (posprocesado)
 var _ultimo := {}              # suceso → _t de la última vez
@@ -322,10 +322,11 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 	# posprocesado: respira con el miedo y salta con los sustos
 	_pico = maxf(0.0, _pico - delta * 0.35)
 	if juego.post_mat:
-		juego.post_mat.set_shader_parameter("miedo", clampf(miedo / 100.0 * 0.32 + _pico, 0.0, 0.85))
+		var ent: float = juego.entidad.cerca * 0.22 if juego.entidad else 0.0
+		juego.post_mat.set_shader_parameter("miedo", clampf(miedo / 100.0 * 0.32 + _pico + ent, 0.0, 0.85))
 	# la madre: en la calma no sale; en el acecho, antes
 	if juego.madre and not juego.madre.activa:
-		if fase == 0:
+		if miedo < 12.0:
 			juego.madre.t_espera = maxf(juego.madre.t_espera, 12.0)
 		elif fase >= 2 and juego.madre.t_espera > 35.0:
 			juego.madre.t_espera = 35.0
@@ -355,10 +356,10 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 			continue
 		if hacer(s):
 			break
-	_t_ev = [_rng.randf_range(40.0, 70.0), _rng.randf_range(28.0, 48.0), _rng.randf_range(18.0, 32.0)][mini(fase, 2)]
+	_t_ev = [_rng.randf_range(20.0, 34.0), _rng.randf_range(20.0, 36.0), _rng.randf_range(14.0, 26.0)][mini(fase, 2)]
 
 func _lista() -> Array:
-	var l := ["pasos", "golpes", "caer", "radio", "mecedora", "grifo"]
+	var l := ["pasos", "golpes", "caer", "radio", "mecedora", "grifo", "susurro", "puerta_detras"]
 	if fase >= 1:
 		l += ["luces", "portazo", "sombra", "huellas", "escritura", "puerta_detras", "munecas", "bombilla", "telefono", "nana", "susurro"]
 	if fase >= 2:
@@ -369,13 +370,14 @@ func _lista() -> Array:
 func _medir(delta: float, dentro: bool, sala: String) -> void:
 	var sube := 0.0
 	if dentro:
-		sube += 0.22
+		# hasta la inquietud se llega enseguida; de ahí en adelante, despacio
+		sube += 0.5 if miedo < 28.0 else 0.24
 		var bajo: bool = juego.player.global_position.y < -1.0
 		if bajo:
 			sube += 0.2
 		var amb: float = juego.interior.ambiente_de(sala) if juego.interior else 0.5
-		if amb >= 1.0:
-			sube -= 0.32      # con la luz de la sala dada, se respira
+		if amb >= 0.7:
+			sube -= 0.3 if miedo > 30.0 else 0.15      # con la luz de la sala dada, se respira un poco
 		elif not juego.flash.visible:
 			sube += 0.25      # a oscuras y sin linterna
 	else:
@@ -1026,6 +1028,6 @@ func _climax_tick(delta: float) -> void:
 		_climax_t = -1.0
 		miedo = 40.0
 		fase = 1
-		_respiro = _rng.randf_range(55.0, 80.0)
+		_respiro = _rng.randf_range(35.0, 50.0)
 		_t_ev = 20.0
 		print("GW terror: respiro tras el clímax")

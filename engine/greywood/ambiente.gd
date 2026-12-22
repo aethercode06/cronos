@@ -232,6 +232,8 @@ func tick(delta: float) -> void:
 	var md = juego.madre
 	if md and md.activa:
 		obj_t = maxf(obj_t, 0.9)
+	if juego.entidad:
+		obj_t = maxf(obj_t, juego.entidad.cerca * 0.75)
 	tension = move_toward(tension, obj_t, delta * (0.6 if obj_t > tension else 0.15))
 	# capas
 	var mezcla: Dictionary = MEZCLA[zona]

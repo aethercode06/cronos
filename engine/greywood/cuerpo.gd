@@ -39,6 +39,10 @@ func construir(j: Node, amu: Dictionary) -> void:
 	pl.camera.keep_aspect = Camera3D.KEEP_WIDTH
 	pl.base_fov = FOV
 	pl.camera.fov = FOV
+	# andar pesa: antes a 3,1 m/s (casi trotando) y sin apenas balanceo, la cámara patinaba por la casa
+	pl.walk_speed = 2.25
+	pl.run_speed = 4.9
+	pl.balanceo = 1.7
 	# la linterna en la mano: la luz sale de su cristal
 	mano = ZarekEnMano.crear(juego, null)
 	# con el campo de visión más cerrado la de Zarek se veía enorme y cortada abajo: más lejos y más a la izquierda

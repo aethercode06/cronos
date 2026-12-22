@@ -44,6 +44,8 @@ var _roll := 0.0
 var _yaw_prev := 0.0
 var _t_resp := 0.0
 var base_fov := 72.0
+## Cuánto se mueve la vista al andar (1 = suave; con más, se notan el peso y los pasos).
+var balanceo := 1.0
 ## Multiplicador de sensibilidad elegido por el jugador (opciones).
 var sens_mult := 1.0
 ## Adrenalina (segundos): al verte el enemigo corres más y sin cansarte un momento.
@@ -226,7 +228,7 @@ func _physics_process(delta: float) -> void:
 			step.emit(12.0 if running else (0.9 if crouching else 3.5))
 	else:
 		_bob = lerpf(_bob, round(_bob / PI) * PI, delta * 4.0)
-	var amp := 0.055 if running else (0.018 if crouching else 0.03)
+	var amp := (0.055 if running else (0.018 if crouching else 0.03)) * balanceo
 	# altura de los ojos y de la cápsula al agacharse (no mientras está escondido: lo controla el juego)
 	# bajo un techo bajo (una gatera) no se puede poner de pie
 	if not crouching and _shape and (_shape.shape as CapsuleShape3D).height < 1.6 and _techo_bajo():
@@ -254,7 +256,10 @@ func _physics_process(delta: float) -> void:
 		sh = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake
 		_shake = maxf(0.0, _shake - delta * 0.12)
 	camera.position = Vector3(cos(_bob * 0.5) * amp * 0.6, absf(sin(_bob)) * amp - amp * 0.5 + resp, 0) + sh
-	camera.rotation.z = sin(_bob * 0.5) * (0.012 if running else 0.006) + _roll
+	camera.rotation.z = sin(_bob * 0.5) * (0.012 if running else 0.006) * balanceo + _roll
+	if balanceo > 1.0:
+		# la cabeza cae un poco con cada pie
+		camera.rotation.x = -absf(cos(_bob)) * 0.0035 * balanceo * clampf(moving, 0.0, 1.0)
 
 
 ## ¿Hay algo encima de la cabeza a menos de 1,8 m (no cabe de pie)?

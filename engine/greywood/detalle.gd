@@ -164,6 +164,7 @@ func _poner(modelo: String, p: Vector3) -> bool:
 		if g.mesh:
 			tam = maxf(tam, g.mesh.get_aabb().size.length())
 		g.visibility_range_end = (9.0 if ZarekJuego.movil() else 14.0) + tam * 3.0
+		g.layers = GwInterior.CAPA_MUEBLES | (GwInterior.CAPA_SOMBRA if tam > 0.7 else 0)
 		if tam < 0.35:
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_sitios.append(p)
