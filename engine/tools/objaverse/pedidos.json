@@ -1,1 +1,30 @@
-[]
+[
+ {
+  "clave": "w_revolver",
+  "uid": "66f185b995bb4bb59fe05668835edb2b",
+  "nombre": "Smith & Wesson Revolver",
+  "autor": "meesjevanhout",
+  "licencia": "by"
+ },
+ {
+  "clave": "w_machete",
+  "uid": "548b073b4d924edfb9503509eb8b7c0d",
+  "nombre": "Scuffed Machete",
+  "autor": "Luka.Fox",
+  "licencia": "by"
+ },
+ {
+  "clave": "w_balas",
+  "uid": "1cbec5a6b0d845ffa09abc0356a8fd5a",
+  "nombre": ".38 Special Ammo",
+  "autor": "pavito",
+  "licencia": "by"
+ },
+ {
+  "clave": "o_grifo",
+  "uid": "69de7b6bd3004eba8c6aa41d37858d86",
+  "nombre": "Faucet - Exercise",
+  "autor": "costa92",
+  "licencia": "by"
+ }
+]
