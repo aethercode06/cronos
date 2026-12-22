@@ -8,12 +8,15 @@ var pasos: Array = []
 var fotos: Array = []
 var _haciendo := false
 var _nf := 0
+var _giro := Node3D.new()      # cámara, luces y pared giran juntas alrededor de ella
+var _giros: Array = []
+var _mira := 1.45
 
 func _luz(p: Vector3, c: Color, e: float, ang: float, som := false) -> void:
 	var l := SpotLight3D.new()
-	add_child(l)
+	_giro.add_child(l)
 	l.position = p
-	l.look_at(Vector3(0, 1.45, 0))
+	l.look_at(Vector3(0, _mira, 0))
 	l.light_color = c
 	l.light_energy = e
 	l.spot_angle = ang
@@ -21,6 +24,10 @@ func _luz(p: Vector3, c: Color, e: float, ang: float, som := false) -> void:
 	l.shadow_enabled = som
 
 func _ready() -> void:
+	add_child(_giro)
+	if OS.get_environment("MV_ENTERA") != "":
+		_mira = 0.95
+	_giros = _nums("MV_GIROS", "0")      # grados por foto
 	var we := WorldEnvironment.new()
 	we.environment = Environment.new()
 	we.environment.background_mode = Environment.BG_COLOR
@@ -32,7 +39,7 @@ func _ready() -> void:
 	add_child(we)
 	m = GwMadreModelo.new()
 	add_child(m)
-	_luz(Vector3(0.35, 2.15, 2.5), Color(1, 0.93, 0.86), 3.6, 32.0, true)
+	_luz(Vector3(0.35, 2.15, 2.5) * (1.0 if _mira > 1.0 else 1.25), Color(1, 0.93, 0.86), 3.6 if _mira > 1.0 else 6.5, 32.0, true)
 	_luz(Vector3(-1.6, 2.4, -1.3), Color(0.6, 0.74, 1), 0.9, 40.0)
 	_luz(Vector3(1.8, 1.5, -1.0), Color(0.6, 0.74, 1), 0.6, 40.0)
 	var pared := MeshInstance3D.new()
@@ -42,9 +49,14 @@ func _ready() -> void:
 	var pm := StandardMaterial3D.new()
 	pm.albedo_color = Color(0.09, 0.085, 0.075)
 	pared.material_override = pm
-	add_child(pared)
+	_giro.add_child(pared)
+	var piso := MeshInstance3D.new()
+	piso.mesh = PlaneMesh.new()
+	(piso.mesh as PlaneMesh).size = Vector2(12, 12)
+	piso.material_override = pm
+	add_child(piso)
 	cam = Camera3D.new()
-	add_child(cam)
+	_giro.add_child(cam)
 	var c := _nums("MV_CAM", "0,1.45,0.95,0,1.46,0,44")
 	cam.position = Vector3(c[0], c[1], c[2])
 	cam.look_at(Vector3(c[3], c[4], c[5]))
@@ -72,12 +84,16 @@ func _process(d: float) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/f_%04d.jpg" % [OS.get_environment("MV_VIDEO"), _nf], 0.95)
 		_nf += 1
+	if fotos.size() > 0 and _giros.size() > 0 and not _haciendo and t >= float(fotos[0]) - 0.1:
+		_giro.rotation_degrees.y = _giros[0]
 	if fotos.size() > 0 and t >= fotos[0]:
 		var k: float = fotos.pop_front()
 		_haciendo = true
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/m_%.1f.jpg" % [OS.get_environment("MV_FOTO"), k], 0.93)
 		_haciendo = false
+		if _giros.size() > 1:
+			_giros.pop_front()
 		if fotos.is_empty():
 			get_tree().quit()
 	var fin := OS.get_environment("MV_FIN")
