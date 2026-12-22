@@ -1,0 +1,9 @@
+starting download of 4 objects with 4 processes
+Downloaded 1 / 4 objects
+Downloaded 2 / 4 objects
+Downloaded 3 / 4 objects
+Downloaded 4 / 4 objects
+OK w_revolver 4202936
+OK w_machete 1277908
+OK w_balas 4273736
+OK o_grifo 1733572

@@ -1,0 +1,764 @@
+{
+ "revolver": [
+  {
+   "uid": "c254bb8ee01a4d9db9e6bbdc652d6c11",
+   "nombre": "Revolver Navy Colt 1851 Silver",
+   "caras": 12492,
+   "licencia": "by",
+   "autor": "johanpindeville",
+   "url": "https://sketchfab.com/3d-models/c254bb8ee01a4d9db9e6bbdc652d6c11",
+   "mini": "https://media.sketchfab.com/models/c254bb8ee01a4d9db9e6bbdc652d6c11/thumbnails/5cabe463a1674185b1ab9e0aad53161f/b7697977bc6740bf83ffc7ecd0379c18.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "0b31a92b9d264289ade56bd0cff1386b",
+   "nombre": "Revolver Metro Exodus (Fun art)",
+   "caras": 16816,
+   "licencia": "by",
+   "autor": "Artem.Goyko",
+   "url": "https://sketchfab.com/3d-models/0b31a92b9d264289ade56bd0cff1386b",
+   "mini": "https://media.sketchfab.com/models/0b31a92b9d264289ade56bd0cff1386b/thumbnails/a0d59fc1f1ac41828afe1d34973929e6/f54049b22e0445a98aa8d847582861e6.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "f7dbf63385644ab290b0f56428dcfde6",
+   "nombre": "Smith & Wesson 500 Magnum",
+   "caras": 11901,
+   "licencia": "by",
+   "autor": "FrenchBaguette",
+   "url": "https://sketchfab.com/3d-models/f7dbf63385644ab290b0f56428dcfde6",
+   "mini": "https://media.sketchfab.com/models/f7dbf63385644ab290b0f56428dcfde6/thumbnails/044cc1ad495a4050b921363e0b67905f/5f07888b147a4989b7222a526c4a9e5a.jpeg",
+   "anim": 3
+  },
+  {
+   "uid": "360c6276282e48109fcca66f31004d81",
+   "nombre": "Revolver .357 Magnum",
+   "caras": 4826,
+   "licencia": "by",
+   "autor": "Artem.Goyko",
+   "url": "https://sketchfab.com/3d-models/360c6276282e48109fcca66f31004d81",
+   "mini": "https://media.sketchfab.com/models/360c6276282e48109fcca66f31004d81/thumbnails/a6f35c8d3f994c91839973a23797a2bf/62e78acaca8d4c479180ab83c19772f6.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "4a83de7ad42b46eb935af65c39b5d173",
+   "nombre": "Magnum Rhino 200DS",
+   "caras": 2328,
+   "licencia": "by",
+   "autor": "doomsentinel",
+   "url": "https://sketchfab.com/3d-models/4a83de7ad42b46eb935af65c39b5d173",
+   "mini": "https://media.sketchfab.com/models/4a83de7ad42b46eb935af65c39b5d173/thumbnails/679a064a28d3476095cdd9aea6a25c7c/200x200.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7c374cf2cf0a434eb6428bef6a6b495b",
+   "nombre": "Monster Hunter's .666 Cal Revolver",
+   "caras": 27104,
+   "licencia": "by",
+   "autor": "jeandiz",
+   "url": "https://sketchfab.com/3d-models/7c374cf2cf0a434eb6428bef6a6b495b",
+   "mini": "https://media.sketchfab.com/models/7c374cf2cf0a434eb6428bef6a6b495b/thumbnails/c9eff7944d6741c99bac04853bc830e4/927672ad04184972ac0730d9335f3a82.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7b01059d8bef4334bc93a1b78ec0bffe",
+   "nombre": "Steampunk Revolver",
+   "caras": 12146,
+   "licencia": "by",
+   "autor": "n3600",
+   "url": "https://sketchfab.com/3d-models/7b01059d8bef4334bc93a1b78ec0bffe",
+   "mini": "https://media.sketchfab.com/models/7b01059d8bef4334bc93a1b78ec0bffe/thumbnails/1ba3053da98641b482790ed8514f13b3/484f35ca852c4c0ebc02e37de15f16b7.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "9d105a6c04c8479b9e05493551071380",
+   "nombre": "Revolver  (FREE MODEL)",
+   "caras": 15047,
+   "licencia": "by",
+   "autor": "javadbayat",
+   "url": "https://sketchfab.com/3d-models/9d105a6c04c8479b9e05493551071380",
+   "mini": "https://media.sketchfab.com/models/9d105a6c04c8479b9e05493551071380/thumbnails/6bb9d6ab4e2f44f38d1d147ac2e07d23/ca310b22b95d483d84f0804aa6431625.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "2b58b90d484749258753e24ccab981d8",
+   "nombre": "M&P R8 | Smith & Wesson",
+   "caras": 55511,
+   "licencia": "by",
+   "autor": "Lagsalot",
+   "url": "https://sketchfab.com/3d-models/2b58b90d484749258753e24ccab981d8",
+   "mini": "https://media.sketchfab.com/models/2b58b90d484749258753e24ccab981d8/thumbnails/52f6540d4f5b442f8c75787d95287dff/f78d63578d9b4174aad8a14902a6f500.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "8bbd34cb73704dbab754897bec33eeaf",
+   "nombre": "Colt Walker 1847 Revolver",
+   "caras": 8766,
+   "licencia": "by",
+   "autor": "eduardokuhn",
+   "url": "https://sketchfab.com/3d-models/8bbd34cb73704dbab754897bec33eeaf",
+   "mini": "https://media.sketchfab.com/models/8bbd34cb73704dbab754897bec33eeaf/thumbnails/fb83a4b2d0e949848a8d682b4bcdb730/19dc0a375adc445783f707bcb7bfcb1a.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "40d1d6da05db4e07b8d1364349aa5d8e",
+   "nombre": "Colt Rebel .357",
+   "caras": 10387,
+   "licencia": "by",
+   "autor": "kommanderkarl",
+   "url": "https://sketchfab.com/3d-models/40d1d6da05db4e07b8d1364349aa5d8e",
+   "mini": "https://media.sketchfab.com/models/40d1d6da05db4e07b8d1364349aa5d8e/thumbnails/900df07fade64f239fc9579f87d15c77/2d36184dde154d5b8d2d9d9ab5ec03e0.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "d8ce5431c53c4f32af9c82fbd2ffeac6",
+   "nombre": "Nagant M1895 Revolver",
+   "caras": 20858,
+   "licencia": "by",
+   "autor": "jeandiz",
+   "url": "https://sketchfab.com/3d-models/d8ce5431c53c4f32af9c82fbd2ffeac6",
+   "mini": "https://media.sketchfab.com/models/d8ce5431c53c4f32af9c82fbd2ffeac6/thumbnails/66aab71c7bfb47dfa4c84a9614d7f423/51fd0e9950264ffd9d2d244f5573c231.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "66f185b995bb4bb59fe05668835edb2b",
+   "nombre": "Smith & Wesson Revolver",
+   "caras": 5266,
+   "licencia": "by",
+   "autor": "meesjevanhout",
+   "url": "https://sketchfab.com/3d-models/66f185b995bb4bb59fe05668835edb2b",
+   "mini": "https://media.sketchfab.com/models/66f185b995bb4bb59fe05668835edb2b/thumbnails/29d82866a8764d02a3f1271b5936ade4/2cf44485b43240dea08227d0edafbeca.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "ce586a7787e34352b3a0755867c5a575",
+   "nombre": "M&P R8",
+   "caras": 10354,
+   "licencia": "by",
+   "autor": "Hideo_Godzila",
+   "url": "https://sketchfab.com/3d-models/ce586a7787e34352b3a0755867c5a575",
+   "mini": "https://media.sketchfab.com/models/ce586a7787e34352b3a0755867c5a575/thumbnails/2e3b890bfd0f45818da2244060e74d55/9f2e064c78a24e27ba8c666c75188c6a.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "e5d2e3431fff45d1ba5c1fcd77d95fb2",
+   "nombre": "Revolver",
+   "caras": 9296,
+   "licencia": "by",
+   "autor": "miledan",
+   "url": "https://sketchfab.com/3d-models/e5d2e3431fff45d1ba5c1fcd77d95fb2",
+   "mini": "https://media.sketchfab.com/models/e5d2e3431fff45d1ba5c1fcd77d95fb2/thumbnails/77f81eb7c966490c8782fdebf62bb46a/af13c3b24a4b40aa956a642bd93d4136.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "f88334d275044c5297444ff7efc88a00",
+   "nombre": "Revolver",
+   "caras": 8698,
+   "licencia": "by",
+   "autor": "bumstrum",
+   "url": "https://sketchfab.com/3d-models/f88334d275044c5297444ff7efc88a00",
+   "mini": "https://media.sketchfab.com/models/f88334d275044c5297444ff7efc88a00/thumbnails/40f6923dd78e44258b7b0808175c3ba1/649bb576a59b4d4ab1c25a94ba638270.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "4f4b6487a65a4c499fee1ed7c2cc3a88",
+   "nombre": "Lefaucheux Revolver",
+   "caras": 10413,
+   "licencia": "by",
+   "autor": "lokeig",
+   "url": "https://sketchfab.com/3d-models/4f4b6487a65a4c499fee1ed7c2cc3a88",
+   "mini": "https://media.sketchfab.com/models/4f4b6487a65a4c499fee1ed7c2cc3a88/thumbnails/cfb9e7c4ec44438ea92071f6410a1b08/5f95e6bdf73949a195dff29b98a28bde.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "91bf2113275f4339ad97203478250778",
+   "nombre": "Colt Revolver - FREE",
+   "caras": 51828,
+   "licencia": "by",
+   "autor": "LordCinn",
+   "url": "https://sketchfab.com/3d-models/91bf2113275f4339ad97203478250778",
+   "mini": "https://media.sketchfab.com/models/91bf2113275f4339ad97203478250778/thumbnails/4217b9c86fb140ccb85e6451b00659c1/91524e674bfb413685deeb7a6c214c69.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7c9f875e72114361a531f50ac1f9e581",
+   "nombre": "Korth Nighthawk Revolver",
+   "caras": 27253,
+   "licencia": "by",
+   "autor": "Iulian_Dobrogeanu",
+   "url": "https://sketchfab.com/3d-models/7c9f875e72114361a531f50ac1f9e581",
+   "mini": "https://media.sketchfab.com/models/7c9f875e72114361a531f50ac1f9e581/thumbnails/1ed082147e0d4e69938ee767f6591525/6b52a9956c1147d8bef5c08732526820.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "fb974d4ab8be44feb9c7acb0a1a8af75",
+   "nombre": "Colt SAA \"Peacemaker\"",
+   "caras": 3253,
+   "licencia": "by",
+   "autor": "Tuuttipingu",
+   "url": "https://sketchfab.com/3d-models/fb974d4ab8be44feb9c7acb0a1a8af75",
+   "mini": "https://media.sketchfab.com/models/fb974d4ab8be44feb9c7acb0a1a8af75/thumbnails/8438668d4c4c4b4fbab07c7efac1ea3f/073df442b40742d8a0f74ac7a1c08b55.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "98d5a802c6b0422c8efb9bc10be96683",
+   "nombre": "Western Revolver",
+   "caras": 17878,
+   "licencia": "by",
+   "autor": "girayilhan",
+   "url": "https://sketchfab.com/3d-models/98d5a802c6b0422c8efb9bc10be96683",
+   "mini": "https://media.sketchfab.com/models/98d5a802c6b0422c8efb9bc10be96683/thumbnails/5b80b0b2eff944ef8cc97922cbda49ff/b455b9a91fcb4d7c82a88a6996fc180e.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "795a51c9332b4214b8c30cb775f8c197",
+   "nombre": "webley 455 Mk VI",
+   "caras": 12538,
+   "licencia": "by",
+   "autor": "WillemVerheughe",
+   "url": "https://sketchfab.com/3d-models/795a51c9332b4214b8c30cb775f8c197",
+   "mini": "https://media.sketchfab.com/models/795a51c9332b4214b8c30cb775f8c197/thumbnails/a13a239e5f6b47ca9dc8fce4000d3769/62db6d379b2f40c5b5b12993a552db81.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "a34b6d0ddc774744bc3567d6afc0878f",
+   "nombre": "revolver animated",
+   "caras": 20416,
+   "licencia": "by",
+   "autor": "bumstrum",
+   "url": "https://sketchfab.com/3d-models/a34b6d0ddc774744bc3567d6afc0878f",
+   "mini": "https://media.sketchfab.com/models/a34b6d0ddc774744bc3567d6afc0878f/thumbnails/1b6004c870594918b1cdf914b5919cca/d01a1a35ed3c4924b73f327389bc97aa.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "44448687a44d45afb67ed5882edde3b4",
+   "nombre": "Revolver Black Rose",
+   "caras": 7750,
+   "licencia": "by",
+   "autor": "SGTIncogniTO",
+   "url": "https://sketchfab.com/3d-models/44448687a44d45afb67ed5882edde3b4",
+   "mini": "https://media.sketchfab.com/models/44448687a44d45afb67ed5882edde3b4/thumbnails/1c534da4d12b45ffa450c5a4abf60b35/2919dcb72e13484b93305b743c597e09.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "79996ceb2e654f8cbd84d422a20ab428",
+   "nombre": "45 ACP Bullets",
+   "caras": 5440,
+   "licencia": "by",
+   "autor": "Y2JHBK",
+   "url": "https://sketchfab.com/3d-models/79996ceb2e654f8cbd84d422a20ab428",
+   "mini": "https://media.sketchfab.com/models/79996ceb2e654f8cbd84d422a20ab428/thumbnails/12651f8a6fc34c6cb141fe3c1769577a/2e724d5a322c466aa1e5c88ab988d891.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "cd0c03267b1f4eb7aa7ddcf89b7f6af2",
+   "nombre": "Revolver from Destiny 2",
+   "caras": 4204,
+   "licencia": "by",
+   "autor": "koss2712",
+   "url": "https://sketchfab.com/3d-models/cd0c03267b1f4eb7aa7ddcf89b7f6af2",
+   "mini": "https://media.sketchfab.com/models/cd0c03267b1f4eb7aa7ddcf89b7f6af2/thumbnails/6be51d5c7263404989a464f1b8e90da5/881a71ef8bb247fe995c6aac6cfab939.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "136f1fe4ea6248c7960247c22b6175c0",
+   "nombre": "Colt Navy 1851",
+   "caras": 42625,
+   "licencia": "by",
+   "autor": "iedalton",
+   "url": "https://sketchfab.com/3d-models/136f1fe4ea6248c7960247c22b6175c0",
+   "mini": "https://media.sketchfab.com/models/136f1fe4ea6248c7960247c22b6175c0/thumbnails/5d531058246a41659cc8cb4c79ca1b61/40845e2aa38d483f85a5e23f99af0c12.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "de7887c9fb804aecb524a758c922fb7b",
+   "nombre": "Revolver",
+   "caras": 10749,
+   "licencia": "by",
+   "autor": "shedmon",
+   "url": "https://sketchfab.com/3d-models/de7887c9fb804aecb524a758c922fb7b",
+   "mini": "https://media.sketchfab.com/models/de7887c9fb804aecb524a758c922fb7b/thumbnails/43ee8f6d390a49179a4364918f91a3fc/185f897e649a49a2b019556ab35c71ac.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "5b7401ef168a41b8a1931460d1a9352b",
+   "nombre": "LeMat Revolver",
+   "caras": 24571,
+   "licencia": "by",
+   "autor": "Baptiste.Barbe",
+   "url": "https://sketchfab.com/3d-models/5b7401ef168a41b8a1931460d1a9352b",
+   "mini": "https://media.sketchfab.com/models/5b7401ef168a41b8a1931460d1a9352b/thumbnails/ffbdd4094a904c9694b309a3d69065d9/5b1dd666e65946cc99338b761552417b.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "6946dc976f704b00a3b9ab44cadc297b",
+   "nombre": "Smith & Wesson Model 3",
+   "caras": 11812,
+   "licencia": "by",
+   "autor": "komov",
+   "url": "https://sketchfab.com/3d-models/6946dc976f704b00a3b9ab44cadc297b",
+   "mini": "https://media.sketchfab.com/models/6946dc976f704b00a3b9ab44cadc297b/thumbnails/109acedb4d114bd5b600256e75c26eca/9e91236e5e0e44dfb8047991b620756c.jpeg",
+   "anim": 1
+  }
+ ],
+ "machete": [
+  {
+   "uid": "489e7231712a4c008bdc7a6cc4da06cc",
+   "nombre": "Kukri + Skins",
+   "caras": 9952,
+   "licencia": "by",
+   "autor": "ELIZION",
+   "url": "https://sketchfab.com/3d-models/489e7231712a4c008bdc7a6cc4da06cc",
+   "mini": "https://media.sketchfab.com/models/489e7231712a4c008bdc7a6cc4da06cc/thumbnails/efdc178ac2354ab1912fc1b1d6366d92/847a52c15c4f4d7bb08db55dcd8b1000.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "1964c05fd5b9462791219c90fa2d24a0",
+   "nombre": "Kukri knife",
+   "caras": 3654,
+   "licencia": "by",
+   "autor": "maxij174",
+   "url": "https://sketchfab.com/3d-models/1964c05fd5b9462791219c90fa2d24a0",
+   "mini": "https://media.sketchfab.com/models/1964c05fd5b9462791219c90fa2d24a0/thumbnails/7dfe9e2a52cb43fcb6ff8eaee2fc3d0d/88d5f32336b345e1b21ee49b33175ce5.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "e3e3efb43edd4257afca9ee227c5299e",
+   "nombre": "Barcode Machete",
+   "caras": 22230,
+   "licencia": "by",
+   "autor": "milacetious",
+   "url": "https://sketchfab.com/3d-models/e3e3efb43edd4257afca9ee227c5299e",
+   "mini": "https://media.sketchfab.com/models/e3e3efb43edd4257afca9ee227c5299e/thumbnails/8bf95e96a1ec40639ae21560cf3e3510/7611a878fbf540afb2770a7dbbe2a10f.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "4418bc44d53b46ef8094937faf6126e7",
+   "nombre": "Orc Machete",
+   "caras": 1176,
+   "licencia": "by",
+   "autor": "iceboxX708",
+   "url": "https://sketchfab.com/3d-models/4418bc44d53b46ef8094937faf6126e7",
+   "mini": "https://media.sketchfab.com/models/4418bc44d53b46ef8094937faf6126e7/thumbnails/8688f6727d6a434f874ec81f4924beaa/a8b3c82789034978a07d287d5c521938.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "6b2c6c7a2ba1492aa19508d61d5c8d97",
+   "nombre": "Machete",
+   "caras": 1458,
+   "licencia": "by",
+   "autor": "thunderpwn",
+   "url": "https://sketchfab.com/3d-models/6b2c6c7a2ba1492aa19508d61d5c8d97",
+   "mini": "https://media.sketchfab.com/models/6b2c6c7a2ba1492aa19508d61d5c8d97/thumbnails/38a6273133964f3388f2025f0b07e013/378f593bad164f0096d8021de120607f.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "9f66951ad3f743d787749b645da89b18",
+   "nombre": "Machete - Kukri",
+   "caras": 3052,
+   "licencia": "by",
+   "autor": "frobin",
+   "url": "https://sketchfab.com/3d-models/9f66951ad3f743d787749b645da89b18",
+   "mini": "https://media.sketchfab.com/models/9f66951ad3f743d787749b645da89b18/thumbnails/4e8ac36351764934966a9fc2280e10f1/9463f9024e3e42cf8f16831e4ee0fc56.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "f07ffca8d9524e6c8c4b6d24692529c5",
+   "nombre": "Shoelace Machete",
+   "caras": 12122,
+   "licencia": "by",
+   "autor": "milacetious",
+   "url": "https://sketchfab.com/3d-models/f07ffca8d9524e6c8c4b6d24692529c5",
+   "mini": "https://media.sketchfab.com/models/f07ffca8d9524e6c8c4b6d24692529c5/thumbnails/cda322c8e81f4a87b000d4abe46eac59/71a1d168a8ed47a4a0bf96b4cf6e8041.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "c791ec5168ed4f5ab712e871dbc7a5d2",
+   "nombre": "Machete",
+   "caras": 944,
+   "licencia": "by",
+   "autor": "shedmon",
+   "url": "https://sketchfab.com/3d-models/c791ec5168ed4f5ab712e871dbc7a5d2",
+   "mini": "https://media.sketchfab.com/models/c791ec5168ed4f5ab712e871dbc7a5d2/thumbnails/ebbd78ed528e411c831e84d242d7bfc8/256x144.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "5717ea55e34341b79efa692517e8598b",
+   "nombre": "Goblin Sword",
+   "caras": 726,
+   "licencia": "by",
+   "autor": "Taboo16",
+   "url": "https://sketchfab.com/3d-models/5717ea55e34341b79efa692517e8598b",
+   "mini": "https://media.sketchfab.com/models/5717ea55e34341b79efa692517e8598b/thumbnails/2470d29718d140a982d8aafd1278f339/1b9b90c5a0e2487d82ac827814e3827c.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "df244a4553f7420cb898ed86cab188e7",
+   "nombre": "Machete",
+   "caras": 1432,
+   "licencia": "by",
+   "autor": "alexsolo093",
+   "url": "https://sketchfab.com/3d-models/df244a4553f7420cb898ed86cab188e7",
+   "mini": "https://media.sketchfab.com/models/df244a4553f7420cb898ed86cab188e7/thumbnails/f04b6649532a4bb5b253c13ab7e0be9b/aaf44565199944609accb8fbc47af9ce.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "6c92ee0cb2214bebabc294bf1af4e00a",
+   "nombre": "Machete",
+   "caras": 6470,
+   "licencia": "by",
+   "autor": "pxdrosilva",
+   "url": "https://sketchfab.com/3d-models/6c92ee0cb2214bebabc294bf1af4e00a",
+   "mini": "https://media.sketchfab.com/models/6c92ee0cb2214bebabc294bf1af4e00a/thumbnails/d36ca95b2fc9410d903648bb2b57ef07/4cd46b224be04d2fab91b164cce0ecaf.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "b32294d9719444ccad6a7e4b16b9437c",
+   "nombre": "Kukri Machete",
+   "caras": 6329,
+   "licencia": "by",
+   "autor": "isaackgamma",
+   "url": "https://sketchfab.com/3d-models/b32294d9719444ccad6a7e4b16b9437c",
+   "mini": "https://media.sketchfab.com/models/b32294d9719444ccad6a7e4b16b9437c/thumbnails/a2cc72fecdd14928a8df93b9968218dc/9b2aa5b37ceb4fc3a69ed484f57b29fb.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "c4e4bdd872774604980e6269c5f56667",
+   "nombre": "Halo UNSC Machete",
+   "caras": 3520,
+   "licencia": "by",
+   "autor": "Aegis_Wolf",
+   "url": "https://sketchfab.com/3d-models/c4e4bdd872774604980e6269c5f56667",
+   "mini": "https://media.sketchfab.com/models/c4e4bdd872774604980e6269c5f56667/thumbnails/575a2e7c6d554e9a8a108757e82cd027/b3faa75a66df4ddc8e1539b751420191.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "a1e52d025879464a811ffb6c8840d24c",
+   "nombre": "Shabby Machete",
+   "caras": 286,
+   "licencia": "by",
+   "autor": "r.m.kowalewski",
+   "url": "https://sketchfab.com/3d-models/a1e52d025879464a811ffb6c8840d24c",
+   "mini": "https://media.sketchfab.com/models/a1e52d025879464a811ffb6c8840d24c/thumbnails/060782ebb1de431d94dc036b27adc186/e9e7d9b6a88c44e5bd0ae3e59a0471a0.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "1e54b63d61b94b13a73fc9c3ce688e37",
+   "nombre": "Machete Worn",
+   "caras": 822,
+   "licencia": "by",
+   "autor": "shedmon",
+   "url": "https://sketchfab.com/3d-models/1e54b63d61b94b13a73fc9c3ce688e37",
+   "mini": "https://media.sketchfab.com/models/1e54b63d61b94b13a73fc9c3ce688e37/thumbnails/6e437e09b4944129a0fe45bcd2d6b5cc/d7f73637eab94141bda177a9495c06f0.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7a5ee1f408314d8199bb43c44c5bd163",
+   "nombre": "Machete Aliexpress",
+   "caras": 5358,
+   "licencia": "by",
+   "autor": "Medji",
+   "url": "https://sketchfab.com/3d-models/7a5ee1f408314d8199bb43c44c5bd163",
+   "mini": "https://media.sketchfab.com/models/7a5ee1f408314d8199bb43c44c5bd163/thumbnails/2358ecc18adf49938ff681a4de55d79c/3eff7a7375e74a12910c6d5920e6d206.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "548b073b4d924edfb9503509eb8b7c0d",
+   "nombre": "Scuffed Machete",
+   "caras": 2370,
+   "licencia": "by",
+   "autor": "Luka.Fox",
+   "url": "https://sketchfab.com/3d-models/548b073b4d924edfb9503509eb8b7c0d",
+   "mini": "https://media.sketchfab.com/models/548b073b4d924edfb9503509eb8b7c0d/thumbnails/c9208ef38b1b4aef9b92cb7e9bafe06b/dfacba94bf5a445cb51cfbf3387292e3.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "175bb0580dee4890800ce56a6c83b831",
+   "nombre": "Classic Machete",
+   "caras": 904,
+   "licencia": "by",
+   "autor": "junglebird",
+   "url": "https://sketchfab.com/3d-models/175bb0580dee4890800ce56a6c83b831",
+   "mini": "https://media.sketchfab.com/models/175bb0580dee4890800ce56a6c83b831/thumbnails/50708210f8e9449d8d6bf98158f8c828/ef0ce1b591c44f089677b6633d6b22e6.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "a24cc3d644d849e18ecd28d44f698d7c",
+   "nombre": "Brute Cleaver",
+   "caras": 5810,
+   "licencia": "by",
+   "autor": "shor.riot",
+   "url": "https://sketchfab.com/3d-models/a24cc3d644d849e18ecd28d44f698d7c",
+   "mini": "https://media.sketchfab.com/models/a24cc3d644d849e18ecd28d44f698d7c/thumbnails/312cc7b8b62748faa033d4d903906734/ac114cf9a4a6424181f03f100bd174d0.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "bec7ee80bac24cc19b1e79cf8b57c50a",
+   "nombre": "PS1 Style Machete",
+   "caras": 102,
+   "licencia": "by",
+   "autor": "Falxxx",
+   "url": "https://sketchfab.com/3d-models/bec7ee80bac24cc19b1e79cf8b57c50a",
+   "mini": "https://media.sketchfab.com/models/bec7ee80bac24cc19b1e79cf8b57c50a/thumbnails/348b8860dfa74ce9bff7f0f3db6ff202/6a8e7be0b36141578f195aadbdd7012c.jpeg",
+   "anim": 0
+  }
+ ],
+ "balas": [
+  {
+   "uid": "b5a5d71e477e430ab32002b4e6610a64",
+   "nombre": "Ammo Box",
+   "caras": 6004,
+   "licencia": "by",
+   "autor": "lumoize",
+   "url": "https://sketchfab.com/3d-models/b5a5d71e477e430ab32002b4e6610a64",
+   "mini": "https://media.sketchfab.com/models/b5a5d71e477e430ab32002b4e6610a64/thumbnails/bc2a4776d8de4bc0a9f764b66102f1fc/256x144.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7d4eeb8ce38648f285cad5626c1b7e3a",
+   "nombre": "Shotgun Ammo Box",
+   "caras": 1963,
+   "licencia": "by",
+   "autor": "AAAAAAAAAbla",
+   "url": "https://sketchfab.com/3d-models/7d4eeb8ce38648f285cad5626c1b7e3a",
+   "mini": "https://media.sketchfab.com/models/7d4eeb8ce38648f285cad5626c1b7e3a/thumbnails/56106f6292a946f7866eda464455e841/82e6167f2a40448b8e92d7fa05935a48.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "a65659d60e0d4ed39cd8c812ebf1bd16",
+   "nombre": "Ammo boxes, Old and New",
+   "caras": 6520,
+   "licencia": "by",
+   "autor": "HPrendering",
+   "url": "https://sketchfab.com/3d-models/a65659d60e0d4ed39cd8c812ebf1bd16",
+   "mini": "https://media.sketchfab.com/models/a65659d60e0d4ed39cd8c812ebf1bd16/thumbnails/64997f6f1adb42e2b141f23e5e500198/0b3fa6f2e7954434bd487fb0f6c5e89d.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "280b2457431348768f19c61b74f26dbc",
+   "nombre": "Ammo Box",
+   "caras": 3052,
+   "licencia": "by",
+   "autor": "HPrendering",
+   "url": "https://sketchfab.com/3d-models/280b2457431348768f19c61b74f26dbc",
+   "mini": "https://media.sketchfab.com/models/280b2457431348768f19c61b74f26dbc/thumbnails/1aabe6effdc14326aebe354c1751901f/661c503c0b7f42a380209c8313434d50.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "1cbec5a6b0d845ffa09abc0356a8fd5a",
+   "nombre": ".38 Special Ammo",
+   "caras": 14908,
+   "licencia": "by",
+   "autor": "pavito",
+   "url": "https://sketchfab.com/3d-models/1cbec5a6b0d845ffa09abc0356a8fd5a",
+   "mini": "https://media.sketchfab.com/models/1cbec5a6b0d845ffa09abc0356a8fd5a/thumbnails/dce9a0ffeb994eb981d85385cb98e3d7/aed9d174f35044cc8c3c5765fd78eb4f.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "b658f15a9708442c956f5d0baa0ea665",
+   "nombre": "Military crate",
+   "caras": 9900,
+   "licencia": "by",
+   "autor": "Noahouou",
+   "url": "https://sketchfab.com/3d-models/b658f15a9708442c956f5d0baa0ea665",
+   "mini": "https://media.sketchfab.com/models/b658f15a9708442c956f5d0baa0ea665/thumbnails/3e4515d7f24a4467b978fff940e1c46d/554efced4b624b199b0c3ea3148903a7.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7769cee68de94d56ab1f15065091e917",
+   "nombre": "Ammo Box",
+   "caras": 6422,
+   "licencia": "by",
+   "autor": "murilojones",
+   "url": "https://sketchfab.com/3d-models/7769cee68de94d56ab1f15065091e917",
+   "mini": "https://media.sketchfab.com/models/7769cee68de94d56ab1f15065091e917/thumbnails/cf4798375065467ca1119cfc997719ee/ae0a4c32225a40d6b11c1cf4f5cf1a0c.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "06e8b2daf267410985a98081ce1379e4",
+   "nombre": ".25 Ammo box",
+   "caras": 26034,
+   "licencia": "by",
+   "autor": "pavito",
+   "url": "https://sketchfab.com/3d-models/06e8b2daf267410985a98081ce1379e4",
+   "mini": "https://media.sketchfab.com/models/06e8b2daf267410985a98081ce1379e4/thumbnails/4a1eaff45e324228bf4da0bba147363b/5d6cb75175d64e4dac56fa8067fc88d0.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "62542263d33345e9961f1e0cabaa0538",
+   "nombre": "Ammo Box - Shotgun",
+   "caras": 12,
+   "licencia": "by",
+   "autor": "ASanches",
+   "url": "https://sketchfab.com/3d-models/62542263d33345e9961f1e0cabaa0538",
+   "mini": "https://media.sketchfab.com/models/62542263d33345e9961f1e0cabaa0538/thumbnails/cbdf6b47b35e4b26a36102781b76587d/3da8189786e24c64bf541edb000c2b4e.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7badf80d8dec4d72b17d2833d75e70d7",
+   "nombre": "RTS Ammo Box",
+   "caras": 150,
+   "licencia": "by",
+   "autor": "sabriayes",
+   "url": "https://sketchfab.com/3d-models/7badf80d8dec4d72b17d2833d75e70d7",
+   "mini": "https://media.sketchfab.com/models/7badf80d8dec4d72b17d2833d75e70d7/thumbnails/b4e19951887e42029e7105a8a47b81a3/256x144.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "8f10a3a580644eb5b8e8cab6ac2627a9",
+   "nombre": "Ammo Crate Wood Ammunition Box",
+   "caras": 1508,
+   "licencia": "by",
+   "autor": "MyxerMan",
+   "url": "https://sketchfab.com/3d-models/8f10a3a580644eb5b8e8cab6ac2627a9",
+   "mini": "https://media.sketchfab.com/models/8f10a3a580644eb5b8e8cab6ac2627a9/thumbnails/e8fc486b7ed046839ff2595e281005f1/256x144.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "07757164978349289e43e216e9d5ca60",
+   "nombre": "Caixa de armas Imbel",
+   "caras": 4110,
+   "licencia": "by",
+   "autor": "TuszPro",
+   "url": "https://sketchfab.com/3d-models/07757164978349289e43e216e9d5ca60",
+   "mini": "https://media.sketchfab.com/models/07757164978349289e43e216e9d5ca60/thumbnails/e6fd563a28784412b0d735753d6d6715/851a67df6c0a45f3a1ae360ee6be28af.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "4c9b8c86170a434cbe4393c7d96d698c",
+   "nombre": "Soviet Bullet Box (Советский патронный ящик)",
+   "caras": 344,
+   "licencia": "by",
+   "autor": "gradislav23",
+   "url": "https://sketchfab.com/3d-models/4c9b8c86170a434cbe4393c7d96d698c",
+   "mini": "https://media.sketchfab.com/models/4c9b8c86170a434cbe4393c7d96d698c/thumbnails/9712336dd38a4ed7a0fd31f63ba7234a/7ffda8f5d67a4f04a7778ea6d57ca21a.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "d0c004028dbb47d68074b8b3d09503a6",
+   "nombre": "Ammo Box - Sniper Rifle",
+   "caras": 12,
+   "licencia": "by",
+   "autor": "ASanches",
+   "url": "https://sketchfab.com/3d-models/d0c004028dbb47d68074b8b3d09503a6",
+   "mini": "https://media.sketchfab.com/models/d0c004028dbb47d68074b8b3d09503a6/thumbnails/d09e575e339349b19a9cba2320949fbb/9992f76fc31940e8a94166dec1c113e6.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "7b4d10ddf3094e82bd62c0de4a6dd123",
+   "nombre": "Ammo Box",
+   "caras": 2922,
+   "licencia": "by",
+   "autor": "RBG_illustrations",
+   "url": "https://sketchfab.com/3d-models/7b4d10ddf3094e82bd62c0de4a6dd123",
+   "mini": "https://media.sketchfab.com/models/7b4d10ddf3094e82bd62c0de4a6dd123/thumbnails/08fd6b844b44404faed2a59f8e4f0b72/6310dd27df164c18b6a280bad0da726d.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "ea168d8fa00c4dd4814b4292d198995d",
+   "nombre": "Military Ammo Box",
+   "caras": 2415,
+   "licencia": "by",
+   "autor": "thunderpwn",
+   "url": "https://sketchfab.com/3d-models/ea168d8fa00c4dd4814b4292d198995d",
+   "mini": "https://media.sketchfab.com/models/ea168d8fa00c4dd4814b4292d198995d/thumbnails/53f3e70eef39480dbd79860e52033f97/e05723db4a5243588edae63edd63d26d.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "522ceb966a6a47a59cb5cf63c8ac434a",
+   "nombre": "Wood Military Box",
+   "caras": 3204,
+   "licencia": "by",
+   "autor": "absolutewitch",
+   "url": "https://sketchfab.com/3d-models/522ceb966a6a47a59cb5cf63c8ac434a",
+   "mini": "https://media.sketchfab.com/models/522ceb966a6a47a59cb5cf63c8ac434a/thumbnails/443081d610574471b3010c5b4ea44822/3297c8a2647e4453949d748fdb428fc5.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "4962f391abbd40e18f0ff0f4831eaffb",
+   "nombre": "Ammo Box",
+   "caras": 18772,
+   "licencia": "by",
+   "autor": "andrej.grave",
+   "url": "https://sketchfab.com/3d-models/4962f391abbd40e18f0ff0f4831eaffb",
+   "mini": "https://media.sketchfab.com/models/4962f391abbd40e18f0ff0f4831eaffb/thumbnails/3054078880e94331b06ee7ea27ab8cce/a5ff117ab6844c01b696b5af4055f29a.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "ee1678c3b9294c4d99831298b96c91d1",
+   "nombre": "9mm Ammo Box",
+   "caras": 6,
+   "licencia": "by",
+   "autor": "merdji23",
+   "url": "https://sketchfab.com/3d-models/ee1678c3b9294c4d99831298b96c91d1",
+   "mini": "https://media.sketchfab.com/models/ee1678c3b9294c4d99831298b96c91d1/thumbnails/eda9decf9e864124adf333f72a403db0/e3064217db3b4a698aefd436c03e2a2a.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "36d8013f5bf74bf397d837ac0a850862",
+   "nombre": ".50 Call Ammo Box",
+   "caras": 3560,
+   "licencia": "by",
+   "autor": "Planetrix23",
+   "url": "https://sketchfab.com/3d-models/36d8013f5bf74bf397d837ac0a850862",
+   "mini": "https://media.sketchfab.com/models/36d8013f5bf74bf397d837ac0a850862/thumbnails/defd930da7684b358d2ed81c4d9d268e/8a339a3e6fd943a48ebd99b8065995e6.jpeg",
+   "anim": 0
+  }
+ ],
+ "cepo": [
+  {
+   "uid": "1faf7395d1b745f4abc4a8494a4ed592",
+   "nombre": "Bear Trap",
+   "caras": 1759,
+   "licencia": "by",
+   "autor": "Bannerz",
+   "url": "https://sketchfab.com/3d-models/1faf7395d1b745f4abc4a8494a4ed592",
+   "mini": "https://media.sketchfab.com/models/1faf7395d1b745f4abc4a8494a4ed592/thumbnails/8c3f5d10f90b46c497bb4c7f8e50bbda/200x200.jpeg",
+   "anim": 1
+  },
+  {
+   "uid": "d318b0ba16ae4b37b26dd3ff34baf50f",
+   "nombre": "Bear Trap Animation",
+   "caras": 1660,
+   "licencia": "by",
+   "autor": "Lais.Marques",
+   "url": "https://sketchfab.com/3d-models/d318b0ba16ae4b37b26dd3ff34baf50f",
+   "mini": "https://media.sketchfab.com/models/d318b0ba16ae4b37b26dd3ff34baf50f/thumbnails/62da9e1bd4264f159c32db9a8432ff89/cf29354becc14978907aca124e3ae7e3.jpeg",
+   "anim": 1
+  }
+ ],
+ "cable_roto": [
+  {
+   "uid": "26645afdafb0469e98bbac88b1cd349d",
+   "nombre": "Small Extension Cord",
+   "caras": 6944,
+   "licencia": "by",
+   "autor": "abdillaamy",
+   "url": "https://sketchfab.com/3d-models/26645afdafb0469e98bbac88b1cd349d",
+   "mini": "https://media.sketchfab.com/models/26645afdafb0469e98bbac88b1cd349d/thumbnails/59206d531f1d4da5b7250c7b895b98c2/256x144.jpeg",
+   "anim": 0
+  }
+ ],
+ "grifo": [
+  {
+   "uid": "69de7b6bd3004eba8c6aa41d37858d86",
+   "nombre": "Faucet - Exercise",
+   "caras": 2304,
+   "licencia": "by",
+   "autor": "costa92",
+   "url": "https://sketchfab.com/3d-models/69de7b6bd3004eba8c6aa41d37858d86",
+   "mini": "https://media.sketchfab.com/models/69de7b6bd3004eba8c6aa41d37858d86/thumbnails/04394435554748339440052ae4b7ab3b/200x200.jpeg",
+   "anim": 0
+  },
+  {
+   "uid": "3a7ff8c34baa4caaa6098ee8ad447679",
+   "nombre": "Old Faucet",
+   "caras": 2566,
+   "licencia": "by",
+   "autor": "rengokukyojuro",
+   "url": "https://sketchfab.com/3d-models/3a7ff8c34baa4caaa6098ee8ad447679",
+   "mini": "https://media.sketchfab.com/models/3a7ff8c34baa4caaa6098ee8ad447679/thumbnails/65bd5a4ce8bf48a09f4c9c73664e8145/375eaa6aaafe4f7f983edd670d4d58d5.jpeg",
+   "anim": 0
+  }
+ ]
+}
