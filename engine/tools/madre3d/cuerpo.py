@@ -12,9 +12,10 @@ h = HS.create_human()
 M = dict(gender=0.0, age=.80, muscle=.42, weight=.22, height=.66, proportions=.5, cupsize=.42, firmness=.12, african=0., asian=0., caucasian=1.)
 for k, v in M.items(): HOP.set_value(k, v, entity_reference=h)
 TS.reapply_macro_details(h)
-T = {"measure-lowerarm-length-incr": .45, "measure-upperarm-length-incr": .25, "neck-scale-vert-incr": .35, "measure-neck-circ-decr": .5, "neck-double-decr": .5, "stomach-tone-decr": .3}
+# medidas de mujer real muy flaca (antebrazo 25 cm, mano 19 cm): brazos o dedos más largos se ven falsos
+T = {"measure-upperarm-circ-decr": .5, "measure-wrist-circ-decr": .5, "measure-waist-circ-decr": .5, "measure-hips-circ-decr": .7, "measure-bust-circ-decr": .5, "measure-underbust-circ-decr": .5, "measure-thigh-circ-decr": .8, "measure-calf-circ-decr": .6, "measure-knee-circ-decr": .4, "measure-ankle-circ-decr": .5, "measure-shoulder-dist-decr": .25, "neck-scale-vert-incr": .35, "measure-neck-circ-decr": .5, "neck-double-decr": .5, "stomach-tone-decr": .3}
 for s in "lr":
-    T.update({f"{s}-hand-fingers-length-incr": .8, f"{s}-hand-fingers-diameter-decr": .25, f"{s}-upperarm-fat-decr": .8, f"{s}-lowerarm-fat-decr": .8, f"{s}-upperleg-fat-decr": .6, f"{s}-lowerleg-fat-decr": .6})
+    T.update({f"{s}-hand-fingers-length-incr": .12, f"{s}-hand-fingers-diameter-decr": .4, f"{s}-hand-scale-decr": .3, f"{s}-upperarm-fat-decr": .8, f"{s}-lowerarm-fat-decr": .8, f"{s}-upperleg-fat-decr": .6, f"{s}-lowerleg-fat-decr": .6})
 # la cara, ajustada a referencia.jpg (cara_ajuste.json: pesos de cada forma, sacados por mínimos cuadrados con 468 puntos)
 aj = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cara_ajuste.json")))["w"]
 for k, v in aj.items():

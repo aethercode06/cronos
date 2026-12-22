@@ -72,6 +72,26 @@ def hunde(V):
 kb = o.data.shape_keys.key_blocks; dh = hunde(np.array([v.co for v in kb[0].data]))
 for k in kb: q = np.array([v.co for v in k.data])+dh; k.data.foreach_set('co', q.astype(np.float32).ravel())
 o.data.vertices.foreach_set('co', np.array([v.co for v in kb[0].data]).astype(np.float32).ravel())
+# piernas casi juntas (MakeHuman las trae abiertas y la falda quedaba como una campana): se giran con sus pesos y también los huesos
+rig = bpy.data.objects['Human.rig']; HB = {b.name.replace('mixamorig:', ''): np.array(b.head_local) for b in rig.data.bones}; gn = {g.name.replace('mixamorig:', ''): g.index for g in o.vertex_groups}; nv = len(o.data.vertices)
+ry = lambda a: np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]); P0 = np.array([v.co for v in kb[0].data]); W_ = {}
+for v in o.data.vertices:
+    for g in v.groups: W_.setdefault(g.group, np.zeros(nv))[v.index] = g.weight
+sum_ = sum(W_.get(g.index, 0) for g in o.vertex_groups if g.name.startswith('mixamorig:')); W_ = {q: x/np.maximum(sum_, 1e-6) for q, x in W_.items()}      # (MakeHuman no los trae sumando 1 en los pies)
+dp_ = np.zeros_like(P0); hueso = {}
+for s, k in (('Left', 1), ('Right', -1)):
+    a1, a2 = np.radians(5.2)*k, np.radians(1.8)*k; H0, H1, H2 = (HB[s+q] for q in ('UpLeg', 'Leg', 'Foot')); R1 = ry(a1); f1 = lambda p, H0=H0, R1=R1: (p-H0)@R1.T+H0; R2 = ry(a2); K1 = f1(H1); f2 = lambda p, f1=f1, K1=K1, R2=R2: (f1(p)-K1)@R2.T+K1; K2 = f2(H2); R3 = ry(-(a1+a2)); f3 = lambda p, f2=f2, K2=K2, R3=R3: (f2(p)-K2)@R3.T+K2
+    for n, f in (('UpLeg', f1), ('Leg', f2), ('Foot', f3), ('ToeBase', f3)):
+        w = W_.get(gn.get(s+n, -1))
+        if w is not None: dp_ += w[:, None]*(f(P0)-P0)
+        hueso['mixamorig:'+s+n] = f
+suelo = (P0+dp_)[:, 2].min()
+for k in kb: q = np.array([v.co for v in k.data])+dp_; k.data.foreach_set('co', q.astype(np.float32).ravel())
+o.data.vertices.foreach_set('co', np.array([v.co for v in kb[0].data]).astype(np.float32).ravel())
+bpy.ops.object.select_all(action='DESELECT'); rig.hide_set(False); rig.select_set(True); bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'); from mathutils import Vector
+pt = {n: (f(np.array(rig.data.edit_bones[n].head)), f(np.array(rig.data.edit_bones[n].tail))) for n, f in hueso.items()}; rl = {n: rig.data.edit_bones[n].x_axis.copy() for n in pt}
+for n, (a, b) in pt.items(): e = rig.data.edit_bones[n]; e.use_connect = False; e.head = Vector(a); e.tail = Vector(b)
+bpy.ops.object.mode_set(mode='OBJECT'); print('pies a', round(float(pt['mixamorig:LeftFoot'][0][0]), 3), 'suelo', round(float(suelo), 3))
 # fuera las piezas de ayuda de MakeHuman
 me = o.data; gi = o.vertex_groups['body'].index; bm = bmesh.new(); bm.from_mesh(me); dl = bm.verts.layers.deform.active
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if gi not in v[dl]], context='VERTS'); bm.to_mesh(me); bm.free()

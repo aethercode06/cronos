@@ -95,6 +95,7 @@ class Personaje:
     def escribe(s, nom, c, bucle=False):
         import bpy
         from mathutils import Matrix
+        c.antebrazos()
         rg = s.rig; rg.animation_data_create(); ac = bpy.data.actions.new(nom); ac.use_fake_user = True; rg.animation_data.action = ac
         L = c.L; F = len(L); hk = s.b('Hips'); rk = s.b('Root'); cola = {}
         from mathutils import Matrix as Mx
@@ -150,11 +151,31 @@ class Clip:
         ca = np.clip((l1*l1+d*d-l2*l2)/(2*l1*d), -1, 1); nB = A+u*(l1*ca)[:, None]+w*(l1*np.sqrt(1-ca*ca))[:, None]; nD = A+u*d[:, None]
         Gd = G[:, c].copy(); s.pon(a, entre(B-A, nB-A)@G[:, a], G); G2, X2 = s.fk(); s.pon(b, entre(X2[:, c]-X2[:, b], nD-X2[:, b])@G2[:, b], G2)
         G3, _ = s.fk(); s.pon(c, Gd if orienta is None else mezcla(Gd, np.broadcast_to(orienta, Gd.shape), k), G3); return s
+    def mano(s, lado, dedos, palma, k=1., flex=(-50, 45), desv=(-10, 18), giro=(-85, 85)):
+        """orienta la mano: hacia dónde van los dedos y hacia dónde mira la palma, sin pasar de lo que dobla una muñeca de verdad
+        (flex: + hacia la palma; desv: + hacia el meñique; giro: del antebrazo). Llamar después de ik"""
+        p = s.p; F = len(s); f, h = p.b(lado+'ForeArm'), p.b(lado+'Hand'); z = 1. if lado == 'Left' else -1.; G, _ = s.fk(); B = G[:, f]@p.R0[f].T; H = p.H; ax = N(H[p.b(lado+'HandPinky1')]-H[p.b(lado+'HandIndex1')]); lar = N(H[p.b(lado+'HandMiddle1')]-H[h]); ax = N(ax-lar*(ax@lar)); pal = N(np.cross(lar, ax))*-z      # la palma: hacia donde ya se curvan los dedos en reposo
+        ej = N(H[h]-H[f]); a = np.einsum('fij,j->fi', B, ej); D = N(np.broadcast_to(np.asarray(dedos, float), (F, 3))); Q = N(np.broadcast_to(np.asarray(palma, float), (F, 3))); Q = N(Q-D*(Q*D).sum(1, keepdims=True)); per = lambda v, e: N(v-e*(v*e).sum(1, keepdims=True)+1e-9)
+        ang = lambda u, v, e: np.arctan2((np.cross(u, v)*e).sum(1), (u*v).sum(1)); lim = lambda x, r: np.clip(x, np.radians(r[0]), np.radians(r[1]))
+        # la palma en la muñeca recta: se deshace primero la flexión que pide la mano
+        X_ = np.cross(Q, D); X_ = per(X_, a); P0 = per(np.einsum('fij,j->fi', B, pal), a); A0 = per(np.einsum('fij,j->fi', B, ax), a)*z; t = lim(ang(A0, -X_, a), giro); R = rot(a, t)
+        L1 = np.einsum('fij,fj->fi', R, np.einsum('fij,j->fi', B, lar)); A1 = np.einsum('fij,fj->fi', R, np.einsum('fij,j->fi', B, ax)); e = A1*z*-1.; q = lim(-ang(per(L1, e), per(D, e), -e), flex) if False else lim(ang(per(L1, e), per(D, e), e), flex); R = rot(e, q)@R
+        P2 = np.einsum('fij,fj->fi', R, np.einsum('fij,j->fi', B, pal)); L2 = np.einsum('fij,fj->fi', R, np.einsum('fij,j->fi', B, lar)); u = lim(ang(per(L2, P2), per(D, P2), P2)*z, desv)*z; R = rot(P2, u)@R; s.med = [float(np.degrees(np.abs(x)).max()) for x in (t, q, u)]
+        g = R@B@p.R0[h]; s.pon(h, g if np.ndim(k) == 0 and k == 1 else mezcla(G[:, h], g, np.broadcast_to(np.asarray(k, float), (F,))), G); return s
+    def antebrazos(s):
+        """reparte el giro de la mano por el antebrazo (huesos ForeArmTwist)"""
+        p = s.p
+        for lado in ('Left', 'Right'):
+            h, f, t1, t2 = (p.b(lado+q) for q in ('Hand', 'ForeArm', 'ForeArmTwist1', 'ForeArmTwist2'))
+            if t1 < 0: continue
+            e = N(p.H[h]-p.H[f]); G, _ = s.fk(); D = np.swapaxes(G[:, f]@p.R0[f].T, 1, 2)@(G[:, h]@p.R0[h].T); w = np.array([[m[2, 1]-m[1, 2], m[0, 2]-m[2, 0], m[1, 0]-m[0, 1]] for m in D]); qw = np.sqrt(np.maximum(1e-9, 1+np.trace(D, axis1=1, axis2=2)))/2; tw = 2*np.arctan2((w/(4*qw[:, None]))@e, qw)
+            for b, k in ((t1, .5), (t2, 1.)): s.L[:, b] = p.R0[b].T@rot(e, tw*k)@p.R0[b]
+        return s
     def dedos(s, lado, cierra, abre=0., pulgar=None):
         """cierra: 0 estirados, 1 puño (número o curva, o dict por dedo); abre: grados de separación"""
         p = s.p; F = len(s); man = p.b(lado+'Hand'); k = 1. if lado == 'Left' else -1.
         def rest(n): return p.H[p.b(n)]
-        ax = N(rest(lado+'HandPinky1')-rest(lado+'HandIndex1')); lar = N(rest(lado+'HandMiddle1')-p.H[man]); pal = N(np.cross(lar, ax))*k   # hacia donde se cierra
+        ax = N(rest(lado+'HandPinky1')-rest(lado+'HandIndex1')); lar = N(rest(lado+'HandMiddle1')-p.H[man]); pal = N(np.cross(lar, ax))*-k   # hacia donde se cierra (hacia la palma; antes los dedos se doblaban hacia atrás)
         for d, o in (('Index', -1.), ('Middle', -.25), ('Ring', .45), ('Pinky', 1.2), ('Thumb', 0)):
             q = cierra.get(d, 0.) if isinstance(cierra, dict) else (cierra if d != 'Thumb' else (np.asarray(cierra)*.6 if pulgar is None else pulgar)); q = np.broadcast_to(np.asarray(q, float), (F,))
             for j, g in ((1, 62), (2, 95), (3, 60)) if d != 'Thumb' else ((1, 28), (2, 35), (3, 45)):

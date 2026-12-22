@@ -6,7 +6,7 @@ from mathutils.bvhtree import BVHTree
 src, out, tx = sys.argv[1:4]; rng = np.random.default_rng(33); H, W = 2048, 1024; NC = 8; w = W//NC
 # ---------------------------------------------------------------- textura: pelos sueltos dibujados uno a uno (los del fondo, más oscuros)
 #            pelos ancho  canas (raíz, punta)
-TIPO = [(62, .47, .02, .01), (50, .47, .08, .03), (42, .47, .26, .07), (36, .47, .60, .20), (27, .46, .05, .03), (23, .46, .36, .12), (12, .42, .12, .08), (6, .38, .4, .25)]
+TIPO = [(62, .47, .02, .01), (50, .47, .15, .05), (42, .47, .42, .12), (36, .47, .82, .32), (27, .46, .08, .05), (23, .46, .55, .20), (12, .42, .12, .08), (6, .38, .4, .25)]
 def columna(k):
     n, a, g0, g1 = TIPO[k]; a *= w; su = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, H); c = cairo.Context(su); c.set_line_cap(cairo.LINE_CAP_BUTT); ng = 6 if k < 6 else 3; gx = rng.uniform(-.8, .8, (ng, 3))*a; T = np.linspace(0, 1, 40)
     for i in range(n):

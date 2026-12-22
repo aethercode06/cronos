@@ -33,6 +33,9 @@ def cadena(pref, q, pad):
     for i in range(len(q)-1): e = eb.new(f'{pref}_{i+1}'); e.head = q[i]; e.tail = q[i+1]; e.parent = eb[pad]; e.align_roll(Vector((0, -1, 0))); pad = f'{pref}_{i+1}'
 for k, q in PELO.items(): cadena('pelo_'+k, c(*q), M+'Head')
 for k in range(NF): a = k*math.tau/NF; cadena(f'falda_{k}', c(*[(radio(a, z)*math.sin(a), -.02-radio(a, z)*math.cos(a), z) for z in ZF]), M+'Hips')
+for s in ('Left', 'Right'):      # el antebrazo gira repartido (como el radio sobre el cúbito): sin esto la muñeca se retuerce como un trapo
+    f_ = eb[M+s+'ForeArm']; h_ = eb[M+s+'Hand'].head.copy()
+    for i, t in ((1, .33), (2, .66)): e = eb.new(f'{M}{s}ForeArmTwist{i}'); e.head = f_.head.lerp(h_, t); e.tail = f_.head.lerp(h_, t+.2); e.roll = f_.roll; e.parent = f_
 bpy.ops.object.mode_set(mode='OBJECT'); print('huesos', len(rig.data.bones)); huesos = [b.name for b in rig.data.bones]; I = {n: i for i, n in enumerate(huesos)}
 # ---------------------------------------------------------------- pesos del cuerpo
 def lee(o):
@@ -49,6 +52,8 @@ def pon(o, W):
                 if a not in gr: gr[a] = o.vertex_groups.new(name=huesos[a])
                 gr[a].add([i], float(b), 'REPLACE')
 P = np.array([v.co for v in hu.data.vertices]); W = lee(hu); nk_, n1_ = I[M+'Neck'], I[M+'Neck1']; zm = (H[M+'Neck'][0][2]+H[M+'Neck'][1][2])/2; f = S(zm-.02, zm+.025, P[:, 2]+.25*(P[:, 1]+.05)); W[:, n1_] = W[:, nk_]*f; W[:, nk_] *= 1-f
+for s in ('Left', 'Right'):
+    a, b = H[M+s+'ForeArm'][0], H[M+s+'Hand'][0]; t = np.clip(((P-a)@(b-a))/((b-a)@(b-a)), 0, 1); w = W[:, I[M+s+'ForeArm']].copy(); x1 = np.clip(t*2, 0, 1); x2 = np.clip(t*2-1, 0, 1); W[:, I[M+s+'ForeArm']] = w*(1-x1); W[:, I[f'{M}{s}ForeArmTwist1']] = w*(x1-x2); W[:, I[f'{M}{s}ForeArmTwist2']] = w*x2
 # vestido: el cuerpo, del cuerpo; la falda, de caderas y tiras
 kd = cKDTree(P); d, ii = kd.query(PV, k=10); w = 1/np.maximum(d, .004)**2; w /= w.sum(1, keepdims=True); Wv = (W[ii]*w[..., None]).sum(1)
 ed = np.array([e.vertices for e in ve.data.edges]); gr_ = np.bincount(ed.ravel(), minlength=len(PV))[:, None]

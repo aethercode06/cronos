@@ -86,7 +86,7 @@ for s, sg in (('Left', 1), ('Right', -1)):
         for q_ in (1, -1): 
             if arr[2]*q_ > 0: arr = arr*q_; break
         camina(K_+arr*.02, Hn-K_, .0015, .10, quieb=.4); camina(K_+arr*.02, VJ[f'{s}Hand{d}2'][0]-K_, .0008, .04, 2, .3)
-    for k_ in range(6): p = VJ[s+'Leg'][0]+(VJ[s+'Foot'][0]-VJ[s+'Leg'][0])*rng.uniform(.3, 1); u = rng.normal(size=3); camina(p+u*.03, (0, 0, -1), .0012, rng.uniform(.08, .16))
+    for k_ in range(9): p = VJ[s+'Leg'][0]+(VJ[s+'Foot'][0]-VJ[s+'Leg'][0])*rng.uniform(.3, 1); u = rng.normal(size=3); camina(p+u*.03, (0, 0, -1), .0012, rng.uniform(.08, .16))
 for k_ in range(9): a = rng.uniform(-2.6, 2.6); camina((.075*np.sin(a), -.08*np.cos(a)-.01, rng.uniform(1.64, 1.78)), (np.sin(a), 0, rng.choice([-1, 1])), .001, rng.uniform(.04, .09))
 ven = np.array(ven); kd = cKDTree(ven[:, :3]); print('puntos de vena', len(ven))
 def pinta_venas(a, P, M, menos=0):
@@ -98,7 +98,7 @@ azc = np.abs(np.arctan2(Pc[:, :, 0], -(Pc[:, :, 1]+.075))); zl = np.interp(azc, 
 # manos y pies: puntas de los dedos y uñas negruzcas; plantas sucias
 pu = [VJ[f'{s}Hand{d}3'] for s in ('Left', 'Right') for d in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky')]; g = np.zeros((S, S), np.float32)
 for a_, b_ in pu: t = ((Pb-a_)@(b_-a_))/((b_-a_)@(b_-a_)); dd = np.linalg.norm(Pb-a_-np.clip(t, 0, 1.3)[..., None]*(b_-a_), axis=-1); g = np.maximum(g, np.clip((t-.1)/.8, 0, 1)*(dd < .016))
-g = np.maximum(g*.8, np.clip((.05-Pb[:, :, 2])/.05, 0, 1)*.55*(Pb[:, :, 2] < .06)); g *= .6+.6*ruido(Pb, 120, 4); g = np.clip(g, 0, .9)*Mb; Ab[:, :, 0] *= 1-g*.72; Ab[:, :, 1:] = Ab[:, :, 1:]*(1-g[..., None]*.4)+np.array([131, 137])*g[..., None]*.4
+g = np.maximum(g*.8, np.clip((.17-Pb[:, :, 2])/.13, 0, 1)*(.35+.75*ruido(Pb, 34, 6))); g *= .6+.6*ruido(Pb, 120, 4); g = np.clip(g, 0, .9)*Mb; Ab[:, :, 0] *= 1-g*.72; Ab[:, :, 1:] = Ab[:, :, 1:]*(1-g[..., None]*.4)+np.array([131, 137])*g[..., None]*.4
 bgr = lambda a: cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR).astype(np.float32)
 Cc = bgr(Ac); ad = np.clip(k, 0, 1)
 def suave(I, m, s): b = cv2.GaussianBlur(I*m[..., None], (0, 0), s); return b/np.maximum(cv2.GaussianBlur(m, (0, 0), s), 1e-3)[..., None]

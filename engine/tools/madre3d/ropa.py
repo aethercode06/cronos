@@ -44,7 +44,15 @@ for L in cad:
     dr = P-I; dr /= np.maximum(np.linalg.norm(dr, axis=1, keepdims=True), 1e-6); k = np.ones(7)/7; dr = np.stack([np.convolve(np.r_[dr[-3:, j], dr[:, j], dr[:3, j]], k, 'valid') for j in range(3)], 1); tiras.append(('escote' if z > 1.42 else 'bajo' if z < .6 else 'cinta' if abs(z-zc) < .006 else 'manga', P, dr, Nn)); print(tiras[-1][0], len(P))
 bm.free()
 # versión ligera
-baja = alto.copy(); baja.data = ma.copy(); baja.name = 'ropa'; sc.collection.objects.link(baja); md = baja.modifiers.new('d', 'DECIMATE'); md.ratio = 13500/sum(len(p.vertices)-2 for p in ma.polygons); md.use_collapse_triangulate = True; bpy.context.view_layer.objects.active = baja; bpy.ops.object.select_all(action='DESELECT'); baja.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); mb = baja.data; mb.materials.clear(); mb.polygons.foreach_set('material_index', np.zeros(len(mb.polygons), np.int32)); print('ligera', len(mb.polygons))
+ls_ = {int(x) for x in AN[1:].ravel()}; bm = bmesh.new(); bm.from_mesh(ma); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(v.index in ls_ for v in f.verts)], context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+m0 = bpy.data.meshes.new('ropa'); bm.to_mesh(m0); bm.free(); baja = bpy.data.objects.new('ropa', m0); sc.collection.objects.link(baja); md = baja.modifiers.new('d', 'DECIMATE'); md.ratio = 7600/sum(len(p.vertices)-2 for p in m0.polygons); md.use_collapse_triangulate = True; bpy.context.view_layer.objects.active = baja; bpy.ops.object.select_all(action='DESELECT'); baja.select_set(True); bpy.ops.object.modifier_apply(modifier='d')
+# la falda, en rejilla limpia (el decimado daba caras del revés: manchas negras a los lados)
+fil = list(range(0, NR-1, 2))+[NR-1]; GR = VA[AN]; GR = np.stack([GR]*1)[0]; su = GR.copy(); su[1:-1] = GR[1:-1]*.5+(GR[2:]+GR[:-2])*.25; sg = (np.roll(su, 1, 1)+np.roll(su, -1, 1))*.25+su*.5; su[1:] = sg[1:]; col = list(range(0, NS, 2)); bm = bmesh.new(); bm.from_mesh(baja.data); uvn = bm.loops.layers.uv.active; F_ = [[bm.verts.new(su[r, c]) for c in col] for r in fil]
+for a in range(len(fil)-1):
+    for b in range(len(col)):
+        c = (b+1) % len(col); fa = bm.faces.new((F_[a][b], F_[a+1][b], F_[a+1][c], F_[a][c])); fa.smooth = True
+        for l, (r, i) in zip(fa.loops, ((fil[a], b*2), (fil[a+1], b*2), (fil[a+1], b*2+2), (fil[a], b*2+2))): l[uvn].uv = (i/NS, .425*(1-r/(NR-1)))
+bm.to_mesh(baja.data); bm.free(); mb = baja.data; mb.materials.clear(); mb.polygons.foreach_set('material_index', np.zeros(len(mb.polygons), np.int32)); print('ligera', len(mb.polygons))
 # el cuerpo del vestido, con su propio reparto de textura (la falda se queda como está)
 ul = mb.uv_layers.active.data; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT'); mb = baja.data; ul = mb.uv_layers.active.data; cu_ = [p.index for p in mb.polygons if max(ul[l].uv[1] for l in p.loop_indices) > .47]
 for i in cu_: mb.polygons[i].select = True

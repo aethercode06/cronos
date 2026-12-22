@@ -66,10 +66,10 @@ fa = sum(np.sin(A*k+rng.uniform(0, 6.28))*a for k, a in ((23, 1.), (31, .7), (17
 uv = bm.loops.layers.uv.active; ring = []
 for r in range(NR):
     t = r/(NR-1); z = zc+(zh-zc)*t; row = []
-    R_ = .001+.166*t**.75
+    R_ = .001+.100*t**.8
     for i in range(NS):
-        c = cxyz[i]; u = Vector((math.sin(A[i]), -math.cos(A[i]), 0)); cad_ = .050*math.exp(-((t-.19)/.13)**2)*(1.1 if abs(A[i]) > 1.7 else .5)
-        q = Vector((c[0], c[1], 0))+u*(R_+cad_+fa[i]*(.004+.026*t**.6)); q.z = z-.05*t*max(0, math.cos(A[i]*3+1.)*.3+rng.normal()*.12) if r == NR-1 else z; row.append(bm.verts.new(q))
+        c = cxyz[i]; u = Vector((math.sin(A[i]), -math.cos(A[i]), 0)); cad_ = .040*math.exp(-((t-.19)/.13)**2)*(1.1 if abs(A[i]) > 1.7 else .5)
+        q = Vector((c[0], c[1], 0))+u*(R_+cad_+fa[i]*(.004+.021*t**.6)); q.z = z-.05*t*max(0, math.cos(A[i]*3+1.)*.3+rng.normal()*.12) if r == NR-1 else z; row.append(bm.verts.new(q))
     ring.append(row)
 for r in range(NR-1):
     for i in range(NS):
@@ -94,7 +94,7 @@ vg = ob.vertex_groups.new(name='pin')
 for i, x in enumerate(pin):
     if x > 0: vg.add([i], float(x), 'REPLACE')
 bpy.context.view_layer.objects.active = o; co = o.modifiers.new('choca', 'COLLISION'); o.collision.thickness_outer = .006; o.collision.cloth_friction = 12
-cl = ob.modifiers.new('tela', 'CLOTH'); st = cl.settings; st.quality = 7; st.mass = .28; st.tension_stiffness = 18; st.compression_stiffness = 14; st.shear_stiffness = 6; st.bending_stiffness = .35; st.air_damping = 2; st.vertex_group_mass = 'pin'
+cl = ob.modifiers.new('tela', 'CLOTH'); st = cl.settings; st.quality = 7; st.mass = .5; st.tension_stiffness = 18; st.compression_stiffness = 14; st.shear_stiffness = 6; st.bending_stiffness = .12; st.air_damping = 2; st.vertex_group_mass = 'pin'
 cl.collision_settings.distance_min = .005; cl.collision_settings.use_self_collision = True; cl.collision_settings.self_distance_min = .004; cl.collision_settings.collision_quality = 3
 sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = 60; cl.point_cache.frame_end = 60
 import time; t0 = time.time()
