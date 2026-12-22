@@ -157,6 +157,8 @@ func usar(o: Dictionary) -> void:
 func _resultado(x: Dictionary) -> void:
 	var c: Vector3 = x["centro"]
 	var miedo: float = juego.terror.miedo if juego.terror else 30.0
+	if juego.get("partida") != null and juego.partida.botin():
+		return
 	# primero los recuerdos de esa sala; luego, de vez en cuando, cualquiera que falte
 	var rec := ""
 	for id in RECUERDOS:

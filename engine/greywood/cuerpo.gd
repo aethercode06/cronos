@@ -132,7 +132,8 @@ func tick(delta: float, escondido: bool) -> void:
 	var atras := flash_node.quaternion.angle_to(target)
 	if atras > deg_to_rad(7.0):
 		flash_node.quaternion = target.slerp(flash_node.quaternion, deg_to_rad(7.0) / atras)
-	mano.raiz.visible = not escondido
+	var partida = juego.get("partida")
+	mano.raiz.visible = not escondido and not (partida and (partida.sin_linterna or partida.preso or not partida.jugando))
 	# respiración: al correr un rato, y cuando algo asusta
 	_t_corriendo = _t_corriendo + delta if corre else maxf(0.0, _t_corriendo - delta * 0.6)
 	_miedo = maxf(0.0, _miedo - delta * 0.12)
@@ -150,7 +151,9 @@ func tick(delta: float, escondido: bool) -> void:
 	if escondido:
 		resp_k = maxf(resp_k, 0.25)
 	_t_resp -= delta
-	if resp_k > 0.15 and _t_resp <= 0.0:
+	# conteniendo la respiración no suena nada… salvo el corazón, más fuerte
+	var aguanta: bool = partida != null and partida.conteniendo
+	if resp_k > 0.15 and not aguanta and _t_resp <= 0.0:
 		_t_resp = lerpf(2.2, 0.9, resp_k)
 		_snd_resp.stream = ZarekSonido.uno("aliento")
 		_snd_resp.volume_db = lerpf(-20.0, -8.0, resp_k) + (4.0 if escondido else 0.0)
@@ -159,12 +162,18 @@ func tick(delta: float, escondido: bool) -> void:
 	# latidos con Damian cerca o persiguiendo
 	var lat := clampf(1.0 - (cerca - 3.0) / 12.0, 0.0, 1.0) if cerca < 15.0 else 0.0
 	lat = maxf(lat, 0.6 if _miedo > 0.9 else 0.0)
+	if aguanta:
+		lat = maxf(lat, 0.35 + 0.65 * (1.0 - partida.aire))
+	if partida and partida.jugando and partida.salud < 30.0:
+		lat = maxf(lat, 0.35)
 	_t_latido -= delta
 	if lat > 0.05 and _t_latido <= 0.0:
 		_t_latido = lerpf(1.05, 0.42, lat)
 		_snd_latido.stream = ZarekSonido.uno("latido")
 		_snd_latido.volume_db = lerpf(-24.0, -4.0, lat)
 		_snd_latido.play()
+		if partida and lat > 0.3:
+			partida.vibrar(28, lat * 0.6)
 	# agacharse suena (ropa, rodillas en la madera)
 	if pl.crouching != _agachado:
 		_agachado = pl.crouching
@@ -175,6 +184,9 @@ func tick(delta: float, escondido: bool) -> void:
 ## Un susto (lo llaman la madre, los sucesos y Damian al verte): más respiración y temblor un rato.
 func asustar(k := 1.0) -> void:
 	_miedo = maxf(_miedo, k)
+	var pa = juego.get("partida")
+	if pa and k > 0.45:
+		pa.vibrar(int(60 + 90 * k), 0.4 + 0.4 * k)
 
 func _paso(ruido: float) -> void:
 	var pl: AetherPlayerFP = juego.player

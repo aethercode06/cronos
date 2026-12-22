@@ -4,10 +4,11 @@ class_name GwDamian
 ## patrulla del plano (marcas «pat»: planta baja, sótano y fuera), con su farol al cinto. Ve a Evan (cono, distancia
 ## según la linterna y si va agachado, y un rayo que no atraviesa muros ni puertas), le oye correr y oye las puertas.
 ## Persigue corriendo, abre las puertas que encuentra (de una patada si persigue), busca donde le perdió y vuelve a
-## su ruta. Si atrapa a Evan, fundido a negro y Evan despierta fuera, junto a su coche (no se pierde nada).
-## En los escondites no le ve, salvo si le vio meterse.
+## su ruta. Si le alcanza, levanta el hacha (medio segundo para apartarse) y pega: la salud, la captura y la derrota las
+## lleva partida.gd. En los escondites no le ve, salvo si le vio meterse; pero aprende: los que Evan repite los revisa,
+## y delante de uno escucha (hay que contener la respiración). También sigue las gotas de sangre.
 
-enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE }
+enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE, GOLPE, CIEGO, REVISA }
 
 const ANDA := 1.55
 const INVESTIGA_V := 2.3
@@ -41,6 +42,7 @@ var musica: AudioStreamPlayer
 var _musica_obj := -60.0
 var _negro: ColorRect
 var _rng := RandomNumberGenerator.new()
+var partida: GwPartida
 ## Las plantas que el plano no traía: por arriba también anda (antes, en las dos plantas de arriba no había nadie).
 const RUTAS_EXTRA := {
 	"1": [[0.6, 7.2], [0.6, 4.0], [1.9, 2.5], [2.2, 1.2], [2.3, 0.5], [5.0, 0.5], [2.3, 0.5], [2.2, -4.4], [1.9, -6.2], [2.2, -4.4], [2.2, 1.2],
@@ -58,6 +60,12 @@ var tarea := {}            # {que, t, golpe}
 var _t_habito := 0.0
 var _luz_t := {}           # interruptor -> cuándo lo tocó
 var _tarea_hecha := -1
+var _dado := false           # el golpe en curso ya ha contado
+var _t_ciego := 0.0
+var _t_sangre := 0.0
+var _t_descanso := 0.0
+var _t_revisa := 0.0
+var _revisado := false
 
 func construir(datos: Dictionary, j: Node) -> void:
 	juego = j
@@ -241,7 +249,15 @@ func _poner(e: S) -> void:
 				musica.stream = ZarekSonido.uno("persecucion")
 				musica.play()
 			ZarekSonido.en(self, "damian_rugido", global_position + Vector3(0, 1.7, 0), 2.0, 30.0)
+		S.GOLPE:
+			_dado = false
+			_cur = ""
+			_animar("attack", 1.5)
+			ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), 2.0, 20.0, 1.15)
+		S.REVISA:
+			_t_revisa = 0.0
 		S.PATRULLA, S.VUELVE:
+			_revisado = false
 			_musica_obj = -60.0
 
 ## Lo llama greywood cada fotograma.
@@ -252,6 +268,11 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 	if musica.volume_db <= -59.0 and musica.playing and _musica_obj < -50.0:
 		musica.stop()
 	if estado == S.DORMIDO:
+		if _t_descanso > 0.0:
+			_t_descanso -= delta
+			if _t_descanso > 0.0:
+				return
+			t_activo = 60.0
 		# despierta cuando Evan lleva un rato dentro de la casa
 		if dentro:
 			t_activo += delta
@@ -277,6 +298,10 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 func _physics_process(delta: float) -> void:
 	if estado == S.DORMIDO:
 		return
+	# con un papel abierto o en una escena no se mueve nada
+	if (juego.historia and juego.historia.panel.visible) or (partida and partida.maya.escena):
+		velocity = Vector3.ZERO
+		return
 	t_estado += delta
 	t_reloj += delta
 	var pl: AetherPlayerFP = juego.player
@@ -293,6 +318,8 @@ func _physics_process(delta: float) -> void:
 			if le_ve:
 				visto = pj
 				_poner(S.PERSIGUE)
+			elif _oler(delta):
+				pass
 			elif not tarea.is_empty():
 				_tarea_tick(delta)
 			else:
@@ -316,7 +343,11 @@ func _physics_process(delta: float) -> void:
 			elif _ir(objetivo, INVESTIGA_V, delta) or t_estado > 14.0:
 				_animar("buscar")
 				velocity = Vector3.ZERO
-				if t_estado > 5.0 and _llego(objetivo):
+				if escondido and not _revisado and _toca_revisar():
+					_poner(S.REVISA)
+				elif _oler(delta):
+					pass
+				elif t_estado > 5.0 and _llego(objetivo):
 					_poner(S.VUELVE)
 				elif t_estado > 14.0:
 					_poner(S.VUELVE)
@@ -332,15 +363,48 @@ func _physics_process(delta: float) -> void:
 			if escondido and vio_esconderse:
 				# le vio meterse: va al escondite y le saca
 				if _ir(juego.historia.escondido["pos"], CORRE, delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
-					juego.historia.salir()
-					_atrapar()
-			elif not escondido and pj.distance_to(global_position) < 1.25 and absf(pj.y - global_position.y) < 1.2:
-				_atrapar()
-			elif t_sin_ver > 3.5:
+					_sacar()
+			elif not escondido and pj.distance_to(global_position) < 1.45 and absf(pj.y - global_position.y) < 1.2:
+				_poner(S.GOLPE)
+			elif t_sin_ver > (float(partida.d()["olvida"]) if partida else 3.5):
 				objetivo = visto
+				_revisado = false
 				_poner(S.INVESTIGA)
 			else:
 				_ir(visto, CORRE, delta)
+		S.GOLPE:
+			velocity = Vector3.ZERO
+			var hacia := atan2(pj.x - global_position.x, pj.z - global_position.z) + PI
+			if t_estado < 0.5:
+				rotation.y = lerp_angle(rotation.y, hacia, minf(1.0, delta * 9.0))
+			elif not _dado:
+				_dado = true
+				var frente := Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI))
+				var hv := Vector3(pj.x - global_position.x, 0, pj.z - global_position.z)
+				if hv.length() < 1.75 and absf(pj.y - global_position.y) < 1.3 and (hv.length() < 0.6 or frente.dot(hv.normalized()) > 0.3) and not escondido:
+					_dar()
+				else:
+					ZarekSonido.en(self, "impacto_madera", global_position + Vector3(0, 0.4, 0) + frente, -2.0, 24.0, 0.8)
+			elif t_estado > 1.55:
+				if partida and partida.preso:
+					# atado ya no hace falta más: se va y vuelve luego
+					partida.t_vuelve = 22.0
+					partida._aviso_vuelve = false
+					descansar(22.0)
+				else:
+					visto = pj
+					t_sin_ver = 0.0
+					_poner(S.PERSIGUE)
+		S.CIEGO:
+			velocity = Vector3.ZERO
+			_t_ciego -= delta
+			_animar("dolor" if t_estado < 0.9 else "buscar")
+			if _t_ciego <= 0.0:
+				objetivo = visto
+				_revisado = false
+				_poner(S.INVESTIGA)
+		S.REVISA:
+			_revisar_escondite(delta, escondido)
 		S.VUELVE:
 			if le_ve:
 				visto = pj
@@ -356,6 +420,8 @@ func _physics_process(delta: float) -> void:
 	if t_paso <= 0.0 and vh > 0.3:
 		t_paso = 1.25
 		ZarekSonido.en(self, "damian_paso", global_position + Vector3(0, 0.1, 0), -4.0 if estado == S.PERSIGUE else -9.0, 22.0, _rng.randf_range(0.9, 1.05))
+		if partida and pj.distance_to(global_position) < 6.0:
+			partida.vibrar(16, 0.45 * (1.0 - pj.distance_to(global_position) / 7.0))
 	t_gruñido -= delta
 	if t_gruñido <= 0.0:
 		t_gruñido = _rng.randf_range(7.0, 15.0)
@@ -475,7 +541,9 @@ func _ve_a_evan() -> bool:
 	var dist := v.length()
 	if dist < 2.2:
 		return _ve_punto(_ojos(), ojo_e)
-	var alcance := VE_LEJOS * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0)
+	if _t_descanso > 0.0 and estado != S.PERSIGUE:
+		return false
+	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0)
 	if dist > alcance:
 		return false
 	# el cuerpo mira a su −Z (rotation.y = rumbo + PI)
@@ -500,34 +568,135 @@ func oir_ruido(p: Vector3, fuerza: float) -> void:
 	oir(p, fuerza)
 
 func oir(p: Vector3, fuerza: float) -> void:
-	if estado in [S.DORMIDO, S.PERSIGUE]:
+	if estado in [S.DORMIDO, S.PERSIGUE, S.GOLPE, S.CIEGO]:
 		return
 	if absf(p.y - global_position.y) > 3.0:
 		return
 	if p.distance_to(global_position) < fuerza:
 		objetivo = p
+		_revisado = false
 		_poner(S.INVESTIGA)
 
-func _atrapar() -> void:
-	set_physics_process(false)
+## El hacha da: la salud la lleva partida.gd.
+func _dar() -> void:
 	atrapadas += 1
 	ZarekSonido.en(self, "damian_hacha", global_position + Vector3(0, 1.5, 0), 4.0, 20.0)
-	_animar("attack")
-	var pl: AetherPlayerFP = juego.player
-	pl.frozen = true
-	var tw := create_tween()
-	tw.tween_property(_negro, "color:a", 1.0, 0.35)
-	tw.tween_interval(1.6)
-	tw.tween_callback(func():
-		pl.global_position = Vector3(2.0, 0.2, 49.0)
-		pl.velocity = Vector3.ZERO
-		pl.set_look(0.0, -0.02)
-		_musica_obj = -60.0
-		_dormir()
-		t_activo = 25.0   # vuelve a rondar al rato
-		juego.aviso("Un golpe. Oscuridad. Te despiertas fuera, junto al coche, con la cabeza a punto de estallar. Él te ha sacado de la casa a rastras… y te ha dejado vivo. Quiere que vuelvas."))
-	tw.tween_property(_negro, "color:a", 0.0, 1.2)
-	tw.tween_callback(func(): pl.frozen = false)
+	if partida:
+		partida.danar(36.0, "damian")
+
+## Le saca del escondite: el golpe es seguro.
+func _sacar() -> void:
+	juego.historia.salir()
+	vio_esconderse = false
+	_poner(S.GOLPE)
+	t_estado = 0.25
+
+## Se queda sin aparecer un rato (te ha atado, o te ha dejado).
+func descansar(t: float) -> void:
+	_musica_obj = -60.0
+	vio_esconderse = false
+	_dormir()
+	_t_descanso = t
+	t_activo = 0.0
+
+## Vuelve al taller donde te tiene atado.
+func entrar_taller() -> void:
+	_t_descanso = 0.0
+	planta = "-1"
+	ruta = rutas["-1"]
+	global_position = Vector3(5.0, -2.55, -6.9)
+	i_ruta = _punto_ruta_cercano()
+	_cam = PackedVector2Array()
+	_cam_p = Vector3.INF
+	visible = true
+	tarea = {}
+	set_physics_process(true)
+	objetivo = juego.player.global_position
+	_poner(S.INVESTIGA)
+
+## El flash en la cara.
+func cegar(t: float) -> void:
+	if estado == S.DORMIDO:
+		return
+	_t_ciego = t
+	visto = global_position
+	ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), 4.0, 24.0, 1.1)
+	_cur = ""
+	_poner(S.CIEGO)
+
+## Un jadeo dentro del escondite.
+func oir_escondido() -> void:
+	if estado == S.DORMIDO or juego.historia.escondido.is_empty():
+		return
+	if global_position.distance_to(juego.player.global_position) < 7.0 and absf(global_position.y - juego.player.global_position.y) < 2.0:
+		vio_esconderse = true
+		visto = juego.player.global_position
+		t_sin_ver = 0.0
+		_poner(S.PERSIGUE)
+
+## ¿Hay gotas de sangre cerca? Las sigue hasta la más nueva.
+func _oler(delta: float) -> bool:
+	_t_sangre -= delta
+	if _t_sangre > 0.0 or partida == null:
+		return false
+	_t_sangre = 0.8
+	var g: Vector3 = partida.olfatear(global_position)
+	if g == Vector3.INF or absf(g.y - global_position.y) > 1.0:
+		return false
+	tarea = {}
+	objetivo = g
+	ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.4, 0), -4.0, 18.0)
+	_poner(S.INVESTIGA)
+	t_estado = 0.0
+	return true
+
+## Evan está escondido cerca. La primera vez no se le ocurre mirar; cada vez que repite el mismo sitio, más.
+func _toca_revisar() -> bool:
+	_revisado = true
+	if partida == null or partida.explorar:
+		return false
+	var e: Dictionary = juego.historia.escondido
+	var p: Vector3 = e["pos"]
+	if absf(p.y - global_position.y) > 1.5 or Vector2(p.x - global_position.x, p.z - global_position.z).length() > 7.5:
+		return false
+	var clave := "%s|%.0f" % [e["t"], p.x]
+	var n := int(partida.usos.get(clave, 0))
+	partida.usos[clave] = n + 1
+	return _rng.randf() < [0.3, 0.65, 0.95][mini(n, 2)] * float(partida.d()["revisa"])
+
+## Se planta delante y escucha: si Evan respira, abre. Los que ya conoce de sobra los abre sin más.
+func _revisar_escondite(delta: float, escondido: bool) -> void:
+	if not escondido:
+		_poner(S.PERSIGUE if le_ve else S.VUELVE)
+		return
+	var e: Dictionary = juego.historia.escondido
+	var p: Vector3 = e["pos"]
+	var lejos := Vector2(p.x - global_position.x, p.z - global_position.z).length()
+	if t_estado < 9.0 and lejos > 1.35 and _t_revisa <= 0.0:
+		if not _ir(p, ANDA, delta):
+			return
+	if _t_revisa <= 0.0:
+		_t_revisa = _rng.randf_range(4.0, 5.4)
+		ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.6, 0), 2.0, 16.0, 0.9)
+		partida.vibrar(60, 0.5)
+	velocity = Vector3.ZERO
+	_animar("buscar")
+	rotation.y = lerp_angle(rotation.y, atan2(p.x - global_position.x, p.z - global_position.z) + PI, minf(1.0, delta * 5.0))
+	var antes := _t_revisa
+	_t_revisa -= delta
+	# le deja un instante para reaccionar; después, cualquier aliento le delata
+	if antes < 2.9 and not partida.conteniendo:
+		_t_revisa = 0.0
+		_sacar()
+		return
+	if _t_revisa <= 0.0:
+		var n := int(partida.usos.get("%s|%.0f" % [e["t"], p.x], 0))
+		_t_revisa = 0.0
+		if n >= 4:
+			_sacar()     # este ya se lo sabe
+		else:
+			ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.6, 0), -2.0, 16.0, 0.9)
+			_poner(S.VUELVE)
 
 func _planta_de(y: float) -> String:
 	if y < -5.0:

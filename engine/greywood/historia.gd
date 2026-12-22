@@ -36,7 +36,7 @@ const NOTAS := {
 	"registros del sello": ["Registros del sello",
 		"El procedimiento, copiado a máquina por el padre:\n\n1. En la cámara de las ofrendas: algo que haya llevado encima el que está poseído.\n2. En la cámara de los nombres: hundir la piedra con el apellido de la familia que guarda la casa.\n3. Solo entonces la puerta del sello se abre.\n\nY una nota pegada: «El acceso a las cámaras está detrás de la estantería del pasillo del sótano. Hay que tirar del tomo rojo de la balda de abajo.»"],
 	"nota de Maya": ["Nota de Maya",
-		"«Evan: si encuentras esto, no estoy loca. Hay una mujer en el sótano. Él le baja comida y le habla como a su madre. Por las noches ella canta, y la casa entera escucha.\n\nDejé la cámara en el coche cuando me cogió. El flash enseña cosas escritas en las paredes de abajo que no se ven a simple vista.\n\nMe lo llevo todo apuntado en la cabeza. Si no estoy aquí, es que me han bajado. Busca el sello. —M.»"],
+		"«Quien encuentre esto: me llamo Maya. Estoy al otro lado de esta puerta. Hay una mujer en el sótano; él le baja comida y le habla como a su madre. Por las noches ella canta, y la casa entera escucha.\n\nMi llave la guarda en la torre, con sus fotos. La llave de la torre está en el despacho de abajo.\n\nMi cámara está en mi coche. El flash enseña cosas escritas en la piedra que no se ven a simple vista. Y a ella la luz le duele. —M.»"],
 	"retrato": ["Retrato familiar",
 		"Los Greywood: el padre, de negro y muy serio; la madre, pálida, con los ojos tristes; y delante un niño delgado: Damian.\n\nDetrás de ellos, el reloj de pie del vestíbulo.\n\nEn la placa de latón del marco: «Greywood, 1931. A las cuatro en punto, siempre juntos.»"],
 	"fotos": ["Las fotos de la torre",
@@ -50,7 +50,7 @@ const MIRAR := {
 	"Ventana del mirador": "La ventana da al tejado del porche. Por aquí se podría salir… pero la caída es larga.",
 	"Escala al tejado": "Una escala de hierro sube a la trampilla del tejado. Está atrancada por fuera.",
 	"Máscaras de Damian": "Máscaras cosidas a mano con piel y arpillera. Cada una tiene un nombre escrito por dentro.",
-	"El sello": "Un círculo de hierro y piedra en el suelo, lleno de nombres y signos. Late, como si algo respirara debajo. Todavía no sé qué hacer con él.",
+	"El sello": "Un círculo de hierro y piedra en el suelo, lleno de nombres y signos. Late, como si algo respirara debajo.",
 	"Coche de Evan": "Mi coche. El móvil sigue sin cobertura. No me voy de aquí sin Maya.",
 	"Cobertizo de Damian": "Por la rendija de las tablas se ven cuerdas, ganchos, sacos y herramientas. Todo limpio. Demasiado limpio.",
 	"Círculo de piedras": "Piedras viejas clavadas en círculo. En el centro, la tierra está quemada. Aquí empezó todo.",
@@ -90,6 +90,8 @@ func construir(amu: Dictionary, datos: Dictionary, j: Node) -> void:
 			continue
 		var s: Dictionary = sitios[id]
 		var pa: Array = s["p"]
+		if id == "nota de Maya":
+			pa = [8.35, 4.415, 1.55]   # la ha pasado por debajo de la puerta, al pasillo
 		_poner_objeto(String(id), Vector3(float(pa[0]), float(pa[1]), float(pa[2])), float(s["r"]))
 	# lo del acertijo: el retrato, el reloj y los tableros (piezas del amueblado con su etiqueta)
 	for tag in ["retrato", "reloj", "fotos", "fotos_maya", "bocetos"]:
@@ -321,6 +323,8 @@ func _coger(ob: Dictionary) -> void:
 	else:
 		_dar(id)
 		juego.aviso(String(info.get("txt", "Lo guardas.")))
+	if juego.get("partida") != null:
+		juego.partida.guardar()
 
 func _pieza(t: String, pos: Vector3) -> void:
 	match t:
@@ -348,6 +352,11 @@ static func _hora_txt(h: int) -> String:
 	return ["doce", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"][h]
 
 func _mirar(t: String, pos: Vector3) -> void:
+	_mirar0(t, pos)
+	if t in ["Cadenas", "Símbolos ocultos", "Primer elemento", "Segundo elemento"] and juego.get("partida") != null:
+		juego.partida.guardar()
+
+func _mirar0(t: String, pos: Vector3) -> void:
 	match t:
 		"Cadenas":
 			if tiene("colgante de la madre"):
@@ -418,7 +427,8 @@ func esconderse(e: Dictionary) -> void:
 	_rendija.set_meta("tipo", tipo)
 	_rendija.queue_redraw()
 	ZarekSonido.en(self, "cortina" if tipo == "cortina" else ("armario" if tipo in ["armario", "baul"] else "crujido"), e["pos"] + Vector3(0, 1, 0), -8.0, 10.0)
-	juego.aviso("Te escondes: %s. Contén la respiración." % String(e["t"]).to_lower())
+	if juego.get("partida") != null and juego.partida.jugando:
+		juego.partida.consejo("aliento", "Mantén AGUANTAR para contener la respiración cuando él esté delante. Si te quedas sin aire, te oirá.")
 
 func salir() -> void:
 	if escondido.is_empty():
@@ -477,8 +487,16 @@ func _lista_notas() -> void:
 	btn_notas.set_meta("k", k)
 	leer(String(leidas[k]))
 
+var _tw_llevo: Tween
 func _actualizar_llevo() -> void:
 	if lbl_llevo:
+		# sale un momento al cambiar; lo demás del tiempo está en la pausa
+		if _tw_llevo:
+			_tw_llevo.kill()
+		_tw_llevo = create_tween()
+		lbl_llevo.modulate.a = 1.0
+		_tw_llevo.tween_interval(5.0)
+		_tw_llevo.tween_property(lbl_llevo, "modulate:a", 0.0, 1.0)
 		lbl_llevo.text = "" if llevo.is_empty() else "Llevas: " + ", ".join(PackedStringArray(llevo.map(func(x): return String(x))))
 
 func _ui() -> void:
@@ -486,7 +504,7 @@ func _ui() -> void:
 	capa.layer = 60
 	add_child(capa)
 	lbl_llevo = Label.new()
-	lbl_llevo.position = Vector2(20, 98)
+	lbl_llevo.position = Vector2(20, 146)
 	lbl_llevo.size = Vector2(700, 60)
 	lbl_llevo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_llevo.add_theme_font_size_override("font_size", 17)

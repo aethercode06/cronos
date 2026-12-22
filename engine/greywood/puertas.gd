@@ -25,8 +25,8 @@ const CERROJOS := {
 	"1:-4:-5.5": {"llave": "llave del candado", "candado": true, "texto": "Un candado nuevo en una puerta vieja. Alguien no quiere que se entre."},
 	"2:-8.5:2": {"llave": "llave de la torre", "texto": "La puerta de la torre. Cerrada con llave."},
 	"2:8:4": {"llave": "llave oxidada", "texto": "Cerrada con llave. Por debajo de la puerta sale un olor agrio."},
-	"-1:4.5:1": {"llave": "llave de la contención", "texto": "Una puerta de hierro remachada. Desde dentro llega un roce de cadenas."},
-	"1:8:2": {"llave": "llave de Maya", "candado": true, "texto": "La puerta de Maya, reforzada con chapa. ¡Maya! … Nadie contesta."},
+	"-1:4.5:1": {"llave": "llave de la contención", "maya": true, "texto": "Una puerta de hierro remachada. Desde dentro llega un roce de cadenas."},
+	"1:8:2": {"llave": "llave de Maya", "candado": true, "texto": "La puerta está reforzada con chapa y cerrada con candado. ¡Maya! … Dos golpes flojos al otro lado. Está viva."},
 	"-1:-13:-6": {"desde": "Almacén", "texto": "Una trampilla de madera cerrada por dentro."},
 	"-1:-0.5:-9": {"marca": "registros", "desde": "Pasillo del sótano", "texto": "Una estantería pesada. Detrás corre el aire, pero no sé cómo moverla."},
 	"-2:-0.5:-30": {"marca": "elementos", "texto": "Una losa de hierro con dos huecos vacíos. Hace falta el procedimiento de los ritualistas."},
@@ -226,6 +226,10 @@ func sala_jugador(d: Dictionary, p: Vector3) -> String:
 
 func usar(obj: Dictionary, quien: Vector3) -> void:
 	var d: Dictionary = obj["d"]
+	if d.get("sellada", false):
+		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.6)
+		juego.aviso("La losa no se mueve. No va a dejarme salir.")
+		return
 	if not d["abierta"]:
 		var c: Dictionary = d["cerrojo"]
 		if not c.is_empty() and not bool(d.get("libre", false)):
@@ -236,11 +240,19 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 				ok = false
 			if c.has("marca") and not juego.historia.marcado(String(c["marca"])):
 				ok = false
+			# la madre sigue encadenada ahí dentro mientras Maya esté en la casa
+			if ok and c.has("maya") and juego.get("partida") != null and not juego.partida.maya_libre and not juego.partida.prueba:
+				ZarekSonido.en(self, "cadenas", centro(d) + Vector3(2.0, 0, 2.0), -2.0, 14.0, 0.7)
+				ZarekSonido.en(self, "madre_gime", centro(d) + Vector3(2.0, 0, 2.0), -4.0, 14.0, 0.7)
+				juego.aviso("La llave entra. Al otro lado algo tira de las cadenas hasta tensarlas y deja de respirar, esperando. No. Primero Maya.")
+				return
 			if not ok:
 				ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)
 				juego.aviso(String(c.get("texto", "Está cerrada.")))
 				return
 			d["libre"] = true
+			if juego.get("partida") != null:
+				juego.partida.guardar()
 			if c.has("llave"):
 				ZarekSonido.en(self, "llaves", centro(d), -6.0, 10.0)
 				juego.aviso("Abres con la %s." % String(c["llave"]))

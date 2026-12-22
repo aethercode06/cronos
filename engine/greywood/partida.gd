@@ -1,0 +1,1132 @@
+extends Node
+class_name GwPartida
+## Lo que convierte la casa en un juego: el menú (continuar, nueva partida, dificultad, explorar), los capítulos y el
+## objetivo de cada momento, la salud, la sangre que Damian sigue, las vendas, la respiración en los escondites, la
+## captura (despiertas atado en el taller), la derrota, el guardado solo, la cámara de Maya, la pausa y los finales.
+## El rescate de Maya está en maya.gd y el ritual del sello en ritual.gd.
+
+signal cambio_capitulo(n: int)
+
+const CLAVE := "gw_partida"
+const CLAVE_FINALES := "gw_finales"
+const CLAVE_CONSEJOS := "gw_consejos"
+const INICIO := Vector3(2.0, 0.1, 49.0)
+
+const DIF := [
+	{"n": "FÁCIL", "txt": "Más vendas, golpes más flojos y Damian te olvida antes.", "dano": 0.6, "capturas": 3, "ve": 0.8, "olvida": 2.6, "vendas": 0.42, "aire": 13.0, "revisa": 0.55, "madre": 0.8},
+	{"n": "NORMAL", "txt": "Como está pensado.", "dano": 1.0, "capturas": 2, "ve": 1.0, "olvida": 3.8, "vendas": 0.28, "aire": 10.0, "revisa": 1.0, "madre": 1.0},
+	{"n": "DIFÍCIL", "txt": "Pocas vendas. Damian insiste y solo te perdona una vez.", "dano": 1.3, "capturas": 1, "ve": 1.15, "olvida": 5.0, "vendas": 0.16, "aire": 8.0, "revisa": 1.35, "madre": 1.15},
+	{"n": "PESADILLA", "txt": "Casi sin vendas. Si caes, no hay segunda oportunidad.", "dano": 1.6, "capturas": 0, "ve": 1.3, "olvida": 6.5, "vendas": 0.08, "aire": 6.5, "revisa": 1.7, "madre": 1.3},
+]
+
+const CAPITULOS := ["", "LA DESAPARICIÓN", "LA CASA", "EL CAZADOR", "LA FAMILIA", "LA PRISIONERA", "LAS CADENAS", "BAJO LA CASA", "EL HUÉSPED"]
+
+const FINALES := {
+	"sello": ["EL ÚLTIMO SELLO", "La luz le arrancó algo de dentro, y el suelo se lo tragó.\n\nCuando volvió la oscuridad solo quedaba una mujer muy vieja, tumbada en la piedra, que por primera vez en años respiraba sola. Dijo el nombre de su hijo. Después ya no dijo nada más.\n\nMaya esperaba en el coche, con el motor en marcha y las manos temblando. Ninguno de los dos miró atrás hasta la carretera. En la casa, una por una, se habían apagado todas las luces."],
+	"huida": ["LA ÚLTIMA SALIDA", "Arrancaste sin encender los faros. Maya no soltó tu mano en todo el camino.\n\nLa sacaste. Estáis vivos. Eso es lo que te repites.\n\nPero algunas noches, cuando la casa donde vivís ahora se queda en silencio, Maya se despierta y dice que alguien canta debajo del suelo. Y tú también lo oyes."],
+	"sin_maya": ["NADIE VUELVE POR ELLA", "Te dijiste que ibas a buscar ayuda.\n\nCuando volviste, tres días después, no había luz en la ventana de la segunda planta. La casa estaba vacía, limpia, con la mesa puesta para tres.\n\nNadie te creyó. En el retrato del salón, detrás de Damian, ahora hay una chica joven."],
+	"huesped": ["EL HUÉSPED", "«No intentarlo solo», decía el libro.\n\nTe levantaste del suelo de la cámara sin haberlo decidido. Subiste las escaleras, cruzaste el vestíbulo y abriste la puerta principal de par en par. No eran tus manos.\n\nFuera, en el bosque, por primera vez en doscientos cincuenta años, algo respiró aire fresco."],
+}
+
+var juego: Node3D
+var jugando := false
+var prueba := false          # en las pruebas automáticas: sin menús ni guardado
+var explorar := false
+var dif := 1
+var cap := 0
+var salud := 100.0
+var vendas := 0
+var sangrando := false
+var capturas := 0
+var tiempo := 0.0
+var usos := {}               # escondite -> veces que Evan lo ha usado con Damian cerca
+var maya_libre := false
+var fin := ""                # el final que se está viendo
+var preso := false
+var cuerda := 0.0
+var t_vuelve := 0.0
+var sin_linterna := false
+var conteniendo := false
+var aire := 1.0
+var _ahogo := false
+var vibracion := true
+var rastro: Array = []       # gotas de sangre: {p, t, lv}
+var maya: GwMaya
+var ritual: GwRitual
+
+var _punto := {}             # último punto de guardado: {p, yaw}
+var _guardar_pend := false
+var _t_rev := 0.0
+var _inv := 0.0
+var _rojo := 0.0
+var _curando := -1.0
+var _sin_venda := 0          # muebles registrados seguidos sin vendas
+var _t_flash := 0.0
+var _t_obj := 0.0
+var _obj := ""
+var _consejos: Array = []
+var _botiquines: Array = []  # {p, hecho}
+var _ult_gota := Vector3.INF
+var _gotas: Array = []
+var _linterna_mesa: Node3D
+var _silla: Node3D
+var _cuerdas: Node3D
+var _aviso_vuelve := false
+var _entro := false
+var _t_toque := 0.0
+var _luz_menu: SpotLight3D
+var _rng := RandomNumberGenerator.new()
+
+# interfaz
+var capa: CanvasLayer
+var menu: Control
+var _lbl_obj: Label
+var _lbl_cap: Label
+var _lbl_cap2: Label
+var _lbl_guardado: Label
+var _barra: Control
+var _velo: ColorRect
+var _mat_velo: ShaderMaterial
+var _negro: ColorRect
+var _btn_pausa: Button
+
+func construir(j: Node3D) -> void:
+	juego = j
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_rng.randomize()
+	prueba = juego.autotest
+	juego.player.sens_mult = float(Aether.save.get_value("zarek_sens", 1.0))
+	vibracion = bool(Aether.save.get_value("gw_vibra", true))
+	_consejos = Array(Aether.save.get_value(CLAVE_CONSEJOS, []))
+	_botiquines_poner()
+	_ui()
+	maya = GwMaya.new()
+	maya.name = "Maya"
+	juego.add_child(maya)
+	maya.construir(juego, self)
+	ritual = GwRitual.new()
+	ritual.name = "Ritual"
+	juego.add_child(ritual)
+	ritual.construir(juego, self)
+	if prueba:
+		jugando = true
+
+func d() -> Dictionary:
+	return DIF[dif]
+
+## ¿Se mueve el mundo? (Damian, la madre y los sustos no andan con un menú abierto)
+func activa() -> bool:
+	return jugando and fin == "" and not maya.escena
+
+# ================================================================================================== capítulos
+func capitulo(n: int) -> void:
+	if n <= cap or explorar:
+		return
+	cap = n
+	_lbl_cap.text = "CAPÍTULO %d" % n
+	_lbl_cap2.text = CAPITULOS[n]
+	var tw := create_tween()
+	tw.tween_property(_lbl_cap.get_parent(), "modulate:a", 1.0, 0.8)
+	tw.tween_interval(2.8)
+	tw.tween_property(_lbl_cap.get_parent(), "modulate:a", 0.0, 1.4)
+	if not prueba:
+		ZarekSonido.en(juego, "gw_tension", juego.player.camera.global_position, -8.0, 30.0, 0.8)
+	cambio_capitulo.emit(n)
+	guardar()
+
+## El siguiente paso, en una frase. Dice dónde mirar, no con una flecha: el juego es encontrarlo.
+func objetivo() -> String:
+	var h: GwHistoria = juego.historia
+	if explorar or h == null:
+		return ""
+	if preso:
+		return "Suéltate antes de que vuelva"
+	if not _entro:
+		return "Entra en la casa" if h.tiene("cámara de Maya") else "El coche de Maya está cerca de la casa. Búscalo antes de entrar"
+	if not maya_libre:
+		if h.tiene("llave de Maya"):
+			return "Saca a Maya: segunda planta, pasillo este"
+		if h.tiene("llave de la torre"):
+			return "Sube a la torre: tercera planta, al fondo de la buhardilla"
+		if h.tiene("llave del padre"):
+			return "Registra el despacho del padre, en la primera planta"
+		if "retrato" in h.leidas:
+			return "«A las cuatro en punto, siempre juntos». El reloj de pie del vestíbulo"
+		return "La luz venía de la segunda planta. Encuentra a Maya" if not h.marcas.get("maya_vista", false) else "Falta la llave de Maya. El retrato familiar, junto al salón, tiene algo raro"
+	if ritual.estado >= 1:
+		return ritual.objetivo()
+	if not h.marcado("elemento1") and not h.tiene("colgante de la madre"):
+		if h.tiene("llave de la contención"):
+			return "Entra donde estaba encadenada, en el sótano: necesitas algo suyo"
+		if h.tiene("llave oxidada"):
+			return "La llave oxidada abre una habitación cerrada de la tercera planta"
+		if h.tiene("llave del candado"):
+			return "Abre el candado del cuarto de Damian, en la segunda planta"
+		return "La madre anda suelta. Busca en el taller de Damian, en el sótano, cómo llegar a su celda"
+	if not h.marcado("registros"):
+		return "El procedimiento del sello está en el archivo, en la tercera planta"
+	if not h.tiene("cámara de Maya"):
+		return "Hará falta luz: la cámara de Maya, en su coche"
+	if juego.player.global_position.y > -5.0:
+		return "Baja a las cámaras: detrás de la estantería del pasillo del sótano"
+	if not h.marcado("elemento1"):
+		return "Lleva el colgante a la cámara de las ofrendas"
+	if not h.marcado("elemento2"):
+		return "Encuentra el apellido en la cámara de los nombres"
+	return "Abre la puerta del sello"
+
+func _revisar() -> void:
+	var h: GwHistoria = juego.historia
+	if h == null or explorar:
+		return
+	var dentro: bool = juego._dentro and not juego.lbl_sala.text.begins_with("Porche")
+	if cap == 0:
+		capitulo(1)
+	if dentro and not _entro:
+		_entro = true
+		capitulo(2)
+	if cap < 3 and _entro and (h.tiene("llave del padre") or (juego.damian and juego.damian.estado == GwDamian.S.PERSIGUE)):
+		capitulo(3)
+	if cap < 4 and cap >= 2 and ("documentos del padre" in h.leidas or "bocetos" in h.leidas or "diario de la madre" in h.leidas):
+		capitulo(4)
+	if cap < 5 and cap >= 2 and h.tiene("llave de Maya"):
+		capitulo(5)
+	if cap < 7 and maya_libre and juego.player.global_position.y < -6.0:
+		capitulo(7)
+	var o := objetivo()
+	if o != _obj:
+		_obj = o
+		_lbl_obj.text = o
+		_t_obj = 11.0
+
+# ================================================================================================== golpes y salud
+func danar(k: float, causa: String) -> void:
+	if not jugando or explorar or fin != "" or _inv > 0.0 or maya.escena:
+		return
+	salud -= k * float(d()["dano"])
+	_inv = 1.3
+	_rojo = 1.0
+	_curando = -1.0
+	vibrar(280, 1.0)
+	juego.player.shake(3.5)
+	juego.player.adrenalina = 3.0
+	if juego.evan:
+		juego.evan.asustar(1.0)
+		if juego.evan.mano:
+			juego.evan.mano.golpeada()
+	ZarekSonido.en(juego, "carne", juego.player.camera.global_position, 0.0, 10.0, 0.9)
+	if k >= 15.0 and not sangrando:
+		sangrando = true
+		consejo("sangre", "Estás sangrando: cojeas y él puede seguir las gotas. Véndate en cuanto puedas (las vendas están en los botiquines de los baños y en los cajones).")
+	if salud > 0.0:
+		return
+	salud = 0.0
+	if causa == "damian" and not preso and capturas < int(d()["capturas"]):
+		capturar()
+	else:
+		derrota(causa)
+
+func curar() -> void:
+	if vendas <= 0 or _curando >= 0.0 or preso or (salud > 92.0 and not sangrando):
+		return
+	_curando = 0.0
+	ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position, -8.0, 5.0, 1.3)
+
+func _curar_tick(delta: float) -> void:
+	if _curando < 0.0:
+		return
+	_curando += delta
+	if _curando >= 2.4:
+		_curando = -1.0
+		vendas -= 1
+		sangrando = false
+		salud = minf(100.0, salud + 45.0)
+		ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position, -8.0, 5.0, 1.1)
+		juego.aviso("Aprietas la venda. Ya no sangra.")
+
+## Al registrar un mueble (registro.gd): a veces, vendas. Devuelve true si ha salido algo.
+func botin() -> bool:
+	if explorar or prueba:
+		return false
+	var p := float(d()["vendas"])
+	if vendas >= 3:
+		p *= 0.25
+	if _rng.randf() < p or (_sin_venda >= 4 and vendas == 0 and dif < 3):
+		_sin_venda = 0
+		_dar_venda("Un rollo de vendas, todavía en su papel. Lo guardas.")
+		return true
+	_sin_venda += 1
+	return false
+
+func _dar_venda(txt: String) -> void:
+	vendas += 1
+	ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position, -8.0, 5.0, 1.2)
+	juego.aviso(txt)
+
+func _botiquines_poner() -> void:
+	var l := GwLleno.leer()
+	if l.is_empty():
+		return
+	var i := (l["hogar"] as Array).find("botiquin")
+	for c in l["cosas"]:
+		if int(c[0]) == i:
+			_botiquines.append({"p": Vector3(float(c[1]), float(c[2]) + 0.2, float(c[3])), "hecho": false})
+
+# ================================================================================================== sangre que se sigue
+func _sangre_tick(delta: float) -> void:
+	var pl: AetherPlayerFP = juego.player
+	if sangrando:
+		if salud > 18.0 and not preso:
+			salud = maxf(18.0, salud - delta * 0.28 * float(d()["dano"]))
+		var p := pl.global_position
+		if not preso and pl.is_on_floor() and (_ult_gota == Vector3.INF or p.distance_to(_ult_gota) > 1.35):
+			_ult_gota = p
+			_gota(p)
+	elif salud < 45.0:
+		salud = minf(45.0, salud + delta * 0.7)
+
+func _gota(p: Vector3) -> void:
+	rastro.append({"p": p, "t": tiempo})
+	if rastro.size() > 60:
+		rastro.pop_front()
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p - Vector3(0, 0.6, 0), 1)
+	var r: Dictionary = juego.get_world_3d().direct_space_state.intersect_ray(q)
+	if r.is_empty():
+		return
+	var mi: MeshInstance3D
+	if _gotas.size() >= 60:
+		mi = _gotas.pop_front()
+	else:
+		mi = MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.27, 0.27)
+		mi.mesh = qm
+		mi.material_override = _mat_gota(_rng.randi() % 2)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 16.0
+		juego.add_child(mi)
+	var n: Vector3 = r["normal"]
+	var x := n.cross(Vector3.FORWARD).normalized() if absf(n.z) < 0.9 else Vector3.RIGHT
+	mi.global_transform = Transform3D(Basis(x, n.cross(x), n).rotated(n, _rng.randf() * TAU), (r["position"] as Vector3) + n * 0.03)
+	_gotas.append(mi)
+
+var _mats_gota: Array = [null, null]
+func _mat_gota(i: int) -> StandardMaterial3D:
+	if _mats_gota[i] == null:
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://zarek/terror/sangre_charco_%d.png" % (i + 1))
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(0.8, 0.7, 0.7)
+		m.roughness = 0.35
+		_mats_gota[i] = m
+	return _mats_gota[i]
+
+## La gota más nueva a la que se llega siguiendo el rastro desde p (hasta 4 gotas más adelante). Vector3.INF si no hay.
+func olfatear(p: Vector3) -> Vector3:
+	for i in range(rastro.size() - 1, -1, -1):
+		var g: Dictionary = rastro[i]
+		if tiempo - float(g["t"]) > 80.0:
+			break
+		if (g["p"] as Vector3).distance_to(p) < 4.5:
+			if i == rastro.size() - 1:
+				return Vector3.INF if (g["p"] as Vector3).distance_to(p) < 1.0 else g["p"]
+			return rastro[mini(i + 4, rastro.size() - 1)]["p"]
+	return Vector3.INF
+
+# ================================================================================================== captura
+## Damian se lo lleva al taller y lo ata. Cada vez vuelve antes y le deja peor; la segunda le quita la linterna.
+const TALLER := Vector3(10.2, -2.6, -0.9)
+func capturar() -> void:
+	capturas += 1
+	preso = true
+	cuerda = 0.0
+	_aviso_vuelve = false
+	var pl: AetherPlayerFP = juego.player
+	pl.frozen = true
+	if not juego.historia.escondido.is_empty():
+		juego.historia.salir()
+	if juego.fisica and juego.fisica.llevado:
+		juego.fisica.soltar(false)
+	ZarekSonido.en(juego, "damian_risa", pl.camera.global_position, 0.0, 12.0, 0.9)
+	var tw := create_tween()
+	tw.tween_property(_negro, "color:a", 1.0, 0.25)
+	tw.tween_interval(1.5)
+	tw.tween_callback(_despertar_taller)
+	tw.tween_property(_negro, "color:a", 0.0, 2.6)
+
+func _despertar_taller() -> void:
+	var pl: AetherPlayerFP = juego.player
+	pl.global_position = TALLER
+	pl.velocity = Vector3.ZERO
+	pl.crouching = false
+	pl.altura_fija = true
+	pl.pies_quietos = true
+	pl.head.position.y = 1.12
+	pl.set_look(0.5, -0.1)     # de cara a la puerta por la que vuelve
+	pl.frozen = false
+	salud = [58.0, 46.0, 38.0][mini(capturas - 1, 2)]
+	sangrando = true
+	_inv = 2.0
+	t_vuelve = [44.0, 33.0, 25.0][mini(capturas - 1, 2)]
+	if juego.damian:
+		juego.damian.descansar(t_vuelve)
+	var pu: Dictionary = juego.puertas.por_id("-1:6:-7.6") if juego.puertas else {}
+	if not pu.is_empty() and pu["abierta"]:
+		juego.puertas.abrir(pu, false)
+	_poner_silla(true)
+	var txt := "Un golpe. Oscuridad. Te despiertas en su taller, atado a una silla."
+	if capturas >= 2:
+		sin_linterna = true
+		juego.flash.visible = false
+		_linterna_en_mesa(true)
+		txt = "Otra vez su taller. Más prieto. Y te ha quitado la linterna: está en su mesa."
+	juego.aviso(txt + " Toca USAR muchas veces para soltarte.")
+	ZarekSonido.en(juego, "damian_resp", TALLER + Vector3(-2, 1.6, -3), -2.0, 14.0)
+
+func _poner_silla(si: bool) -> void:
+	if si and _silla == null:
+		_silla = (load("res://zarek/muebles/painted_wooden_chair_01.glb") as PackedScene).instantiate()
+		juego.add_child(_silla)
+		_silla.global_position = TALLER + Vector3(0, 0, 0.05)
+		_silla.rotation.y = PI + 0.5
+	if _cuerdas == null and ResourceLoader.exists("res://zarek/objetos/s_cuerda.glb"):
+		_cuerdas = (load("res://zarek/objetos/s_cuerda.glb") as PackedScene).instantiate()
+		juego.add_child(_cuerdas)
+		_cuerdas.global_position = TALLER + Vector3(0.45, 0.02, -0.5)
+	if _cuerdas:
+		_cuerdas.visible = not si
+	if _silla:
+		_silla.visible = true
+
+func _linterna_en_mesa(si: bool) -> void:
+	if si and _linterna_mesa == null:
+		_linterna_mesa = (load("res://zarek/objetos/linterna_retro.glb") as PackedScene).instantiate()
+		juego.add_child(_linterna_mesa)
+		var caja := GwPuertas._caja(_linterna_mesa)
+		var k := 0.24 / maxf(0.01, maxf(caja.size.x, maxf(caja.size.y, caja.size.z)))
+		_linterna_mesa.scale = Vector3.ONE * k
+		var o := Vector3(8.75, -0.9, -2.7)
+		var q := PhysicsRayQueryParameters3D.create(o, o - Vector3(0, 1.6, 0), 1)
+		var r: Dictionary = juego.get_world_3d().direct_space_state.intersect_ray(q)
+		var y: float = float(r["position"].y) if not r.is_empty() else -1.75
+		_linterna_mesa.global_position = Vector3(o.x, y + 0.02, o.z) - caja.get_center() * k + Vector3(0, caja.size.y * k * 0.5, 0)
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.9, 0.75)
+		l.light_energy = 0.9
+		l.omni_range = 2.6
+		l.position = Vector3(0, 0.25, 0) / k
+		_linterna_mesa.add_child(l)
+	if _linterna_mesa:
+		_linterna_mesa.visible = si
+
+## Un tirón de la cuerda (cada toque de USAR).
+func tirar() -> void:
+	if not preso or _negro.color.a > 0.6:
+		return
+	cuerda += 0.075 if capturas < 2 else 0.062
+	vibrar(35, 0.5)
+	juego.player.shake(0.7)
+	ZarekSonido.en(juego, "gw_cuerda", TALLER + Vector3(0, 0.8, 0), -10.0, 8.0, _rng.randf_range(0.9, 1.3))
+	if cuerda >= 1.0:
+		soltarse()
+
+func soltarse() -> void:
+	preso = false
+	var pl: AetherPlayerFP = juego.player
+	pl.altura_fija = false
+	pl.pies_quietos = false
+	_poner_silla(false)
+	ZarekSonido.en(juego, "impacto_madera", TALLER, -8.0, 8.0)
+	juego.aviso("La cuerda cede. Estás suelto. Sal de aquí sin hacer ruido." if not sin_linterna else "La cuerda cede. Estás suelto. Coge la linterna de la mesa y sal.")
+	if juego.damian:
+		juego.damian.descansar(maxf(6.0, minf(t_vuelve, 16.0)))
+	_guardar_pend = true
+
+func _preso_tick(delta: float) -> void:
+	cuerda = maxf(0.0, cuerda - delta * 0.1)
+	t_vuelve -= delta
+	var dm = juego.damian
+	if t_vuelve < 11.0 and not _aviso_vuelve:
+		_aviso_vuelve = true
+		juego.aviso("Pasos en el pasillo. Vuelve.")
+		for i in 5:
+			get_tree().create_timer(i * 1.4, false).timeout.connect(func():
+				if preso:
+					ZarekSonido.en(juego, "damian_paso", Vector3(4.6, -2.5, 1.0 - i * 1.7), 2.0, 26.0, 0.9)
+					vibrar(20, 0.35))
+	if t_vuelve <= 0.0 and dm:
+		t_vuelve = 999.0
+		dm.entrar_taller()
+
+# ================================================================================================== derrota y finales
+func derrota(causa: String) -> void:
+	if fin != "":
+		return
+	if ritual.estado >= 1 and ritual.estado < 9:
+		final("huesped")
+		return
+	jugando = false
+	preso = false
+	fin = "derrota"
+	var pl: AetherPlayerFP = juego.player
+	pl.frozen = true
+	if juego.damian:
+		juego.damian.descansar(40.0)
+	ZarekSonido.en(juego, "campana", pl.camera.global_position, -4.0, 10.0, 0.55)
+	var tw := create_tween()
+	tw.tween_property(_negro, "color:a", 1.0, 0.7)
+	tw.tween_interval(0.9)
+	tw.tween_callback(func():
+		var t := "Damian no te ha perdonado esta vez." if causa == "damian" else ("La madre te ha encontrado. Lo último que oyes es una nana." if causa == "madre" else "La casa se queda contigo.")
+		_menu_nuevo("EVAN NO SALIÓ DE GREYWOOD", t)
+		_boton("VOLVER AL ÚLTIMO PUNTO", _reintentar)
+		_boton("SALIR AL TÍTULO", _al_titulo))
+
+func _reintentar() -> void:
+	_cerrar_menu()
+	fin = ""
+	salud = maxf(salud, 65.0)
+	sangrando = false
+	if vendas == 0 and dif < 3:
+		vendas = 1
+	capturas = mini(capturas, maxi(0, int(d()["capturas"]) - 1))
+	preso = false
+	sin_linterna = false
+	_linterna_en_mesa(false)
+	var pl: AetherPlayerFP = juego.player
+	if not juego.historia.escondido.is_empty():
+		juego.historia.salir()
+	pl.altura_fija = false
+	pl.pies_quietos = false
+	_colocar(_punto)
+	juego.flash.visible = true
+	if juego.madre:
+		juego.madre.calmar(45.0)
+	if juego.damian:
+		juego.damian.descansar(35.0)
+	ritual.reiniciar()
+	jugando = true
+	pl.frozen = false
+	create_tween().tween_property(_negro, "color:a", 0.0, 1.6)
+
+func _colocar(pt: Dictionary) -> void:
+	var pl: AetherPlayerFP = juego.player
+	var p := INICIO
+	var yaw := 0.0
+	if not pt.is_empty():
+		p = Vector3(float(pt["p"][0]), float(pt["p"][1]), float(pt["p"][2]))
+		yaw = float(pt["yaw"])
+	pl.global_position = p + Vector3(0, 0.05, 0)
+	pl.velocity = Vector3.ZERO
+	pl.set_look(yaw, 0.0)
+
+func finales_vistos() -> Array:
+	return Array(Aether.save.get_value(CLAVE_FINALES, []))
+
+func final(id: String) -> void:
+	if fin != "":
+		return
+	fin = id
+	jugando = false
+	preso = false
+	juego.player.frozen = true
+	var vistos := finales_vistos()
+	if not id in vistos and not prueba:
+		vistos.append(id)
+		Aether.save.set_value(CLAVE_FINALES, vistos)
+	if id != "huesped" and not prueba:
+		Aether.save.set_value(CLAVE, {})     # partida terminada
+	var tw := create_tween()
+	tw.tween_property(_negro, "color:a", 1.0, 1.8)
+	tw.tween_interval(0.6)
+	tw.tween_callback(func():
+		var f: Array = FINALES[id]
+		var m := int(tiempo / 60.0)
+		_menu_nuevo(String(f[0]), String(f[1]), "Tiempo %d:%02d · te capturó %d %s · recuerdos %d de %d · finales %d de %d" % [m, int(tiempo) % 60, capturas,
+			"vez" if capturas == 1 else "veces", juego.registro.encontrados.size() if juego.registro else 0, GwRegistro.RECUERDOS.size(), vistos.size(), FINALES.size()])
+		if id == "huesped":
+			_boton("VOLVER A INTENTARLO", _reintentar)
+		else:
+			_boton("JUGAR OTRA VEZ", func(): get_tree().paused = false; get_tree().reload_current_scene())
+		_boton("SALIR AL TÍTULO", _al_titulo))
+
+func _al_titulo() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://zarek/zarek.tscn")
+
+# ================================================================================================== guardado
+func guardar() -> void:
+	if prueba or explorar or not jugando:
+		return
+	var dm = juego.damian
+	if preso or ritual.estado >= 1 or not juego.historia.escondido.is_empty() or not juego.player.is_on_floor() or (dm and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]):
+		_guardar_pend = true
+		return
+	_guardar_pend = false
+	Aether.save.set_value(CLAVE, estado_partida())
+	var tw := create_tween()
+	tw.tween_property(_lbl_guardado, "modulate:a", 0.8, 0.4)
+	tw.tween_interval(1.4)
+	tw.tween_property(_lbl_guardado, "modulate:a", 0.0, 0.8)
+
+func estado_partida() -> Dictionary:
+	var h: GwHistoria = juego.historia
+	var pp: Vector3 = juego.player.global_position
+	_punto = {"p": [pp.x, pp.y, pp.z], "yaw": juego.player.rotation.y}
+	var quedan := h.objetos.map(func(o): return String(o["id"]))
+	var libres := []
+	var abiertas := []
+	for p in juego.puertas.puertas:
+		if bool(p.get("libre", false)):
+			libres.append(String(p["id"]))
+		if p["abierta"]:
+			abiertas.append(String(p["id"]))
+	var reg := []
+	if juego.registro:
+		for i in juego.registro.muebles.size():
+			if juego.registro.muebles[i]["hecho"]:
+				reg.append(i)
+	return {"v": 1, "dif": dif, "cap": cap, "salud": salud, "vendas": vendas, "sangrando": sangrando, "capturas": capturas, "tiempo": tiempo,
+		"usos": usos, "maya": maya_libre, "sin_linterna": sin_linterna, "punto": _punto, "entro": _entro,
+		"cogidos": GwHistoria.OBJETOS.keys().filter(func(k): return not k in quedan), "llevo": h.llevo.duplicate(), "marcas": h.marcas.duplicate(),
+		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
+		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
+		"corriente": juego.elec.corriente if juego.elec else true}
+
+func aplicar(s: Dictionary) -> void:
+	var h: GwHistoria = juego.historia
+	dif = int(s.get("dif", 1))
+	cap = int(s.get("cap", 1))
+	salud = maxf(40.0, float(s.get("salud", 100.0)))
+	vendas = int(s.get("vendas", 0))
+	sangrando = bool(s.get("sangrando", false))
+	capturas = int(s.get("capturas", 0))
+	tiempo = float(s.get("tiempo", 0.0))
+	usos = s.get("usos", {})
+	maya_libre = bool(s.get("maya", false))
+	_entro = bool(s.get("entro", false))
+	for ob in h.objetos.duplicate():
+		if String(ob["id"]) in s.get("cogidos", []):
+			(ob["nodo"] as Node3D).queue_free()
+			h.objetos.erase(ob)
+	h.llevo = Array(s.get("llevo", []))
+	h.marcas = s.get("marcas", {})
+	h.leidas = Array(s.get("leidas", []))
+	h.extra_notas = s.get("extra", {})
+	h.btn_notas.visible = not h.leidas.is_empty()
+	h._actualizar_llevo()
+	for p in juego.puertas.puertas:
+		var id := String(p["id"])
+		if id in s.get("libres", []):
+			p["libre"] = true
+			if p.has("candado_n"):
+				(p["candado_n"] as Node3D).queue_free()
+				p.erase("candado_n")
+		var abierta: bool = id in s.get("abiertas", [])
+		if abierta != bool(p["abierta"]):
+			juego.puertas._poner(p, GwPuertas.ABIERTA if abierta else 0.0)
+			p["abierta"] = abierta
+	if juego.registro:
+		for i in s.get("reg", []):
+			if int(i) < juego.registro.muebles.size():
+				juego.registro.muebles[int(i)]["hecho"] = true
+		juego.registro.encontrados = Array(s.get("recuerdos", []))
+	var bo: Array = s.get("botiquines", [])
+	for i in mini(bo.size(), _botiquines.size()):
+		_botiquines[i]["hecho"] = bool(bo[i])
+	if juego.elec and not bool(s.get("corriente", true)) and juego.elec.corriente:
+		juego.elec.pulsar_general()
+	if h.tiene("cámara de Maya") and juego.coches:
+		for c in juego.coches.coches:
+			if String(c["nombre"]) == "g_coche_maya2":
+				c["hecho"]["asiento"] = true
+				for o in c.get("cosas", {}).get("asiento", []):
+					if is_instance_valid(o):
+						(o as Node3D).visible = false
+	if maya_libre:
+		maya.irse_ya()
+		if juego.madre:
+			juego.madre.soltar(60.0)
+	_punto = s.get("punto", {})
+	_colocar(_punto)
+	if _entro:
+		juego._t_bienvenida = 0.0
+
+# ================================================================================================== respiración, flash
+func _aliento_tick(delta: float) -> void:
+	var esc: bool = not juego.historia.escondido.is_empty()
+	juego.touch.set_visible_button("aliento", esc)
+	var quiere := esc and Input.is_action_pressed("aliento")
+	if _ahogo and not Input.is_action_pressed("aliento") and aire > 0.3:
+		_ahogo = false
+	conteniendo = quiere and not _ahogo
+	if conteniendo:
+		aire = maxf(0.0, aire - delta / float(d()["aire"]))
+		if aire <= 0.0:
+			_ahogo = true
+			conteniendo = false
+			vibrar(150, 0.7)
+			ZarekSonido.en(juego, "aliento", juego.player.camera.global_position, 4.0, 14.0, 1.15)
+			if juego.damian:
+				juego.damian.oir_escondido()
+	else:
+		aire = minf(1.0, aire + delta / 5.0)
+
+func flash() -> void:
+	if _t_flash > 0.0 or not juego.historia.tiene("cámara de Maya") or preso:
+		return
+	_t_flash = 5.0 if ritual.estado >= 1 else 9.0
+	juego.flash_camara()
+	var cam: Camera3D = juego.player.camera
+	ZarekSonido.en(juego, "camara", cam.global_position, -2.0, 14.0)
+	vibrar(40, 0.4)
+	var dm = juego.damian
+	if dm and dm.visible and _delante(dm.global_position + Vector3(0, 1.6, 0), 8.5):
+		dm.cegar(3.4)
+	if juego.madre:
+		if juego.madre.visible and _delante(juego.madre.global_position + Vector3(0, 1.4, 0), 9.0):
+			juego.madre.fogonazo()
+	ritual.fogonazo()
+	# lo que solo se ve con el flash
+	for pt in juego.historia.puntos:
+		if String(pt["t"]) == "Símbolos ocultos" and (pt["pos"] as Vector3).distance_to(cam.global_position) < 5.0 and not juego.historia.marcas.get("simbolos", false):
+			juego.historia._mirar("Símbolos ocultos", pt["pos"])
+	if dm:
+		dm.oir(cam.global_position, 5.0)
+
+func _delante(p: Vector3, lejos: float) -> bool:
+	var cam: Camera3D = juego.player.camera
+	var v := p - cam.global_position
+	if v.length() > lejos or (-cam.global_transform.basis.z).dot(v.normalized()) < 0.62:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(cam.global_position, p, 1)
+	return juego.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+func vibrar(ms: int, amp: float) -> void:
+	if vibracion and not prueba and jugando:
+		Input.vibrate_handheld(ms, clampf(amp, 0.05, 1.0))
+
+func consejo(id: String, txt: String) -> void:
+	if id in _consejos or prueba:
+		return
+	_consejos.append(id)
+	Aether.save.set_value(CLAVE_CONSEJOS, _consejos)
+	juego.aviso(txt)
+
+# ================================================================================================== lo que se toca
+func buscar(cam: Camera3D) -> Dictionary:
+	if preso:
+		return {"k": "tirar", "s": -1.0}
+	if maya.escena or fin != "":
+		return {}
+	var o := cam.global_position
+	var f := -cam.global_transform.basis.z
+	var mejor := {}
+	var bs := 99.0
+	var lista := maya.puntos() + ritual.puntos()
+	if sin_linterna and _linterna_mesa:
+		lista.append({"k": "linterna", "p": _linterna_mesa.global_position, "txt": "COGER LA LINTERNA", "r": 2.4})
+	for b in _botiquines:
+		if not b["hecho"] and not explorar:
+			lista.append({"k": "botiquin", "p": b["p"], "b": b, "txt": "ABRIR EL BOTIQUÍN", "r": 1.9})
+	if _entro and not explorar and juego.coches:
+		lista.append({"k": "coche", "p": Vector3(4.7, 1.2, 51.0), "txt": "MARCHARSE" + (" CON MAYA" if maya_libre else " SIN MAYA"), "r": 2.3})
+	for pt in lista:
+		var s: float = juego.historia._puntua(o, f, pt["p"], float(pt.get("r", 2.0)), 0.72)
+		if s > 50.0:
+			continue
+		s *= float(pt.get("peso", 0.8))
+		if s < bs:
+			bs = s
+			mejor = pt
+			mejor["s"] = s
+	return mejor
+
+func texto(o: Dictionary) -> String:
+	return "TIRAR DE LA CUERDA" if o.get("k", "") == "tirar" else String(o.get("txt", ""))
+
+func usar(o: Dictionary) -> void:
+	match String(o.get("k", "")):
+		"tirar":
+			tirar()
+		"linterna":
+			sin_linterna = false
+			_linterna_en_mesa(false)
+			juego.flash.visible = true
+			ZarekSonido.en(juego, "interruptor", o["p"], -8.0, 6.0)
+		"botiquin":
+			o["b"]["hecho"] = true
+			ZarekSonido.en(juego, "armario", o["p"], -10.0, 8.0, 1.5)
+			_dar_venda("Un botiquín viejo. Queda un rollo de vendas limpio.")
+		"coche":
+			_preguntar_marcha()
+		"maya":
+			maya.usar(o)
+		"ritual":
+			ritual.usar(o)
+
+func _preguntar_marcha() -> void:
+	get_tree().paused = true
+	if maya_libre:
+		_menu_nuevo("¿Irnos ahora?", "Maya está en el asiento, encogida. El motor arrancaría.\n\nPero lo que hay debajo de la casa sigue despierto, y ahora no tiene cadenas.")
+		_boton("ARRANCAR", func(): get_tree().paused = false; _cerrar_menu(); final("huida"))
+	else:
+		_menu_nuevo("¿Irte sin ella?", "Podrías ir a buscar ayuda. Son dos horas hasta el pueblo.\n\nLa vela de su ventana sigue encendida.")
+		_boton("ARRANCAR", func(): get_tree().paused = false; _cerrar_menu(); final("sin_maya"))
+	_boton("VOLVER A LA CASA", _seguir)
+
+# ================================================================================================== cada fotograma
+func _process(delta: float) -> void:
+	if juego == null or juego.player == null:
+		return
+	if get_tree().paused:
+		return
+	_velo_tick(delta)
+	if not jugando:
+		return
+	var pl: AetherPlayerFP = juego.player
+	tiempo += delta
+	_inv = maxf(0.0, _inv - delta)
+	_t_flash = maxf(0.0, _t_flash - delta)
+	_t_rev -= delta
+	if _t_rev <= 0.0:
+		_t_rev = 0.3
+		_revisar()
+		if _guardar_pend and not prueba:
+			guardar()
+	if explorar or prueba and not preso and salud >= 100.0:
+		if explorar:
+			juego.touch.set_visible_button("aliento", false)
+			return
+	if preso:
+		_preso_tick(delta)
+	_sangre_tick(delta)
+	_curar_tick(delta)
+	if juego.historia:
+		_aliento_tick(delta)
+		if juego.historia.escondido.is_empty() and not preso:
+			# herido se cojea; vendándose casi no se anda
+			var m := 1.0
+			if _curando >= 0.0:
+				m = 0.35
+			elif salud < 30.0:
+				m = 0.8
+			elif sangrando:
+				m = 0.88
+			pl.speed_mult = m
+	pl.balanceo = 1.7 + (1.3 if sangrando or salud < 35.0 else 0.0)
+	if sin_linterna and juego.flash.visible:
+		juego.flash.visible = false
+	var puede := vendas > 0 and (salud < 92.0 or sangrando) and _curando < 0.0 and not preso
+	juego.touch.set_visible_button("curar", puede)
+	juego.touch.set_label("curar", "VENDAR %d" % vendas)
+	juego.touch.set_visible_button("flash", juego.historia != null and juego.historia.tiene("cámara de Maya") and _t_flash <= 0.0 and not preso)
+	if puede and Input.is_action_just_pressed("curar"):
+		curar()
+	if Input.is_action_just_pressed("flash"):
+		flash()
+	if Input.is_action_just_pressed("pausa") and not prueba:
+		pausa()
+	# el objetivo sale al cambiar y vuelve de vez en cuando
+	_t_obj -= delta
+	if _t_obj < -100.0:
+		_t_obj = 7.0
+	_lbl_obj.modulate.a = clampf(_t_obj, 0.0, 1.0) * 0.95
+
+func _velo_tick(delta: float) -> void:
+	_rojo = maxf(0.0, _rojo - delta * 0.9)
+	var bajo := clampf((55.0 - salud) / 55.0, 0.0, 1.0) if jugando else 0.0
+	var lat := 0.5 + 0.5 * sin(tiempo * 5.2)
+	_mat_velo.set_shader_parameter("rojo", clampf(_rojo * 0.85 + bajo * (0.75 + 0.2 * lat), 0.0, 1.0))
+	_mat_velo.set_shader_parameter("ahogo", clampf(1.0 - aire, 0.0, 1.0) if jugando else 0.0)
+	_barra.queue_redraw()
+
+# ================================================================================================== interfaz
+const TINTA := Color(0.88, 0.84, 0.74)
+func _ui() -> void:
+	capa = CanvasLayer.new()
+	capa.layer = 66
+	add_child(capa)
+	_velo = ColorRect.new()
+	_velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mat_velo = ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float rojo = 0.0;
+uniform float ahogo = 0.0;
+void fragment() {
+	vec2 c = (UV - 0.5) * vec2(1.0, 0.86);
+	float r = length(c) * 1.55;
+	float s = sin(atan(c.y, c.x) * 7.0 + 1.3) * 0.035 + sin(atan(c.y, c.x) * 17.0) * 0.018;
+	float a = smoothstep(0.52 - 0.2 * rojo, 1.0, r + s) * rojo;
+	float b = smoothstep(0.95 - 0.75 * ahogo, 1.05 - 0.45 * ahogo, r) * ahogo;
+	COLOR = vec4(mix(vec3(0.0), vec3(0.32, 0.01, 0.01), a / max(0.001, a + b)), clamp(a * 0.9 + b * 0.95, 0.0, 0.97));
+}"""
+	_mat_velo.shader = sh
+	_velo.material = _mat_velo
+	capa.add_child(_velo)
+	# la salud y el aliento: dos trazos finos que solo están cuando importan
+	_barra = Control.new()
+	_barra.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_barra.draw.connect(_dibujar_barra)
+	capa.add_child(_barra)
+	_lbl_obj = _etiqueta(21, TINTA)
+	_lbl_obj.position = Vector2(20, 78)
+	_lbl_obj.size = Vector2(620, 64)
+	_lbl_obj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_obj.modulate.a = 0.0
+	capa.add_child(_lbl_obj)
+	_lbl_guardado = _etiqueta(16, Color(0.8, 0.8, 0.75))
+	_lbl_guardado.text = "Guardado"
+	_lbl_guardado.position = Vector2(20, 150)
+	_lbl_guardado.modulate.a = 0.0
+	capa.add_child(_lbl_guardado)
+	var caja := Control.new()
+	caja.set_anchors_preset(Control.PRESET_FULL_RECT)
+	caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caja.modulate.a = 0.0
+	capa.add_child(caja)
+	_lbl_cap = _etiqueta(22, Color(0.72, 0.68, 0.58))
+	_lbl_cap2 = _etiqueta(54, TINTA)
+	for par in [[_lbl_cap, -70.0, 30.0], [_lbl_cap2, -36.0, 76.0]]:
+		var l: Label = par[0]
+		l.set_anchors_preset(Control.PRESET_CENTER)
+		l.offset_left = -500
+		l.offset_right = 500
+		l.offset_top = float(par[1]) - 60.0
+		l.offset_bottom = l.offset_top + float(par[2])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caja.add_child(l)
+	_negro = ColorRect.new()
+	_negro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_negro.color = Color(0, 0, 0, 0)
+	_negro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	capa.add_child(_negro)
+	_btn_pausa = Button.new()
+	_btn_pausa.text = "II"
+	_btn_pausa.add_theme_font_size_override("font_size", 24)
+	_btn_pausa.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_btn_pausa.offset_left = -84
+	_btn_pausa.offset_right = -18
+	_btn_pausa.offset_top = 14
+	_btn_pausa.offset_bottom = 66
+	_btn_pausa.modulate.a = 0.55
+	_btn_pausa.pressed.connect(pausa)
+	_btn_pausa.visible = false
+	capa.add_child(_btn_pausa)
+
+func _etiqueta(tam: int, col: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("outline_size", 6)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _dibujar_barra() -> void:
+	if not jugando or explorar:
+		return
+	var x := 26.0
+	var y := -30.0
+	if salud < 99.0:
+		_barra.draw_rect(Rect2(x, y, 200, 5), Color(0, 0, 0, 0.55))
+		_barra.draw_rect(Rect2(x, y, 2.0 * salud, 5), Color(0.72, 0.16, 0.12, 0.95) if salud < 45.0 else Color(0.78, 0.66, 0.5, 0.9))
+		y -= 14.0
+	var pl: AetherPlayerFP = juego.player
+	if pl.stamina < pl.stamina_max * 0.97:
+		_barra.draw_rect(Rect2(x, y, 200, 3), Color(0, 0, 0, 0.5))
+		_barra.draw_rect(Rect2(x, y, 200.0 * pl.stamina / pl.stamina_max, 3), Color(0.6, 0.72, 0.76, 0.8))
+		y -= 12.0
+	if preso:
+		_barra.draw_rect(Rect2(x, y, 200, 5), Color(0, 0, 0, 0.55))
+		_barra.draw_rect(Rect2(x, y, 200.0 * clampf(cuerda, 0.0, 1.0), 5), Color(0.86, 0.78, 0.55, 0.9))
+	elif not juego.historia.escondido.is_empty() and aire < 0.99:
+		_barra.draw_rect(Rect2(x, y, 200, 5), Color(0, 0, 0, 0.55))
+		_barra.draw_rect(Rect2(x, y, 200.0 * aire, 5), Color(0.62, 0.78, 0.86, 0.9))
+
+# ---- menús: un fondo oscuro, un título, un texto y una columna de botones
+var _col: VBoxContainer
+func _menu_nuevo(titulo: String, txt := "", pie := "", fondo := 0.8) -> void:
+	_cerrar_menu()
+	menu = Control.new()
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.mouse_filter = Control.MOUSE_FILTER_STOP
+	capa.add_child(menu)
+	var f := ColorRect.new()
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.color = Color(0.01, 0.012, 0.015, fondo)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(f)
+	_col = VBoxContainer.new()
+	_col.set_anchors_preset(Control.PRESET_CENTER)
+	_col.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_col.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_col.custom_minimum_size = Vector2(760, 0)
+	_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	_col.add_theme_constant_override("separation", 10)
+	menu.add_child(_col)
+	var t := _etiqueta(44, TINTA)
+	t.text = titulo
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_col.add_child(t)
+	if txt != "":
+		_texto_menu(txt, 20, Color(0.8, 0.78, 0.72))
+	if pie != "":
+		_texto_menu(pie, 16, Color(0.62, 0.6, 0.54))
+	var sep := Control.new()
+	sep.custom_minimum_size = Vector2(0, 8)
+	_col.add_child(sep)
+	juego.touch.visible = false
+	juego.ui.visible = false
+	_btn_pausa.visible = false
+
+func _texto_menu(txt: String, tam: int, col: Color) -> void:
+	var l := _etiqueta(tam, col)
+	l.text = txt
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(760, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_col.add_child(l)
+
+func _boton(txt: String, fn: Callable, sub := "") -> Button:
+	var b := Button.new()
+	b.text = txt + ("\n" + sub if sub != "" else "")
+	b.add_theme_font_size_override("font_size", 22 if sub == "" else 19)
+	b.custom_minimum_size = Vector2(430, 54 if sub == "" else 66)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.1, 0.1, 0.1, 0.72)
+	st.border_color = Color(0.5, 0.45, 0.34, 0.5)
+	st.set_border_width_all(1)
+	st.set_content_margin_all(8)
+	b.add_theme_stylebox_override("normal", st)
+	var st2: StyleBoxFlat = st.duplicate()
+	st2.bg_color = Color(0.28, 0.2, 0.13, 0.85)
+	for e in ["hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(e, st2)
+	b.add_theme_color_override("font_color", TINTA)
+	b.pressed.connect(func():
+		# el mismo toque no puede pulsar el botón que aparece debajo en el menú siguiente
+		if Time.get_ticks_msec() - _t_toque < 220:
+			return
+		_t_toque = Time.get_ticks_msec()
+		ZarekSonido.en(juego, "interruptor", juego.player.camera.global_position, -14.0, 4.0, 0.8)
+		fn.call())
+	_col.add_child(b)
+	return b
+
+func _cerrar_menu() -> void:
+	if menu:
+		menu.queue_free()
+		menu = null
+	juego.touch.visible = true
+	juego.ui.visible = true
+	_btn_pausa.visible = not prueba
+
+## El menú de entrada, con la casa detrás.
+func portada() -> void:
+	jugando = false
+	var pl: AetherPlayerFP = juego.player
+	pl.frozen = true
+	pl.global_position = Vector3(-2.2, 0.4, 28.5)
+	pl.set_look(-0.09, 0.13)
+	juego.flash.visible = false
+	if _luz_menu == null:
+		# un claro de luna para que la casa se vea detrás del menú
+		_luz_menu = SpotLight3D.new()
+		_luz_menu.light_color = Color(0.62, 0.74, 1.0)
+		_luz_menu.light_energy = 9.0
+		_luz_menu.spot_range = 60.0
+		_luz_menu.spot_angle = 48.0
+		_luz_menu.spot_attenuation = 0.5
+		_luz_menu.shadow_enabled = false
+		juego.add_child(_luz_menu)
+		_luz_menu.global_position = Vector3(-12.0, 9.0, 34.0)
+		_luz_menu.look_at(Vector3(0.0, 5.0, 6.0))
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.raiz.visible = false
+	var hay := not (Aether.save.get_value(CLAVE, {}) as Dictionary).is_empty()
+	var v := finales_vistos().size()
+	_menu_nuevo("GREYWOOD", "THE HOLLOW HOUSE", "" if v == 0 else "Finales encontrados: %d de %d" % [v, FINALES.size()], 0.16)
+	if hay:
+		var s: Dictionary = Aether.save.get_value(CLAVE, {})
+		var c := clampi(int(s.get("cap", 1)), 1, 8)
+		_boton("CONTINUAR", _continuar, "Capítulo %d · %s · %s" % [c, String(CAPITULOS[c]).capitalize(), String(DIF[int(s.get("dif", 1))]["n"]).capitalize()])
+	_boton("NUEVA PARTIDA", _elegir_dif)
+	_boton("EXPLORAR LA CASA", _explorar, "Sin enemigos y con todo abierto")
+	_boton("SALIR", _al_titulo)
+
+func _elegir_dif() -> void:
+	_menu_nuevo("DIFICULTAD", "", "", 0.6)
+	for i in DIF.size():
+		_boton(String(DIF[i]["n"]), func(): dif = i; _empezar(), String(DIF[i]["txt"]))
+	_boton("ATRÁS", portada)
+
+func _arrancar() -> void:
+	_cerrar_menu()
+	var pl: AetherPlayerFP = juego.player
+	pl.frozen = false
+	juego.flash.visible = true
+	if _luz_menu:
+		_luz_menu.queue_free()
+		_luz_menu = null
+	jugando = true
+	create_tween().tween_property(_negro, "color:a", 0.0, 1.6)
+
+func _empezar() -> void:
+	_negro.color.a = 1.0
+	_punto = {}
+	_colocar({})
+	Aether.save.set_value(CLAVE, {})
+	_arrancar()
+	juego.aviso("Maya lleva tres días sin contestar. La última señal de su móvil venía de esta casa.")
+
+func _continuar() -> void:
+	_negro.color.a = 1.0
+	aplicar(Aether.save.get_value(CLAVE, {}))
+	_arrancar()
+	_t_obj = 10.0
+
+func _explorar() -> void:
+	explorar = true
+	for p in juego.puertas.puertas:
+		p["libre"] = true
+		if p.has("candado_n"):
+			juego.puertas._quitar_candado(p)
+	_negro.color.a = 1.0
+	_colocar({})
+	_arrancar()
+	juego.aviso("La casa entera abierta y nadie dentro. En la pausa puedes volver al menú.")
+
+func pausa() -> void:
+	if not jugando or menu != null or maya.escena:
+		return
+	get_tree().paused = true
+	var h: GwHistoria = juego.historia
+	var lleva := "Llevas: " + ", ".join(PackedStringArray(h.llevo.map(func(x): return String(x)))) if not h.llevo.is_empty() else ""
+	if vendas > 0:
+		lleva += ("\n" if lleva != "" else "") + "Vendas: %d" % vendas
+	_menu_nuevo("PAUSA", objetivo(), lleva, 0.72)
+	_boton("SEGUIR", _seguir)
+	_boton("CÁMARA: %d %%" % int(round(juego.player.sens_mult * 100.0)), func():
+		var s: float = juego.player.sens_mult + 0.2
+		juego.player.sens_mult = 0.6 if s > 2.01 else s
+		Aether.save.set_value("zarek_sens", juego.player.sens_mult)
+		_repausa())
+	_boton("VIBRACIÓN: %s" % ("SÍ" if vibracion else "NO"), func():
+		vibracion = not vibracion
+		Aether.save.set_value("gw_vibra", vibracion)
+		vibrar(80, 0.8)
+		_repausa())
+	_boton("SALIR AL MENÚ", func(): get_tree().paused = false; get_tree().reload_current_scene(), "" if explorar else "Se vuelve al último «Guardado»")
+
+func _repausa() -> void:
+	_cerrar_menu()
+	pausa()
+
+func _seguir() -> void:
+	get_tree().paused = false
+	_cerrar_menu()

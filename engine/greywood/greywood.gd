@@ -317,6 +317,14 @@ func _ready() -> void:
 		await get_tree().process_frame
 		await bosque.crear_impostores()
 	_precarga.clear()
+	# el juego se monta con la pantalla de carga todavía delante: al quitarse ya está la portada
+	var con_partida := historia != null and not "partida" in OS.get_environment("GW_SIN").split(",") and OS.get_environment("GW_OIR") == "" and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_HABITANTES") != "")
+	if con_partida:
+		_crear_partida()
+		if autotest or OS.get_environment("GW_VIVIR") != "":
+			partida.jugando = true
+		elif OS.get_environment("GW_FOTOS") == "":
+			partida.portada()
 	await _fin_carga()
 	_t("impostores")
 	if OS.get_environment("GW_FOTOS") != "":
@@ -324,7 +332,7 @@ func _ready() -> void:
 		return
 	if OS.get_environment("GW_VIVIR") != "":
 		_vivir(float(OS.get_environment("GW_VIVIR")))
-	if not autotest and historia:
+	if not autotest and historia and partida == null:
 		aviso("Maya lleva tres días sin contestar. La última señal de su móvil venía de esta casa. Tengo que entrar.")
 	if OS.get_environment("GW_OIR") != "":
 		_oir()
@@ -347,6 +355,11 @@ func _ready() -> void:
 		if OS.get_environment("GW_TEST_SOLO") == "entidad":
 			var bien2 := await _prueba_entidad()
 			print("GREYWOOD ENTIDAD " + ("OK" if bien2 else "MAL"))
+			get_tree().quit()
+			return
+		if OS.get_environment("GW_TEST_SOLO") == "partida":
+			var bien3 := await _prueba_partida()
+			print("GREYWOOD PARTIDA " + ("OK" if bien3 else "MAL"))
 			get_tree().quit()
 			return
 		# GW_TEST_SOLO=oido: solo la prueba del oído (para no esperar la prueba entera)
@@ -1877,7 +1890,7 @@ func _miedo_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- jugador, linterna y controles
 func _inputs() -> void:
-	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R]}
+	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R], "aliento": [KEY_SPACE], "curar": [KEY_H], "flash": [KEY_V]}
 	for a in map:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
@@ -1935,14 +1948,18 @@ func _jugador() -> void:
 	add_child(flash_rebote)
 	flash_halo.position = Vector3.ZERO
 	touch = AetherTouchFP.new()
+	touch.force = OS.get_environment("GW_TACTIL") != ""   # para ver los botones en las fotos
 	touch.player = player
 	touch.buttons = [["linterna", "LUZ", Vector2(-150, -175), 80.0], ["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
 		["usar", "USAR", Vector2(-320, -150), 70.0], ["lanzar", "LANZAR", Vector2(-320, -300), 58.0],
-		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0]]
+		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0], ["aliento", "AGUANTAR", Vector2(-320, -300), 74.0],
+		["curar", "VENDAR", Vector2(-250, -420), 46.0], ["flash", "FLASH", Vector2(-120, -455), 46.0]]
 	add_child(touch)
 	touch.set_visible_button("usar", false)
 	touch.set_visible_button("lanzar", false)
 	touch.set_visible_button("examinar", false)
+	for b in ["aliento", "curar", "flash"]:
+		touch.set_visible_button(b, false)
 
 func _ui() -> void:
 	ui = CanvasLayer.new()
@@ -2005,6 +2022,7 @@ func _ui() -> void:
 	b.modulate.a = 0.45
 	b.pressed.connect(func(): get_tree().change_scene_to_file("res://zarek/zarek.tscn"))
 	ui.add_child(b)
+	b.visible = historia == null    # con partida, se sale desde la pausa
 
 ## En el teléfono: si los fotogramas bajan de 48 por segundo, menos resolución 3D (la interfaz sigue entera) y, si ni así,
 ## menos focos con sombra; cuando sobra, vuelve.
@@ -2036,13 +2054,15 @@ func _rendimiento(delta: float) -> void:
 			vp.scaling_3d_scale += 0.05
 			_fps[2] = 0.0
 
+var partida: GwPartida
+var prueba_viva := false    # en la prueba de la partida, Damian y la madre se mueven solos
 var _t_hud := 4.5
 var _t_listo := 0
 func _process(delta: float) -> void:
 	if _t_listo == 0:
 		_t_listo = Time.get_ticks_msec()
 	_rendimiento(delta)
-	if Input.is_action_just_pressed("linterna"):
+	if Input.is_action_just_pressed("linterna") and not (partida and (partida.sin_linterna or not partida.jugando)):
 		flash.visible = not flash.visible
 		ZarekSonido.en(self, "interruptor", player.camera.global_position, -14.0, 4.0, 1.6)
 	if evan and player:
@@ -2088,22 +2108,23 @@ func _process(delta: float) -> void:
 		interior.actualizar(player.global_position, _dentro, delta, OS.get_environment("GW_FOTOS") != "", lbl_sala.text.get_slice(" · ", 0))
 	if vida and player:
 		vida.tick(player.global_position, player.camera, _dentro, lbl_sala.text.get_slice(" · ", 0), delta)
-	if damian and player and not autotest:
+	var viva := partida == null or partida.activa()
+	if damian and player and (not autotest or prueba_viva) and viva and not (partida and partida.explorar):
 		damian.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 		# correr hace ruido
 		_t_ruido -= delta
 		if _t_ruido <= 0.0 and player.running and Vector2(player.velocity.x, player.velocity.z).length() > 3.0:
 			_t_ruido = 0.5
 			damian.oir(player.global_position, 13.0)
-	if madre and player and not autotest:
+	if madre and player and (not autotest or prueba_viva) and viva and not (partida and partida.explorar):
 		madre.tick(delta, lbl_sala.text.get_slice(" · ", 0))
-	if terror and player and not autotest and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_SUCESO") != ""):
+	if terror and player and not autotest and viva and not (partida and partida.explorar) and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_SUCESO") != ""):
 		terror.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if bichos and player and not autotest and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_BICHO") != ""):
 		bichos.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if rastros and player:
 		rastros.tick(delta, lbl_sala.text.get_slice(" · ", 0))
-	if entidad and player and not autotest and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_ENTIDAD") != ""):
+	if entidad and player and not autotest and viva and not (partida and partida.explorar) and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_ENTIDAD") != ""):
 		entidad.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if clima and player:
 		clima.tick(delta, _dentro, player.global_position)
@@ -2167,10 +2188,16 @@ func _exteriores() -> void:
 func _interactuar() -> void:
 	if historia and historia.recien_cerrada():
 		return
+	if partida and not partida.jugando:
+		lbl_usar.text = ""
+		return
 	var quien := ""
 	var mejor := {}
 	var bs := 99.0
-	if historia and not historia.escondido.is_empty():
+	if partida and partida.preso:
+		mejor = partida.buscar(player.camera)
+		quien = "g"
+	elif historia and not historia.escondido.is_empty():
 		mejor = historia.buscar(player.camera)
 		quien = "h"
 	elif fisica and fisica.llevado:
@@ -2178,7 +2205,7 @@ func _interactuar() -> void:
 		mejor = fisica.buscar(player.camera)
 		quien = "f"
 	elif not (historia and historia.panel.visible):
-		for par in [["e", elec], ["p", puertas], ["h", historia], ["f", fisica], ["c", coches], ["t", terror], ["r", registro]]:
+		for par in [["e", elec], ["p", puertas], ["h", historia], ["f", fisica], ["c", coches], ["t", terror], ["r", registro], ["g", partida]]:
 			if par[1] == null:
 				continue
 			var o: Dictionary = par[1].buscar(player.camera)
@@ -2207,6 +2234,8 @@ func _interactuar() -> void:
 			t = terror.texto(mejor)
 		"r":
 			t = registro.texto(mejor)
+		"g":
+			t = partida.texto(mejor)
 	var lleva := fisica != null and fisica.llevado != null
 	var ex := lleva and fisica.examinando
 	touch.set_visible_button("lanzar", lleva and not ex)
@@ -2245,6 +2274,8 @@ func _interactuar() -> void:
 				terror.usar(mejor)
 			"r":
 				registro.usar(mejor)
+			"g":
+				partida.usar(mejor)
 
 func aviso(t: String) -> void:
 	if t == "":
@@ -2327,7 +2358,9 @@ func _fotos(dir: String) -> void:
 			interior.aplicar_estado()
 		_rayo_fijo = c.size() > 7 and c[7] == "1"
 		# 10.º campo: un suceso de vida.gd en ese sitio (la sombra se para a mitad de camino para la foto)
-		if entidad and c.size() > 9 and c[9].begins_with("ent:"):
+		if partida and c.size() > 9 and c[9].begins_with("par:"):
+			await _foto_partida(c[9].substr(4))
+		elif entidad and c.size() > 9 and c[9].begins_with("ent:"):
 			var pe := c[9].split(":")
 			for i in 4:
 				await get_tree().process_frame
@@ -2399,6 +2432,128 @@ func _fotos(dir: String) -> void:
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
 	get_tree().quit()
+
+## El juego: menú, capítulos, salud, guardado, Maya, el ritual y los finales (partida.gd).
+func _crear_partida() -> void:
+	partida = GwPartida.new()
+	partida.name = "Partida"
+	add_child(partida)
+	partida.construir(self)
+	if damian:
+		damian.partida = partida
+	if madre:
+		madre.partida = partida
+
+## Fotos de la partida (10.º campo de GW_VISTAS = par:<qué>, con GW_HABITANTES=1).
+func _foto_partida(que: String) -> void:
+	var p := partida
+	p.prueba = true
+	p._cerrar_menu()
+	p.jugando = que != "portada"
+	p.explorar = false
+	p.preso = false
+	p.sin_linterna = false
+	p.maya.escena = false
+	p.maya._capa.visible = false
+	p.salud = 100.0
+	p.sangrando = false
+	p.aire = 1.0
+	damian.visible = false
+	if not historia.escondido.is_empty():
+		var q := player.global_position
+		historia.salir()
+		player.global_position = q
+	p._lbl_cap.get_parent().modulate.a = 0.0
+	p.cap = 8 if que != "capitulo" else 4
+	elec.lbl.modulate.a = 0.0
+	elec._t_aviso = 0.0
+	p.set_process(not que in ["portada", "final", "dificultad", "pausa"])
+	for i in 3:
+		await get_tree().process_frame
+	match que:
+		"portada":
+			Aether.save.data[GwPartida.CLAVE] = {"cap": 3, "dif": 1}
+			p.portada()
+			p.jugando = false
+		"dificultad":
+			p._elegir_dif()
+		"pausa":
+			p.vendas = 2
+			historia._dar("llave de la torre")
+			p.pausa()
+			get_tree().paused = false
+		"final":
+			p.jugando = false
+			p._negro.color.a = 1.0
+			p._menu_nuevo(GwPartida.FINALES["sello"][0], GwPartida.FINALES["sello"][1], "Tiempo 74:12 · te capturó 2 veces · recuerdos 7 de 12 · finales 2 de 4")
+			p._boton("JUGAR OTRA VEZ", func(): pass)
+			p._boton("SALIR AL TÍTULO", func(): pass)
+		"capitulo":
+			p.cap = 4
+			p.capitulo(5)
+			p._lbl_cap.get_parent().modulate.a = 1.0
+			p.set_process(false)
+			p._t_obj = 9.0
+			p._lbl_obj.text = "Saca a Maya: segunda planta, pasillo este"
+			p._lbl_obj.modulate.a = 1.0
+			for tw in get_tree().get_processed_tweens():
+				tw.pause()
+		"preso":
+			p.capturas = 2
+			p.preso = true
+			p._despertar_taller()
+			p.cuerda = 0.45
+			p.t_vuelve = 999.0
+		"charla":
+			p.maya.escena = true
+			p.maya._i = 3
+			p.maya._siguiente()
+			maya_test_mirar()
+		"escondite":
+			for e in historia.escondites:
+				if String(e["t"]) == "Guardarropa":
+					historia.esconderse(e)
+			p.aire = 0.45
+			damian.planta = "0"
+			damian.visible = true
+			damian.global_position = player.global_position - player.global_transform.basis.z * 1.7 + Vector3(0, 0.02, 0)
+			damian.rotation.y = player.rotation.y + PI
+			damian._cur = ""
+			damian._animar("buscar")
+		"golpe":
+			p.salud = 28.0
+			p.vendas = 2
+			historia._dar("cámara de Maya")
+			p.sangrando = true
+			p._rojo = 0.6
+			for i in 7:
+				p._gota(player.global_position - player.global_transform.basis.z * (1.2 + i * 0.7) + Vector3(randf_range(-0.2, 0.2), 0, 0))
+		"madre":
+			madre.suelta = true
+			madre._planta = damian._planta_de(player.global_position.y)
+			madre.global_position = player.global_position - player.global_transform.basis.z * 3.4
+			madre._poner(GwMadre.C.VIENE)
+			madre._anim("run")
+			madre.rotation.y = player.rotation.y
+			for i in 20:
+				await get_tree().process_frame
+		"ritual":
+			p.ritual.estado = 3
+			p.ritual._encender("ofrenda")
+			p.ritual._encender("nombre")
+			p.ritual.estado = 4
+			p.ritual._abrir()
+			p.ritual._pilar.light_energy = 1.6
+			for id in ["ofrenda", "nombre"]:
+				p.ritual._luces[id].light_energy = 2.2
+			madre.suelta = true
+			madre.final_ = true
+			madre.global_position = GwRitual.CENTRO + Vector3(0.3, 0.05, -0.8)
+			madre._poner(GwMadre.C.VIENE)
+			madre._anim("run")
+			madre.rotation.y = player.rotation.y
+			for i in 20:
+				await get_tree().process_frame
 
 ## GW_VIVIR=<segundos>: Evan dentro de la casa, andando de sala en sala como en una partida de verdad (con Damian, la
 ## madre y la entidad); apunta cuándo pasa cada cosa y cuánto rato seguido no pasa nada.
@@ -2606,7 +2761,297 @@ func _prueba_historia() -> bool:
 	await get_tree().create_timer(1.5).timeout
 	return fallos.is_empty()
 
-## Damian ve a Evan, le persigue y le atrapa (despierta junto al coche); la madre se aparece y se va al alumbrarla.
+## La partida de principio a fin sin nadie jugando: objetivos y capítulos en orden, el golpe, la captura y la cuerda,
+## los escondites y la respiración, la sangre, guardar y cargar, Maya, la madre suelta, el ritual y los cuatro finales.
+func _prueba_partida() -> bool:
+	var p := partida
+	var h := historia
+	var mal := []
+	var exige := func(c: bool, q: String) -> void:
+		print("GW partida: %s %s" % ["bien ·" if c else "MAL ···", q])
+		if not c:
+			mal.append(q)
+	var espera := func(seg: float) -> void:
+		var t := 0.0
+		while t < seg:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+	var poner := func(q: Vector3, yaw := 0.0) -> void:
+		player.global_position = q
+		player.velocity = Vector3.ZERO
+		player.set_look(yaw, 0.0)
+	var coger := func(id: String) -> void:
+		for ob in h.objetos:
+			if String(ob["id"]) == id:
+				h._coger(ob)
+				h.cerrar_nota()
+				return
+		mal.append("no está " + id)
+	print("GW partida: %d botiquines" % p._botiquines.size())
+	await espera.call(1.0)
+	exige.call(p.cap == 1, "capítulo 1 al empezar (objetivo: %s)" % p._obj)
+	poner.call(Vector3(-0.5, 0.9, 4.0), PI)
+	await espera.call(1.2)
+	exige.call(p.cap == 2, "capítulo 2 al entrar (objetivo: %s)" % p._obj)
+	# --- Damian pega, y a la segunda te lleva al taller
+	prueba_viva = true
+	damian.aparecer("0")
+	damian.global_position = Vector3(-0.5, 0.85, 7.4)
+	damian.rotation.y = 0.0
+	var t0 := 0.0
+	while t0 < 25.0 and p.salud > 99.0:
+		await espera.call(0.2)
+		t0 += 0.2
+	exige.call(p.salud < 70.0 and p.salud > 50.0 and p.sangrando, "un golpe: salud %.0f, sangra %s (%.1f s)" % [p.salud, p.sangrando, t0])
+	exige.call(p.cap == 3, "capítulo 3 al perseguirte")
+	t0 = 0.0
+	while t0 < 40.0 and not p.preso:
+		await espera.call(0.2)
+		t0 += 0.2
+	await espera.call(5.0)
+	exige.call(p.preso and p.capturas == 1 and player.global_position.distance_to(p.TALLER) < 0.4, "capturado en el taller (%s) a los %.1f s, objetivo: %s" % [player.global_position.snapped(Vector3.ONE * 0.1), t0, p._obj])
+	# no se suelta: vuelve y pega
+	p.t_vuelve = 1.5
+	var antes: float = p.salud
+	t0 = 0.0
+	while t0 < 30.0 and p.salud >= antes - 5.0:
+		await espera.call(0.2)
+		t0 += 0.2
+	exige.call(p.salud < antes - 5.0 and p.salud > 0.0, "vuelve y pega al atado (%.0f → %.0f, %.1f s)" % [antes, p.salud, t0])
+	await espera.call(2.5)
+	for i in 30:
+		if p.preso:
+			p.tirar()
+			await espera.call(0.12)
+	exige.call(not p.preso and not player.pies_quietos, "se suelta de la cuerda")
+	damian.descansar(9999.0)
+	# --- vendas
+	p.vendas = 1
+	p._inv = 0.0
+	antes = p.salud
+	p.curar()
+	await espera.call(2.8)
+	exige.call(p.vendas == 0 and not p.sangrando and p.salud > antes + 30.0, "la venda cura (%.0f → %.0f)" % [antes, p.salud])
+	# --- escondite: conteniendo la respiración se va; sin contenerla, te saca
+	p.salud = 100.0
+	var e: Dictionary = h.escondites[0]
+	for x in h.escondites:
+		if String(x["t"]) == "Guardarropa":
+			e = x
+	for caso in [true, false]:
+		poner.call((e["pos"] as Vector3) + Vector3(1.0, 0.05, 0.6))
+		await espera.call(0.3)
+		h.esconderse(e)
+		damian.aparecer("0")
+		damian.global_position = (e["pos"] as Vector3) + Vector3(1.9, 0.05, 0.9)
+		damian._poner(GwDamian.S.REVISA)
+		if caso:
+			Input.action_press("aliento")
+		antes = p.salud
+		t0 = 0.0
+		while t0 < 16.0 and damian.estado == GwDamian.S.REVISA:
+			await espera.call(0.1)
+			t0 += 0.1
+		await espera.call(1.2)
+		if caso:
+			exige.call(damian.estado != GwDamian.S.GOLPE and p.salud >= antes and not h.escondido.is_empty(), "conteniendo la respiración no te encuentra (%.1f s, aire %.2f)" % [t0, p.aire])
+			Input.action_release("aliento")
+			h.salir()
+		else:
+			exige.call(p.salud < antes, "respirando te saca del escondite (salud %.0f, %.1f s)" % [p.salud, t0])
+		damian.descansar(9999.0)
+		await espera.call(0.3)
+	if not h.escondido.is_empty():
+		h.salir()
+	# --- la sangre: sigue el rastro
+	p.salud = 80.0
+	p.sangrando = true
+	p.rastro.clear()
+	for i in 8:
+		p._gota(Vector3(-0.5, 0.82, 7.0 - i * 1.3))
+	poner.call(Vector3(8.0, 4.5, 0.5))
+	damian.aparecer("0")
+	damian.global_position = Vector3(0.8, 0.85, 7.0)
+	t0 = 0.0
+	while t0 < 25.0 and damian.global_position.distance_to(Vector3(-0.5, 0.82, -2.1)) > 1.6:
+		await espera.call(0.2)
+		t0 += 0.2
+	exige.call(t0 < 25.0, "sigue las gotas hasta el final del rastro (%.1f s)" % t0)
+	damian.descansar(9999.0)
+	p.sangrando = false
+	p.rastro.clear()
+	p.salud = 100.0
+	# --- los objetivos, uno detrás de otro
+	var vistos := []
+	var sigue := func() -> void:
+		await espera.call(0.7)
+		vistos.append(p._obj)
+	await sigue.call()
+	h._dar("cámara de Maya")
+	h._pieza("retrato", Vector3.ZERO)
+	h.cerrar_nota()
+	await sigue.call()
+	for i in 12:
+		if not h.tiene("llave del padre"):
+			h._pieza("reloj", Vector3(2.6, 2.0, 2.6))
+	await sigue.call()
+	coger.call("llave de la torre")
+	coger.call("documentos del padre")
+	await sigue.call()
+	exige.call(p.cap == 4, "capítulo 4 con los documentos del padre")
+	coger.call("llave de Maya")
+	await sigue.call()
+	exige.call(p.cap == 5, "capítulo 5 con la llave de Maya")
+	# --- guardar y cargar
+	var s: Dictionary = JSON.parse_string(JSON.stringify(p.estado_partida()))
+	var llevaba := h.llevo.duplicate()
+	h.llevo = []
+	p.cap = 1
+	p.salud = 10.0
+	p.aplicar(s)
+	exige.call(h.llevo == llevaba and p.cap == 5 and p.salud > 90.0 and h.objetos.size() == GwHistoria.OBJETOS.size() - 3, "guardar y cargar (lleva %s)" % [h.llevo])
+	# --- Maya
+	var pu := puertas.por_id("1:8:2")
+	poner.call(Vector3(8.0, 4.5, 1.2), PI)
+	await espera.call(1.0)
+	puertas.usar({"d": pu}, player.global_position)
+	await espera.call(1.0)
+	exige.call(pu["abierta"], "la llave abre la puerta de Maya")
+	poner.call(Vector3(9.2, 4.5, 5.8), PI)
+	await espera.call(0.5)
+	maya_test_mirar()
+	await espera.call(0.3)
+	exige.call(String(p.buscar(player.camera).get("k", "")) == "maya", "se puede soltar a Maya")
+	p.maya.usar({})
+	await espera.call(2.2)
+	for i in 12:
+		if p.maya.escena and p.maya._capa.visible:
+			p.maya._siguiente()
+			await espera.call(0.1)
+	t0 = 0.0
+	while t0 < 16.0 and p.cap < 6:
+		await espera.call(0.2)
+		t0 += 0.2
+	exige.call(p.maya_libre and p.cap == 6 and madre.suelta and not elec.corriente and not player.frozen, "Maya libre, cadenas rotas y sin luz (capítulo %d)" % p.cap)
+	await sigue.call()
+	# --- la madre: sin luz te ataca; con la linterna en la cara se va
+	poner.call(Vector3(-0.5, 0.9, 4.0), 0.0)
+	flash.visible = false
+	antes = p.salud
+	madre.t_proxima = 0.0
+	t0 = 0.0
+	while t0 < 60.0 and p.salud >= antes:
+		await espera.call(0.2)
+		t0 += 0.2
+	exige.call(p.salud < antes, "la madre llega y ataca (salud %.0f, %.1f s, cazas %d)" % [p.salud, t0, madre.cazas])
+	await espera.call(2.0)
+	p.salud = 100.0
+	p.sangrando = false
+	p._inv = 0.0
+	flash.visible = true
+	madre.t_proxima = 0.0
+	t0 = 0.0
+	var salio := false
+	while t0 < 60.0:
+		await get_tree().physics_frame
+		t0 += 1.0 / 60.0
+		if madre.caza == GwMadre.C.VIENE:
+			salio = true
+			var v := madre.global_position + Vector3(0, 1.4, 0) - player.camera.global_position
+			player.set_look(atan2(-v.x, -v.z), asin(clampf(v.normalized().y, -1.0, 1.0)))
+		elif salio and madre.caza in [GwMadre.C.HUYE, GwMadre.C.FUERA, GwMadre.C.ATACA]:
+			break
+	exige.call(salio and madre.caza != GwMadre.C.ATACA and p.salud > 99.0, "la linterna la echa (%.1f s)" % t0)
+	madre.calmar(9999.0)
+	for id in ["llave del candado", "llave oxidada", "llave de la contención"]:
+		coger.call(id)
+		await sigue.call()
+	h._mirar("Cadenas", Vector3.ZERO)
+	await sigue.call()
+	coger.call("registros del sello")
+	await sigue.call()
+	# --- abajo
+	poner.call(Vector3(-0.5, -7.95, -20.0))
+	await espera.call(1.0)
+	exige.call(p.cap == 7, "capítulo 7 en las cámaras")
+	h._mirar("Primer elemento", Vector3.ZERO)
+	await sigue.call()
+	h._mirar("Segundo elemento", Vector3.ZERO)
+	await sigue.call()
+	print("GW objetivos: \n  - " + "\n  - ".join(PackedStringArray(vistos)))
+	exige.call(vistos.size() == 13 and not vistos.any(func(x): return x == ""), "un objetivo distinto en cada paso (%d)" % vistos.size())
+	poner.call(Vector3(-0.5, -7.95, -28.8))
+	await espera.call(0.6)
+	p.guardar()
+	p._punto = {"p": [-0.5, -7.95, -28.8], "yaw": 0.0}
+	pu = puertas.por_id("-2:-0.5:-30")
+	puertas.usar({"d": pu}, player.global_position)
+	await espera.call(1.2)
+	poner.call(Vector3(-0.5, -7.95, -32.6))
+	await espera.call(1.5)
+	exige.call(p.ritual.estado == 1 and p.cap == 8 and not pu["abierta"], "el sello empieza y la puerta se cierra")
+	# si caes aquí: el final del Huésped y volver a intentarlo
+	p._inv = 0.0
+	p.salud = 5.0
+	p.danar(40.0, "madre")
+	await espera.call(3.4)
+	exige.call(p.fin == "huesped" and p.menu != null, "caer en el sello: final EL HUÉSPED")
+	p._reintentar()
+	await espera.call(2.0)
+	exige.call(p.jugando and p.ritual.estado == 0 and pu["abierta"] and player.global_position.z > -30.0, "volver a intentarlo")
+	poner.call(Vector3(-0.5, -7.95, -32.6))
+	await espera.call(1.2)
+	# orden equivocado, orden bueno
+	p.salud = 100.0
+	var toca := func(id: String) -> void:
+		p._inv = 5.0
+		for q in p.ritual.puntos():
+			if q["id"] == id:
+				p.ritual.usar(q)
+		await espera.call(1.4)
+	await toca.call("luz")
+	exige.call(p.ritual.estado == 1, "tocar otra piedra antes de tiempo no vale")
+	for id in GwRitual.ORDEN:
+		await toca.call(id)
+	exige.call(p.ritual.estado == 4, "las tres piedras en orden abren el sello (estado %d)" % p.ritual.estado)
+	# atraerla: ella sale al otro lado y cruza por encima
+	t0 = 0.0
+	while t0 < 90.0 and p.ritual.estado == 4:
+		await get_tree().physics_frame
+		t0 += 1.0 / 60.0
+		p._inv = 5.0
+		var c := GwRitual.CENTRO
+		if madre.caza == GwMadre.C.VIENE:
+			var v := madre.global_position + Vector3(0, 1.4, 0) - player.camera.global_position
+			player.set_look(atan2(-v.x, -v.z), 0.0)
+			if Vector2(madre.global_position.x - c.x, madre.global_position.z - c.z).length() < 1.8:
+				p.flash()
+	exige.call(p.ritual.estado == 9, "el flash sobre el sello la encierra (%.1f s)" % t0)
+	await espera.call(9.0)
+	exige.call(p.fin == "sello" and p.menu != null, "final EL ÚLTIMO SELLO")
+	# los otros dos finales, desde el coche
+	for par in [[true, "huida"], [false, "sin_maya"]]:
+		p._cerrar_menu()
+		p.fin = ""
+		p.jugando = true
+		p.maya_libre = par[0]
+		p.ritual.estado = 0
+		poner.call(Vector3(3.2, 0.2, 51.0), -PI / 2)
+		await espera.call(0.6)
+		var o := p.buscar(player.camera)
+		exige.call(String(o.get("k", "")) == "coche", "en el coche: %s" % p.texto(o))
+		p.final(par[1])
+		await espera.call(3.2)
+		exige.call(p.fin == par[1] and p.menu != null, "final %s" % GwPartida.FINALES[par[1]][0])
+	prueba_viva = false
+	print("GW partida: %s" % ("sin fallos" if mal.is_empty() else "FALLOS " + str(mal)))
+	return mal.is_empty()
+
+func maya_test_mirar() -> void:
+	var v := GwMaya.SITIO + Vector3(0, 0.6, 0) - player.camera.global_position
+	player.set_look(atan2(-v.x, -v.z), asin(clampf(v.normalized().y, -1.0, 1.0)))
+
+## Damian ve a Evan, le persigue y le pega; la madre se aparece y se va al alumbrarla.
 func _prueba_habitantes() -> bool:
 	# la madre, en su dormitorio
 	player.global_position = Vector3(-6.0, 4.6, 4.0)
@@ -2641,9 +3086,13 @@ func _prueba_habitantes() -> bool:
 		if damian.estado == GwDamian.S.PERSIGUE:
 			persigue = true
 	await get_tree().create_timer(2.5).timeout
-	var junto_coche := player.global_position.distance_to(Vector3(2.0, 0.2, 49.0)) < 2.0
-	print("GW habitantes: madre aparece %s a %.1f m · se va al alumbrarla %s · Damian persigue %s · atrapa %d · despiertas junto al coche %s" % [aparece, dist_m, se_fue, persigue, damian.atrapadas, junto_coche])
-	return aparece and se_fue and persigue and damian.atrapadas > 0 and junto_coche
+	var herido := partida == null or partida.salud < 100.0
+	print("GW habitantes: madre aparece %s a %.1f m · se va al alumbrarla %s · Damian persigue %s · pega %d · salud %.0f" % [aparece, dist_m, se_fue, persigue, damian.atrapadas, partida.salud if partida else -1.0])
+	damian.descansar(9999.0)
+	if partida:
+		partida.salud = 100.0
+		partida.sangrando = false
+	return aparece and se_fue and persigue and damian.atrapadas > 0 and herido
 
 ## Las cosas nuevas por la casa, el gato (sale, te mira y huye) y los murciélagos de la buhardilla.
 ## El oído: en el salón el fuego no tiene muros delante y la planta de arriba sí; una puerta cerrada tapa y abierta
@@ -2811,7 +3260,9 @@ func _prueba_vivos() -> bool:
 		player.set_look(0.0, 0.0)
 		for i in 10:
 			await get_tree().physics_frame
-		var sale := bichos.salir_gato(player.camera)
+		var sale := false
+		for i in 6:      # el sitio es al azar: a la primera no siempre encuentra uno
+			sale = sale or bichos.salir_gato(player.camera)
 		var pos: Vector3 = bichos.gato.global_position
 		# echarse encima corriendo: sale huyendo
 		player.global_position = pos + (player.global_position - pos).normalized() * 1.2
@@ -2963,6 +3414,7 @@ func _prueba_vida() -> bool:
 	for i in 20:
 		await get_tree().physics_frame
 	vida._t_rata = 0.0
+	vida._cool_rata.clear()    # si ya había corrido una por ahí, su ruta descansa 50 s
 	var corre := false
 	for i in 240:
 		await get_tree().process_frame
