@@ -43,7 +43,7 @@ static func mezclar(amu: Dictionary, lleno: Dictionary) -> void:
 	for i in lleno["quitar"]:
 		amu["piezas"][int(i)]["quitar"] = true
 	(amu["piezas"] as Array).append_array(lleno["modelos"])
-	(amu["choques"] as Array).append_array(lleno["choques"])
+	(amu["choques"] as Array).append_array((lleno["choques"] as Array).filter(func(c): return not GwRefugio.hueco(Vector3(float(c[0]), float(c[1]) - float(c[4]) * 0.5 + 0.05, float(c[2])))))
 
 func construir(j: Node3D, d: Dictionary) -> void:
 	juego = j
@@ -64,6 +64,8 @@ func construir(j: Node3D, d: Dictionary) -> void:
 	var grupos := {}   # "planta|sala|cx|cz|clase" -> SurfaceTool
 	var k := 0
 	for c in d["cosas"]:
+		if GwRefugio.hueco(Vector3(float(c[1]), float(c[2]), float(c[3]))):
+			continue
 		var malla: Mesh = mallas[int(c[0])]
 		if malla == null:
 			continue

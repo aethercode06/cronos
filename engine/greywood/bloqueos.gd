@@ -170,7 +170,7 @@ func _buscar() -> Dictionary:
 	if d["abierta"] or String(d["k"]) in ["secreta", "principal"]:
 		return {}
 	if d.has("bloqueo"):
-		return {"k": "quitar", "d": d, "txt": "APARTAR EL MUEBLE"} if _mi_lado(d) == String(d["bloqueo"]["sala"]) else {}
+		return {"k": "quitar", "d": d, "txt": {"cerrojo": "DESCORRER", "cadena": "QUITAR LA CADENA"}.get(String(d["bloqueo"]["m"]), "APARTAR EL MUEBLE")} if _mi_lado(d) == String(d["bloqueo"]["sala"]) else {}
 	if juego.player.crouching:
 		return {"k": "mirar", "d": d, "txt": "MIRAR"}
 	if not (d["cerrojo"] as Dictionary).is_empty() and not bool(d.get("libre", false)):
@@ -342,7 +342,19 @@ func _caja_local(raiz: Node3D, n: Node3D) -> AABB:
 func quitar(d: Dictionary, a_golpes := false) -> void:
 	var bl: Dictionary = d["bloqueo"]
 	d.erase("bloqueo")
+	if String(bl["m"]) == "cerrojo":        # el del refugio (refugio.gd): roto o descorrido
+		if a_golpes:
+			partida.refugio.roto()
+		else:
+			partida.refugio.soltar_cerrojo()
+		return
 	var n: Node3D = bl["n"]
+	if String(bl["m"]) == "cadena":
+		if is_instance_valid(n):
+			n.queue_free()
+		if not a_golpes:
+			partida.inventos.llevo["cadena"] = mini(partida.inventos.tope("cadena"), int(partida.inventos.llevo["cadena"]) + 1)
+		return
 	if not is_instance_valid(n):
 		return
 	n.remove_meta("bloquea")

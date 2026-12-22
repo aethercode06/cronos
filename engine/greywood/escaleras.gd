@@ -87,6 +87,8 @@ static func balaustre_viejo(p: Vector3) -> bool:
 
 ## Sitios que tienen que quedar libres (pie de la escalera, el hueco, el rellano y su salida, lo de debajo).
 static func reservado(p: Vector3) -> bool:
+	if GwRefugio.hueco(p):
+		return true
 	for z in [
 		AABB(Vector3(1.45, 4.3, -8.9), Vector3(1.55, 2.0, 1.95)),      # pie y llegada desde el pasillo
 		AABB(Vector3(-3.95, 4.3, -8.9), Vector3(5.6, 3.45, 1.47)),     # debajo de la escalera (cerrado)

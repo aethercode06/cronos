@@ -20,6 +20,10 @@ const PIEZAS := {
 	"cerillas": {"m": "res://zarek/objetos/s_cerillas.glb", "alto": 0.0, "n": "cerillas", "txt": "COGER LAS CERILLAS", "salas": ["Cocina", "Salón", "Dormitorio"], "donde": "la cocina o cerca de una chimenea"},
 	"cadena": {"m": "res://zarek/objetos/s_cadena.glb", "alto": 0.0, "n": "cadena con candado", "txt": "COGER LA CADENA", "salas": ["Almacén", "Zona de mantenimiento"], "donde": "el sótano o la zona de mantenimiento"},
 	"vela": {"m": "res://zarek/objetos/s_vela.glb", "alto": 0.2, "n": "vela", "txt": "COGER LA VELA", "salas": ["Comedor", "Biblioteca"], "donde": "el comedor o la biblioteca"},
+	"manta": {"m": "res://greywood/hogar/sabanas_dobladas.glb", "alto": 0.0, "n": "manta", "txt": "COGER LA MANTA", "salas": ["Lavadero", "Dormitorio", "Vestidor", "Habitación de los padres"], "donde": "los dormitorios o el lavadero"},
+	"pastillas": {"m": "res://greywood/hogar/pastillas.glb", "alto": 0.0, "n": "pastillas para dormir", "txt": "COGER LAS PASTILLAS", "salas": ["Baño de los padres", "Baño principal"], "donde": "los baños de la segunda planta"},
+	"coctel": {"m": "res://zarek/objetos/s_botella.glb", "alto": 0.26, "n": "botella de fuego", "txt": "", "salas": [], "donde": "el banco de tu refugio"},
+	"senuelo": {"m": "res://zarek/objetos/t_maniqui_1900.glb", "alto": 1.62, "n": "muñeco con tu ropa", "txt": "", "salas": [], "donde": "el banco de tu refugio"},
 }
 ## título, piezas, el sitio, qué pasa, quién lo dibujó
 const INVENTOS := {
@@ -103,7 +107,12 @@ func _modelo(k: String) -> Node3D:
 	var raiz := Node3D.new()
 	var n: Node3D = (load(String(PIEZAS[k]["m"])) as PackedScene).instantiate()
 	raiz.add_child(n)
-	if k != "clavos":
+	if "greywood/hogar" in String(PIEZAS[k]["m"]):
+		if _mat_hogar == null and juego.lleno:
+			_mat_hogar = juego.lleno._material()
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = _mat_hogar
+	elif k != "clavos":
 		ZarekMateriales.arreglar(n)
 	var alto := float(PIEZAS[k]["alto"])
 	var c := GwPuertas._caja(raiz)
@@ -489,6 +498,15 @@ func _cayo(id: String, txt: String) -> void:
 	if int(usados[id]) == 1:
 		partida.consejo("respiro", "Está en el suelo. No durará. Es ahora: entra donde no te atrevías, o mírale los bolsillos.")
 
+## Lo que le pasa sin que sea una trampa de la lista (la sierra, las pastillas).
+func _cayo_sin(txt: String) -> void:
+	juego.aviso(txt)
+	partida.consejo("respiro", "Está fuera de juego un rato. Es ahora: entra donde no te atrevías.")
+
+func aprende_nota(id: String) -> void:
+	if id == "pastillas":
+		partida.consejo("nota_pastillas", "Si encuentras las pastillas: su comida está en la mesa de la cocina.")
+
 ## ¿La ve venir? Cada vez que cae en lo mismo aprende. Persiguiendo mira menos.
 func esquiva(id: String) -> bool:
 	var n := int(usados.get(id, 0))
@@ -597,7 +615,7 @@ func usar(o: Dictionary) -> void:
 			juego.aviso(String(o["c"]["txt"]))
 			aprende(o["c"]["id"], "casa")
 		"recoger":
-			if int(llevo["clavos"]) >= MAX:
+			if int(llevo["clavos"]) >= tope("clavos"):
 				juego.aviso("No puedes con más.")
 				return
 			llevo["clavos"] += 1
@@ -608,16 +626,20 @@ func usar(o: Dictionary) -> void:
 		"bolsillos":
 			_empieza({"id": "bolsillos", "p": o["p"], "t": 1.7, "txt": "", "ing": "Le metes la mano en el bolsillo. Respira.", "snd": "impacto_tela", "ruido": 0.0})
 
+## Cuántas se pueden llevar (con el cinturón de Tomás, tres).
+func tope(k: String) -> int:
+	return MAX_CERILLAS if k == "cerillas" else (partida.victimas.tope() if partida.victimas else MAX)
+
 func _coger(c: Dictionary) -> void:
 	var k := String(c["k"])
-	if k == "cerillas" and int(llevo[k]) >= MAX_CERILLAS or k != "cerillas" and int(llevo[k]) >= MAX:
+	if k == "cerillas" and int(llevo[k]) >= MAX_CERILLAS or k != "cerillas" and int(llevo[k]) >= tope(k):
 		juego.aviso("No puedes con más.")
 		return
 	llevo[k] = mini(MAX_CERILLAS, int(llevo[k]) + 3) if k == "cerillas" else int(llevo[k]) + 1
 	cosas.erase(c)
 	(c["nodo"] as Node3D).queue_free()
 	(vistas.get(k, []) as Array).erase(c["sala"])
-	ZarekSonido.en(juego, {"cadena": "cadenas", "cerillas": "impacto_tela", "cuerda": "gw_cuerda", "clavos": "tablon"}.get(k, "gw_loza"), c["p"], -10.0, 8.0, 1.2)
+	ZarekSonido.en(juego, {"cadena": "cadenas", "cerillas": "impacto_tela", "cuerda": "gw_cuerda", "clavos": "tablon", "manta": "impacto_tela", "pastillas": "tintineo"}.get(k, "gw_loza"), c["p"], -10.0, 8.0, 1.2)
 	partida.consejo("pieza_" + k, {
 		"aceite": "Una lata de aceite. Pesa. Resbala solo con mirarla.",
 		"cuerda": "Una cuerda larga, de las buenas. Algo que pese mucho y esté mal apoyado…",
@@ -625,7 +647,9 @@ func _coger(c: Dictionary) -> void:
 		"alcohol": "Alcohol. Arde con nada.",
 		"cerillas": "Una caja de cerillas. Quedan tres.",
 		"cadena": "Una cadena con su candado abierto. Serviría para que algo no salga.",
-		"vela": "Una vela entera. Una llama pequeña que se queda donde la dejas."}[k])
+		"vela": "Una vela entera. Una llama pequeña que se queda donde la dejas.",
+		"manta": "Una manta limpia. Abriga, y con ropa encima engaña de lejos.",
+		"pastillas": "Pastillas para dormir. Muchas. Algo tan grande tardaría en notarlas en la comida."}.get(k, ""))
 	partida.guardar()
 
 # ================================================================================================== qué se puede preparar aquí
@@ -647,6 +671,20 @@ func _mide_opciones() -> Array:
 				var v: Vector3 = (t["p"] as Vector3) - o
 				if absf(v.y) < 1.2 and Vector2(v.x, v.z).length() < 6.0 and fh.dot(Vector3(v.x, 0, v.z).normalized()) > 0.6:
 					r.append({"id": "encender", "p": t["p"], "c": t, "t": 0.55, "txt": "ENCENDER", "ing": "", "snd": "cerilla", "ruido": 2.0})
+	# fuego que se lanza: solo si hay a quién
+	if int(llevo["coctel"]) > 0:
+		for q in [dm, juego.madre]:
+			if q == null or not q.visible:
+				continue
+			var v: Vector3 = q.global_position - o
+			if absf(v.y) < 1.6 and v.length() > 2.0 and v.length() < 11.0 and fh.dot(Vector3(v.x, 0, v.z).normalized()) > 0.75:
+				r.append({"id": "coctel", "p": q.global_position, "q": q, "t": 0.35, "txt": "LANZAR FUEGO", "ing": "", "snd": "cerilla", "ruido": 0.0})
+				break
+	if int(llevo["senuelo"]) > 0 and f.y < -0.25:
+		var pq := o + fh * 1.1
+		var sq := _ray(pq + Vector3(0, 0.7, 0), pq - Vector3(0, 0.4, 0))
+		if not sq.is_empty() and absf(float(sq["position"].y) - o.y) < 0.12 and not _hay(sq["position"], 1.0):
+			r.append({"id": "senuelo", "p": sq["position"], "yaw": atan2(fh.x, fh.z), "t": 1.6, "txt": "PONER EL MUÑECO", "ing": "Le pones la chaqueta y el gorro. En la oscuridad, casi.", "snd": "impacto_tela", "ruido": 3.0})
 	# la escalera
 	if int(llevo["aceite"]) > 0 and dm:
 		var e := dm.escalera_cerca(o)
@@ -743,7 +781,7 @@ func _armando_tick(delta: float) -> void:
 	var yaw := atan2(-v.x, -v.z)
 	var cab := clampf(asin(v.normalized().y), -1.05, 0.4)
 	var k := minf(1.0, delta * 5.0)
-	if armando["id"] != "encender":
+	if not armando["id"] in ["encender", "coctel"]:
 		pl.set_look(lerp_angle(pl.rotation.y, yaw, k) + sin(_t * 7.0) * 0.0018, lerpf(pl._pitch, cab, k))
 	armando["snd_t"] = float(armando["snd_t"]) - delta
 	if float(armando["snd_t"]) <= 0.0:
@@ -762,6 +800,14 @@ func _hecho(op: Dictionary) -> void:
 		"bolsillos":
 			_registrar_bolsillo()
 			return
+		"ajeno":
+			(op["fin"] as Callable).call()
+		"coctel":
+			llevo["coctel"] -= 1
+			_lanzar_fuego(op["q"])
+		"senuelo":
+			llevo["senuelo"] -= 1
+			_poner_senuelo(op["p"], float(op["yaw"]))
 		"aceite":
 			llevo["aceite"] -= 1
 			_poner_aceite(int(op["e"]), float(op["s"]))
@@ -825,6 +871,48 @@ func _poner_alcohol(p: Vector3, u: Vector3, w: float) -> void:
 	var c := _charco_en(p, Vector3.UP, 1.0, Color(0.5, 0.52, 0.55, 0.22), 0.02)
 	c.scale = Vector3.ONE * maxf(1.0, w)
 	puestas.append({"k": "alcohol", "p": p, "u": u, "w": w, "nodos": [c], "t": 150.0})
+
+func _poner_senuelo(p: Vector3, yaw: float) -> void:
+	var n := _modelo("senuelo")
+	add_child(n)
+	n.global_position = p
+	n.rotation.y = yaw + PI
+	var ab := partida.lugares._pon("zarek/objetos/ropa_heavy_worn_jacket", p + Vector3(0, 0.8, 0), yaw + PI, 0.0, n) if partida.lugares else null
+	if ab:
+		ab.scale = Vector3(0.95, 1.05, 1.2)
+		partida.lugares._apagar(ab, Color(0.55, 0.55, 0.55))
+	partida.lugares._apagar(n.get_child(0) if n.get_child_count() > 0 else null, Color(0.4, 0.38, 0.35))
+	var go := partida.lugares._pon("zarek/objetos/ropa_bowler_hat", p + Vector3(0, 1.6, 0), yaw, 0.13, n) if partida.lugares else null
+	if go:
+		go.name = "gorro"
+	puestas.append({"k": "senuelo", "p": p, "yaw": yaw, "nodos": [n]})
+
+## La botella vuela hasta los pies de quien sea y prende.
+func _lanzar_fuego(q: Node3D) -> void:
+	var cam: Camera3D = juego.player.camera
+	var n := _modelo("coctel")
+	add_child(n)
+	var a: Vector3 = cam.global_position - cam.global_transform.basis.z * 0.5
+	var b: Vector3 = q.global_position + Vector3(0, 0.1, 0) if is_instance_valid(q) else a - cam.global_transform.basis.z * 5.0
+	# si hay una pared en medio, se rompe ahí
+	var h := _ray(a, b + Vector3(0, 0.6, 0))
+	if not h.is_empty():
+		var s := _ray((h["position"] as Vector3) + (h["normal"] as Vector3) * 0.3, (h["position"] as Vector3) + (h["normal"] as Vector3) * 0.3 - Vector3(0, 3, 0))
+		b = s["position"] if not s.is_empty() else h["position"]
+	var tw := create_tween()
+	tw.tween_method(func(u: float):
+		if is_instance_valid(n):
+			n.global_position = a.lerp(b, u) + Vector3(0, sin(u * PI) * 0.9, 0)
+			n.rotation.x = u * 9.0, 0.0, 1.0, 0.2 + a.distance_to(b) * 0.05)
+	tw.tween_callback(func():
+		n.queue_free()
+		ZarekSonido.en(juego, "rotura_vidrio", b, 4.0, 40.0, 1.1)
+		prender(b, 11.0)
+		var dm: GwDamian = juego.damian
+		if dm and dm.visible and _cerca(dm.global_position, b, 1.5) and dm.herir("golpe", 3.2, 2.2):
+			_cayo("fuego", "Arde. Se golpea el pecho, aullando.")
+		if juego.madre and juego.madre.visible and juego.madre.global_position.distance_to(b) < 2.6:
+			juego.madre.fogonazo())
 
 func _encender(t: Dictionary) -> void:
 	var p: Vector3 = t["p"]
@@ -913,7 +1001,10 @@ func _registrar_bolsillo() -> void:
 		return
 	if juego.evan:
 		juego.evan.asustar(0.6)
-	# algo útil siempre
+	# algo útil siempre (y la llave del cobertizo, si no se la has quitado)
+	if not juego.historia.tiene("llave del cobertizo") and not partida.lugares.abierto_cob():
+		juego.historia._dar("llave del cobertizo")
+		juego.aviso("Y una llave pequeña, que huele a jabón.")
 	partida.bombillas = mini(8, partida.bombillas + 1)
 	if bolsillo < BOLSILLOS.size():
 		var b: Array = BOLSILLOS[bolsillo]
@@ -1078,6 +1169,18 @@ func tick(delta: float) -> void:
 					partida.danar(16.0, "casa")
 					partida.sangrando = true
 					juego.aviso("Esa tabla no la pusiste tú ahí." if t["suya"] else "Tus propios clavos.")
+			"senuelo":
+				if not hay_dm:
+					continue
+				var de := dm.global_position.distance_to(t["p"])
+				if t.has("golpes"):
+					continue
+				if dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE, GwDamian.S.INVESTIGA] and de < 9.0 and not t.has("va") and dm._ve_punto(dm.global_position + Vector3(0, 1.7, 0), (t["p"] as Vector3) + Vector3(0, 1.3, 0)):
+					t["va"] = true
+					ZarekSonido.en(juego, "damian_rugido", dm.global_position + Vector3(0, 1.6, 0), 2.0, 40.0)
+					dm.atraer(t["p"])
+				if de < 1.7 and dm.estado != GwDamian.S.PERSIGUE and dm.herir("golpe", 5.5, 0.0):
+					_pega_al_muneco(t, dm)
 			"alcohol":
 				t["t"] = float(t["t"]) - delta
 				if float(t["t"]) <= 0.0:
@@ -1103,6 +1206,29 @@ func tick(delta: float) -> void:
 			partida.consejo("la_casa", "Con él no puedes. La casa, sí. Fíjate en lo que otros dejaron por el suelo.")
 	_fuego_tick(delta, dm, hay_dm)
 	_devolver_tick(delta)
+
+## Cinco segundos de hachazos a un maniquí: de espaldas y a lo suyo.
+func _pega_al_muneco(t: Dictionary, dm: GwDamian) -> void:
+	t["golpes"] = true
+	var n: Node3D = t["nodos"][0]
+	var v: Vector3 = (t["p"] as Vector3) - dm.global_position
+	dm.rotation.y = atan2(v.x, v.z) + PI
+	juego.aviso("Le está dando al muñeco. Una vez. Otra. No entiende por qué no gritas.")
+	for i in 4:
+		get_tree().create_timer(0.15 + 1.15 * i, false).timeout.connect(func():
+			if not is_instance_valid(n) or dm.estado != GwDamian.S.FUERA:
+				return
+			dm._cur = ""
+			dm._animar("attack", 1.3)
+			ZarekSonido.en(juego, "damian_hacha", t["p"] + Vector3(0, 1.2, 0), 2.0, 30.0)
+			ZarekSonido.en(juego, "impacto_madera", t["p"] + Vector3(0, 1.0, 0), 4.0, 36.0, 0.8)
+			create_tween().tween_property(n, "rotation:z", n.rotation.z + 0.12 * (1 if i % 2 == 0 else -1), 0.12))
+	get_tree().create_timer(4.6, false).timeout.connect(func():
+		if is_instance_valid(n):
+			ZarekSonido.en(juego, "impacto_mueble", t["p"], 4.0, 36.0, 1.1)
+			var tw := create_tween()
+			tw.tween_property(n, "rotation:x", -PI * 0.48, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN))
+	get_tree().create_timer(40.0, false).timeout.connect(func(): _quitar(t))
 
 func _fuego_tick(delta: float, dm: GwDamian, hay_dm: bool) -> void:
 	for f in fuegos.duplicate():
@@ -1226,7 +1352,7 @@ func _abrir_una() -> void:
 func estado() -> Dictionary:
 	return {"llevo": llevo.duplicate(), "quedan": cosas.map(func(c): return [c["k"], c["sala"]]), "dibujos": dibujos.map(func(d): return [d["id"], d["sala"]]),
 		"sabe": sabe.duplicate(), "usados": usados.duplicate(), "vistas": vistas.duplicate(true), "bolsillo": bolsillo, "gas": bool(gas["hecho"]),
-		"puestas": puestas.map(func(t): return {"k": t["k"], "p": [t["p"].x, t["p"].y, t["p"].z], "u": [t["u"].x, t["u"].z] if t.has("u") else [1.0, 0.0], "w": float(t.get("w", 1.0)), "e": int(t.get("e", 0)), "s": float(t.get("s", 0.0)), "suya": bool(t.get("suya", false))}),
+		"puestas": puestas.map(func(t): return {"k": t["k"], "p": [t["p"].x, t["p"].y, t["p"].z], "u": [t["u"].x, t["u"].z] if t.has("u") else [1.0, 0.0], "w": float(t.get("w", 1.0)), "e": int(t.get("e", 0)), "s": float(t.get("s", 0.0)), "suya": bool(t.get("suya", false)), "yaw": float(t.get("yaw", 0.0))}),
 		"armarios": armarios.map(func(a): return 2 if a["caido"] else (1 if a["atado"] else 0))}
 
 func aplicar(s: Dictionary) -> void:
@@ -1261,6 +1387,8 @@ func aplicar(s: Dictionary) -> void:
 				_poner_clavos(p, u, float(t["w"]), bool(t["suya"]))
 			"alcohol":
 				_poner_alcohol(p, u, float(t["w"]))
+			"senuelo":
+				_poner_senuelo(p, float(t.get("yaw", 0.0)))
 	var ar: Array = s.get("armarios", [])
 	for i in mini(ar.size(), armarios.size()):
 		var a: Dictionary = armarios[i]

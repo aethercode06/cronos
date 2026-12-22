@@ -635,6 +635,9 @@ func _ve_a_evan() -> bool:
 	var v := ojo_e - _ojos()
 	var dist := v.length()
 	if dist < 2.2:
+		# pegado a su espalda, agachado y sin prisa, no se entera (acecho.gd)
+		if pl.crouching and estado in [S.PATRULLA, S.VUELVE] and Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI)).dot(Vector3(v.x, 0, v.z).normalized()) < -0.1:
+			return false
 		return _ve_punto(_ojos(), ojo_e)
 	if _t_descanso > 0.0 and estado != S.PERSIGUE:
 		return false
@@ -697,6 +700,8 @@ func herir(modo: String, t: float, dano: float) -> bool:
 			_t_fuera = minf(_t_fuera, 0.25)
 		return true
 	heridas += dano
+	if modo == "caido" and partida and partida.acecho and partida.acecho.nivel() >= 4:
+		t += 3.0          # pisa mal con la izquierda: le cuesta levantarse
 	if prisa > 1.0:
 		t = minf(t, 9000.0) * 0.5 if t < 9000.0 else t
 	fuera_modo = modo

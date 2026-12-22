@@ -56,6 +56,10 @@ var ritual: GwRitual
 var armas: GwArmas
 var trampas: GwTrampas
 var inventos: GwInventos
+var lugares: GwLugares
+var acecho: GwAcecho
+var refugio: GwRefugio
+var victimas: GwVictimas
 var bombillas := 4            # las del flash de la cámara: se gastan
 var _t_bombilla := 0.0
 var bloqueos: GwBloqueos
@@ -141,6 +145,22 @@ func construir(j: Node3D) -> void:
 	inventos.name = "Inventos"
 	juego.add_child(inventos)
 	inventos.construir(juego, self)
+	lugares = GwLugares.new()
+	lugares.name = "Lugares"
+	juego.add_child(lugares)
+	lugares.construir(juego, self)
+	acecho = GwAcecho.new()
+	acecho.name = "Acecho"
+	juego.add_child(acecho)
+	acecho.construir(juego, self)
+	refugio = GwRefugio.new()
+	refugio.name = "Refugio"
+	juego.add_child(refugio)
+	refugio.construir(juego, self)
+	victimas = GwVictimas.new()
+	victimas.name = "Victimas"
+	juego.add_child(victimas)
+	victimas.construir(juego, self)
 	diario = GwDiario.new()
 	diario.name = "Diario"
 	add_child(diario)
@@ -225,7 +245,7 @@ func _revisar() -> void:
 	var h: GwHistoria = juego.historia
 	if h == null or explorar:
 		return
-	var dentro: bool = juego._dentro and not juego.lbl_sala.text.begins_with("Porche")
+	var dentro: bool = juego._dentro and not juego.lbl_sala.text.begins_with("Porche") and not GwLugares.es(juego.lbl_sala.text)
 	if cap == 0:
 		capitulo(1)
 	if dentro and not _entro:
@@ -291,7 +311,7 @@ func _curar_tick(delta: float) -> void:
 		_curando = -1.0
 		vendas -= 1
 		sangrando = false
-		salud = minf(100.0, salud + 45.0)
+		salud = minf(100.0, salud + 45.0 * (1.4 if victimas.hecho("ines") else 1.0))
 		ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position, -8.0, 5.0, 1.1)
 		juego.aviso("Aprietas la venda. Ya no sangra.")
 
@@ -435,6 +455,7 @@ func _despertar_taller() -> void:
 	_inv = 2.0
 	bloqueos.dejar_de_mirar()
 	inventos.cerrar_dibujo()
+	refugio.cerrar()
 	t_vuelve = [44.0, 33.0, 25.0][mini(capturas - 1, 2)]
 	if juego.damian:
 		juego.damian.descansar(t_vuelve)
@@ -497,7 +518,7 @@ func _linterna_en_mesa(si: bool) -> void:
 func tirar() -> void:
 	if not preso or _negro.color.a > 0.6:
 		return
-	cuerda += 0.075 if capturas < 2 else 0.062
+	cuerda += (0.075 if capturas < 2 else 0.062) * (2.0 if acecho.clavo else 1.0)
 	vibrar(35, 0.5)
 	juego.player.shake(0.7)
 	ZarekSonido.en(juego, "gw_cuerda", TALLER + Vector3(0, 0.8, 0), -10.0, 8.0, _rng.randf_range(0.9, 1.3))
@@ -506,6 +527,7 @@ func tirar() -> void:
 
 func soltarse() -> void:
 	preso = false
+	acecho.clavo = false
 	var pl: AetherPlayerFP = juego.player
 	pl.altura_fija = false
 	pl.pies_quietos = false
@@ -617,7 +639,7 @@ func final(id: String) -> void:
 	tw.tween_callback(func():
 		var f: Array = FINALES[id]
 		var m := int(tiempo / 60.0)
-		_menu_nuevo(String(f[0]), String(f[1]), "Tiempo %d:%02d · te capturó %d %s · recuerdos %d de %d · finales %d de %d" % [m, int(tiempo) % 60, capturas,
+		_menu_nuevo(String(f[0]), String(f[1]) + ("\n\nCuatro velas siguen encendidas entre los árboles: Tomás, Abel, Nora, Inés. Ya no están solos." if victimas.todos() and id != "huesped" else ""), "Tiempo %d:%02d · te capturó %d %s · recuerdos %d de %d · finales %d de %d" % [m, int(tiempo) % 60, capturas,
 			"vez" if capturas == 1 else "veces", juego.registro.encontrados.size() if juego.registro else 0, GwRegistro.RECUERDOS.size(), vistos.size(), FINALES.size()])
 		if id == "huesped":
 			_boton("VOLVER A INTENTARLO", _reintentar)
@@ -667,7 +689,7 @@ func estado_partida() -> Dictionary:
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
 		"corriente": juego.elec.corriente if juego.elec else true,
-		"inventos": inventos.estado(), "bombillas": bombillas, "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado()}
+		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "refugio": refugio.estado(), "victimas": victimas.estado(), "bombillas": bombillas, "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado()}
 
 func aplicar(s: Dictionary) -> void:
 	var h: GwHistoria = juego.historia
@@ -721,6 +743,10 @@ func aplicar(s: Dictionary) -> void:
 	trampas.aplicar(s.get("trampas", {}))
 	inventos.aplicar(s.get("inventos", {}))
 	bombillas = int(s.get("bombillas", 4))
+	lugares.aplicar(s.get("lugares", {}))
+	acecho.aplicar(s.get("acecho", {}))
+	refugio.aplicar(s.get("refugio", {}))
+	victimas.aplicar(s.get("victimas", {}))
 	acertijos.aplicar(s.get("acertijos", {}))
 	diario.aplicar(s.get("diario", {}))
 	if maya_libre:
@@ -743,7 +769,7 @@ func _aliento_tick(delta: float) -> void:
 		_ahogo = false
 	conteniendo = quiere and not _ahogo
 	if conteniendo:
-		aire = maxf(0.0, aire - delta / float(d()["aire"]))
+		aire = maxf(0.0, aire - delta / (float(d()["aire"]) * victimas.aire()))
 		if aire <= 0.0:
 			_ahogo = true
 			conteniendo = false
@@ -808,8 +834,10 @@ func consejo(id: String, txt: String) -> void:
 func buscar(cam: Camera3D) -> Dictionary:
 	if preso:
 		return {"k": "tirar", "s": -1.0}
-	if maya.escena or fin != "":
+	if maya.escena or fin != "" or refugio.abierto:
 		return {}
+	if not lugares.cogido_pie.is_empty():
+		return {"k": "abrir_cepo", "s": -1.0, "txt": "ABRIR EL CEPO"}
 	var o := cam.global_position
 	var f := -cam.global_transform.basis.z
 	var mejor := {}
@@ -819,7 +847,8 @@ func buscar(cam: Camera3D) -> Dictionary:
 	var lista := maya.puntos() + ritual.puntos() + climax.puntos()
 	lista += acertijos.puntos()
 	if not explorar:
-		lista += armas.puntos() + trampas.puntos() + inventos.puntos()
+		lista += armas.puntos() + trampas.puntos() + inventos.puntos() + acecho.puntos() + refugio.puntos() + victimas.puntos()
+	lista += lugares.puntos()
 	if sin_linterna and _linterna_mesa:
 		lista.append({"k": "linterna", "p": _linterna_mesa.global_position, "txt": "COGER LA LINTERNA", "r": 2.4})
 	for b in _botiquines:
@@ -860,6 +889,16 @@ func usar(o: Dictionary) -> void:
 			maya.usar(o)
 		"ritual":
 			ritual.usar(o)
+		"abrir_cepo":
+			lugares.abrir_cepo()
+		"lugar":
+			lugares.usar(o)
+		"robar", "sabotaje":
+			acecho.usar(o)
+		"refugio":
+			refugio.usar(o)
+		"victima":
+			victimas.usar(o)
 		"revolver":
 			armas.mirar_revolver()
 		"pieza", "dibujo", "escena", "recoger", "gas", "bolsillos":
@@ -952,6 +991,10 @@ func _acciones(delta: float) -> void:
 	armas.tick(delta)
 	trampas.tick(delta)
 	inventos.tick(delta)
+	lugares.tick(delta)
+	acecho.tick(delta)
+	refugio.tick(delta)
+	victimas.tick(delta)
 	bloqueos.tick(delta)
 	diario.boton(menu == null and not maya.escena)
 	var libre: bool = not preso and juego.historia.escondido.is_empty() and not maya.escena

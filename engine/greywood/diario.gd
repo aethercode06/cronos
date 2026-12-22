@@ -52,7 +52,7 @@ const PASOS := {
 const HECHOS := [["entrar", "Entrar en la casa de los Greywood"], ["retrato", "Dar con la llave del padre"], ["despacho", "Registrar el despacho"], ["torre", "Encontrar la llave de Maya en la torre"], ["maya", "Sacar a Maya"],
 	["contencion", "Conseguir algo que llevara la madre"], ["registros", "Leer el procedimiento del sello"], ["bajar", "Bajar a las cámaras"], ["sello", "Cerrar el sello"]]
 
-const PARA_QUE := {"fusible de 10": "para el cuadro del sótano", "fusible de 15": "para el cuadro del sótano", "llave del archivo": "abre el cajón del archivo, tercera planta", "cámara de Maya": "el flash ciega a Damian, echa a la madre y enseña lo que no se ve", "colgante de la madre": "lo llevaba ella: sirve de ofrenda", "llave del padre": "abre su despacho, junto al salón",
+const PARA_QUE := {"fusible de 10": "para el cuadro del sótano", "fusible de 15": "para el cuadro del sótano", "llave del archivo": "abre el cajón del archivo, tercera planta", "cámara de Maya": "el flash ciega a Damian, echa a la madre y enseña lo que no se ve", "colgante de la madre": "lo llevaba ella: sirve de ofrenda", "llave del cobertizo": "abre el cobertizo de Damian, al este de la casa", "llave del padre": "abre su despacho, junto al salón",
 	"llave de la torre": "abre la torre, en la tercera planta", "llave de Maya": "abre su puerta, segunda planta, pasillo este", "llave del candado": "abre el cuarto de Damian, segunda planta",
 	"llave oxidada": "abre una habitación cerrada de la tercera planta", "llave de la contención": "abre la puerta de hierro del sótano"}
 
@@ -202,7 +202,7 @@ func mostrar(p: String) -> void:
 	fila.offset_bottom = 68
 	fila.add_theme_constant_override("separation", 8)
 	_raiz.add_child(fila)
-	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["notas", "NOTAS"], ["trampas", "TRAMPAS"], ["cosas", "COSAS"]]:
+	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["notas", "NOTAS"], ["trampas", "TRAMPAS"], ["ellos", "ELLOS"], ["cosas", "COSAS"]]:
 		var b := _pest(q[1], q[0] == p)
 		b.pressed.connect(func(): nota = ""; trampa = ""; mostrar(q[0]))
 		fila.add_child(b)
@@ -229,6 +229,8 @@ func mostrar(p: String) -> void:
 			_notas()
 		"trampas":
 			_trampas()
+		"ellos":
+			_ellos()
 		"cosas":
 			_cosas()
 
@@ -439,6 +441,59 @@ func _trampas() -> void:
 	if inv.sabe.size() < GwInventos.ORDEN.size():
 		_txt(v, "Alguien probó más cosas aquí antes que tú. Quedan sus dibujos, y lo que dejaron por el suelo.", 15, Color(0.4, 0.3, 0.2))
 
+## Los que estuvieron antes, el refugio y lo que sabes de Damian. Todo esto se puede seguir o no.
+func _ellos() -> void:
+	var vi: GwVictimas = partida.victimas
+	var cols := HBoxContainer.new()
+	cols.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cols.add_theme_constant_override("separation", 34)
+	_cuerpo.add_child(cols)
+	var v := []
+	for i in 2:
+		var sc := ScrollContainer.new()
+		sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.size_flags_stretch_ratio = 1.25 if i == 0 else 1.0
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		cols.add_child(sc)
+		var b := VBoxContainer.new()
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_constant_override("separation", 6)
+		sc.add_child(b)
+		v.append(b)
+	var pardo := Color(0.4, 0.3, 0.2)
+	_txt(v[0], "Los que estuvieron antes", 17, pardo)
+	var nadie := true
+	for id in GwVictimas.ORDEN:
+		var e: Dictionary = GwVictimas.ELLOS[id]
+		var n := vi.cuantas(id)
+		if n == 0:
+			continue
+		nadie = false
+		_txt(v[0], "%s, que %s" % [String(e["n"]).capitalize(), e["quien"]], 18)
+		if vi.hecho(id):
+			_txt(v[0], "✓ Descansa. " + String(e["premio"]), 14, Color(0.2, 0.32, 0.16))
+		else:
+			_txt(v[0], "%d de %d · %s" % [n, (e["pasos"] as Array).size(), vi.siguiente(id) if vi.siguiente(id) != "" else "Falta el principio"], 14, ROJO)
+	if nadie:
+		_txt(v[0], "Todavía nada. Pero no eres el primero que entra aquí buscando a alguien.", 16)
+	elif GwVictimas.ORDEN.any(func(id): return vi.cuantas(id) == 0):
+		_txt(v[0], "Hay más. Dejaron cosas por la casa y por el bosque.", 14, pardo)
+	_txt(v[1], "Tu refugio", 17, pardo)
+	var re: GwRefugio = partida.refugio
+	if re.sabido:
+		var faltan := GwRefugio.MEJORAS.keys().filter(func(k): return not re.hecho.get(k, false))
+		_txt(v[1], "Los almacenes, tercera planta. " + re.frase_sospecha(), 15)
+		if not faltan.is_empty():
+			_txt(v[1], "Le falta: " + ", ".join(PackedStringArray(faltan.map(func(k): return "%s (%s)" % [String(GwRefugio.MEJORAS[k][0]).to_lower(), re._coste(GwRefugio.MEJORAS[k][1])]))) + ".", 14, ROJO)
+	else:
+		_txt(v[1], "Haría falta un sitio donde él no mire.", 15)
+	_txt(v[1], "Damian", 17, pardo)
+	var ni := partida.acecho.nivel()
+	for i in ni:
+		_txt(v[1], "· " + GwAcecho.DATOS[i], 15)
+	if ni < GwAcecho.DATOS.size():
+		_txt(v[1], "Si le miro sin que me vea, aprendo algo." if ni == 0 else "Aún hay más que aprender mirándole.", 14, pardo)
+
 func _nombre_pieza(k: String) -> String:
 	return {"cepo": "un cepo", "latas": "latas con cordel"}.get(k, "") if k in ["cepo", "latas"] else String(GwInventos.PIEZAS[k]["n"])
 
@@ -471,7 +526,7 @@ func _pon_mapa() -> void:
 				b.add_theme_stylebox_override(e, st)
 		b.pressed.connect(func(): planta = String(p[0]); mostrar("mapa"))
 		col.add_child(b)
-	_txt(col, "● tú\n— puerta\n▬ cerrada\n◎ adonde ir", 15, Color(0.3, 0.24, 0.17))
+	_txt(col, "● tú\n— puerta\n▬ cerrada\n◎ adonde ir\n⌂ refugio", 15, Color(0.3, 0.24, 0.17))
 	_mapa = Control.new()
 	_mapa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_mapa.offset_left = 165
@@ -557,6 +612,24 @@ func _dibujar() -> void:
 		var tp: Vector3 = t["p"]
 		if juego.damian and juego.damian._planta_de(tp.y + 0.3) == planta:
 			_mapa.draw_string(fuente, o + Vector2(tp.x, tp.z) * e + Vector2(-5, 6), "×", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ROJO)
+	# lo que sabes de él: su recorrido y, cuando hace ruido, dónde está
+	var dm: GwDamian = juego.damian
+	if dm and partida.acecho.nivel() >= 2 and dm.rutas.has(planta):
+		var ru: Array = dm.rutas[planta]
+		for i in ru.size() - 1:
+			_mapa.draw_dashed_line(o + Vector2(ru[i].x, ru[i].z) * e, o + Vector2(ru[i + 1].x, ru[i + 1].z) * e, Color(ROJO, 0.4), 2.0, 7.0)
+	if dm and dm.visible and dm.planta == planta and (partida.acecho.nivel() >= 3 and not dm.tarea.is_empty() or dm._t_cojo > 0.0 or partida.acecho.dormido):
+		var pd := o + Vector2(dm.global_position.x, dm.global_position.z) * e
+		_mapa.draw_circle(pd, 8.0, ROJO)
+		_mapa.draw_string(fuente, pd + Vector2(11, 6), "ÉL", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, ROJO)
+	# el plano de Abel: las piezas que quedan
+	if partida.victimas.plano():
+		for c in partida.inventos.cosas:
+			var pc: Vector3 = c["p"]
+			if dm and dm._planta_de(pc.y) == planta:
+				_mapa.draw_string(fuente, o + Vector2(pc.x, pc.z) * e + Vector2(-4, 6), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.2, 0.32, 0.16))
+	if partida.refugio.sabido and planta == "2":
+		_mapa.draw_string(fuente, o + Vector2(8.0, -3.0) * e, "⌂", HORIZONTAL_ALIGNMENT_CENTER, -1, 24, Color(0.2, 0.32, 0.16))
 	if meta != Vector2.INF:
 		var r := 15.0 + 4.0 * sin(_t * 3.0)
 		_mapa.draw_arc(meta, r, 0, TAU, 32, ROJO, 3.0, true)

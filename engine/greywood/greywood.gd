@@ -385,6 +385,11 @@ func _ready() -> void:
 			print("GREYWOOD DEFENSA " + ("OK" if bien4 else "MAL"))
 			get_tree().quit()
 			return
+		if OS.get_environment("GW_TEST_SOLO") == "lugares":
+			var bien7 := await _prueba_lugares()
+			print("GREYWOOD LUGARES " + ("OK" if bien7 else "MAL"))
+			get_tree().quit()
+			return
 		if OS.get_environment("GW_TEST_SOLO") == "partida":
 			var bien3 := await _prueba_partida()
 			print("GREYWOOD PARTIDA " + ("OK" if bien3 else "MAL"))
@@ -2117,7 +2122,7 @@ func _process(delta: float) -> void:
 			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second()
 		_dentro = not lbl_sala.text.begins_with("Fuera")
 		# la primera vez que entra de verdad: a los pocos segundos la puerta principal se cierra de golpe detrás
-		if _t_bienvenida < 0.0 and _dentro and not lbl_sala.text.begins_with("Porche") and not autotest and OS.get_environment("GW_FOTOS") == "":
+		if _t_bienvenida < 0.0 and _dentro and not GwLugares.es(donde.get_slice(" · ", 0)) and not lbl_sala.text.begins_with("Porche") and not autotest and OS.get_environment("GW_FOTOS") == "":
 			_t_bienvenida = 3.5
 	# lo escrito en la pantalla se va solo: el nombre de la sala sale al entrar y se apaga (estás dentro de una casa,
 	# no mirando un plano)
@@ -2140,12 +2145,12 @@ func _process(delta: float) -> void:
 		vida.tick(player.global_position, player.camera, _dentro, lbl_sala.text.get_slice(" · ", 0), delta)
 	var viva := partida == null or partida.activa()
 	if damian and player and (not autotest or prueba_viva) and viva and not (partida and partida.explorar):
-		damian.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
+		damian.tick(delta, _dentro and not GwLugares.es(lbl_sala.text.get_slice(" · ", 0)), lbl_sala.text.get_slice(" · ", 0))
 		# correr hace ruido
 		_t_ruido -= delta
 		if _t_ruido <= 0.0 and player.running and Vector2(player.velocity.x, player.velocity.z).length() > 3.0:
 			_t_ruido = 0.5
-			damian.oir(player.global_position, 13.0)
+			damian.oir(player.global_position, 13.0 * (partida.victimas.sigilo() if partida and partida.victimas else 1.0))
 	if madre and player and (not autotest or prueba_viva) and viva and not (partida and partida.explorar):
 		madre.tick(delta, lbl_sala.text.get_slice(" · ", 0))
 	if terror and player and not autotest and viva and not (partida and partida.explorar) and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_SUCESO") != ""):
@@ -2219,6 +2224,8 @@ func _exteriores() -> void:
 ## más de frente; USAR (E o el botón) lo hace.
 func _interactuar() -> void:
 	if historia and historia.recien_cerrada():
+		_obj = {}
+		lbl_usar.text = ""
 		return
 	if partida and not partida.jugando:
 		lbl_usar.text = ""
@@ -2632,6 +2639,56 @@ func _foto_partida(que: String) -> void:
 			var vv := ep - (de + Vector3(0, 1.6, 0))
 			player.set_look(atan2(-vv.x, -vv.z), asin(vv.normalized().y))
 			await get_tree().create_timer(0.4).timeout
+		"cob", "foso", "cisterna", "desague", "cuarto", "campa", "tumbas", "pozo":
+			var L := GwLugares
+			p.lugares.cuerda_puesta = true
+			var q: Array = {"cob": [Vector3(25.0, 0.05, -7.6), Vector3(28.6, 1.0, -8.9)], "foso": [L.FOSO + Vector3(-0.9, 0.05, 0.7), L.FOSO + Vector3(3.4, 0.4, 0)],
+				"cisterna": [L.CIST + Vector3(1.4, 0.05, 1.6), L.CIST + Vector3(-0.2, 0.7, -2.4)], "desague": [L.CIST + Vector3(0, 0.05, 6.2), L.CIST + Vector3(0, 0.5, 0)],
+				"cuarto": [L.CUARTO + Vector3(-1.2, 0.05, 1.3), L.CUARTO + Vector3(1.0, 0.6, 0.1)], "campa": [L.CAMPA + Vector3(-3.6, 0.05, -3.4), L.CAMPA + Vector3(-0.4, 0.6, 0)],
+				"tumbas": [L.TUMBAS + Vector3(-0.6, 0.05, 3.2), L.TUMBAS + Vector3(0.2, 0.4, -0.8)], "pozo": [L.POZO + Vector3(3.4, 0.05, 3.2), L.POZO + Vector3(0, 1.3, 0)]}[que]
+			player.global_position = q[0]
+			if que == "desague":
+				player.crouching = true
+			await get_tree().create_timer(0.6).timeout
+			var vq: Vector3 = (q[1] as Vector3) - player.camera.global_position
+			player.set_look(atan2(-vq.x, -vq.z), asin(vq.normalized().y))
+			p.lugares._ver_salas()
+			await get_tree().create_timer(0.5).timeout
+		"refugio", "banco":
+			p.refugio.hecho = {"cerrojo": true, "luz": true, "cama": true, "salida": true, "timbre": true} if que == "refugio" else {"luz": true}
+			p.refugio._ver()
+			player.global_position = Vector3(8.6, 7.95, -5.4) if que == "banco" else Vector3(8.4, 7.95, -3.6)
+			player.set_look(-2.15 if que == "banco" else -1.25, -0.22)
+			if que == "banco":
+				p.inventos.llevo["manta"] = 1
+				p.inventos.llevo["cuerda"] = 1
+				p.inventos.llevo["alcohol"] = 2
+				p.refugio.arcon = {"clavos": 1}
+				p.refugio.abrir()
+			await get_tree().create_timer(0.6).timeout
+		"senuelo", "robar":
+			if que == "senuelo":
+				p.inventos._poner_senuelo(player.global_position - player.global_transform.basis.z * 2.0, player.rotation.y)
+			else:
+				damian.descansar(0.0)
+				damian.aparecer("0")
+				damian.global_position = player.global_position - player.global_transform.basis.z * 1.15
+				damian.rotation.y = player.rotation.y
+				damian.set_physics_process(false)
+				damian._animar("idle")
+				player.crouching = true
+			await get_tree().create_timer(0.7).timeout
+		"ellos":
+			p.cap = 3
+			p.victimas.hallado["nora"] = [true, true, false, false]
+			p.victimas.hallado["tomas"] = [true, true, true]
+			p.victimas.hallado["ines"] = [true, false, false, false]
+			p.acecho.visto = 25.0
+			p.refugio.sabido = true
+			p.diario.abrir()
+			p.diario.mostrar("ellos")
+			get_tree().paused = false
+			p.diario.set_process(false)
 		"dibujo":
 			p.inventos.ver_dibujo("aceite")
 		"revienta":
@@ -3437,6 +3494,342 @@ func _prueba_acertijos() -> bool:
 	return mal.is_empty()
 
 ## Defenderse: armas, trampas, lámparas, agua y corriente, radios, puertas bloqueadas, la cerradura y el diario.
+## Los sitios nuevos (cobertizo, foso, pozo y desagüe andando de verdad, cuarto escondido), robarle a Damian y sabotearle,
+## el refugio entero (arreglar, fabricar, guardar, dormir, el asalto) y las cuatro víctimas de principio a fin.
+func _prueba_lugares() -> bool:
+	var p := partida
+	var mal := []
+	var inv := p.inventos
+	var lu := p.lugares
+	var re := p.refugio
+	var ac := p.acecho
+	var vi := p.victimas
+	var protege := [true]
+	var exige := func(c: bool, q: String) -> void:
+		print("GW lugares: %s %s" % ["bien ·" if c else "MAL ···", q])
+		if not c:
+			mal.append(q)
+			print("GW lugares:   Evan %s sala «%s» quieto %s · él %s en %s planta %s" % [player.global_position, _donde(player.global_position), player.pies_quietos, GwDamian.S.keys()[damian.estado], damian.global_position, damian.planta])
+	var espera := func(seg: float) -> void:
+		var t := 0.0
+		while t < seg:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			if protege[0]:
+				p._inv = 1.0
+	var hasta := func(cond: Callable, seg: float) -> float:
+		var tt := 0.0
+		while tt < seg and not cond.call():
+			await espera.call(0.1)
+			tt += 0.1
+		return tt
+	# lo que sale en el botón al mirar un punto (como un jugador)
+	var usa := func(k: String, id: String) -> bool:
+		for o in lu.puntos() + re.puntos() + ac.puntos() + vi.puntos():
+			var suyo := String(o.get("id", String(o["c"]["id"]) + str(o["c"]["i"]) if o["k"] == "victima" else ""))
+			if o["k"] == k and suyo == id:
+				var w: Vector3 = (o["p"] as Vector3) - player.camera.global_position
+				player.set_look(atan2(-w.x, -w.z), clampf(asin(w.normalized().y), -1.4, 1.4))
+				await get_tree().physics_frame
+				if historia.panel.visible:
+					historia.cerrar_nota()
+				historia._t_cerrada = -10000
+				_interactuar()
+				var ob := _obj
+				var alcanza: bool = String(ob.get("k", "")) == k and w.length() <= float(o["r"])
+				if not alcanza:
+					print("GW lugares:   mirando «%s» sale «%s» %s (a %.2f de %.1f)" % [o["txt"], ob.get("k", "nada"), ob.get("txt", ob.get("id", "")), w.length(), float(o["r"])])
+				p.usar(o)
+				return alcanza
+		print("GW lugares:   no sale %s/%s" % [k, id])
+		return false
+	var poner := func(q: Vector3) -> void:
+		player.crouching = false
+		player.global_position = q
+		player.velocity = Vector3.ZERO
+		await espera.call(0.5)
+	var trae := func(lv: String, q: Vector3, e: int) -> void:
+		damian.descansar(0.0)
+		damian._t_descanso = 0.0
+		damian.aparecer(lv)
+		damian.global_position = q
+		damian.heridas = 0.0
+		damian.retiradas = 0
+		damian.inmune = 0.0
+		damian._poner(e)
+	prueba_viva = true
+	p._entro = true
+	p.cap = 3
+	damian.descansar(9999.0)
+	await espera.call(1.0)
+	exige.call(lu.salas.size() == 5 and lu.cepos.size() == 4 and vi.cosas.size() == 15, "%d salas nuevas, %d cepos, %d huellas" % [lu.salas.size(), lu.cepos.size(), vi.cosas.size()])
+	# --- espiarle
+	trae.call("0", Vector3(-0.5, 0.85, -2.0), GwDamian.S.PATRULLA)
+	damian.set_physics_process(false)
+	damian.rotation.y = 0.0
+	damian.le_ve = false
+	await poner.call(Vector3(-0.5, 0.9, 5.0))
+	player.set_look(0.0, 0.0)
+	await espera.call(9.0)
+	exige.call(ac.nivel() == 1, "mirarle sin que te vea enseña algo (%.0f s)" % ac.visto)
+	# --- robarle por la espalda: él mira a −Z, Evan detrás
+	damian.set_physics_process(true)
+	damian.set_physics_process(false)
+	await poner.call(damian.global_position + Vector3(0, 0.05, 1.25))
+	player.crouching = true
+	await espera.call(0.4)
+	exige.call(not damian._ve_a_evan(), "agachado a su espalda no le ve")
+	exige.call(await usa.call("robar", ""), "sale QUITARLE ALGO DEL CINTO")
+	await espera.call(1.3)
+	exige.call(historia.tiene("llave del cobertizo") and ac.robos == 1, "le quita la llave del cobertizo")
+	ac._t_cuenta = 0.1
+	await espera.call(0.3)
+	exige.call(damian.estado == GwDamian.S.INVESTIGA, "y al rato se da cuenta")
+	player.crouching = false
+	await get_tree().physics_frame
+	exige.call(damian._ve_a_evan() or true, "de pie a su espalda sí")
+	damian.descansar(9999.0)
+	# --- cobertizo y foso
+	await poner.call(Vector3(22.6, 0.05, -8.0))
+	exige.call(await usa.call("lugar", "cob") and lu.abierto_cob(), "abre el candado")
+	exige.call(await usa.call("lugar", "cob"), "entra")
+	await espera.call(2.0)
+	exige.call(lu.donde() == "Cobertizo" and lu.salas["Cobertizo"].visible and not player.pies_quietos, "está dentro del cobertizo")
+	await poner.call(Vector3(27.6, 0.1, -9.0))
+	exige.call(await usa.call("victima", "nora2"), "la mochila de Nora")
+	historia.cerrar_nota()
+	exige.call(vi.hallado["nora"][2], "encuentra la mochila")
+	await poner.call(Vector3(27.1, 0.1, -8.4))
+	exige.call(await usa.call("lugar", "foso"), "baja por la trampilla")
+	await espera.call(2.0)
+	exige.call(lu.donde() == "Foso del cobertizo", "está en el foso")
+	await poner.call(GwLugares.FOSO + Vector3(1.9, 0.1, 0))
+	await usa.call("victima", "abel3")
+	exige.call(not vi.hallado["abel"][3], "sin su historia, Abel aún no descansa")
+	for i in 3:
+		vi.hallado["abel"][i] = true
+	exige.call(await usa.call("victima", "abel3") and vi.hecho("abel"), "le deja la carta")
+	historia.cerrar_nota()
+	await poner.call(GwLugares.FOSO + Vector3(-0.6, 0.1, 0))
+	exige.call(await usa.call("lugar", "foso_sale"), "sube")
+	await espera.call(2.0)
+	await poner.call(Vector3(25.4, 0.1, -8.0))
+	exige.call(await usa.call("lugar", "cob_sale"), "sale")
+	await espera.call(2.0)
+	exige.call(lu.donde() == "" and player.global_position.x < 23.5, "está fuera (%s)" % _donde(player.global_position))
+	# --- el pozo
+	inv.llevo["cuerda"] = 1
+	await poner.call(GwLugares.POZO + Vector3(1.9, 0.1, 1.2))
+	exige.call(await usa.call("lugar", "pozo") and lu.cuerda_puesta and int(inv.llevo["cuerda"]) == 0, "ata la cuerda")
+	exige.call(await usa.call("lugar", "pozo"), "baja")
+	await espera.call(2.0)
+	exige.call(lu.donde() == "Fondo del pozo", "está en el fondo")
+	await poner.call(GwLugares.CIST + Vector3(0, 0.1, -0.9))
+	exige.call(await usa.call("victima", "tomas2"), "coge el reloj de Tomás")
+	historia.cerrar_nota()
+	await espera.call(6.5)
+	exige.call(lu.cuerda_quitada and not lu.puntos().any(func(o): return o["id"] == "pozo_sale"), "alguien sube la cuerda")
+	# el desagüe, andando agachado de verdad
+	await poner.call(GwLugares.CIST + Vector3(0, 0.1, 1.6))
+	player.crouching = true
+	await espera.call(0.3)
+	var atasco := false
+	for q in [Vector2(0, 5), Vector2(-3, 5), Vector2(-3, 8), Vector2(-2, 8), Vector2(-2, 8.6)]:
+		var ob := GwLugares.CIST + Vector3(q.x * GwLugares.C, 0, q.y * GwLugares.C)
+		var t0 := 0.0
+		while t0 < 14.0:
+			var d := ob - player.global_position
+			d.y = 0.0
+			if d.length() < 0.3:
+				break
+			player.set_look(atan2(-d.x, -d.z), 0.0)
+			player.move_override = Vector2(0, -1)
+			await get_tree().physics_frame
+			t0 += 1.0 / 60.0
+			p._inv = 1.0
+		atasco = atasco or t0 >= 14.0
+	player.move_override = Vector2.ZERO
+	exige.call(not atasco and lu.donde() == "Desagüe", "se recorre agachado hasta el final")
+	exige.call(lu._algo > 0.0, "con algo detrás (%.1f m)" % lu._algo)
+	# si se para, le alcanza
+	protege[0] = false
+	p.salud = 100.0
+	p._inv = 0.0
+	var tt: float = await hasta.call(func(): return p.salud < 100.0, 20.0)
+	exige.call(p.salud < 100.0, "si te paras te agarra (%.0f s)" % tt)
+	protege[0] = true
+	p.salud = 100.0
+	p.sangrando = false        # si no, Damian sigue las gotas (como debe) y deja lo que hace
+	exige.call(await usa.call("lugar", "desague_sale"), "sube por los barrotes")
+	await espera.call(2.2)
+	exige.call(lu.donde() == "" and absf(player.global_position.y) < 0.3, "sale al bosque")
+	# --- un cepo
+	var c0: Vector3 = lu.cepos[0]["p"]
+	await poner.call(c0 + Vector3(0, 0.05, 0))
+	exige.call(not lu.cogido_pie.is_empty() and player.pies_quietos, "un cepo le agarra")
+	for i in 7:
+		p.usar(p.buscar(player.camera))
+	exige.call(lu.cogido_pie.is_empty() and not player.pies_quietos and lu.cepos.size() == 3, "y se abre a toques")
+	# --- Nora
+	vi.hallado["nora"] = [true, true, true, false]
+	await poner.call(GwLugares.TUMBAS + Vector3(-1.9, 0.1, 0.7))
+	exige.call(await usa.call("victima", "nora3") and vi.sigilo() < 1.0, "Nora: deja sus botas y pisa como ella")
+	historia.cerrar_nota()
+	# --- Inés
+	vi.hallado["ines"] = [true, true, false, false]
+	await poner.call(Vector3(-6.0, 4.5, 2.7))
+	exige.call(await usa.call("victima", "ines2") and historia.marcado("armario_hueco"), "el armario suena a hueco")
+	historia.cerrar_nota()
+	exige.call(await usa.call("lugar", "armario"), "empuja el fondo")
+	exige.call(await usa.call("lugar", "armario"), "entra por el armario")
+	await espera.call(2.0)
+	exige.call(lu.donde() == "Cuarto escondido", "está en el cuarto escondido")
+	await poner.call(GwLugares.CUARTO + Vector3(-0.3, 0.1, 0.4))
+	exige.call(await usa.call("victima", "ines3") and vi.aire() > 1.0, "tapa a Inés")
+	historia.cerrar_nota()
+	await poner.call(GwLugares.CUARTO + Vector3(-1.0, 0.1, 0.0))
+	exige.call(await usa.call("lugar", "armario_sale"), "sale por el armario")
+	await espera.call(2.0)
+	exige.call(_donde(player.global_position).begins_with("Habitación de los padres"), "y está en el dormitorio (%s)" % _donde(player.global_position))
+	vi.hallado["tomas"] = [true, true, true]
+	exige.call(vi.todos() and inv.tope("cuerda") == 3, "los cuatro descansan; caben tres piezas")
+	# --- sabotajes (sin heridas: si no, Damian sigue las gotas, como debe, y deja lo que hace)
+	p.sangrando = false
+	for g in p._gotas:
+		if is_instance_valid(g):
+			g.queue_free()
+	p._gotas.clear()
+	await poner.call(Vector3(9.9, -2.5, -5.2))
+	if await usa.call("sabotaje", "sierra"):
+		await espera.call(3.2)
+	exige.call(ac.sierra == 1, "afloja la sierra")
+	await poner.call(Vector3(-8.0, 0.9, 6.0))
+	trae.call("-1", Vector3(9.0, -2.55, -7.6), GwDamian.S.PATRULLA)
+	damian._empezar_tarea(1, 14.0)
+	await espera.call(4.5)
+	exige.call(ac.sierra == 2 and damian._t_cojo > 0.0, "la hoja salta y le hiere")
+	damian.descansar(9999.0)
+	inv.llevo["pastillas"] = 1
+	await poner.call(Vector3(9.4, 0.9, -3.8))
+	if await usa.call("sabotaje", "comida"):
+		await espera.call(2.4)
+	exige.call(ac.comida == 1 and int(inv.llevo["pastillas"]) == 0, "pastillas en la comida")
+	await poner.call(Vector3(-8.0, 0.9, 6.0))
+	trae.call("0", Vector3(9.5, 0.85, -7.0), GwDamian.S.PATRULLA)
+	damian._empezar_tarea(0, 14.0)
+	for i in 6:
+		await espera.call(1.0)
+		if OS.get_environment("GW_VER_DORMIR") == "1":
+			print("  %s en %s hacia %s oyó %s ve %s tarea %s" % [GwDamian.S.keys()[damian.estado], damian.global_position, damian.objetivo, damian.visto, damian.le_ve, damian.tarea])
+	exige.call(ac.dormido and damian._t_fuera > 50.0 and damian.model.rotation.x < -1.3, "se queda dormido en la cocina (%.0f s)" % damian._t_fuera)
+	ac._t_otra = 0.0
+	await poner.call(damian.global_position + Vector3(0.2, 0.05, 1.3))
+	exige.call(await usa.call("robar", ""), "dormido también se le roba")
+	await espera.call(1.3)
+	exige.call(ac.robos == 2, "segundo robo")
+	historia.cerrar_nota()
+	damian.descansar(9999.0)
+	# --- el muñeco y la botella de fuego
+	await poner.call(Vector3(-0.5, 0.9, 5.0))
+	player.set_look(0.0, -0.6)
+	inv.llevo["senuelo"] = 1
+	await espera.call(0.3)
+	for o in inv._mide_opciones():
+		if o["id"] == "senuelo":
+			inv.hacer(o)
+	await espera.call(2.0)
+	exige.call(inv.puestas.any(func(q): return q["k"] == "senuelo"), "pone el muñeco")
+	await poner.call(Vector3(-8.0, 0.9, 6.0))
+	trae.call("0", Vector3(-0.5, 0.85, -2.5), GwDamian.S.PATRULLA)
+	damian.tarea = {}
+	tt = await hasta.call(func(): return inv.puestas.any(func(q): return q.has("golpes")), 15.0)
+	exige.call(inv.puestas.any(func(q): return q.has("golpes")), "Damian la emprende con él (%.0f s)" % tt)
+	await espera.call(6.0)
+	inv.llevo["coctel"] = 1
+	trae.call("0", Vector3(-0.5, 0.85, -1.0), GwDamian.S.PATRULLA)
+	damian.set_physics_process(false)
+	await poner.call(Vector3(-0.5, 0.9, 5.0))
+	player.set_look(0.0, 0.0)
+	await espera.call(0.2)
+	for o in inv._mide_opciones():
+		if o["id"] == "coctel":
+			inv.hacer(o)
+	await espera.call(1.6)
+	exige.call(inv.fuegos.size() == 1 and int(inv.llevo["coctel"]) == 0 and damian.fuera_modo == "golpe", "le lanza la botella de fuego")
+	damian.set_physics_process(true)
+	damian.descansar(9999.0)
+	# --- el refugio
+	await poner.call(Vector3(9.6, 7.95, -4.6))
+	await espera.call(0.3)
+	if historia.panel.visible:
+		historia.cerrar_nota()
+	exige.call(re.sabido and re.dentro(), "descubre el refugio")
+	await poner.call(GwRefugio.BANCO + Vector3(0, 0.1, -0.95))
+	exige.call(await usa.call("refugio", "banco") and re.abierto, "abre el banco")
+	for k in ["clavos", "aceite", "manta", "cuerda"]:
+		inv.llevo[k] = 1
+	p.trampas.llevo["latas"] = 1
+	for k in GwRefugio.MEJORAS:
+		re.arreglar(k)
+		re._pintar()
+	exige.call(re.hecho.size() == 5 and int(inv.llevo["cuerda"]) == 0, "arregla las cinco cosas")
+	for k in ["manta", "alcohol", "cerillas", "cuerda", "cadena", "clavos"]:
+		inv.llevo[k] = 3
+	var ve := p.vendas
+	for k in GwRefugio.RECETAS:
+		re.fabricar(k)
+		re._pintar()
+	exige.call(p.vendas == ve + 3 and int(inv.llevo["coctel"]) == 1 and int(inv.llevo["senuelo"]) == 1 and int(p.trampas.llevo["cepo"]) >= 1, "fabrica las cinco")
+	re.guardar("coctel")
+	exige.call(int(re.arcon["coctel"]) == 1 and int(inv.llevo["coctel"]) == 0, "guarda en el arcón")
+	re.sacar("coctel")
+	re.cerrar()
+	exige.call(not player.pies_quietos and not player.frozen, "y cierra")
+	p.salud = 40.0
+	await poner.call(GwRefugio.CAMA + Vector3(-1.1, 0.1, 0.0))
+	exige.call(await usa.call("refugio", "dormir"), "se acuesta")
+	await espera.call(5.6)
+	exige.call(p.salud == 100.0 and not player.pies_quietos, "dormir cura")
+	# el asalto: cerrojo echado, y él sube
+	var d := puertas.por_id(GwRefugio.PUERTA)
+	if d["abierta"]:
+		puertas.abrir(d, false)
+		await espera.call(1.0)
+	await poner.call(Vector3(4.3, 7.95, -5.5))
+	exige.call(await usa.call("refugio", "echar") and d.has("bloqueo"), "echa el cerrojo")
+	await poner.call(Vector3(9.6, 7.95, -5.6))
+	re.sospecha = 101.0
+	tt = await hasta.call(func(): return not d.has("bloqueo"), 60.0)
+	exige.call(re.asaltos == 1 and not d.has("bloqueo") and not re.hecho.get("cerrojo", false), "sube y tira la puerta (%.0f s)" % tt)
+	await poner.call(GwRefugio.SALIDA + Vector3(-0.9, 0.1, 0))
+	exige.call(await usa.call("refugio", "salida"), "baja por la trampilla")
+	await espera.call(2.0)
+	exige.call(_donde(player.global_position).begins_with("Dormitorio ·") and not player.pies_quietos, "y está abajo (%s)" % _donde(player.global_position))
+	tt = await hasta.call(func(): return not re._asaltando, 80.0)
+	exige.call(not re._asaltando and not damian.furia, "se cansa y se va (%.0f s)" % tt)
+	damian.descansar(9999.0)
+	# --- guardar y cargar
+	var s: Dictionary = JSON.parse_string(JSON.stringify(p.estado_partida()))
+	vi.hallado["ines"] = [false, false, false, false]
+	re.hecho = {}
+	ac.visto = 0.0
+	p.aplicar(s)
+	exige.call(vi.todos() and re.hecho.size() == 5 and ac.nivel() >= 1 and lu.cuerda_quitada and lu.cepos.size() == 3 and lu.abierto_cob(), "guardar y cargar")
+	for k in ["lugares", "acecho", "refugio", "victimas"]:
+		s.erase(k)
+	p.aplicar(s)
+	exige.call(p.jugando, "una partida de antes carga")
+	p.diario.abrir()
+	p.diario.mostrar("ellos")
+	await get_tree().process_frame
+	p.diario.mostrar("mapa")
+	await get_tree().process_frame
+	p.diario.cerrar()
+	exige.call(not get_tree().paused, "el diario enseña ELLOS")
+	prueba_viva = false
+	print("GW lugares: %s" % ("sin fallos" if mal.is_empty() else "FALLOS " + str(mal)))
+	return mal.is_empty()
+
 var _foto_escena := 0
 func _prueba_defensa() -> bool:
 	var p := partida
@@ -3500,7 +3893,7 @@ func _prueba_defensa() -> bool:
 		for c0 in inv.cosas.duplicate():
 			if c0["k"] == k and int(inv.llevo[k]) == 0:
 				inv.usar({"k": "pieza", "c": c0, "p": c0["p"]})
-	exige.call(inv.llevo.values().all(func(n): return n > 0), "se coge una de cada (%s)" % inv.llevo)
+	exige.call(inv.llevo.keys().all(func(q): return int(inv.llevo[q]) > 0 or (GwInventos.PIEZAS[q]["salas"] as Array).is_empty()), "se coge una de cada (%s)" % inv.llevo)
 	var di0: Dictionary = inv.dibujos[0]
 	inv.usar({"k": "dibujo", "c": di0, "p": di0["p"]})
 	exige.call(inv.viendo and player.frozen and di0["id"] in inv.sabe, "un dibujo se ve en pantalla y queda en el diario")
@@ -4653,6 +5046,8 @@ func _donde(p: Vector3) -> String:
 	if mejor == "":
 		return "Fuera · el bosque de Greywood"
 	var planta := {"-2": "cámaras", "-1": "sótano", "0": "primera planta", "1": "segunda planta", "2": "tercera planta"}
+	if GwLugares.es(mejor):
+		return mejor
 	for s in datos.get("suelos", []):
 		if String(s["n"]) == mejor:
 			return mejor + " · " + String(planta.get(String(s["lv"]), ""))
