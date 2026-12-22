@@ -1,10 +1,6 @@
 [
- {
-  "nombre": "gw_dm_delantal",
-  "w": 768,
-  "h": 1344,
-  "seed": 2706,
-  "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "full body photorealistic photograph of a tall broad strong man standing, front view, whole figure from head to boots, wearing a crude full face mask stitched together from many mismatched irregular scraps of old cream leather with big rough dark stitches and faded red stains, very long messy greasy dark hair, dirty black heavy leather butcher apron over a dark long sleeved shirt with rolled sleeves, dark worn trousers, heavy old muddy boots, arms slightly away from the body, horror film costume test, plain light grey background, soft even studio lighting, sharp focus, single person"
- }
+ {"nombre": "gw_cena_1", "w": 1024, "h": 1024, "seed": 1407, "space": "black-forest-labs/FLUX.1-schnell",
+  "prompt": "old instant film photograph taken with harsh direct flash, exactly five friends in their late twenties sitting around a long old wooden dinner table with candles and plates of stew in a dark decaying mansion dining room at night, three men and two women, wet hair and rain jackets, the four others look down at their plates eating, one dark haired woman in the middle stares straight at the camera with a sad serious face, a dark empty doorway behind them, faded colors, vignette, grain, candid, realistic"},
+ {"nombre": "gw_cena_2", "w": 1024, "h": 1024, "seed": 2207, "space": "black-forest-labs/FLUX.1-schnell",
+  "prompt": "amateur flash polaroid photo, five adults friends eating dinner by candlelight at one side of a long table in an old dark house, faces lit by hard camera flash, black background, one young woman with dark hair in the center not eating and looking directly into the lens, the others smiling and holding spoons, soup bowls, red wine, damp clothes, faded film, realistic, unsettling"}
 ]
