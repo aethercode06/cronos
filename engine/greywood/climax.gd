@@ -70,7 +70,9 @@ func empezar_encierro() -> void:
 	_t_ruido = 4.0
 	_t_llama = 14.0
 	partida.trampas.llevo["cepo"] = mini(2, int(partida.trampas.llevo["cepo"]) + 1)
-	partida.armas.balas += 2
+	partida.inventos.llevo["cuerda"] = mini(2, int(partida.inventos.llevo["cuerda"]) + 1)
+	partida.inventos.llevo["alcohol"] = mini(2, int(partida.inventos.llevo["alcohol"]) + 1)
+	partida.inventos.llevo["cerillas"] = mini(6, int(partida.inventos.llevo["cerillas"]) + 2)
 	partida.vendas += 1
 	for d in juego.puertas.puertas:
 		if d.get("exterior", false) and not String(d["k"]) in ["secreta", "cerrada"]:
@@ -87,7 +89,7 @@ func empezar_encierro() -> void:
 	partida.vibrar(400, 0.9)
 	if juego.evan:
 		juego.evan.asustar(1.0)
-	juego.aviso("Las tres. Se va la luz y todas las puertas de fuera se cierran a la vez. En el cajón había también dos balas, una venda y un cepo.")
+	juego.aviso("Las tres. Se va la luz y todas las puertas de fuera se cierran a la vez. En el cajón había también una cuerda, alcohol, cerillas, una venda y un cepo.")
 	partida.consejo("encierro", "Aguanta hasta que den las cuatro. Bloquea las puertas con muebles, pon trampas, escóndete, cambia de sitio.")
 	var dm := _damian()
 	if dm:
@@ -246,7 +248,7 @@ func _furia() -> void:
 	juego.player.shake(4.0)
 	juego.player.stamina = 9.0
 	partida.vibrar(600, 1.0)
-	juego.aviso("Nada va a pararle ya. Ni un hacha, ni una bala. ¡Corre! Algo más grande… la caldera.")
+	juego.aviso("Nada va a pararle ya. Ni las trampas, ni la luz. ¡Corre! Algo más grande… la caldera.")
 
 func _temblor(delta: float) -> void:
 	_t_temblor -= delta
@@ -313,7 +315,7 @@ func _cuadro(m: Material) -> QuadMesh:
 
 func puntos() -> Array:
 	if fase == F.HUYE:
-		return [{"k": "valvula", "p": CALDERA, "txt": "CERRAR LA VÁLVULA", "r": 2.6, "peso": 0.3}]
+		return [{"k": "valvula", "p": CALDERA, "txt": "CERRAR LA VÁLVULA", "r": 3.0, "peso": 0.3}]
 	return []
 
 func valvula() -> void:
@@ -400,8 +402,12 @@ func _revienta(dd: float) -> void:
 	juego.aviso("La caldera se lo lleva por delante. Y el fuego sube. ¡La trampilla del almacén da fuera!")
 
 func _fuego(p: Vector3) -> void:
+	_fuegos.append(fabricar_fuego(self, p))
+
+## Un fuego de leña de casa (llamas, humo, brasas y su luz); también lo usa inventos.gd.
+func fabricar_fuego(padre: Node3D, p: Vector3, con_lena := true) -> Dictionary:
 	var n := Node3D.new()
-	add_child(n)
+	padre.add_child(n)
 	n.global_position = p
 	for x in [[Color(1.5, 1.4, 1.2, 1.0), 14, 0.85, 0.9, true, 2.3], [Color(0.07, 0.06, 0.055, 0.42), 12, 2.4, 1.4, false, 3.0]]:
 		var c := CPUParticles3D.new()
@@ -444,6 +450,8 @@ func _fuego(p: Vector3) -> void:
 		n.add_child(c)
 		if not x[4]:
 			c.position.y = 1.1
+	if not con_lena:
+		return {"n": n, "p": p, "luz": _luz_fuego(n)}
 	var le: Node3D = (load("res://zarek/kit/monton_carbon.glb") as PackedScene).instantiate()
 	n.add_child(le)
 	var cl := GwPuertas._caja(le)
@@ -458,6 +466,9 @@ func _fuego(p: Vector3) -> void:
 	brasa.emission_energy_multiplier = 0.12
 	for mi in le.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).material_override = brasa
+	return {"n": n, "p": p, "luz": _luz_fuego(n)}
+
+func _luz_fuego(n: Node3D) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.45, 0.16)
 	l.omni_range = 6.5
@@ -465,7 +476,7 @@ func _fuego(p: Vector3) -> void:
 	l.shadow_enabled = false
 	l.position.y = 0.8
 	n.add_child(l)
-	_fuegos.append({"n": n, "p": p, "luz": l})
+	return l
 
 func _arde_tick(delta: float) -> void:
 	var pj: Vector3 = juego.player.global_position

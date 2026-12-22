@@ -198,6 +198,8 @@ func mueble_para(d: Dictionary) -> Dictionary:
 	var mejor := {}
 	var bs := -INF
 	for par in juego.interior.piezas_nodos:
+		if not is_instance_valid(par[0]):     # algo que se ha roto
+			continue
 		var n: Node3D = par[0]
 		var p: Dictionary = par[1]
 		if not is_instance_valid(n) or not n.is_visible_in_tree() or String(p.get("sala", "")) != sala or n.has_meta("bloquea"):
@@ -228,6 +230,8 @@ func _con_cosas(n: Node3D, ab: AABB) -> bool:
 			if q.x > ab.position.x - 0.05 and q.x < ab.end.x + 0.05 and q.z > ab.position.z - 0.05 and q.z < ab.end.z + 0.05 and q.y > ab.position.y + 0.2 and q.y < ab.end.y + 0.3:
 				return true
 	for par in juego.interior.piezas_nodos:
+		if not is_instance_valid(par[0]):
+			continue
 		var m: Node3D = par[0]
 		if m == n or not is_instance_valid(m):
 			continue

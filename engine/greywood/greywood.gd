@@ -1918,7 +1918,7 @@ func _miedo_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- jugador, linterna y controles
 func _inputs() -> void:
-	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R], "aliento": [KEY_SPACE], "curar": [KEY_H], "flash": [KEY_V], "atacar": [KEY_G], "extra": [KEY_X], "poner": [KEY_T], "cambiar": [KEY_1]}
+	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R], "aliento": [KEY_SPACE], "curar": [KEY_H], "flash": [KEY_V], "extra": [KEY_X], "poner": [KEY_T], "cambiar": [KEY_1]}
 	for a in map:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
@@ -1981,13 +1981,13 @@ func _jugador() -> void:
 	touch.buttons = [["linterna", "LUZ", Vector2(-150, -175), 80.0], ["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
 		["usar", "USAR", Vector2(-320, -150), 70.0], ["lanzar", "LANZAR", Vector2(-320, -300), 58.0],
 		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0], ["aliento", "AGUANTAR", Vector2(-320, -300), 74.0],
-		["curar", "VENDAR", Vector2(-250, -420), 46.0], ["flash", "FLASH", Vector2(-120, -455), 46.0], ["atacar", "ATACAR", Vector2(-480, -140), 66.0],
-		["extra", "BLOQUEAR", Vector2(-320, -300), 60.0], ["poner", "PONER", Vector2(-470, -290), 54.0], ["cambiar", "CAMBIAR", Vector2(-370, -430), 44.0]]
+		["curar", "VENDAR", Vector2(-250, -420), 46.0], ["flash", "FLASH", Vector2(-120, -455), 46.0], 
+		["extra", "BLOQUEAR", Vector2(-320, -300), 60.0], ["poner", "PONER", Vector2(-470, -290), 54.0], ["cambiar", "OTRA", Vector2(-370, -430), 44.0]]
 	add_child(touch)
 	touch.set_visible_button("usar", false)
 	touch.set_visible_button("lanzar", false)
 	touch.set_visible_button("examinar", false)
-	for b in ["aliento", "curar", "flash", "atacar", "extra", "poner", "cambiar"]:
+	for b in ["aliento", "curar", "flash", "extra", "poner", "cambiar"]:
 		touch.set_visible_button(b, false)
 
 func _ui() -> void:
@@ -2552,28 +2552,91 @@ func _foto_partida(que: String) -> void:
 			p._menu_nuevo(GwPartida.FINALES["sello"][0], GwPartida.FINALES["sello"][1], "Tiempo 74:12 · te capturó 2 veces · recuerdos 7 de 12 · finales 2 de 4")
 			p._boton("JUGAR OTRA VEZ", func(): pass)
 			p._boton("SALIR AL TÍTULO", func(): pass)
-		"hacha", "machete", "revolver", "tiro", "tajo":
-			p.cap = 3
-			var k: String = {"tiro": "revolver", "tajo": "hacha"}.get(que, que)
-			for c in p.armas.cosas.duplicate():
-				if c["k"] == k:
-					p.armas.coger(c)
-			if k == "revolver":
-				p.armas.revolver = true
-				p.armas.balas = 3
-			await get_tree().create_timer(0.8).timeout
-			if que in ["tiro", "tajo"]:
-				damian.planta = "0"
-				damian.visible = true
-				damian.global_position = player.global_position - player.global_transform.basis.z * (2.6 if que == "tiro" else 1.7)
-				damian.global_position.y = player.global_position.y
+		"aceite", "aceite_cae":
+			# en lo alto de la escalera principal, con el aceite puesto; y Damian rodando
+			var inv := p.inventos
+			inv._poner_aceite(0, 5.2)
+			var pa := damian.punto(0, 6.6) if que == "aceite" else Vector3(-1.2, 0.85, 4.6)
+			var pb := damian.punto(0, 5.0 if que == "aceite" else 1.6)
+			player.global_position = pa + Vector3(0, 0.05, 0)
+			player.set_look(atan2(-(pb.x - pa.x), -(pb.z - pa.z)), -0.62 if que == "aceite" else 0.0)
+			if que == "aceite_cae":
+				damian.descansar(0.0)
+				damian.aparecer("0")
+				damian._esc = {"k": 0, "s": 5.0, "dir": 1.0, "tras": GwDamian.S.PERSIGUE}
+				damian._poner(GwDamian.S.PERSIGUE)
+				damian.global_position = damian.punto(0, 5.0)
 				damian.rotation.y = player.rotation.y + PI
-				damian._cur = ""
-				damian._animar("attack")
-				player.stamina = 6.0
-				p.armas.atacar()
-				for i in 2 if que == "tiro" else 6:
-					await get_tree().process_frame
+				damian.rodar()
+				await get_tree().create_timer(0.75).timeout
+		"armario", "armario_cae":
+			var inv := p.inventos
+			var ar: Dictionary = inv.armarios[int(OS.get_environment("GW_ARMARIO"))] if OS.get_environment("GW_ARMARIO") != "" else inv.armarios[0]
+			inv._atar(ar)
+			var f: Vector3 = ar["f"]
+			player.global_position = (ar["c"] as Vector3) + f * 2.9 + inv._lado(ar) * 1.5 + Vector3(0, 0.03, 0)
+			var hv := (ar["c"] as Vector3) + f * 0.6 - player.global_position
+			player.set_look(atan2(-hv.x, -hv.z), -0.22)
+			if que == "armario_cae":
+				inv._tirar(ar)
+				await get_tree().create_timer(1.1).timeout
+		"clavos", "fuego", "fuego_damian", "cadena":
+			var inv := p.inventos
+			for d in puertas.puertas:
+				if String(d["id"]) != "0:1:-5":
+					continue
+				var cc := Vector3(float(d["m"][0]), float(d["y0"]), float(d["m"][1]))
+				if que == "cadena":
+					if d["abierta"]:
+						puertas.abrir(d, false)
+						await get_tree().create_timer(1.2).timeout
+					inv.llevo["cadena"] = 1
+					inv._encadenar(d)
+				else:
+					if not d["abierta"]:
+						puertas.abrir(d, true, player.global_position)
+						await get_tree().create_timer(1.0).timeout
+					if que == "clavos":
+						inv._poner_clavos(cc, Vector3(float(d["u"][0]), 0, float(d["u"][1])), float(d["w"]), false)
+					else:
+						inv.prender(cc, 60.0)
+						if que == "fuego_damian":
+							damian.descansar(0.0)
+							damian.aparecer("0")
+							damian.global_position = Vector3(cc.x, 0.85, cc.z - 1.7)
+							damian.rotation.y = PI
+							damian.set_physics_process(false)
+							damian._cur = ""
+							damian._animar("buscar")
+						await get_tree().create_timer(1.4).timeout
+				break
+		"piezas":
+			# todas juntas, para verlas de cerca
+			var i := 0
+			var base := player.global_position - player.global_transform.basis.z * 1.25
+			for k in GwInventos.PIEZAS:
+				var n := p.inventos._modelo(String(k))
+				p.inventos.add_child(n)
+				n.global_position = base + player.global_transform.basis.x * (-1.05 + 0.35 * i) - player.global_transform.basis.z * (0.3 if k == "clavos" else 0.0) + Vector3(0, 0.01, 0)
+				n.rotation.y = player.rotation.y + 0.4
+				i += 1
+			player.set_look(player.rotation.y, -0.75)
+			player.crouching = true
+			await get_tree().create_timer(0.8).timeout
+		"escena":
+			_foto_escena += 1
+			var es: Dictionary = p.inventos.escenas[_foto_escena % 3]
+			var ep: Vector3 = es["p"]
+			player.global_position = ep + Vector3(float(["0.6", "-1.0", "-0.9"][_foto_escena % 3]), 0.0, float(["1.7", "1.0", "0.9"][_foto_escena % 3]))
+			var de := player.global_position
+			var vv := ep - (de + Vector3(0, 1.6, 0))
+			player.set_look(atan2(-vv.x, -vv.z), asin(vv.normalized().y))
+			await get_tree().create_timer(0.4).timeout
+		"dibujo":
+			p.inventos.ver_dibujo("aceite")
+		"revienta":
+			p.inventos._revienta()
+			await get_tree().create_timer(0.9).timeout
 		"caido":
 			damian.descansar(0.0)
 			damian.aparecer("0")
@@ -2647,15 +2710,19 @@ func _foto_partida(que: String) -> void:
 						p.bloqueos.bloquear(d, m)
 						await get_tree().create_timer(1.6).timeout
 					break
-		"mision", "mapa", "notas", "cosas":
+		"mision", "mapa", "notas", "cosas", "trampas", "trampa":
 			p.cap = 3
 			p._entro = true
 			for x in ["Vestíbulo", "Salón principal", "Cocina", "Comedor", "Pasillo trasero", "Biblioteca"]:
 				p.diario.visitadas["0|" + x] = true
 			historia._dar("llave de la torre")
 			p.vendas = 2
+			p.inventos.sabe = ["latas", "aceite", "clavos", "cuerda", "agua"]
+			p.inventos.llevo["aceite"] = 1
+			p.inventos.vistas = {"cuerda": ["Biblioteca"]}
 			p.diario.abrir()
-			p.diario.mostrar(que)
+			p.diario.trampa = "cuerda" if que == "trampa" else ""
+			p.diario.mostrar("trampas" if que == "trampa" else que)
 			get_tree().paused = false
 			p.diario.set_process(false)
 			for i in 3:
@@ -2810,6 +2877,8 @@ func _vivir(seg: float) -> void:
 		var d := get_physics_process_delta_time()
 		t += d
 		t_sitio -= d
+		if partida:
+			partida._inv = 1.0       # no huye ni se esconde: que no acabe la partida a los dos minutos
 		var n: int = (terror.hechos.size() if terror else 0) + (entidad.hechos.size() if entidad else 0) + (madre.apariciones if madre else 0) + (entidad.visitas if entidad else 0)
 		if damian and damian.visible and damian.global_position.distance_to(player.global_position) < 14.0:
 			dam += d
@@ -3368,18 +3437,23 @@ func _prueba_acertijos() -> bool:
 	return mal.is_empty()
 
 ## Defenderse: armas, trampas, lámparas, agua y corriente, radios, puertas bloqueadas, la cerradura y el diario.
+var _foto_escena := 0
 func _prueba_defensa() -> bool:
 	var p := partida
+	var invencible := [true]
 	var mal := []
 	var exige := func(c: bool, q: String) -> void:
 		print("GW defensa: %s %s" % ["bien ·" if c else "MAL ···", q])
 		if not c:
 			mal.append(q)
+			print("GW defensa:   él %s en %s (planta %s, modo %s, cojo %.0f, inmune %.1f, esc %s) · Evan %s salud %.0f preso %s · fuegos %d" % [GwDamian.S.keys()[damian.estado], damian.global_position, damian.planta, damian.fuera_modo, damian._t_cojo, damian.inmune, damian._esc, player.global_position, p.salud, p.preso, p.inventos.fuegos.size()])
 	var espera := func(seg: float) -> void:
 		var t := 0.0
 		while t < seg:
 			await get_tree().physics_frame
 			t += 1.0 / 60.0
+			if invencible[0]:
+				p._inv = 1.0
 	var poner := func(q: Vector3, yaw := 0.0, pitch := 0.0) -> void:
 		player.global_position = q
 		player.velocity = Vector3.ZERO
@@ -3400,51 +3474,178 @@ func _prueba_defensa() -> bool:
 	await espera.call(1.0)
 	var a := p.armas
 	var t := p.trampas
-	exige.call(a.cosas.size() >= 5, "%d armas y balas por la casa" % a.cosas.size())
-	exige.call(t.cosas.size() >= 8 and t.lamparas.size() == 3 and t.aguas.size() == 2 and t.radios.size() == 3, "%d trampas por coger, %d lámparas, %d charcos, %d radios" % [t.cosas.size(), t.lamparas.size(), t.aguas.size(), t.radios.size()])
-	var saca := func(k: String) -> bool:
-		for c in a.cosas:
-			if c["k"] == k:
-				a.coger(c)
-				return true
+	var inv := p.inventos
+	exige.call(inv.cosas.size() >= 20 and inv.dibujos.size() == 5 and inv.escenas.size() == 3 and inv.armarios.size() >= 4 and inv._estufa != Vector3.INF, "%d piezas, %d dibujos, %d escenas, %d armarios que se tiran" % [inv.cosas.size(), inv.dibujos.size(), inv.escenas.size(), inv.armarios.size()])
+	exige.call(not touch.buttons.any(func(q): return q[0] == "atacar") and a.puntos().size() == 1, "Evan no lleva armas; el revólver solo se mira")
+	exige.call(t.cosas.size() >= 8 and t.lamparas.size() == 3 and t.aguas.size() == 2 and t.radios.size() == 4, "%d trampas por coger, %d lámparas, %d charcos, %d radios" % [t.cosas.size(), t.lamparas.size(), t.aguas.size(), t.radios.size()])
+	# elige una opción de las que salen aquí y la prepara hasta el final
+	var prepara := func(id: String) -> bool:
+		await espera.call(0.35)
+		var ops := inv._mide_opciones()
+		for o in ops:
+			if o["id"] == id:
+				inv.hacer(o)
+				await espera.call(float(o["t"]) + 0.4)
+				return inv.armando.is_empty()
+		print("GW defensa: aquí no sale «%s», sale %s" % [id, ops.map(func(o): return o["id"])])
 		return false
-	# --- golpear hasta que se retira
-	exige.call(saca.call("hacha") and a.saca == "hacha", "coge el hacha")
-	poner.call(Vector3(-0.5, 0.9, 4.0), 0.0)
-	trae.call("0", Vector3(-0.5, 0.85, 2.5), GwDamian.S.PERSIGUE)
-	damian.rotation.y = PI
-	var dados := 0
-	var t0 := 0.0
-	while t0 < 45.0 and damian.estado != GwDamian.S.RETIRA:
-		await espera.call(0.1)
-		t0 += 0.1
+	var hasta := func(cond: Callable, seg: float) -> float:
+		var tt := 0.0
+		while tt < seg and not cond.call():
+			await espera.call(0.1)
+			tt += 0.1
+		return tt
+	# --- coger piezas, dibujos y mirar lo que enseña la casa
+	for k in GwInventos.PIEZAS:
+		for c0 in inv.cosas.duplicate():
+			if c0["k"] == k and int(inv.llevo[k]) == 0:
+				inv.usar({"k": "pieza", "c": c0, "p": c0["p"]})
+	exige.call(inv.llevo.values().all(func(n): return n > 0), "se coge una de cada (%s)" % inv.llevo)
+	var di0: Dictionary = inv.dibujos[0]
+	inv.usar({"k": "dibujo", "c": di0, "p": di0["p"]})
+	exige.call(inv.viendo and player.frozen and di0["id"] in inv.sabe, "un dibujo se ve en pantalla y queda en el diario")
+	inv.cerrar_dibujo()
+	exige.call(not inv.viendo and not player.frozen, "y se cierra")
+	inv.usar({"k": "escena", "c": inv.escenas[0], "p": inv.escenas[0]["p"]})
+	exige.call("aceite" in inv.sabe, "la mancha de la escalera enseña el aceite")
+	# --- las escaleras: persigue de una planta a otra
+	for e in GwDamian.ESCALERAS.size():
+		var tr := damian.tramo(e)
+		var y0 := float(datos["niveles"][GwDamian.ESCALERAS[e]["a"]]["y"])
+		var y1 := float(datos["niveles"][GwDamian.ESCALERAS[e]["b"]]["y"])
+		var salto := 0.0
+		for q in (tr["p"] as Array).size() - 1:
+			salto = maxf(salto, absf(tr["p"][q + 1].y - tr["p"][q].y))
+		exige.call(absf(damian.punto(e, 0.0).y - y0) < 0.12 and absf(damian.punto(e, tr["l"]).y - y1) < 0.12 and salto < 0.32, "escalera %s-%s medida (%.2f a %.2f, salto %.2f)" % [GwDamian.ESCALERAS[e]["a"], GwDamian.ESCALERAS[e]["b"], damian.punto(e, 0.0).y, damian.punto(e, tr["l"]).y, salto])
+	poner.call(Vector3(2.0, 4.5, 1.0), 0.0)
+	trae.call("0", Vector3(-2.2, 0.85, 4.5), GwDamian.S.PERSIGUE)
+	damian.visto = player.global_position
+	var t0: float = await hasta.call(func():
 		p._inv = 5.0
 		p.salud = 100.0
-		player.stamina = 6.0
-		var v := damian.global_position - player.global_position
-		player.set_look(atan2(-v.x, -v.z), 0.0)
-		a.atacar()
-	dados = a.dados
-	exige.call(damian.estado == GwDamian.S.RETIRA and dados >= 3 and dados <= 6, "con %d hachazos se retira (%.0f s)" % [dados, t0])
-	t0 = 0.0
+		return damian.planta == "1", 25.0)
+	exige.call(damian.planta == "1" and damian.global_position.y > 4.2, "Damian sube detrás (%.1f s, %s)" % [t0, damian.global_position.snapped(Vector3.ONE * 0.1)])
+	# --- aceite en la escalera
+	damian.descansar(9999.0)
+	poner.call(damian.punto(0, 5.0) + Vector3(0, 0.05, 0), 0.0, -0.4)
+	exige.call(await prepara.call("aceite") and inv.puestas.size() == 1 and int(inv.llevo["aceite"]) == 0, "derrama el aceite en la escalera")
+	poner.call(Vector3(2.0, 4.5, -3.6), 0.0)
+	trae.call("0", Vector3(-2.2, 0.85, 4.5), GwDamian.S.PERSIGUE)
+	damian.visto = player.global_position
+	t0 = await hasta.call(func(): return damian.fuera_modo == "caido" and damian.estado == GwDamian.S.FUERA, 20.0)
+	exige.call(inv.usados.get("aceite", 0) == 1 and damian.planta == "0" and damian.global_position.y < 1.1 and damian.model.rotation.x < -1.3, "resbala y rueda hasta abajo (%.1f s, y %.2f)" % [t0, damian.global_position.y])
+	# --- los bolsillos, mientras está en el suelo
+	poner.call(damian.global_position + Vector3(0.9, 0.05, 0.6), 0.0)
+	await espera.call(0.3)
+	var bo := inv.puntos().filter(func(q): return q["k"] == "bolsillos")
+	exige.call(bo.size() == 1, "se le pueden mirar los bolsillos")
+	if not bo.is_empty():
+		inv.usar(bo[0])
+		await espera.call(2.2)
+		exige.call(inv.bolsillo == 1 and historia.panel.visible, "sale la primera nota")
+		historia.cerrar_nota()
 	poner.call(Vector3(8.0, 4.5, 0.5))
-	while t0 < 25.0 and damian.estado == GwDamian.S.RETIRA:
-		await espera.call(0.2)
-		t0 += 0.2
-	exige.call(damian.estado == GwDamian.S.DORMIDO and damian._t_descanso > 20.0, "y tarda en volver (%.0f s)" % damian._t_descanso)
-	# --- el revólver
-	exige.call(saca.call("revolver") and a.balas >= 2, "coge el revólver (%d balas)" % a.balas)
-	poner.call(Vector3(-0.5, 0.9, 6.0), 0.0)
-	trae.call("0", Vector3(-0.5, 0.85, 0.5), GwDamian.S.PERSIGUE)
-	await espera.call(0.4)
-	var w := damian.global_position + Vector3(0, 1.2, 0) - player.camera.global_position
-	player.set_look(atan2(-w.x, -w.z), asin(w.normalized().y))
-	var b0 := a.balas
-	a.atacar()
+	t0 = await hasta.call(func(): return damian.estado in [GwDamian.S.RETIRA, GwDamian.S.DORMIDO], 16.0)
+	exige.call(damian.estado in [GwDamian.S.RETIRA, GwDamian.S.DORMIDO], "y se retira (%s)" % GwDamian.S.keys()[damian.estado])
+	# --- moverse deja la trampa a medias
+	damian.descansar(9999.0)
+	var puerta: Dictionary = puertas.por_id("0:1:-5")
+	if not puerta["abierta"]:
+		puertas.abrir(puerta, true, Vector3(1.0, 0.9, -3.0))
+		await espera.call(1.2)
+	poner.call(Vector3(1.0, 0.9, -3.7), 0.0)
+	await espera.call(0.3)
+	var oc := inv._mide_opciones().filter(func(o): return o["id"] == "clavos")
+	exige.call(oc.size() == 1, "en una puerta abierta salen los clavos")
+	if not oc.is_empty():
+		inv.hacer(oc[0])
+		await espera.call(0.6)
+		player.move_override = Vector2(0, 1)
+		await espera.call(0.3)
+		player.move_override = Vector2.ZERO
+		exige.call(inv.armando.is_empty() and int(inv.llevo["clavos"]) == 1 and not player.pies_quietos, "moverse la deja a medias sin perder la pieza")
+	# --- los clavos
+	poner.call(Vector3(1.0, 0.9, -3.7), 0.0)
+	exige.call(await prepara.call("clavos"), "pone la tabla")
+	poner.call(Vector3(1.0, 0.9, 1.0), 0.0)
+	trae.call("0", Vector3(1.0, 0.85, -7.0), GwDamian.S.PERSIGUE)
+	damian.visto = player.global_position
+	t0 = await hasta.call(func(): return damian._t_cojo > 0.0, 10.0)
+	exige.call(damian._t_cojo > 0.0 and inv.puestas.is_empty(), "los pisa y cojea (%.1f s)" % t0)
+	# --- el fuego
+	damian.descansar(9999.0)
+	poner.call(Vector3(1.0, 0.9, -3.7), 0.0)
+	exige.call(await prepara.call("alcohol"), "derrama el alcohol")
+	poner.call(Vector3(1.0, 0.9, -1.0), 0.0)
+	exige.call(await prepara.call("encender") and inv.fuegos.size() == 1, "y le tira una cerilla")
+	trae.call("0", Vector3(1.0, 0.85, -8.0), GwDamian.S.PERSIGUE)
+	damian.visto = player.global_position
+	var minz := -99.0
+	t0 = 0.0
+	while t0 < 7.0:
+		await espera.call(0.1)
+		t0 += 0.1
+		minz = maxf(minz, damian.global_position.z)
+	exige.call(minz < -5.4 and inv.usados.get("fuego", 0) == 1, "no cruza las llamas (llega a z %.1f)" % minz)
+	damian.descansar(9999.0)
+	await espera.call(13.0)
+	exige.call(inv.fuegos.is_empty(), "el fuego se apaga")
+	# --- el armario
+	damian.descansar(9999.0)
+	print("GW defensa: armarios ", inv.armarios.map(func(x): return "%s en %s" % [String(x["m"]).get_basename(), x["sala"]]))
+	var ar: Dictionary = inv.armarios[0]
+	var frente: Vector3 = ar["c"] + ar["f"] * (float(ar["fondo"]) + 0.75)
+	var hm: Vector3 = ar["c"] - frente
+	poner.call(frente + Vector3(0, 0.05, 0), atan2(-hm.x, -hm.z))
+	exige.call(await prepara.call("cuerda") and ar["atado"], "ata el armario")
+	poner.call(frente + ar["f"] * 2.6 + Vector3(0, 0.05, 0), atan2(-hm.x, -hm.z))
+	trae.call(damian._planta_de(frente.y), frente, GwDamian.S.PATRULLA)
+	await espera.call(1.6)
+	exige.call(ar["caido"] and damian.fuera_modo == "caido" and inv.usados.get("cuerda", 0) == 1, "le cae encima")
+	var cj := terror._caja_mundo(ar["n"])
+	exige.call(cj.size.y < 1.1 and cj.position.y > float(ar["y0"]) - 0.12, "y queda tumbado (alto %.2f, a %.2f del suelo)" % [cj.size.y, cj.position.y - float(ar["y0"])])
+	# --- la cadena
+	damian.descansar(9999.0)
+	poner.call(Vector3(1.0, 0.9, -3.7), 0.0)
+	puertas.abrir(puerta, false, player.global_position)
 	await espera.call(1.0)
-	exige.call(a.balas == b0 - 1 and damian.fuera_modo == "caido" and damian.model.rotation.x < -1.3, "un tiro lo tumba (giro %.2f)" % damian.model.rotation.x)
-	await espera.call(6.5)
-	exige.call(absf(damian.model.rotation.x) < 0.05 and damian.estado != GwDamian.S.FUERA, "y se levanta")
+	poner.call(Vector3(1.0, 0.9, -3.7), 0.0)
+	trae.call("0", Vector3(1.0, 0.85, -7.2), GwDamian.S.PATRULLA)
+	exige.call(await prepara.call("encierro") and puerta.has("bloqueo"), "echa la cadena")
+	await espera.call(1.8)
+	exige.call(inv.usados.get("encierro", 0) == 1, "con él al otro lado")
+	p.bloqueos.quitar(puerta)
+	# --- la cocina
+	damian.descansar(9999.0)
+	inv.llevo["cerillas"] = 2
+	poner.call(Vector3(8.6, 0.9, -5.0), PI, -0.7)
+	await espera.call(0.3)
+	inv.usar({"k": "gas", "p": inv._estufa})
+	exige.call(await prepara.call("vela") and inv.gas["vela"] and inv.gas["abierto"], "el gas abierto y la vela encendida")
+	poner.call(Vector3(-8.0, 0.9, 6.0))
+	trae.call("0", Vector3(-1.0, 0.85, -7.0), GwDamian.S.PATRULLA)
+	t0 = await hasta.call(func(): return inv.gas["hecho"], 40.0)
+	exige.call(inv.gas["hecho"] and inv.usados.get("gas", 0) == 1 and damian.fuera_modo == "caido", "revienta con él dentro (%.0f s)" % t0)
+	await espera.call(0.5)
+	for f in inv.fuegos:
+		f["t"] = 0.4
+	# --- aprende
+	inv.usados = {"clavos": 3}
+	damian.estado = GwDamian.S.PATRULLA
+	var ve := 0
+	for k in 200:
+		ve += 1 if inv.esquiva("clavos") else 0
+	exige.call(ve > 110 and ve < 180 and not inv.esquiva("aceite"), "aprende: esquiva %d de 200 lo que ya conoce" % ve)
+	if not puerta["abierta"]:
+		puertas.abrir(puerta, true, Vector3(1.0, 0.9, -3.0))
+	poner.call(Vector3(-0.5, 0.9, 6.0), 0.0)
+	inv._devolver = 0.05
+	await hasta.call(func(): return inv.puestas.any(func(q): return q.get("suya", false)), 15.0)
+	exige.call(inv.puestas.any(func(q): return q.get("suya", false)), "y te devuelve la tabla")
+	for q in inv.puestas.duplicate():
+		inv._quitar(q)
+	inv.usados = {}
+	await espera.call(3.0)
 	# --- el cepo
 	damian.descansar(9999.0)
 	t.llevo["cepo"] = 2
@@ -3604,22 +3805,28 @@ func _prueba_defensa() -> bool:
 	await espera.call(0.3)
 	t.poner()
 	var s: Dictionary = JSON.parse_string(JSON.stringify(p.estado_partida()))
-	a.cuerpo = ""
-	a.balas = 0
+	var piezas := inv.cosas.size()
+	inv.sabe = []
 	t.llevo["cepo"] = 0
 	p.aplicar(s)
-	exige.call(a.cuerpo == "hacha" and a.revolver and a.balas == b0 - 1 and int(t.llevo["cepo"]) == 1 and t.puestas.size() == 1 and t.lamparas[0]["caida"], "guardar y cargar")
-	# --- la captura te quita las armas, y se recuperan
+	exige.call(inv.cosas.size() == piezas and inv.sabe.size() >= 6 and inv.gas["hecho"] and inv.armarios.any(func(x): return x["caido"]) and int(t.llevo["cepo"]) == 1 and t.puestas.size() == 1 and t.lamparas[0]["caida"], "guardar y cargar")
+	# --- una partida guardada con las armas de antes también carga
+	s.erase("inventos")
+	s.erase("bombillas")
+	s["armas"] = {"cuerpo": "hacha", "revolver": true, "balas": 3, "quedan": []}
+	p.aplicar(s)
+	exige.call(inv.cosas.size() == piezas and p.bombillas == 4, "una partida de la versión anterior carga")
+	# --- la captura
+	invencible[0] = false
 	p.capturas = 0
 	p.capturar()
 	await espera.call(4.5)
-	exige.call(a.cuerpo == "" and not a.revolver and a.cosas.any(func(x): return x["k"] == "hacha" and x["sala"] == "Taller de Damian"), "al capturarte te quita las armas")
 	for i in 40:
 		if p.preso:
 			p.tirar()
 			await espera.call(0.1)
+	exige.call(not p.preso and not player.pies_quietos, "te suelta de la silla")
 	damian.descansar(9999.0)
-	exige.call(saca.call("revolver") and a.balas == b0 - 1, "y las recuperas en su mesa (%d balas)" % a.balas)
 	# --- el diario
 	var di := p.diario
 	exige.call(di.frase("buscar") != "" and di.PASOS.size() >= 18, "%d pasos con sus pistas" % di.PASOS.size())
@@ -3637,7 +3844,7 @@ func _prueba_defensa() -> bool:
 	exige.call(n1 == 1 and int(di.pistas.get(di.paso, 0)) == 2, "si te atascas, dos pistas (paso «%s»)" % di.paso)
 	di.abrir()
 	var abre := di.abierto and get_tree().paused
-	for q in ["mapa", "notas", "cosas", "mision"]:
+	for q in ["mapa", "notas", "trampas", "cosas", "mision"]:
 		di.mostrar(q)
 		await get_tree().process_frame
 	di.cerrar()

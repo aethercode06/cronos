@@ -8,7 +8,7 @@ class_name GwDamian
 ## lleva partida.gd. En los escondites no le ve, salvo si le vio meterse; pero aprende: los que Evan repite los revisa,
 ## y delante de uno escucha (hay que contener la respiración). También sigue las gotas de sangre.
 
-enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE, GOLPE, CIEGO, REVISA, FUERA, ROMPE, RETIRA }
+enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE, GOLPE, CIEGO, REVISA, FUERA, ROMPE, RETIRA, ESCALERA }
 
 const ANDA := 1.55
 const INVESTIGA_V := 2.3
@@ -78,6 +78,17 @@ var _t_golpe_puerta := 0.0
 var _porrazos := 0
 var inmune := 0.0
 var _revisado := false
+## Las escaleras por las que anda de verdad (de abajo arriba): persigue de una planta a otra, y en ellas puede resbalar.
+const ESCALERAS := [
+	{"a": "0", "b": "1", "pts": [[-3.0, 2.6], [-3.0, -3.3], [-2.4, -4.15], [2.3, -4.15]]},
+	{"a": "1", "b": "2", "pts": [[2.45, -7.3], [2.45, -8.15], [-3.3, -8.15], [-3.3, -7.2]]},
+	{"a": "-1", "b": "0", "pts": [[4.2, -7.8], [4.5, -6.9], [4.5, -1.4], [4.5, -0.2]]},
+]
+var _tramos := {}            # escalera -> {p: [Vector3], l}
+var _esc := {}               # la que está subiendo o bajando: {k, s, dir, tras}
+var _t_cojo := 0.0
+var _respiro := 0.0          # después de una persecución tarda más en volver a tu planta
+var _t_gota := 0.0
 
 func construir(datos: Dictionary, j: Node) -> void:
 	juego = j
@@ -157,6 +168,8 @@ func construir(datos: Dictionary, j: Node) -> void:
 
 func _dormir() -> void:
 	estado = S.DORMIDO
+	_esc = {}
+	_t_cojo = 0.0
 	if model:
 		model.rotation.x = 0.0
 		model.position = Vector3.ZERO
@@ -169,6 +182,7 @@ func aparecer(lv: String) -> void:
 	if not rutas.has(lv):
 		return
 	planta = lv
+	_esc = {}
 	ruta = rutas[lv]
 	var pj: Vector3 = juego.player.global_position
 	var mejor := 0
@@ -254,6 +268,12 @@ func _habitos(delta: float) -> void:
 var t_reloj := 0.0
 
 func _poner(e: S) -> void:
+	# a media escalera no puede andar por el mapa de una planta: primero la termina
+	if not _esc.is_empty() and e in [S.PATRULLA, S.VUELVE, S.INVESTIGA, S.PERSIGUE, S.RETIRA]:
+		if e == S.PERSIGUE and estado != S.GOLPE and _esc["tras"] != S.PERSIGUE:
+			ZarekSonido.en(self, "damian_rugido", global_position + Vector3(0, 1.7, 0), 2.0, 30.0)
+		_esc["tras"] = e
+		e = S.ESCALERA
 	if e == S.ROMPE:
 		_persiguiendo = estado == S.PERSIGUE
 	estado = e
@@ -262,6 +282,7 @@ func _poner(e: S) -> void:
 	t_atasco = 0.0
 	match e:
 		S.PERSIGUE:
+			_respiro = 35.0
 			_musica_obj = -6.0
 			if not musica.playing:
 				musica.stream = ZarekSonido.uno("persecucion")
@@ -307,7 +328,15 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 			lvj = "ext"
 		if lvj != planta and rutas.has(lvj):
 			t_cambio += delta
-			if t_cambio > 30.0 and tarea.is_empty() and not _me_ve_evan():
+			if t_cambio > 30.0 + _respiro and tarea.is_empty() and _escalera_entre(planta, lvj) >= 0:
+				# sube o baja andando: se le oye por la escalera
+				t_cambio = 0.0
+				_respiro = 0.0
+				objetivo = juego.player.global_position + Vector3(_rng.randf_range(-3, 3), 0, _rng.randf_range(-3, 3))
+				_revisado = true
+				_poner(S.INVESTIGA)
+				_t_invest = 40.0
+			elif t_cambio > 30.0 + _respiro and tarea.is_empty() and not _me_ve_evan():
 				t_cambio = 0.0
 				aparecer(lvj)
 		else:
@@ -317,12 +346,13 @@ func _physics_process(delta: float) -> void:
 	if estado == S.DORMIDO:
 		return
 	# con un papel abierto o en una escena no se mueve nada
-	if (juego.historia and juego.historia.panel.visible) or (partida and partida.maya.escena):
+	if (juego.historia and juego.historia.panel.visible) or (partida and (partida.maya.escena or partida.inventos and partida.inventos.viendo)):
 		velocity = Vector3.ZERO
 		return
 	t_estado += delta
 	t_reloj += delta
 	inmune = maxf(0.0, inmune - delta)
+	_cojo_tick(delta)
 	var pl: AetherPlayerFP = juego.player
 	if estado != S.PATRULLA and not tarea.is_empty():
 		tarea = {}
@@ -359,6 +389,8 @@ func _physics_process(delta: float) -> void:
 			if le_ve:
 				visto = pj
 				_poner(S.PERSIGUE)
+			elif t_estado <= _t_invest and _planta_de(objetivo.y) != planta and _escalera_entre(planta, _planta_de(objetivo.y)) >= 0:
+				_hacia_escalera(_escalera_entre(planta, _planta_de(objetivo.y)), INVESTIGA_V, delta, S.INVESTIGA)
 			elif _ir(objetivo, INVESTIGA_V, delta) or t_estado > _t_invest:
 				_animar("buscar")
 				velocity = Vector3.ZERO
@@ -389,6 +421,8 @@ func _physics_process(delta: float) -> void:
 					_sacar()
 			elif not escondido and pj.distance_to(global_position) < 1.45 and absf(pj.y - global_position.y) < 1.2:
 				_poner(S.GOLPE)
+			elif prisa <= 1.0 and not escondido and _tras_por_escalera(pj, delta):
+				pass
 			elif t_sin_ver > (float(partida.d()["olvida"]) if partida else 3.5):
 				objetivo = visto
 				_revisado = false
@@ -441,6 +475,8 @@ func _physics_process(delta: float) -> void:
 				descansar([70.0, 55.0, 42.0, 35.0][mini(retiradas - 1, 3)])
 		S.REVISA:
 			_revisar_escondite(delta, escondido)
+		S.ESCALERA:
+			_escalera_tick(delta, pj, escondido)
 		S.VUELVE:
 			if le_ve:
 				visto = pj
@@ -507,6 +543,16 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 	if estado == S.ROMPE:
 		velocity = Vector3.ZERO
 		return false
+	# al fuego no se acerca: se queda enfrente, resoplando
+	if partida and partida.inventos and not partida.inventos.fuegos.is_empty() and partida.inventos.arde(global_position + dir * 1.0):
+		velocity = Vector3.ZERO
+		_animar("buscar")
+		if t_gruñido > 2.5:
+			t_gruñido = 1.4
+		partida.inventos.cierra_paso()
+		return false
+	if _t_cojo > 0.0:
+		v *= 0.6
 	# al girar mucho, frena (no patina de lado)
 	var vv := v * lerpf(1.0, 0.35, clampf((falta - 0.6) / 1.6, 0.0, 1.0))
 	var paso := minf(vv * delta, d.length())
@@ -662,7 +708,7 @@ func herir(modo: String, t: float, dano: float) -> bool:
 	_cur = ""
 	_animar("dolor", 1.0 if modo != "chispa" else 2.4)
 	ZarekSonido.en(self, "damian_rugido" if dano >= 1.0 else "damian_gruñe", global_position + Vector3(0, 1.6, 0), 3.0, 30.0, 1.15)
-	if modo == "caido":
+	if modo == "caido" and absf(model.rotation.x) < 0.5:
 		var tw := create_tween()
 		tw.tween_property(model, "rotation:x", -PI * 0.5, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(model, "position:y", 0.16, 0.45)
@@ -727,6 +773,10 @@ func _romper_puerta(delta: float) -> void:
 	juego.bloqueos.porrazo(_puerta)
 	if not _persiguiendo and not furia and _porrazos >= 2 and _puerta.has("bloqueo"):
 		ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), -2.0, 18.0)
+		# en la puerta de la escalera: se da la vuelta por donde vino
+		if not _esc.is_empty():
+			_esc = {}
+			global_position.y = float(juego.datos["niveles"][planta]["y"]) + 0.02 if absf(global_position.y - float(juego.datos["niveles"][planta]["y"])) < 0.5 else global_position.y
 		_poner(S.VUELVE)
 		dir_ruta = -dir_ruta
 var _persiguiendo := false
@@ -741,6 +791,7 @@ func descansar(t: float) -> void:
 
 ## Vuelve al taller donde te tiene atado.
 func entrar_taller() -> void:
+	_esc = {}
 	_t_descanso = 0.0
 	planta = "-1"
 	ruta = rutas["-1"]
@@ -780,7 +831,7 @@ func atraer(p: Vector3) -> void:
 	if estado in [S.DORMIDO, S.PERSIGUE, S.GOLPE, S.CIEGO, S.FUERA, S.ROMPE, S.RETIRA]:
 		return
 	var lv := _planta_de(p.y)
-	if lv != planta:
+	if lv != planta and _escalera_entre(planta, lv) < 0:
 		if not rutas.has(lv) or _me_ve_evan():
 			return
 		aparecer(lv)
@@ -788,7 +839,7 @@ func atraer(p: Vector3) -> void:
 	objetivo = p
 	_revisado = false
 	_poner(S.INVESTIGA)
-	_t_invest = 32.0
+	_t_invest = 45.0
 var _t_invest := 14.0
 
 func _oler(delta: float) -> bool:
@@ -864,3 +915,251 @@ func _planta_de(y: float) -> String:
 	if y < 7.6:
 		return "1"
 	return "2"
+
+# ================================================================================================== las escaleras
+## El recorrido de una escalera punto a punto (cada 20 cm), con la altura de cada peldaño medida con rayos.
+func tramo(k: int) -> Dictionary:
+	if _tramos.has(k):
+		return _tramos[k]
+	var e: Dictionary = ESCALERAS[k]
+	var y := float(juego.datos["niveles"][e["a"]]["y"])
+	var pts: Array = e["pts"]
+	var l: Array = []
+	var sp := get_world_3d().direct_space_state
+	for i in pts.size() - 1:
+		var a := Vector2(pts[i][0], pts[i][1])
+		var b := Vector2(pts[i + 1][0], pts[i + 1][1])
+		var n := maxi(1, int(a.distance_to(b) / 0.2))
+		for j in n + (1 if i == pts.size() - 2 else 0):
+			var q := a.lerp(b, float(j) / n)
+			var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(q.x, y + 0.75, q.y), Vector3(q.x, y - 0.6, q.y), 1))
+			if not r.is_empty():
+				y = float(r["position"].y)
+			l.append(Vector3(q.x, y, q.y))
+	var largo := 0.0
+	var ss := [0.0]
+	for i in l.size() - 1:
+		largo += Vector2(l[i].x, l[i].z).distance_to(Vector2(l[i + 1].x, l[i + 1].z))
+		ss.append(largo)
+	# los peldaños, como una rampa: los pies no dan saltos
+	var suave: Array = []
+	for i in l.size():
+		var m := 0.0
+		var c := 0
+		for j in range(maxi(0, i - 1), mini(l.size(), i + 2)):
+			m += l[j].y
+			c += 1
+		suave.append(Vector3(l[i].x, m / c, l[i].z))
+	_tramos[k] = {"p": suave, "s": ss, "l": largo}
+	return _tramos[k]
+
+func punto(k: int, s: float) -> Vector3:
+	var t := tramo(k)
+	var ss: Array = t["s"]
+	for i in ss.size() - 1:
+		if s <= float(ss[i + 1]):
+			return (t["p"][i] as Vector3).lerp(t["p"][i + 1], clampf((s - float(ss[i])) / maxf(0.001, float(ss[i + 1]) - float(ss[i])), 0.0, 1.0))
+	return t["p"][ss.size() - 1]
+
+## Hacia dónde mira la rampa en ese punto (para dejar el aceite pegado a los escalones).
+func normal(k: int, s: float) -> Vector3:
+	var d := (punto(k, s + 0.35) - punto(k, s - 0.35)).normalized()
+	return d.cross(Vector3.UP).normalized().cross(d).normalized()
+
+## {k, s, d, l}: la escalera más cercana a p (que esté a su altura).
+func escalera_cerca(p: Vector3) -> Dictionary:
+	var mejor := {}
+	var md := 1.6
+	for k in ESCALERAS.size():
+		var t := tramo(k)
+		for i in (t["p"] as Array).size():
+			var q: Vector3 = t["p"][i]
+			if absf(q.y - p.y) > 0.7:
+				continue
+			var d := Vector2(q.x - p.x, q.z - p.z).length()
+			if d < md:
+				md = d
+				mejor = {"k": k, "s": t["s"][i], "d": d, "l": t["l"]}
+	return mejor
+
+func _escalera_entre(a: String, b: String) -> int:
+	for k in ESCALERAS.size():
+		if ESCALERAS[k]["a"] == a and ESCALERAS[k]["b"] == b or ESCALERAS[k]["a"] == b and ESCALERAS[k]["b"] == a:
+			return k
+	return -1
+
+func en_escalera(k: int) -> bool:
+	return not _esc.is_empty() and int(_esc["k"]) == k
+
+func donde_escalera() -> float:
+	return float(_esc.get("s", -99.0))
+
+func _hacia_escalera(k: int, v: float, delta: float, tras: S) -> void:
+	var sube := String(ESCALERAS[k]["a"]) == planta
+	var ini := punto(k, 0.0 if sube else float(tramo(k)["l"]))
+	if _ir(ini, v, delta) or Vector2(ini.x - global_position.x, ini.z - global_position.z).length() < 0.45:
+		if estado == S.ROMPE:
+			return
+		if Vector2(ini.x - global_position.x, ini.z - global_position.z).length() > 1.4:
+			_t_invest = 0.0       # no se llega: lo deja
+			return
+		var t0 := _t_invest
+		_esc = {"k": k, "s": 0.0 if sube else float(tramo(k)["l"]), "dir": 1.0 if sube else -1.0, "tras": tras}
+		_poner(tras)
+		_t_invest = t0
+
+## Evan huye por una escalera: detrás.
+func _tras_por_escalera(pj: Vector3, delta: float) -> bool:
+	var suelo := float(juego.datos["niveles"][planta]["y"]) if juego.datos["niveles"].has(planta) else 0.0
+	if planta == "ext" or absf(pj.y - suelo) < 0.55:
+		_t_esc = 0.0
+		return false
+	var k := -1
+	var c := escalera_cerca(pj)
+	if not c.is_empty() and planta in [ESCALERAS[c["k"]]["a"], ESCALERAS[c["k"]]["b"]]:
+		k = int(c["k"])
+	else:
+		k = _escalera_entre(planta, _planta_de(pj.y))
+	if k < 0:
+		return false
+	_t_esc += delta
+	if _t_esc > 14.0:
+		return false
+	t_sin_ver = minf(t_sin_ver, 1.0)
+	_hacia_escalera(k, CORRE, delta, S.PERSIGUE)
+	return true
+var _t_esc := 0.0
+
+func _escalera_tick(delta: float, pj: Vector3, escondido: bool) -> void:
+	var k := int(_esc["k"])
+	var l := float(tramo(k)["l"])
+	var caza: bool = _esc["tras"] == S.PERSIGUE
+	if le_ve:
+		visto = pj
+		if not caza:
+			_poner(S.PERSIGUE)
+			_musica_obj = -6.0
+			return
+	if caza and not escondido and pj.distance_to(global_position) < 1.45 and absf(pj.y - global_position.y) < 1.3:
+		_poner(S.GOLPE)
+		return
+	# si Evan se da la vuelta, él también
+	if caza and le_ve:
+		var c := escalera_cerca(pj)
+		var s_e := float(_esc["s"])
+		if not c.is_empty() and int(c["k"]) == k:
+			s_e = float(c["s"])
+		elif absf(pj.y - punto(k, 0.0).y) < 0.6:
+			s_e = -1.0
+		elif absf(pj.y - punto(k, l).y) < 0.6:
+			s_e = l + 1.0
+		if absf(s_e - float(_esc["s"])) > 0.7:
+			_esc["dir"] = signf(s_e - float(_esc["s"]))
+	var v := (CORRE * 0.8 if caza else (INVESTIGA_V * 0.75)) * (0.6 if _t_cojo > 0.0 else 1.0)
+	var antes := global_position
+	var s := float(_esc["s"]) + float(_esc["dir"]) * v * delta
+	var p := punto(k, clampf(s, 0.0, l))
+	var dir := Vector3(p.x - antes.x, 0, p.z - antes.z)
+	if dir.length() > 0.001:
+		dir = dir.normalized()
+		_abrir_puertas(dir)
+		if estado == S.ROMPE:
+			velocity = Vector3.ZERO
+			return
+		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z) + PI, minf(1.0, delta * 8.0))
+	_esc["s"] = clampf(s, 0.0, l)
+	global_position = Vector3(p.x, move_toward(antes.y, p.y, delta * 3.2), p.z)
+	velocity = dir * v
+	_animar("run" if caza and _t_cojo <= 0.0 else "walk", 0.95 if caza else 0.9)
+	if s <= 0.0 or s >= l:
+		_acaba_escalera(String(ESCALERAS[k]["a"] if s <= 0.0 else ESCALERAS[k]["b"]), p)
+
+func _acaba_escalera(lv: String, p: Vector3) -> void:
+	var tras: int = _esc["tras"]
+	var t0 := _t_invest
+	_esc = {}
+	planta = lv
+	ruta = rutas[lv]
+	i_ruta = _punto_ruta_cercano()
+	_cam = PackedVector2Array()
+	_cam_p = Vector3.INF
+	t_cambio = 0.0
+	_t_esc = 0.0
+	global_position = p
+	if tras == S.PERSIGUE:
+		# llega arriba: sabe por dónde se ha ido, no dónde está
+		estado = S.PERSIGUE
+		t_estado = 0.0
+		if absf(visto.y - p.y) > 1.5:
+			visto = Vector3(juego.player.global_position.x, p.y, juego.player.global_position.z) if juego.player.global_position.distance_to(p) < 7.0 else p
+		t_sin_ver = 1.5
+	elif tras == S.RETIRA:
+		objetivo = ruta[(i_ruta + ruta.size() / 2) % ruta.size()]
+		_poner(S.RETIRA)
+	else:
+		_poner(tras)
+		_t_invest = maxf(14.0, t0)
+
+## Aceite en los escalones: rueda hasta abajo.
+func rodar() -> bool:
+	if _esc.is_empty() or inmune > 0.0 or estado in [S.DORMIDO, S.FUERA, S.RETIRA]:
+		return false
+	var k := int(_esc["k"])
+	var s0 := float(_esc["s"])
+	heridas += 3.0
+	fuera_modo = "rueda"
+	_t_fuera = 99.0
+	tarea = {}
+	_musica_obj = -60.0
+	estado = S.FUERA
+	t_estado = 0.0
+	velocity = Vector3.ZERO
+	_cur = ""
+	_animar("dolor", 1.6)
+	ZarekSonido.en(self, "damian_rugido", global_position + Vector3(0, 1.6, 0), 6.0, 50.0, 1.25)
+	var dura := 0.55 + s0 * 0.2
+	var signo := -1.0 if float(_esc["dir"]) > 0.0 else 1.0     # subiendo cae de espaldas; bajando, de cabeza
+	var vueltas := maxf(1.0, roundf(s0 / 2.4)) if s0 > 1.0 else 0.0
+	var fin := signo * TAU * vueltas - PI * 0.5
+	var tw := create_tween()
+	tw.tween_method(func(u: float):
+		global_position = punto(k, s0 * (1.0 - u))
+		model.rotation.x = fin * u
+		model.position = Vector3(0, lerpf(0.97, 0.16 + 0.3 * sin(u * PI), minf(1.0, u * 3.0)), 0) - model.basis.orthonormalized() * Vector3(0, 0.97 * minf(1.0, 1.0 - maxf(0.0, u - 0.85) / 0.15), 0), 0.0, 1.0, dura).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	for i in int(dura / 0.2):
+		get_tree().create_timer(0.2 * i + 0.15, false).timeout.connect(func():
+			ZarekSonido.en(self, "impacto_mueble" if i % 2 == 0 else "tablon", global_position, 4.0, 50.0, _rng.randf_range(0.6, 0.85))
+			if partida:
+				partida.vibrar(70, 0.7))
+	tw.tween_callback(func():
+		var lv := String(ESCALERAS[k]["a"])
+		_esc = {}
+		planta = lv
+		ruta = rutas[lv]
+		_cam_p = Vector3.INF
+		global_position = punto(k, 0.0)
+		model.rotation.x = -PI * 0.5
+		model.position = Vector3(0, 0.16, 0)
+		fuera_modo = "caido"
+		_t_fuera = 8.5
+		ZarekSonido.en(self, "impacto_mueble", global_position, 8.0, 60.0, 0.5)
+		if partida:
+			partida._mancha(global_position))
+	return true
+
+## Un clavo en el pie: anda peor, deja gotas y se le oye arrastrarlo.
+func cojear(t: float) -> void:
+	_t_cojo = t
+
+func _cojo_tick(delta: float) -> void:
+	if _t_cojo <= 0.0:
+		return
+	_t_cojo -= delta
+	if Vector2(velocity.x, velocity.z).length() < 0.2:
+		return
+	_t_gota -= delta
+	if _t_gota <= 0.0:
+		_t_gota = 0.62
+		if partida:
+			partida._mancha(global_position + global_transform.basis.x * 0.12)
+		ZarekSonido.en(self, "gw_arrastre", global_position, -8.0, 26.0, 1.5)

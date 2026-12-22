@@ -275,7 +275,7 @@ func _poner(e: C) -> void:
 
 func _cazar(delta: float, sala: String) -> void:
 	var pl: AetherPlayerFP = juego.player
-	if (juego.historia and juego.historia.panel.visible) or (partida and partida.preso):
+	if (juego.historia and juego.historia.panel.visible) or (partida and (partida.preso or partida.inventos and partida.inventos.viendo)):
 		return
 	t_caza += delta
 	var dif: float = float(partida.d()["madre"]) if partida else 1.0

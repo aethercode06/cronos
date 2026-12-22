@@ -55,6 +55,9 @@ var maya: GwMaya
 var ritual: GwRitual
 var armas: GwArmas
 var trampas: GwTrampas
+var inventos: GwInventos
+var bombillas := 4            # las del flash de la cámara: se gastan
+var _t_bombilla := 0.0
 var bloqueos: GwBloqueos
 var acertijos: GwAcertijos
 var climax: GwClimax
@@ -134,6 +137,10 @@ func construir(j: Node3D) -> void:
 	climax.name = "Climax"
 	juego.add_child(climax)
 	climax.construir(juego, self)
+	inventos = GwInventos.new()
+	inventos.name = "Inventos"
+	juego.add_child(inventos)
+	inventos.construir(juego, self)
 	diario = GwDiario.new()
 	diario.name = "Diario"
 	add_child(diario)
@@ -299,10 +306,16 @@ func botin() -> bool:
 		_sin_venda = 0
 		_dar_venda("Un rollo de vendas, todavía en su papel. Lo guardas.")
 		return true
-	if _rng.randf() < (0.1 if dif < 2 else 0.05) * (1.6 if armas.revolver else 0.6):
-		armas.balas += 1
+	var q := _rng.randf()
+	if q < (0.12 if dif < 2 else 0.07) and juego.historia.tiene("cámara de Maya") and bombillas < 8:
+		bombillas += 1
 		ZarekSonido.en(juego, "tintineo", juego.player.camera.global_position, -8.0, 5.0)
-		juego.aviso("Una bala suelta, rodando por el cajón.")
+		juego.aviso("Una bombilla de flash, envuelta en papel de seda.")
+		return true
+	if q > 0.86 and int(inventos.llevo["cerillas"]) < 4:
+		inventos.llevo["cerillas"] += 2
+		ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position, -8.0, 5.0)
+		juego.aviso("Dos cerillas sueltas. Secas.")
 		return true
 	_sin_venda += 1
 	return false
@@ -421,8 +434,7 @@ func _despertar_taller() -> void:
 	sangrando = true
 	_inv = 2.0
 	bloqueos.dejar_de_mirar()
-	var tenia: bool = armas.cuerpo != "" or armas.revolver
-	armas.quitar_todo(_mesa())
+	inventos.cerrar_dibujo()
 	t_vuelve = [44.0, 33.0, 25.0][mini(capturas - 1, 2)]
 	if juego.damian:
 		juego.damian.descansar(t_vuelve)
@@ -436,8 +448,6 @@ func _despertar_taller() -> void:
 		juego.flash.visible = false
 		_linterna_en_mesa(true)
 		txt = "Otra vez su taller. Más prieto. Y te ha quitado la linterna: está en su mesa."
-	if tenia:
-		txt += " Tus armas están en su mesa."
 	juego.aviso(txt + " Toca USAR muchas veces para soltarte.")
 	ZarekSonido.en(juego, "damian_resp", TALLER + Vector3(-2, 1.6, -3), -2.0, 14.0)
 
@@ -657,7 +667,7 @@ func estado_partida() -> Dictionary:
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
 		"corriente": juego.elec.corriente if juego.elec else true,
-		"armas": armas.estado(), "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado()}
+		"inventos": inventos.estado(), "bombillas": bombillas, "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado()}
 
 func aplicar(s: Dictionary) -> void:
 	var h: GwHistoria = juego.historia
@@ -708,8 +718,9 @@ func aplicar(s: Dictionary) -> void:
 				for o in c.get("cosas", {}).get("asiento", []):
 					if is_instance_valid(o):
 						(o as Node3D).visible = false
-	armas.aplicar(s.get("armas", {}))
 	trampas.aplicar(s.get("trampas", {}))
+	inventos.aplicar(s.get("inventos", {}))
+	bombillas = int(s.get("bombillas", 4))
 	acertijos.aplicar(s.get("acertijos", {}))
 	diario.aplicar(s.get("diario", {}))
 	if maya_libre:
@@ -746,6 +757,11 @@ func _aliento_tick(delta: float) -> void:
 func flash() -> void:
 	if _t_flash > 0.0 or not juego.historia.tiene("cámara de Maya") or preso:
 		return
+	if not _flash_gratis():
+		if bombillas <= 0:
+			return
+		bombillas -= 1
+		consejo("bombillas", "La cámara gasta una bombilla cada vez. Guárdalas para cuando no quede otra.")
 	_t_flash = 5.0 if ritual.estado >= 1 else 9.0
 	juego.flash_camara()
 	var cam: Camera3D = juego.player.camera
@@ -764,6 +780,10 @@ func flash() -> void:
 			juego.historia._mirar("Símbolos ocultos", pt["pos"])
 	if dm:
 		dm.oir(cam.global_position, 5.0)
+
+## Lo que la historia pide con el flash (los símbolos ocultos, el sello) nunca se queda sin bombilla.
+func _flash_gratis() -> bool:
+	return prueba or ritual.estado >= 1 or climax.fase != GwClimax.F.NADA or juego.player.global_position.y < -5.5
 
 func _delante(p: Vector3, lejos: float) -> bool:
 	var cam: Camera3D = juego.player.camera
@@ -799,7 +819,7 @@ func buscar(cam: Camera3D) -> Dictionary:
 	var lista := maya.puntos() + ritual.puntos() + climax.puntos()
 	lista += acertijos.puntos()
 	if not explorar:
-		lista += armas.puntos() + trampas.puntos()
+		lista += armas.puntos() + trampas.puntos() + inventos.puntos()
 	if sin_linterna and _linterna_mesa:
 		lista.append({"k": "linterna", "p": _linterna_mesa.global_position, "txt": "COGER LA LINTERNA", "r": 2.4})
 	for b in _botiquines:
@@ -840,8 +860,10 @@ func usar(o: Dictionary) -> void:
 			maya.usar(o)
 		"ritual":
 			ritual.usar(o)
-		"arma":
-			armas.coger(o["c"])
+		"revolver":
+			armas.mirar_revolver()
+		"pieza", "dibujo", "escena", "recoger", "gas", "bolsillos":
+			inventos.usar(o)
 		"acertijo":
 			acertijos.usar(o)
 		"valvula":
@@ -904,7 +926,14 @@ func _process(delta: float) -> void:
 	var puede := vendas > 0 and (salud < 92.0 or sangrando) and _curando < 0.0 and not preso
 	juego.touch.set_visible_button("curar", puede)
 	juego.touch.set_label("curar", "VENDAR %d" % vendas)
-	juego.touch.set_visible_button("flash", juego.historia != null and juego.historia.tiene("cámara de Maya") and _t_flash <= 0.0 and not preso)
+	juego.touch.set_visible_button("flash", juego.historia != null and juego.historia.tiene("cámara de Maya") and _t_flash <= 0.0 and not preso and (bombillas > 0 or _flash_gratis()))
+	juego.touch.set_label("flash", "FLASH" if _flash_gratis() else "FLASH %d" % bombillas)
+	# sin ninguna, al cabo de un rato se le ocurre que una gastada aún puede dar un destello
+	if bombillas <= 0 and juego.historia != null and juego.historia.tiene("cámara de Maya"):
+		_t_bombilla += delta
+		if _t_bombilla > 100.0:
+			_t_bombilla = 0.0
+			bombillas = 1
 	if puede and Input.is_action_just_pressed("curar"):
 		curar()
 	if Input.is_action_just_pressed("flash"):
@@ -918,37 +947,58 @@ func _process(delta: float) -> void:
 		_t_obj = 7.0
 	_lbl_obj.modulate.a = clampf(_t_obj, 0.0, 1.0) * 0.95
 
-## Atacar, cambiar de arma, poner trampas, bloquear puertas y mirar por la cerradura.
+## Preparar trampas, bloquear puertas y mirar por la cerradura.
 func _acciones(delta: float) -> void:
 	armas.tick(delta)
 	trampas.tick(delta)
+	inventos.tick(delta)
 	bloqueos.tick(delta)
 	diario.boton(menu == null and not maya.escena)
 	var libre: bool = not preso and juego.historia.escondido.is_empty() and not maya.escena
 	var lleva: bool = juego.fisica != null and juego.fisica.llevado != null
 	var to: AetherTouchFP = juego.touch
-	var pega: bool = libre and not lleva and armas.saca != "" and not bloqueos.mirando
-	to.set_visible_button("atacar", pega)
-	if pega:
-		to.set_label("atacar", ("DISPARAR\n%d" % armas.balas) if armas.saca == "revolver" else "ATACAR")
-		if Input.is_action_just_pressed("atacar"):
-			armas.atacar()
-	to.set_visible_button("cambiar", libre and not lleva and (armas.revolver or armas.cuerpo != ""))
-	to.set_label("cambiar", "SACAR" if armas.saca == "" else ("CAMBIAR" if armas.revolver and armas.cuerpo != "" else "GUARDAR"))
-	if libre and Input.is_action_just_pressed("cambiar"):
-		armas.cambiar()
 	var ex: String = bloqueos.opcion() if libre and not lleva else ""
 	to.set_visible_button("extra", ex != "")
 	to.set_label("extra", {"APARTAR EL MUEBLE": "APARTAR", "DEJAR DE MIRAR": "DEJAR"}.get(ex, ex))
 	if ex != "" and Input.is_action_just_pressed("extra"):
 		bloqueos.hacer()
-	var co: Dictionary = trampas.colocable() if libre and not lleva and ex == "" else {}
-	to.set_visible_button("poner", not co.is_empty())
-	if not co.is_empty():
-		to.set_label("poner", "PONER\n" + ("CEPO" if co["k"] == "cepo" else "LATAS"))
+	# lo que se puede preparar aquí: lo que inventas y, si no, lo que llevas hecho (cepo, latas)
+	var ops: Array = inventos.opciones().duplicate() if libre and not lleva and not bloqueos.mirando else []
+	if libre and not lleva and inventos.armando.is_empty() and ex != "DEJAR DE MIRAR":
+		var co: Dictionary = trampas.colocable()
+		if not co.is_empty():
+			ops.append({"id": "poner", "txt": "PONER EL CEPO" if co["k"] == "cepo" else "ATAR LAS LATAS"})
+	if not inventos.armando.is_empty():
+		ops = []
+	var op: Dictionary = ops[inventos._sel % ops.size()] if not ops.is_empty() else {}
+	to.set_visible_button("poner", not op.is_empty())
+	to.set_visible_button("cambiar", ops.size() > 1)
+	if not op.is_empty():
+		to.set_label("poner", _dos_lineas(String(op["txt"])))
+		to.set_label("cambiar", "OTRA")
 		if Input.is_action_just_pressed("poner"):
-			trampas.poner()
+			if op["id"] == "poner":
+				trampas.poner()
+			else:
+				inventos.hacer(op)
+		elif ops.size() > 1 and Input.is_action_just_pressed("cambiar"):
+			inventos.otra()
 	_guia_tick(delta)
+
+## El texto del botón, partido por la mitad.
+static func _dos_lineas(t: String) -> String:
+	var p := t.split(" ")
+	if p.size() < 2:
+		return t
+	var mejor := t
+	var md := 99
+	for i in range(1, p.size()):
+		var a := " ".join(p.slice(0, i))
+		var b := " ".join(p.slice(i))
+		if absi(a.length() - b.length()) < md:
+			md = absi(a.length() - b.length())
+			mejor = a + "\n" + b
+	return mejor
 
 # ---- los primeros pasos: una frase cada vez, y se va en cuanto lo haces
 var _guia := -1

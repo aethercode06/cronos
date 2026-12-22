@@ -4,7 +4,8 @@ class_name GwDiario
 ## - MISIÓN: qué hay que hacer ahora y por qué, lo que ya está hecho y las pistas que ya se le han ocurrido;
 ## - MAPA: se dibuja solo al pisar las salas, planta por planta, con las puertas cerradas en rojo y, cuando Evan ya
 ##   ha caído en la cuenta, la sala a la que hay que ir;
-## - NOTAS: todo lo leído;  - COSAS: lo que llevas y para qué sirve.
+## - NOTAS: todo lo leído;  - TRAMPAS: lo que se te ha ocurrido (o te han enseñado), dibujado, con la pieza que falta;
+## - COSAS: lo que llevas y para qué sirve.
 ## Las pistas: si un paso se atasca, Evan piensa en voz baja una; si sigue atascado, otra que ya lo dice claro.
 
 const PLANTAS := [["2", "3.ª planta"], ["1", "2.ª planta"], ["0", "1.ª planta"], ["-1", "Sótano"], ["-2", "Cámaras"]]
@@ -40,7 +41,7 @@ const PASOS := {
 	"ofrenda": ["Lleva el colgante a la cámara de las ofrendas", "Primera parte del procedimiento.", "«La cámara de la izquierda, la del altar».", "«Pongo el colgante de la madre en el hueco del altar».", "-2", "Cámara de las ofrendas"],
 	"nombre": ["Encuentra el apellido en la cámara de los nombres", "Segunda parte: el nombre de la sangre que guarda la casa.", "«La cámara de la derecha tiene cientos de nombres. Busco el de la familia».", "«Toco las piedras del fondo: GREYWOOD».", "-2", "Cámara de los nombres"],
 	"sello": ["Abre la puerta del sello", "La ofrenda y el nombre están en su sitio.", "«Al fondo de la galería. Antes convendría fijarse en las paredes de la antecámara con el flash».", "«La losa del final de la galería ya se abre. El orden de dentro: ofrenda, nombre, luz».", "-2", "Cámara central del sello"],
-	"encierro": ["Aguanta hasta que den las cuatro", "La casa se ha cerrado. Él no va a parar.", "«Bloqueo las puertas con muebles. Si las tira, cambio de cuarto antes de que entre».", "«Lámparas, cepos, el cable de la cocina. Y si me escondo, que no me vea hacerlo».", "", ""],
+	"encierro": ["Aguanta hasta que den las cuatro", "La casa se ha cerrado. Él no va a parar.", "«Bloqueo las puertas con muebles. Si las tira, cambio de cuarto antes de que entre».", "«Aceite en la escalera, la lámpara, el armario, el cable de la cocina. Que me siga hasta ahí».", "", ""],
 	"luto": ["Damian está aquí. Sal de la cámara", "Ha visto lo que queda de su madre.", "«No me mira. Todavía».", "«Vuelvo por la galería y la escalera antigua, sin pararme».", "-2", "Galería de los ritualistas"],
 	"caldera": ["¡Corre! La caldera del sótano: cierra la válvula", "A Damian ya no le frena nada de lo que llevas.", "«Escalera antigua, pasillo del sótano, y a la izquierda, las instalaciones».", "«La caldera está al fondo de la sala de instalaciones».", "-1", "Instalaciones"],
 	"presion": ["Que Damian esté junto a la caldera cuando reviente. Y tú, lejos", "La aguja sube sola.", "«Me quedo al otro lado de la sala, donde me vea».", "«Doy la vuelta a la caldera con él detrás y me aparto cuando silbe más fuerte».", "-1", "Instalaciones"],
@@ -148,6 +149,7 @@ func abrir() -> void:
 	ZarekSonido.en(juego, "pagina", juego.player.camera.global_position, -10.0, 5.0)
 	mostrar("mision")
 
+var trampa := ""
 func cerrar() -> void:
 	if not abierto:
 		return
@@ -200,9 +202,9 @@ func mostrar(p: String) -> void:
 	fila.offset_bottom = 68
 	fila.add_theme_constant_override("separation", 8)
 	_raiz.add_child(fila)
-	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["notas", "NOTAS"], ["cosas", "COSAS"]]:
+	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["notas", "NOTAS"], ["trampas", "TRAMPAS"], ["cosas", "COSAS"]]:
 		var b := _pest(q[1], q[0] == p)
-		b.pressed.connect(func(): nota = ""; mostrar(q[0]))
+		b.pressed.connect(func(): nota = ""; trampa = ""; mostrar(q[0]))
 		fila.add_child(b)
 	var hueco := Control.new()
 	hueco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -225,6 +227,8 @@ func mostrar(p: String) -> void:
 			_pon_mapa()
 		"notas":
 			_notas()
+		"trampas":
+			_trampas()
 		"cosas":
 			_cosas()
 
@@ -345,13 +349,6 @@ func _cosas() -> void:
 	var h: GwHistoria = juego.historia
 	for c in h.llevo:
 		_txt(v, "%s: %s." % [String(c).left(1).to_upper() + String(c).substr(1), PARA_QUE.get(c, "algo abrirá")], 20)
-	var a: GwArmas = partida.armas
-	if a.cuerpo != "":
-		_txt(v, "%s: para a Damian un momento. Cansa." % a.cuerpo.capitalize(), 20)
-	if a.revolver:
-		_txt(v, "Revólver: %d %s. Lo tumba, y lo oye toda la casa." % [a.balas, "bala" if a.balas == 1 else "balas"], 20)
-	elif a.balas > 0:
-		_txt(v, "Balas: %d, pero nada con qué dispararlas." % a.balas, 20)
 	if partida.vendas > 0:
 		_txt(v, "Vendas: %d. Paran la sangre y curan." % partida.vendas, 20)
 	var t: GwTrampas = partida.trampas
@@ -359,14 +356,100 @@ func _cosas() -> void:
 		_txt(v, "Cepos: %d. Mira al suelo y toca PONER." % int(t.llevo["cepo"]), 20)
 	if int(t.llevo["latas"]) > 0:
 		_txt(v, "Latas con cordel: %d. Se atan en una puerta abierta." % int(t.llevo["latas"]), 20)
+	var inv: GwInventos = partida.inventos
+	for k in GwInventos.PIEZAS:
+		var n := int(inv.llevo[k])
+		if n > 0:
+			var nom := String(GwInventos.PIEZAS[k]["n"])
+			_txt(v, "%s: %d." % [nom.left(1).to_upper() + nom.substr(1), n], 20)
+	if h.tiene("cámara de Maya"):
+		_txt(v, "Bombillas de flash: %d." % partida.bombillas, 20)
 	if v.get_child_count() == 0:
 		_txt(v, "Nada en los bolsillos.", 20)
 	_txt(v, "", 6)
-	_txt(v, "Contra Damian", 16, Color(0.4, 0.3, 0.2))
-	_txt(v, "No se le mata: se le para. Con unas cuantas heridas se va un rato. Lánzale cosas, bloquea las puertas con muebles, llévale con la radio a donde quieras, suelta una lámpara cuando pase por debajo, o moja el suelo de la cocina y tira el cable pelado.", 18, Color(0.25, 0.19, 0.13))
 	if partida.maya_libre:
 		_txt(v, "Contra la madre", 16, Color(0.4, 0.3, 0.2))
 		_txt(v, "Solo la luz. La linterna en la cara un par de segundos, o el flash.", 18, Color(0.25, 0.19, 0.13))
+
+## Un cuaderno de dibujos: lo que sabes hacer, y huecos por llenar.
+func _trampas() -> void:
+	var inv: GwInventos = partida.inventos
+	var v := _lista()
+	if trampa != "":
+		var q: Array = GwInventos.INVENTOS[trampa]
+		var b := _pest("‹ TODAS", false, 17)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.pressed.connect(func(): trampa = ""; mostrar("trampas"))
+		v.add_child(b)
+		var fila := HBoxContainer.new()
+		fila.add_theme_constant_override("separation", 22)
+		v.add_child(fila)
+		fila.add_child(_estampa(trampa, Vector2(480, 360)))
+		var c := VBoxContainer.new()
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.add_theme_constant_override("separation", 9)
+		fila.add_child(c)
+		_txt(c, String(q[0]), 24)
+		_txt(c, "Dónde: " + String(q[2]) + ".", 18)
+		_txt(c, String(q[3]), 18)
+		for k in q[1]:
+			var f := inv.falta(String(k))
+			_txt(c, "✓ " + _nombre_pieza(String(k)) if f == "" else "✗ " + f, 17, Color(0.2, 0.32, 0.16) if f == "" else ROJO)
+		var n := int(inv.usados.get(trampa, 0))
+		if n > 0:
+			_txt(c, "Ha caído %d %s. Cada vez se la sabe mejor." % [n, "vez" if n == 1 else "veces"], 16, Color(0.4, 0.3, 0.2))
+		_txt(c, String(q[4]), 17, Color(0.4, 0.3, 0.2))
+		return
+	_txt(v, "No se le mata. Se le para, y se aprovecha. Él viene a por ti: el cebo eres tú.", 17, Color(0.4, 0.3, 0.2))
+	var g := GridContainer.new()
+	g.columns = 5
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 12)
+	v.add_child(g)
+	for id in GwInventos.ORDEN:
+		var c := VBoxContainer.new()
+		c.custom_minimum_size = Vector2(252, 0)
+		c.add_theme_constant_override("separation", 3)
+		g.add_child(c)
+		if id in inv.sabe:
+			var e := _estampa(id, Vector2(252, 189))
+			e.pressed.connect(func(): trampa = String(id); mostrar("trampas"))
+			c.add_child(e)
+			var faltan := (GwInventos.INVENTOS[id][1] as Array).filter(func(k): return inv.falta(String(k)) != "")
+			_txt(c, String(GwInventos.INVENTOS[id][0]), 14)
+			_txt(c, "Tienes lo que hace falta" if faltan.is_empty() else "Falta: " + ", ".join(PackedStringArray(faltan.map(func(k): return _nombre_pieza(String(k))))), 12, Color(0.2, 0.32, 0.16) if faltan.is_empty() else ROJO)
+		else:
+			var h := Panel.new()
+			h.custom_minimum_size = Vector2(252, 189)
+			var st := StyleBoxFlat.new()
+			st.bg_color = Color(0, 0, 0, 0.05)
+			st.border_color = Color(TINTA, 0.35)
+			st.set_border_width_all(2)
+			h.add_theme_stylebox_override("panel", st)
+			h.mouse_filter = Control.MOUSE_FILTER_PASS
+			c.add_child(h)
+			var l := Label.new()
+			l.text = "?"
+			l.set_anchors_preset(Control.PRESET_FULL_RECT)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			l.add_theme_font_size_override("font_size", 46)
+			l.add_theme_color_override("font_color", Color(TINTA, 0.35))
+			h.add_child(l)
+	if inv.sabe.size() < GwInventos.ORDEN.size():
+		_txt(v, "Alguien probó más cosas aquí antes que tú. Quedan sus dibujos, y lo que dejaron por el suelo.", 15, Color(0.4, 0.3, 0.2))
+
+func _nombre_pieza(k: String) -> String:
+	return {"cepo": "un cepo", "latas": "latas con cordel"}.get(k, "") if k in ["cepo", "latas"] else String(GwInventos.PIEZAS[k]["n"])
+
+func _estampa(id: String, tam: Vector2) -> TextureButton:
+	var t := TextureButton.new()
+	t.texture_normal = load("res://greywood/texturas/dibujo_%s.jpg" % id)
+	t.ignore_texture_size = true
+	t.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = tam
+	t.mouse_filter = Control.MOUSE_FILTER_PASS
+	return t
 
 # ================================================================================================== el mapa
 func _pon_mapa() -> void:
@@ -470,7 +553,7 @@ func _dibujar() -> void:
 		_mapa.draw_line(m - u, m + u, PAPEL, 7.0)
 		_mapa.draw_line(m - u, m + u, ROJO if cerrada else Color(0.45, 0.33, 0.2), 6.0 if cerrada else 2.5)
 	# tus trampas
-	for t in partida.trampas.puestas:
+	for t in partida.trampas.puestas + partida.inventos.puestas.filter(func(x): return not x.get("suya", false)):
 		var tp: Vector3 = t["p"]
 		if juego.damian and juego.damian._planta_de(tp.y + 0.3) == planta:
 			_mapa.draw_string(fuente, o + Vector2(tp.x, tp.z) * e + Vector2(-5, 6), "×", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ROJO)

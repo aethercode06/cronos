@@ -446,6 +446,7 @@ const SOBRE_VUELO := 0.06       # la zanca asoma 6 cm por encima de la línea de
 const PASAMANOS := 0.92         # alto de lo de arriba del pasamanos sobre la línea de los vuelos
 const H_PASAMANOS := 0.078
 
+var peldanos: Array = []        # huellas de verdad: {p: el centro, d: hacia dónde sube, prof, r: lo que sube} (inventos.gd echa aceite)
 func _tramo(c: Dictionary) -> void:
 	var d: Vector3 = c["d"]
 	var fuera: Vector3 = c["fuera"]
@@ -469,6 +470,7 @@ func _tramo(c: Dictionary) -> void:
 		if k == 1 and c.has("ancho_primero"):
 			w0 = -float(c["ancho_primero"])
 		_k("peldano", _p(c, s_f, w0, y_b), -fuera, Vector3.UP, -d, Vector3(w_s - w0, alto / 0.19, prof / 0.26), PELD)
+		peldanos.append({"p": _p(c, s_f + prof * 0.5, w_c, y_b + alto), "d": d, "prof": prof, "r": RR})
 		_k("alfombra_peldano", _p(c, s_f, w_c - alf * 0.5, y_b + (alto - RR)), -fuera, Vector3.UP, -d, Vector3(alf, RR / 0.19, prof / 0.26), ALF)
 	# zanca del lado abierto (cizallada: cortes verticales) y su tapajuntas
 	var za: Array = c["zanca"]

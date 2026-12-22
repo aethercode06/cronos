@@ -51,7 +51,7 @@ func construir(j: Node3D, p: GwPartida) -> void:
 		_agua(String(a[0]), a[1], String(a[2]))
 	for n in juego.interior.nodos_tag.get("radio", []):
 		radios.append({"p": GwHistoria._centro(n as Node3D), "t": -1.0, "nodo": n})
-	for sala in ["Dormitorio", "Almacén"]:
+	for sala in ["Dormitorio", "Almacén", "Archivo"]:
 		_radio(sala)
 	print("GW trampas: %d por coger · %d lámparas con cuerda · %d charcos · %d radios" % [cosas.size(), lamparas.size(), aguas.size(), radios.size()])
 
@@ -367,6 +367,7 @@ func poner() -> void:
 		return
 	llevo[c["k"]] = int(llevo[c["k"]]) - 1
 	_colocar(c)
+	partida.inventos.aprende(String(c["k"]), "hecho")
 	ZarekSonido.en(juego, "impacto_metal", c["p"], -10.0, 9.0, 1.1)
 	if juego.damian:
 		juego.damian.oir(c["p"], 3.5)
@@ -423,6 +424,7 @@ func _tirar_cable(a: Dictionary) -> void:
 		ant = q
 	ZarekSonido.en(juego, "impacto_tela", fin, -6.0, 10.0)
 	juego.aviso("El cable cae al suelo. Con agua y con la corriente dada, quien pise ahí no lo cuenta igual." if float(a["nivel"]) < 0.5 else "El agua chisporrotea. No la pises.")
+	partida.inventos.aprende("agua", "hecho")
 	partida.guardar()
 
 func viva(a: Dictionary) -> bool:
@@ -461,7 +463,7 @@ func _cae(l: Dictionary) -> void:
 	var dm: GwDamian = juego.damian
 	if dm and dm.visible and Vector2(dm.global_position.x - p.x, dm.global_position.z - p.z).length() < 1.3 and absf(dm.global_position.y - p.y) < 1.2:
 		dm.herir("caido", 9.0, 3.0)
-		partida.consejo("aplastado", "Le ha caído encima. Tardará en levantarse.")
+		partida.inventos._cayo("lampara", "Le ha caído encima. Tardará en levantarse.")
 	elif dm:
 		dm.atraer(p)
 	var pj: Vector3 = juego.player.global_position
@@ -479,7 +481,7 @@ func tick(delta: float) -> void:
 	for t in puestas.duplicate():
 		var p: Vector3 = t["p"]
 		if t["k"] == "cepo":
-			if hay_dm and _cerca(dm.global_position, p, 0.5):
+			if hay_dm and _cerca(dm.global_position, p, 0.62):
 				_pisa_damian(t)
 			elif _t_evan <= 0.0 and _cerca(pl.global_position, p, 0.3) and juego.historia.escondido.is_empty() and not partida.preso and float(t.get("t0", 0.0)) < _t - 1.5:
 				_t_evan = 2.0
@@ -579,6 +581,7 @@ func _agua_tick(a: Dictionary, delta: float, dm: GwDamian, hay_dm: bool) -> void
 	if hay_dm and _cerca(dm.global_position, p, r):
 		if dm.herir("chispa", 7.0, 1.6):
 			_descarga(a)
+			partida.inventos._cayo("agua", "")
 	elif _t_evan <= 0.0 and _cerca(juego.player.global_position, p, r) and juego.historia.escondido.is_empty():
 		_t_evan = 2.5
 		_descarga(a)
