@@ -1,10 +1,10 @@
 [
  {
-  "nombre": "gw_dm_cara",
-  "w": 1024,
-  "h": 1024,
-  "seed": 7616,
+  "nombre": "gw_dm_delantal",
+  "w": 768,
+  "h": 1344,
+  "seed": 2706,
   "space": "black-forest-labs/FLUX.1-schnell",
-  "prompt": "extreme detail photorealistic portrait, head and shoulders of a tall broad man wearing a crude handmade full face mask stitched together from many mismatched irregular scraps of thick old cream and yellowed leather, big rough dark thread stitches crossing between every scrap, some scraps stained faded red, ragged uneven eye holes with dark tired human eyes behind, a crooked stitched mouth slit, very long messy greasy dark hair hanging around the mask, wearing a dark worn heavy coat and dirty dark shirt, horror film, plain light grey background, soft studio light, front view"
+  "prompt": "full body photorealistic photograph of a tall broad strong man standing, front view, whole figure from head to boots, wearing a crude full face mask stitched together from many mismatched irregular scraps of old cream leather with big rough dark stitches and faded red stains, very long messy greasy dark hair, dirty black heavy leather butcher apron over a dark long sleeved shirt with rolled sleeves, dark worn trousers, heavy old muddy boots, arms slightly away from the body, horror film costume test, plain light grey background, soft even studio lighting, sharp focus, single person"
  }
 ]
