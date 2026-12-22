@@ -198,7 +198,7 @@ func puntos() -> Array:
 	if sitios.has("cuaderno"):
 		r.append({"k": "acertijo", "id": "cuaderno", "p": sitios["cuaderno"], "txt": "LEER LAS INSTRUCCIONES", "r": 2.0, "peso": 0.7})
 	if sitios.has("bocetos2"):
-		r.append({"k": "acertijo", "id": "bocetos2", "p": sitios["bocetos2"], "txt": "LEER EL CUADERNO", "r": 1.9, "peso": 0.7})
+		r.append({"k": "acertijo", "id": "bocetos2", "p": sitios["bocetos2"], "txt": "LEER EL CUADERNO", "r": 1.9, "peso": 0.4})
 	if sitios.has("mascaras") and not m("mascaras"):
 		r.append({"k": "acertijo", "id": "mascaras", "p": sitios["mascaras"], "txt": "MIRAR LAS MÁSCARAS", "r": 2.1, "peso": 0.6})
 	if sitios.has("nana"):
@@ -208,7 +208,7 @@ func puntos() -> Array:
 	if sitios.has("archivo") and not m("archivo"):
 		r.append({"k": "acertijo", "id": "archivo", "p": sitios["archivo"], "txt": "ABRIR EL CAJÓN", "r": 2.0, "peso": 0.5})
 	for f in fusibles:
-		r.append({"k": "acertijo", "id": "fusible", "f": f, "p": f["p"], "txt": "COGER EL FUSIBLE", "r": 1.9, "peso": 0.6})
+		r.append({"k": "acertijo", "id": "fusible", "f": f, "p": f["p"], "txt": "COGER EL FUSIBLE", "r": 1.9, "peso": 0.4})
 	if m("revelado") and not m("reloj_abierto"):
 		for x in relojes:
 			if not x["hecho"]:

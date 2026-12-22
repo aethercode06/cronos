@@ -19,10 +19,10 @@ const DIF := [
 	{"n": "PESADILLA", "txt": "Casi sin vendas. Si caes, no hay segunda oportunidad.", "dano": 1.6, "capturas": 0, "ve": 1.3, "olvida": 6.5, "vendas": 0.08, "aire": 6.5, "revisa": 1.7, "madre": 1.3},
 ]
 
-const CAPITULOS := ["", "LA DESAPARICIÓN", "LA CASA", "EL CAZADOR", "LA FAMILIA", "LA PRISIONERA", "LAS CADENAS", "BAJO LA CASA", "EL HUÉSPED"]
+const CAPITULOS := ["", "LA DESAPARICIÓN", "LA CASA", "EL CAZADOR", "LA FAMILIA", "LA PRISIONERA", "LAS CADENAS", "BAJO LA CASA", "EL HUÉSPED", "EL HIJO"]
 
 const FINALES := {
-	"sello": ["EL ÚLTIMO SELLO", "La luz le arrancó algo de dentro, y el suelo se lo tragó.\n\nCuando volvió la oscuridad solo quedaba una mujer muy vieja, tumbada en la piedra, que por primera vez en años respiraba sola. Dijo el nombre de su hijo. Después ya no dijo nada más.\n\nMaya esperaba en el coche, con el motor en marcha y las manos temblando. Ninguno de los dos miró atrás hasta la carretera. En la casa, una por una, se habían apagado todas las luces."],
+	"sello": ["EL ÚLTIMO SELLO", "La luz le arrancó algo de dentro, y el suelo se lo tragó.\n\nCuando volvió la oscuridad solo quedaba una mujer muy vieja, tumbada en la piedra, que por primera vez en años respiraba sola. Dijo el nombre de su hijo. Él la oyó.\n\nLa caldera se llevó el sótano, y el sótano se llevó la casa. Maya esperaba en el coche, con el motor en marcha y las manos temblando.\n\nPor el retrovisor, Greywood ardía planta por planta. En la ventana de la torre, un momento, hubo dos sombras. Una le cantaba a la otra."],
 	"huida": ["LA ÚLTIMA SALIDA", "Arrancaste sin encender los faros. Maya no soltó tu mano en todo el camino.\n\nLa sacaste. Estáis vivos. Eso es lo que te repites.\n\nPero algunas noches, cuando la casa donde vivís ahora se queda en silencio, Maya se despierta y dice que alguien canta debajo del suelo. Y tú también lo oyes."],
 	"sin_maya": ["NADIE VUELVE POR ELLA", "Te dijiste que ibas a buscar ayuda.\n\nCuando volviste, tres días después, no había luz en la ventana de la segunda planta. La casa estaba vacía, limpia, con la mesa puesta para tres.\n\nNadie te creyó. En el retrato del salón, detrás de Damian, ahora hay una chica joven."],
 	"huesped": ["EL HUÉSPED", "«No intentarlo solo», decía el libro.\n\nTe levantaste del suelo de la cámara sin haberlo decidido. Subiste las escaleras, cruzaste el vestíbulo y abriste la puerta principal de par en par. No eran tus manos.\n\nFuera, en el bosque, por primera vez en doscientos cincuenta años, algo respiró aire fresco."],
@@ -57,6 +57,7 @@ var armas: GwArmas
 var trampas: GwTrampas
 var bloqueos: GwBloqueos
 var acertijos: GwAcertijos
+var climax: GwClimax
 var diario: GwDiario
 
 var _punto := {}             # último punto de guardado: {p, yaw}
@@ -129,6 +130,10 @@ func construir(j: Node3D) -> void:
 	acertijos = GwAcertijos.new()
 	add_child(acertijos)
 	acertijos.construir(juego, self)
+	climax = GwClimax.new()
+	climax.name = "Climax"
+	juego.add_child(climax)
+	climax.construir(juego, self)
 	diario = GwDiario.new()
 	diario.name = "Diario"
 	add_child(diario)
@@ -166,6 +171,8 @@ func paso() -> String:
 		return ""
 	if preso:
 		return "preso"
+	if climax.paso() != "":
+		return climax.paso()
 	if not _entro:
 		return "entrar" if h.tiene("cámara de Maya") else "coche"
 	if not maya_libre:
@@ -205,7 +212,7 @@ func paso() -> String:
 	return "sello" if h.marcado("elemento2") else "nombre"
 
 func objetivo() -> String:
-	return ritual.objetivo() if ritual.estado >= 1 else diario.frase(paso())
+	return ritual.objetivo() if ritual.estado >= 1 and ritual.estado < 10 else diario.frase(paso())
 
 func _revisar() -> void:
 	var h: GwHistoria = juego.historia
@@ -239,6 +246,8 @@ func danar(k: float, causa: String) -> void:
 	if not jugando or explorar or fin != "" or _inv > 0.0 or maya.escena:
 		return
 	salud -= k * float(d()["dano"])
+	if prueba:
+		print("GW daño: %.0f de %s · quedan %.0f · en %s" % [k * float(d()["dano"]), causa, salud, juego.player.global_position.snapped(Vector3.ONE * 0.1)])
 	_inv = 1.3
 	_rojo = 1.0
 	_curando = -1.0
@@ -256,7 +265,7 @@ func danar(k: float, causa: String) -> void:
 	if salud > 0.0:
 		return
 	salud = 0.0
-	if causa == "damian" and not preso and capturas < int(d()["capturas"]):
+	if causa == "damian" and not preso and climax.fase == GwClimax.F.NADA and capturas < int(d()["capturas"]):
 		capturar()
 	else:
 		derrota(causa)
@@ -532,7 +541,7 @@ func derrota(causa: String) -> void:
 	tw.tween_property(_negro, "color:a", 1.0, 0.7)
 	tw.tween_interval(0.9)
 	tw.tween_callback(func():
-		var t := "Damian no te ha perdonado esta vez." if causa == "damian" else ("La madre te ha encontrado. Lo último que oyes es una nana." if causa == "madre" else "La casa se queda contigo.")
+		var t := "Damian no te ha perdonado esta vez." if causa == "damian" else ("La madre te ha encontrado. Lo último que oyes es una nana." if causa == "madre" else "El humo fue más rápido que tú." if causa == "fuego" else "La casa se queda contigo.")
 		_menu_nuevo("EVAN NO SALIÓ DE GREYWOOD", t)
 		_boton("VOLVER AL ÚLTIMO PUNTO", _reintentar)
 		_boton("SALIR AL TÍTULO", _al_titulo))
@@ -560,6 +569,7 @@ func _reintentar() -> void:
 	if juego.damian:
 		juego.damian.descansar(35.0)
 	ritual.reiniciar()
+	climax.reiniciar()
 	jugando = true
 	pl.frozen = false
 	create_tween().tween_property(_negro, "color:a", 0.0, 1.6)
@@ -614,7 +624,7 @@ func guardar() -> void:
 	if prueba or explorar or not jugando:
 		return
 	var dm = juego.damian
-	if preso or ritual.estado >= 1 or not juego.historia.escondido.is_empty() or not juego.player.is_on_floor() or (dm and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]):
+	if preso or (ritual.estado >= 1 and ritual.estado != 10) or climax.encierro or climax.fase != GwClimax.F.NADA or not juego.historia.escondido.is_empty() or not juego.player.is_on_floor() or (dm and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]):
 		_guardar_pend = true
 		return
 	_guardar_pend = false
@@ -708,6 +718,8 @@ func aplicar(s: Dictionary) -> void:
 			juego.madre.soltar(60.0)
 	_punto = s.get("punto", {})
 	_colocar(_punto)
+	if h.marcas.get("sellado", false):
+		climax.empezar_final()
 	if _entro:
 		juego._t_bienvenida = 0.0
 
@@ -784,7 +796,7 @@ func buscar(cam: Camera3D) -> Dictionary:
 	var bs := 99.0
 	if bloqueos.mirando:
 		return {}
-	var lista := maya.puntos() + ritual.puntos()
+	var lista := maya.puntos() + ritual.puntos() + climax.puntos()
 	lista += acertijos.puntos()
 	if not explorar:
 		lista += armas.puntos() + trampas.puntos()
@@ -832,6 +844,8 @@ func usar(o: Dictionary) -> void:
 			armas.coger(o["c"])
 		"acertijo":
 			acertijos.usar(o)
+		"valvula":
+			climax.valvula()
 		"trampa_coger", "trampa_quitar", "lampara", "grifo", "cable", "radio":
 			trampas.usar(o)
 

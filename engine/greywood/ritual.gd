@@ -270,4 +270,7 @@ func _process(delta: float) -> void:
 		_ganado += delta
 		if _ganado > 5.2:
 			_ganado = -1.0
-			partida.final("sello")
+			if partida.prueba and not partida.climax.en_prueba:
+				partida.final("sello")
+			else:
+				partida.climax.empezar_final()

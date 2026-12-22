@@ -357,6 +357,11 @@ func _ready() -> void:
 			print("GREYWOOD ENTIDAD " + ("OK" if bien2 else "MAL"))
 			get_tree().quit()
 			return
+		if OS.get_environment("GW_TEST_SOLO") == "climax":
+			var bien6 := await _prueba_climax()
+			print("GREYWOOD CLIMAX " + ("OK" if bien6 else "MAL"))
+			get_tree().quit()
+			return
 		if OS.get_environment("GW_TEST_SOLO") == "acertijos":
 			var bien5 := await _prueba_acertijos()
 			print("GREYWOOD ACERTIJOS " + ("OK" if bien5 else "MAL"))
@@ -2616,6 +2621,30 @@ func _foto_partida(que: String) -> void:
 			p.diario.set_process(false)
 			for i in 3:
 				await get_tree().process_frame
+		"luto", "presion", "fuego":
+			p.climax.reiniciar()
+			p.climax.set_physics_process(false)
+			var cl := p.climax
+			if que == "luto":
+				damian.set_physics_process(false)
+				damian.visible = true
+				damian.planta = "-2"
+				damian.global_position = Vector3(-0.5, -7.98, -38.0)
+				damian.rotation.y = 0.3
+				damian._cur = ""
+				damian._animar("dolor", 0.35)
+				for i in 8:
+					await get_tree().process_frame
+			else:
+				cl.fase = GwClimax.F.HUYE
+				cl.valvula()
+				cl.tf = 9.0
+				cl._presion_tick(0.0)
+				if que == "fuego":
+					cl._revienta(3.0)
+					cl._blanco.color.a = 0.0
+					cl._arde_tick(0.0)
+				await get_tree().create_timer(2.5).timeout
 		"ac_caja", "ac_fusibles", "ac_revelado", "ac_foto", "ac_mascaras", "ac_nana":
 			p.cap = 3
 			var ac := p.acertijos
@@ -2921,6 +2950,174 @@ func _prueba_historia() -> bool:
 	await get_tree().create_timer(1.5).timeout
 	return fallos.is_empty()
 
+## El encierro y la huida, jugados: Evan anda por los caminos de la casa a la velocidad de correr de verdad.
+func _prueba_climax() -> bool:
+	var p := partida
+	var c := p.climax
+	var h := historia
+	var mal := []
+	var exige := func(b: bool, q: String) -> void:
+		print("GW clímax: %s %s" % ["bien ·" if b else "MAL ···", q])
+		if not b:
+			mal.append(q)
+	var espera := func(seg: float) -> void:
+		var t := 0.0
+		while t < seg:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+	var m := {"cerca": 99.0, "dano": 0.0}
+	var paso_a := func(puntos: Array, v: float) -> void:
+		for q in puntos:
+			var t := 0.0
+			while t < 30.0 and p.jugando:
+				var w := (q as Vector3) - player.global_position
+				if Vector2(w.x, w.z).length() < 0.3:
+					break
+				player.set_look(atan2(-w.x, -w.z), 0.0)
+				player.move_override = Vector2(0, -1)
+				player.run_override = v > 3.5
+				await get_tree().physics_frame
+				t += 1.0 / 60.0
+				if OS.get_environment("GW_VER_CARRERA") != "" and int(t * 60.0) % 20 == 0:
+					print("GW carrera: %s hacia %s · v %.1f · quietos %s · frisado %s · aguante %.1f · Damian %s %s" % [player.global_position.snapped(Vector3.ONE * 0.1), (q as Vector3).snapped(Vector3.ONE * 0.1), Vector2(player.velocity.x, player.velocity.z).length(), player.pies_quietos, player.frozen, player.stamina, damian.global_position.snapped(Vector3.ONE * 0.1), GwDamian.S.keys()[damian.estado]])
+				if damian.visible and absf(damian.global_position.y - player.global_position.y) < 2.0:
+					m["cerca"] = minf(float(m["cerca"]), damian.global_position.distance_to(player.global_position))
+			if t >= 30.0:
+				print("GW clímax: atascado en %s yendo a %s" % [player.global_position, q])
+		player.move_override = Vector2.ZERO
+		player.run_override = false
+	var camina := func(lv: String, a: Vector3, v: float) -> void:
+		var r: PackedVector2Array = damian.camino.ruta(lv, player.global_position, a)
+		var l := []
+		for q in r:
+			l.append(Vector3(q.x, a.y, q.y))
+		if l.is_empty():
+			exige.call(false, "sin camino en %s hasta %s" % [lv, a])
+		await paso_a.call(l, v)
+	prueba_viva = true
+	c.en_prueba = true
+	p._entro = true
+	p.cap = 6
+	p.dif = 1
+	damian.descansar(9999.0)
+	await espera.call(0.6)
+	# --- el encierro
+	player.global_position = Vector3(-0.5, 7.95, 6.6)
+	p.maya_libre = true
+	madre.soltar(60.0)
+	h.marcas["registros"] = true
+	h.marcas["archivo"] = true
+	if not elec.corriente:
+		elec.pulsar_general()
+	await espera.call(0.5)
+	exige.call(c.encierro and not elec.corriente and p.paso() == "encierro", "al leer el procedimiento, la casa se cierra (paso %s)" % p.paso())
+	var pr: Dictionary = puertas.por_id("0:-0.5:9")
+	puertas.usar({"d": pr}, Vector3(-0.5, 0.85, 7.5))
+	exige.call(not pr["abierta"], "la puerta principal no cede")
+	var visto_en := {}
+	var minimo := 99.0
+	var contactos := 0
+	var ant := 0
+	var t0 := 0.0
+	while t0 < 90.0:
+		await get_tree().physics_frame
+		t0 += 1.0 / 60.0
+		p.salud = 100.0
+		p._inv = 5.0
+		visto_en[GwDamian.S.keys()[damian.estado]] = float(visto_en.get(GwDamian.S.keys()[damian.estado], 0.0)) + 1.0 / 60.0
+		if damian.visible and damian.planta == "2":
+			minimo = minf(minimo, damian.global_position.distance_to(player.global_position))
+		if damian.estado == GwDamian.S.GOLPE and ant != GwDamian.S.GOLPE:
+			contactos += 1
+		ant = damian.estado
+	exige.call(minimo < 2.5 and contactos >= 1, "en 90 s llega hasta Evan (a %.1f m, %d ataques, %s)" % [minimo, contactos, str(visto_en)])
+	p.guardar()
+	exige.call(c._cuarto >= 1, "van dando los cuartos (%d)" % c._cuarto)
+	c.t = c.DURA[1] - 1.0
+	await espera.call(1.6)
+	exige.call(not c.encierro and h.marcas.get("encierro", false) and elec.corriente and damian.estado == GwDamian.S.DORMIDO, "dan las cuatro y todo se para")
+	puertas.usar({"d": pr}, Vector3(-0.5, 0.85, 7.5))
+	exige.call(pr["abierta"], "la puerta principal vuelve a abrirse")
+	# --- la huida
+	p._inv = 0.0
+	h.marcas["elemento1"] = true
+	h.marcas["elemento2"] = true
+	player.global_position = Vector3(3.4, -7.95, -35.4)
+	p.cap = 8
+	p._punto = {"p": [3.4, -7.95, -35.4], "yaw": 0.0}
+	c.empezar_final()
+	await espera.call(0.5)
+	exige.call(c.fase == GwClimax.F.LUTO and p.cap == 9 and puertas.por_id("-2:-0.5:-30")["abierta"], "capítulo 9, la puerta del sello abierta")
+	t0 = 0.0
+	while t0 < 40.0 and c.fase == GwClimax.F.LUTO and not c.has_meta("luto2"):
+		await espera.call(0.2)
+		t0 += 0.2
+	await camina.call("-2", Vector3(-0.5, -7.95, -27.0), 4.0)
+	await espera.call(0.1)
+	exige.call(c.fase == GwClimax.F.HUYE and t0 > 6.5 and damian.estado == GwDamian.S.PERSIGUE, "llora a su madre %.0f s y va a por ti" % t0)
+	# correr de verdad: 5 m/s
+	var vel := 4.9
+	m["cerca"] = 99.0
+	p.salud = 100.0
+	var golpes0 := p.salud
+	await camina.call("-2", Vector3(-0.5, -7.95, -18.6), vel)
+	await paso_a.call([Vector3(-0.5, -7.95, -18.0), Vector3(-0.5, -2.55, -11.2), Vector3(-0.5, -2.55, -8.0)], vel)
+	print("GW clímax: arriba del todo de la escalera a %.0f s, salud %.0f, él estuvo a %.1f m" % [c.tf, p.salud, m["cerca"]])
+	var d5: Dictionary = puertas.por_id("-1:-4:5")
+	if not d5["abierta"]:
+		puertas.abrir(d5, true, Vector3(-3.0, -2.6, 5.0))
+	# por el pasillo hasta la puerta de las instalaciones (el mapa ataja por el almacén, pegado a la hoja abierta)
+	await camina.call("-1", Vector3(-2.6, -2.55, 5.0), vel)
+	await paso_a.call([Vector3(-5.6, -2.55, 5.0), Vector3(-9.2, -2.55, 5.6)], vel)
+	exige.call(p.jugando and p.salud > 0.0, "se llega a la caldera corriendo (%.0f s, salud %.0f, lo más cerca %.1f m)" % [c.tf, p.salud, m["cerca"]])
+	var pv := p.climax.puntos()
+	var wv := GwClimax.CALDERA - player.camera.global_position
+	player.set_look(atan2(-wv.x, -wv.z), asin(wv.normalized().y))
+	await get_tree().physics_frame
+	_interactuar()
+	exige.call(pv.size() == 1 and String(_obj.get("k", "")) == "valvula", "la válvula al alcance (%s, a %.1f m)" % [str(_obj.get("k", "nada")), wv.length()])
+	c.valvula()
+	# en la otra punta de la sala, dándole la cara
+	p._inv = 60.0
+	await camina.call("-1", Vector3(-5.4, -2.55, 3.0), vel)
+	t0 = 0.0
+	while t0 < 70.0 and c.fase == GwClimax.F.PRESION:
+		p._inv = 2.0
+		await espera.call(0.2)
+		t0 += 0.2
+	exige.call(c.fase == GwClimax.F.ARDE and damian.fuera_modo == "caido", "revienta con él al lado (%.0f s)" % t0)
+	exige.call(c._fuegos.size() >= 8, "%d fuegos" % c._fuegos.size())
+	# si cae aquí, vuelve a empezar la huida
+	p._inv = 0.0
+	p.danar(500.0, "fuego")
+	await espera.call(3.4)
+	exige.call(p.fin == "derrota", "el fuego puede contigo")
+	p._reintentar()
+	await espera.call(1.0)
+	exige.call(p.jugando and c.fase == GwClimax.F.LUTO and player.global_position.y < -7.0 and c._fuegos.is_empty(), "volver a intentarlo: otra vez en la cámara del sello (%s)" % player.global_position)
+	# directo al final: que arda y salir por la trampilla
+	c.fase = GwClimax.F.HUYE
+	damian.set_physics_process(true)
+	player.global_position = Vector3(-6.0, -2.55, 4.0)
+	c.valvula()
+	c._revienta(3.0)
+	p.salud = 100.0
+	for id in ["-1:-8.5:1", "-1:-13:-6"]:
+		var dd: Dictionary = puertas.por_id(id)
+		var o := Vector3(float(dd["m"][0]), -2.55, float(dd["m"][1])) + (Vector3(0, 0, 1.0) if id == "-1:-8.5:1" else Vector3(1.0, 0, 0))
+		await camina.call("-1", o, vel)
+		if not dd["abierta"]:
+			puertas.usar({"d": dd}, player.global_position)
+		exige.call(dd["abierta"], "se abre %s" % id)
+		await espera.call(0.8)
+	exige.call(p.salud > 60.0, "se pasa entre los fuegos (salud %.0f)" % p.salud)
+	await paso_a.call([Vector3(-13.4, -2.55, -6.0), Vector3(-17.4, 0.1, -6.0)], 3.0)
+	await espera.call(3.4)
+	exige.call(p.fin == "sello" and p.menu != null, "por la trampilla, final EL ÚLTIMO SELLO (%s)" % player.global_position)
+	prueba_viva = false
+	print("GW clímax: %s" % ("sin fallos" if mal.is_empty() else "FALLOS " + str(mal)))
+	return mal.is_empty()
+
 ## Los acertijos con el dedo, uno a uno: primero mal (no puede pasar nada) y luego bien, en el orden de la historia.
 func _prueba_acertijos() -> bool:
 	var p := partida
@@ -2981,6 +3178,18 @@ func _prueba_acertijos() -> bool:
 	await espera.call(0.6)
 	for id in ["caja", "cuna", "fusibles", "revelado", "cuaderno", "bocetos2", "mascaras", "nana", "archivo", "fusible"]:
 		exige.call(await alcanza.call(id), "se puede usar «%s» desde donde se anda" % id)
+	# el sitio cambia en cada partida: que siempre se pueda coger
+	var buenos := 0
+	var donde: Vector3 = a.sitios["bocetos2"]
+	for k in 24:
+		p.armas._usados.clear()
+		a.sitios["bocetos2"] = p.armas.sitio("Almacén" if k % 2 == 0 else "Cocina") + Vector3(0, 0.06, 0)
+		if await alcanza.call("bocetos2"):
+			buenos += 1
+		else:
+			print("GW acertijo: no se alcanza en ", a.sitios["bocetos2"], " · sale ", _obj.get("k", "nada"), " ", _obj.get("txt", ""))
+	a.sitios["bocetos2"] = donde
+	exige.call(buenos == 24, "en 24 partidas distintas se alcanza siempre (%d)" % buenos)
 	p.maya_libre = true
 	exige.call(await alcanza.call("pared"), "se puede leer la pared")
 	p.maya_libre = false

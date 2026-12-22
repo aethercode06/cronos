@@ -230,6 +230,10 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.6)
 		juego.aviso("La losa no se mueve. No va a dejarme salir.")
 		return
+	if d.get("atrancada", false):
+		ZarekSonido.en(self, "pomo_cerrado", centro(d), -2.0, 12.0, 0.7)
+		juego.aviso("No cede. Algo la sujeta desde fuera.")
+		return
 	if d.has("bloqueo"):
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.9)
 		juego.aviso("Está bloqueada con un mueble.")

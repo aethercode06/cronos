@@ -61,10 +61,69 @@ func sitio(sala: String) -> Vector3:
 	var t: GwTerror = juego.terror
 	if t == null:
 		return Vector3.INF
-	var p := t._encima_de_algo(sala)
-	if p != Vector3.INF:
-		return p
+	# varios intentos: tiene que poder cogerse de pie, sin nada delante, y no encima de otra cosa que se coja
+	for k in 16:
+		var p := t._encima_de_algo(sala)
+		if p == Vector3.INF:
+			break
+		if alcanzable(p, sala):
+			_usados.append(p)
+			return p
+	for k in 24:
+		var p := suelo(sala)
+		if p != Vector3.INF and alcanzable(p, sala):
+			_usados.append(p)
+			return p
+	print("GW sitio: nada bueno en ", sala)
 	return suelo(sala)
+
+var _usados: Array = []
+## ¿Se puede coger lo que haya en p? Hace falta un hueco de pie a menos de 1,2 m, al que se llegue andando desde una
+## puerta de la sala, y verlo desde los ojos.
+func alcanzable(p: Vector3, sala: String) -> bool:
+	for q in _usados:
+		if p.distance_to(q) < 0.45:
+			return false
+	for ob in juego.historia.objetos:
+		if p.distance_to(ob["pos"]) < 0.5:
+			return false
+	var y0 := INF
+	var lv := ""
+	for x in juego.datos.get("suelos", []):
+		if String(x["n"]) == sala:
+			y0 = float(x["y"])
+			lv = String(x["lv"])
+	if y0 == INF:
+		return true
+	var esp := get_world_3d().direct_space_state
+	var cam: GwCamino = juego.damian.camino if juego.damian else null
+	var puerta := Vector3.INF
+	for d in juego.puertas.puertas:
+		if String(d["lv"]) == lv and sala in [String(d["lado_n"]), String(d["lado_menos_n"])] and (d["cerrojo"] as Dictionary).is_empty():
+			puerta = Vector3(float(d["m"][0]), y0, float(d["m"][1]))
+	var cs := CapsuleShape3D.new()
+	cs.radius = 0.27
+	cs.height = 1.5
+	var qs := PhysicsShapeQueryParameters3D.new()
+	qs.shape = cs
+	qs.collision_mask = 1
+	qs.exclude = [juego.player.get_rid()]
+	for r in [0.7, 0.95, 1.15]:
+		for k in 12:
+			var o := Vector3(p.x + cos(k * TAU / 12.0) * r, y0, p.z + sin(k * TAU / 12.0) * r)
+			qs.transform = Transform3D(Basis(), o + Vector3(0, 0.98, 0))
+			if not esp.intersect_shape(qs, 1).is_empty():
+				continue
+			var ojos := o + Vector3(0, 1.6, 0)
+			var hasta := p + Vector3(0, 0.06, 0)
+			if not esp.intersect_ray(PhysicsRayQueryParameters3D.create(ojos, hasta, 1 | 8)).is_empty():
+				continue
+			if cam and cam.hay and puerta != Vector3.INF:
+				var ru := cam.ruta(lv, puerta, o)
+				if ru.is_empty() or ru[ru.size() - 1].distance_to(Vector2(o.x, o.z)) > 0.45:
+					continue
+			return true
+	return false
 
 func suelo(sala: String) -> Vector3:
 	var s := {}

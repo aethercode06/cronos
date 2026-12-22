@@ -13,6 +13,8 @@ enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE, GOLPE, CIEGO, REVISA, F
 const ANDA := 1.55
 const INVESTIGA_V := 2.3
 const CORRE := 4.1
+var furia := false          # el encierro y la huida: no se rinde ante una puerta
+var prisa := 1.0            # la huida: corre más, no olvida, no se retira y casi no se para
 const VE_LEJOS := 15.0
 
 var juego: Node
@@ -375,11 +377,15 @@ func _physics_process(delta: float) -> void:
 				vio_esconderse = false
 			else:
 				t_sin_ver += delta
+				if prisa > 1.0 and absf(pj.y - global_position.y) < 2.0 and (partida == null or partida.climax.fase != GwClimax.F.PRESION):
+					visto = pj
+					t_sin_ver = 0.0
+					vio_esconderse = true
 				if escondido and pj.distance_to(global_position) < 9.0 and t_sin_ver < 0.6:
 					vio_esconderse = true
 			if escondido and vio_esconderse:
 				# le vio meterse: va al escondite y le saca
-				if _ir(juego.historia.escondido["pos"], CORRE, delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
+				if _ir(juego.historia.escondido["pos"], CORRE * prisa, delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
 					_sacar()
 			elif not escondido and pj.distance_to(global_position) < 1.45 and absf(pj.y - global_position.y) < 1.2:
 				_poner(S.GOLPE)
@@ -388,7 +394,7 @@ func _physics_process(delta: float) -> void:
 				_revisado = false
 				_poner(S.INVESTIGA)
 			else:
-				_ir(visto, CORRE, delta)
+				_ir(visto, CORRE * prisa, delta)
 		S.GOLPE:
 			velocity = Vector3.ZERO
 			var hacia := atan2(pj.x - global_position.x, pj.z - global_position.z) + PI
@@ -645,6 +651,8 @@ func herir(modo: String, t: float, dano: float) -> bool:
 			_t_fuera = minf(_t_fuera, 0.25)
 		return true
 	heridas += dano
+	if prisa > 1.0:
+		t = minf(t, 9000.0) * 0.5 if t < 9000.0 else t
 	fuera_modo = modo
 	_t_fuera = t
 	tarea = {}
@@ -674,7 +682,7 @@ func _levantarse() -> void:
 	model.rotation.x = 0.0
 	inmune = maxf(inmune, 0.7)
 	_cur = ""
-	if heridas >= 3.0 + retiradas:
+	if heridas >= 3.0 + retiradas and prisa <= 1.0:
 		_retirarse()
 		return
 	if global_position.distance_to(juego.player.global_position) < 12.0:
@@ -717,7 +725,7 @@ func _romper_puerta(delta: float) -> void:
 	_cur = ""
 	_animar("attack", 1.4)
 	juego.bloqueos.porrazo(_puerta)
-	if not _persiguiendo and _porrazos >= 2 and _puerta.has("bloqueo"):
+	if not _persiguiendo and not furia and _porrazos >= 2 and _puerta.has("bloqueo"):
 		ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), -2.0, 18.0)
 		_poner(S.VUELVE)
 		dir_ruta = -dir_ruta

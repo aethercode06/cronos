@@ -40,6 +40,11 @@ const PASOS := {
 	"ofrenda": ["Lleva el colgante a la cámara de las ofrendas", "Primera parte del procedimiento.", "«La cámara de la izquierda, la del altar».", "«Pongo el colgante de la madre en el hueco del altar».", "-2", "Cámara de las ofrendas"],
 	"nombre": ["Encuentra el apellido en la cámara de los nombres", "Segunda parte: el nombre de la sangre que guarda la casa.", "«La cámara de la derecha tiene cientos de nombres. Busco el de la familia».", "«Toco las piedras del fondo: GREYWOOD».", "-2", "Cámara de los nombres"],
 	"sello": ["Abre la puerta del sello", "La ofrenda y el nombre están en su sitio.", "«Al fondo de la galería. Antes convendría fijarse en las paredes de la antecámara con el flash».", "«La losa del final de la galería ya se abre. El orden de dentro: ofrenda, nombre, luz».", "-2", "Cámara central del sello"],
+	"encierro": ["Aguanta hasta que den las cuatro", "La casa se ha cerrado. Él no va a parar.", "«Bloqueo las puertas con muebles. Si las tira, cambio de cuarto antes de que entre».", "«Lámparas, cepos, el cable de la cocina. Y si me escondo, que no me vea hacerlo».", "", ""],
+	"luto": ["Damian está aquí. Sal de la cámara", "Ha visto lo que queda de su madre.", "«No me mira. Todavía».", "«Vuelvo por la galería y la escalera antigua, sin pararme».", "-2", "Galería de los ritualistas"],
+	"caldera": ["¡Corre! La caldera del sótano: cierra la válvula", "A Damian ya no le frena nada de lo que llevas.", "«Escalera antigua, pasillo del sótano, y a la izquierda, las instalaciones».", "«La caldera está al fondo de la sala de instalaciones».", "-1", "Instalaciones"],
+	"presion": ["Que Damian esté junto a la caldera cuando reviente. Y tú, lejos", "La aguja sube sola.", "«Me quedo al otro lado de la sala, donde me vea».", "«Doy la vuelta a la caldera con él detrás y me aparto cuando silbe más fuerte».", "-1", "Instalaciones"],
+	"arde": ["¡Sal! La trampilla del almacén da fuera", "El fuego corta la escalera de la casa.", "«De las instalaciones se pasa al almacén. La trampilla está en la pared del fondo».", "«Almacén, pared oeste. Se abre desde dentro».", "-1", "Almacén"],
 	"preso": ["Suéltate antes de que vuelva", "Te ha atado en su taller.", "«La cuerda cede si tiro sin parar».", "«Toco USAR una y otra vez».", "-1", "Taller de Damian"],
 }
 ## Los pasos grandes, en orden, para ver lo que ya está hecho.
@@ -264,7 +269,7 @@ func _mision() -> void:
 	var v := _lista()
 	_txt(v, "Capítulo %d · %s" % [partida.cap, GwPartida.CAPITULOS[partida.cap].capitalize()], 16, Color(0.4, 0.3, 0.2))
 	var r: Dictionary = {}
-	if partida.ritual.estado >= 1:
+	if partida.ritual.estado >= 1 and partida.ritual.estado < 10:
 		_txt(v, partida.ritual.objetivo(), 27)
 	elif PASOS.has(paso):
 		_txt(v, String(PASOS[paso][0]), 27)
