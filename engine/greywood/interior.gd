@@ -33,6 +33,7 @@ const CAPA_LAMPARAS := 1 << 10
 ## Lo que dibuja sombra con la linterna y los focos de las lámparas: la casa, las puertas y los que viven en ella (capa 1)
 ## y los muebles de más de medio metro. Lo pequeño no (cientos de llamadas para sombras que apenas se ven).
 const CAPA_SOMBRA := 1 << 11
+const CAPA_CRISTAL := 1 << 12   # los cristales, solo para la sombra de la luna
 const MASCARA_SOMBRA := 1 | CAPA_SOMBRA
 ## cuánto más fuertes que en amueblado.json van las luces eléctricas
 const LUZ_K := 2.2
@@ -61,7 +62,7 @@ var piezas_nodos: Array = []   # [nodo, datos] de cada pieza puesta suelta (fisi
 func construir(datos: Dictionary, raiz: Node) -> void:
 	_raiz = raiz
 	movil = ZarekJuego.movil()
-	max_luces = 6 if movil else 8
+	max_luces = 5 if movil else 8   # con la tele, el rebote de la linterna y el farol de Damian no pasan de 8 por malla
 	ambiente = datos.get("ambiente", {})
 	for lv in PLANTAS:
 		var n := Node3D.new()
@@ -661,6 +662,8 @@ func _luz(l: Dictionary) -> void:
 	var c: Array = l["c"]
 	o.position = Vector3(float(p[0]), float(p[1]), float(p[2]))
 	o.light_color = Color(float(c[0]), float(c[1]), float(c[2]))
+	if l.has("circ"):
+		o.light_color = o.light_color.lerp(Color(1.0, 0.95, 0.86), 0.38)   # bombilla vieja, no naranja: se distinguen los colores
 	o.light_energy = float(l["e"])
 	o.omni_range = float(l["r"])
 	o.omni_attenuation = float(l.get("at", 1.6))
@@ -675,7 +678,7 @@ func _luz(l: Dictionary) -> void:
 	o.shadow_normal_bias = 1.5
 	o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID if movil and RenderingServer.get_current_rendering_method() != "gl_compatibility" else OmniLight3D.SHADOW_CUBE
 	o.light_specular = 0.35
-	o.shadow_caster_mask = 0xFFFFFFFF & ~CAPA_LAMPARAS
+	o.shadow_caster_mask = 0xFFFFFFFF & ~(CAPA_LAMPARAS | CAPA_CRISTAL)
 	o.visible = false
 	add_child(o)
 	var e := {"luz": o, "base": o.light_energy, "tipo": String(l["tipo"]), "lv": String(l["lv"]), "sombra": int(l.get("sombra", 0)),
@@ -833,8 +836,20 @@ func ambiente_de(sala: String) -> float:
 	var mejor := 0.0
 	for e in luces:
 		if e["elec"] and e["sala"] == sala and e["on"]:
-			mejor = maxf(mejor, 0.75 if float(e["base"]) >= 3.0 else 0.6)
-	return maxf(base * 1.15, mejor)
+			mejor = maxf(mejor, 1.0 if float(e["base"]) >= 3.0 else 1.15)
+	# a oscuras, un mínimo frío para adivinar las formas (el ojo hace el resto); con la lámpara dada, la da la lámpara
+	return mejor if mejor > 0.0 else clampf(base * 3.2, 0.9, 1.7)
+
+## Cuánta luz de lámparas llega a un punto (para la adaptación del ojo).
+func luz_en(p: Vector3) -> float:
+	var t := 0.0
+	for e in luces:
+		var o: OmniLight3D = e["luz"]
+		if o.visible and e["lv"] == planta_de(p.y - 1.5):
+			var d := o.global_position.distance_to(p)
+			if d < o.omni_range * 1.4:
+				t += o.light_energy / (1.0 + d * d * 0.22)
+	return t
 
 func planta_de(y: float) -> String:
 	if y < -5.3:

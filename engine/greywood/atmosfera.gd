@@ -80,6 +80,7 @@ func crear(j: Node3D, plantas: Dictionary) -> void:
 		sp.spot_attenuation = 0.4
 		sp.spot_angle_attenuation = 0.4
 		sp.shadow_enabled = true
+		sp.shadow_caster_mask = 0xFFFFFFFF & ~GwInterior.CAPA_CRISTAL
 		sp.shadow_bias = 0.05
 		sp.shadow_normal_bias = 1.2
 		sp.visible = false
@@ -237,7 +238,7 @@ void fragment() {
 	float borde = sin(3.14159 * clamp(UV.x, 0.0, 1.0)) * smoothstep(0.0, 0.2, a) * (1.0 - smoothstep(0.75, 1.0, a));
 	float polvo = 0.45 + 0.55 * texture(ruido, pw.xz * 0.7 + vec2(TIME * 0.012, pw.y * 0.35)).r;
 	float f = fuerza * borde * borde * de_cara * polvo * (1.0 + rayo * 6.0);
-	f *= smoothstep(0.4, 1.8, length(VERTEX));
+	f *= smoothstep(1.2, 3.6, length(VERTEX));
 	ALBEDO = color * f;
 }
 """

@@ -31,13 +31,17 @@ func construir(j: Node) -> void:
 	pm.collision_mode = ParticleProcessMaterial.COLLISION_DISABLED
 	lluvia.process_material = pm
 	var qm := QuadMesh.new()
-	qm.size = Vector2(0.012, 0.42)
+	qm.size = Vector2(0.007, 0.34)
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mt.albedo_color = Color(0.62, 0.68, 0.74, 0.22)
 	mt.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	mt.no_depth_test = false
+	# las gotas pegadas a los ojos eran barras blancas
+	mt.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	mt.distance_fade_min_distance = 1.2
+	mt.distance_fade_max_distance = 4.0
 	qm.material = mt
 	lluvia.draw_pass_1 = qm
 	lluvia.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

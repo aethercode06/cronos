@@ -169,6 +169,12 @@ func _poner(modelo: String, p: Vector3) -> bool:
 		g.layers = GwInterior.CAPA_MUEBLES | (GwInterior.CAPA_SOMBRA if tam > 0.7 else 0)
 		if tam < 0.35:
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# sucio como todo lo demás (los sombreros blancos brillaban a oscuras)
+		if g.mesh and OS.get_environment("GW_SIN_MUGRE") == "":
+			for i in g.mesh.get_surface_count():
+				var sm: Material = juego.interior.sucio(g.get_active_material(i), 1.0)
+				if sm:
+					g.set_surface_override_material(i, sm)
 	_sitios.append(p)
 	puestas += 1
 	# lo que se puede coger: con física (se cae, se patea, se lanza, se examina)

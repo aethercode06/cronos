@@ -114,7 +114,8 @@ func _modelo(padre: Node3D, tipo: String, ancho: float, alto: float, gro: float,
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		var m3 := mi as MeshInstance3D
 		# de lejos no se ve (en el teléfono, menos llamadas de dibujo)
-		m3.visibility_range_end = 16.0 if ZarekJuego.movil() else 22.0
+		# (las de fuera, siempre: a más de 16 m desaparecía la puerta y se veía la casa por dentro)
+		m3.visibility_range_end = 0.0 if bool(d.get("exterior", false)) else (28.0 if ZarekJuego.movil() else 34.0)
 		m3.visibility_range_end_margin = 1.0
 		for s in m3.mesh.get_surface_count():
 			var clave := "%s_%s_%d" % [tipo, str(tinte), s]
@@ -142,7 +143,7 @@ func _estanteria(padre: Node3D, ancho: float, alto: float, d: Dictionary) -> voi
 	n.scale = esc
 	n.position = Vector3(-caja.position.x * esc.x + 0.02, -caja.position.y * esc.y, -(caja.position.z + caja.size.z * 0.5) * esc.z)
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
-		(mi as MeshInstance3D).visibility_range_end = 16.0 if ZarekJuego.movil() else 22.0
+		(mi as MeshInstance3D).visibility_range_end = 28.0 if ZarekJuego.movil() else 34.0
 
 func _candado(d: Dictionary) -> void:
 	if not ResourceLoader.exists(CANDADO):

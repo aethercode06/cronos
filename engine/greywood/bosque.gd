@@ -545,14 +545,9 @@ func _foto_impostor(malla: Mesh, esp: String) -> Mesh:
 		for k in [0, 1, 2, 0, 2, 3]:
 			st.set_uv(uv[k])
 			st.add_vertex(q[k])
-		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = ImageTexture.create_from_image(imagenes[lado])
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		mat.alpha_scissor_threshold = 0.45
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.roughness = 0.95
-		# la foto se hizo con luz plana: lejos, más oscuro (la niebla hace el resto)
-		mat.albedo_color = Color(0.42, 0.44, 0.42)
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://greywood/impostor.gdshader")
+		mat.set_shader_parameter("foto", ImageTexture.create_from_image(imagenes[lado]))
 		st.set_material(mat)
 		st.commit(am)
 	return am

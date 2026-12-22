@@ -62,6 +62,7 @@ var post_mat: ShaderMaterial
 var falla_linterna := 0.0   # s que le quedan a la linterna fallando (GwTerror)
 var _t_ruido := 0.0
 var flash_halo: SpotLight3D
+var flash_rebote: OmniLight3D
 var lbl_usar: Label
 var _obj := {}
 var con_interior := true
@@ -255,8 +256,8 @@ func _ready() -> void:
 		niebla.objetivo = player
 		var nm := niebla.get("_mat") as ShaderMaterial
 		if nm:
-			nm.set_shader_parameter("color", Color(0.4, 0.45, 0.46))
-			nm.set_shader_parameter("luz_luna", 0.1)
+			nm.set_shader_parameter("color", Color(0.2, 0.23, 0.25))
+			nm.set_shader_parameter("luz_luna", 0.045)
 	if not "miedo" in sin:
 		_miedo()
 	_t("cuerpo+clima+niebla+miedo")
@@ -1120,6 +1121,16 @@ func _cargar(grupo: String) -> void:
 			mi.visible = false
 			continue
 		mi.material_override = m
+		# los cristales tapan la luna (si no, cruzaba la casa de ventana a ventana y pintaba un cuadro de luz en el camino),
+		# pero no la linterna ni los rayos: una copia que solo da sombra, en una capa que solo mira la luna
+		if clave == "vidrio" and grupo == "casa":
+			var tapa := MeshInstance3D.new()
+			tapa.mesh = (mi as MeshInstance3D).mesh
+			tapa.material_override = StandardMaterial3D.new()
+			(tapa.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+			tapa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			tapa.layers = GwInterior.CAPA_CRISTAL
+			mi.add_child(tapa)
 		var es_veg := grupo == "veg" or clave in ["hojas", "pasto", "hiedra", "luz", "vidrio", "negro"]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if es_veg else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		# la hierba y el camino del terreno son el suelo de fuera: no dan sombra (pasan por encima del sótano y las
@@ -1598,11 +1609,11 @@ var env: Environment
 var luna: DirectionalLight3D
 ## Valores de la noche (los rayos parten de aquí y vuelven aquí).
 const LUNA_E := 1.3
-const AMB_E := 6.5
-const AMB_DENTRO := 0.3   # dentro de la casa no llega la luz del cielo: lo que se ve lo dan las lámparas y la linterna
-const EXP_FUERA := 1.5
+const AMB_E := 3.0
+const AMB_DENTRO := 0.95   # dentro de la casa no llega la luz del cielo: lo que se ve lo dan las lámparas y la linterna
+const EXP_FUERA := 1.35
 const EXP_DENTRO := 1.4
-const NIEBLA_C := Color(0.17, 0.2, 0.215)
+const NIEBLA_C := Color(0.062, 0.078, 0.092)
 ## Dentro no hay niebla gris (dejaba un velo sobre todo y ninguna sombra era negra): la oscuridad se come lo lejano.
 const NIEBLA_DENTRO := Color(0.006, 0.007, 0.0065)
 var _k_dentro := 0.0        # 0 fuera, 1 dentro (con transición al cruzar la puerta)
@@ -1632,9 +1643,9 @@ func _entorno() -> void:
 	env.ambient_light_color = Color(0.3, 0.36, 0.4)
 	env.ambient_light_energy = AMB_E
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if OS.get_environment("GW_REFL") != "0" else Environment.REFLECTION_SOURCE_DISABLED
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# AgX: lo que recibe mucha luz se aclara poco a poco en vez de quemarse (el centro de la linterna era un círculo blanco)
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = EXP_FUERA
-	env.tonemap_white = 6.0
 	# niebla gris verdosa pegada al suelo; lo lejano toma el color del cielo (perspectiva aérea)
 	env.fog_enabled = OS.get_environment("GW_SIN_NIEBLA") != "1"
 	env.fog_light_color = NIEBLA_C
@@ -1658,6 +1669,7 @@ func _entorno() -> void:
 	luna = DirectionalLight3D.new()
 	luna.light_color = Color(0.6, 0.7, 0.86)
 	luna.light_energy = LUNA_E
+	luna.light_specular = 0.06   # a ras de suelo, su reflejo dejaba el bosque lejano blanco como nieve
 	luna.light_angular_distance = 0.7
 	luna.rotation_degrees = Vector3(-21, 172, 0)
 	luna.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "2"
@@ -1685,19 +1697,11 @@ func _cine() -> void:
 	cr.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pm := ShaderMaterial.new()
-	pm.shader = load("res://zarek/post.gdshader")
+	pm.shader = load(D + "post.gdshader")
 	post_mat = pm
-	# paleta de terror: sombras frías verdeazuladas, medios grises con un punto enfermizo, luces apagadas
-	pm.set_shader_parameter("saturacion", 0.6)
-	pm.set_shader_parameter("vineta", 0.55)
-	pm.set_shader_parameter("grano", 0.05)
-	pm.set_shader_parameter("contraste", 1.12)
-	pm.set_shader_parameter("tinte_sombras", Color(0.76, 0.92, 1.02))
-	pm.set_shader_parameter("tinte_medios", Color(0.94, 1.0, 0.93))
-	pm.set_shader_parameter("tinte_luces", Color(1.0, 0.98, 0.92))
-	pm.set_shader_parameter("velo", Color(0.004, 0.008, 0.008))
-	# (las fotos de prueba, con el brillo del teléfono)
-	pm.set_shader_parameter("brillo", 1.25 if OS.get_name() == "Android" or OS.get_environment("GW_FOTOS") != "" else 1.1)
+	# en el teléfono (Vulkan con HDR 2D) la imagen llega en lineal; en opengl3, en sRGB (ver post.gdshader)
+	pm.set_shader_parameter("lineal", RenderingServer.get_current_rendering_method() != "gl_compatibility" and get_viewport().use_hdr_2d)
+	pm.set_shader_parameter("brillo", 1.06)
 	cr.material = pm
 	cl.add_child(cr)
 
@@ -1786,17 +1790,23 @@ func _miedo_tick(delta: float) -> void:
 		amb_dentro *= interior.ambiente_de(lbl_sala.text.get_slice(" · ", 0))
 	_amb = move_toward(_amb, amb_dentro if cubierto else AMB_E, delta * (4.0 if absf(_amb - amb_dentro) > 0.5 else 0.6))
 	# dentro, el ojo se acostumbra: la exposición sube y las lámparas y la linterna se ven de verdad
-	env.tonemap_exposure = move_toward(env.tonemap_exposure, EXP_DENTRO if cubierto else EXP_FUERA, delta * 0.8)
+	# y como un ojo de verdad: a oscuras se abre despacio (se van adivinando las cosas) y con luz se cierra deprisa
+	var ojo := EXP_FUERA
+	if cubierto:
+		var luz := (interior.luz_en(player.camera.global_position) if interior and player else 1.0) + (1.2 if flash and flash.visible else 0.0)
+		ojo = EXP_DENTRO * lerpf(1.45, 0.92, smoothstep(0.0, 2.4, luz))
+	env.tonemap_exposure = move_toward(env.tonemap_exposure, ojo, delta * (0.22 if ojo > env.tonemap_exposure else 1.1))
 	if OS.get_environment("GW_FOTOS") != "":
-		env.tonemap_exposure = EXP_DENTRO if cubierto else EXP_FUERA
+		env.tonemap_exposure = ojo
 	if OS.get_environment("GW_FOTOS") != "":
 		_amb = amb_dentro if cubierto else AMB_E
 	_k_dentro = (1.0 if cubierto else 0.0) if OS.get_environment("GW_FOTOS") != "" else move_toward(_k_dentro, 1.0 if cubierto else 0.0, delta * 0.9)
 	var niebla_c := NIEBLA_C.lerp(NIEBLA_DENTRO, _k_dentro)
 	env.fog_density = lerpf(0.024, 0.032, _k_dentro)
 	env.fog_height_density = lerpf(0.26, 0.0, _k_dentro)
-	env.fog_sun_scatter = lerpf(0.08, 0.0, _k_dentro)
+	env.fog_sun_scatter = lerpf(0.012, 0.0, _k_dentro)
 	var t := Time.get_ticks_msec() / 1000.0
+	_vela.visible = not _dentro or (player != null and player.global_position.distance_to(_vela.global_position) < 9.0)
 	_vela.light_energy = 1.4 + 0.35 * sin(t * 7.3) + 0.15 * sin(t * 13.1) + (randf() * 0.2 if randf() < 0.1 else 0.0)
 	# rayos: un fogonazo doble, la casa se ve un instante y luego el trueno
 	_t_rayo -= delta
@@ -1819,8 +1829,8 @@ func _miedo_tick(delta: float) -> void:
 		var k := 0.0
 		if _rayo > 0.37 or (_rayo > 0.22 and _rayo < 0.27) or _rayo_fijo:
 			k = 1.0
-		luna.light_energy = lerpf(LUNA_E, 1.9, k)
-		env.ambient_light_energy = lerpf(_amb, _amb * 1.5, k)
+		luna.light_energy = lerpf(LUNA_E, 4.5, k)
+		env.ambient_light_energy = lerpf(_amb, _amb * (1.5 if cubierto else 3.0), k)
 		if atmosfera:
 			atmosfera.actualizar(k)
 		env.fog_light_color = niebla_c.lerp(Color(0.24, 0.27, 0.32) * lerpf(1.0, 0.15, _k_dentro), k)
@@ -1890,9 +1900,10 @@ func _jugador() -> void:
 	flash.spot_range = 45.0
 	# un haz de linterna de verdad: centro fuerte que se va apagando hacia el borde (antes un disco plano que lo
 	# alumbraba todo igual) y que pierde fuerza con la distancia
-	flash.spot_angle = 30.0
-	flash.spot_angle_attenuation = 2.4
-	flash.spot_attenuation = 0.75
+	flash.spot_angle = 27.0
+	flash.spot_angle_attenuation = 1.15
+	flash.spot_attenuation = 0.8
+	flash.light_specular = 0.35
 	flash.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "1"
 	flash.shadow_bias = 0.03
 	flash.shadow_normal_bias = 1.8
@@ -1905,12 +1916,23 @@ func _jugador() -> void:
 	flash_halo.light_color = Color(1.0, 0.93, 0.82)
 	flash_halo.light_energy = HALO_E
 	flash_halo.spot_range = 30.0
-	flash_halo.spot_angle = 46.0
-	flash_halo.spot_angle_attenuation = 2.0
-	flash_halo.spot_attenuation = 1.2
+	flash_halo.spot_angle = 58.0
+	flash_halo.spot_angle_attenuation = 1.1
+	flash_halo.spot_attenuation = 1.0
+	flash_halo.light_specular = 0.1
 	flash_halo.shadow_enabled = false
 	flash_halo.position = flash.position
 	flash.add_child(flash_halo)
+	# la luz que rebota en lo que alumbras y llena la sala (sin sombra): sin ella, fuera del círculo todo era negro
+	flash_rebote = OmniLight3D.new()
+	flash_rebote.light_color = Color(1.0, 0.92, 0.8)
+	flash_rebote.omni_range = 9.0
+	flash_rebote.omni_attenuation = 1.0
+	flash_rebote.light_specular = 0.0
+	flash_rebote.shadow_enabled = false
+	flash_rebote.light_cull_mask = 0xFFFFF & ~(1 << 19)
+	flash_rebote.visible = false
+	add_child(flash_rebote)
 	flash_halo.position = Vector3.ZERO
 	touch = AetherTouchFP.new()
 	touch.player = player
@@ -2243,35 +2265,47 @@ func flash_camara() -> void:
 	tw.tween_property(l, "light_energy", 0.0, 0.35)
 	tw.tween_callback(l.queue_free)
 
-const FLASH_E := 10.0
-const HALO_E := 0.9
+const FLASH_E := 9.0
+const HALO_E := 1.6
+const REBOTE_E := 0.55
 ## fuera la linterna tiene que atravesar la niebla y competir con la luz del cielo
-const FLASH_FUERA := 1.5
+const FLASH_FUERA := 1.9
 var _d_haz := 10.0
 var linterna_k := 1.0       # la entidad la hace flojear
 ## La linterna: entera salvo pegada a una pared (no la quema de blanco) y más fuerte fuera (niebla y cielo).
 func _linterna_tick() -> void:
-	if not flash or not flash.visible or not player:
+	if not flash or not player:
+		return
+	if flash_rebote:
+		flash_rebote.visible = flash.visible
+	if not flash.visible:
 		return
 	var cam := player.camera
 	var o := cam.global_position
-	var q := PhysicsRayQueryParameters3D.create(o, o - cam.global_transform.basis.z * 8.0, 1)
+	var dir := -flash.global_transform.basis.z
+	var q := PhysicsRayQueryParameters3D.create(o, o + dir * 14.0, 1 | 8)
+	q.exclude = [player.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	var d := 8.0 if hit.is_empty() else o.distance_to(hit["position"])
-	_d_haz = lerpf(_d_haz, d, 0.25)
-	# cerca de una pared baja para no quemarla de blanco (a 5 m o más, entera; nunca menos del 30 %):
-	# a 3 m quedaba un círculo blanco sin textura
-	# casi la misma luz sobre lo que alumbras a 1 m que a 8 m (el haz cae poco con la distancia: 1/d^0,6)
-	var k := clampf(pow(_d_haz / 8.0, 0.8), 0.15, 1.0)
+	var d := 14.0 if hit.is_empty() else o.distance_to(hit["position"])
+	var foto := OS.get_environment("GW_FOTOS") != ""
+	_d_haz = d if foto else lerpf(_d_haz, d, 0.25)
+	# el ojo se acostumbra a lo que tiene delante: pegada a una pared no la quema, a partir de unos metros va entera
+	var k := clampf(pow(_d_haz / 6.0, 0.85), 0.2, 1.0)
 	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k
 	# algo la hace fallar: parpadea a golpes y al final se apaga del todo un momento
 	if falla_linterna > 0.0:
 		falla_linterna -= get_process_delta_time()
 		var tt := Time.get_ticks_msec() / 1000.0
 		var on := falla_linterna > 0.5 and fmod(tt * 9.0 + sin(tt * 23.0) * 2.0, 2.0) > 0.8
-		k *= 1.0 if on else 0.03
+		f *= 1.0 if on else 0.03
 	flash.light_energy = FLASH_E * k * f
-	flash_halo.light_energy = HALO_E * (0.6 + 0.4 * k) * f
+	flash_halo.light_energy = HALO_E * (0.35 + 0.65 * k) * f
+	# el rebote sale de donde da el haz: cerca de una pared es fuerte y pequeño; lejos, reparte por toda la sala
+	var p := o + dir * maxf(0.3, minf(_d_haz, 7.0) - 0.7)
+	if not hit.is_empty() and d < 7.7:
+		p = (hit["position"] as Vector3) + (hit["normal"] as Vector3) * 0.7
+	flash_rebote.global_position = p if foto else flash_rebote.global_position.lerp(p, 0.2)
+	flash_rebote.light_energy = REBOTE_E * f * (1.0 if _dentro else 0.35) * clampf(1.25 - _d_haz * 0.06, 0.4, 1.0)
 
 ## Fotos para revisar a ojo (GW_FOTOS=carpeta; GW_VISTAS="nombre,x,y,z,yaw,pitch,luz;…").
 func _fotos(dir: String) -> void:
