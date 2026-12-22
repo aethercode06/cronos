@@ -202,7 +202,7 @@ func _llevarse() -> void:
 		h.nota_extra(LIBRETA[0], LIBRETA[1], LIBRETA[2])
 	elif robos % 2 == 0:
 		partida.bombillas = mini(8, partida.bombillas + 2)
-		juego.aviso("Dos bombillas de flash. Eran de Maya.")
+		juego.aviso("Dos bombillas de flash. Eran de Abel.")
 	else:
 		partida.inventos.llevo["cerillas"] = mini(6, int(partida.inventos.llevo["cerillas"]) + 3)
 		partida._dar_venda("Cerillas y una venda. Las llevaba para él.")

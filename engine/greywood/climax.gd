@@ -1,16 +1,16 @@
 extends Node3D
 class_name GwClimax
-## Las dos noches dentro de la noche:
-## - EL ENCIERRO (capítulo 6): al leer el procedimiento del sello la casa se cierra. Hay que aguantar de las tres a las
-##   cuatro con Damian fuera de sí y la madre suelta: bloquear puertas, trampas, esconderse. El tiempo lo dan las
-##   campanas del reloj del vestíbulo.
-## - LA HUIDA (capítulo 9), después del sello: Damian ve lo que queda de su madre. Persecución desde las cámaras, la
-##   caldera del sótano reventando con él al lado y la casa ardiendo; se sale por la trampilla del almacén.
+## - EL ENCIERRO (capítulo 7): al leer cómo se cierra, la casa se cierra también. Hay que aguantar de las tres a las cuatro
+##   con Damian fuera de sí y la madre suelta: bloquear puertas, trampas, esconderse. El tiempo lo dan las campanas del
+##   reloj del vestíbulo.
+## - EL FINAL (capítulo 9), jugando, sin quitar el control. Ella arde sobre el sello y sale según cómo se haya jugado:
+##   · con las cinco ataduras rotas y sin haber cenado, Azmoreth sale de Adela. Damian entra, podría irse, se quita la
+##     hacha, entra en el fuego y la abraza. Luego amanece y se sale andando de una casa vacía («El descanso»).
+##   · si falta una atadura o Evan comió, el fuego se apaga hacia él. Damian se arrodilla. En el comedor está puesta la
+##     mesa y falta tocar la campanilla («El cambio»).
 
-const CALDERA := Vector3(-11.2, -1.5, 6.8)
-const SALIDA := Vector2(-16.6, -6.0)
 const DURA := [140.0, 180.0, 215.0, 240.0]
-enum F { NADA, LUTO, HUYE, PRESION, ARDE, FUERA }
+enum F { NADA, ARDE, ENTRA, ABRAZO, AMANECE, VACIO, MESA, FUERA }
 
 var juego: Node3D
 var partida: GwPartida
@@ -20,37 +20,24 @@ var t := 0.0
 var _cuarto := 0
 var _t_ruido := 0.0
 var _t_llama := 0.0
-# la huida
+# el final
 var fase: int = F.NADA
 var en_prueba := false
 var tf := 0.0
-var _t_temblor := 0.0
-var _t_planta := 0.0
-var _luz: OmniLight3D
-var _vapor: CPUParticles3D
-var _silbido: AudioStreamPlayer3D
+var verdadero := false
 var _fuegos: Array = []          # {n, p, luz}
-var _tos := 0.0
-var _blanco: ColorRect
 var _rng := RandomNumberGenerator.new()
+var _hito := 0
 
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
 	_rng.randomize()
-	var capa := CanvasLayer.new()
-	capa.layer = 64
-	add_child(capa)
-	_blanco = ColorRect.new()
-	_blanco.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_blanco.color = Color(1.0, 0.86, 0.66, 0.0)
-	_blanco.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	capa.add_child(_blanco)
 
 func paso() -> String:
 	if encierro:
 		return "encierro"
-	return {F.LUTO: "luto", F.HUYE: "caldera", F.PRESION: "presion", F.ARDE: "arde", F.FUERA: "arde"}.get(fase, "")
+	return {F.AMANECE: "amanece", F.MESA: "campanilla"}.get(fase, "")
 
 func _damian() -> GwDamian:
 	return juego.damian
@@ -60,7 +47,7 @@ func toca_encierro() -> bool:
 	var h: GwHistoria = juego.historia
 	if partida.prueba and not en_prueba:
 		return false
-	return partida.maya_libre and h.marcado("registros") and not h.marcas.get("encierro", false) and not encierro and fase == F.NADA \
+	return partida.recuerda and h.marcado("registros") and not h.marcas.get("encierro", false) and not encierro and fase == F.NADA \
 		and not h.panel.visible and not partida.preso and partida.acertijos.activo == "" and juego.player.global_position.y > 0.5
 
 func empezar_encierro() -> void:
@@ -152,135 +139,239 @@ func _soltar_puertas() -> void:
 	for d in juego.puertas.puertas:
 		d.erase("atrancada")
 
-# ================================================================================================== la huida
+# ================================================================================================== el final
 func empezar_final() -> void:
 	partida.ritual.estado = 10
 	juego.historia.marcas["sellado"] = true
 	partida.capitulo(9)
-	_madre_fuera()
+	verdadero = partida.ataduras() >= 5 and partida.hambre.perdonado()
 	var pu: Dictionary = juego.puertas.por_id(GwRitual.PUERTA)
 	pu.erase("sellada")
 	pu["libre"] = true
 	if not pu["abierta"]:
 		juego.puertas.abrir(pu, true, juego.player.global_position)
-	# lo que haya que cruzar para salir, libre
-	for id in ["-1:-0.5:-9", "-1:-4:5", "-1:-4:-4", "-1:-8.5:1", "-1:-13:-6"]:
+	var dm := _damian()
+	if dm:
+		dm.descansar(9999.0)
+	_coge_hacha()
+	partida.guardar()
+	fase = F.ARDE
+	tf = 0.0
+	_hito = 0
+	var c := GwRitual.CENTRO
+	for q in [Vector3.ZERO, Vector3(0.7, 0, 0.3), Vector3(-0.6, 0, -0.4)]:
+		_fuegos.append(fabricar_fuego(self, c + q, false))
+	if juego.madre:
+		juego.madre.clavar(9999.0)
+		juego.madre.global_position = c
+		juego.madre.visible = true
+	ZarekSonido.en(juego, "grito", c + Vector3(0, 1.4, 0), 6.0, 60.0, 0.7)
+	ZarekSonido.en(juego, "gw_fuego", c, 6.0, 40.0)
+	partida.vibrar(900, 1.0)
+	juego.player.shake(4.0)
+
+func _madre_fuera() -> void:
+	if juego.madre:
+		juego.madre.clavada = 0.0
+		juego.madre.final_ = false
+		juego.madre.suelta = false
+		juego.madre._poner(GwMadre.C.FUERA)
+		juego.madre.set_meta("foto", true)
+
+func _pon_damian(p: Vector3, yaw: float, n: String) -> void:
+	var dm := _damian()
+	if dm == null:
+		return
+	dm.set_physics_process(false)
+	dm.set_meta("foto", true)
+	dm.planta = "-2"
+	dm.visible = true
+	dm.global_position = p
+	dm.model.rotation.x = 0.0
+	dm.model.position = Vector3.ZERO
+	dm.rotation.y = yaw
+	dm._cur = ""
+	dm._animar(n, 1.0)
+	dm._musica_obj = -60.0
+
+## Anda despacio hasta p; true al llegar.
+func _anda(p: Vector3, v: float, delta: float) -> bool:
+	var dm := _damian()
+	if dm == null:
+		return true
+	var d := Vector3(p.x - dm.global_position.x, 0, p.z - dm.global_position.z)
+	if d.length() < 0.12:
+		dm._animar("idle", 0.7)
+		return true
+	dm.global_position += d.normalized() * minf(d.length(), delta * v)
+	dm.rotation.y = lerp_angle(dm.rotation.y, atan2(d.x, d.z) + PI, minf(1.0, delta * 4.0))
+	dm._animar("walk", v / 1.55)
+	dm.t_paso -= delta * v
+	if dm.t_paso <= 0.0:
+		dm.t_paso = 0.9
+		ZarekSonido.en(dm, "damian_paso", dm.global_position, -6.0, 24.0, 0.85)
+	return false
+
+func _final_tick(delta: float) -> void:
+	var c := GwRitual.CENTRO
+	var dm := _damian()
+	var pl: AetherPlayerFP = juego.player
+	for i in _fuegos.size():
+		var l: OmniLight3D = _fuegos[i]["luz"]
+		l.visible = i == 0
+		l.light_energy = (4.2 + sin(tf * 13.0) * 0.6 + sin(tf * 7.3) * 0.5) * float(_fuegos[i].get("k", 1.0))
+	match fase:
+		F.ARDE:
+			if _hito == 0 and tf > 3.5:
+				_hito = 1
+				ZarekSonido.en(juego, "grito", c + Vector3(0, 1.4, 0), 2.0, 60.0, 0.55)
+				juego.aviso("Arde. Lo que grita no es una mujer. Debajo, muy bajito, hay otra voz." if verdadero else "Arde. Grita. Y mientras grita, te mira.")
+			if tf > 9.0:
+				tf = 0.0
+				_hito = 0
+				if verdadero:
+					fase = F.ENTRA
+					if juego.ambiente:
+						juego.ambiente.callar(30.0)
+					_pon_damian(Vector3(-0.5, -7.98, -27.2), 0.0, "walk")
+					ZarekSonido.en(juego, "gw_trueno_lejos", c + Vector3(0, 6, 0), 2.0, 80.0, 0.6)
+					partida.vibrar(400, 0.9)
+					juego.aviso("Algo sale de ella. No se ve: se nota, como cuando se va alguien de una habitación. En el fuego queda Adela.")
+				else:
+					fase = F.VACIO
+					_apagar_fuegos()
+					_madre_fuera()
+					if juego.ambiente:
+						juego.ambiente.callar(20.0)
+					partida.vibrar(700, 1.0)
+					pl.shake(5.0)
+					juego.flash.visible = false
+					juego.aviso("El fuego se apaga de golpe, hacia dentro. Hacia ti.")
+		F.ENTRA:
+			if _hito == 0:
+				# al borde del fuego, del lado de la puerta
+				if _anda(c + Vector3(0.0, 0.02, 2.3), 1.05, delta):
+					_hito = 1
+					tf = 0.0
+					juego.aviso("Damian se para delante del fuego. La puerta está abierta detrás de él. Podría irse.")
+			elif _hito == 1 and tf > 5.0:
+				_hito = 2
+				tf = 0.0
+				_deja_hacha(c + Vector3(0.62, 0.03, 2.75))
+				ZarekSonido.en(juego, "impacto_madera", c + Vector3(0.62, 0.1, 2.7), -4.0, 20.0, 0.7)
+				juego.aviso("Deja el hacha en el suelo, con cuidado, como quien se quita los zapatos en la entrada.")
+			elif _hito == 2 and tf > 4.0:
+				if _anda(c + Vector3(0, 0.02, 0.35), 0.75, delta):
+					_hito = 0
+					tf = 0.0
+					fase = F.ABRAZO
+					dm._animar("dolor", 0.12)
+					ZarekSonido.en(juego, "damian_resp", c + Vector3(0, 1.4, 0), 0.0, 20.0, 0.8)
+					juego.aviso("La abraza. Ella le pone la mano en la nuca.")
+		F.ABRAZO:
+			var k := clampf((tf - 5.0) / 7.0, 0.0, 1.0)
+			for f in _fuegos:
+				f["k"] = 1.0 + 0.8 * minf(1.0, tf / 4.0) - 1.8 * smoothstep(0.75, 1.0, k)
+			if dm:
+				dm.model.position.y = -1.25 * k * k
+			if juego.madre:
+				juego.madre.model.position.y = -1.25 * k * k
+			for i in 4:
+				if _hito == i and tf > 6.0 + i * 1.9:
+					_hito = i + 1
+					ZarekSonido.en(juego, "campana", c + Vector3(0, 7.0, 6.0), 2.0, 90.0, 0.62)
+			if tf > 15.5:
+				_apagar_fuegos()
+				_madre_fuera()
+				if dm:
+					dm.visible = false
+				amanecer()
+		F.VACIO:
+			if _hito == 0 and tf > 5.0:
+				_hito = 1
+				_pon_damian(Vector3(-0.5, -7.98, -29.0), 0.0, "walk")
+				juego.aviso("Pasos. Damian entra. No mira lo que queda en el suelo. Te mira a ti.")
+			elif _hito == 1:
+				if dm == null or _anda(pl.global_position + (dm.global_position - pl.global_position).normalized() * 1.7, 1.0, delta) or tf > 22.0:
+					_hito = 2
+					tf = 0.0
+					if dm:
+						create_tween().tween_property(dm.model, "position:y", -0.52, 1.2)
+					ZarekSonido.en(juego, "damian_resp", c + Vector3(0, 1.0, 0), 0.0, 20.0, 0.8)
+					juego.aviso("Se arrodilla. Apoya la frente en tus manos. Las tuyas le acarician el saco. Tú no se lo has pedido.")
+			elif _hito == 2 and tf > 6.5:
+				_hito = 3
+				var tw := create_tween()
+				tw.tween_property(partida._negro, "color:a", 1.0, 1.4)
+				tw.tween_interval(1.0)
+				tw.tween_callback(_a_la_mesa)
+				tw.tween_property(partida._negro, "color:a", 0.0, 2.2)
+		F.AMANECE:
+			var p := pl.global_position
+			if p.y > -0.5 and (not juego._dentro or juego.lbl_sala.text.begins_with("Porche")) and p.z > 9.6:
+				fase = F.FUERA
+				ZarekSonido.en(juego, "gw_campanilla_sola", Vector3(10.1, 1.6, 5.9), -10.0, 60.0)
+				partida.final("descanso")
+
+func _apagar_fuegos() -> void:
+	for f in _fuegos:
+		(f["n"] as Node3D).queue_free()
+	_fuegos.clear()
+
+func amanecer() -> void:
+	fase = F.AMANECE
+	tf = 0.0
+	juego.amanece = true
+	# la casa, abierta: las puertas de par en par hasta la calle, y la mesa recogida en silencio
+	for id in ["-1:-0.5:-9", "0:4.5:-1", "0:3:0.5", "0:-0.5:9"]:
 		var d: Dictionary = juego.puertas.por_id(id)
 		if d.is_empty():
 			continue
 		if d.has("bloqueo"):
 			partida.bloqueos.quitar(d, false)
-		# el temblor del sello las ha dejado abiertas de par en par (la trampilla no: esa la abre Evan)
-		if id != "-1:-13:-6":
-			d["libre"] = true
-			if not d["abierta"]:
-				juego.puertas.abrir(d, true, Vector3(-0.5, -2.6, -7.0))
-	var dm := _damian()
-	if dm:
-		dm.descansar(9999.0)
-	fase = F.NADA
-	partida.guardar()
-	fase = F.LUTO
+		d["libre"] = true
+		d.erase("atrancada")
+		if not d["abierta"]:
+			juego.puertas.abrir(d, true, Vector3(0, 0, 0))
+	if not juego.elec.corriente:
+		juego.elec.pulsar_general()
+	partida.hambre.h = 0.0
+	partida.hambre.quitar_mesa()
+	juego.aviso("Se apaga solo. No queda nada, ni ceniza. No tienes hambre. Hacía semanas que no notabas que no tenías hambre.")
+
+## Evan, de pie en la cabecera. Damian, sentado, contento.
+func _a_la_mesa() -> void:
+	fase = F.MESA
 	tf = 0.0
-	if dm:
-		dm.set_physics_process(false)
-		dm.planta = "-2"
-		dm.visible = true
-		dm.global_position = Vector3(-0.5, -7.98, -26.5)
-		dm.model.rotation.x = 0.0
-		dm.model.position = Vector3.ZERO
-		dm.rotation.y = 0.0
-		dm.estado = GwDamian.S.PATRULLA
-		dm._cur = ""
-		dm._animar("walk", 1.0)
-	juego.aviso("El suelo deja de respirar. Donde estaba ella solo queda un vestido.")
-
-func _madre_fuera() -> void:
-	if juego.madre:
-		juego.madre.final_ = false
-		juego.madre.suelta = false
-		juego.madre.visible = false
-		juego.madre.set_meta("foto", true)
-
-func _luto_tick(delta: float) -> void:
-	var dm := _damian()
-	var pj: Vector3 = juego.player.global_position
-	if dm == null:
-		_furia()
-		return
-	var meta := GwRitual.CENTRO + Vector3(0, 0, -1.5)     # al otro lado del sello: la salida queda libre
-	var v := Vector3(meta.x - dm.global_position.x, 0, meta.z - dm.global_position.z)
-	if v.length() > 0.15 and tf < 16.0 and not has_meta("luto2"):
-		dm.global_position += v.normalized() * minf(v.length(), delta * 1.5)
-		dm.global_position.y = lerpf(dm.global_position.y, -7.98, delta * 6.0)
-		dm.rotation.y = lerp_angle(dm.rotation.y, atan2(v.x, v.z) + PI, minf(1.0, delta * 5.0))
-		dm._t_descanso = 0.0
-		if v.length() < 3.4 and not has_meta("luto1"):
-			set_meta("luto1", true)
-			juego.aviso("Damian no te mira. Mira el suelo del sello. Se le cae el hacha de una mano.")
-		if v.length() < 0.2:
-			tf = 16.0
-			set_meta("luto2", true)
-			dm._cur = ""
-			dm._animar("dolor", 0.35)
-			ZarekSonido.en(dm, "damian_resp", dm.global_position + Vector3(0, 1.4, 0), 4.0, 24.0, 0.8)
-	elif tf > 16.0 + 3.4 or (pj - dm.global_position).length() < 1.3:
-		_furia()
-		return
-	# si Evan ya se ha ido corriendo, él también
-	if tf > 5.0 and pj.z > -27.5 or pj.distance_to(dm.global_position) < 1.1:
-		_furia()
-
-func _furia() -> void:
-	fase = F.HUYE
-	tf = 0.0
-	_t_temblor = 1.0
+	var pl: AetherPlayerFP = juego.player
+	pl.global_position = Vector3(11.75, 0.85, 5.5)
+	pl.velocity = Vector3.ZERO
+	pl.set_look(PI / 2, -0.3)
+	pl.pies_quietos = true
+	if not juego.elec.corriente:
+		juego.elec.pulsar_general()
+	partida.hambre.poner_mesa()
+	partida.campanilla.poner_en_mesa()
+	partida.silla.volver()
+	_pon_damian(Vector3(5.12, 0.8, 5.5), -PI / 2 + PI, "idle")
 	var dm := _damian()
 	if dm:
-		dm.furia = true
-		dm.prisa = 1.09
-		dm.set_physics_process(true)
-		dm.heridas = 0.0
-		dm.visto = juego.player.global_position
-		dm.t_sin_ver = 0.0
-		dm._poner(GwDamian.S.PERSIGUE)
-		ZarekSonido.en(dm, "damian_rugido", dm.global_position + Vector3(0, 1.6, 0), 10.0, 70.0, 0.8)
-	juego.player.shake(4.0)
-	juego.player.stamina = 9.0
-	partida.vibrar(600, 1.0)
-	juego.aviso("Nada va a pararle ya. Ni las trampas, ni la luz. ¡Corre! Algo más grande… la caldera.")
+		dm.model.position.y = -0.47
+		dm.con_hacha(false)
+	juego.aviso("La mesa está puesta. La has puesto tú. Damian espera, muy derecho, con la servilleta en el cuello.")
 
-func _temblor(delta: float) -> void:
-	_t_temblor -= delta
-	if _t_temblor > 0.0:
+func puntos() -> Array:
+	if fase == F.MESA:
+		return [{"k": "ultima_campanilla", "p": GwCampanilla.MESA + Vector3(0, 0.07, 0), "txt": "TOCAR LA CAMPANILLA", "r": 3.2, "peso": 0.2}]
+	return []
+
+func ultima() -> void:
+	if fase != F.MESA:
 		return
-	_t_temblor = _rng.randf_range(2.6, 5.5)
-	juego.player.shake(_rng.randf_range(1.2, 3.0))
-	partida.vibrar(180, 0.6)
-	var pj: Vector3 = juego.player.global_position
-	var p := pj + Vector3(_rng.randf_range(-2.5, 2.5), 2.6, _rng.randf_range(-2.5, 2.5))
-	ZarekSonido.en(juego, ["gw_trueno_cerca", "impacto_mueble", "rotura_ceramica"][_rng.randi() % 3], p, 0.0, 30.0, 0.55)
-	_polvo(p)
-
-func _polvo(p: Vector3) -> void:
-	var c := CPUParticles3D.new()
-	c.amount = 22
-	c.lifetime = 1.6
-	c.one_shot = true
-	c.explosiveness = 0.75
-	c.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	c.emission_box_extents = Vector3(0.6, 0.05, 0.6)
-	c.direction = Vector3.DOWN
-	c.initial_velocity_min = 0.6
-	c.initial_velocity_max = 1.8
-	c.gravity = Vector3(0, -3.5, 0)
-	c.scale_amount_min = 0.25
-	c.scale_amount_max = 0.8
-	c.mesh = _cuadro(_mat_humo(Color(0.42, 0.38, 0.33, 0.28)))
-	add_child(c)
-	c.global_position = p
-	c.emitting = true
-	get_tree().create_timer(2.6, false).timeout.connect(c.queue_free)
+	fase = F.FUERA
+	ZarekSonido.en(juego, "gw_campanilla_sola", GwCampanilla.MESA, 4.0, 40.0)
+	juego.player.pies_quietos = false
+	partida.final("cambio")
 
 static var _tex: ImageTexture
 static func _bola() -> ImageTexture:
@@ -312,97 +403,6 @@ func _cuadro(m: Material) -> QuadMesh:
 	q.size = Vector2(0.6, 0.6)
 	q.material = m
 	return q
-
-func puntos() -> Array:
-	if fase == F.HUYE:
-		return [{"k": "valvula", "p": CALDERA, "txt": "CERRAR LA VÁLVULA", "r": 3.0, "peso": 0.3}]
-	return []
-
-func valvula() -> void:
-	fase = F.PRESION
-	tf = 0.0
-	ZarekSonido.en(juego, "gw_clac", CALDERA, 6.0, 20.0, 0.5)
-	juego.aviso("La aguja sube sola. Va a reventar. Que él se quede cerca. Y tú, lejos.")
-	partida.vibrar(120, 0.8)
-	_luz = OmniLight3D.new()
-	_luz.light_color = Color(1.0, 0.3, 0.1)
-	_luz.omni_range = 9.0
-	_luz.light_energy = 0.0
-	_luz.shadow_enabled = false
-	add_child(_luz)
-	_luz.global_position = CALDERA + Vector3(1.1, 0.2, 0)
-	_vapor = CPUParticles3D.new()
-	_vapor.amount = 36
-	_vapor.lifetime = 1.5
-	_vapor.direction = Vector3(1, 0.7, 0)
-	_vapor.spread = 24.0
-	_vapor.initial_velocity_min = 1.6
-	_vapor.initial_velocity_max = 3.4
-	_vapor.gravity = Vector3(0, 1.4, 0)
-	_vapor.scale_amount_min = 0.4
-	_vapor.scale_amount_max = 1.5
-	_vapor.mesh = _cuadro(_mat_humo(Color(0.75, 0.75, 0.75, 0.16)))
-	add_child(_vapor)
-	_vapor.global_position = CALDERA + Vector3(0.7, 0.5, 0)
-	_silbido = ZarekSonido.en(juego, "gw_tetera" if ZarekSonido.hay("gw_tetera") else "estatica", CALDERA, 2.0, 40.0, 0.6)
-
-const CARGA := 11.0
-func _presion_tick(_delta: float) -> void:
-	var k := clampf(tf / CARGA, 0.0, 1.0)
-	_luz.light_energy = k * (1.8 + 1.4 * sin(tf * (4.0 + k * 14.0)))
-	if is_instance_valid(_silbido):
-		_silbido.pitch_scale = 0.6 + k * 0.9
-	var dm := _damian()
-	var pj: Vector3 = juego.player.global_position
-	var dd := 99.0
-	if dm and dm.visible:
-		dd = Vector2(dm.global_position.x - CALDERA.x, dm.global_position.z - CALDERA.z).length() if absf(dm.global_position.y + 2.6) < 1.5 else 99.0
-		# el silbido le trae si no tiene a Evan delante
-		if not dm.le_ve and dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE, GwDamian.S.INVESTIGA, GwDamian.S.PERSIGUE]:
-			if dm.planta == "-1":
-				dm.visto = Vector3(CALDERA.x + 1.9, -2.55, CALDERA.z - 0.8)
-				dm.objetivo = dm.visto
-				dm.t_sin_ver = 0.0
-	if tf > CARGA and not has_meta("lista"):
-		set_meta("lista", true)
-		juego.aviso("¡La caldera está a punto!" if dd < 4.0 else "La caldera está a punto. Atráele hasta aquí y apártate.")
-	if tf > CARGA and (dd < 4.2 or tf > CARGA + 45.0):
-		_revienta(dd)
-
-func _revienta(dd: float) -> void:
-	fase = F.ARDE
-	tf = 0.0
-	remove_meta("lista")
-	var dm := _damian()
-	var pj: Vector3 = juego.player.global_position
-	_blanco.color.a = 1.0
-	create_tween().tween_property(_blanco, "color:a", 0.0, 1.6)
-	ZarekSonido.en(juego, "gw_trueno_cerca", CALDERA, 14.0, 90.0, 0.7)
-	ZarekSonido.en(juego, "rotura_vidrio", CALDERA, 6.0, 60.0, 0.5)
-	juego.player.shake(8.0)
-	partida.vibrar(1000, 1.0)
-	_vapor.emitting = false
-	if is_instance_valid(_silbido):
-		_silbido.stop()
-	if dm:
-		if dd > 5.0:
-			dm.aparecer("-1")
-			dm.global_position = Vector3(CALDERA.x + 2.0, -2.55, CALDERA.z - 1.0)
-		dm.inmune = 0.0
-		dm.estado = GwDamian.S.PATRULLA
-		dm.herir("caido", 99999.0, 0.0)
-		ZarekSonido.en(dm, "damian_rugido", dm.global_position + Vector3(0, 0.6, 0), 8.0, 50.0, 0.65)
-	if pj.y < -1.0 and Vector2(pj.x - CALDERA.x, pj.z - CALDERA.z).length() < 4.2:
-		partida._inv = 0.0
-		partida.danar(26.0, "fuego")
-	# el fuego corta el pasillo hacia la escalera de la casa: queda el almacén y su trampilla
-	for q in [Vector3(-11.0, -2.6, 5.2), Vector3(-9.6, -2.6, 7.6), Vector3(-12.3, -2.6, 4.0), Vector3(-6.2, -2.6, 7.4), Vector3(-5.0, -2.6, 5.0), Vector3(-2.6, -2.6, 5.2), Vector3(0.6, -2.6, 2.4),
-			Vector3(2.2, -2.6, -3.0), Vector3(4.5, -2.6, -6.6), Vector3(-11.6, -2.6, -1.2), Vector3(-6.0, -2.6, -7.6)]:
-		_fuego(q)
-	juego.aviso("La caldera se lo lleva por delante. Y el fuego sube. ¡La trampilla del almacén da fuera!")
-
-func _fuego(p: Vector3) -> void:
-	_fuegos.append(fabricar_fuego(self, p))
 
 ## Un fuego de leña de casa (llamas, humo, brasas y su luz); también lo usa inventos.gd.
 func fabricar_fuego(padre: Node3D, p: Vector3, con_lena := true) -> Dictionary:
@@ -478,113 +478,39 @@ func _luz_fuego(n: Node3D) -> OmniLight3D:
 	n.add_child(l)
 	return l
 
-func _arde_tick(delta: float) -> void:
-	var pj: Vector3 = juego.player.global_position
-	var orden := _fuegos.duplicate()
-	orden.sort_custom(func(a, b): return (a["p"] as Vector3).distance_squared_to(pj) < (b["p"] as Vector3).distance_squared_to(pj))
-	for i in orden.size():
-		var l: OmniLight3D = orden[i]["luz"]
-		l.visible = i < 3      # las más cercanas: no pasar de las luces que aguanta el teléfono
-		l.light_energy = 2.4 + sin(tf * 13.0 + i * 2.1) * 0.5 + sin(tf * 7.3 + i) * 0.4
-	for f in _fuegos:
-		if pj.distance_to(f["p"]) < 0.95:
-			partida.danar(13.0, "fuego")
-	# el humo: cada vez más cerca
-	var limite: float = [110.0, 85.0, 70.0, 60.0][partida.dif]
-	_tos -= delta
-	if _tos <= 0.0 and pj.y < 1.0:
-		_tos = lerpf(9.0, 3.0, clampf(tf / limite, 0.0, 1.0))
-		ZarekSonido.en(juego, "gw_fuego" if ZarekSonido.hay("gw_fuego") else "estatica", pj + Vector3(1.5, 0.5, 0), -2.0, 14.0, 0.9)
-		if tf > limite * 0.5:
-			partida._rojo = maxf(partida._rojo, 0.35)
-	if tf > limite and pj.y < 4.0:
-		partida._inv = 0.0
-		partida.danar(200.0, "fuego")
-		return
-	# fuera, por la trampilla (o por donde sea: lo importante es salir)
-	var fuera: bool = pj.y > -0.9 and (pj.x < SALIDA.x + 0.3 and absf(pj.z - SALIDA.y) < 3.0 or not juego._dentro and pj.y > -0.5 and (pj.x < -16.6 or pj.x > 17.0 or pj.z > 13.5 or pj.z < -17.0))
-	if fuera:
-		fase = F.FUERA
-		juego.player.shake(5.0)
-		ZarekSonido.en(juego, "gw_trueno_cerca", Vector3(0, 4, 0), 10.0, 120.0, 0.5)
-		partida.final("sello")
-
-## Damian en otra planta: sale detrás de Evan por la escalera antigua.
-func _planta_tick(delta: float) -> void:
-	var dm := _damian()
-	if dm == null or not fase in [F.HUYE, F.PRESION]:
-		return
-	juego.player.stamina = maxf(juego.player.stamina, 2.5)
-	var pj: Vector3 = juego.player.global_position
-	var lv: String = dm._planta_de(pj.y)
-	if dm.estado == GwDamian.S.DORMIDO:
-		dm.aparecer(lv if dm.rutas.has(lv) else "-1")
-		dm.visto = pj
-		dm._poner(GwDamian.S.PERSIGUE)
-	if lv == "-1" and dm.planta != "-1":
-		_t_planta += delta
-		if _t_planta > 1.6 and pj.distance_to(Vector3(-0.5, -2.6, -9.4)) > 3.5:
-			_t_planta = 0.0
-			dm.aparecer("-1")
-			dm.global_position = Vector3(-0.5, -2.55, -9.6)
-			dm.visto = pj
-			dm._poner(GwDamian.S.PERSIGUE)
-			ZarekSonido.en(dm, "portazo", dm.global_position + Vector3(0, 1, 0), 6.0, 40.0, 0.7)
-	else:
-		_t_planta = 0.0
-	if dm.estado in [GwDamian.S.VUELVE, GwDamian.S.PATRULLA] and fase == F.HUYE:
-		dm.visto = pj
-		dm._poner(GwDamian.S.PERSIGUE)
+func reiniciar() -> void:
+	if encierro:
+		encierro = false
+		_soltar_puertas()
+		var dm := _damian()
+		if dm:
+			dm.furia = false
 
 # ================================================================================================== cada fotograma
 func _physics_process(delta: float) -> void:
-	if partida == null or not partida.jugando or partida.explorar or partida.fin != "":
+	if partida == null or not partida.jugando or partida.explorar or partida.fin != "" or partida.noche.activa:
 		return
 	if toca_encierro():
 		empezar_encierro()
 	if encierro:
 		_encierro_tick(delta)
-	if fase == F.NADA:
+	if fase == F.NADA or fase == F.FUERA:
 		return
 	tf += delta
-	match fase:
-		F.LUTO:
-			_luto_tick(delta)
-		F.HUYE:
-			_temblor(delta)
-		F.PRESION:
-			_presion_tick(delta)
-		F.ARDE:
-			_temblor(delta)
-			_arde_tick(delta)
-	_planta_tick(delta)
+	_final_tick(delta)
 
-## Tras una derrota: vuelve a como estaba en el último punto (si ya se cerró el sello, a empezar la huida).
-func reiniciar() -> void:
-	var era := fase != F.NADA
-	if encierro:
-		encierro = false
-		_soltar_puertas()
-	fase = F.NADA
-	for k in ["luto1", "luto2", "lista"]:
-		if has_meta(k):
-			remove_meta(k)
-	for f in _fuegos:
-		(f["n"] as Node3D).queue_free()
-	_fuegos.clear()
-	for n in [_luz, _vapor]:
-		if n and is_instance_valid(n):
-			n.queue_free()
-	_luz = null
-	_vapor = null
-	if is_instance_valid(_silbido):
-		_silbido.stop()
-	var dm := _damian()
-	if dm:
-		dm.furia = false
-		dm.prisa = 1.0
-		dm.model.rotation.x = 0.0
-		dm.model.position = Vector3.ZERO
-		dm.set_physics_process(true)
-	if era or juego.historia.marcas.get("sellado", false):
-		empezar_final()
+## El hacha de la mano al suelo (y de vuelta a la mano si la escena vuelve a empezar).
+var _hacha_suelo: Node3D
+func _deja_hacha(p: Vector3) -> void:
+	if juego.damian:
+		juego.damian.con_hacha(false)
+	_hacha_suelo = partida.lugares._pon("zarek/armas/w_hacha_vieja", p, 0.5, 0.0)
+	if _hacha_suelo:
+		_hacha_suelo.rotation.x = -PI / 2
+
+func _coge_hacha() -> void:
+	if juego.damian:
+		juego.damian.con_hacha(true)
+	if is_instance_valid(_hacha_suelo):
+		_hacha_suelo.queue_free()
+	_hacha_suelo = null

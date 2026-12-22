@@ -48,6 +48,8 @@ var base_fov := 72.0
 var balanceo := 1.0
 ## Multiplicador de sensibilidad elegido por el jugador (opciones).
 var sens_mult := 1.0
+## Tuerce el rumbo al andar (radianes): el cuerpo no va a donde se le manda.
+var input_giro := 0.0
 ## Adrenalina (segundos): al verte el enemigo corres más y sin cansarte un momento.
 var adrenalina := 0.0
 var _look_suave := Vector2.ZERO
@@ -198,6 +200,8 @@ func _physics_process(delta: float) -> void:
 	var spd := (crouch_speed if crouching else (run_speed if running else walk_speed)) * speed_mult * (1.18 if adrenalina > 0.0 else 1.0)
 	if inp.length() > 1.0:
 		inp = inp.normalized()
+	if input_giro != 0.0:
+		inp = inp.rotated(input_giro)
 	var dir := (global_transform.basis * Vector3(inp.x, 0, inp.y))
 	dir.y = 0.0
 	var target := dir * spd

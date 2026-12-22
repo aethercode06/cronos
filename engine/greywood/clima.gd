@@ -56,9 +56,14 @@ func construir(j: Node) -> void:
 const FUERA_DB := -11.0
 
 ## Lo llama greywood cada fotograma.
+var para := false
 func tick(delta: float, dentro: bool, pos: Vector3) -> void:
 	lluvia.global_position = pos + Vector3(0, 10.0, 0)
-	lluvia.emitting = not dentro and pos.y > -1.0
+	lluvia.emitting = not dentro and pos.y > -1.0 and not para
+	if para:
+		_snd_fuera.volume_db = move_toward(_snd_fuera.volume_db, -60.0, delta * 4.0)
+		_snd_dentro.volume_db = move_toward(_snd_dentro.volume_db, -60.0, delta * 4.0)
+		return
 	# con el ambiente, la lluvia de fuera sigue sonando dentro, apagada por los muros (su bus lleva filtro)
 	var fuera_db := FUERA_DB
 	if dentro:

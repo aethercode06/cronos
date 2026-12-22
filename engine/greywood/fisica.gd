@@ -56,7 +56,7 @@ const SUELTOS := {
 	"x_huesos_free_human_skull": ["huesos", false, 1.2],
 }
 # piezas con estas etiquetas nunca se mueven (la historia, lo que encienden las luces, lo que se mece solo…)
-const NO_TAGS := ["maya", "mascaras", "reloj", "retrato", "fotos", "fotos_maya", "sello", "bocetos", "radio", "mecedora",
+const NO_TAGS := ["maya", "mascaras", "reloj", "retrato", "fotos", "fotos_ines", "sello", "bocetos", "radio", "mecedora",
 	"vive", "mesa_puesta", "llama", "cirio", "tela", "cortina_mov", "alfombra", "techo", "bombilla", "aplique",
 	"lampara_e", "lampara_fallo", "arana", "fuego", "mantel", "lampara", "farol", "cable", "bombilla_pendulo", "taller"]
 
@@ -237,11 +237,11 @@ const DESCRIBE := {
 }
 # modelo → texto al verle la parte de atrás o de abajo
 const DETALLES := {
-	"standing_picture_frame_02": "Detrás del marco, a lápiz: «Para mamá, que ya no se acuerda de nosotros. Damian, 9 años».",
+	"standing_picture_frame_02": "Detrás del marco, a lápiz: «Para mamá, que ya no parpadea. Damian, 9 años».",
 	"t_mu_polly": "En la espalda de la muñeca hay una costura nueva. Dentro se nota algo duro… un diente.",
 	"obj_craft_teddy_bear_photogramme": "Tiene un nombre bordado en la pata: «DAMIAN». El relleno huele a quemado.",
-	"jugu_music_box_prop": "Debajo de la caja, grabado con una punta: «si la oyes cantar, sal».",
-	"o_muneca": "La nuca de la muñeca está pintada con un ojo. Bajo el vestido, una etiqueta: «Maya».",
+	"jugu_music_box_prop": "Debajo de la caja, grabado con una punta: «INÉS». La música es la misma que canta la casa, pero al revés.",
+	"o_muneca": "La nuca de la muñeca está pintada con un ojo. Bajo el vestido, una etiqueta con letra de niño: «así mamá me ve aunque esté abajo».",
 	"o_foto_rota": "Detrás de la foto hay una fecha (1902) y una lista de nombres. El último está tachado con fuerza.",
 }
 var examinando := false

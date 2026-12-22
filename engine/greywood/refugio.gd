@@ -1,6 +1,6 @@
 extends Node3D
 class_name GwRefugio
-## Tu sitio en la casa: los almacenes de la tercera planta, donde Tomás aguantó nueve noches. Se arregla poco a poco con
+## Tu sitio en la casa: los almacenes de la tercera planta, donde Tomás se escondió la primera noche. Se arregla poco a poco con
 ## las piezas que encuentras (cerrojo, luz, camastro, una salida por el suelo y una campanilla en la escalera), se
 ## guardan cosas en el arcón y en el banco se preparan otras. El juego no se para mientras.
 ## Damian lo busca: el ruido, la sangre y entrar con él detrás suben su `sospecha`; cuando está seguro, sube y tira la
@@ -185,7 +185,7 @@ func dormir() -> void:
 		var malo := sospecha >= 100.0
 		if malo:
 			ZarekSonido.en(juego, "golpes", juego.puertas.centro(juego.puertas.por_id(PUERTA)), 6.0, 30.0, 0.8)
-		juego.aviso("Te despiertan tres golpes en la puerta." if malo else ["Duermes sin soñar. Fuera sigue siendo de noche.", "Sueñas con Maya contando velas. Te despiertas antes del final.", "Te despiertas con la sensación de que alguien te ha arropado."][asaltos % 3 if asaltos > 0 else int(partida.tiempo) % 3]))
+		juego.aviso("Te despiertan tres golpes en la puerta." if malo else ["Duermes sin soñar. Fuera sigue siendo de noche.", "Sueñas que ponen la mesa. Te despiertas antes de sentarte.", "Te despiertas con la sensación de que alguien te ha arropado."][asaltos % 3 if asaltos > 0 else int(partida.tiempo) % 3]))
 	tw.tween_property(ne, "color:a", 0.0, 1.8)
 	tw.tween_callback(func():
 		pl.pies_quietos = false
@@ -207,6 +207,7 @@ func abrir() -> void:
 	if abierto:
 		return
 	abierto = true
+	partida.abrir_herencia()
 	descubrir()
 	juego.player.pies_quietos = true
 	juego.player.frozen = true

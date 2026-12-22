@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://2rnaygyk7mjo"
-path="res://.godot/imported/maya.glb-d74da2dc7da09ff3d173e89b7b3d6568.scn"
+uid="uid://cnvegijb7dh07"
+path="res://.godot/imported/guiso.glb-8635222751ddd5a4a8241743945ed435.scn"
 
 [deps]
 
-source_file="res://greywood/objetos/maya.glb"
-dest_files=["res://.godot/imported/maya.glb-d74da2dc7da09ff3d173e89b7b3d6568.scn"]
+source_file="res://greywood/objetos/guiso.glb"
+dest_files=["res://.godot/imported/guiso.glb-8635222751ddd5a4a8241743945ed435.scn"]
 
 [params]
 

@@ -3,8 +3,9 @@ class_name GwRitual
 ## El sello (capítulo 8), con los tres mecanismos del plano (pedestales con su tambor de hierro). Al cruzar la puerta se cierra detrás y la madre se manifiesta entera. Alrededor del sello hay
 ## tres piedras: OFRENDA, NOMBRE y LUZ. Hay que tocarlas en el orden que enseñan los símbolos ocultos de la antecámara
 ## (el flash los revela); si no, el sello se apaga y ella ataca. Con las tres, el sello se abre: hay que atraerla
-## encima y disparar el flash.
-##   estado: 0 sin empezar · 1-3 piedras tocadas (0, 1, 2) · 4 abierto, falta la luz · 9 cerrado
+## encima, clavarla con el flash y, antes de que se suelte, prenderle fuego con el cirio («con la luz, el fuego»).
+##   estado: 0 sin empezar · 1-3 piedras tocadas (0, 1, 2) · 4 abierto, falta la luz · 5 clavada, falta el fuego ·
+##   10 arde (climax.gd)
 
 const CENTRO := Vector3(-0.5, -8.0, -36.6)
 const PUERTA := "-2:-0.5:-30"
@@ -23,7 +24,6 @@ var _pilar: OmniLight3D
 var _humo: CPUParticles3D
 var _t := 0.0
 var _tocando := false
-var _ganado := -1.0
 
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
@@ -138,9 +138,13 @@ func objetivo() -> String:
 			return "Tres piedras alrededor del sello. El orden estaba escrito en la antecámara… (%d de 3)" % (estado - 1)
 		4:
 			return "El sello está abierto: atráela encima y dispara el flash"
+		5:
+			return partida.diario.frase("fuego")
 	return ""
 
 func puntos() -> Array:
+	if estado == 5 and juego.madre:
+		return [{"k": "prender", "p": juego.madre.global_position + Vector3(0, 1.2, 0), "txt": "LANZAR EL CIRIO", "r": 9.0, "peso": 0.05}]
 	if estado < 1 or estado > 3 or _tocando:
 		return []
 	var r := []
@@ -184,6 +188,25 @@ func usar(o: Dictionary) -> void:
 		if juego.madre:
 			juego.madre.atacar_ya()
 
+## El cirio encendido, a los pies de ella.
+func prender() -> void:
+	if estado != 5:
+		return
+	var o: Vector3 = juego.player.camera.global_position
+	ZarekSonido.en(juego, "cerilla", o, -2.0, 8.0)
+	if _pilar:
+		create_tween().tween_property(_pilar, "light_energy", 0.0, 1.2)
+	_humo.emitting = false
+	partida.climax.empezar_final()
+
+## Se ha soltado: el flash no la sujeta para siempre.
+func se_suelta() -> void:
+	if estado != 5:
+		return
+	estado = 4
+	juego.madre.soltarse()
+	juego.aviso("Se arranca de la luz. Otra vez. Flash, y enseguida el fuego.")
+
 func _encender(id: String) -> void:
 	var l: OmniLight3D = _luces[id]
 	l.visible = true
@@ -207,6 +230,7 @@ func _abrir() -> void:
 ## Cierra la puerta detrás y empieza.
 func empezar() -> void:
 	estado = 1
+	partida.poseido.acabar()
 	partida.capitulo(8)
 	var pu: Dictionary = juego.puertas.por_id(PUERTA)
 	if not pu.is_empty():
@@ -221,7 +245,6 @@ func reiniciar() -> void:
 	if estado == 0:
 		return
 	estado = 0
-	_ganado = -1.0
 	for k in _luces:
 		_apagar(k)
 	_pilar.visible = false
@@ -235,28 +258,24 @@ func reiniciar() -> void:
 	if juego.madre:
 		juego.madre.final_acaba()
 
-## El flash: si ella está sobre el sello abierto, se acabó.
+## El flash: si ella está sobre el sello abierto, se queda clavada unos segundos.
 func fogonazo() -> void:
 	if estado != 4 or juego.madre == null:
 		return
 	var v: Vector3 = juego.madre.global_position - CENTRO
 	if juego.madre.visible and Vector2(v.x, v.z).length() < 2.6:
-		estado = 9
-		_ganado = 0.0
-		juego.madre.atrapada()
-		juego.player.shake(5.0)
-		partida.vibrar(900, 1.0)
-		ZarekSonido.en(self, "grito", CENTRO + Vector3(0, 1.4, 0), 6.0, 60.0, 0.75)
-		ZarekSonido.en(self, "campana", CENTRO, 4.0, 60.0, 0.4)
-		var tw := create_tween()
-		tw.tween_property(_pilar, "light_energy", 9.0, 2.4)
-		tw.tween_interval(1.0)
-		tw.tween_property(_pilar, "light_energy", 0.0, 1.6)
+		estado = 5
+		juego.madre.clavar([11.0, 8.5, 7.0, 5.5][partida.dif])
+		juego.player.shake(4.0)
+		partida.vibrar(500, 1.0)
+		ZarekSonido.en(self, "grito", CENTRO + Vector3(0, 1.4, 0), 4.0, 60.0, 0.75)
+		create_tween().tween_property(_pilar, "light_energy", 5.0, 0.4)
+		juego.aviso("La luz la clava al suelo. ¡El fuego, ahora!")
 	else:
 		juego.aviso("No estaba encima del sello. Aún no.")
 
 func _process(delta: float) -> void:
-	if partida == null or not partida.jugando or partida.explorar:
+	if partida == null or not partida.jugando or partida.explorar or partida.noche.activa:
 		return
 	_t += delta
 	if estado == 0:
@@ -266,11 +285,3 @@ func _process(delta: float) -> void:
 	for k in _luces:
 		if _luces[k].visible and _luces[k].light_energy > 1.0:
 			_luces[k].light_energy = 2.2 + sin(_t * 8.0 + _luces[k].position.x) * 0.25
-	if _ganado >= 0.0:
-		_ganado += delta
-		if _ganado > 5.2:
-			_ganado = -1.0
-			if partida.prueba and not partida.climax.en_prueba:
-				partida.final("sello")
-			else:
-				partida.climax.empezar_final()

@@ -5,7 +5,7 @@ class_name GwHistoria
 ## ritualistas) y los escondites del plano. Las llaves abren las puertas de GwPuertas.
 ##
 ## Cadena: retrato (la hora) → reloj de pie (llave del padre) → oficina (documentos, llave de la torre, la estantería
-## a la biblioteca) → torre (fotos, llave de Maya) → cuarto de Maya (su nota). Y abajo: taller (llave del candado)
+## a la biblioteca) → torre (fotos, llave del cuarto) → cuarto de Inés (su nota). Y abajo: taller (llave del candado)
 ## → cuarto de Damian (bocetos, llave oxidada) → habitación cerrada (llave de la contención) → contención (el
 ## colgante) · archivo (registros del sello) → estantería del sótano → cámaras: el colgante en la cámara de las
 ## ofrendas, el apellido en la de los nombres → la puerta del sello.
@@ -18,43 +18,30 @@ const OBJETOS := {
 	"llave del candado": {"m": "res://zarek/objetos/vict_key.glb", "tumbar": true, "txt": "Una llave pequeña y nueva, de candado."},
 	"llave oxidada": {"m": "res://zarek/objetos/llave_antigua.glb", "tumbar": true, "txt": "Una llave oxidada. Alguien la ha usado hace poco: el óxido está rayado."},
 	"llave de la contención": {"m": "res://zarek/objetos/vict_key.glb", "tumbar": true, "txt": "Una llave de hierro grande. En la anilla, un trozo de cinta: «ABAJO»."},
-	"llave de Maya": {"m": "res://zarek/objetos/llave_antigua.glb", "tumbar": true, "txt": "Una llave con una etiqueta escrita a lápiz: «la chica»."},
+	"llave del cuarto": {"m": "res://zarek/objetos/llave_antigua.glb", "tumbar": true, "txt": "Una llave con una etiqueta escrita a lápiz: «los cinco»."},
 	"documentos del padre": {"m": "res://zarek/objetos/obj_seal_and_letter.glb", "nota": true},
 	"diario de la madre": {"m": "res://zarek/objetos/obj_old_book_2.glb", "nota": true},
 	"registros antiguos": {"m": "res://zarek/objetos/obj_museums_old_book_1767.glb", "nota": true},
 	"registros del sello": {"m": "res://zarek/objetos/obj_old_book_4.glb", "nota": true, "marca": "registros"},
-	"nota de Maya": {"m": "res://zarek/objetos/obj_envelope.glb", "tumbar": true, "nota": true},
+	"nota de Abel": {"m": "res://zarek/objetos/obj_envelope.glb", "tumbar": true, "nota": true},
 }
 
 const NOTAS := {
-	"cuna": ["La cuna",
-		"Una cuna de madera, con la sábana todavía puesta.\n\nEn el cabecero, grabado a navaja y con mucho cuidado:\n\nDAMIAN\n14 · 7 · 24\n\nSi nació en 1924… no puede ser. El hombre que anda por esta casa no tiene cien años. Lo que duerme debajo cuida de los suyos."],
+	"cuna": ["La cuna", "Una cuna de madera, con la sábana todavía puesta.\n\nEn el cabecero, grabado a navaja y con mucho cuidado:\n\nDAMIAN\n14 · 7 · 24\n\nSi nació en 1924… no puede ser. El hombre que anda por esta casa no tiene cien años.\n\nEn la pared, un calendario de aquel julio. Hay una cruz en cada noche. Faltan las tres últimas antes del catorce."],
 	"laboratorio": ["Cómo se hace una foto",
 		"Una hoja clavada en la tapa del baúl, con letra de niño y manchas de líquido:\n\n«Solo con la luz roja.\n\nPrimero el metol, hasta que salgan las caras.\nLuego el vinagre, para que se queden quietas.\nAl final la sal, para que no se vayan nunca.»"],
-	"mascaras": ["Cuaderno de Damian",
-		"«La primera me la cosí de niño, con un saco de la despensa.\n\nLa segunda es del invierno en que murió padre. La pinté de rojo porque por dentro yo estaba así.\n\nLuego encontré un ciervo en la verja y le pedí la cara. Me la dio.\n\nLa última tiene barba, como los hombres que vienen a buscar a los otros. Con esa bajo a ver a madre.\n\nCada una en su gancho. Si están bien puestas, la trampilla me conoce.»"],
-	"nana1": ["Partitura de la nana",
-		"Media hoja de música, en el atril del piano del salón. Arriba, a mano: «Para Damian, para que duerma».\n\nMI · SOL · LA · SOL …\n\nLa otra mitad está arrancada."],
-	"nana2": ["La canción en la pared",
-		"Maya la arañó junto a la cama, noche tras noche:\n\n«Ella la canta siempre igual. Primero sube. Y luego acaba así:\n\nMI · FA · RE · DO\n\nCuando la canta, él se queda quieto. Toda la casa se queda quieta.»"],
-	"foto": ["La foto del reloj",
-		"La última foto del carrete. Damian se fotografía a sí mismo guardando cosas.\n\nUn reloj de pie contra un papel de pared oscuro. A su izquierda, un aparador con copas de vino y una botella. A la derecha, una cortina blanca. Detrás de la cortina hay alguien.\n\nEn la casa hay varios relojes iguales."],
-	"documentos del padre": ["Documentos del padre",
-		"Escrituras de la finca, compradas en 1902 a los últimos de «la congregación del bosque».\n\nUna carta sin enviar, con la letra del padre:\n«Mi mujer ya no duerme. Dice que algo le habla desde abajo, desde debajo de la casa. Los antiguos dueños sellaron algo en las cámaras y nosotros construimos encima. He mandado tapiar la bajada. Si el sello se debilita, que Dios nos ayude.»\n\nAl margen, para la caja fuerte de su despacho: «Día, mes y año en que nació el niño. Lo tengo grabado en su cuna.»\n\nAl pie, otra mano añadió: «Demasiado tarde, padre.»"],
-	"diario de la madre": ["Diario de la madre",
-		"«12 de octubre. Otra vez la voz. Es amable. Dice que tiene frío y que está sola ahí abajo.»\n\n«3 de noviembre. Damian me ha visto bajar de noche al sótano. No sabe que no era yo la que andaba.»\n\n«Diciembre. Ya casi no me acuerdo de mi nombre. El Huésped dice que pronto no hará falta.»\n\nLas últimas páginas están arrancadas. En la última que queda, en letras enormes: «QUE NO ME SUELTE».",],
-	"registros antiguos": ["Registros antiguos",
-		"Un libro de 1767 escrito a mano. Habla del terreno: «En el claro de las piedras, los de la congregación ataron a un Huésped que pedía cuerpos. Lo bajaron bajo tierra y lo cerraron con tres llaves que no son llaves: una ofrenda de quien lo lleva dentro, el nombre de la sangre que lo guarda, y la luz.»\n\nAl margen, a lápiz y mucho más reciente: «la luz = el final. No intentarlo solo»."],
-	"registros del sello": ["Registros del sello",
-		"El procedimiento, copiado a máquina por el padre:\n\n1. En la cámara de las ofrendas: algo que haya llevado encima el que está poseído.\n2. En la cámara de los nombres: hundir la piedra con el apellido de la familia que guarda la casa.\n3. Solo entonces la puerta del sello se abre.\n\nY una nota pegada: «El acceso a las cámaras está detrás de la estantería del pasillo del sótano. Hay que tirar del tomo rojo de la balda de abajo.»"],
-	"nota de Maya": ["Nota de Maya",
-		"«Quien encuentre esto: me llamo Maya. Estoy al otro lado de esta puerta. Hay una mujer en el sótano; él le baja comida y le habla como a su madre. Por las noches ella canta, y la casa entera escucha.\n\nNo sé dónde esconde mi llave, pero lo fotografía todo, hasta eso. En la torre tiene un cuarto para revelar. Y la llave de la torre está en el despacho de abajo.\n\nMi cámara está en mi coche. El flash enseña cosas escritas en la piedra que no se ven a simple vista. Y a ella la luz le duele. —M.»"],
-	"retrato": ["Retrato familiar",
-		"Los Greywood: el padre, de negro y muy serio; la madre, pálida, con los ojos tristes; y delante un niño delgado: Damian.\n\nDetrás de ellos, el reloj de pie del vestíbulo.\n\nEn la placa de latón del marco: «Greywood, 1931. A las cuatro en punto, siempre juntos.»"],
-	"fotos": ["Las fotos de la torre",
-		"Decenas de fotos de gente que no conozco, sacadas de lejos, de noche, en el bosque. Muchas tachadas con una cruz roja.\n\nEn el otro tablero, solo una persona. Maya. Semanas de fotos de Maya: en la carretera, en el pueblo, mirando esta casa.\n\nLa vigilaba desde mucho antes."],
-	"bocetos": ["Bocetos de la máscara",
-		"Hojas y hojas de dibujos de una máscara de cuero y arpillera. De frente, de lado, con medidas.\n\nEscrito encima, muchas veces: «Para que madre no vea mi cara cuando bajo.»"],
+	"mascaras": ["Cuaderno de Damian", "«La primera me la cosí yo, con doce años y un saco de la despensa. Llevaba tres semanas sin comer y se me caía la cara.\n\nLa segunda es del invierno en que murió padre. La pinté de rojo porque por dentro yo estaba así.\n\nLuego encontré un ciervo en la verja y le pedí la cara. Me la dio.\n\nLa última tiene barba, como los hombres que vienen a buscar a los otros. Con esa le sirvo la cena a mamá.\n\nCada una en su gancho. Si están bien puestas, la trampilla me conoce.»"],
+	"nana1": ["Partitura de la nana", "Media hoja de música, en el atril del piano del salón. Arriba, a mano: «Todas las noches. Aunque estés cansada. Aunque estés enferma».\n\nMI · SOL · LA · SOL …\n\nPara ser una nana, es un tono muy raro. Parece una orden.\n\nLa otra mitad está arrancada."],
+	"nana2": ["La canción en la pared", "Está arañada junto a la cama, con una letra que se me clava aquí dentro. Es la de Inés:\n\n«No es una nana. Es lo que le cantaban para que siguiera dormido. Primero sube. Y luego acaba así:\n\nMI · FA · RE · DO\n\nLe canto cada noche, a través del suelo. Mientras canto, no os llama.»\n\nLa última raya de la pared es de hace cuatro noches."],
+	"foto": ["La foto del reloj", "La última foto del carrete. Damian se fotografía a sí mismo guardando cosas.\n\nUn reloj de pie contra un papel de pared oscuro. A su izquierda, un aparador con copas de vino y una botella. A la derecha, una cortina blanca. Detrás de la cortina hay alguien.\n\nEn la casa hay varios relojes iguales."],
+	"documentos del padre": ["Carta del padre, sin enviar", "«Me casé con Adela Varne en el 21 y levanté esta casa para ella. Lloró al ver dónde ponía los cimientos. Nunca me dijo por qué.\n\nAhora lo sé. Las mujeres de su familia llevan trescientos años cantándole a algo que hay ahí debajo, para que no despierte. Adela enfermó. Dejó de cantar tres noches.\n\nLa cuarta nació el niño. No puedo escribir cómo nació. Le cerré los ojos yo.\n\nPor la mañana lloraba en la cuna. Y mi mujer no ha vuelto a parpadear.»\n\nAl margen, para la caja fuerte de su despacho: «Día, mes y año del niño. Los tengo grabados en su cuna.»\n\nAl pie, con letra de niño: «Papá, no le digas esas cosas a mamá.»"],
+	"diario de la madre": ["Diario de la madre", "«11 de julio. Fiebre. Llevo una noche sin cantar.»\n\n«13 de julio. Tres. Abajo hay alguien despierto.»\n\n«14 de julio, las cuatro. No llora. No llora.»\n\n«Más tarde. He bajado. La abuela decía: nunca le pidas nada, siempre dice que sí. Ha dicho que sí.»\n\n«Septiembre. Me pide el oído. Se lo doy. Damian ha engordado.»\n\n«Enero. Me pide los ojos. Damian ya se sienta solo.»\n\nLas páginas siguientes están arrancadas. En la última, con otra letra y la pluma clavada en el papel:\n\n«ADELA YA NO ESTÁ»"],
+	"registros antiguos": ["El libro de las guardianas", "1767, escrito a mano. «En el claro de las piedras atamos a AZMORETH, que entra en los cuerpos por donde lo llaman. Lo arrancamos de siete, y a los siete los quemamos vivos, porque solo el fuego lo separa de la carne. Lo bajamos donde no hay luz. Le duele desde entonces.»\n\nDebajo, una lista de mujeres, madre e hija, madre e hija: las que le cantan. La última línea, con tinta más joven: Adela VARNE.\n\nY las dos reglas, repetidas en cada página: «Cántale todas las noches. Nunca le pidas nada.»"],
+	"registros del sello": ["Cómo se cierra", "El procedimiento, copiado a máquina por el padre:\n\n1. En la cámara de las ofrendas: algo que fuera suyo antes de entregarse.\n2. En la cámara de los nombres: hundir la piedra con el apellido de la mujer que lo guardaba. No el mío. El suyo.\n3. Sobre el sello, la luz. Y con la luz, el fuego.\n\nY una nota pegada: «El acceso a las cámaras está detrás de la estantería del pasillo del sótano. Hay que tirar del tomo rojo de la balda de abajo.»\n\nMás abajo, a lápiz: «No puedo. Es Adela. Todavía tiene su cara.»"],
+	"nota de Abel": ["Una nota por debajo de la puerta", "«Evan: si lees esto, es que tú también has vuelto.\n\nDamian tuvo a alguien encerrado aquí después de la cena. Por la rendija se ve una cama, una vela y rayas en la pared. La vela la sigue encendiendo él, cada noche.\n\nHe metido la foto de aquella noche por debajo de la puerta, boca abajo. La hice yo y no supe mirarla.\n\nÉl lo fotografía todo, hasta dónde esconde las llaves. En la torre tiene un cuarto para revelar, y la llave de la torre está en el despacho.\n\nMi cámara se quedó en el coche. Enseña lo que no se ve, y a ella la luz le duele.\n\nNo comas nada. — Abel»"],
+	"retrato": ["Retrato familiar", "Los Greywood: el padre, de negro y muy serio; la madre, pálida, mirando demasiado fijo; y delante un niño delgado: Damian.\n\nDetrás de ellos, el reloj de pie del vestíbulo.\n\nEn la placa de latón del marco: «Greywood, 1931. A las cuatro en punto, siempre juntos.»"],
+	"fotos": ["Las fotos de la torre", "Decenas de fotos de gente que no conozco, sentada a la misma mesa. Todos sonríen. Muchas están tachadas con una cruz roja.\n\nEn el otro tablero, solo una persona: una chica. No sé quién es.\n\nMe tiemblan las manos y no sé por qué."],
+	"bocetos": ["Bocetos de la máscara", "Hojas y hojas de dibujos de una máscara de cuero y arpillera. De frente, de lado, con medidas.\n\nEscrito encima, muchas veces: «Para que mamá no vea cómo se me pone la cara cuando no como.»"],
 }
 
 ## Lo que se mira (marcas del plano) y no se coge.
@@ -63,10 +50,10 @@ const MIRAR := {
 	"Escala al tejado": "Una escala de hierro sube a la trampilla del tejado. Está atrancada por fuera.",
 	"Máscaras de Damian": "Máscaras cosidas a mano con piel y arpillera. Cada una tiene un nombre escrito por dentro.",
 	"El sello": "Un círculo de hierro y piedra en el suelo, lleno de nombres y signos. Late, como si algo respirara debajo.",
-	"Coche de Evan": "Mi coche. El móvil sigue sin cobertura. No me voy de aquí sin Maya.",
+	"Coche de Evan": "Mi coche. Podría irme ahora mismo. Y a las cuatro volvería andando, dormido.",
 	"Cobertizo de Damian": "Por la rendija de las tablas se ven cuerdas, ganchos, sacos y herramientas. Todo limpio. Demasiado limpio.",
-	"Círculo de piedras": "Piedras viejas clavadas en círculo. En el centro, la tierra está quemada. Aquí empezó todo.",
-	"Desde aquí se ve la señal de Maya": "Desde aquí se ve la ventana de su cuarto, en la segunda planta. La luz de la vela tiembla. Está viva.",
+	"Círculo de piedras": "Piedras viejas clavadas en círculo. En el centro, la tierra está quemada. Alguien ha dejado cinco piedras pequeñas, en fila.",
+	"La ventana encendida": "Una ventana encendida en la segunda planta. La misma luz que vimos aquella noche.",
 }
 
 ## Escondites: altura de los ojos dentro y si se mira por una rendija (armario) o a ras de suelo (cama).
@@ -102,11 +89,11 @@ func construir(amu: Dictionary, datos: Dictionary, j: Node) -> void:
 			continue
 		var s: Dictionary = sitios[id]
 		var pa: Array = s["p"]
-		if id == "nota de Maya":
+		if id == "nota de Abel":
 			pa = [8.35, 4.415, 1.55]   # la ha pasado por debajo de la puerta, al pasillo
 		_poner_objeto(String(id), Vector3(float(pa[0]), float(pa[1]), float(pa[2])), float(s["r"]))
 	# lo del acertijo: el retrato, el reloj y los tableros (piezas del amueblado con su etiqueta)
-	for tag in ["retrato", "reloj", "fotos", "fotos_maya", "bocetos"]:
+	for tag in ["retrato", "reloj", "fotos", "fotos_ines", "bocetos"]:
 		for n in juego.interior.nodos_tag.get(tag, []):
 			var c := _centro(n as Node3D)
 			puntos.append({"k": "pieza", "t": tag, "pos": c})
@@ -126,9 +113,9 @@ func construir(amu: Dictionary, datos: Dictionary, j: Node) -> void:
 			if t == "Cobertizo de Damian":
 				p = Vector3(23.3, 0.0, -8.0)   # se mira por la ventana del lado oeste (dentro no se entra)
 			# con coches de verdad (coches.gd), los coches se abren y se registran: sin punto para mirarlos
-			if t in ["Coche de Maya", "Coche de Evan"] and juego.get("coches") != null and not juego.coches.coches.is_empty():
+			if t in ["El coche de la cena", "Coche de Evan"] and juego.get("coches") != null and not juego.coches.coches.is_empty():
 				continue
-			if MIRAR.has(t) or t in ["Cadenas", "Símbolos ocultos", "Primer elemento", "Segundo elemento", "Coche de Maya"]:
+			if MIRAR.has(t) or t in ["Cadenas", "Símbolos ocultos", "Primer elemento", "Segundo elemento", "El coche de la cena"]:
 				puntos.append({"k": "mirar", "t": t, "pos": p + Vector3(0, 1.0, 0), "ext": lv == "ext"})
 	_ui()
 
@@ -145,7 +132,7 @@ func _tipo_escondite(t: String) -> String:
 	return "agachado"
 
 ## Lo que va pintado o grabado en las paredes: los nombres de la cámara de los nombres, los palotes y arañazos del
-## cuarto de Maya, las manos de la contención y el símbolo de la antecámara (este solo se ve con el flash).
+## cuarto de Inés, las manos de la contención y el símbolo de la antecámara (este solo se ve con el flash).
 ## [textura, planta, punto dentro de la sala, hacia la pared, ancho, alto, altura del centro]
 const PINTADAS := [
 	["res://greywood/texturas/nombres_grabados.png", "-2", Vector2(6.0, -26.0), Vector2(0, 1), 7.4, 1.9, 2.05],
@@ -157,6 +144,11 @@ const PINTADAS := [
 	["res://zarek/terror/manos_sangre.png", "-1", Vector2(8.0, 5.0), Vector2(0, 1), 1.7, 1.3, 1.2],
 	["res://zarek/terror/aranazos_2.png", "-1", Vector2(10.0, 5.0), Vector2(1, 0), 1.4, 1.6, 0.9],
 	["res://zarek/terror/simbolo_ritual.png", "-2", Vector2(-0.5, -20.0), Vector2(-1, 0), 2.2, 2.2, 1.7, "simbolos"],
+	# los chistes que Tomás fue dejando la primera noche: se le va acabando la gracia
+	["res://greywood/texturas/chiste_0.png", "0", Vector2(5.2, 0.5), Vector2(0, -1), 1.1, 0.73, 1.5, "chistes0"],
+	["res://greywood/texturas/chiste_1.png", "-1", Vector2(-1.5, 3.0), Vector2(-1, 0), 1.2, 0.8, 1.5, "chistes1"],
+	["res://greywood/texturas/chiste_2.png", "1", Vector2(0.5, -1.5), Vector2(1, 0), 1.2, 0.8, 1.5, "chistes2"],
+	["res://greywood/texturas/chiste_3.png", "2", Vector2(5.5, -7.0), Vector2(0, -1), 1.2, 0.8, 1.45, "chistes3"],
 ]
 var _ocultas := {}
 
@@ -198,6 +190,12 @@ func _pintadas() -> void:
 		if pd.size() > 7:
 			mi.visible = false
 			_ocultas[String(pd[7])] = mi
+
+## Los chistes de Tomás: solo después de su noche.
+func ver_chistes(si: bool) -> void:
+	for i in 4:
+		if _ocultas.has("chistes%d" % i):
+			(_ocultas["chistes%d" % i] as Node3D).visible = si
 
 ## Lo de fuera, a la altura del terreno (cuando los choques ya están en el mundo de la física); y las pintadas.
 func ajustar_exteriores() -> void:
@@ -265,14 +263,15 @@ func buscar(cam: Camera3D) -> Dictionary:
 	var f := -cam.global_transform.basis.z
 	var mejor := {}
 	var bs := 99.0
+	var primera: bool = juego.get("partida") != null and juego.partida.noche.activa     # Tomás no busca nada de esto
 	for ob in objetos:
-		if String(ob.get("cerrado", "")) != "":
+		if primera or String(ob.get("cerrado", "")) != "":
 			continue
 		var s := _puntua(o, f, ob["pos"], 2.0, 0.8)
 		if s < bs:
 			bs = s
 			mejor = {"k": "coger", "o": ob, "s": s}
-	for pt in puntos:
+	for pt in ([] if primera else puntos):
 		var s := _puntua(o, f, pt["pos"], 2.6 if pt["k"] == "pieza" else 2.3, 0.72)
 		if s < bs:
 			bs = s
@@ -345,7 +344,7 @@ func _pieza(t: String, pos: Vector3) -> void:
 	match t:
 		"retrato":
 			leer("retrato")
-		"fotos", "fotos_maya":
+		"fotos", "fotos_ines":
 			leer("fotos")
 		"bocetos":
 			leer("bocetos")
@@ -359,7 +358,7 @@ func _pieza(t: String, pos: Vector3) -> void:
 				marcas["reloj"] = true
 				ZarekSonido.en(self, "campana", pos, 0.0, 22.0, 0.8)
 				_dar("llave del padre")
-				juego.aviso("Las cuatro en punto. El reloj da cuatro campanadas y la caja del péndulo se abre: dentro hay una llave. La llave del padre.")
+				juego.aviso("Las cuatro. El reloj las da, y la caja del péndulo se abre sola: dentro hay una llave. La llave del padre.")
 			else:
 				juego.aviso("Mueves las agujas. Ahora marcan las %s." % _hora_txt(_reloj_hora))
 
@@ -375,20 +374,20 @@ func _mirar0(t: String, pos: Vector3) -> void:
 	match t:
 		"Cadenas":
 			if tiene("colgante de la madre"):
-				juego.aviso("Las cadenas están rotas desde dentro. Los eslabones, abiertos como si fueran de papel.")
+				juego.aviso("Nadie rompió estas cadenas. Alguien las abrió desde fuera, eslabón a eslabón, con unas manos pequeñas.")
 			else:
 				_dar("colgante de la madre")
 				ZarekSonido.en(self, "cadenas", pos, -4.0, 12.0)
-				juego.aviso("Las cadenas están rotas desde dentro. Entre los eslabones hay un colgante de plata con una foto: la madre de joven. Lo guardas.")
-		"Coche de Maya":
-			if tiene("cámara de Maya"):
-				juego.aviso("El coche de Maya. La mochila sigue en el asiento, abierta.")
+				juego.aviso("Nadie rompió estas cadenas: alguien las abrió desde fuera, con paciencia. Entre los eslabones hay un colgante de plata con una foto: una mujer joven que sonríe. Adela, antes. Lo guardas.")
+		"El coche de la cena":
+			if tiene("cámara de Abel"):
+				juego.aviso("El coche. Nos dejó tirados aquella noche y nadie ha vuelto a por él.")
 			else:
-				_dar("cámara de Maya")
+				_dar("cámara de Abel")
 				ZarekSonido.en(self, "coche_puerta", pos, -4.0, 14.0)
-				juego.aviso("El coche de Maya, con la puerta abierta. Su mochila sigue en el asiento y dentro está su cámara, con flash. La guardas.")
+				juego.aviso("El coche de aquella noche. En el asiento, la mochila de Abel y su cámara, con flash. La guardas.")
 		"Símbolos ocultos":
-			if tiene("cámara de Maya"):
+			if tiene("cámara de Abel"):
 				marcas["simbolos"] = true
 				if _ocultas.has("simbolos"):
 					(_ocultas["simbolos"] as Node3D).visible = true
@@ -405,18 +404,18 @@ func _mirar0(t: String, pos: Vector3) -> void:
 				llevo.erase("colgante de la madre")
 				_actualizar_llevo()
 				ZarekSonido.en(self, "impacto_metal", pos, -2.0, 18.0, 0.6)
-				juego.aviso("Dejas el colgante de la madre en el hueco de la ofrenda. Algo se mueve muy abajo, como una piedra enorme que se desplaza.")
+				juego.aviso("Dejas el colgante de Adela en el hueco. Algo se mueve muy abajo, como una piedra enorme que se desplaza.")
 			else:
-				juego.aviso("Un pedestal con un hueco pequeño, del tamaño de una joya. «Algo que haya llevado encima el que está poseído».")
+				juego.aviso("Un pedestal con un hueco pequeño, del tamaño de una joya. «Algo que fuera suyo antes de entregarse».")
 		"Segundo elemento":
 			if marcas.get("elemento2", false):
-				juego.aviso("La piedra de los Greywood sigue hundida.")
+				juego.aviso("La piedra de los Varne sigue hundida.")
 			elif marcado("registros"):
 				marcas["elemento2"] = true
 				ZarekSonido.en(self, "golpe_madera", pos, 0.0, 18.0, 0.5)
-				juego.aviso("Entre cientos de nombres grabados encuentras «GREYWOOD» y empujas la piedra. Se hunde con un crujido. Algo responde desde la cámara del sello.")
+				juego.aviso("«GREYWOOD» no está. Más abajo, casi borrado: «VARNE». Empujas la piedra y se hunde con un crujido. Algo responde desde la cámara del sello.")
 			else:
-				juego.aviso("Cientos de nombres grabados en la pared, unos encima de otros. No sé qué buscar.")
+				juego.aviso("Cientos de nombres grabados en la pared, unos encima de otros. Los últimos están contados. %s Después del 99 hay una piedra lisa." % (juego.partida.cuenta_almas() if juego.get("partida") else ""))
 		_:
 			juego.aviso(String(MIRAR.get(t, "")))
 

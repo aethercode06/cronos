@@ -15,23 +15,23 @@ const NOMBRE_PIEZA := {"lateral": "PUERTA", "capo": "CAPÓ", "maletero": "MALETE
 # lo que hay dentro: [tipo, ...]; «objeto» da algo de la historia (si no lo llevas ya)
 const REGISTRO := {
 	"g_coche_evan2": {
-		"guantera": ["texto", "La guantera: los papeles del coche, un mechero y un mapa de carreteras. Alguien ha rodeado Greywood en rojo, con la letra de Maya. Debajo pone: «aquí»."],
-		"asiento": ["texto", "Mi móvil, en el asiento. Sin cobertura. La última llamada perdida es de Maya, de hace tres días, a las 3:12 de la madrugada. Nunca me dejó mensaje."],
+		"guantera": ["texto", "La guantera: los papeles del coche, un mechero y un mapa de carreteras. Alguien ha rodeado un claro del bosque, con una letra que no es la mía. Debajo pone: «no paréis aquí»."],
+		"asiento": ["texto", "Mi móvil, en el asiento. Sin cobertura. Cuatro llamadas perdidas de Abel, la noche pasada. Todas a las 4:00. Y un contacto que se llama «I.», con mil doscientos mensajes. No sé quién es."],
 		"maletero": ["texto", "Atrás llevo la rueda de repuesto, una manta y la caja de herramientas. Nada de esto sirve contra lo que hay en esa casa."],
 	},
 	"g_coche_maya2": {
-		"asiento": ["objeto", "cámara de Maya", "Su mochila sigue en el asiento del copiloto, abierta, como si se hubiera ido con prisa. Dentro está su cámara, con flash. La guardas."],
-		"guantera": ["texto", "En la guantera de Maya: un recibo de gasolinera de hace tres días y una nota con su letra: «Greywood. No entrar de noche. Si oyes cantar, sal.»"],
-		"maletero": ["texto", "Su trípode, una bolsa con ropa para varios días y una caja de carretes sin revelar. Pensaba quedarse un tiempo."],
+		"asiento": ["objeto", "cámara de Abel", "La mochila de Abel sigue en el asiento, abierta. Dentro está su cámara, con flash. La guardas. Hay cinco cinturones de seguridad, y los cinco están desabrochados."],
+		"guantera": ["texto", "En la guantera, un recibo de gasolinera de la noche de la tormenta: cinco cafés. Alguien ha hecho las cuentas detrás, a boli, y ha dividido entre cinco."],
+		"maletero": ["texto", "El trípode de Abel, la cuerda de Nora, la caja de Tomás. Y una maleta pequeña que no es de nadie. Dentro hay ropa de mujer, doblada, y un cepillo con pelo oscuro."],
 	},
 	"g_ruina_plymouth": {
-		"dentro": ["texto", "Por la ventanilla rota: los asientos podridos, musgo en el volante y una matrícula de 1962 en el suelo. Lleva aquí más de sesenta años. Las llaves siguen puestas."],
+		"dentro": ["texto", "Por la ventanilla rota: los asientos podridos, musgo en el volante y una matrícula de 1962 en el suelo. Lleva aquí más de sesenta años. En el asiento de atrás hay un plato de loza, limpio."],
 	},
 	"g_ruina_pickup": {
 		"dentro": ["texto", "En la cabina, entre el óxido, una fiambrera y un carné de conducir borrado por la humedad. El de la foto sonríe. Alguien le arrancó la fecha."],
 	},
 	"g_ruina_camion": {
-		"dentro": ["texto", "La cabina está llena de hojas secas. En el salpicadero, grabado con una navaja: «NO ESTÁ MUERTA». Y debajo, con otra letra: «LA OYES CANTAR?»"],
+		"dentro": ["texto", "La cabina está llena de hojas secas. En el salpicadero, grabado con una navaja: «NOS HAN DADO DE CENAR». Y debajo, con la misma letra, mucho más apretada: «TENGO HAMBRE»."],
 	},
 }
 

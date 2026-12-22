@@ -1,6 +1,11 @@
 extends Node3D
 class_name GwTerror
-## El miedo de GREYWOOD: un director que sube la tensión sobrenatural poco a poco y la suelta de golpe.
+## El miedo de GREYWOOD. Reglas de la casa: nada porque sí, pocas cosas y bien hechas, y silencio antes.
+## - Cada suceso de la casa pasa UNA vez por noche (`_ultimo`), con 70-150 s entre uno y otro, y antes la casa se calla
+##   unos segundos (a veces se calla y no pasa nada). Lo que sí se repite no es al azar: viene de ella (madre.gd), de su
+##   presencia (entidad.gd), de la silla (silla.gd) y de lo que ven las muñecas.
+## - Las muñecas son sus ojos: si una te mira un rato de cerca, ella toca la campanilla y Damian va a donde estabas. Se
+##   giran contra la pared (USAR).
 ## - MIEDO (0-100): sube dentro de la casa con el tiempo, a oscuras, bajo tierra, con cada cosa de la historia que
 ##   encuentras, cuando la madre aparece o Damian te persigue; baja fuera y en las salas con luz.
 ## - FASES: calma (casi nada: un ruido, algo que cae) → inquietud (huellas mojadas que vienen hacia ti, escritos
@@ -15,7 +20,7 @@ class_name GwTerror
 
 const MUNECA := "res://zarek/objetos/t_mu_polly.glb"
 const TELEFONO := "res://zarek/objetos/d_telefono_viejo.glb"
-const ESCRITOS := ["SAL DE AQUÍ", "EVAN", "TE VE", "NO ESTÁ MUERTA", "ELLA CANTA", "VETE"]
+const ESCRITOS := ["HAS CENADO", "SOIS CINCO", "TE VE", "ELLA NO ES ELLA", "CIEN", "SIÉNTATE"]
 const SALAS_MUNECA := ["Antigua habitación de Damian", "Buhardilla", "Habitación de los padres", "Dormitorio de invitados"]
 const SALAS_TELEFONO := ["Oficina del padre", "Vestíbulo y escalera principal", "Pasillo de la segunda planta"]
 const SALAS_AGUA := ["Baño", "Aseo", "Cocina", "Lavadero", "Baño de los padres", "Baño principal"]
@@ -353,6 +358,17 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 	if fase >= 3:
 		hacer("climax")
 		return
+	# silencio antes. Una de cada cuatro veces, solo el silencio
+	if not _callando:
+		_callando = true
+		_t_ev = _rng.randf_range(4.0, 6.5)
+		if juego.ambiente and not _calmo():
+			juego.ambiente.callar(_t_ev + 1.0)
+		return
+	_callando = false
+	if _rng.randf() < 0.25 and hechos.size() > 1:
+		_t_ev = _rng.randf_range(35.0, 60.0)
+		return
 	var lista := _lista()
 	lista.shuffle()
 	# una de cada dos veces, algo de la casa se mueve solo (paranormal.gd); lo primero que pasa, el triciclo
@@ -364,19 +380,28 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 		_toca_solo = not _toca_solo
 		lista = solos + lista if _toca_solo else lista + solos
 	for s in lista:
-		if _t - float(_ultimo.get(s, -999.0)) < 70.0:
+		if _ultimo.has(s) or _calmo():
 			continue
 		if hacer(s):
 			break
-	_t_ev = [_rng.randf_range(20.0, 34.0), _rng.randf_range(20.0, 36.0), _rng.randf_range(14.0, 26.0)][mini(fase, 2)]
+	_t_ev = [_rng.randf_range(70.0, 110.0), _rng.randf_range(80.0, 130.0), _rng.randf_range(65.0, 110.0)][mini(fase, 2)]
 
 var _toca_solo := false
+var _callando := false
+## Con Damian o ella encima, o a punto, la casa no añade nada.
+func _calmo() -> bool:
+	if juego.damian and juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE, GwDamian.S.REVISA, GwDamian.S.ROMPE]:
+		return true
+	if juego.madre and juego.madre.suelta and juego.madre.caza != GwMadre.C.FUERA:
+		return true
+	return juego.partida != null and (juego.partida.preso or juego.partida.poseido.activo or juego.partida.ritual.estado >= 1 or juego.partida.climax.encierro)
 func _lista() -> Array:
-	var l := ["pasos", "golpes", "caer", "radio", "mecedora", "grifo", "susurro", "puerta_detras"]
+	# lo que hace dudar primero; lo que ya no tiene explicación, después
+	var l := ["pasos", "mecedora", "grifo", "puerta_detras", "nana"]
 	if fase >= 1:
-		l += ["luces", "portazo", "sombra", "huellas", "escritura", "puerta_detras", "munecas", "bombilla", "telefono", "nana", "susurro"]
+		l += ["huellas", "escritura", "telefono", "sombra", "caer"]
 	if fase >= 2:
-		l += ["linterna", "frio", "golpes_siguen", "detras", "huellas", "escritura"]
+		l += ["golpes_siguen", "detras", "frio"]
 	return l
 
 ## Cómo sube y baja el miedo.
@@ -670,6 +695,11 @@ func _telefono_tick(delta: float) -> void:
 		ZarekSonido.en(self, "telefono", telefono.global_position + Vector3(0, 0.1, 0), -2.0, 30.0)
 
 func buscar(cam: Camera3D) -> Dictionary:
+	var fr := -cam.global_transform.basis.z
+	for m in munecas:
+		var q := (m["nodo"] as Node3D).global_position + Vector3(0, 0.2, 0) - cam.global_position
+		if q.length() < 2.1 and fr.dot(q.normalized()) > 0.82 and not m.get("ciega", false):
+			return {"s": q.length() * 1.05, "k": "muneca", "m": m}
 	if telefono == null:
 		return {}
 	var o := cam.global_position
@@ -683,9 +713,20 @@ func buscar(cam: Camera3D) -> Dictionary:
 	return {"s": d * (2.0 - dot), "k": "telefono"}
 
 func texto(_o: Dictionary) -> String:
+	if _o.get("k", "") == "muneca":
+		return "GIRAR LA MUÑECA"
 	return "CONTESTAR" if _sonando > 0.0 else "MIRAR"
 
 func usar(_o: Dictionary) -> void:
+	if _o.get("k", "") == "muneca":
+		var mm: Dictionary = _o["m"]
+		mm["ciega"] = true
+		mm["ve"] = 0.0
+		var nn: Node3D = mm["nodo"]
+		create_tween().tween_property(nn, "rotation:y", nn.rotation.y + PI, 0.6).set_trans(Tween.TRANS_SINE)
+		ZarekSonido.en(self, "impacto_tela", nn.global_position, -10.0, 8.0, 1.3)
+		juego.aviso("De cara a la pared. Ahora no ve a nadie.")
+		return
 	if _sonando > 0.0:
 		_sonando = 0.0
 		_contestado = true
@@ -867,6 +908,21 @@ func _munecas_tick(delta: float, cam: Camera3D) -> void:
 		var d := p.distance_to(cam.global_position)
 		if d > 16.0:
 			continue
+		var libre: bool = _ray(cam.global_position, p, 1).is_empty()
+		# sus ojos: si te tiene delante, cerca y con la cara hacia ti, te ve ella
+		if not m.get("ciega", false) and libre and d < 5.5 and juego.historia.escondido.is_empty():
+			var f := n.global_transform.basis.z
+			var v := (cam.global_position - p).normalized()
+			if f.dot(v) > 0.72:
+				m["ve"] = float(m.get("ve", 0.0)) + delta
+			if float(m.get("ve", 0.0)) > 5.0 and _t - _t_vista > 150.0 and not _calmo():
+				m["ve"] = 0.0
+				_t_vista = _t
+				if juego.partida and not juego.partida.explorar:
+					juego.partida.campanilla.suena(cam.global_position - Vector3(0, 1.5, 0))
+					if juego.partida.campanilla.donde != "mesa" and juego.damian:
+						juego.damian.llamar(cam.global_position - Vector3(0, 1.5, 0))
+					juego.partida.consejo("munecas", "La muñeca te miraba. Ella ve por sus ojos, y él ya viene. Gíralas contra la pared.")
 		if _visible(p, cam):
 			if m["cambio"] and d < 9.0:
 				# la ves después de que se moviera
@@ -876,9 +932,10 @@ func _munecas_tick(delta: float, cam: Camera3D) -> void:
 			m["oculta"] = 0.0
 		else:
 			m["oculta"] = float(m["oculta"]) + delta
-			# en el acecho se giran solas hacia ti cuando no las miras
-			if fase >= 2 and float(m["oculta"]) > 2.0 and not m["cambio"] and _t - float(m["t_ult"]) > 40.0 and d < 10.0:
+			# se giran solas hacia ti cuando no las miras (las que has puesto contra la pared, no)
+			if fase >= 1 and not m.get("ciega", false) and float(m["oculta"]) > 2.0 and not m["cambio"] and _t - float(m["t_ult"]) > 60.0 and d < 10.0:
 				_girar(m, cam)
+var _t_vista := -200.0
 
 func _girar(m: Dictionary, cam: Camera3D) -> void:
 	var n: Node3D = m["nodo"]

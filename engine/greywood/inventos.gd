@@ -44,10 +44,10 @@ const DIBUJOS := [["cuerda", "Salón"], ["fuego", "Baño principal"], ["lampara"
 const ALTOS := ["wardrobe", "armario_alto", "gothiccabinet", "grandfather", "vintage_cabinet"]
 ## Lo que lleva Damian encima, por orden.
 const BOLSILLOS := [
-	["bolsillo_foto", "Una foto doblada", "Una mujer joven con un niño en brazos, en el porche de esta casa.\n\nDetrás, con letra de niño:\n\n«MAMÁ ANTES»."],
-	["bolsillo_lista", "Una lista", "Nombres, en columna. Once tachados.\n\nLos dos últimos, sin tachar:\n\n«MAYA»\n«EVAN»\n\nLa tinta de tu nombre está seca. Lo escribió antes de que llegaras."],
-	["bolsillo_diente", "Un pañuelo atado", "Dentro hay un diente de leche y un papel:\n\n«Para que no me olvide cuando ella hable por ti. Eres Damian. Eres mi hijo. — Papá»."],
-	["bolsillo_nota", "Una nota a medio escribir", "«Mamá, hoy ha vuelto a reírse con mi voz.\n\nSi dejo que se los coma, se calla unos días. Si no, me pide a mí.\n\nNo sé cuántos días me quedan de ser yo»."],
+	["bolsillo_foto", "Una foto doblada", "Una mujer joven con un bebé en brazos, en el porche de esta casa. El bebé tiene los ojos cerrados.\n\nDetrás, con letra de niño:\n\n«MAMÁ ANTES»."],
+	["bolsillo_lista", "Una lista", "Números, en columna, hasta el cien. Junto a cada uno, un nombre.\n\n«96 · LA QUE SE QUEDÓ»\n«97 · TOMÁS»\n«98 · NORA»\n«99 · ABEL»\n\nEl cien ya tiene el tuyo. La tinta está seca. Lo escribió la noche de la cena."],
+	["bolsillo_diente", "Un pañuelo atado", "Dentro hay un diente de leche y un papel:\n\n«Se le cayó el 3 de noviembre. Debajo no hay otro. A los muertos no les salen más dientes. — P. G.»"],
+	["bolsillo_nota", "Una nota a medio escribir", "«Mamá: hoy he puesto la mesa bien. He puesto tu silla.\n\nCuando acabe el cien dices que estaremos solos los dos y que ya no tendré que comer.\n\nMe porto bien. Dímelo»."],
 ]
 
 var juego: Node3D
@@ -726,6 +726,12 @@ func _mide_opciones() -> Array:
 		var s := _ray(p + Vector3(0, 0.7, 0), p - Vector3(0, 0.4, 0))
 		if not s.is_empty() and absf(float(s["position"].y) - o.y) < 0.12 and Vector2(p.x - _estufa.x, p.z - _estufa.z).length() > 2.2:
 			r.append({"id": "vela", "p": s["position"], "t": 1.6, "txt": "DEJAR LA VELA", "ing": "La cerilla tiembla. La mecha prende.", "snd": "cerilla", "ruido": 0.0})
+	# una vela encendida donde haga falta: ahí ella no se acerca
+	if int(llevo["vela"]) > 0 and int(llevo["cerillas"]) > 0 and partida.recuerda and f.y < -0.3:
+		var p := o + fh * 0.75
+		var s := _ray(p + Vector3(0, 0.9, 0), p - Vector3(0, 0.4, 0))
+		if not s.is_empty() and (s["normal"] as Vector3).y > 0.9 and absf(float(s["position"].y) - o.y) < 1.1:
+			r.append({"id": "luz_vela", "p": s["position"], "t": 1.3, "txt": "PONER UNA VELA", "ing": "", "snd": "cerilla", "ruido": 0.0})
 	return r
 
 func _en_cocina(p: Vector3) -> bool:
@@ -834,6 +840,10 @@ func _hecho(op: Dictionary) -> void:
 		"encierro":
 			_encadenar(op["d"])
 			aprende("encierro", "hecho")
+		"luz_vela":
+			llevo["vela"] -= 1
+			llevo["cerillas"] -= 1
+			partida.poner_vela(op["p"])
 		"vela":
 			llevo["vela"] -= 1
 			llevo["cerillas"] -= 1
@@ -1321,19 +1331,19 @@ func _gancho_ya(n: int) -> void:
 			_abrir_una()
 		4:
 			ZarekSonido.en(juego, "aliento", cam.global_position + cam.global_transform.basis.z * 0.7, 2.0, 6.0, 0.8)
-			juego.aviso("«…Evan…». Justo detrás. En esta casa nadie sabe tu nombre.")
+			juego.aviso("Aire frío en la nuca. Huele a laurel y a cera. Detrás no hay nadie.")
 			if juego.evan:
 				juego.evan.asustar(0.8)
 		5:
 			var arriba := pl.global_position + Vector3(0, 3.4, 0)
 			for i in 9:
 				get_tree().create_timer(0.24 * i, false).timeout.connect(func(): ZarekSonido.en(juego, "paso_madera", arriba + Vector3(-3.0 + i * 0.9, 0, 0), 6.0, 30.0, 0.8))
-			juego.aviso("Alguien corre por el piso de arriba. Hacia la puerta de Maya.")
+			juego.aviso("Alguien corre por el piso de arriba. Hacia el cuarto de la vela.")
 			if dm and dm.visible and dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE] and not dm._me_ve_evan():
 				dm.atraer(Vector3(7.0, 4.45, 0.6))
 		7:
 			ZarekSonido.en(juego, "cadenas", pl.global_position + Vector3(0, 0.5, -9.0), 4.0, 40.0, 0.7)
-			juego.aviso("Más abajo, algo arrastra una cadena que ya nadie lleva puesta.")
+			juego.aviso("Más abajo, algo arrastra una cadena que ya nadie lleva puesta. Lleva noventa años haciéndolo.")
 
 func _abrir_una() -> void:
 	var pj: Vector3 = juego.player.global_position

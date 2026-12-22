@@ -33,6 +33,8 @@ const CAPA_LAMPARAS := 1 << 10
 ## Lo que dibuja sombra con la linterna y los focos de las lámparas: la casa, las puertas y los que viven en ella (capa 1)
 ## y los muebles de más de medio metro. Lo pequeño no (cientos de llamadas para sombras que apenas se ven).
 const CAPA_SOMBRA := 1 << 11
+## Lo pequeño (copas, libros, marcos, botellas): solo da sombra con la linterna, que es la que la alarga al moverse.
+const CAPA_SOMBRA_FINA := 1 << 13
 const CAPA_CRISTAL := 1 << 12   # los cristales, solo para la sombra de la luna
 const MASCARA_SOMBRA := 1 | CAPA_SOMBRA
 ## cuánto más fuertes que en amueblado.json van las luces eléctricas
@@ -247,7 +249,7 @@ func _crear_focos() -> void:
 		sp.shadow_enabled = true
 		sp.shadow_bias = 0.04
 		sp.shadow_normal_bias = 1.6
-		sp.shadow_blur = 1.3
+		sp.shadow_blur = 2.4       # la lámpara es grande: el borde de la sombra se deshace
 		sp.light_specular = 0.35
 		sp.shadow_caster_mask = MASCARA_SOMBRA
 		sp.visible = false
@@ -330,14 +332,14 @@ func _preparar(n: Node3D, es_kit: bool, tag: String) -> void:
 				var km := _mat_kit(nom)
 				if km:
 					g.set_surface_override_material(i, km)
-		g.layers = CAPA_MUEBLES | (CAPA_SOMBRA if tam > 0.55 else 0)
+		g.layers = CAPA_MUEBLES | (CAPA_SOMBRA if tam > 0.55 else (CAPA_SOMBRA_FINA if tam > 0.14 else 0))
 		var lejos := 7.0 if tam < 0.35 else (13.0 if tam < 1.0 else 24.0)
 		if not movil:
 			lejos *= 1.35
 		g.visibility_range_end = lejos
 		g.visibility_range_end_margin = 1.0
 		# las lámparas no dan sombra (con la luz dentro de la pantalla, la sombra del borde dibujaba un anillo)
-		if tam < 0.3 or tag in ["llama", "tela", "cable", "mantel", "encima", "arana", "techo", "lampara_fallo", "bombilla", "bombilla_pendulo", "farol", "aplique", "lampara"]:
+		if tam < 0.14 or tag in ["llama", "tela", "cable", "mantel", "encima", "arana", "techo", "lampara_fallo", "bombilla", "bombilla_pendulo", "farol", "aplique", "lampara"]:
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if tag == "llama":
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -678,7 +680,7 @@ func _luz(l: Dictionary) -> void:
 	o.shadow_normal_bias = 1.5
 	o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID if movil and RenderingServer.get_current_rendering_method() != "gl_compatibility" else OmniLight3D.SHADOW_CUBE
 	o.light_specular = 0.35
-	o.shadow_caster_mask = 0xFFFFFFFF & ~(CAPA_LAMPARAS | CAPA_CRISTAL)
+	o.shadow_caster_mask = 0xFFFFFFFF & ~(CAPA_LAMPARAS | CAPA_CRISTAL | CAPA_SOMBRA_FINA)
 	o.visible = false
 	add_child(o)
 	var e := {"luz": o, "base": o.light_energy, "tipo": String(l["tipo"]), "lv": String(l["lv"]), "sombra": int(l.get("sombra", 0)),
@@ -839,6 +841,22 @@ func ambiente_de(sala: String) -> float:
 			mejor = maxf(mejor, 1.0 if float(e["base"]) >= 3.0 else 1.15)
 	# a oscuras, un mínimo frío para adivinar las formas (el ojo hace el resto); con la lámpara dada, la da la lámpara
 	return mejor if mejor > 0.0 else clampf(base * 3.2, 0.9, 1.7)
+
+## ¿Tiene la sala una lámpara encendida de verdad (con corriente y sin fundir)? Ahí ella no entra.
+func sala_con_luz(sala: String) -> bool:
+	for e in luces:
+		if e["elec"] and e["sala"] == sala and encendida(e) and String(e["tipo"]) != "fallo" and not e["fundida"]:
+			return true
+	return false
+
+## ¿Hay una llama (vela, lámpara de aceite, chimenea) a menos de r metros?
+func llama_en(p: Vector3, r: float) -> bool:
+	for e in luces:
+		if not e["elec"] and String(e["tipo"]) in ["fuego", "vela", "lampara"]:
+			var q: Vector3 = (e["luz"] as OmniLight3D).global_position
+			if absf(q.y - p.y - 1.2) < 1.8 and Vector2(q.x - p.x, q.z - p.z).length() < r:
+				return true
+	return false
 
 ## Cuánta luz de lámparas llega a un punto (para la adaptación del ojo).
 func luz_en(p: Vector3) -> float:

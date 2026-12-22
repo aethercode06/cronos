@@ -1940,7 +1940,7 @@ def historia_muebles():
     en_suelo("x_tortura_rusted_chain_shackles", L, S, (12.3, 7.6), 2.6, tag="maya")
     # la torre: los dos tableros (las víctimas y Maya)
     colgar_en("marco_cuadro", "2", "Habitación cerrada de la torre", (-11.4, 4.5), (0, -1), 1.45, escala=(1.4, 1.05, 1), tag="fotos", tex="fotos_victimas")
-    colgar_en("marco_cuadro", "2", "Habitación cerrada de la torre", (-5.6, 4.5), (0, -1), 1.45, escala=(1.3, 0.98, 1), tag="fotos_maya", tex="gw_fotos_maya")
+    colgar_en("marco_cuadro", "2", "Habitación cerrada de la torre", (-5.6, 4.5), (0, -1), 1.45, escala=(1.3, 0.98, 1), tag="fotos_ines", tex="gw_fotos_maya")
     # el taller: la sierra sobre la mesa de carnicero y las máscaras en su mesa; en el cuarto de Damian, una en su
     # soporte y dos colgadas
     def sobre(modelo, sala, preferidos, tag, giro=0.0):
@@ -1959,7 +1959,7 @@ def historia_muebles():
     sobre("g_mascara_tela", "Antigua habitación de Damian", ["WoodenTable_03"], "mascaras")
     colgar_en("g_mascara_demonio", "1", "Antigua habitación de Damian", (-10.5, -6.2), (-1, 0), 1.75, tag="mascaras")
     colgar_en("g_mascara_espantapajaros", "1", "Antigua habitación de Damian", (-10.5, -7.3), (-1, 0), 1.7, tag="mascaras")
-    # el sello, en el centro de su cámara, con los signos de los ritualistas
+    # el sello, en el centro de su cámara, con los signos de las guardianas
     pz, _, _ = poner("sello_piedra", (-0.5, -36.6), lv_y("-2"), 0.0, lv="-2", sala="Cámara central del sello", tag="sello", choca=False, tapa=False, ocupa=True)
     pz["tex"] = "simbolo_ritual"
     CORTE.append(["-2", -2.4, -38.5, 1.4, -34.7, -8.05, -6.3])   # el sello de código del plano
@@ -1991,12 +1991,12 @@ def historia_sitios():
     hsitio("llave del candado", "Taller de Damian", ["Table"])
     hsitio("llave oxidada", "Antigua habitación de Damian", ["desk"])
     hsitio("llave de la contención", "Habitación cerrada", [])
-    hsitio("llave de Maya", "Habitación cerrada de la torre", ["round"])
+    hsitio("llave del cuarto", "Habitación cerrada de la torre", ["round"])
     hsitio("diario de la madre", "Habitación de los padres", ["side", "Commode", "night"])
     hsitio("registros antiguos", "Biblioteca", ["table", "desk"])
     hsitio("registros del sello", "Archivo", ["table"])
-    # la nota de Maya, encima del jergón
-    HISTORIA["sitios"]["nota de Maya"] = {"p": [9.7, round(lv_y("1") + 0.16, 3), 7.0], "r": 0.5, "lv": "1", "sala": "Dormitorio de invitados"}
+    # la nota de Abel, encima del jergón
+    HISTORIA["sitios"]["nota de Abel"] = {"p": [9.7, round(lv_y("1") + 0.16, 3), 7.0], "r": 0.5, "lv": "1", "sala": "Dormitorio de invitados"}
 
 # ------------------------------------------------------------------------------------------------ dibujo
 def dibujar(ruta):

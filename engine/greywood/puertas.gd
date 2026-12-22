@@ -25,11 +25,11 @@ const CERROJOS := {
 	"1:-4:-5.5": {"llave": "llave del candado", "candado": true, "texto": "Un candado nuevo en una puerta vieja. Alguien no quiere que se entre."},
 	"2:-8.5:2": {"llave": "llave de la torre", "texto": "La puerta de la torre. Cerrada con llave."},
 	"2:8:4": {"llave": "llave oxidada", "texto": "Cerrada con llave. Por debajo de la puerta sale un olor agrio."},
-	"-1:4.5:1": {"llave": "llave de la contención", "maya": true, "texto": "Una puerta de hierro remachada. Desde dentro llega un roce de cadenas."},
-	"1:8:2": {"llave": "llave de Maya", "candado": true, "texto": "La puerta está reforzada con chapa y cerrada con candado. ¡Maya! … Dos golpes flojos al otro lado. Está viva."},
+	"-1:4.5:1": {"llave": "llave de la contención", "memoria": true, "texto": "Una puerta de hierro remachada. Desde dentro llega un roce de cadenas."},
+	"1:8:2": {"llave": "llave del cuarto", "candado": true, "texto": "La puerta está reforzada con chapa y cerrada con candado. Por la rendija de abajo sale luz de vela. Dentro no se oye nada."},
 	"-1:-13:-6": {"desde": "Almacén", "texto": "Una trampilla de madera cerrada por dentro."},
 	"-1:-0.5:-9": {"marca": "registros", "desde": "Pasillo del sótano", "texto": "Una estantería pesada. Detrás corre el aire, pero no sé cómo moverla."},
-	"-2:-0.5:-30": {"marca": "elementos", "texto": "Una losa de hierro con dos huecos vacíos. Hace falta el procedimiento de los ritualistas."},
+	"-2:-0.5:-30": {"marca": "elementos", "texto": "Una losa de hierro con dos huecos vacíos. Hace falta saber cómo la cerraron."},
 }
 
 var juego: Node
@@ -215,6 +215,8 @@ func buscar(cam: Camera3D) -> Dictionary:
 
 func texto(obj: Dictionary) -> String:
 	var d: Dictionary = obj["d"]
+	if d.get("tuerca", false):
+		return "DESMONTAR EL CIERRE"
 	if String(d["k"]) == "secreta":
 		return "CERRAR" if d["abierta"] else "EMPUJAR"
 	return "CERRAR" if d["abierta"] else "ABRIR"
@@ -230,9 +232,13 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.6)
 		juego.aviso("La losa no se mueve. No va a dejarme salir.")
 		return
+	if d.get("tuerca", false):
+		if juego.partida and juego.partida.noche.activa:
+			juego.partida.noche.desmontar(d)
+		return
 	if d.get("atrancada", false):
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -2.0, 12.0, 0.7)
-		juego.aviso("No cede. Algo la sujeta desde fuera.")
+		juego.aviso("No cede. No es la cerradura: es como empujar una pared." if String(d["id"]) == "0:-0.5:9" else "No cede. Algo la sujeta desde el otro lado.")
 		return
 	if d.has("bloqueo"):
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.9)
@@ -248,11 +254,11 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 				ok = false
 			if c.has("marca") and not juego.historia.marcado(String(c["marca"])):
 				ok = false
-			# la madre sigue encadenada ahí dentro mientras Maya esté en la casa
-			if ok and c.has("maya") and juego.get("partida") != null and not juego.partida.maya_libre and not juego.partida.prueba:
+			# hasta que Evan recuerda a Inés, algo la sujeta desde dentro
+			if ok and c.has("memoria") and juego.get("partida") != null and not juego.partida.recuerda and not juego.partida.prueba:
 				ZarekSonido.en(self, "cadenas", centro(d) + Vector3(2.0, 0, 2.0), -2.0, 14.0, 0.7)
 				ZarekSonido.en(self, "madre_gime", centro(d) + Vector3(2.0, 0, 2.0), -4.0, 14.0, 0.7)
-				juego.aviso("La llave entra. Al otro lado algo tira de las cadenas hasta tensarlas y deja de respirar, esperando. No. Primero Maya.")
+				juego.aviso("La llave entra, pero algo la empuja hacia fuera, despacio, desde el otro lado. Todavía no. Antes tengo que saber quién dormía en el cuarto de la vela.")
 				return
 			if not ok:
 				ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)

@@ -16,7 +16,7 @@ const NANA := [2, 4, 5, 4, 2, 3, 1, 0]                         # mi sol la sol �
 const TECLAS := ["do", "re", "mi", "fa", "sol", "la", "si", "do2", "re2", "mi2"]
 const TITULO := {"caja": "La caja del padre", "fusibles": "El cuadro de fusibles", "revelado": "El laboratorio", "mascaras": "Las máscaras", "nana": "El piano de la madre"}
 ## Qué marca suelta cada objeto guardado.
-const GUARDA := {"llave de la torre": "caja", "llave de Maya": "reloj_abierto", "llave del candado": "mascaras", "registros del sello": "archivo"}
+const GUARDA := {"llave de la torre": "caja", "llave del cuarto": "reloj_abierto", "llave del candado": "mascaras", "registros del sello": "archivo"}
 
 var juego: Node3D
 var partida: GwPartida
@@ -203,7 +203,7 @@ func puntos() -> Array:
 		r.append({"k": "acertijo", "id": "mascaras", "p": sitios["mascaras"], "txt": "MIRAR LAS MÁSCARAS", "r": 2.1, "peso": 0.6})
 	if sitios.has("nana"):
 		r.append({"k": "acertijo", "id": "nana", "p": sitios["nana"], "txt": "TOCAR EL PIANO", "r": 2.0, "peso": 0.7})
-	if partida.maya_libre or "nana2" in juego.historia.leidas:
+	if partida.recuerda or "nana2" in juego.historia.leidas:
 		r.append({"k": "acertijo", "id": "pared", "p": sitios["pared"], "txt": "LEER LA PARED", "r": 2.2, "peso": 0.7})
 	if sitios.has("archivo") and not m("archivo"):
 		r.append({"k": "acertijo", "id": "archivo", "p": sitios["archivo"], "txt": "ABRIR EL CAJÓN", "r": 2.0, "peso": 0.5})
@@ -269,7 +269,7 @@ func _reloj(x: Dictionary) -> void:
 	ZarekSonido.en(juego, "armario", x["p"], -4.0, 10.0, 1.2)
 	if x["bueno"]:
 		marca("reloj_abierto")
-		_sacar("llave de Maya")
+		_sacar("llave del cuarto")
 		# y él lo ha oído
 		await get_tree().create_timer(2.6).timeout
 		ZarekSonido.en(juego, "campana", x["p"], 2.0, 40.0, 0.8)

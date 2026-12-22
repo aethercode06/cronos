@@ -211,10 +211,32 @@ func _zona(p: Vector3, dentro: bool, sala: String) -> String:
 		return "alta"
 	return "baja"
 
+## La casa se calla: se van la lluvia, el viento, la madera y hasta el tictac. Vuelve despacio.
+var _callado := 0.0
+var _k_callado := 0.0
+func callar(t: float) -> void:
+	_callado = maxf(_callado, t)
+func calla() -> bool:
+	return _callado > 0.0
+
+func _callar_tick(delta: float) -> void:
+	_callado = maxf(0.0, _callado - delta)
+	_k_callado = move_toward(_k_callado, 1.0 if _callado > 0.0 else 0.0, delta * (1.1 if _callado > 0.0 else 0.25))
+	for b in [BUS_FUERA, BUS_SALA]:
+		var i := AudioServer.get_bus_index(b)
+		if i < 0:
+			continue
+		if not _bus_db.has(b):
+			_bus_db[b] = AudioServer.get_bus_volume_db(i)
+		# lo de fuera desaparece; lo de dentro (pasos, puertas, lo que se te acerca) se queda
+		AudioServer.set_bus_volume_db(i, float(_bus_db[b]) - (48.0 if b == BUS_FUERA else 0.0) * _k_callado)
+var _bus_db := {}
+
 func tick(delta: float) -> void:
 	var pl = juego.player
 	if pl == null:
 		return
+	_callar_tick(delta)
 	var cam: Camera3D = pl.camera
 	var p: Vector3 = cam.global_position
 	var sala := String(juego.lbl_sala.text).get_slice(" · ", 0) if juego.lbl_sala else ""
@@ -241,6 +263,8 @@ func tick(delta: float) -> void:
 		var v: float = mezcla.get(c, -60.0)
 		if c == "dron":
 			v = lerpf(v, -12.0, tension)
+		if _k_callado > 0.0:
+			v = lerpf(v, -60.0, _k_callado)
 		if c == "aullido":
 			# rachas: el aullido sube y baja despacio
 			var t := Time.get_ticks_msec() / 1000.0
@@ -273,8 +297,9 @@ func tick(delta: float) -> void:
 		_t_fuentes = 0.6
 		_fuentes_tick(p)
 	# sonidos sueltos y lo que se mueve alrededor
-	_sueltos(delta, p, cam)
-	_moviles(delta, p, cam, sala)
+	if _callado <= 0.0:
+		_sueltos(delta, p, cam)
+		_moviles(delta, p, cam, sala)
 
 func _medir(p: Vector3) -> void:
 	var w: PhysicsDirectSpaceState3D = juego.get_world_3d().direct_space_state

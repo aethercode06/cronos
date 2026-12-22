@@ -57,6 +57,7 @@ const RUTAS_EXTRA := {
 const TAREAS := [
 	["0", Vector2(9.5, -7.0), Vector2(9.3, -5.2), "cortar"],
 	["-1", Vector2(9.0, -7.6), Vector2(11.4, -5.5), "serrar"],
+	["0", Vector2(10.8, 7.6), Vector2(9.9, 6.0), "servir"],
 ]
 var tarea := {}            # {que, t, golpe}
 var _t_habito := 0.0
@@ -222,6 +223,8 @@ func _tarea_tick(delta: float) -> void:
 	tarea["golpe"] = float(tarea["golpe"]) - delta
 	velocity = Vector3.ZERO
 	var m: Vector2 = TAREAS[int(tarea["i"])][2]
+	if mira_a != Vector3.INF:
+		m = Vector2(mira_a.x, mira_a.z)
 	rotation.y = lerp_angle(rotation.y, atan2(m.x - global_position.x, m.y - global_position.z) + PI, minf(1.0, delta * 5.0))
 	if float(tarea["golpe"]) <= 0.0:
 		var o := global_position + Vector3(0, 1.0, 0)
@@ -235,6 +238,12 @@ func _tarea_tick(delta: float) -> void:
 			get_tree().create_timer(0.45).timeout.connect(func():
 				ZarekSonido.en(self, "golpe_madera", dd, 3.0, 34.0, 0.72)
 				ZarekSonido.en(self, "carne", dd, 0.0, 22.0, 0.9))
+		elif tarea["que"] == "servir":
+			# pone la mesa: platos, cubiertos, y una pausa larga mirando la silla vacía
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			tarea["golpe"] = _rng.randf_range(1.6, 2.6) if int(tarea["n"]) % 4 != 0 else 4.5
+			_animar("buscar" if int(tarea["n"]) % 4 != 0 else "idle")
+			ZarekSonido.en(self, "gw_loza", o, -6.0, 22.0, _rng.randf_range(0.9, 1.1))
 		else:
 			tarea["golpe"] = _rng.randf_range(0.75, 0.95)
 			_animar("buscar")
@@ -296,6 +305,7 @@ func _poner(e: S) -> void:
 		S.REVISA:
 			_t_revisa = 0.0
 		S.PATRULLA, S.VUELVE:
+			llamado = false
 			_revisado = false
 			_musica_obj = -60.0
 
@@ -315,10 +325,10 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 		# despierta cuando Evan lleva un rato dentro de la casa
 		if dentro:
 			t_activo += delta
-		if t_activo > 24.0 and atrapadas == 0:
+		if t_activo > 24.0 and atrapadas == 0 and planta_fija == "":
 			empezar_en_casa()
 		elif t_activo > 45.0:
-			var lv := _planta_de(juego.player.global_position.y)
+			var lv := _planta_de(juego.player.global_position.y) if planta_fija == "" else planta_fija
 			aparecer(lv if rutas.has(lv) else "0")
 		return
 	# cambia de planta (sin que se le vea) si Evan lleva un rato en otra con ruta
@@ -326,6 +336,8 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 		var lvj := _planta_de(juego.player.global_position.y)
 		if not dentro:
 			lvj = "ext"
+		if planta_fija != "":
+			lvj = planta_fija
 		if lvj != planta and rutas.has(lvj):
 			t_cambio += delta
 			if t_cambio > 30.0 + _respiro and tarea.is_empty() and _escalera_entre(planta, lvj) >= 0:
@@ -346,7 +358,7 @@ func _physics_process(delta: float) -> void:
 	if estado == S.DORMIDO:
 		return
 	# con un papel abierto o en una escena no se mueve nada
-	if (juego.historia and juego.historia.panel.visible) or (partida and (partida.maya.escena or partida.inventos and partida.inventos.viendo)):
+	if (juego.historia and juego.historia.panel.visible) or (partida and (partida.foto.escena or partida.inventos and partida.inventos.viendo)):
 		velocity = Vector3.ZERO
 		return
 	t_estado += delta
@@ -394,7 +406,12 @@ func _physics_process(delta: float) -> void:
 			elif _ir(objetivo, INVESTIGA_V, delta) or t_estado > _t_invest:
 				_animar("buscar")
 				velocity = Vector3.ZERO
-				if escondido and not _revisado and _toca_revisar():
+				if llamado and planta == "0" and _llego(objetivo) and Vector2(objetivo.x - 9.9, objetivo.z - 7.5).length() < 1.6:
+					llamado = false
+					i_ruta = _punto_ruta_cercano()
+					_poner(S.PATRULLA)
+					_empezar_tarea(2, 24.0)
+				elif escondido and not _revisado and _toca_revisar():
 					_poner(S.REVISA)
 				elif _oler(delta):
 					pass
@@ -409,7 +426,7 @@ func _physics_process(delta: float) -> void:
 				vio_esconderse = false
 			else:
 				t_sin_ver += delta
-				if prisa > 1.0 and absf(pj.y - global_position.y) < 2.0 and (partida == null or partida.climax.fase != GwClimax.F.PRESION):
+				if prisa > 1.0 and absf(pj.y - global_position.y) < 2.0:
 					visto = pj
 					t_sin_ver = 0.0
 					vio_esconderse = true
@@ -492,8 +509,12 @@ func _physics_process(delta: float) -> void:
 	if t_paso <= 0.0 and vh > 0.3:
 		t_paso = 1.25
 		ZarekSonido.en(self, "damian_paso", global_position + Vector3(0, 0.1, 0), -4.0 if estado == S.PERSIGUE else -9.0, 22.0, _rng.randf_range(0.9, 1.05))
-		if partida and pj.distance_to(global_position) < 6.0:
-			partida.vibrar(16, 0.45 * (1.0 - pj.distance_to(global_position) / 7.0))
+		var lejos_e := pj.distance_to(global_position)
+		if partida and partida.sordo and lejos_e < 16.0:
+			partida.vibrar(int(lerpf(90.0, 25.0, lejos_e / 16.0)), lerpf(1.0, 0.25, lejos_e / 16.0))
+			partida.pulso(global_position, 1.0 - lejos_e / 17.0)
+		elif partida and lejos_e < 6.0:
+			partida.vibrar(16, 0.45 * (1.0 - lejos_e / 7.0))
 	t_gruñido -= delta
 	if t_gruñido <= 0.0:
 		t_gruñido = _rng.randf_range(7.0, 15.0)
@@ -847,6 +868,27 @@ func atraer(p: Vector3) -> void:
 	_t_invest = 45.0
 var _t_invest := 14.0
 
+## La campanilla: acude esté donde esté (menos tirado en el suelo o encima de Evan). Si no se le ve por la casa, sale de
+## su ruta más lejana y viene andando.
+func llamar(p: Vector3) -> void:
+	if estado == S.DORMIDO:
+		if _t_descanso > 0.0 and fuera_modo != "":
+			return          # curándose: no puede
+		_t_descanso = 0.0
+		t_activo = 60.0
+		var lv := _planta_de(p.y)
+		if not rutas.has(lv):
+			lv = "0"
+		aparecer(lv)
+	llamado = true
+	atraer(p)
+	if estado == S.INVESTIGA:
+		_revisado = true
+var llamado := false
+## La primera noche la lleva noche.gd: en qué planta tiene que quedarse y hacia dónde mira mientras sirve.
+var planta_fija := ""
+var mira_a := Vector3.INF
+
 func _oler(delta: float) -> bool:
 	_t_sangre -= delta
 	if _t_sangre > 0.0 or partida == null:
@@ -1168,3 +1210,8 @@ func _cojo_tick(delta: float) -> void:
 		if partida:
 			partida._mancha(global_position + global_transform.basis.x * 0.12)
 		ZarekSonido.en(self, "gw_arrastre", global_position, -8.0, 26.0, 1.5)
+
+## El hacha en la mano o no (en el último rato la deja en el suelo; a la mesa no se sienta con ella).
+func con_hacha(si: bool) -> void:
+	for n in model.find_children("w_hacha_vieja*", "Node3D", true, false):
+		n.visible = si

@@ -155,13 +155,13 @@ func _ir_a(e: E) -> void:
 	match e:
 		E.LEJOS:
 			# cuanto más miedo, menos tarda en volver
-			_dur = [_rng.randf_range(34.0, 52.0), _rng.randf_range(24.0, 40.0), _rng.randf_range(16.0, 28.0), 14.0][clampi(fase, 0, 3)]
+			_dur = [_rng.randf_range(80.0, 120.0), _rng.randf_range(65.0, 100.0), _rng.randf_range(50.0, 80.0), 45.0][clampi(fase, 0, 3)]
 			if visitas == 0:
-				_dur = 20.0
+				_dur = 45.0
 		E.AQUI:
 			_dur = _rng.randf_range(13.0, 19.0)
 			visitas += 1
-			_actos_quedan = 2 if fase >= 1 or _forzado != "" else 1
+			_actos_quedan = 1
 			_t_acto = _rng.randf_range(1.5, 3.5)
 			_lado = 1.0 if _rng.randf() < 0.5 else -1.0
 			_foco_en_pared()
@@ -299,7 +299,7 @@ func _actuar(cam: Camera3D, sala: String, fase: int) -> void:
 		l = ["pomo", "puerta", "cruces", "ojos", "cucarachas", "sombra"]
 	l.shuffle()
 	for a in l:
-		if _t - float(_ultimo.get(a, -999.0)) < 75.0:
+		if _ultimo.has(a) and _t - float(_ultimo[a]) < 900.0:
 			continue
 		if hacer(a, cam, sala):
 			return

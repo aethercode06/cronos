@@ -11,49 +11,50 @@ class_name GwDiario
 const PLANTAS := [["2", "3.ª planta"], ["1", "2.ª planta"], ["0", "1.ª planta"], ["-1", "Sótano"], ["-2", "Cámaras"]]
 const CORTO := {"Vestíbulo y escalera principal": "Vestíbulo", "Pasillo de la segunda planta": "Pasillo", "Pasillo de la tercera planta": "Pasillo", "Antigua habitación de Damian": "Cuarto de Damian",
 	"Habitación cerrada de la torre": "Torre", "Dormitorio de invitados": "Dormitorio de invitados", "Habitación de los padres": "Cuarto de los padres", "Cámara central del sello": "El sello",
-	"Galería de los ritualistas": "Galería", "Cámara de las ofrendas": "Ofrendas", "Cámara de los nombres": "Nombres", "Túnel de los ritualistas": "Túnel", "Zona de mantenimiento": "Mantenimiento",
+	"Galería de las guardianas": "Galería", "Cámara de las ofrendas": "Ofrendas", "Cámara de los nombres": "Nombres", "Túnel de las guardianas": "Túnel", "Zona de mantenimiento": "Mantenimiento",
 	"Zona de contención": "Contención", "Taller de Damian": "Taller", "Acceso al sótano": "Bajada", "Baño de los padres": "Baño", "Pasillo del sótano": "Pasillo", "Escalera antigua": "Escalera", "Pasadizo oculto": "Pasadizo"}
 
 ## Cada paso: [frase, por qué, primera pista, segunda pista (clara), planta, sala]
 const PASOS := {
-	"coche": ["El coche de Maya está cerca de la casa. Búscalo antes de entrar", "Vino en su coche. Si está aquí, habrá dejado algo.", "«El camino rodea la casa por la derecha. Su coche tiene que estar por ahí».", "«Está al este de la casa. Abro la puerta y registro el asiento».", "", ""],
-	"entrar": ["Entra en la casa", "La última señal del móvil de Maya salía de aquí dentro.", "«La puerta principal está al final del camino, bajo el porche».", "«Subo los escalones del porche y empujo la puerta doble».", "0", "Vestíbulo y escalera principal"],
-	"buscar": ["La luz venía de la segunda planta. Encuentra a Maya", "Desde fuera se veía una vela en una ventana de arriba.", "«La vela estaba a la derecha de la casa, mirando desde el camino. Segunda planta».", "«Subo la escalera del vestíbulo y sigo el pasillo este hasta la puerta con chapa».", "1", "Pasillo este"],
-	"retrato": ["Falta la llave de Maya. El retrato familiar del salón tiene algo raro", "La puerta de Maya tiene candado. En esta casa las llaves no se pierden: se esconden.", "«En el retrato hay un reloj detrás de la familia. Y una placa debajo».", "«Está colgado en el salón, al lado del arco que da al vestíbulo. Lo miro de cerca y leo la placa».", "0", "Salón"],
+	"coche": ["El coche en el que vinimos aquella noche sigue cerca de la casa. Búscalo antes de entrar", "Nos dejó tirados en la tormenta. Lo que lleváramos sigue dentro.", "«El camino rodea la casa por la derecha. Tiene que estar por ahí».", "«Está al este de la casa. Abro la puerta y registro el asiento».", "", ""],
+	"entrar": ["Entra en la casa", "Tres noches, tres amigos. Han vuelto aquí sin querer, y no han salido.", "«La puerta principal está al final del camino, bajo el porche».", "«Subo los escalones del porche y empujo la puerta doble».", "0", "Vestíbulo y escalera principal"],
+	"buscar": ["Hay una vela encendida en la segunda planta. Averigua qué hay en ese cuarto", "Es la luz que vimos la noche de la cena. Y en mi casa hay un cuarto que no recuerdo de quién es.", "«La vela estaba a la derecha de la casa, mirando desde el camino. Segunda planta».", "«Subo la escalera del vestíbulo y sigo el pasillo este hasta la puerta con chapa».", "1", "Pasillo este"],
+	"retrato": ["Falta la llave de ese cuarto. El retrato familiar del salón tiene algo raro", "La puerta tiene candado. En esta casa las llaves no se pierden: se esconden.", "«En el retrato hay un reloj detrás de la familia. Y una placa debajo».", "«Está colgado en el salón, al lado del arco que da al vestíbulo. Lo miro de cerca y leo la placa».", "0", "Salón"],
 	"reloj": ["«A las cuatro en punto, siempre juntos». El reloj de pie del vestíbulo", "La placa del retrato habla de una hora, y el reloj del cuadro está en el vestíbulo.", "«El reloj de pie sigue ahí, parado en otra hora».", "«Muevo las agujas del reloj de pie del vestíbulo hasta que marque las cuatro».", "0", "Vestíbulo y escalera principal"],
 	"despacho": ["Registra el despacho del padre, en la primera planta", "La llave del reloj es la del padre. Su despacho está cerrado.", "«Se entra por el salón. Algo tuvo que dejar en su mesa».", "«Los documentos del padre están sobre el escritorio. Los leo».", "0", "Oficina del padre"],
-	"torre": ["Sube a la torre: tercera planta, al fondo de la buhardilla", "Damian lo fotografía todo, también dónde esconde la llave de Maya. Allí tiene un cuarto para revelar.", "«La escalera estrecha del pasillo de la segunda planta sube a la buhardilla».", "«Cruzo la buhardilla hasta la puerta de la torre y miro la mesa de las bandejas».", "2", "Habitación cerrada de la torre"],
+	"torre": ["Sube a la torre: tercera planta, al fondo de la buhardilla", "Lo dice Abel: Damian lo fotografía todo, también dónde esconde la llave del cuarto.", "«La escalera estrecha del pasillo de la segunda planta sube a la buhardilla».", "«Cruzo la buhardilla hasta la puerta de la torre y miro la mesa de las bandejas».", "2", "Habitación cerrada de la torre"],
 	"caja": ["La caja fuerte del despacho. La combinación es el día en que nació Damian", "Lo escribió el padre: día, mes y año, grabados en la cuna.", "«La cuna estará en el dormitorio de los padres, en la segunda planta».", "«En el cabecero de la cuna pone 14 · 7 · 24. Vuelvo a la caja del despacho y los pongo en ese orden».", "1", "Habitación de los padres"],
 	"fusibles": ["El laboratorio de la torre no tiene luz. El cuadro de fusibles está en el sótano", "Sin la luz roja no se puede revelar el papel.", "«Faltan dos fusibles. En la tapa del cuadro ponía dónde hay repuestos: la cocina, en la primera planta, y el almacén del sótano».", "«Sumo lo que gasta cada línea. Torre: 2 y 3, el de 5. Tercera planta: cinco bombillas, el de 10. Sótano: 4 y 11, el de 15».", "-1", "Instalaciones"],
 	"revelar": ["Revela la foto en la torre", "La luz roja ya funciona.", "«Hay una hoja con las instrucciones en la tapa del baúl de la torre».", "«Arrastro el papel: primero el metol, luego el vinagre y al final la sal».", "2", "Habitación cerrada de la torre"],
-	"reloj_foto": ["La llave de Maya está dentro del reloj de la foto. ¿En qué sala está?", "En la casa hay varios relojes de pie iguales.", "«Al lado del reloj había un aparador con copas de vino y una botella».", "«Copas de vino y un aparador: es el comedor, en la primera planta. Abro la caja del reloj».", "0", "Comedor"],
+	"reloj_foto": ["La llave del cuarto está dentro del reloj de la foto. ¿En qué sala está?", "En la casa hay varios relojes de pie iguales.", "«Al lado del reloj había un aparador con copas de vino y una botella».", "«Copas de vino y un aparador: es el comedor, en la primera planta. Abro la caja del reloj».", "0", "Comedor"],
 	"mascaras": ["Cuelga las máscaras de Damian en su orden", "La trampilla de debajo se abre cuando cada una está en su gancho.", "«Damian lo escribió en un cuaderno. Está en el almacén, al otro lado del pasillo del sótano».", "«De izquierda a derecha: la de saco, la roja, el ciervo y la de la barba».", "-1", "Taller de Damian"],
-	"nana": ["El cajón del archivo tiene una clave de sol. Toca la nana en el piano del salón", "La madre escondió la llave donde solo se abre con su canción.", "«En el piano está la primera mitad. Maya oía cantar a la madre cada noche: arañó el final en la pared de su cuarto».", "«MI, SOL, LA, SOL, MI, FA, RE, DO. En el piano del salón».", "0", "Salón"],
+	"nana": ["El cajón del archivo tiene una clave de sol. Toca la nana en el piano del salón", "La guardiana escondió la llave donde solo se abre con su canción.", "«En el piano está la primera mitad. Inés arañó el final en la pared de su cuarto».", "«MI, SOL, LA, SOL, MI, FA, RE, DO. En el piano del salón».", "0", "Salón"],
 	"cajon": ["Vuelve al archivo y abre el cajón", "La llave del piano tiene la misma clave de sol.", "«Tercera planta, encima de la puerta principal».", "«Los cajones altos junto a la ventana».", "2", "Archivo"],
-	"maya": ["Saca a Maya: segunda planta, pasillo este", "Tienes su llave.", "«Su puerta es la que tiene chapa y candado».", "«Segunda planta, pasillo este, la puerta del sur. Abro y la suelto».", "1", "Dormitorio de invitados"],
-	"taller": ["La madre anda suelta. Busca en el taller de Damian, en el sótano, cómo llegar a su celda", "Para cerrar el sello hace falta algo que ella llevara encima. Estaba encadenada en el sótano.", "«Damian guarda las llaves que usa a diario en su taller».", "«Sótano, la sala grande del noreste. Miro las máscaras que hay encima del banco de trabajo».", "-1", "Taller de Damian"],
+	"taller": ["Ella viene a por ti. Busca en el taller de Damian, en el sótano, cómo entrar donde el padre la encadenó", "Para cerrarlo hace falta algo que fuera suyo antes de entregarse. Allí lo perdió.", "«Damian guarda las llaves que usa a diario en su taller».", "«Sótano, la sala grande del noreste. Miro las máscaras que hay encima del banco de trabajo».", "-1", "Taller de Damian"],
 	"cuarto_damian": ["Abre el candado del cuarto de Damian, en la segunda planta", "La llave pequeña es de un candado nuevo.", "«Había un candado nuevo en una puerta vieja, arriba».", "«Segunda planta, al fondo del pasillo a la izquierda. Dentro hay una llave oxidada en el escritorio».", "1", "Antigua habitación de Damian"],
 	"cerrada": ["La llave oxidada abre una habitación cerrada de la tercera planta", "Damian la usa a menudo: el óxido está rayado.", "«En la tercera planta hay una puerta cerrada que huele agrio, pasada la zona de mantenimiento».", "«Tercera planta, al este. Sobre la silla está la llave de la contención».", "2", "Habitación cerrada"],
-	"contencion": ["Entra donde estaba encadenada, en el sótano: necesitas algo suyo", "«Algo que haya llevado encima el que está poseído».", "«La puerta de hierro del pasillo del sótano».", "«Zona de contención: miro las cadenas de la pared del fondo».", "-1", "Zona de contención"],
-	"registros": ["El procedimiento del sello está en el archivo, en la tercera planta", "Maya lo vio: ahí explica cómo volver a cerrarlo.", "«El archivo está en la tercera planta, encima de la puerta principal».", "«En el archivo, los cajones altos junto a la ventana. Pruebo a abrirlos».", "2", "Archivo"],
-	"camara": ["Hará falta luz: la cámara de Maya, en su coche", "A ella la luz le duele, y el sello pide luz al final.", "«Maya dijo que la dejó en su coche».", "«Fuera, al este de la casa. Registro el asiento de su coche».", "", ""],
-	"bajar": ["Baja a las cámaras: detrás de la estantería del pasillo del sótano", "Los ritualistas cerraron esto desde abajo.", "«Hay que tirar del tomo rojo de la balda de abajo».", "«Al final del pasillo del sótano, la estantería gira. Detrás hay una escalera antigua».", "-1", "Pasillo del sótano"],
-	"ofrenda": ["Lleva el colgante a la cámara de las ofrendas", "Primera parte del procedimiento.", "«La cámara de la izquierda, la del altar».", "«Pongo el colgante de la madre en el hueco del altar».", "-2", "Cámara de las ofrendas"],
-	"nombre": ["Encuentra el apellido en la cámara de los nombres", "Segunda parte: el nombre de la sangre que guarda la casa.", "«La cámara de la derecha tiene cientos de nombres. Busco el de la familia».", "«Toco las piedras del fondo: GREYWOOD».", "-2", "Cámara de los nombres"],
+	"contencion": ["Entra donde el padre la tuvo encadenada, en el sótano: necesitas algo de Adela", "«Algo que fuera suyo antes de entregarse».", "«La puerta de hierro del pasillo del sótano».", "«Zona de contención: miro las cadenas de la pared del fondo».", "-1", "Zona de contención"],
+	"registros": ["Cómo se cierra está escrito en el archivo, en la tercera planta", "El padre lo copió antes de morir y no se atrevió a hacerlo.", "«El archivo está en la tercera planta, encima de la puerta principal».", "«En el archivo, los cajones altos junto a la ventana. Pruebo a abrirlos».", "2", "Archivo"],
+	"camara": ["Hará falta luz: la cámara de Abel, en el coche", "A ella la luz le duele, y el sello pide luz al final.", "«Abel escribió que la dejó en el coche».", "«Fuera, al este de la casa. Registro el asiento».", "", ""],
+	"bajar": ["Baja a las cámaras: detrás de la estantería del pasillo del sótano", "Está atado ahí debajo desde antes de que existiera la casa.", "«Hay que tirar del tomo rojo de la balda de abajo».", "«Al final del pasillo del sótano, la estantería gira. Detrás hay una escalera antigua».", "-1", "Pasillo del sótano"],
+	"ofrenda": ["Lleva el colgante de Adela a la cámara de las ofrendas", "Primera parte: algo que fuera suyo.", "«La cámara de la izquierda, la del altar».", "«Pongo el colgante en el hueco del altar».", "-2", "Cámara de las ofrendas"],
+	"nombre": ["Encuentra el apellido de la guardiana en la cámara de los nombres", "Segunda parte: el nombre de la mujer que lo guardaba. No el de su marido.", "«La cámara de la derecha tiene cientos de nombres. El suyo está en la carta del padre».", "«Toco las piedras del fondo: VARNE».", "-2", "Cámara de los nombres"],
 	"sello": ["Abre la puerta del sello", "La ofrenda y el nombre están en su sitio.", "«Al fondo de la galería. Antes convendría fijarse en las paredes de la antecámara con el flash».", "«La losa del final de la galería ya se abre. El orden de dentro: ofrenda, nombre, luz».", "-2", "Cámara central del sello"],
 	"encierro": ["Aguanta hasta que den las cuatro", "La casa se ha cerrado. Él no va a parar.", "«Bloqueo las puertas con muebles. Si las tira, cambio de cuarto antes de que entre».", "«Aceite en la escalera, la lámpara, el armario, el cable de la cocina. Que me siga hasta ahí».", "", ""],
-	"luto": ["Damian está aquí. Sal de la cámara", "Ha visto lo que queda de su madre.", "«No me mira. Todavía».", "«Vuelvo por la galería y la escalera antigua, sin pararme».", "-2", "Galería de los ritualistas"],
-	"caldera": ["¡Corre! La caldera del sótano: cierra la válvula", "A Damian ya no le frena nada de lo que llevas.", "«Escalera antigua, pasillo del sótano, y a la izquierda, las instalaciones».", "«La caldera está al fondo de la sala de instalaciones».", "-1", "Instalaciones"],
-	"presion": ["Que Damian esté junto a la caldera cuando reviente. Y tú, lejos", "La aguja sube sola.", "«Me quedo al otro lado de la sala, donde me vea».", "«Doy la vuelta a la caldera con él detrás y me aparto cuando silbe más fuerte».", "-1", "Instalaciones"],
-	"arde": ["¡Sal! La trampilla del almacén da fuera", "El fuego corta la escalera de la casa.", "«De las instalaciones se pasa al almacén. La trampilla está en la pared del fondo».", "«Almacén, pared oeste. Se abre desde dentro».", "-1", "Almacén"],
+	"campanilla": ["Toca la campanilla", "Está todo puesto. Solo falta llamar.", "«Está al lado de mi plato».", "«Al lado de mi plato».", "0", "Comedor"],
 	"preso": ["Suéltate antes de que vuelva", "Te ha atado en su taller.", "«La cuerda cede si tiro sin parar».", "«Toco USAR una y otra vez».", "-1", "Taller de Damian"],
+	"cuarto": ["Abre el cuarto de la vela: segunda planta, pasillo este", "Tienes la llave.", "«Es la puerta que tiene chapa y candado».", "«Segunda planta, pasillo este, la puerta del sur. Entro y miro qué hay encima de la cama».", "1", "Dormitorio de invitados"],
+	"cuerpo": ["Hay una piedra negra en la antecámara. Falta por romper la atadura del cuerpo", "Inés lo dejó escrito: lo que ella entregó, alguien tiene que entregarlo también.", "«Está mojada y no hay agua. Pongo la mano y no la quito».", "«La antecámara, al pie de la escalera antigua. Si no quiero hacerlo, puedo seguir. Pero él será más fuerte».", "-2", "Antecámara"],
+	"poseido": ["Llega al sello mientras tus manos sean tuyas", "Está dentro de ti. Encima del sello no puede estar en los dos sitios.", "«Primero la ofrenda, a la izquierda. Luego el nombre, a la derecha».", "«La losa del fondo de la galería. Si me despierto en otro sitio, vuelvo a la galería».", "-2", "Galería de las guardianas"],
+	"fuego": ["¡Fuego! Mientras la luz la tenga clavada", "Al fuego le teme desde antes de esta casa.", "«El cirio de la piedra de la llama».", "«Miro hacia ella y toco PRENDER».", "-2", "Cámara central del sello"],
+	"amanece": ["Sal de la casa", "Ya no hay nadie que te lo impida.", "«Por la escalera antigua, el sótano y el vestíbulo».", "«La puerta principal está abierta».", "0", "Vestíbulo y escalera principal"],
 }
 ## Los pasos grandes, en orden, para ver lo que ya está hecho.
-const HECHOS := [["entrar", "Entrar en la casa de los Greywood"], ["retrato", "Dar con la llave del padre"], ["despacho", "Registrar el despacho"], ["torre", "Encontrar la llave de Maya en la torre"], ["maya", "Sacar a Maya"],
-	["contencion", "Conseguir algo que llevara la madre"], ["registros", "Leer el procedimiento del sello"], ["bajar", "Bajar a las cámaras"], ["sello", "Cerrar el sello"]]
+const HECHOS := [["entrar", "Entrar en la casa de los Greywood"], ["retrato", "Dar con la llave del padre"], ["despacho", "Registrar el despacho"], ["torre", "Encontrar en la torre la llave del cuarto"], ["cuarto", "Recordar quién falta"],
+	["contencion", "Conseguir algo que fuera de Adela"], ["registros", "Leer cómo se cierra"], ["bajar", "Bajar a las cámaras"], ["sello", "Terminarlo"]]
 
-const PARA_QUE := {"fusible de 10": "para el cuadro del sótano", "fusible de 15": "para el cuadro del sótano", "llave del archivo": "abre el cajón del archivo, tercera planta", "cámara de Maya": "el flash ciega a Damian, echa a la madre y enseña lo que no se ve", "colgante de la madre": "lo llevaba ella: sirve de ofrenda", "llave del cobertizo": "abre el cobertizo de Damian, al este de la casa", "llave del padre": "abre su despacho, junto al salón",
-	"llave de la torre": "abre la torre, en la tercera planta", "llave de Maya": "abre su puerta, segunda planta, pasillo este", "llave del candado": "abre el cuarto de Damian, segunda planta",
+const PARA_QUE := {"fusible de 10": "para el cuadro del sótano", "fusible de 15": "para el cuadro del sótano", "llave del archivo": "abre el cajón del archivo, tercera planta", "cámara de Abel": "el flash ciega a Damian, echa a la madre y enseña lo que no se ve", "colgante de la madre": "lo llevaba ella: sirve de ofrenda", "llave del cobertizo": "abre el cobertizo de Damian, al este de la casa", "llave del padre": "abre su despacho, junto al salón",
+	"llave de la torre": "abre la torre, en la tercera planta", "llave del cuarto": "abre su puerta, segunda planta, pasillo este", "llave del candado": "abre el cuarto de Damian, segunda planta",
 	"llave oxidada": "abre una habitación cerrada de la tercera planta", "llave de la contención": "abre la puerta de hierro del sótano"}
 
 var juego: Node3D
@@ -117,26 +118,33 @@ func revisar(id: String, dt: float) -> void:
 		dar_pista(id)
 
 func dar_pista(id: String) -> void:
-	if not PASOS.has(id):
+	if not hay(id) or String(datos(id)[2]) == "":
 		return
 	var n := int(pistas.get(id, 0))
 	if n >= 2:
 		return
 	pistas[id] = n + 1
-	juego.aviso(String(PASOS[id][2 + n]))
+	juego.aviso(String(datos(id)[2 + n]))
 	if n == 1:
 		_boton.modulate = Color(1.0, 0.85, 0.5, 1.0)     # el mapa ya marca la sala
 	partida.consejo("diario", "En el DIARIO está todo: la misión, el mapa que vas dibujando y lo que se te va ocurriendo.")
 
 func frase(id: String) -> String:
-	return String(PASOS[id][0]) if PASOS.has(id) else ""
+	return String(datos(id)[0]) if hay(id) else ""
+
+## El paso con su porqué, sus pistas y su sitio. Los de la primera noche («n0…») los lleva noche.gd.
+func hay(id: String) -> bool:
+	return PASOS.has(id) or id.begins_with("n0")
+
+func datos(id: String) -> Array:
+	return partida.noche.info() if id.begins_with("n0") else PASOS[id]
 
 # ================================================================================================== abrir y cerrar
 func boton(v: bool) -> void:
 	_boton.visible = v and not partida.prueba and not partida.explorar
 
 func abrir() -> void:
-	if abierto or not partida.jugando or partida.menu != null or partida.maya.escena or get_tree().paused:
+	if abierto or not partida.jugando or partida.menu != null or partida.foto.escena or get_tree().paused:
 		return
 	abierto = true
 	layer = 126     # por encima de todos los avisos
@@ -273,25 +281,27 @@ func _txt(v: Control, t: String, tam := 19, col := TINTA) -> Label:
 # ================================================================================================== las páginas
 func _mision() -> void:
 	var v := _lista()
-	_txt(v, "Capítulo %d · %s" % [partida.cap, GwPartida.CAPITULOS[partida.cap].capitalize()], 16, Color(0.4, 0.3, 0.2))
+	_txt(v, "La primera noche · Tomás" if partida.noche.activa else "Evan · Capítulo %d · %s" % [partida.cap, GwPartida.CAPITULOS[partida.cap].capitalize()], 16, Color(0.4, 0.3, 0.2))
 	var r: Dictionary = {}
 	if partida.ritual.estado >= 1 and partida.ritual.estado < 10:
 		_txt(v, partida.ritual.objetivo(), 27)
-	elif PASOS.has(paso):
-		_txt(v, String(PASOS[paso][0]), 27)
-		_txt(v, String(PASOS[paso][1]), 19, Color(0.25, 0.19, 0.13))
+	elif hay(paso):
+		_txt(v, String(datos(paso)[0]), 27)
+		_txt(v, String(datos(paso)[1]), 19, Color(0.25, 0.19, 0.13))
 		var n := int(pistas.get(paso, 0))
 		for i in n:
-			_txt(v, String(PASOS[paso][2 + i]), 19, ROJO)
+			_txt(v, String(datos(paso)[2 + i]), 19, ROJO)
 		if n < 2:
 			var b := _pest("PENSAR UNA PISTA", false, 18)
 			b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			b.pressed.connect(func(): dar_pista(paso); mostrar("mision"))
 			v.add_child(b)
-		elif String(PASOS[paso][4]) != "":
+		elif String(datos(paso)[4]) != "":
 			_txt(v, "Está marcado en el mapa.", 17, Color(0.4, 0.3, 0.2))
 	var hechos := hechos()
 	var l := PackedStringArray()
+	if partida.noche.activa:
+		return
 	for h in HECHOS:
 		if h[0] in hechos:
 			l.append("✓ " + String(h[1]))
@@ -309,10 +319,10 @@ func hechos() -> Array:
 		r.append("retrato")
 	if h.tiene("llave de la torre"):
 		r.append("despacho")
-	if h.tiene("llave de Maya"):
+	if h.tiene("llave del cuarto"):
 		r.append("torre")
-	if partida.maya_libre:
-		r.append("maya")
+	if partida.recuerda:
+		r.append("cuarto")
 	if h.tiene("colgante de la madre") or h.marcado("elemento1"):
 		r.append("contencion")
 	if h.marcado("registros"):
@@ -364,14 +374,16 @@ func _cosas() -> void:
 		if n > 0:
 			var nom := String(GwInventos.PIEZAS[k]["n"])
 			_txt(v, "%s: %d." % [nom.left(1).to_upper() + nom.substr(1), n], 20)
-	if h.tiene("cámara de Maya"):
+	if h.tiene("cámara de Abel"):
 		_txt(v, "Bombillas de flash: %d." % partida.bombillas, 20)
 	if v.get_child_count() == 0:
 		_txt(v, "Nada en los bolsillos.", 20)
 	_txt(v, "", 6)
-	if partida.maya_libre:
+	if partida.recuerda:
 		_txt(v, "Contra la madre", 16, Color(0.4, 0.3, 0.2))
-		_txt(v, "Solo la luz. La linterna en la cara un par de segundos, o el flash.", 18, Color(0.25, 0.19, 0.13))
+		_txt(v, "Mata de un toque. No entra donde hay una lámpara encendida, no se acerca a una llama, y el flash la echa. La linterna no la para. Escondido no te encuentra.", 18, Color(0.25, 0.19, 0.13))
+		if juego.historia.marcas.get("nana", false):
+			_txt(v, "La nana, en el piano del salón, la deja quieta un rato. Cada vez menos.", 18, Color(0.25, 0.19, 0.13))
 
 ## Un cuaderno de dibujos: lo que sabes hacer, y huecos por llenar.
 func _trampas() -> void:
@@ -461,7 +473,12 @@ func _ellos() -> void:
 		sc.add_child(b)
 		v.append(b)
 	var pardo := Color(0.4, 0.3, 0.2)
-	_txt(v[0], "Los que estuvieron antes", 17, pardo)
+	_txt(v[0], "Las ataduras", 17, pardo)
+	for x in partida.lista_ataduras():
+		_txt(v[0], ("✓ %s. La rompió %s." % [x[0], x[1]]) if x[2] else ("· %s. Sigue entera." % x[0]), 15, Color(0.2, 0.32, 0.16) if x[2] else ROJO)
+	if not partida.lista_ataduras().all(func(x): return x[2]):
+		_txt(v[0], "Quien la entregó tiene que descansar. La mía está abajo del todo." if bool(partida.herencia.get("oido", false)) else "La de Tomás ya no se puede romper esta vez. Él la tuvo delante.", 14, pardo)
+	_txt(v[0], "Los que volvieron", 17, pardo)
 	var nadie := true
 	for id in GwVictimas.ORDEN:
 		var e: Dictionary = GwVictimas.ELLOS[id]
@@ -469,13 +486,13 @@ func _ellos() -> void:
 		if n == 0:
 			continue
 		nadie = false
-		_txt(v[0], "%s, que %s" % [String(e["n"]).capitalize(), e["quien"]], 18)
+		_txt(v[0], "%s, que %s" % [String(e["n"]).capitalize() if id != "ines" or partida.recuerda else "Alguien", e["quien"]], 18)
 		if vi.hecho(id):
 			_txt(v[0], "✓ Descansa. " + String(e["premio"]), 14, Color(0.2, 0.32, 0.16))
 		else:
 			_txt(v[0], "%d de %d · %s" % [n, (e["pasos"] as Array).size(), vi.siguiente(id) if vi.siguiente(id) != "" else "Falta el principio"], 14, ROJO)
 	if nadie:
-		_txt(v[0], "Todavía nada. Pero no eres el primero que entra aquí buscando a alguien.", 16)
+		_txt(v[0], "Tomás, Nora y Abel volvieron, uno cada noche. Tiene que quedar algo suyo.", 16)
 	elif GwVictimas.ORDEN.any(func(id): return vi.cuantas(id) == 0):
 		_txt(v[0], "Hay más. Dejaron cosas por la casa y por el bosque.", 14, pardo)
 	_txt(v[1], "Tu refugio", 17, pardo)
@@ -535,7 +552,7 @@ func _pon_mapa() -> void:
 	_cuerpo.add_child(_mapa)
 
 func _marca_lv() -> String:
-	return String(PASOS[paso][4]) if PASOS.has(paso) and int(pistas.get(paso, 0)) >= 2 else "x"
+	return String(datos(paso)[4]) if PASOS.has(paso) and int(pistas.get(paso, 0)) >= 2 else "x"
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -578,7 +595,7 @@ func _dibujar() -> void:
 			a = a.min(q)
 			b = b.max(q)
 		c /= pg.size()
-		if ida and s[0] == String(PASOS[paso][5]):
+		if ida and s[0] == String(datos(paso)[5]):
 			meta = c
 		var cierra := pg.duplicate()
 		cierra.append(pg[0])
@@ -634,7 +651,7 @@ func _dibujar() -> void:
 		var r := 15.0 + 4.0 * sin(_t * 3.0)
 		_mapa.draw_arc(meta, r, 0, TAU, 32, ROJO, 3.0, true)
 		_mapa.draw_circle(meta, 4.0, ROJO)
-	if _planta_de_evan() == planta:
+	if _planta_de_evan() == planta and not partida.sin_nombres:
 		var pj: Vector3 = juego.player.global_position
 		var c := o + Vector2(pj.x, pj.z) * e
 		var yaw: float = juego.player.rotation.y

@@ -531,7 +531,7 @@ func _crear_huellas(lista: Array) -> void:
 
 # ================================================================== sonidos de la casa
 func _sonidos_tick(pos: Vector3, dentro: bool, delta: float) -> void:
-	if not dentro:
+	if not dentro or gw.ambiente and gw.ambiente.calla():
 		return
 	_t_sonido -= delta
 	if _t_sonido > 0.0:

@@ -408,7 +408,7 @@ func _tumbas() -> void:
 			m.scale.y = 0.35
 		_pon("zarek/objetos/obj_empty_cross", p + Vector3(0, 0.0, -1.15), 0.0, 0.95, null)
 		var l := Label3D.new()
-		l.text = ["NORA", "?", "EVAN"][i]
+		l.text = ["NORA", "TOMÁS", "EVAN"][i]
 		l.font_size = 64
 		l.pixel_size = 0.0022
 		l.modulate = Color(0.12, 0.09, 0.07)
@@ -417,6 +417,24 @@ func _tumbas() -> void:
 		l.position = p + Vector3(0, 0.67, -1.09)
 		l.visibility_range_end = 14.0
 		add_child(l)
+	# la de Damian, algo apartada, entre los árboles: una piedra pequeña y la tierra sin tocar
+	var td := GwPartida.TUMBA
+	var pe := _pon("greywood/objetos/g_menhir", td + Vector3(0, -0.12, -0.75), 0.15, 0.78, null, true)
+	if pe:
+		_apagar(pe, Color(0.55, 0.54, 0.5))
+	var mo := _pon("greywood/objetos/monticulo", td + Vector3(0, -0.03, 0.1), 0.0, 0.0, null, false, juego.material("camino"))
+	if mo:
+		mo.scale = Vector3(0.55, 0.4, 0.5)
+	var ld := Label3D.new()
+	ld.text = "DAMIAN\n14 · 7 · 24\n14 · 7 · 24"
+	ld.font_size = 40
+	ld.pixel_size = 0.0021
+	ld.modulate = Color(0.07, 0.065, 0.06)
+	ld.outline_size = 0
+	ld.shaded = true
+	ld.position = td + Vector3(0, 0.38, -0.55)
+	ld.visibility_range_end = 9.0
+	add_child(ld)
 	_pon("zarek/objetos/obj_old_shovel", TUMBAS + Vector3(3.0, 0.0, 0.5), 0.5, 0.045)
 
 func _cuarto() -> void:
@@ -435,11 +453,10 @@ func _cuarto() -> void:
 	_pon("greywood/hogar/frasco3", CUARTO + Vector3(-1.3, 0.62, -1.35), 0.0, 0.0, s)
 	_pon("greywood/hogar/pastillas", CUARTO + Vector3(-1.55, 0.62, -1.25), 0.0, 0.0, s)
 	_pon("greywood/hogar/cubo_fregona", CUARTO + Vector3(-1.4, 0, 1.3), 0.0, 0.0, s)
-	var e := _pon("zarek/objetos/x_huesos_skeleton", CUARTO, 0.0, 0.0, s)
+	# Inés, sentada en la cama con la espalda en la pared, como dormida
+	var e := _pon("greywood/objetos/ines", CUARTO + Vector3(1.42, 0.52, 0.7), -PI / 2, 0.0, s)
 	if e:
-		e.scale = Vector3.ONE * 0.92
-	_tumbar(e, Vector3(-PI / 2, 0, 0), CUARTO + Vector3(1.3, 0.55, 0.55))
-	_apagar(e, Color(0.62, 0.56, 0.45))
+		_apagar(e, Color(0.62, 0.6, 0.6))
 	_cirio(CUARTO + Vector3(-1.4, 0.62, -1.6), s, 0.1, 0.9)
 	# palotes: los días que aguantó
 	var lam := MeshInstance3D.new()

@@ -14,18 +14,18 @@ const TIPOS := ["nightstand", "commode", "drawer", "dresser", "desk", "cabinet",
 
 # recuerdos: id → [título, texto, sala donde aparece antes (o "")]
 const RECUERDOS := {
-	"dibujo de Damian": ["Dibujo infantil", "Un dibujo con ceras, de niño. Una casa, una mujer muy alta en el sótano con la boca abierta y un niño pequeño dándole de comer con una cuchara.\n\nDebajo, con letras torcidas: «MAMÁ TIENE HAMBRE».", "Antigua habitación de Damian"],
-	"receta de la madre": ["Receta médica (1979)", "Clorpromazina, para la señora Greywood. Dosis alta.\n\nEl médico apuntó en el reverso: «Insiste en que hay otra persona dentro de ella que no la deja dormir. Recomiendo ingreso. El marido se niega: dice que la casa la necesita.»", "Habitación de los padres"],
-	"recorte de 1994": ["Recorte de periódico (1994)", "«Tercera desaparición en el bosque de Greywood. Una excursionista de 22 años salió del sendero norte y no volvió. La policía da por cerrada la búsqueda.»\n\nAlguien ha rodeado con tinta roja la casa que se ve al fondo de la foto.", "Oficina del padre"],
-	"foto de 1981": ["Fotografía (verano de 1981)", "Damian de niño, sonriendo, con un perro en brazos delante del porche. Detrás, en una ventana de arriba, una mujer mira hacia la cámara.\n\nEn el reverso: «Antes de que mamá cambiara».", ""],
-	"borrador de Maya": ["Carta de Maya (borrador)", "«Evan: no te enfades. He encontrado la casa de los rumores, la de las desapariciones. Voy a hacer las fotos y vuelvo el domingo.\n\nSi no vuelvo…» La frase está tachada. Debajo: «Voy a volver. Te debo una cena.»", ""],
-	"libreta de Damian": ["Libreta de Damian", "Listas con letra apretada:\n«lunes: carne. martes: nada (castigada). miércoles: velas nuevas abajo. jueves: lavarla.»\n\nEn la última página: «Mamá dice que la chica de las fotos huele a familia. Mamá dice que con ella ya no tendrá frío.»", "Taller de Damian"],
+	"dibujo de Damian": ["Dibujo infantil", "Un dibujo con ceras, de niño. Una mesa muy larga, un niño pequeño y una mujer altísima que le da una cuchara. El niño es gris. En el dibujo de al lado ya tiene color.\n\nDebajo, con letras torcidas: «LA SOPA DE MAMÁ».", "Antigua habitación de Damian"],
+	"receta de la madre": ["Informe del médico (1931)", "«El niño presenta frialdad, falta de pulso y manchas en la espalda propias de…» La frase está tachada.\n\n«No tiene explicación. Camina y habla. Volveré el jueves con un compañero.»\n\nNo hay más informes. En el cajón está su maletín.", "Habitación de los padres"],
+	"recorte de 1994": ["Recorte de periódico (1994)", "«Tercera desaparición en el bosque de Greywood. La familia de la víctima asegura no conocerla de nada. “Aquí no vivía ninguna chica”, repite la madre.»\n\nAlguien ha rodeado con tinta roja la palabra «conocerla».", "Oficina del padre"],
+	"foto de 1981": ["Fotografía (1931)", "El pueblo entero delante de la iglesia, con nieve hasta las rodillas. Todos están en los huesos.\n\nEn el reverso: «El invierno en que Adela nos dio de comer a todos». Hay cuarenta y una personas. Alguien ha ido poniendo una cruz encima de cada una.", ""],
+	"carta de Nora": ["Una lista de Nora", "«Explicaciones posibles:\n1. Intoxicación. (Los cuatro. Vale.)\n2. Sonambulismo. (¿Los cuatro?)\n3. Tomás nos gasta una broma. (Ojalá.)\n4.»\n\nEl cuatro está vacío. Lo ha repasado tantas veces que el papel se ha roto.", ""],
+	"libreta de Damian": ["Libreta de Damian", "Listas con letra apretada:\n«lunes: carne. martes: nada. miércoles: velas no, a mamá no le gustan. jueves: lavarla.»\n\nEn la última página: «Han venido cinco. Mamá dice que solo hace falta una. Los otros vuelven solos.»", "Taller de Damian"],
 	"hoja del diario": ["Hoja arrancada", "Una hoja del diario de la madre, doblada muchas veces:\n\n«Hoy me he visto en el espejo del baño y estaba sonriendo. Yo no estaba sonriendo.»", ""],
-	"telegrama de 1902": ["Telegrama (1902)", "«LLEGAMOS VIERNES STOP LA CASA ESTÁ BENDECIDA STOP NO HAGÁIS CASO DE LO QUE DICEN EN EL PUEBLO STOP».", "Biblioteca"],
-	"partitura": ["Partitura sin título", "Una nana escrita a mano. Encima de cada nota, con otra tinta, alguien ha escrito sílabas:\n\n«duer-me, duer-me, que e-lla su-be, que e-lla can-ta, que no ba-jes».", ""],
-	"nota del padre": ["Nota del padre a Damian", "«Hijo: si un día la voz te pide que bajes a tu madre al sello, no lo hagas. No quiere volver a dormir. Quiere salir. Y para salir necesita a alguien de nuestra sangre ahí abajo.»", "Oficina del padre"],
-	"cinta de la madre": ["Casete con etiqueta", "Una cinta de casete con la letra de la madre en la etiqueta: «Sesión 4 — no escuchar de noche».\n\nLa cinta está sacada y enredada, como si alguien hubiera tirado de ella hasta romperla.", ""],
-	"carta del banco": ["Aviso de embargo (1987)", "Un aviso de embargo a nombre de los Greywood. Nadie lo abrió nunca.\n\nEn el sobre, con lápiz: «Que vengan. Que bajen. Ella tiene hambre.»", ""],
+	"telegrama de 1902": ["Telegrama (1921)", "«HIJA STOP NO DEJES QUE CONSTRUYA AHÍ STOP SI YA HA CONSTRUIDO CANTA TODAS LAS NOCHES STOP NO SE LO CUENTES STOP TU MADRE».", "Biblioteca"],
+	"partitura": ["Partitura sin título", "Una nana escrita a mano. Encima de cada nota, con otra tinta, alguien ha escrito sílabas:\n\n«duer-me, duer-me, no-hay-na-die, no-hay-luz, no-hay-puer-ta».", ""],
+	"nota del padre": ["Nota del padre a Damian", "«Hijo: la he encadenado abajo. No es tu madre. No le des la mano, no la mires, y sobre todo no la sueltes, aunque te lo pida llorando.\n\nY perdóname por lo del catorce de julio. Debí enterrarte.»\n\nLa última frase está rodeada muchas veces, con un signo de interrogación.", "Oficina del padre"],
+	"cinta de la madre": ["Una cuchara", "Una cuchara de plata, pequeña, de niño. Está mordida por el borde.\n\nEn el mango, grabado: «D. 1924». Y al otro lado, arañado con un clavo: «ya no me sabe a nada más».", ""],
+	"carta del banco": ["Aviso de embargo (1958)", "Un aviso de embargo a nombre de los Greywood. Nadie lo abrió nunca.\n\nEn el sobre, con lápiz: «Que vengan. Los invitamos a cenar.»", ""],
 }
 
 const NADA := [
@@ -158,6 +158,10 @@ func _resultado(x: Dictionary) -> void:
 	var c: Vector3 = x["centro"]
 	var miedo: float = juego.terror.miedo if juego.terror else 30.0
 	if juego.get("partida") != null and juego.partida.botin():
+		return
+	if juego.get("partida") != null and juego.partida.noche.activa:
+		# la primera noche los cajones no cuentan nada: solo lo que hay
+		juego.aviso("Nada que me sirva para salir." if _nadas.is_empty() else String(_nadas.pop_back()))
 		return
 	# primero los recuerdos de esa sala; luego, de vez en cuando, cualquiera que falte
 	var rec := ""

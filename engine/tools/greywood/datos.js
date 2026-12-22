@@ -77,7 +77,7 @@ const SALAS = [
   { lv: '2', n: 'Pasillo de la tercera planta', t: 'pasillo', p: [[-4, -9], [3, -9], [3, 2], [-4, 2]], hue: [[-3.45, -8.95, -0.2, -7.45]], d: ['Aquí llega la escalera de la segunda planta.'] },
   { lv: '2', n: 'Buhardilla', t: 'almacen', p: [[-13, -9], [-4, -9], [-4, 2], [-13, 2]], d: ['Muebles tapados, baúles y un maniquí.', 'Baúl: escondite.', 'Manifestaciones de la madre.'] },
   { lv: '2', n: 'Habitación cerrada de la torre', t: 'secreto', p: conTorre([[-4, 2], [-4, 9], [-9.665, 9]], [[-13, 5.665], [-13, 2]]), d: ['Cerrada con llave.', 'Fotografías de las víctimas… y de Maya (cap. 5).'] },
-  { lv: '2', n: 'Archivo', s: '(documentos antiguos)', t: 'biblioteca', p: [[-4, 2], [3, 2], [3, 9], [-4, 9]], d: ['Registros de los ritualistas y del sello (cap. 7).', 'Bajo el frontón de la fachada.'] },
+  { lv: '2', n: 'Archivo', s: '(documentos antiguos)', t: 'biblioteca', p: [[-4, 2], [3, 2], [3, 9], [-4, 9]], d: ['Registros de las guardianas y del sello (cap. 7).', 'Bajo el frontón de la fachada.'] },
   { lv: '2', n: 'Zona de mantenimiento', t: 'tecnico', p: [[3, -2], [8, -2], [8, 9], [3, 9]], d: ['Depósito de agua, conductos y la escala al tejado.'] },
   { lv: '2', n: 'Almacenes', t: 'almacen', p: [[3, -9], [13, -9], [13, -2], [3, -2]], d: ['Cajas y muebles viejos. Escondite tras las cajas.'] },
   { lv: '2', n: 'Habitación cerrada', t: 'secreto', p: [[8, -2], [13, -2], [13, 9], [8, 9]], d: ['Cerrada con llave. Alguien vivió aquí encerrado.'] },
@@ -88,11 +88,11 @@ const SALAS = [
   { lv: '-1', n: 'Almacén', t: 'almacen', p: [[-13, -9], [-4, -9], [-4, 1], [-13, 1]], d: ['Estanterías y cajas: escondite.', 'Trampilla al jardín oeste: atajo que se abre desde dentro.'] },
   { lv: '-1', n: 'Instalaciones', t: 'tecnico', p: [[-13, 1], [-4, 1], [-4, 9], [-13, 9]], d: ['Caldera y cuadro eléctrico (acertijo: devolver la luz).', 'Tras la caldera: escondite.'] },
   // ===== CÁMARAS SUBTERRÁNEAS =====
-  { lv: '-2', n: 'Escalera antigua', t: 'tunel', p: [[-1.5, -18], [0.5, -18], [0.5, -11.2], [-1.5, -11.2]], sinMuros: true, d: ['Baja desde el sótano: piedra tallada por los ritualistas.'] },
+  { lv: '-2', n: 'Escalera antigua', t: 'tunel', p: [[-1.5, -18], [0.5, -18], [0.5, -11.2], [-1.5, -11.2]], sinMuros: true, d: ['Baja desde el sótano: piedra tallada por las guardianas.'] },
   { lv: '-2', n: 'Antecámara', t: 'ritual', p: [[-4, -22], [3, -22], [3, -18], [-4, -18]], d: ['Símbolos que solo revela la cámara de Maya.'] },
-  { lv: '-2', n: 'Galería de los ritualistas', t: 'ritual', p: [[-3, -30], [2, -30], [2, -22], [-3, -22]], d: ['Nichos y columnas. Une las tres cámaras.'] },
+  { lv: '-2', n: 'Galería de las guardianas', t: 'ritual', p: [[-3, -30], [2, -30], [2, -22], [-3, -22]], d: ['Nichos y columnas. Une las tres cámaras.'] },
   { lv: '-2', n: 'Cámara de las ofrendas', t: 'ritual', p: [[-11, -29], [-3, -29], [-3, -23], [-11, -23]], d: ['Primer elemento del procedimiento del sello.', 'Nicho: escondite.'] },
-  { lv: '-2', n: 'Cámara de los nombres', t: 'ritual', p: [[2, -29], [10, -29], [10, -23], [2, -23]], d: ['Segundo elemento: los nombres grabados de los ritualistas.'] },
+  { lv: '-2', n: 'Cámara de los nombres', t: 'ritual', p: [[2, -29], [10, -29], [10, -23], [2, -23]], d: ['Segundo elemento: los nombres grabados de las guardianas.'] },
   { lv: '-2', n: 'Cámara central del sello', t: 'sello', p: (() => { const p = []; for (let k = 0; k < 16; k++) { const a = Math.PI / 2 + Math.PI / 16 + k / 16 * Math.PI * 2; p.push([-0.5 + Math.cos(a) * 6.73, -36.6 + Math.sin(a) * 6.73]); } return p; })(),
     d: ['El sello que contiene al Huésped.', 'Tres mecanismos que se activan en orden durante la manifestación final (cap. 8).'] },
 ];
@@ -184,7 +184,7 @@ const MARCAS = [
   { lv: '0', k: 'esc', a: [-3.1, -3.6], t: 'Armario bajo la escalera' }, { lv: '0', k: 'esc', a: [-6.0, 0.6], t: 'Guardarropa', s: 'armario' },
   { lv: '0', k: 'esc', a: [-13.6, -6.0], t: 'Tras las cortinas', s: 'mirador de la biblioteca' }, { lv: '0', k: 'esc', a: [4.5, -8.3], t: 'Alacena', s: 'despensa' },
   { lv: '0', k: 'int', a: [-4.5, 3.0], t: 'Retrato familiar', s: 'acertijo ambiental · cap. 2' }, { lv: '0', k: 'int', a: [-10.2, -0.9], t: 'Documentos del padre', s: 'cap. 4' },
-  { lv: '0', k: 'int', a: [-8.5, -6.2], t: 'Registros antiguos', s: 'el terreno y los ritualistas' }, { lv: '0', k: 'int', a: [2.2, 2.6], t: 'Reloj de pie', s: 'mecanismo' },
+  { lv: '0', k: 'int', a: [-8.5, -6.2], t: 'Registros antiguos', s: 'el terreno y las guardianas' }, { lv: '0', k: 'int', a: [2.2, 2.6], t: 'Reloj de pie', s: 'mecanismo' },
   { lv: '0', k: 'blq', a: [-10, 2.6], t: 'Oficina del padre', s: 'llave del padre' },
   { lv: '0', k: 'sec', ruta: [[-10, -2.4], [-10, -3.6]], t: 'Estantería giratoria', s: 'atajo oficina ↔ biblioteca' },
   { lv: '0', k: 'pat', ruta: [[-0.5, 7], [2.2, 5.5], [4.6, 7.6], [10.8, 7.6], [11.5, 3], [8, 2.6], [8, 0.5], [9.5, -1.6], [11, -3.5], [9.5, -7], [4.5, -7], [-2, -7], [-6, -6.4], [-2, -7.4], [1, -5.8], [1, -4.2], [0.5, -2], [0, 2], [-0.5, 7]], t: 'Patrulla de Damian' },
@@ -249,6 +249,6 @@ function tunel(lv, nombre, sub, pts, w, h, o = {}) {
   TUNELES.push({ lv, pts, w, h, izq, der, o });
   if (!o.sinSala) SALAS.push({ lv, n: nombre, s: sub, t: o.t || 'tunel', p: izq.concat(der.slice().reverse()), sinMuros: true, d: o.d || [] });
 }
-tunel('-1', 'Pasadizo oculto', '(tras la estantería)', [[-0.5, -9.1], [-0.5, -11.2]], 1.8, 2.6, { t: 'secreto', d: ['Detrás de la estantería del sótano.', 'Lleva a la escalera antigua de los ritualistas.'] });
-tunel('-2', 'Túnel de los ritualistas', '(derrumbado)', [[-0.5, -43.2], [-0.5, -49]], 2.0, 3.0, { d: ['Salía al círculo de piedras del bosque; ahora está derrumbado.'] });
+tunel('-1', 'Pasadizo oculto', '(tras la estantería)', [[-0.5, -9.1], [-0.5, -11.2]], 1.8, 2.6, { t: 'secreto', d: ['Detrás de la estantería del sótano.', 'Lleva a la escalera antigua de las guardianas.'] });
+tunel('-2', 'Túnel de las guardianas', '(derrumbado)', [[-0.5, -43.2], [-0.5, -49]], 2.0, 3.0, { d: ['Salía al círculo de piedras del bosque; ahora está derrumbado.'] });
 const POZOS = [];

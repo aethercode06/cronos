@@ -1,9 +1,14 @@
 extends Node3D
 class_name GwMadre
-## La madre en GREYWOOD. Mientras sigue encadenada (hasta que Maya sale de la casa) no persigue, se aparece. En sus zonas del plano (marcas «zona»: su dormitorio, la
-## buhardilla, la contención y las cámaras) a veces está ahí, al fondo de la sala, quieta, mirándote (elena.glb de
-## Zarek); las luces de la sala fallan, se oye un gemido, y se va en cuanto la alumbras un momento o cuando la luz
-## vuelve. Fuera de sus zonas, rara vez, se oye su respiración detrás. Suelta, caza (más abajo).
+## La madre: el cuerpo de Adela con Azmoreth dentro. Mientras Evan no recuerda a Inés no persigue: en sus zonas del plano
+## (marcas «zona») a veces está ahí, al fondo, quieta, mirándolo, y se va en cuanto se la alumbra. Después caza.
+## Mata de un toque, y siempre avisa, en este orden: la casa se calla (GwAmbiente.callar), las llamas se inclinan
+## apartándose de ella y la linterna se vuelve amarilla y corta. Se la para con luz y con fuego:
+## - no entra en una sala con la lámpara encendida: se queda en el borde, esperando, y al rato se va;
+## - no se acerca a una llama (vela, chimenea, cerilla en la mano, algo ardiendo);
+## - el flash y una botella de fuego la echan al momento;
+## - escondido no te encuentra.
+## La linterna no la para. A veces viene por el techo.
 
 var juego: Node
 var zonas: Array = []          # {lv, c: Vector3, r}
@@ -16,9 +21,6 @@ var t_mirada := 0.0
 var apariciones := 0
 var _rng := RandomNumberGenerator.new()
 
-## Suelta (capítulo 6 en adelante) caza de verdad, siempre con aviso: la luz falla y gime cerca; luego sale lejos, viene
-## y, si llega, ataca tras medio segundo con los brazos en alto. La linterna en la cara la frena hasta echarla; el flash
-## la echa al momento; escondido no te encuentra. En el sello (final) no se va: la linterna solo la frena.
 enum C { FUERA, AVISO, VIENE, ATACA, HUYE, QUIETA }
 const LLEGA := 1.45
 var partida: GwPartida
@@ -30,7 +32,10 @@ var caza := C.FUERA
 var t_caza := 0.0
 var t_proxima := 40.0
 var cazas := 0
-var _luz_k := 0.0          # cuánto rato lleva con la linterna en la cara
+var _t_borde := 0.0        # cuánto rato lleva esperando en el borde de la luz
+var clavada := 0.0         # en el sello, el flash la deja quieta estos segundos
+var _techo := 0.0          # 0 en el suelo, 1 andando por el techo
+var _alto_techo := 3.0
 var _sin_ver := 0.0
 var _dado := false
 var _camino: PackedVector2Array = []
@@ -114,7 +119,7 @@ func tick(delta: float, sala: String) -> void:
 			ZarekSonido.en(self, "aliento", atras, -10.0, 6.0, 0.85)
 		return
 	if _aparecer(z, sala):
-		t_espera = _rng.randf_range(50.0, 90.0)
+		t_espera = _rng.randf_range(110.0, 180.0)
 	else:
 		t_espera = 6.0
 
@@ -194,8 +199,10 @@ func final_acaba() -> void:
 	calmar(50.0)
 
 ## La nana: aparece lejos del piano, quieta, escuchando. No ataca. Al rato ya no está, y tarda en volver.
+var nanas := 0
 func escuchar(_p: Vector3) -> void:
-	calmar(120.0)
+	nanas += 1
+	calmar([150.0, 95.0, 55.0, 25.0][mini(nanas - 1, 3)])
 	t_espera = 60.0
 	var pl: AetherPlayerFP = juego.player
 	await get_tree().create_timer(3.4).timeout
@@ -209,7 +216,7 @@ func escuchar(_p: Vector3) -> void:
 		return
 	_anim("idle", 0.5)
 	_oye = true
-	partida.consejo("nana_madre", "Te mira. No se mueve. Por un momento es solo una mujer que oye la canción de su hijo.")
+	partida.consejo("nana_madre", "Está ahí, quieta. No escucha ella: escucha lo que lleva dentro. Le han cantado eso durante trescientos años.")
 	await get_tree().create_timer(6.0).timeout
 	suelta = era
 	_oye = false
@@ -220,18 +227,21 @@ func escuchar(_p: Vector3) -> void:
 func atacar_ya() -> void:
 	if caza == C.FUERA:
 		t_proxima = 0.0
-	else:
-		_luz_k = -1.5
 
-## Se la traga el sello.
-func atrapada() -> void:
+## Clavada sobre el sello por la luz: grita, no puede salir del círculo. Hay que prenderle fuego antes de que se suelte.
+func clavar(t: float) -> void:
+	_techo = 0.0
+	model.position.y = 0.0
+	model.rotation.z = 0.0
 	_poner(C.QUIETA)
-	_anim("attack", 0.35)
+	clavada = t
+	_anim("attack", 0.5)
 	_humo.emitting = true
-	var tw := create_tween()
-	tw.tween_interval(2.2)
-	tw.tween_property(model, "scale", Vector3(0.7, 0.15, 0.7), 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func(): visible = false; _humo.emitting = false; model.scale = Vector3.ONE)
+
+func soltarse() -> void:
+	clavada = 0.0
+	_poner(C.FUERA)
+	t_proxima = 1.5
 
 func fogonazo() -> void:
 	if not suelta:
@@ -241,6 +251,17 @@ func fogonazo() -> void:
 	if caza in [C.VIENE, C.ATACA]:
 		ZarekSonido.en(self, "grito", global_position + Vector3(0, 1.5, 0), 2.0, 30.0, 0.9)
 		_poner(C.HUYE)
+
+## Lo cerca que está de Evan (0-1), para los avisos: la linterna, las llamas, la foto.
+func cerca() -> float:
+	if not suelta:
+		return 0.7 if activa else 0.0
+	match caza:
+		C.AVISO:
+			return clampf(t_caza / 3.0, 0.0, 1.0) * 0.6
+		C.VIENE, C.ATACA:
+			return clampf(1.15 - global_position.distance_to(juego.player.global_position) / 14.0, 0.45, 1.0)
+	return 0.0
 
 func _anim(n: String, vel := 1.0) -> void:
 	if anim == null or not anim.has_animation(n):
@@ -258,11 +279,13 @@ func _poner(e: C) -> void:
 		C.FUERA:
 			visible = false
 			_humo.emitting = false
-			_luz_k = 0.0
+			_techo = 0.0
+			model.position.y = 0.0
+			model.rotation.z = 0.0
 		C.VIENE:
 			visible = true
 			_humo.emitting = true
-			_luz_k = 0.0
+			_t_borde = 0.0
 			_sin_ver = 0.0
 			_camino = PackedVector2Array()
 			_t_cam = 0.0
@@ -275,12 +298,21 @@ func _poner(e: C) -> void:
 
 func _cazar(delta: float, sala: String) -> void:
 	var pl: AetherPlayerFP = juego.player
-	if (juego.historia and juego.historia.panel.visible) or (partida and (partida.preso or partida.inventos and partida.inventos.viendo)):
+	if (juego.historia and juego.historia.panel.visible) or (partida and (partida.preso or partida.inventos and partida.inventos.viendo or partida.poseido.activo)):
 		return
 	t_caza += delta
 	var dif: float = float(partida.d()["madre"]) if partida else 1.0
+	# cada atadura que sigue entera la hace más fuerte
+	var enteras: int = 5 - partida.ataduras() if partida else 2
 	var pj := pl.global_position
 	match caza:
+		C.QUIETA:
+			if clavada > 0.0:
+				clavada -= delta
+				var c := GwRitual.CENTRO
+				global_position = global_position.lerp(Vector3(c.x, global_position.y, c.z), minf(1.0, delta * 2.0))
+				if clavada <= 0.0:
+					partida.ritual.se_suelta()
 		C.FUERA:
 			t_proxima -= delta
 			if t_proxima > 0.0:
@@ -292,22 +324,25 @@ func _cazar(delta: float, sala: String) -> void:
 			if not final_ and (sala.begins_with("Fuera") or not juego.historia.escondido.is_empty()):
 				t_proxima = 6.0
 				return
+			# con la luz dada no sale: espera a que cruces a lo oscuro
+			if not final_ and partida and partida.a_salvo_de_ella():
+				t_proxima = 2.5
+				return
 			_poner(C.AVISO)
-			ZarekSonido.en(self, "madre_gime", pj + Vector3(_rng.randf_range(-6, 6), 1.0, _rng.randf_range(-6, 6)), 2.0, 26.0, 0.7)
-			if juego.interior and sala != "":
-				juego.interior.parpadear(sala, 3.5)
-			if juego.has_method("falla_linterna") and not final_:
-				juego.falla_linterna(1.6)
+			if juego.ambiente and not final_:
+				juego.ambiente.callar(9.0)
 			if juego.evan:
-				juego.evan.asustar(0.8)
+				juego.evan.asustar(0.6)
 			if partida:
 				partida.vibrar(200, 0.5)
-				partida.consejo("madre", "Viene. Escóndete, mantén la linterna en su cara hasta que se vaya, o usa el flash de la cámara.")
+				partida.consejo("madre", "La casa se ha callado y la linterna amarillea. Es ella. Busca una sala con luz, una llama o un escondite. El flash también la echa. Que no te toque.")
 		C.AVISO:
-			if t_caza > (1.4 if final_ else 3.2):
+			if t_caza > (1.4 if final_ else 4.6):
 				if _salir():
 					cazas += 1
 					_poner(C.VIENE)
+					ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), 0.0, 26.0, 0.7)
+					_mide_techo()
 				else:
 					t_caza = 0.6
 		C.VIENE:
@@ -316,36 +351,42 @@ func _cazar(delta: float, sala: String) -> void:
 			var esc: bool = not juego.historia.escondido.is_empty()
 			var ve := not esc and absf(pj.y - global_position.y) < 2.2 and _libre(global_position + Vector3(0, 1.4, 0), pl.camera.global_position)
 			_sin_ver = 0.0 if ve else _sin_ver + delta
-			# la linterna en la cara
-			var f := -pl.camera.global_transform.basis.z
-			var a := global_position + Vector3(0, 1.4, 0) - pl.camera.global_position
-			var alumbrada: bool = ve and juego.flash.visible and a.length() < 10.0 and f.dot(a.normalized()) > 0.94
-			_luz_k = _luz_k + delta if alumbrada else maxf(minf(_luz_k, 0.0), _luz_k - delta * 0.5) if _luz_k > 0.0 else minf(0.0, _luz_k + delta)
-			if not final_ and _luz_k > 2.4 * dif:
-				ZarekSonido.en(self, "grito", global_position + Vector3(0, 1.5, 0), 0.0, 26.0, 0.95)
-				_poner(C.HUYE)
+			if not final_ and (_sin_ver > (4.0 if esc else 7.0) or t_caza > 45.0 or sala.begins_with("Fuera")):
+				_se_va(dif, enteras)
 				return
-			if not final_ and (_sin_ver > (4.0 if esc else 7.0) or t_caza > 40.0 or sala.begins_with("Fuera")):
-				_poner(C.FUERA)
-				t_proxima = _rng.randf_range(45.0, 80.0) / dif
-				ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), -4.0, 14.0, 0.8)
+			# la luz y el fuego: se queda en el borde
+			var salvo: bool = partida != null and (partida.a_salvo_de_ella() if not final_ else partida.llama_cerca(pj, 2.2))
+			if salvo:
+				if v.length() < 3.4:
+					_t_borde += delta
+					# de cara a ti, sin entrar
+					rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 6.0))
+					_anim("idle")
+					if v.length() < 2.6 and _libre(global_position + Vector3(0, 0.6, 0), global_position - v.normalized() * 0.7 + Vector3(0, 0.6, 0)):
+						global_position -= v.normalized() * delta * 1.2
+				else:
+					_andar(pj, 1.7 * dif, delta)
+					_anim("walk", 0.7)
+				if not final_ and _t_borde > 11.0:
+					_se_va(dif, enteras)
 				return
 			if v.length() < LLEGA and ve:
 				_poner(C.ATACA)
 				return
-			var vel := (2.7 + 0.35 * rabia) * dif
-			if alumbrada:
-				vel *= 0.42 if final_ else 0.3
+			var vel := (2.15 + 0.13 * enteras + 0.3 * rabia) * dif
 			_andar(pj, vel, delta)
-			_anim("run" if vel > 2.0 else "walk", clampf(vel / 2.9, 0.5, 1.4))
+			_anim("run" if vel > 2.4 else "walk", clampf(vel / 2.9, 0.5, 1.4))
+			_techo_tick(delta, v.length(), ve)
 		C.ATACA:
 			var h := atan2(pj.x - global_position.x, pj.z - global_position.z)
-			if t_caza < 0.45:
+			_techo_tick(delta, 0.0, true)
+			if t_caza < 0.4:
 				rotation.y = lerp_angle(rotation.y, h, minf(1.0, delta * 8.0))
 			elif not _dado:
 				_dado = true
-				if Vector2(pj.x - global_position.x, pj.z - global_position.z).length() < 1.85 and juego.historia.escondido.is_empty() and partida:
-					partida.danar(28.0, "madre")
+				if Vector2(pj.x - global_position.x, pj.z - global_position.z).length() < 1.75 and juego.historia.escondido.is_empty() and partida and not partida.llama_cerca(pj, 1.6):
+					partida.la_toca()
+					return
 			elif t_caza > 1.1:
 				_poner(C.HUYE)
 		C.HUYE:
@@ -358,12 +399,62 @@ func _cazar(delta: float, sala: String) -> void:
 			_anim("idle")
 			if t_caza > 0.55:
 				_poner(C.FUERA)
-				t_proxima = (_rng.randf_range(4.0, 6.5) - rabia * 0.8) / dif if final_ else _rng.randf_range(50.0, 85.0) / dif
+				t_proxima = (_rng.randf_range(4.0, 6.5) - rabia * 0.8) / dif if final_ else _descanso(dif, enteras)
 	if caza == C.VIENE:
 		_t_paso -= delta
 		if _t_paso <= 0.0:
-			_t_paso = 2.6
-			ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), -3.0, 22.0, _rng.randf_range(0.7, 0.95))
+			_t_paso = 3.4
+			ZarekSonido.en(self, "aliento" if _techo < 0.5 else "gw_rascar", global_position + Vector3(0, 1.5 + _techo, 0), -2.0, 22.0, _rng.randf_range(0.6, 0.8))
+
+func _descanso(dif: float, enteras: int) -> float:
+	return _rng.randf_range(80.0, 130.0) * (1.15 - 0.09 * enteras) / dif
+
+func _se_va(dif: float, enteras: int) -> void:
+	_poner(C.FUERA)
+	t_proxima = _descanso(dif, enteras)
+	ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), -4.0, 14.0, 0.8)
+
+# ---- por el techo: solo si hay techo a su altura y línea recta hasta Evan sin dinteles; baja al acercarse
+func _mide_techo() -> void:
+	var o := global_position + Vector3(0, 1.2, 0)
+	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + Vector3(0, 3.2, 0), 1 | GwOido.CAPA))
+	_alto_techo = 0.0 if r.is_empty() else float(r["position"].y) - global_position.y
+
+## Las lámparas que cuelgan (sitio de cada una): por el techo no las atraviesa, baja antes de llegar.
+var _lamparas: Array = []
+func _hay_lampara() -> bool:
+	if _lamparas.is_empty() and juego.interior:
+		for par in juego.interior.piezas_nodos:
+			var n: Node3D = par[0]
+			var m := String(par[1].get("m", ""))
+			if is_instance_valid(n) and (m.contains("handelier") or m.contains("luz_")):
+				_lamparas.append(n.global_position)
+		if _lamparas.is_empty():
+			_lamparas.append(Vector3(0, -999, 0))
+	var v: Vector3 = juego.player.global_position - global_position
+	v.y = 0.0
+	var dir := v.normalized()
+	for l: Vector3 in _lamparas:
+		if l.y < global_position.y + 1.2 or l.y > global_position.y + _alto_techo + 0.4:
+			continue
+		var w := Vector3(l.x - global_position.x, 0, l.z - global_position.z)
+		var a := clampf(w.dot(dir), -0.6, 1.6)
+		if (w - dir * a).length() < 0.95:
+			return true
+	return false
+
+func _techo_tick(delta: float, lejos: float, ve: bool) -> void:
+	var quiere := not final_ and cazas % 3 == 2 and _alto_techo > 2.5 and lejos > 3.6 and ve and not _hay_lampara() \
+		and _libre(global_position + Vector3(0, 2.3, 0), juego.player.global_position + Vector3(0, 2.3, 0))
+	var antes := _techo
+	_techo = move_toward(_techo, 1.0 if quiere else 0.0, delta * 3.2)
+	if antes >= 1.0 and _techo < 1.0:
+		ZarekSonido.en(self, "impacto_tela", global_position + Vector3(0, 1.0, 0), 4.0, 24.0, 0.6)
+		partida.vibrar(120, 0.8)
+	if _techo > 0.0 or antes > 0.0:
+		var k := _techo * _techo * (3.0 - 2.0 * _techo)
+		model.position.y = _alto_techo * k
+		model.rotation.z = PI * k
 
 ## Sale en un sitio con suelo a 7-13 m por donde se pueda llegar andando; en el sello, al otro lado.
 func _salir() -> bool:
