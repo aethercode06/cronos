@@ -54,6 +54,7 @@ var ambiente: GwAmbiente
 var fisica: GwFisica
 var coches: GwCoches
 var terror: GwTerror
+var paranormal: GwParanormal
 var detalle: GwDetalle
 var lleno: GwLleno
 var bichos: GwBichos
@@ -308,6 +309,13 @@ func _ready() -> void:
 		detalle.name = "Detalle"
 		add_child(detalle)
 		detalle.construir(self)
+	# lo que se mueve solo: el triciclo, la bicicleta, la silla que flota… (paranormal.gd)
+	if interior and terror and fisica and not "paranormal" in OS.get_environment("GW_SIN").split(","):
+		paranormal = GwParanormal.new()
+		paranormal.name = "Paranormal"
+		add_child(paranormal)
+		paranormal.construir(self)
+		_t("paranormal")
 	if not "bichos" in OS.get_environment("GW_SIN").split(","):
 		bichos = GwBichos.new()
 		bichos.name = "Bichos"
@@ -356,6 +364,11 @@ func _ready() -> void:
 			var bien2 := await _prueba_entidad()
 			print("GREYWOOD ENTIDAD " + ("OK" if bien2 else "MAL"))
 			get_tree().quit()
+			return
+		if OS.get_environment("GW_TEST_SOLO") == "paranormal":
+			var ok_pn := await _prueba_paranormal()
+			print("GREYWOOD PARANORMAL %s" % ("OK" if ok_pn else "MAL"))
+			get_tree().quit(0 if ok_pn else 1)
 			return
 		if OS.get_environment("GW_TEST_SOLO") == "climax":
 			var bien6 := await _prueba_climax()
@@ -2137,6 +2150,8 @@ func _process(delta: float) -> void:
 		madre.tick(delta, lbl_sala.text.get_slice(" · ", 0))
 	if terror and player and not autotest and viva and not (partida and partida.explorar) and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_SUCESO") != ""):
 		terror.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
+		if paranormal and not _dentro:
+			paranormal.fuera_tick(delta)
 	if bichos and player and not autotest and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_BICHO") != ""):
 		bichos.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if rastros and player:
@@ -2404,6 +2419,30 @@ func _fotos(dir: String) -> void:
 					rastros._cucas_tick(0.1)
 				if pe[1] == "cruces":
 					await get_tree().create_timer(0.12).timeout
+		elif paranormal and c.size() > 9 and c[9].begins_with("pn:"):
+			var pp := c[9].split(":")
+			for i in 4:
+				await get_tree().physics_frame
+			var salio := false
+			for rr in [paranormal.triciclo, paranormal.bici, paranormal.ruedas]:
+				if rr:
+					rr.anda = false
+			for i in 25:
+				await get_tree().physics_frame
+				salio = paranormal.hacer(pp[1])
+				if salio:
+					break
+			for i in int(absf(float(pp[2])) / 0.02):
+				paranormal.avanzar(0.02)
+				# segundos negativos: se para la foto en cuanto se le ve cerca
+				if float(pp[2]) < 0.0 and i % 5 == 0 and paranormal._en_pantalla(paranormal.foco()) and paranormal.foco().distance_to(player.global_position) < 4.6:
+					break
+			if salio and pp.size() > 3 and paranormal.foco() != Vector3.INF:
+				var hp: Vector3 = paranormal.foco() - player.camera.global_position
+				player.set_look(atan2(-hp.x, -hp.z), atan2(hp.y, Vector2(hp.x, hp.z).length()))
+			if pp[1] in ["platos", "cajones", "cuadros"]:
+				await get_tree().create_timer(float(pp[2])).timeout
+			print("GW foto paranormal %s: %s · foco a %.1f m" % [pp[1], salio, paranormal.foco().distance_to(player.global_position)])
 		elif vida and c.size() > 9 and c[9] != "":
 			for i in 4:
 				await get_tree().process_frame
@@ -4135,6 +4174,86 @@ func _prueba_vivos() -> bool:
 
 ## El director del miedo: cada suceso nuevo una vez (en el vestíbulo y alrededores), el teléfono, el clímax; y
 ## registrar un mueble.
+## Lo que se mueve solo: cada cosa en la sala donde toca; que no atraviese paredes ni se quede en el aire.
+func _prueba_paranormal() -> bool:
+	var pn := paranormal
+	var bien := 0
+	var mal: Array = []
+	if damian:
+		damian._dormir()
+	if elec:
+		elec.corriente = true
+		interior.corriente = true
+	# [cosa, planta, x, z, giro, segundos que se la deja]
+	var con := {}
+	for x in registro.muebles:
+		var np := pn._piezas_cajon(x["nodo"]).size()
+		if np > 0:
+			con["%s·%s" % [String(x["nodo"].scene_file_path).get_file(), x["sala"]]] = np
+	print("GW paranormal cajoneras: %s" % str(con))
+	var casos := [["triciclo", "1", 0.6, 5.0, 0.0, 24.0], ["triciclo", "0", 0.8, -3.0, 1.5, 24.0], ["triciclo", "2", -0.3, -2.0, 1.5, 24.0], ["bicicleta", "0", -0.4, 5.0, 0.0, 14.0], ["bicicleta", "1", 0.6, 5.0, 0.0, 14.0],
+		["bicicleta", "ext", 3.0, 15.0, 3.1, 16.0], ["silla_ruedas", "1", 0.6, 5.0, 0.0, 34.0], ["silla_ruedas", "0", 0.8, -3.0, 0.0, 34.0], ["pelota", "0", -0.8, 4.0, 0.6, 9.0], ["pelota", "-1", 3.0, -8.4, -2.0, 9.0], ["pelota", "1", 0.6, 5.0, 0.0, 9.0],
+		["silla", "0", 5.0, 3.2, -2.4, 10.0], ["silla", "1", 8.0, 6.0, 0.0, 10.0], ["mecedora", "0", -6.5, 5.6, 1.57, 8.0], ["mecedora", "1", -9.5, 5.0, 1.0, 8.0], ["platos", "0", 7.4, -3.4, 0.0, 5.0], ["platos", "0", 7.4, 7.6, 0.0, 5.0],
+		["cajones", "0", 0.6, 1.0, 0.0, 6.0], ["cajones", "0", 7.4, -3.4, 0.0, 6.0], ["cuadros", "1", 0.6, 5.0, 0.0, 5.0], ["cuadros", "0", 0.8, -3.0, 0.0, 5.0], ["piano", "0", 0.0, 4.0, 1.5, 13.0]]
+	var solo := OS.get_environment("GW_PN_SOLO")     # «bicicleta/1,silla_ruedas/1»
+	for c in casos:
+		if solo != "" and not "%s/%s" % [c[0], c[1]] in solo.split(","):
+			continue
+		var y := 0.1 if c[1] == "ext" else float(datos["niveles"][c[1]]["y"]) + 0.05
+		player.global_position = Vector3(float(c[2]), y, float(c[3]))
+		player.velocity = Vector3.ZERO
+		player.set_look(float(c[4]), 0.0)
+		for i in 30:
+			await get_tree().physics_frame
+		pn.bici.cae = false
+		var t0 := Time.get_ticks_usec()
+		var ok := false
+		var intentos := 0
+		for i in 12:
+			intentos += 1
+			ok = pn.hacer(c[0])
+			if ok:
+				break
+			player.set_look(float(c[4]) + i * 0.55, 0.0)
+			await get_tree().physics_frame
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		if not pn._motivo.is_empty():
+			print("   intentos de ruta: %s" % str(pn._motivo))
+			pn._motivo.clear()
+		var r: GwParanormal.Rodante = {"triciclo": pn.triciclo, "bicicleta": pn.bici, "silla_ruedas": pn.ruedas}.get(c[0])
+		var muro := 0
+		var visto := 0
+		var n := 0
+		for i in int(float(c[5]) * 60.0):
+			await get_tree().physics_frame
+			if ok and r and r.anda and i % 6 == 0:
+				n += 1
+				if pn._en_pantalla(r.raiz.global_position + Vector3(0, 0.5, 0)):
+					visto += 1
+				# puertas aparte: ¿se mete en una pared? (los muros del oído, algo por dentro del vehículo)
+				var h := pn._rayo(r.raiz.global_position + Vector3(0, 0.4, 0) - r.raiz.global_basis.x * r.caja.x * 0.4, r.raiz.global_position + Vector3(0, 0.4, 0) + r.raiz.global_basis.x * r.caja.x * 0.4)
+				if not h.is_empty() and not (h["collider"] is AnimatableBody3D):
+					muro += 1
+		var fin := ""
+		if r and ok:
+			ok = muro == 0 and not r.anda
+			fin = "pasos %d (en pantalla %d, en pared %d) · viene %s · caída %.1f · acaba a %.1f m en %s" % [n, visto, muro, r.viene, r.caida, r.raiz.global_position.distance_to(player.global_position), str(r.raiz.global_position.snapped(Vector3.ONE * 0.1))]
+		elif c[0] == "pelota" and ok:
+			var py: float = pn.pelota.global_position.y - y
+			ok = pn._bola.is_empty() and py > -0.3 and py < 1.2
+			fin = "acaba a %.1f m, alto %.2f" % [pn.pelota.global_position.distance_to(player.global_position), py]
+		elif c[0] == "silla" and ok:
+			ok = pn._vuela.is_empty()
+		if ok:
+			bien += 1
+		elif c[0] == "silla_ruedas" and intentos == 12:
+			fin = "aquí no cabe (vale: el director prueba con otra cosa)"
+		else:
+			mal.append("%s/%s" % [c[0], c[1]])
+		print("GW paranormal %s (%s): %s · %d intentos, %.0f ms · %s" % [c[0], c[1], "bien" if ok else "MAL", intentos, ms, fin])
+	print("GW paranormal: %d de %d · mal %s" % [bien, casos.size(), str(mal)])
+	return mal.is_empty()
+
 func _prueba_terror() -> bool:
 	var tr := terror
 	player.global_position = Vector3(-0.5, 0.85, 2.0)

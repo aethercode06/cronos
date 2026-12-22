@@ -355,6 +355,14 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 		return
 	var lista := _lista()
 	lista.shuffle()
+	# una de cada dos veces, algo de la casa se mueve solo (paranormal.gd); lo primero que pasa, el triciclo
+	if juego.paranormal and not (juego.damian and juego.damian.estado == GwDamian.S.PERSIGUE):
+		var solos: Array = (GwParanormal.SUAVES if fase == 0 else GwParanormal.ACTOS).duplicate()
+		solos.shuffle()
+		if juego.paranormal.hechos.is_empty():
+			solos.push_front("triciclo")
+		_toca_solo = not _toca_solo
+		lista = solos + lista if _toca_solo else lista + solos
 	for s in lista:
 		if _t - float(_ultimo.get(s, -999.0)) < 70.0:
 			continue
@@ -362,6 +370,7 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 			break
 	_t_ev = [_rng.randf_range(20.0, 34.0), _rng.randf_range(20.0, 36.0), _rng.randf_range(14.0, 26.0)][mini(fase, 2)]
 
+var _toca_solo := false
 func _lista() -> Array:
 	var l := ["pasos", "golpes", "caer", "radio", "mecedora", "grifo", "susurro", "puerta_detras"]
 	if fase >= 1:
@@ -451,7 +460,9 @@ func hacer(s: String) -> bool:
 		"susurro": ok = _susurro(cam)
 		"climax": ok = _climax_empieza()
 		_:
-			if juego.vida:
+			if juego.paranormal and s in GwParanormal.ACTOS:
+				ok = juego.paranormal.hacer(s)
+			elif juego.vida:
 				ok = juego.vida._suceso(s, pos, cam, sala)
 	if ok:
 		_ultimo[s] = _t

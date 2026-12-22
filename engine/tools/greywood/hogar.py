@@ -556,6 +556,103 @@ def trampas(): caja((0.1, 0.05, 0.012), PINO, (0, 0, 0.006)); tubo([(-0.02, -0.0
 def rueda(): o = tubo(arco((0, 0, 0), 0.25, 0, TAU, 28, "xy")[:-1], 0.075, NEGRO, "mate", 16, True); o.location.z = 0.075
 @pieza
 def pajaros_secos(): [tubo([(math.cos(a) * 0.02, math.sin(a) * 0.02, 0), (math.cos(a) * 0.06 + R.uniform(-0.02, 0.02), math.sin(a) * 0.06, -0.25), (math.cos(a) * 0.09, math.sin(a) * 0.09, -0.38)], 0.003, (0.16, 0.13, 0.06), "mate", 4) for a in [i * 0.42 for i in range(15)]]; [torno([(0, 0), (0.018, 0.01), (0.012, 0.035), (0, 0.045)], R.choice([(0.18, 0.08, 0.06), (0.17, 0.14, 0.06)]), "mate", 6, x=R.gauss(0, 0.05), y=R.gauss(0, 0.05), z=-0.4 + R.uniform(0, 0.1), var=0.5) for i in range(18)]
+# ----------------------------------------------------------------- lo que se mueve solo (greywood/paranormal.gd)
+# Cada parte va en su GLB con el origen en su eje de giro. Avanzan hacia +X; la rueda gira alrededor de Y (Z en Godot).
+OXID = (0.17, 0.065, 0.025); ROJO = (0.2, 0.022, 0.014); VERDOSO = (0.05, 0.085, 0.06)
+def _rueda(r, gr, n, goma=NEGRO, llanta=ZINC, buje=0.018, ancho=0.05, rad=0.0014):
+    tubo(arco((0, 0, 0), r - gr, 0, TAU, 40)[:-1], gr, manchada(goma, (0.05, 0.045, 0.035), 14), "mate", 10, True)
+    tubo(arco((0, 0, 0), r - gr * 2.25, 0, TAU, 40)[:-1], gr * 0.62, manchada(llanta, OXID, 12), "metal", 6, True)
+    for i in range(n):
+        a = TAU * i / n; s = 1 if i % 2 else -1; b = a + 0.5 * (1 if i % 4 < 2 else -1)
+        tubo([(buje * math.cos(b), s * ancho * 0.42, buje * math.sin(b)), ((r - gr * 2.4) * math.cos(a), 0, (r - gr * 2.4) * math.sin(a))], rad, ZINC, "metal", 4)
+    tubo([(0, -ancho / 2, 0), (0, ancho / 2, 0)], buje, manchada(HIERRO, OXID, 20), "metal", 10); tubo([(0, -ancho / 2 - 0.02, 0), (0, ancho / 2 + 0.02, 0)], 0.007, HIERRO)
+def _asiento(c, l, w, col):
+    """Sillín de cuero cuarteado: ancho atrás, estrecho delante, con sus muelles."""
+    o = rejilla(12, 8, lambda s, t: (c[0] + (s - 0.5) * l, c[1] + (t - 0.5) * w * (1.0 - 0.72 * max(0, s - 0.3) / 0.7) , c[2] + 0.012 * math.cos((s - 0.4) * 5) - 0.055 * (abs(t - 0.5) * 2) ** 2.4 + 0.012 * max(0, 0.25 - s) * 4), manchada(col, (0.03, 0.018, 0.01), 22), "mate", var=0.25)
+    for s in (-1, 1): tubo([(c[0] - l * 0.32 + 0.011 * math.cos(k * 1.1), c[1] + s * w * 0.27 + 0.011 * math.sin(k * 1.1), c[2] - 0.06 + k * 0.0022) for k in range(24)], 0.0025, HIERRO, "metal", 4)
+    return o
+@pieza
+def an_bici_rueda(): _rueda(0.335, 0.018, 32); caja((0.022, 0.004, 0.012), (0.3, 0.12, 0.02), (0.2, 0.012, 0.0), m="brillo")
+@pieza
+def an_bici_cuadro():
+    """Origen: el suelo, a mitad entre los dos ejes (ruedas en x = -0,52 y 0,55, a 0,335 de alto)."""
+    X = manchada((0.03, 0.06, 0.055), OXID, 9); ra = Vector((-0.52, 0, 0.335)); pe, si, dt = Vector((-0.06, 0, 0.29)), Vector((-0.2, 0, 0.74)), Vector((0.345, 0, 0.72)); db = Vector((0.375, 0, 0.62))
+    tubo([dt, db], 0.021, X); tubo([pe, si], 0.0155, X); tubo([si - Vector((-0.015, 0, 0.05)), dt - Vector((0, 0, 0.015))], 0.0155, X); tubo([pe, db + Vector((0, 0, 0.01))], 0.0175, X); tubo([pe - Vector((0, 0.035, 0)), pe + Vector((0, 0.035, 0))], 0.022, X)
+    for s in (-1, 1): tubo([ra + Vector((0, 0.052 * s, 0)), si + Vector((0.0, 0.018 * s, -0.05))], 0.0075, X); tubo([ra + Vector((0, 0.052 * s, 0)), pe + Vector((-0.03, 0.028 * s, 0))], 0.0085, X)
+    tubo([si, si + Vector((-0.035, 0, 0.11))], 0.0125, ZINC); _asiento(si + Vector((-0.03, 0, 0.165)), 0.26, 0.2, (0.075, 0.032, 0.016))
+    # guardabarros de chapa, cadena con su cubrecadena, portabultos y pata de cabra
+    g = [(ra.x + 0.365 * math.cos(a), 0, ra.z + 0.365 * math.sin(a)) for a in [0.35 + i * 0.17 for i in range(16)]]
+    rejilla(15, 4, lambda s, t: (lambda q, k: (q[0] - k * (q[0] - ra.x) * 0.05, (t - 0.5) * 0.062, q[2] - k * (q[2] - ra.z) * 0.05))(g[min(15, int(round(s * 15)))], (abs(t - 0.5) * 2) ** 2), manchada((0.03, 0.06, 0.055), OXID, 11), "metal")
+    tubo([(-0.06, 0.05, 0.38), (-0.51, 0.05, 0.372)], 0.004, HIERRO, "metal", 6); tubo([(-0.06, 0.05, 0.2), (-0.51, 0.05, 0.3)], 0.004, HIERRO, "metal", 6)
+    caja((0.5, 0.004, 0.075), manchada((0.03, 0.06, 0.055), OXID, 8), (-0.27, 0.062, 0.375), (0, 0.02, 0), m="metal")
+    for y in (-0.05, 0, 0.05): tubo([(-0.24, y, 0.73), (-0.74, y, 0.73)], 0.005, HIERRO)
+    for x in (-0.3, -0.5, -0.72): tubo([(x, -0.055, 0.73), (x, 0.055, 0.73)], 0.005, HIERRO)
+    for s in (-1, 1): tubo([(-0.7, 0.055 * s, 0.73), ra + Vector((0, 0.06 * s, 0.01))], 0.004, HIERRO)
+    torno([(0, 0), (0.022, 0.002), (0.026, 0.02), (0, 0.022)], (0.25, 0.01, 0.006), "brillo", 14).matrix_world = Matrix.Translation((-0.745, 0, 0.7)) @ Matrix.Rotation(-PI / 2, 4, "Y")
+@pieza
+def an_bici_pedales():
+    """Origen: el eje del pedalier. Plato en +Y."""
+    o = torno([(0.085, -0.002), (0.096, -0.002), (0.096, 0.002), (0.085, 0.002), (0.085, -0.002)], manchada(ZINC, OXID, 16), "metal", 36); o.rotation_euler = (PI / 2, 0, 0); o.location = (0, 0.05, 0)
+    for i in range(5): a = TAU * i / 5; tubo([(0, 0.05, 0), (0.088 * math.cos(a), 0.05, 0.088 * math.sin(a))], 0.006, ZINC, "metal", 6)
+    for s in (-1, 1):
+        tubo([(0, 0.06 * s, 0), (0.168 * s, 0.075 * s, 0)], 0.009, manchada(ZINC, OXID, 16)); tubo([(0.168 * s, 0.07 * s, 0), (0.168 * s, 0.185 * s, 0)], 0.006, HIERRO)
+        for d in (-1, 1): caja((0.024, 0.088, 0.02), NEGRO, (0.168 * s + d * 0.028, 0.135 * s, 0), bis=0.006)
+@pieza
+def an_bici_manillar():
+    """Origen: el eje de la dirección a la altura del eje de la rueda (x = 0,55, z = 0,335 del cuadro)."""
+    X = manchada((0.03, 0.06, 0.055), OXID, 9); c = Vector((-0.2, 0, 0.36)); a = Vector((-0.225, 0, 0.5))
+    for s in (-1, 1): tubo([(0, 0.055 * s, 0), (-0.035, 0.055 * s, 0.06), (-0.15, 0.05 * s, 0.3), (-0.165, 0.045 * s, 0.33)], 0.0095, X)
+    tubo([(-0.165, -0.05, 0.33), (-0.165, 0.05, 0.33)], 0.013, X); tubo([(-0.165, 0, 0.33), a, (-0.24, 0, 0.6)], 0.0125, ZINC); tubo([(-0.24, 0, 0.6), (-0.19, 0, 0.625)], 0.013, ZINC)
+    tubo([(-0.42, -0.27, 0.6), (-0.33, -0.275, 0.615), (-0.24, -0.25, 0.63), (-0.19, -0.14, 0.635), (-0.19, 0, 0.625), (-0.19, 0.14, 0.635), (-0.24, 0.25, 0.63), (-0.33, 0.275, 0.615), (-0.42, 0.27, 0.6)], 0.0105, manchada(ZINC, OXID, 14))
+    for s in (-1, 1): tubo([(-0.44, 0.268 * s, 0.597), (-0.33, 0.276 * s, 0.615)], 0.016, (0.06, 0.03, 0.018), "mate", 10); tubo([(-0.31, 0.262 * s, 0.6), (-0.25, 0.21 * s, 0.585), (-0.34, 0.25 * s, 0.565)], 0.0045, ZINC)
+    torno([(0.028, 0), (0.03, 0.006), (0.022, 0.024), (0.006, 0.031), (0, 0.031)], manchada((0.4, 0.38, 0.33), OXID, 30), "metal", 18).location = (-0.225, 0.19, 0.645)
+    tubo([(-0.21, 0, 0.45), (-0.15, 0, 0.47)], 0.007, HIERRO)
+    # faro y cesta de mimbre
+    f = torno([(0, 0), (0.02, 0.004), (0.045, 0.05), (0.047, 0.056), (0.044, 0.06)], ZINC, "metal", 18); f.matrix_world = Matrix.Translation((-0.16, 0, 0.47)) @ Matrix.Rotation(PI / 2, 4, "Y"); f = torno([(0, 0.006), (0.044, 0)], (0.4, 0.38, 0.3), "brillo", 18); f.matrix_world = Matrix.Translation((-0.102, 0, 0.47)) @ Matrix.Rotation(PI / 2, 4, "Y")
+    M = (0.2, 0.125, 0.055)
+    for k in range(9): z = 0.56 + k * 0.021; w = 0.105 + k * 0.0045; l = 0.075 + k * 0.004; tubo([(-0.02 + l * (abs(math.cos(t)) ** 0.5) * math.copysign(1, math.cos(t)), w * (abs(math.sin(t)) ** 0.5) * math.copysign(1, math.sin(t)), z + 0.004 * math.sin(t * 9 + k * 3)) for t in [TAU * i / 28 for i in range(28)]], 0.0065, M, "mate", 5, True)
+    caja((0.15, 0.21, 0.008), M, (-0.02, 0, 0.556)); [tubo([(-0.02 + 0.075 * cx, 0.105 * cy, 0.55), (-0.02 + 0.108 * cx, 0.142 * cy, 0.74)], 0.006, M, "mate", 5) for cx in (-1, 0, 1) for cy in (-1, 0, 1) if cx or cy]
+    for s in (-1, 1): tubo([(-0.1, 0.07 * s, 0.68), (-0.19, 0.07 * s, 0.632)], 0.006, (0.07, 0.03, 0.015), "mate", 5)
+@pieza
+def an_trici_rueda(): _rueda(0.125, 0.012, 12, (0.03, 0.028, 0.026), ROJO, 0.014, 0.04, 0.003)
+@pieza
+def an_trici_rueda_g():
+    """La grande de delante, con los pedales en su eje."""
+    _rueda(0.215, 0.014, 18, (0.03, 0.028, 0.026), ROJO, 0.017, 0.05, 0.003)
+    for s in (-1, 1): tubo([(0, 0.025 * s, 0), (0, 0.075 * s, 0), (0.085 * s, 0.085 * s, 0), (0.085 * s, 0.1 * s, 0)], 0.007, HIERRO); o = tubo([(0.085 * s, 0.1 * s, 0), (0.085 * s, 0.165 * s, 0)], 0.017, manchada(PINO, (0.05, 0.03, 0.02), 30), "mate", 10)
+@pieza
+def an_trici_cuadro():
+    """Velocípedo de niño: espinazo de hierro curvado, asiento de madera y dos ruedas detrás (x = -0,3; la de delante en x = 0,24)."""
+    X = manchada(ROJO, OXID, 13)
+    esp = [Vector((0.165, 0, 0.5)), Vector((0.12, 0, 0.485)), Vector((0.05, 0, 0.42)), Vector((-0.03, 0, 0.345)), Vector((-0.13, 0, 0.29)), Vector((-0.22, 0, 0.235)), Vector((-0.28, 0, 0.17)), Vector((-0.3, 0, 0.128))]
+    tubo(esp, 0.0165, X, "metal", 12); tubo([(0.158, 0, 0.535), (0.172, 0, 0.455)], 0.021, X, "metal", 12)
+    tubo([(-0.3, -0.2, 0.125), (-0.3, 0.2, 0.125)], 0.0095, HIERRO); [tubo([(-0.24, 0, 0.222), (-0.27, 0.09 * s, 0.17), (-0.3, 0.16 * s, 0.128)], 0.008, X) for s in (-1, 1)]
+    for s in (-1, 1): torno([(0, -0.012), (0.013, -0.01), (0.013, 0.01), (0, 0.012)], ZINC, "metal", 10).matrix_world = Matrix.Translation((-0.3, 0.205 * s, 0.125)) @ Matrix.Rotation(PI / 2, 4, "X")
+    # muelle del asiento y asiento de madera con forma
+    tubo([(-0.02, 0, 0.352), (-0.07, 0, 0.375), (-0.17, 0, 0.372), (-0.23, 0, 0.345), (-0.21, 0, 0.3)], 0.007, HIERRO)
+    o = rejilla(12, 10, lambda s, t: (-0.225 + s * 0.235, (t - 0.5) * 0.2 * (1 - 0.62 * max(0, s - 0.35) ** 1.3 / 0.57), 0.392 + 0.02 * max(0, 0.3 - s) * 3.3 - 0.012 * math.sin(PI * t) * (1 - s)), manchada(PINO, (0.09, 0.045, 0.025), 12), "mate", False, 0.2); mo = o.modifiers.new("s", "SOLIDIFY"); mo.thickness = 0.02; mo.offset = 1; aplica(o)
+    # escalón de atrás, donde otro niño iría de pie
+    caja((0.09, 0.26, 0.014), manchada(PINO, (0.07, 0.04, 0.02), 14), (-0.375, 0, 0.13), bis=0.005); [tubo([(-0.3, 0.09 * s, 0.125), (-0.4, 0.09 * s, 0.122)], 0.006, HIERRO) for s in (-1, 1)]
+@pieza
+def an_trici_manillar():
+    """Origen: el eje de la rueda de delante."""
+    X = manchada(ROJO, OXID, 13)
+    for s in (-1, 1): tubo([(0, 0.045 * s, 0), (-0.02, 0.045 * s, 0.1), (-0.05, 0.04 * s, 0.23), (-0.062, 0.012 * s, 0.255)], 0.0085, X)
+    tubo([(-0.06, 0, 0.25), (-0.098, 0, 0.415)], 0.0115, X); tubo([(-0.2, -0.185, 0.405), (-0.15, -0.17, 0.432), (-0.1, -0.07, 0.422), (-0.098, 0, 0.412), (-0.1, 0.07, 0.422), (-0.15, 0.17, 0.432), (-0.2, 0.185, 0.405)], 0.009, manchada(ZINC, OXID, 18))
+    col = [(0.25, 0.02, 0.015), (0.32, 0.29, 0.2), (0.05, 0.08, 0.11)]
+    for s in (-1, 1):
+        tubo([(-0.22, 0.192 * s, 0.394), (-0.148, 0.17 * s, 0.433)], 0.0145, (0.33, 0.3, 0.22), "mate", 10)
+        for i in range(7): l = R.uniform(0.1, 0.19); w = R.uniform(-0.02, 0.02); tubo([(-0.22, 0.192 * s, 0.394), (-0.25, 0.2 * s + w * 0.4, 0.38), (-0.268 + w, 0.205 * s + w, 0.394 - l * 0.55), (-0.27 + w * 2, 0.205 * s + w * 1.6, 0.394 - l)], 0.0022, col[i % 3], "mate", 4)
+    torno([(0.021, 0), (0.023, 0.005), (0.017, 0.018), (0.005, 0.024), (0, 0.024)], manchada((0.42, 0.33, 0.13), OXID, 30), "metal", 16).location = (-0.125, 0.115, 0.436); tubo([(-0.125, 0.115, 0.42), (-0.125, 0.115, 0.44)], 0.005, HIERRO)
+@pieza
+def an_pelota():
+    """Pelota de goma de rayas, vieja. Origen en el centro."""
+    n, m = 32, 20; vs = [(0.115 * math.sin(PI * j / m) * math.cos(TAU * i / n), 0.115 * math.sin(PI * j / m) * math.sin(TAU * i / n), 0.115 * math.cos(PI * j / m)) for j in range(m + 1) for i in range(n)]
+    me = bpy.data.meshes.new("b"); me.from_pydata(vs, [], [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(m) for i in range(n)]); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    def c(v):
+        h = v.z / 0.115; k = (0.3, 0.02, 0.015) if abs(h) < 0.24 or h > 0.9 or h < -0.9 else (0.42, 0.37, 0.26) if abs(h) < 0.42 else (0.03, 0.06, 0.13)
+        return manchada(k, (0.06, 0.04, 0.025), 16)(v)
+    alta(me, c, "mate", var=0.2)
 # ================================================================= exportar
 if __name__ == "__main__":
     os.makedirs(SAL, exist_ok=True); tot = 0
