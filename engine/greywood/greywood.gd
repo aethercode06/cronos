@@ -515,7 +515,8 @@ func _precargar() -> void:
 		lista.append("res://%s.glb" % String(p["m"]))
 	for h in cosas.get("hogar", []):
 		lista.append(GwLleno.H % String(h))
-	lista.append("res://zarek/modelos/damian.glb")
+	for f in ["damian", "arma_hacha", "arma_machete", "arma_motosierra"]:
+		lista.append("res://greywood/damian/%s.glb" % f)
 	lista.append("res://greywood/madre/madre.glb")
 	for r in lista:
 		if not vistas.has(r):
@@ -2775,7 +2776,7 @@ func _foto_partida(que: String) -> void:
 				player.global_position += player.global_transform.basis.z * 1.6
 				player.set_look(player.rotation.y, -0.35)
 				damian._cur = ""
-				damian._animar("dolor")
+				damian._animar("cepo")
 			for i in 3:
 				await get_tree().process_frame
 		"latas":
@@ -2860,7 +2861,7 @@ func _foto_partida(que: String) -> void:
 				cl._apagar_fuegos()
 				cl._madre_fuera()
 				cl._pon_damian(o0 - player.global_transform.basis.z * 1.7, y0 + PI + PI, "idle")
-				damian.model.position.y = -0.52
+				damian._animar("rodillas")
 			elif que == "mesa_final":
 				cl._apagar_fuegos()
 				cl._madre_fuera()
@@ -3879,7 +3880,7 @@ func _prueba_lugares() -> bool:
 		await espera.call(1.0)
 		if OS.get_environment("GW_VER_DORMIR") == "1":
 			print("  %s en %s hacia %s oyó %s ve %s tarea %s" % [GwDamian.S.keys()[damian.estado], damian.global_position, damian.objetivo, damian.visto, damian.le_ve, damian.tarea])
-	exige.call(ac.dormido and damian._t_fuera > 50.0 and damian.model.rotation.x < -1.3, "se queda dormido en la cocina (%.0f s)" % damian._t_fuera)
+	exige.call(ac.dormido and damian._t_fuera > 50.0 and damian.tumbado(), "se queda dormido en la cocina (%.0f s)" % damian._t_fuera)
 	ac._t_otra = 0.0
 	await poner.call(damian.global_position + Vector3(0.2, 0.05, 1.3))
 	exige.call(await usa.call("robar", ""), "dormido también se le roba")
@@ -4084,7 +4085,7 @@ func _prueba_defensa() -> bool:
 	trae.call("0", Vector3(-2.2, 0.85, 4.5), GwDamian.S.PERSIGUE)
 	damian.visto = player.global_position
 	t0 = await hasta.call(func(): return damian.fuera_modo == "caido" and damian.estado == GwDamian.S.FUERA, 20.0)
-	exige.call(inv.usados.get("aceite", 0) == 1 and damian.planta == "0" and damian.global_position.y < 1.1 and damian.model.rotation.x < -1.3, "resbala y rueda hasta abajo (%.1f s, y %.2f)" % [t0, damian.global_position.y])
+	exige.call(inv.usados.get("aceite", 0) == 1 and damian.planta == "0" and damian.global_position.y < 1.1 and damian.tumbado(), "resbala y rueda hasta abajo (%.1f s, y %.2f)" % [t0, damian.global_position.y])
 	# --- los bolsillos, mientras está en el suelo
 	poner.call(damian.global_position + Vector3(0.9, 0.05, 0.6), 0.0)
 	await espera.call(0.3)

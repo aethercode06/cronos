@@ -206,7 +206,7 @@ func _anda(p: Vector3, v: float, delta: float) -> bool:
 		return true
 	dm.global_position += d.normalized() * minf(d.length(), delta * v)
 	dm.rotation.y = lerp_angle(dm.rotation.y, atan2(d.x, d.z) + PI, minf(1.0, delta * 4.0))
-	dm._animar("walk", v / 1.55)
+	dm._andar(v)
 	dm.t_paso -= delta * v
 	if dm.t_paso <= 0.0:
 		dm.t_paso = 0.9
@@ -308,7 +308,7 @@ func _final_tick(delta: float) -> void:
 					_hito = 2
 					tf = 0.0
 					if dm:
-						create_tween().tween_property(dm.model, "position:y", -0.52, 1.2)
+						dm._animar("rodillas")
 					ZarekSonido.en(juego, "damian_resp", c + Vector3(0, 1.0, 0), 0.0, 20.0, 0.8)
 					juego.aviso("Se arrodilla. Apoya la frente en tus manos. Las tuyas le acarician el saco. Tú no se lo has pedido.")
 			elif _hito == 2 and tf > 6.5:
@@ -516,9 +516,11 @@ var _hacha_suelo: Node3D
 func _deja_hacha(p: Vector3) -> void:
 	if juego.damian:
 		juego.damian.con_hacha(false)
-	_hacha_suelo = partida.lugares._pon("zarek/armas/w_hacha_vieja", p, 0.5, 0.0)
-	if _hacha_suelo:
-		_hacha_suelo.rotation.x = -PI / 2
+	_hacha_suelo = Node3D.new()
+	juego.add_child(_hacha_suelo)
+	_hacha_suelo.add_child((load("res://greywood/damian/arma_hacha.glb") as PackedScene).instantiate())
+	_hacha_suelo.global_position = p + Vector3(0, 0.02, 0)
+	_hacha_suelo.rotation = Vector3(-PI / 2, 0.5, 0)
 
 func _coge_hacha() -> void:
 	if juego.damian:

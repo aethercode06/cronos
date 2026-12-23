@@ -1228,8 +1228,7 @@ func _pega_al_muneco(t: Dictionary, dm: GwDamian) -> void:
 		get_tree().create_timer(0.15 + 1.15 * i, false).timeout.connect(func():
 			if not is_instance_valid(n) or dm.estado != GwDamian.S.FUERA:
 				return
-			dm._cur = ""
-			dm._animar("attack", 1.3)
+			dm._golpea()
 			ZarekSonido.en(juego, "damian_hacha", t["p"] + Vector3(0, 1.2, 0), 2.0, 30.0)
 			ZarekSonido.en(juego, "impacto_madera", t["p"] + Vector3(0, 1.0, 0), 4.0, 36.0, 0.8)
 			create_tween().tween_property(n, "rotation:z", n.rotation.z + 0.12 * (1 if i % 2 == 0 else -1), 0.12))

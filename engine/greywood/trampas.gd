@@ -529,8 +529,12 @@ func _pisa_damian(t: Dictionary) -> void:
 	_quitar(t)
 	_salta(t["p"])
 	var n := _modelo("cepo")
-	dm.add_child(n)
-	n.position = Vector3(0.12, 0.02, 0.0)
+	juego.add_child(n)
+	n.global_position = t["nodo"].global_position if is_instance_valid(t["nodo"]) else (t["p"] as Vector3) + Vector3(0, 0.016, 0)
+	n.rotation.y = dm.rotation.y
+	# el pie izquierdo, dentro (en su cuerpo, que mira a −Z, va 14 cm a la izquierda y 24 por delante)
+	var pie := Basis(Vector3.UP, dm.rotation.y) * Vector3(-0.14, 0, -0.24)
+	create_tween().tween_property(dm, "global_position", Vector3(n.global_position.x - pie.x, dm.global_position.y, n.global_position.z - pie.z), 0.12)
 	get_tree().create_timer(8.0, false).timeout.connect(func():
 		if is_instance_valid(n):
 			n.queue_free())

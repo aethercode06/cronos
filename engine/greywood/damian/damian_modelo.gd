@@ -22,6 +22,38 @@ var viento := Vector3.ZERO
 var _mano: BoneAttachment3D
 var _nodo_arma: Node3D
 var _cr: Curve
+var mezcla_: Mezcla
+const NATURAL_MAX := 1.75          # más deprisa que esto, andar se ve a cámara rápida: pasa a trote
+
+## Pasar de una animación a otra: cada hueso gira por el camino corto desde como estaba. (La mezcla de Godot suma los giros respecto a la postura
+## de reposo y los faldones y los brazos daban la vuelta por fuera.)
+class Mezcla extends SkeletonModifier3D:
+	var _de: Array[Transform3D] = []
+	var _ult: Array[Transform3D] = []
+	var _t := 0.0
+	var _dura := 0.0
+	func empieza(dura: float) -> void:
+		var sk := get_skeleton()
+		if dura <= 0.0:
+			_dura = 0.0
+			return
+		_de.clear()
+		var a_medias := _t < _dura and _ult.size() == sk.get_bone_count()
+		for i in sk.get_bone_count():
+			_de.append(_ult[i] if a_medias else sk.get_bone_pose(i))
+		_t = 0.0
+		_dura = dura
+	func pasa(delta: float) -> void:
+		_t = minf(_t + delta, _dura)
+	func _process_modification() -> void:
+		if _dura <= 0.0 or _t >= _dura:
+			return
+		var sk := get_skeleton()
+		var k := smoothstep(0.0, 1.0, _t / _dura)
+		_ult.resize(_de.size())
+		for i in _de.size():
+			_ult[i] = _de[i].interpolate_with(sk.get_bone_pose(i), k)
+			sk.set_bone_pose(i, _ult[i])
 
 func _notification(q: int) -> void:
 	if q == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
@@ -39,6 +71,8 @@ func _ready() -> void:
 	for n: String in LAZO:
 		if anim.has_animation(n):
 			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	mezcla_ = Mezcla.new()
+	esqueleto.add_child(mezcla_)
 	_mano = BoneAttachment3D.new()
 	esqueleto.add_child(_mano)
 	_mano.bone_name = "arma_Right"
@@ -46,6 +80,8 @@ func _ready() -> void:
 
 ## Le pone en la mano «hacha», «machete» o «motosierra» ("" = las manos vacías).
 func toma(n: String) -> void:
+	if arma == n:
+		return
 	arma = n
 	if _nodo_arma:
 		_nodo_arma.queue_free()
@@ -57,13 +93,31 @@ func toma(n: String) -> void:
 
 ## Pone una animación; con la motosierra cambia sola a la de dos manos. v = metros por segundo a los que se mueve.
 func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
-	if arma == "motosierra":
-		n = CON_SIERRA.get(n, n)
+	n = nombre(n)
 	if not anim.has_animation(n):
 		return
 	anim.speed_scale = v / float(PASO[n]) if v > 0.0 and PASO.has(n) else 1.0
 	if anim.current_animation != n:
-		anim.play(n, mezcla)
+		mezcla_.empieza(mezcla)
+		anim.play(n, 0.0)
+
+func nombre(n: String) -> String:
+	return CON_SIERRA.get(n, n) if arma == "motosierra" else n
+
+## La misma animación otra vez desde el principio (o desde el segundo t), a la velocidad que se pida.
+func otra_vez(n: String, mezcla := 0.2, vel := 1.0, t := 0.0) -> void:
+	n = nombre(n)
+	if not anim.has_animation(n):
+		return
+	mezcla_.empieza(mezcla)
+	anim.stop(true)
+	anim.play(n, 0.0)
+	anim.seek(t, true)
+	anim.speed_scale = vel
+
+func dura(n: String) -> float:
+	n = nombre(n)
+	return anim.get_animation(n).length if anim.has_animation(n) else 1.0
 
 func _material(n: String) -> Material:
 	if n == "damian_pelo":
@@ -162,5 +216,6 @@ func _esfera(h: String, r: float, p: Vector3) -> void:
 	c.bone_name = esqueleto.get_bone_name(_hueso(h))
 	c.position_offset = esqueleto.get_bone_global_rest(_hueso(h)).affine_inverse() * p
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	mezcla_.pasa(d)
 	muelles.external_force = viento

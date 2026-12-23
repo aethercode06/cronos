@@ -195,9 +195,7 @@ func _damian_tick() -> void:
 	dm.global_position = q
 	dm.rotation.y = PI
 	dm._cur = ""
-	dm._animar("idle", 0.6)
-	dm.model.position.y = -0.52          # de rodillas: las piernas, dobladas bajo el delantal
-	dm.model.rotation.x = 0.2
+	dm._animar("rodillas")
 	for i in 3:
 		var l := Label3D.new()
 		l.text = "mamá"

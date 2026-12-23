@@ -501,6 +501,20 @@ func capturar() -> void:
 		juego.historia.salir()
 	if juego.fisica and juego.fisica.llevado:
 		juego.fisica.soltar(false)
+	t_vuelve = 999.0
+	_aviso_vuelve = true
+	if juego.damian and not prueba and juego.damian.puede_agarrar():
+		# te coge: la vista es suya
+		matando = true
+		juego.ui.visible = false
+		juego.touch.visible = false
+		await juego.damian.agarra(pl)
+		if not is_inside_tree():
+			return
+		_negro.color.a = 1.0
+		juego.ui.visible = true
+		juego.touch.visible = true
+		matando = false
 	ZarekSonido.en(juego, "damian_risa", pl.camera.global_position, 0.0, 12.0, 0.9)
 	var tw := create_tween()
 	tw.tween_property(_negro, "color:a", 1.0, 0.25)
@@ -525,6 +539,7 @@ func _despertar_taller() -> void:
 	inventos.cerrar_dibujo()
 	refugio.cerrar()
 	t_vuelve = [44.0, 33.0, 25.0][mini(capturas - 1, 2)]
+	_aviso_vuelve = false
 	if juego.damian:
 		juego.damian.descansar(t_vuelve)
 	var pu: Dictionary = juego.puertas.por_id("-1:6:-7.6") if juego.puertas else {}
@@ -1353,8 +1368,7 @@ func _tumba_tick(delta: float) -> void:
 		juego.aviso("Pone el dedo en la primera fecha. Luego en la segunda. Otra vez en la primera.")
 	if antes < 8.0 and _t_tumba >= 8.0:
 		create_tween().tween_property(dm, "global_position", TUMBA + Vector3(0, 0.06, 0.9), 1.4)
-		create_tween().tween_property(dm.model, "rotation:x", -PI * 0.5, 1.6)
-		create_tween().tween_property(dm.model, "position:y", 0.12, 1.6)
+		dm._animar("acostarse")
 		ZarekSonido.en(juego, "impacto_tela", dm.global_position, 0.0, 20.0, 0.6)
 		juego.aviso("Se tumba. No cabe. Encoge las piernas y espera.")
 	if _t_tumba > 11.0 and juego.player.global_position.distance_to(TUMBA) > 13.0:
