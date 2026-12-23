@@ -43,6 +43,20 @@ var TOMAS_CAZA := [
 	["TE ATRAPA", "atrapa", "machete", 3.4, [-0.6, 2.7, 1.5, 42.0], ""],
 	["TE ATRAPA (LO QUE VES TU)", "atrapa", "hacha", 3.6, "pov", ""],
 ]
+## Las de las trampas (DM_SOLO=trampas)
+var TOMAS_TRAMPAS := [
+	["RESBALA Y SE LEVANTA", "cae", "hacha", 6.6, [-1.35, 4.9, 1.35, 42.0, 0.16], "aceite"],
+	["RESBALA (DE FRENTE)", "cae", "machete", 6.6, [0.5, 4.6, 1.7, 42.0, 0.1], "aceite"],
+	["EN EL CEPO", "cepo", "machete", 5.2, [0.75, 3.2, 1.2, 42.0], "cepo"],
+	["EN EL CEPO (LO QUE VES TU)", "cepo", "hacha", 5.2, [0.12, 2.3, 1.55, 48.0], "cepo"],
+	["LA CORRIENTE", "chispa", "hacha", 4.0, [0.55, 3.3, 1.2, 42.0], "agua"],
+	["EL FLASH EN LOS OJOS", "ciego", "machete", 5.6, [-0.35, 3.2, 1.45, 42.0], "flash"],
+	["EL FLASH, DE LADO", "ciego", "hacha", 4.4, [1.2, 3.4, 1.25, 42.0], "flash"],
+	["COJEA", "cojo", "machete", 6.0, [0.55, 3.2, 1.15, 42.0], "sangre"],
+	["COJEA, DE LADO", "cojo", "hacha", 6.0, [-1.45, 3.3, 1.05, 42.0], "sangre"],
+]
+## Al acabar una, sigue con otra
+const SIGUE := {"cae": "levanta"}
 var TOMAS := [
 	["QUIETO", "quieto", "machete", 5.4, [0.35, 3.4, 1.35, 40.0]],
 	["CAMINA", "anda", "machete", 4.0, [0.3, 3.3, 1.15, 42.0]],
@@ -97,6 +111,8 @@ func _ready() -> void:
 		TOMAS = TOMAS_ARREGLOS
 	if OS.get_environment("DM_SOLO") == "caza":
 		TOMAS = TOMAS_CAZA
+	if OS.get_environment("DM_SOLO") == "trampas":
+		TOMAS = TOMAS_TRAMPAS
 	var claro := OS.get_environment("DM_CLARO") != ""
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
@@ -185,8 +201,8 @@ func _process(dt: float) -> void:
 	var n := d.anim.current_animation
 	if n == "":      # las que no son bucle: otra vez
 		if q.size() > 5:
-			d.haz("quieto", 0.5)
-			n = "quieto"
+			n = SIGUE.get(d.anim.assigned_animation, "quieto")
+			d.haz(n, 0.0 if n != "quieto" else 0.5)
 		else:
 			d.anim.play(d.anim.assigned_animation)
 			n = d.anim.assigned_animation
@@ -209,6 +225,13 @@ func _process(dt: float) -> void:
 	foco.look_at(d.position + Vector3(0, 1.05, 0))
 	if not q[4] is Array:
 		_pov(q[1])
+	if q.size() > 5 and q[5] == "agua":      # despacio: nada de destellos seguidos
+		_luz.light_energy = 2.4 + 0.9 * sin(t * 6.0) + 0.3 * sin(t * 11.0)
+	if q.size() > 5 and q[5] == "sangre":
+		for g: Node3D in _deco.get_children():
+			g.visible = d.position.z > g.position.z + 0.05
+	if q.size() > 5 and q[5] == "flash":      # un solo destello, el de la cámara
+		foco.light_energy = 4.6 + 26.0 * exp(-maxf(t - 0.10, 0.0) * 5.0) * float(t > 0.10)
 	var v := OS.get_environment("DM_VIDEO")
 	if v != "":      # sin parar el árbol: parado, la animación no avanza
 		ocupado = true
@@ -233,6 +256,24 @@ var _deco: Node3D
 var _hoja: Node3D
 var _negro: ColorRect
 var _peld := 0.0
+var _luz: OmniLight3D
+const d_pie := 0.14
+
+func _charco(p: Vector3, lado: float, c: Color) -> void:
+	var ch := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(lado, lado)
+	ch.mesh = qm
+	ch.rotation.x = -PI / 2
+	ch.position = p
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = GwTrampas._charco_tex()
+	m.albedo_color = c
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.06
+	m.metallic_specular = 0.9
+	ch.material_override = m
+	_deco.add_child(ch)
 
 func _pieza(ruta: String, pos: Vector3, giro := 0.0) -> Node3D:
 	var n: Node3D = (load(ruta) as PackedScene).instantiate()
@@ -282,6 +323,24 @@ func _monta(que: String, an: String) -> void:
 			for x in [-0.86, 0.32]:
 				_bloque(Vector3(0.12, 2.16, 0.22), Vector3(x, 1.08, z + 0.05), mad)
 			_bloque(Vector3(1.30, 0.12, 0.22), Vector3(-0.27, 2.17, z + 0.05), mad)
+		"aceite":
+			_charco(Vector3(0, 0.006, 0.25), 2.1, Color(0.10, 0.075, 0.03, 0.85))
+		"agua":
+			_charco(Vector3(0, 0.006, 0.1), 2.7, Color(0.05, 0.06, 0.065, 0.75))
+			_luz = OmniLight3D.new()
+			_deco.add_child(_luz)
+			_luz.position = Vector3(0.35, 0.25, 0.75)
+			_luz.light_color = Color(0.55, 0.75, 1.0)
+			_luz.omni_range = 4.0
+		"cepo":
+			var n := _pieza("res://zarek/objetos/s_cepo.glb", Vector3(d_pie, 0.0, 0.24))
+			for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+				m.material_override = _mat("res://greywood/texturas/pbr/Rust009", 2.0, Color(0.2, 0.18, 0.17))
+		"flash":
+			pass
+		"sangre":
+			for j in 18:
+				_charco(Vector3(0.16 + 0.07 * sin(j * 2.3), 0.005 + j * 0.0002, -0.5 + j * 0.19 + 0.07 * sin(j * 5.1)), 0.045 + 0.05 * absf(sin(j * 1.7)), Color(0.16, 0.012, 0.008, 0.95))
 		"escalera":
 			var e: Array = GwDamianModelo.ESCALONES[an]
 			d.position.y = 1.75 if an != "baja" else 3.0
