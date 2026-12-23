@@ -1,0 +1,149 @@
+"""Los brazos de Evan en numpy: agarres resueltos con la mano de verdad (la malla entera contra la forma del objeto: los dedos tocan y nada lo
+atraviesa) y brazos colocados delante de los ojos. Lo usan posar.py y animar.py.
+  e = Evan('/tmp/ev/b4.blend')
+  a = e.agarra(forma, toca={...}, …)         → Agarre: ángulos de los dedos y sitio del objeto en la mano (izquierda; el derecho es su espejo)
+  e.brazo(L, 'Left', R, t, …)                pone la muñeca donde haga falta con hombro, codo y giro del antebrazo naturales"""
+import bpy, sys, os, numpy as np
+from scipy.optimize import least_squares
+from scipy.spatial.transform import Rotation as Rt
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../mueve'))
+from mueve import N, rot, entre, ort
+V = np.array; M = 'mixamorig:'; DE = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']; rv = lambda v: Rt.from_rotvec(v).as_matrix(); g2 = np.radians
+OJOS = V([0, -.085, 1.665])          # los ojos en el cuerpo de pie (mira a −Y)
+# ================================================================================================= formas (distancia con signo, metros)
+def cilindro(r, a, b, eje=2):      # a lo largo de un eje, de a a b
+    def f(p):
+        t = p[..., eje]; o = [i for i in range(3) if i != eje]; d = np.hypot(p[..., o[0]], p[..., o[1]])-r; h = np.maximum(a-t, t-b); return np.minimum(np.maximum(d, h), 0)+np.hypot(np.maximum(d, 0), np.maximum(h, 0))
+    return f
+def caja(c, m, red=.002):
+    c, m = V(c), V(m)-red
+    def f(p): q = np.abs(p-c)-m; return np.linalg.norm(np.maximum(q, 0), axis=-1)+np.minimum(q.max(-1), 0)-red
+    return f
+def bola(c, r): c = V(c); return lambda p: np.linalg.norm(p-c, axis=-1)-r
+def une(*fs): return lambda p: np.min([f(p) for f in fs], 0)
+class Agarre: pass
+class Evan:
+    def __init__(s, f):
+        bpy.ops.wm.open_mainfile(filepath=f); s.rg = bpy.data.objects['Human.rig']; bs = list(s.rg.data.bones); s.n = [b.name for b in bs]; s.i = {n: k for k, n in enumerate(s.n)}; s.pa = V([s.i[b.parent.name] if b.parent else -1 for b in bs]); s.H = V([b.head_local[:] for b in bs]); s.T = V([b.tail_local[:] for b in bs]); s.R0 = V([ort(V(b.matrix_local.to_3x3())) for b in bs]); s.z = dict(np.load(f.replace('.blend', '.npz')))
+        s.orden = []; 
+        def baja(k): s.orden.append(k); [baja(j) for j in np.where(s.pa == k)[0]]
+        [baja(k) for k in np.where(s.pa < 0)[0]]
+        o = bpy.data.objects['brazo_izq']; n = len(o.data.vertices); s.P = V([v.co[:] for v in o.data.vertices]); s.Nv = V([v.normal[:] for v in o.data.vertices]); gi = {g.index: s.i[g.name] for g in o.vertex_groups}; s.W = np.zeros((n, len(s.n)))
+        for v in o.data.vertices:
+            for g in v.groups: s.W[v.index, gi[g.group]] = g.weight
+        L = 'Left'; h = s.b('LeftHand'); q = lambda x: s.H[s.b('LeftHand'+x)]; s.Y = N(q('Middle1')-s.H[h]); s.X = N((lambda v: v-s.Y*(v@s.Y))(q('Pinky1')-q('Index1'))); s.Z = np.cross(s.X, s.Y); s.Z *= np.sign(s.Z@V([s.z['una_'+d] for d in DE[:4]]).mean(0)); s.pal = -s.Z       # hacia dónde mira la palma
+        s.eje = {}
+        for d in DE:      # eje de doblar cada dedo: el de la uña de verdad
+            u = N(s.z['una_'+d]); v = N(q(d+'3')-q(d+'2')); s.eje[d] = N(np.cross(v, -(u-v*(u@v))))      # + = cerrar
+        s.th = N(q('Thumb2')-q('Thumb1')); ma = (s.W[:, [s.b('LeftHand')]+[s.b(f'LeftHand{d}{j}') for d in DE for j in (1, 2, 3)]].sum(1)+s.W[:, [s.b(f'LeftHand{d}{j}Medio') for d in DE for j in (1, 2, 3)]].sum(1)) > .5
+        rs = np.random.RandomState(1); s.sub = rs.permutation(np.where(ma)[0])[:1900]; s.yema = {}
+        for d in DE:
+            for j in (1, 2, 3):
+                a = q(f'{d}{j}'); b = q(f'{d}{j+1}') if j < 3 else s.T[s.b(f'LeftHand{d}3')]; ax = N(b-a); u = N(s.z['una_'+d]); u = N(u-ax*(u@ax)); t = (s.P-a)@ax/np.linalg.norm(b-a); w = s.W[:, s.b(f'LeftHand{d}{j}')]+s.W[:, s.b(f'LeftHand{d}{j}Medio')]
+                s.yema[d, j] = np.where((w > .5) & (s.Nv@u < -.55) & (t > (.2 if j < 3 else .15)) & (t < (.85 if j < 3 else .8)))[0]
+        t = (s.P-s.H[h])@s.Y/np.linalg.norm(q('Middle1')-s.H[h]); x = (s.P-s.H[h])@s.X; s.yema['palma'] = np.where((s.W[:, h] > .5) & (s.Nv@s.pal > .6) & (t > .62) & (t < 1.0))[0]
+        print('yemas', {str(k): len(v) for k, v in s.yema.items()})
+    def b(s, n): return s.i.get(M+n, s.i.get(n, -1))
+    # ------------------------------------------------------------------ la mano izquierda en su postura de reposo, con los dedos movidos
+    ORD = [(d, k) for d in DE[:4] for k in ('m', 's', 'p', 'd')]+[('Thumb', k) for k in ('a', 'b', 'c', 'm', 'i')]
+    NAT = dict(m=12, s=0, p=22, d=12)
+    def giros(s, x):
+        """ángulos (grados, en el orden ORD) → giro de cada hueso respecto a su reposo, en el mundo de la postura de reposo"""
+        R = {}; a = dict(zip(s.ORD, x))
+        for d in DE[:4]:
+            k = {'Index': -1., 'Middle': -.2, 'Ring': .6, 'Pinky': 1.}[d]; e = s.eje[d]; R[d, 1] = rv(s.pal*g2(-a[d, 's']))@rv(e*g2(a[d, 'm'])); R[d, 2] = rv(e*g2(a[d, 'p'])); R[d, 3] = rv(e*g2(a[d, 'd']))
+        e = s.eje['Thumb']; u = s.th; R['Thumb', 1] = rv(s.Y*g2(a['Thumb', 'a']))@rv(s.pal*g2(a['Thumb', 'b']))@rv(u*g2(a['Thumb', 'c'])); R['Thumb', 2] = rv(e*g2(a['Thumb', 'm'])); R['Thumb', 3] = rv(e*g2(a['Thumb', 'i'])); return R
+    def mano(s, x, idx):
+        """puntos idx de la mano con los dedos en x (la mano quieta en su sitio de reposo)"""
+        R = s.giros(x); I3 = np.eye(3); T = {}; p = s.P[idx]; W = s.W[idx]; r = np.zeros_like(p); tot = np.zeros(len(p))
+        for d in DE:
+            G, o = I3, V([0, 0, 0.])
+            for j in (1, 2, 3):
+                h = s.H[s.b(f'LeftHand{d}{j}')]; Gm = G@ort((I3+R[d, j])/2); Gn = G@R[d, j]; c = o+G@h
+                for nom, Q in ((f'LeftHand{d}{j}Medio', Gm), (f'LeftHand{d}{j}', Gn)):
+                    w = W[:, s.b(nom)]; k = w > 0
+                    if k.any(): r[k] += w[k, None]*((p[k]-h)@Q.T+c); tot[k] += w[k]
+                G, o = Gn, c-Gn@h
+        return r+(1-tot)[:, None]*p
+    def agarra(s, forma, sitio, toca, nat, libre=(.02, .22), evita=(), peso=None, ver=None, hunde=.0008, vueltas=2, cierra=True):
+        """forma: distancia con signo en los ejes del objeto; sitio = (R, t) de partida del objeto en la mano (ejes X meñique, Y dedos, Z dorso, origen
+        el nudillo del medio); toca = lista de (dedo, falange) o 'palma'; nat = postura de partida {dedo: (m, s, p, d)}, Thumb: (a, b, c, m, i)"""
+        A = np.stack([s.X, s.Y, s.Z], 1); o0 = s.H[s.b('LeftHandMiddle1')]; x0 = V([v for d in DE for v in nat[d]], float); R0, t0 = V(sitio[0], float), V(sitio[1], float); idx = s.sub; ye = [s.yema[k] for k in toca]; na = len(x0)
+        lo = V([-12, -14, 0, 0]*4+[-45, -45, -40, -20, -15.]); hi = V([92, 14, 108, 72]*4+[60, 45, 40, 60, 80.]); lo = np.minimum(lo, x0-1); hi = np.maximum(hi, x0+1); pw = V([1/16., 1/3.5, 1/16., 1/12.]*4+[1/16., 1/16., 1/14., 1/16., 1/16.])
+        def obj(q): return R0@rv(q[na:na+3]), t0+q[na+3:]
+        todos = np.concatenate([idx]+ye); co = np.cumsum([len(idx)]+[len(y) for y in ye])
+        def d_(q):
+            R, t = obj(q); p = (s.mano(q[:na], todos)-o0)@A; return forma((p-t)@R)
+        def res(q):
+            d = d_(q); r = [np.minimum(d[:len(idx)]+hunde*1.5, 0)*900]
+            for i in range(len(ye)): y = d[co[i]:co[i+1]]; w = np.exp(-(y-y.min())/.0012); r.append([((w*y).sum()/w.sum()+hunde)*(650 if toca[i] != 'palma' else 350)*(1 if peso is None else peso.get(toca[i], 1))])
+            x = q[:na]; a = dict(zip(s.ORD, x)); r += [(x-x0)*pw*.55, [(a[f, 'd']-.62*a[f, 'p'])/11. for f in DE[:4]], [(a[DE[i], 'm']-a[DE[i+1], 'm'])/22. for i in range(3)], [(a[DE[i], 'p']-a[DE[i+1], 'p'])/26. for i in range(3)], q[na:na+3]/libre[1]*1.2, q[na+3:]/libre[0]*1.2]; return np.concatenate([np.ravel(v) for v in r])
+        # primero se cierra falange a falange hasta tocar, con el objeto quieto; luego se afina todo a la vez
+        if cierra:
+            x = x0.copy(); x[:16] = np.minimum(x[:16], V([20, 0, 5, 3]*4)); at = lambda k, x_: float(forma((s.mano(x_, s.yema[k])-o0-A@t0)@(A@R0)).min())
+            for i, d in enumerate(DE[:4]):
+                x[4*i+1] = x0[4*i+1]
+                for j, (g, ks) in enumerate(((0, 1), (2, 2), (3, 3))):
+                    if not any(at((d, z_), x) < 0 for z_ in range(ks, 4)):
+                        for g_ in np.arange(x[4*i+g], hi[4*i+g], 3.):
+                            x[4*i+g] = g_
+                            if any(at((d, z_), x) < .0002 for z_ in range(ks, 4)): break
+                        else: x[4*i+g] = x0[4*i+g]
+            x0 = np.where(np.arange(na) < 16, .75*x+.25*x0, x0)
+        q = np.concatenate([x0, np.zeros(6)]); L_ = np.concatenate([lo, [-1.2]*3, [-.06]*3]); H_ = np.concatenate([hi, [1.2]*3, [.06]*3])
+        for v in range(vueltas): q = least_squares(res, q, bounds=(L_, H_), diff_step=1e-3 if v else 4e-3, x_scale=np.concatenate([np.full(na, 12.), np.full(3, .15), np.full(3, .008)]), max_nfev=60).x
+        d = d_(q); a = Agarre(); a.x = q[:na]; a.R, a.t = obj(q); a.toca = {str(k): round(float(d[co[i]:co[i+1]].min()*1000), 1) for i, k in enumerate(toca)}; a.entra = float(-min(0, d.min())*1000); print('AGARRE', ver or '', 'mm a la yema', a.toca, '· entra %.1f mm' % a.entra); print('   ', {d_: a.x[4*i:4*i+4].round().astype(int).tolist() if d_ != 'Thumb' else a.x[16:].round().astype(int).tolist() for i, d_ in enumerate(DE)}); return a
+    # ------------------------------------------------------------------ el esqueleto entero
+    def reposo(s, F): return np.broadcast_to(np.eye(3), (F, len(s.n), 3, 3)).copy()          # L[f, k]: giro del hueso respecto al padre, en ejes propios
+    def fk(s, L, hombro=None):
+        F = len(L); G = np.zeros_like(L); X = np.zeros((F, len(s.n), 3))
+        for k in s.orden:
+            q = s.pa[k]
+            if q < 0: G[:, k] = s.R0[k]@L[:, k]; X[:, k] = s.H[k]
+            else: B = G[:, q]@s.R0[q].T; G[:, k] = B@s.R0[k]@L[:, k]; X[:, k] = X[:, q]+B@(s.H[k]-s.H[q])
+        return G, X
+    def _pon(s, L, k, D, G):      # D: giro en el mundo respecto al reposo
+        q = s.pa[k]; L[:, k] = np.swapaxes(G[:, q]@(s.R0[q].T@s.R0[k]), 1, 2)@(D@s.R0[k])
+    E = np.diag([-1., 1, 1])
+    def dedos(s, L, lado, x):
+        """x: (F, 21) o (21,) ángulos"""
+        x = np.broadcast_to(np.asarray(x, float), (len(L), len(s.ORD))); un = {}
+        for f in range(len(L)):
+            ky = x[f].tobytes()
+            if ky not in un: un[ky] = s.giros(x[f])
+            for (d, j), R in un[ky].items():
+                if lado == 'Right': R = s.E@R@s.E
+                k, m = s.b(f'{lado}Hand{d}{j}'), s.b(f'{lado}Hand{d}{j}Medio'); L[f, k] = s.R0[k].T@R@s.R0[k]; L[f, m] = s.R0[m].T@ort((np.eye(3)+R)/2)@s.R0[m]
+    def marco(s, lado):
+        A = np.stack([s.X, s.Y, s.Z], 1); return (s.E@A if lado == 'Right' else A), s.H[s.b(lado+'HandMiddle1')]          # la columna X ya es la del espejo
+    def objeto_en_mano(s, a, lado):
+        """sitio del objeto respecto a la mano en reposo (mundo)"""
+        A, o = s.marco(lado); return A@a.R@(np.diag([-1., 1, 1]) if lado == 'Right' else np.eye(3)), o+A@a.t
+    def brazo(s, L, lado, Rm, tm, codo=(.55, .25, -.8), avanza=0.):
+        """Rm, tm (F,…): giro (respecto al reposo) y sitio de la muñeca en el mundo; codo = hacia dónde cae el codo. Devuelve cuánto dobla la muñeca"""
+        F = len(L); Rm = np.broadcast_to(Rm, (F, 3, 3)); tm = np.broadcast_to(tm, (F, 3)); z = 1. if lado == 'Left' else -1.; a, b, h = (s.b(lado+q) for q in ('Arm', 'ForeArm', 'Hand')); c0 = s.b(lado+'Shoulder')
+        G, X = s.fk(L); l1 = np.linalg.norm(s.H[b]-s.H[a]); l2 = np.linalg.norm(s.H[h]-s.H[b]); A = X[:, a]+np.broadcast_to(avanza, (F, 3) if np.ndim(avanza) else (F, 3)); v = tm-A; d = np.linalg.norm(v, axis=1)
+        # el hombro acompaña si no llega (la clavícula se mueve hasta 9 cm)
+        fa = np.maximum(d-(l1+l2)*.985, 0); A = A+N(v)*fa[:, None]; s.falta = float(fa.max()); v = tm-A; d = np.clip(np.linalg.norm(v, axis=1), abs(l1-l2)+.02, (l1+l2)*.99); u = N(v); po = np.broadcast_to(V(codo, float)*[z, 1, 1], (F, 3)); w = N(po-(po*u).sum(1)[:, None]*u); ca = np.clip((l1*l1+d*d-l2*l2)/(2*l1*d), -1, 1); nB = A+u*(l1*ca)[:, None]+w*(l1*np.sqrt(1-ca*ca))[:, None]; s.hombro = getattr(s, 'hombro', {}); s.hombro[lado] = A-X[:, a]
+        e1, e2 = s.H[b]-s.H[a], s.H[h]-s.H[b]; D1 = entre(np.broadcast_to(e1, (F, 3)), nB-A); D2 = entre(np.einsum('fij,j->fi', D1, e2), tm-nB)@D1
+        # el giro de la mano: lo que gira alrededor del antebrazo lo hacen el antebrazo (los dos huesos Twist) y, si pasa de lo cómodo, el brazo
+        f = N(tm-nB); Q = Rm@np.swapaxes(D2, 1, 2); w_ = np.stack([Q[:, 2, 1]-Q[:, 1, 2], Q[:, 0, 2]-Q[:, 2, 0], Q[:, 1, 0]-Q[:, 0, 1]], 1); qw = np.sqrt(np.maximum(1e-9, 1+np.trace(Q, axis1=1, axis2=2)))/2; tw = 2*np.arctan2((w_/(4*qw[:, None])*f).sum(1), qw); tw = (tw+np.pi) % (2*np.pi)-np.pi
+        t1, t2, me, mh = (s.b(lado+q) for q in ('ForeArmTwist1', 'ForeArmTwist2', 'ForeArmMedio', 'HandMedio')); I3 = np.broadcast_to(np.eye(3), (F, 3, 3))
+        L[:, a] = np.eye(3); G, _ = s.fk(L); s._pon(L, a, D1, G); G, _ = s.fk(L); s._pon(L, b, D2, G); s._pon(L, me, ort((D1+D2)/2), G); G, _ = s.fk(L); s._pon(L, t1, rot(f, tw*.45)@D2, G); s._pon(L, t2, rot(f, tw*.92)@D2, G); s._pon(L, h, Rm, G); D3 = rot(f, tw)@D2; s._pon(L, mh, ort((rot(f, tw*.92)@D2+Rm)/2), G)
+        dob = np.degrees(np.arccos(np.clip((np.trace(np.swapaxes(D3, 1, 2)@Rm, axis1=1, axis2=2)-1)/2, -1, 1))); return dob, np.degrees(tw)
+    # ------------------------------------------------------------------ colocar: el objeto donde se ve, y la mano y el brazo detrás
+    def ojo(s, p): p = V(p, float); return OJOS+np.stack([-p[..., 0], p[..., 2], p[..., 1]], -1)          # de la cámara (derecha, arriba, −delante) al cuerpo
+    def dir(s, d): d = V(d, float); return np.stack([-d[..., 0], d[..., 2], d[..., 1]], -1)
+    def pega(s, a, lado, Ro, to):
+        """giro y sitio de la muñeca para que el objeto quede en (Ro, to)"""
+        R, t = s.objeto_en_mano(a, lado); h = s.H[s.b(lado+'Hand')]; Rm = Ro@R.T; return Rm, to+np.einsum('...ij,j->...i', Rm, h-t)
+    def comodo(s, a, lado, p, d, codo=(.5, .3, -.8), pref=None, arriba=None, paso=6, ancla=None, wt=.10, sesgo=0.):
+        """objeto con su eje Z hacia d y el punto p (cámara); prueba todos los giros alrededor de Z y se queda con el más cómodo para la muñeca"""
+        z = N(s.dir(d)); q = N(np.cross(z, [0, 0, 1.] if abs(z[2]) < .9 else [0, 1., 0])); B0 = np.stack([q, np.cross(z, q), z], 1); m = None; A = np.radians(np.arange(0, 360, paso)); Rs = V([B0@rot([0, 0, 1.], x)[0] for x in A]); to = s.ojo(p); L = s.reposo(len(A)); Rm, tm = s.pega(a, lado, Rs, np.broadcast_to(to, (len(A), 3))); dob, tw = s.brazo(L, lado, Rm, tm, codo); c = dob+wt*np.abs(tw-sesgo)+(0 if pref is None else 30*(1-Rs[:, :, 1]@N(s.dir(pref)))); i = int(c.argmin()); print(f'   {lado}: giro {np.degrees(A[i]):.0f}° muñeca {dob[i]:.0f}° antebrazo {tw[i]:.0f}° le falta {s.falta*100:.1f} cm'); return Rs[i], to, Rm[i], tm[i]
+    def al_blender(s, L, f=0):
+        from mathutils import Matrix, Vector
+        G, X = s.fk(L)
+        for k, n in enumerate(s.n):
+            m = np.eye(4); m[:3, :3] = L[f, k]
+            if n.endswith('Arm') and n[len(M):] in ('LeftArm', 'RightArm') and hasattr(s, 'hombro') and n[len(M):-3] in s.hombro: q = s.pa[k]; m[:3, 3] = (G[f, q]@s.R0[q].T@s.R0[k]).T@s.hombro[n[len(M):-3]][min(f, len(s.hombro[n[len(M):-3]])-1)]
+            s.rg.pose.bones[n].matrix_basis = Matrix(m.tolist())
