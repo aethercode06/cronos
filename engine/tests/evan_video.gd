@@ -34,6 +34,8 @@ func _process(delta: float) -> void:
 		pl.set_look(_mira.x, _mira.y)
 	ev.exposicion = gw.env.tonemap_exposure
 	ev.tick(delta, pl)
+	gw._fps[0] = 0.0      # la calidad automática mide el reloj de los fotogramas y la bajaría sola
+	gw._fps[1] = 0
 	get_viewport().scaling_3d_scale = 1.0
 	gw.evan.mano.raiz.visible = false
 	var l := ev.luz_linterna()
