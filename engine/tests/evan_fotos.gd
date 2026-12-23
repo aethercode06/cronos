@@ -54,7 +54,7 @@ func _ready() -> void:
 			l.queue_free()
 	ev = GwEvanBrazos.new()
 	pl.camera.add_child(ev)
-	get_viewport().msaa_3d = Viewport.MSAA_4X
+	get_viewport().msaa_3d = Viewport.MSAA_4X if OS.get_environment("EV_MSAA") != "0" else Viewport.MSAA_DISABLED
 	if has_method("_tras"):      # evan_video.gd
 		await call("_tras")
 		return

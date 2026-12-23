@@ -32,7 +32,9 @@ func _process(delta: float) -> void:
 		_mira.x = lerp_angle(_mira.x, m.x, 1.0 - exp(-delta * 3.2))
 		_mira.y = lerpf(_mira.y, m.y, 1.0 - exp(-delta * 3.0))
 		pl.set_look(_mira.x, _mira.y)
+	ev.exposicion = gw.env.tonemap_exposure
 	ev.tick(delta, pl)
+	get_viewport().scaling_3d_scale = 1.0
 	gw.evan.mano.raiz.visible = false
 	var l := ev.luz_linterna()
 	gw.evan.flash_node.global_transform = l

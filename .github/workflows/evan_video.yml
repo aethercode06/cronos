@@ -60,6 +60,6 @@ jobs:
           X="${{ matrix.trozo }}"; T=${X%%:*}; P=${X##*:}; I=${P%%/*}
           case $T in camino*) ;; *) export GW_SIN_IMPOSTORES=1;; esac
           mkdir -p out/f
-          EV_PASO=${{ inputs.paso }} EV_TOMA=$T EV_PARTE=$P EV_VIDEO=$PWD/out/f timeout 17000 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver opengl3 --resolution ${{ inputs.tam }} --fixed-fps 30 res://tests/evan_video.tscn > out/f/log.txt 2>&1 || true
+          ZAREK_MOVIL=1 EV_MSAA=0 EV_PASO=${{ inputs.paso }} EV_TOMA=$T EV_PARTE=$P EV_VIDEO=$PWD/out/f timeout 17000 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver opengl3 --resolution ${{ inputs.tam }} --fixed-fps 30 res://tests/evan_video.tscn > out/f/log.txt 2>&1 || true
           grep "^EVAN\|SCRIPT\|CORTE" out/f/log.txt | tail -40
           tar -cf out/evan_${T}_$I.tar -C out/f . && gh release upload gw-trailer out/evan_${T}_$I.tar --clobber
