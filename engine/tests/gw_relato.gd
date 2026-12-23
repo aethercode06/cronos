@@ -29,6 +29,10 @@ func _ready() -> void:
 	pa.dif = 1
 	pa._empezar("relato")
 	print("RE empieza")
+	if OS.get_environment("RE_VER") != "":
+		await _ver(OS.get_environment("RE_VER"))
+		get_tree().quit()
+		return
 	await _parte1()
 	await _parte2()
 	print("RELATO %s" % ("OK" if mal == 0 else "MAL %d" % mal))
@@ -171,3 +175,38 @@ func _parte2() -> void:
 		await espera(func(): return false, 3.0)
 	dice(re.fase == GwRelato.F.ROTA, "la hoja se parte")
 	await foto("rota")
+
+
+## RE_VER="nombre|fase|x,y,z|mx,my,mz[|codigo];…": fotos sueltas en un momento de la historia (la linterna encendida). El
+## código es una expresión con `re`, `pa`, `gw`, `pl` (p. ej. re.ojos.lista[0].k = …).
+func _ver(que: String) -> void:
+	for i in 30:
+		await get_tree().process_frame
+	gw.historia.salir_escondite() if gw.historia.has_method("salir_escondite") else null
+	gw.historia.escondido = {}
+	gw.historia._rendija.visible = false
+	pl.altura_fija = false
+	pl.frozen = false
+	pl._shape.disabled = false
+	gw.damian.set_meta("no_ve", true)
+	gw.damian.escena = false
+	for l in que.split(";", false):
+		var a := l.split("|")
+		re.aplicar({"fase": int(a[1]), "radio": true, "bateria": 100.0, "hechos": {"olla": true, "mesa": true, "tomas": true, "ojos": true, "titulo1": true}})
+		pa._negro.color.a = 0.0
+		pa.sin_linterna = false
+		gw.flash.visible = true
+		var v := a[2].split_floats(",")
+		var m := a[3].split_floats(",")
+		pl.global_position = Vector3(v[0], v[1], v[2])
+		if a.size() > 4 and a[4] != "":
+			var e := Expression.new()
+			if e.parse(a[4], ["re", "pa", "gw", "pl"]) == OK:
+				e.execute([re, pa, gw, pl], self)
+			else:
+				print("RE expresión mala: ", e.get_error_text())
+		for i in 50:
+			mira(Vector3(m[0], m[1], m[2]))
+			await get_tree().process_frame
+		await foto(a[0])
+		print("RE foto %s" % a[0])

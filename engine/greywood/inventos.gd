@@ -22,7 +22,7 @@ const PIEZAS := {
 	"vela": {"m": "res://zarek/objetos/s_vela.glb", "alto": 0.2, "n": "vela", "txt": "COGER LA VELA", "salas": ["Comedor", "Biblioteca"], "donde": "el comedor o la biblioteca"},
 	"manta": {"m": "res://greywood/hogar/sabanas_dobladas.glb", "alto": 0.0, "n": "manta", "txt": "COGER LA MANTA", "salas": ["Lavadero", "Dormitorio", "Vestidor", "Habitación de los padres"], "donde": "los dormitorios o el lavadero"},
 	"pastillas": {"m": "res://greywood/hogar/pastillas.glb", "alto": 0.0, "n": "pastillas para dormir", "txt": "COGER LAS PASTILLAS", "salas": ["Baño de los padres", "Baño principal"], "donde": "los baños de la segunda planta"},
-	"tela": {"m": "res://zarek/objetos/s_trapo.glb", "alto": 0.0, "n": "trapo", "txt": "COGER EL TRAPO", "salas": ["Cocina", "Lavadero", "Baño principal", "Taller de Damian", "Antecocina", "Dormitorio de invitados"], "donde": "la cocina, el lavadero o los baños"},
+	"tela": {"m": "res://greywood/hogar/trapo.glb", "alto": 0.0, "n": "trapo", "txt": "COGER EL TRAPO", "salas": ["Cocina", "Lavadero", "Baño principal", "Taller de Damian", "Antecocina", "Dormitorio de invitados"], "donde": "la cocina, el lavadero o los baños"},
 	"pilas": {"m": "res://zarek/objetos/s_pila.glb", "alto": 0.0, "n": "pilas", "txt": "COGER LAS PILAS", "salas": ["Oficina del padre", "Almacén", "Dormitorio", "Zona de mantenimiento", "Archivo"], "donde": "los escritorios y los almacenes"},
 	"gasolina": {"m": "res://zarek/objetos/s_gasolina.glb", "alto": 0.33, "n": "gasolina", "txt": "COGER LA GASOLINA", "salas": [], "donde": "donde haya coches o máquinas"},
 	"coctel": {"m": "res://zarek/objetos/s_botella.glb", "alto": 0.26, "n": "botella de fuego", "txt": "", "salas": [], "donde": "el banco de tu refugio"},

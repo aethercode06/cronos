@@ -82,6 +82,8 @@ func montar() -> void:
 	h.objetos.clear()
 	h.puntos.clear()
 	h.ver_chistes(false)
+	h.escondites.append({"t": "Detrás de los bidones", "s": "", "pos": Vector3(6.55, -2.6, -1.9), "tipo": "agachado", "ext": false})
+	h.escondites.append({"t": "Bajo la mesa", "s": "", "pos": Vector3(8.4, 0.8, 5.6), "tipo": "cama", "ext": false})
 	if juego.get("_figura") != null and juego._figura:
 		juego._figura.visible = false
 		juego._luz_figura.visible = false
@@ -138,6 +140,7 @@ func _poner_cosas() -> void:
 	_mochila = _pon("greywood/objetos/o_mochila", MOCHILA, 2.4)
 	_pon("zarek/objetos/s_telefono", TELEFONO + Vector3(0, 0.0, 0), -PI / 2)
 	_segueta = _pon("greywood/hogar/segueta", MESA_SEG, 0.7, Vector3(PI / 2, 0, 0))
+	_poner_tomas()
 	_gasolina = _pon("zarek/objetos/s_gasolina", GASOLINA, 0.4)
 	# las herramientas de Tomás, delante de la puerta, y lo que se llevaron a rastras de allí
 	_pon("zarek/objetos/s_martillo_clavos", Vector3(0.35, 0.82, 8.1), 1.1)
@@ -429,6 +432,7 @@ func tick(delta: float) -> void:
 				_a(F.RADIO)
 		F.TALLER:
 			_tomas_tick(delta, p)
+	_tomas_vive(delta, p)
 	_madre_arriba(delta, p)
 
 ## La radio de Inés: tres toques, silencio, tres toques. Suena de verdad en la que lleva Evan, bajito.
@@ -629,6 +633,65 @@ func _vuelve_damian() -> void:
 			juego.aviso("Arriba se ha abierto una puerta. Baja."))
 
 # ================================================================================================== Tomás
+## Colgado del gancho por la espalda de la camisa, con los pies a un palmo del suelo. Gira muy despacio, gotea y la
+## cadena cruje: se le oye antes de verlo.
+var _t_giro := 0.0
+var _t_gotea := 1.0
+func _poner_tomas() -> void:
+	_tomas = Node3D.new()
+	_tomas.name = "Tomas"
+	add_child(_tomas)
+	_tomas.global_position = GANCHO + Vector3(0, 1.82, 0)
+	var techo := -2.6 + 3.05
+	var hi := juego.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(GANCHO + Vector3(0, 1.8, 0), GANCHO + Vector3(0, 4.0, 0), 1))
+	if not hi.is_empty():
+		techo = float(hi["position"].y)
+	var c := _pon("greywood/amigos/tomas", _tomas.global_position, 0.0, Vector3.ZERO, _tomas)
+	_enfria(c)
+	_pon("zarek/kit/gancho_s", _tomas.global_position + Vector3(0, 0.05, -0.02), PI / 2, Vector3.ZERO, _tomas)
+	# la cadena, eslabón a eslabón, hasta la viga
+	var y: float = _tomas.global_position.y + 0.17
+	var k := 0
+	while y < techo:
+		var e := _pon("greywood/hogar/eslabon", Vector3(GANCHO.x, y, GANCHO.z - 0.02), PI / 2 * (k % 2), Vector3.ZERO, _tomas)
+		if e:
+			e.scale = Vector3.ONE * 0.9
+		y += 0.058
+		k += 1
+	var ra: GwRastros = juego.rastros
+	if ra:
+		ra._suelo("-1", "sangre_charco_3", GANCHO.x, GANCHO.z, 1.5, 1.5, 0.4, GwRastros.FRESCA)
+		ra._suelo("-1", "sangre_salpicadura_1", GANCHO.x + 0.3, GANCHO.z + 0.2, 1.7, 1.7, 1.4, GwRastros.FRESCA)
+		ra._rastro("-1", [Vector2(6.6, -7.3), Vector2(7.6, -5.6), Vector2(GANCHO.x, GANCHO.z)], GwRastros.FRESCA)
+		ra._cerrar_grupos()
+
+## Los cuerpos: sin brillo de más, con sombra y sin desaparecer a lo lejos.
+func _enfria(n: Node3D) -> void:
+	if n == null:
+		return
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var g := mi as MeshInstance3D
+		g.ignore_occlusion_culling = true
+		g.lod_bias = 2.0
+		for i in g.mesh.get_surface_count():
+			var m := g.mesh.surface_get_material(i) as BaseMaterial3D
+			if m:
+				m.metallic_specular = 0.35
+				m.albedo_color = Color(0.4, 0.385, 0.375) if "body" in m.resource_name or "piel" in m.resource_name else Color(0.52, 0.5, 0.48)
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED if "hair" in m.resource_name or "long" in m.resource_name or "short" in m.resource_name or "pony" in m.resource_name else m.cull_mode
+
+func _tomas_vive(delta: float, p: Vector3) -> void:
+	if _tomas == null or p.y > -0.6 or p.distance_to(GANCHO) > 14.0:
+		return
+	_t_giro += delta
+	_tomas.rotation = Vector3(sin(_t_giro * 0.83) * 0.012, 0.5 + sin(_t_giro * 0.21) * 0.75, sin(_t_giro * 0.71 + 1.0) * 0.014)
+	_t_gotea -= delta
+	if _t_gotea <= 0.0:
+		_t_gotea = _rng.randf_range(0.9, 3.4)
+		ZarekSonido.en(juego, "goteo", GANCHO, -4.0, 9.0, _rng.randf_range(0.8, 1.0))
+		if _rng.randf() < 0.22:
+			ZarekSonido.en(juego, "gw_cuerda", GANCHO + Vector3(0, 2.6, 0), -2.0, 11.0, 0.7)
+
 var _t_tomas := -1.0
 func _tomas_tick(delta: float, p: Vector3) -> void:
 	if hechos.has("tomas"):
