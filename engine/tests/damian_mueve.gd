@@ -75,7 +75,9 @@ func _ready() -> void:
 	foco.light_energy = 7.0
 	foco.light_color = Color(1, 0.94, 0.86)
 	foco.shadow_enabled = true
-	foco.shadow_bias = 0.05
+	foco.shadow_bias = 0.1
+	foco.shadow_normal_bias = 3.0
+	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(foco)
 	for x in [-1.0, 1.0]:
 		var l := SpotLight3D.new()

@@ -44,7 +44,7 @@ def respira(c, veces, fuerza=1.):
     n = len(c); r = onda(n, veces)*fuerza; c.gira('Spine1', 'x', -1.3*r); c.gira('Spine2', 'x', -2.0*r); c.gira('Neck', 'x', 1.6*r)
     for s in SG: c.gira(s+'Shoulder', 'y', SG[s]*-2.6*r); c.gira(s+'Arm', 'y', SG[s]*1.6*r)
     return c
-PUNO = {'Index': .72, 'Middle': .78, 'Ring': .80, 'Pinky': .82}
+PUNO = {'Index': .92, 'Middle': .97, 'Ring': .99, 'Pinky': 1.0}
 def puno(c, s, k=1., pul=.75): return c.dedos(s, {d: v*k for d, v in PUNO.items()} | {'Thumb': pul*k}, 0)
 def suelta(c, s, f=.32, fase=0.): n = len(c); return c.dedos(s, {'Index': f*.75+onda(n, 1, fase, .02), 'Middle': f, 'Ring': f*1.15, 'Pinky': f*1.25, 'Thumb': f*.8}, 4)
 def fr_arma(s):
@@ -83,23 +83,23 @@ def pano(c, pref, SC, lazo, gordo, g=(0, 0, -9.8)):
         j = k*SC; j0, j1 = max(j-1, 0), min(j+1, nc-1); X0 = X[:, hk]+np.einsum('fij,j->fi', Bh, J[k, 0]-p.H[hk]); Bp = Bh
         for b in range(NB): l0, l1 = b*SR, (b+1)*SR; tg = lambda Z: (Z[..., l0:l1+1, j1, :]-Z[..., l0:l1+1, j0, :]).mean(-2); d0 = J[k, b+1]-J[k, b]; i = p.b(f'{pref}_{k}_{b+1}'); M0 = marco(d0[None], tg(rep)[None])[0]; d = Y[:, l1, j]-X0; Bn = marco(d, tg(Y))@M0.T; c.L[:, i] = p.R0[i].T@np.swapaxes(Bp, 1, 2)@Bn@p.R0[i]; X0 = X0+N(d)*np.linalg.norm(d0); Bp = Bn
     return c
-def ropa(c, lazo): pano(c, 'delan', 6, lazo, .0); return pano(c, 'falda', 3, lazo, .022)
+def ropa(c, lazo): pano(c, 'delan', 5, lazo, .0); return pano(c, 'falda', 3, lazo, .022)
 # ================================================================================================= de pie
 def postura(n, dx=.02, dy=(.06, -.07)):
     """plantado: los pies separados, el peso en una pierna, la cabeza algo hundida entre los hombros"""
     c = p.quieto(n); c.gira('Hips', 'x', 2); c.gira('Spine', 'x', 3); c.gira('Spine1', 'x', 5); c.gira('Spine2', 'x', 6); c.h[:, 2] -= .022
     for s, y in zip(SG, dy): c.ik(s, 'pie', V([PIE[s][0]+SG[s]*dx, PIE[s][1]+y, ZP]), 1., polo=V([SG[s]*.45, -1., 0])); c.gira(s+'Foot', [0, 0, 1.], SG[s]*8)
     return c
-def brazo(c, s, lado, ade, dob=.09, giro=(-.75, .35, 0)):
+def brazo(c, s, lado, ade, dob=.09, giro=(-.75, .35, 0), atras=-.10):
     """brazo que cuelga pesado: lado y adelante, en metros, de la mano respecto al hombro"""
     G, X = c.fk(); H_ = X[:, p.b(s+'Arm')]; n = len(c); L = np.linalg.norm(p.H[p.b(s+'ForeArm')]-p.H[p.b(s+'Arm')])+np.linalg.norm(p.H[p.b(s+'Hand')]-p.H[p.b(s+'ForeArm')]); z = SG[s]; q = np.stack(np.broadcast_arrays(z*np.asarray(lado, float), np.asarray(ade, float), -np.sqrt(np.maximum(.05, (L*(1-dob*.35))**2-np.asarray(lado, float)**2-np.asarray(ade, float)**2))), -1); q = np.broadcast_to(q, (n, 3))
-    c.ik(s, 'mano', H_+q, 1., polo=[z*.55, 1., 0]); c.mano(s, q*V([.6, 1, 1])+V([0, -.10, 0]), V(giro)*[z, 1, 1]); return c
+    c.ik(s, 'mano', H_+q, 1., polo=[z*.55, 1., 0]); c.mano(s, q*V([.6, 1, 1])+V([0, atras, 0]), V(giro)*[z, 1, 1], desv=(-10, 30)); return c
 def quieto():
     """respira hondo; ladea la cabeza como un perro que oye algo; aprieta el mango"""
     n = 210; t = np.arange(n)/30.; c = postura(n); w = onda(n, 1, .7); c.h[:, 0] += .018*w; c.gira('Spine', 'y', w*1.0); respira(c, 3); l = C(n, (0, 0.), (2.4, 0.), (2.75, 1.), (4.5, 1.), (5.0, 0.), (7., 0.)); gi = C(n, (0, 0.), (2.3, 0.), (2.6, -24.), (4.4, -20.), (5.3, 10.), (6.3, 0.), (7., 0.))
     c.gira('Spine2', 'z', gi*.18); cabeza(c, 11-l*3+onda(n, 3, 1)*.8, l*17+w*1.5, gi, .96)
     for s in SG: c.ik(s, 'pie', V([PIE[s][0]+SG[s]*.02, PIE[s][1]+(.06 if s == 'Left' else -.07), ZP]), 1., polo=V([SG[s]*.45, -1., 0]))
-    brazo(c, 'Left', .17+.008*w, -.03+onda(n, 3, .4)*.004); brazo(c, 'Right', .20+.006*w, -.05+onda(n, 3, .2)*.004, giro=(-.85, .15, 0)); suelta(c, 'Left', .38); return puno(c, 'Right', .97+.03*C(n, (0, 0.), (3.0, 0.), (3.3, 1.), (4.2, 1.), (4.6, 0.), (7., 0.)))
+    brazo(c, 'Left', .17+.008*w, -.03+onda(n, 3, .4)*.004); brazo(c, 'Right', .20+.006*w, -.05+onda(n, 3, .2)*.004, giro=(-.95, .05, 0), atras=.30); suelta(c, 'Left', .38); return puno(c, 'Right', .97+.03*C(n, (0, 0.), (3.0, 0.), (3.3, 1.), (4.2, 1.), (4.6, 0.), (7., 0.)))
 def anda():
     """pesado, sin prisa: sabe que no te vas a ir"""
     c = mx('caminar', .86); c.gira('Spine', 'x', -4); c.gira('Spine1', 'x', -2); c = cierra(c, 4); c = suelo(c); zancada(c); suelta(c, 'Left', .40); puno(c, 'Right'); return cabeza(c, 10, onda(len(c), 1, .4)*3, 0, .80)

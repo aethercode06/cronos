@@ -18,10 +18,10 @@ for _ in range(40): k = np.linalg.norm(fe[ok][:, None]-ce[None], axis=2).argmin(
 grup = np.full(len(GU), NPE); grup[ok] = k; PELO = {str(q): [tuple(en(GU[grup == q].mean(0), u)) for u in US] for q in range(NPE)}
 for q in range(int(cz.sum())): PELO[f'c{q}'] = [tuple(en(GU[np.where(cz)[0][q]], u)) for u in US]; grup[np.where(cz)[0][q]] = NPE+q
 # --- faldón del abrigo y delantal
-PA, PD = V('abrigo'), V('delantal'); NF, ZF = 12, [1.05, .90, .76, .62, .49]; ND, ZD = 4, [1.02, .87, .73, .605]
+PA, PD = V('abrigo'), V('delantal'); NF, ZF = 12, [1.05, .90, .76, .62, .49]; ND, ZD = 5, [1.02, .87, .73, .605]
 az = lambda P: np.arctan2(P[:, 0], -(P[:, 1]-YC)) % math.tau
 def radio(P, a, z, q=.10): d = az(P); m = (np.abs(P[:, 2]-z) < .035) & (np.abs((d-a+math.pi) % math.tau-math.pi) < q); return float(np.hypot(P[m, 0], P[m, 1]-YC).max()) if m.any() else None
-A0, A1 = math.radians(33), math.radians(327); AF = np.linspace(A0, A1, NF); AD = np.radians([-62, -21, 21, 62])
+A0, A1 = math.radians(33), math.radians(327); AF = np.linspace(A0, A1, NF); AD = np.radians([-80, -40, 0, 40, 80])
 def punto(P, a, z): r = next(x for x in (radio(P, a, z, q) for q in (.10, .2, .4, .8)) if x); return (r*math.sin(a), YC-r*math.cos(a), z)
 activa(rig); bpy.ops.object.mode_set(mode='EDIT'); eb = rig.data.edit_bones; r = eb.new('Root'); r.head = (0, 0, 0); r.tail = (0, 0, .12); eb[M+'Hips'].parent = r
 def cadena(pref, q, pad):

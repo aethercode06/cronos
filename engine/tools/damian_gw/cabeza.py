@@ -47,6 +47,7 @@ g = col.mean(-1, keepdims=True); col = g*np.array([.62, .72, 1.02], np.float32)*
 def man(m, k, f=1.):
     global col; m = (np.clip(m, 0, 1)*f)[:, None]; col = col*(1-m)+np.array(k, np.float32)*m
 mano = paso(1.42, 1.35, p[:, 2]); man(mano*paso(.42, .60, n1*.5+n2*.5), (32, 30, 96), .75); man(mano*paso(.52, .62, n2*.5+n3*.5), (20, 16, 74), .85); man(paso(.50, .75, n3*.6+n4*.4), (38, 46, 60), .40); man((1-mano)*paso(.35, .7, n2*.6+n1*.4), (30, 34, 70), .75); man((1-mano)*paso(1.60, 1.50, p[:, 2]), (30, 36, 52), .45)
+g_ = col.mean(-1, keepdims=True); col = col+(g_*np.array([.80, .84, 1.30], np.float32)*.78-col)*(.55*mano)[:, None]      # sangre seca, no pintura
 # cuello y cara: de la imagen
 cc = (p[:, 2] > 1.50) & (abs(p[:, 0]) < .14); fx = ((q[:, 0])*4).astype(np.float32); fy = (q[:, 1]*4).astype(np.float32)
 def toma(I):

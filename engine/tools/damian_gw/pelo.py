@@ -6,16 +6,16 @@ from mathutils.bvhtree import BVHTree
 src, out, tx = sys.argv[1:4]; rng = np.random.default_rng(33); H, W = 2048, 1024; NC = 8; w = W//NC
 # ---------------------------------------------------------------- textura: pelos sueltos dibujados uno a uno (los del fondo, más oscuros)
 #            pelos ancho  canas (raíz, punta)
-TIPO = [(62, .47, .16, .20), (50, .47, .50, .52), (42, .47, .72, .66), (36, .47, .85, .75), (27, .46, .30, .35), (23, .46, .70, .65), (12, .42, .55, .55), (6, .38, .7, .6)]
+TIPO = [(62, .47, .10, .12), (50, .47, .34, .30), (42, .47, .55, .42), (36, .47, .85, .75), (27, .46, .30, .35), (23, .46, .70, .65), (12, .42, .55, .55), (6, .38, .7, .6)]
 def columna(k):
-    n, a, g0, g1 = TIPO[k]; n = int(n*1.9); a *= w; su = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, H); c = cairo.Context(su); c.set_line_cap(cairo.LINE_CAP_BUTT); ng = 6 if k < 6 else 3; gx = rng.uniform(-.8, .8, (ng, 3))*a; T = np.linspace(0, 1, 40)
+    n, a, g0, g1 = TIPO[k]; n = int(n*1.7); a *= w; su = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, H); c = cairo.Context(su); c.set_line_cap(cairo.LINE_CAP_BUTT); ng = 6 if k < 6 else 3; gx = rng.uniform(-.8, .8, (ng, 3))*a; T = np.linspace(0, 1, 40)
     for i in range(n):
         g = gx[rng.integers(ng)]; x0 = rng.uniform(-a, a); f = i/n; ini = abs(rng.normal())*.07*H; fin = H*(1-abs(rng.normal())*.13) if rng.random() < .8 else H*rng.uniform(.5, .85); am = rng.uniform(2, 9); fq = rng.uniform(1.5, 5); ph = rng.uniform(0, 6.28); pull = rng.uniform(.45, .95); sal = rng.normal()*a*.5*(rng.random() < .25)
-        cana = rng.random(); gr = 1. if cana < g0 else 0.; gp = 1. if cana < g1 else 0.; luz = (.35+.75*f)*np.clip(rng.normal(1, .5), .25, 2.2); lw = rng.uniform(2.0, 4.6) if rng.random() < .72 else rng.uniform(1.0, 2.0)*(1.15 if k >= 6 else 1); br = rng.uniform(0, 6.28); X = []
+        cana = rng.random(); gr = 1. if cana < g0 else 0.; gp = 1. if cana < g1 else 0.; luz = (.35+.75*f)*np.clip(rng.normal(1, .5), .25, 2.2); lw = rng.uniform(2.4, 5.4) if rng.random() < .78 else rng.uniform(1.8, 3.0)*(1.15 if k >= 6 else 1); br = rng.uniform(0, 6.28); X = []
         for t in T:
             q = min(1, t*2.2); q = q*q*(3-2*q); cen = np.interp(t, [0, .5, 1], g); X.append((w/2+np.clip(x0*(1-pull*q)+cen*pull*q+am*math.sin(ph+t*fq*6.28)*(.25+t)+sal*max(0, t-.6)*2, -a, a), ini+t*(fin-ini)))
         for (xa, ya), (xb, yb), t in zip(X, X[1:], T):
-            m = gr*(1-t)**.8+gp*(1-(1-t)**.8); m = max(0, min(1, m)); L = luz*(.82+.22*math.sin(br+t*11)+.10*math.sin(br*3+t*31)); col = np.array([.115, .105, .100])*(1-m)*L+np.array([.66, .64, .62])*m*(.30+.70*L); c.set_source_rgba(*np.clip(col[::1], 0, 1), 1); c.set_line_width(max(.55, lw*(1-.65*max(0, t-.4)/.6)*min(1, .4+t*8))); c.move_to(xa, ya-.7); c.line_to(xb, yb+.7); c.stroke()
+            m = gr*(1-t)**.8+gp*(1-(1-t)**.8); m = max(0, min(1, m)); L = luz*(.82+.22*math.sin(br+t*11)+.10*math.sin(br*3+t*31)); col = np.array([.115, .105, .100])*(1-m)*L+np.array([.40, .385, .37])*m*(.30+.70*L); c.set_source_rgba(*np.clip(col[::1], 0, 1), 1); c.set_line_width(max(.55, lw*(1-.65*max(0, t-.4)/.6)*min(1, .4+t*8))); c.move_to(xa, ya-.7); c.line_to(xb, yb+.7); c.stroke()
     return np.frombuffer(su.get_data(), np.uint8).reshape(H, su.get_stride()//4, 4)[:, :w].copy()
 im = np.concatenate([columna(k) for k in range(NC)], 1); al = im[:, :, 3:4].astype(np.float32)/255; col = np.where(al > .02, im[:, :, :3]/np.maximum(al, .02), 0).clip(0, 255); m = (al[:, :, 0] > .3).astype(np.float32); bl = cv2.GaussianBlur(col*m[..., None], (0, 0), 5)/np.maximum(cv2.GaussianBlur(m, (0, 0), 5), 1e-3)[..., None]
 col = np.where(al > .3, col, bl); os.makedirs(tx, exist_ok=True); cv2.imwrite(tx+'/pelo.png', np.concatenate([col, al*255], 2).astype(np.uint8)); print('cobertura', [round(float(al[:, i*w:(i+1)*w].mean()), 2) for i in range(NC)])

@@ -65,10 +65,11 @@ func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
 func _material(n: String) -> Material:
 	if n == "damian_pelo":
 		var s := ShaderMaterial.new()
-		s.shader = load("res://greywood/madre/pelo.gdshader")
+		s.shader = load("res://greywood/damian/pelo.gdshader")
 		s.set_shader_parameter("tex", load(RUTA + "pelo.webp"))
-		s.set_shader_parameter("brillo", 0.12)
-		s.set_shader_parameter("tinte", Vector3(0.8, 0.77, 0.74))
+		s.set_shader_parameter("brillo", 0.10)
+		s.set_shader_parameter("corte", 0.26)
+		s.set_shader_parameter("tinte", Vector3(1.05, 1.0, 0.95))
 		return s
 	var m := StandardMaterial3D.new()
 	m.metallic_specular = 0.4
