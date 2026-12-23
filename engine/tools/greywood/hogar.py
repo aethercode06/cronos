@@ -653,6 +653,68 @@ def an_pelota():
         h = v.z / 0.115; k = (0.3, 0.02, 0.015) if abs(h) < 0.24 or h > 0.9 or h < -0.9 else (0.42, 0.37, 0.26) if abs(h) < 0.42 else (0.03, 0.06, 0.13)
         return manchada(k, (0.06, 0.04, 0.025), 16)(v)
     alta(me, c, "mate", var=0.2)
+# ----------------------------------------------------------------- la noche de Evan (relato.gd)
+def _segueta(hasta):
+    """Arco de sierra: la hoja a lo largo de X (0 = centro), los dientes hacia −Z, el mango en −X."""
+    X = manchada((0.16, 0.03, 0.02), (0.07, 0.04, 0.03), 18)
+    tubo([(-0.15, 0, 0.0), (-0.15, 0, 0.085), (-0.135, 0, 0.1), (0.145, 0, 0.1), (0.16, 0, 0.085), (0.16, 0, 0.0)], 0.0062, X, n=10)
+    for x in (-0.15, 0.16): torno([(0, -0.009), (0.007, -0.009), (0.007, 0.009), (0, 0.009)], ZINC, "metal", 8).location = (x, 0, 0)
+    n = 62; vs = []; fs = []
+    for i in range(n + 1):
+        x = -0.15 + (hasta + 0.15) * i / n; d = 0.0024 if i % 2 else 0.0
+        vs += [(x, -0.0007, 0.006), (x, -0.0007, -0.006 - d), (x, 0.0007, -0.006 - d), (x, 0.0007, 0.006)]
+        if i: a, b = 4 * i - 4, 4 * i; fs += [(a, a + 1, b + 1, b), (a + 1, a + 2, b + 2, b + 1), (a + 2, a + 3, b + 3, b + 2), (a + 3, a, b, b + 3)]
+    fs += [(0, 3, 2, 1), (4 * n, 4 * n + 1, 4 * n + 2, 4 * n + 3)]
+    me = bpy.data.meshes.new("hoja"); me.from_pydata(vs, [], fs); alta(me, manchada((0.36, 0.36, 0.35), (0.16, 0.07, 0.03), 40), "metal", False)
+    # el mango, de madera, inclinado como en las de verdad
+    tubo([(-0.153, 0, 0.012), (-0.185, 0, -0.012), (-0.2, 0, -0.055), (-0.198, 0, -0.098), (-0.182, 0, -0.112)], 0.0145, manchada(MADERA, (0.05, 0.02, 0.012), 22), "mate", 12)
+    tubo([(-0.153, 0, 0.012), (-0.15, 0, -0.04), (-0.162, 0, -0.09), (-0.182, 0, -0.112)], 0.0065, manchada(MADERA, (0.05, 0.02, 0.012), 22), "mate", 8)
+@pieza
+def segueta(): _segueta(0.16)
+@pieza
+def segueta_rota(): _segueta(0.03)
+@pieza
+def hoja_segueta():
+    vs = []; fs = []; n = 62
+    for i in range(n + 1):
+        x = -0.155 + 0.31 * i / n; d = 0.0024 if i % 2 else 0.0; vs += [(x, -0.006 - d, 0.0004), (x, 0.006, 0.0004), (x, 0.006, 0.0018), (x, -0.006 - d, 0.0018)]
+        if i: a, b = 4 * i - 4, 4 * i; fs += [(a, b, b + 1, a + 1), (a + 1, b + 1, b + 2, a + 2), (a + 2, b + 2, b + 3, a + 3), (a + 3, b + 3, b, a)]
+    me = bpy.data.meshes.new("hoja"); me.from_pydata(vs, [], fs); alta(me, manchada((0.4, 0.4, 0.39), (0.2, 0.12, 0.06), 30), "metal", False)
+@pieza
+def radio_mano():
+    """Radio de mano amarilla y negra, de excursión, gastada. De pie, el frente hacia −Y."""
+    Y = manchada((0.42, 0.24, 0.02), (0.12, 0.07, 0.03), 22); caja((0.056, 0.03, 0.105), Y, (0, 0, 0.0525), bis=0.009); caja((0.058, 0.032, 0.02), NEGRO, (0, 0, 0.012), bis=0.006)
+    for i in range(6): caja((0.034, 0.002, 0.0028), NEGRO, (0, -0.0155, 0.036 + i * 0.0056), bis=0.0008)
+    caja((0.036, 0.003, 0.018), (0.02, 0.035, 0.022), (0, -0.0152, 0.083), bis=0.001, m="brillo")
+    for x in (-0.012, 0, 0.012): torno([(0, 0), (0.0036, 0), (0.0036, 0.003), (0, 0.003)], NEGRO, "mate", 8).location = (x, -0.0135, 0.0265)
+    caja((0.004, 0.014, 0.03), NEGRO, (-0.029, 0, 0.068), bis=0.0015)            # el botón de hablar
+    torno([(0, 0), (0.0075, 0), (0.007, 0.012), (0, 0.012)], NEGRO, "mate", 14, x=0.014, z=0.104)
+    tubo([(-0.016, 0, 0.1), (-0.016, 0, 0.125)], 0.0062, NEGRO, "mate", 10); tubo([(-0.016, 0, 0.12), (-0.0165, 0, 0.19), (-0.018, 0, 0.215)], 0.0042, NEGRO, "mate", 8)
+    tubo([(0.024, 0.012, 0.098), (0.05, 0.03, 0.07), (0.062, 0.03, 0.02), (0.05, 0.025, 0.004), (0.034, 0.016, 0.03), (0.026, 0.012, 0.09)], 0.0016, (0.03, 0.03, 0.035), "mate", 6)
+def _eslabon(corte):
+    """Eslabón de cadena gruesa: 9 cm de alto (Z), plano en XZ. corte: hueco en el lado derecho."""
+    r, l, g = 0.022, 0.024, 0.0068; X = manchada((0.13, 0.12, 0.11), (0.2, 0.08, 0.03), 26)
+    ar = [(r * math.cos(a), 0, l + r * math.sin(a)) for a in [PI * i / 10 for i in range(11)]]; ab = [(r * math.cos(a), 0, -l + r * math.sin(a)) for a in [PI + PI * i / 10 for i in range(11)]]
+    if corte: tubo([(r, 0, 0.0035)] + ar + ab + [(r, 0, -0.0035)], g, X, n=12)
+    else: tubo(ar + ab, g, X, n=12, cerrado=True)
+@pieza
+def eslabon(): _eslabon(False)
+@pieza
+def eslabon_cortado(): _eslabon(True)
+@pieza
+def olla_cena():
+    """La olla que llevaron ellos: esmalte rojo oscuro de acampada, con el cucharón dentro y el guiso casi hasta arriba."""
+    ES = manchada((0.17, 0.02, 0.015), (0.03, 0.02, 0.018), 13); torno([(0, 0), (0.135, 0), (0.145, 0.012), (0.147, 0.17), (0.153, 0.176), (0.147, 0.18), (0.14, 0.172), (0.138, 0.13)], ES, "brillo", 32)
+    GU = manchada((0.13, 0.045, 0.016), (0.05, 0.014, 0.008), 34); torno([(0, 0.139), (0.05, 0.1395), (0.09, 0.138), (0.12, 0.139), (0.14, 0.1375)], GU, "brillo", 32, var=0.5)
+    for i in range(17):
+        a, d = R.uniform(0, TAU), R.uniform(0.01, 0.112); t = R.uniform(0.011, 0.021); caja((t * 1.3, t, t * 0.75), [(0.14, 0.05, 0.028), (0.2, 0.075, 0.045), (0.22, 0.08, 0.015), (0.24, 0.18, 0.08)][i % 4], (d * math.cos(a), d * math.sin(a), 0.139), (R.uniform(-0.5, 0.5), R.uniform(-0.5, 0.5), a), bis=0.005, m="brillo", var=0.4)
+    for s in (-1, 1): tubo([(0.143 * s, -0.035, 0.14), (0.178 * s, -0.035, 0.145), (0.185 * s, 0, 0.147), (0.178 * s, 0.035, 0.145), (0.143 * s, 0.035, 0.14)], 0.006, HIERRO, n=8)
+    tubo([(0.03, 0.02, 0.115), (0.075, 0.06, 0.18), (0.15, 0.13, 0.3), (0.165, 0.14, 0.315), (0.172, 0.146, 0.305)], 0.0045, ZINC, n=8)
+@pieza
+def plato_guiso():
+    torno([(0, 0), (0.05, 0), (0.06, 0.006), (0.098, 0.028), (0.1, 0.03), (0.095, 0.03), (0.06, 0.011), (0, 0.008)], LOZA, "brillo", 26); torno([(0, 0.0125), (0.03, 0.0135), (0.058, 0.0125), (0.066, 0.0115)], manchada((0.12, 0.04, 0.015), (0.04, 0.012, 0.007), 40), "brillo", 20, var=0.5)
+    for i in range(5): a = R.uniform(0, TAU); d = R.uniform(0, 0.045); caja((0.018, 0.013, 0.011), (0.17, 0.06, 0.035), (d * math.cos(a), d * math.sin(a), 0.015), (0.3, 0.2, a), bis=0.004, m="brillo", var=0.4)
+    tubo([(0.05, -0.02, 0.018), (0.09, -0.045, 0.036), (0.16, -0.085, 0.012)], 0.0028, ZINC, n=6)
 # ================================================================= exportar
 if __name__ == "__main__":
     os.makedirs(SAL, exist_ok=True); tot = 0

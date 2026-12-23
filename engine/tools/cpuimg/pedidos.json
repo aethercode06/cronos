@@ -1,30 +1,9 @@
 [
- {
-  "nombre": "madre_a",
-  "w": 576,
-  "h": 1024,
-  "seed": 11,
-  "prompt": "full body concept art of a horror game character, realistic, cinematic, standing facing the camera in front of a plain dark grey background, whole body visible from head to bare feet, arms slightly away from the body, soft studio light, highly detailed skin and cloth, a very tall emaciated woman who died in childbirth in 1924 and never decomposed, grey waxy skin with thin black veins, extremely long thin arms, sunken cheeks, milky white wide open eyes, long thin wet grey hair falling to the waist, loose old ivory cotton nightgown with long sleeves, lace collar, large old dried dark stain on the belly, rusty iron shackle marks on the wrists"
- },
- {
-  "nombre": "madre_b",
-  "w": 576,
-  "h": 1024,
-  "seed": 23,
-  "prompt": "full body concept art of a horror game character, realistic, cinematic, standing facing the camera in front of a plain dark grey background, whole body visible from head to bare feet, arms slightly away from the body, soft studio light, highly detailed skin and cloth, a possessed gaunt old mother, 1920s victorian mourning dress, high collar black lace torn and rotten, long sleeves, hair in a collapsed bun with loose grey strands, pale cracked porcelain-like face, unnaturally wide smile, dark hollow eyes, long bony fingers blackened like burnt wood"
- },
- {
-  "nombre": "madre_c",
-  "w": 576,
-  "h": 1024,
-  "seed": 37,
-  "prompt": "full body concept art of a horror game character, realistic, cinematic, standing facing the camera in front of a plain dark grey background, whole body visible from head to bare feet, arms slightly away from the body, soft studio light, highly detailed skin and cloth, a terrifying tall thin woman with a dirty white 1920s nightgown and a long torn lace shawl over her head like a veil, face half hidden behind long black hair with grey streaks, one pale clouded eye visible, mouth hanging open too wide and black inside, neck slightly too long, hands and forearms covered with old burns and soot"
- },
- {
-  "nombre": "madre_cara",
-  "w": 768,
-  "h": 768,
-  "seed": 5,
-  "prompt": "extreme close-up portrait for a horror film, face of a gaunt sixty year old possessed woman, grey waxy dead skin, thin black veins around milky white eyes, sunken cheeks, cracked dry lips slightly open showing dark rotten teeth, long thin wet grey hair stuck to the forehead, calm motherly expression, darkness behind, realistic photograph, skin pores"
- }
+ {"nombre": "tomas", "w": 576, "h": 1024, "seed": 41, "prompt": "full body photograph of a fictional man, thirty years old, stocky build, short messy brown hair, short beard, round friendly face, eyes closed, mouth slightly open, standing straight facing the camera with arms hanging slightly away from the body, hands visible, wearing a worn olive green work jacket over a grey t-shirt, blue jeans, brown leather work boots, plain light grey studio background, soft even light, whole body visible from head to feet, realistic, sharp"},
+ {"nombre": "nora", "w": 576, "h": 1024, "seed": 52, "prompt": "full body photograph of a fictional woman, twenty nine years old, athletic, dark hair tied in a ponytail, tanned face with light freckles, eyes closed, standing straight facing the camera with arms hanging slightly away from the body, hands visible, wearing a red rain jacket zipped halfway, black thermal shirt, grey hiking trousers, hiking boots, plain light grey studio background, soft even light, whole body visible from head to feet, realistic, sharp"},
+ {"nombre": "abel", "w": 576, "h": 1024, "seed": 63, "prompt": "full body photograph of a fictional man, twenty eight years old, thin and tall, curly black hair, thin face, short stubble, eyes closed, standing straight facing the camera with arms hanging slightly away from the body, hands visible, wearing a mustard yellow corduroy jacket, white shirt, dark trousers, canvas shoes, a leather camera strap around the neck, plain light grey studio background, soft even light, whole body visible from head to feet, realistic, sharp"},
+ {"nombre": "ines", "w": 576, "h": 1024, "seed": 74, "prompt": "full body photograph of a fictional woman, thirty two years old, slim, long straight light brown hair falling over the shoulders, gentle pale face, eyes closed as if asleep, standing straight facing the camera with arms hanging slightly away from the body, hands visible, wearing a cream knitted sweater, long dark blue skirt, dark tights, brown ankle boots, plain light grey studio background, soft even light, whole body visible from head to feet, realistic, sharp"},
+ {"nombre": "retrato_adela", "w": 768, "h": 1024, "seed": 85, "prompt": "antique dark oil painting portrait, 1922, a stern young woman with dark hair in a low bun, black high collar dress with lace, pale face, large dark eyes looking directly at the viewer, dark brown background, cracked old varnish, dirty, museum photograph of the canvas, no frame"},
+ {"nombre": "retrato_padre", "w": 768, "h": 1024, "seed": 96, "prompt": "antique dark oil painting portrait, 1922, a gaunt middle aged man with a moustache, black suit, hard tired face, eyes looking directly at the viewer, dark brown background, cracked old varnish, dirty, museum photograph of the canvas, no frame"},
+ {"nombre": "retrato_abuela", "w": 768, "h": 1024, "seed": 107, "prompt": "antique dark oil painting portrait, 1880, an old woman in black mourning dress and lace cap, very wrinkled face, pale eyes looking directly at the viewer, thin smile, dark background, cracked old varnish, dirty, museum photograph of the canvas, no frame"}
 ]
