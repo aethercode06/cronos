@@ -81,7 +81,7 @@ def try_hunyuan(space):
     c = Client(space, hf_token=TOKEN)
     api(c, "hunyuan")
     got = []
-    for ep, steps, octree in (("/generation_all", 20, 256), ("/shape_generation", 20, 256), ("/shape_generation", 12, 192)):
+    for ep, steps, octree in (("/generation_all", 30, 384), ("/generation_all", 20, 256), ("/shape_generation", 20, 256), ("/shape_generation", 12, 192)):
         try:
             log("  llamando", ep, steps, octree)
             res = c.predict(image=handle_file(IMG), steps=steps, guidance_scale=5.0, seed=7, octree_resolution=octree,
