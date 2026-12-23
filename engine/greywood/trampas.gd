@@ -303,6 +303,8 @@ func usar(o: Dictionary) -> void:
 				return
 			llevo[c["k"]] = int(llevo[c["k"]]) + 1
 			cosas.erase(c)
+			if juego.evan:
+				juego.evan.mano.coger(c["nodo"])
 			(c["nodo"] as Node3D).queue_free()
 			ZarekSonido.en(juego, "impacto_metal", o["p"], -10.0, 8.0, 1.2)
 			if c["k"] == "cepo":
@@ -316,6 +318,8 @@ func usar(o: Dictionary) -> void:
 				juego.aviso("No puedes con más.")
 				return
 			llevo[t["k"]] = int(llevo[t["k"]]) + 1
+			if juego.evan and t["k"] == "cepo":
+				juego.evan.mano.coger(t["nodo"])
 			_quitar(t)
 			ZarekSonido.en(juego, "impacto_metal", o["p"], -12.0, 7.0, 1.3)
 		"lampara":
@@ -366,7 +370,11 @@ func poner() -> void:
 	if c.is_empty():
 		return
 	llevo[c["k"]] = int(llevo[c["k"]]) - 1
+	if juego.evan:
+		juego.evan.mano.prepara(String(c["k"]), (c["p"] as Vector3) + Vector3(0, 0.03, 0), 1.7)
 	_colocar(c)
+	if juego.evan and c["k"] == "cepo":
+		juego.evan.mano.esconde_hasta_poner(c["nodo"])
 	partida.inventos.aprende(String(c["k"]), "hecho")
 	ZarekSonido.en(juego, "impacto_metal", c["p"], -10.0, 9.0, 1.1)
 	if juego.damian:

@@ -25,6 +25,7 @@ var _antes := Vector2.ZERO             # rumbo y cabeceo del fotograma anterior
 var _cansado := 0.0
 var _linterna0 := Quaternion.IDENTITY  # hacia dónde apunta la linterna en reposo (en la cámara)
 
+var propia := {}                       # lado -> lo que coge de verdad en vez del modelo de la animación (null = nada)
 var sosten := {}                       # lado -> bucle que hace esa mano en vez de andar («cerilla_quieta»)
 var ancla = null                       # atado a la silla: los brazos se quedan en el mundo aunque mire a otro lado (la cámara con la vista baja 40°)
 var ajuste: Ajuste
@@ -197,6 +198,19 @@ func haz(n: String, mezcla := 0.16, vel := 1.0, mundo = Vector3.INF, cosa: Node3
 		if (mundo is Node3D or mundo != Vector3.INF) and datos.animaciones[n].has("alcance"):
 			_meta[l] = [mundo, n]
 
+## Dejar algo: coger al revés. La mano lo saca, llega al sitio, abre los dedos y vuelve. Devuelve el segundo en que lo suelta.
+func deja(nodo: Node3D, mundo: Vector3, vel := 1.5) -> float:
+	var n := "coge_grande"
+	propia["Right"] = nodo
+	gesto["Right"] = n
+	_que["Right"] = ""
+	_lleva("Right", "botella")
+	ajuste.mezcla("Right", 0.15)
+	anim_d.speed_scale = 1.0
+	anim_d.play(n, 0.0, -vel, true)
+	_meta["Right"] = [mundo, n]
+	return (float(datos.animaciones[n].segundos) - 0.60) / vel
+
 func pone(n: String, mezcla := 0.25) -> void:
 	postura = n
 	for l in _hueco:
@@ -228,7 +242,7 @@ func pieza(k: String) -> Node3D:
 	return c
 
 func _lleva(l: String, k: String) -> void:
-	if _que.get(l, "") == k:
+	if _que.get(l, "") == k and not (k != "" and propia.has(l)):
 		return
 	_que[l] = k
 	if _cosa.has(l):
@@ -237,6 +251,22 @@ func _lleva(l: String, k: String) -> void:
 	if datos.agarres.has(k):
 		_hueco[l].transform = agarre(k, l)
 	if k == "" or not datos.piezas.has(k):
+		return
+	if propia.has(l) and k != "linterna":
+		var mia: Node3D = propia[l] if is_instance_valid(propia[l]) else null
+		propia.erase(l)
+		if mia == null:
+			return
+		var g := mia.global_transform if mia.is_inside_tree() else Transform3D.IDENTITY
+		var de_mesa := mia.is_inside_tree()
+		if mia.get_parent():
+			mia.get_parent().remove_child(mia)
+		_hueco[l].add_child(mia)
+		mia.transform = mia.get_meta("sitio", Transform3D.IDENTITY)
+		_cosa[l] = mia
+		_capa(mia)
+		if de_mesa:      # de como estaba en la mesa a como va en la mano
+			_desde[l] = [g * (mia.get_meta("sitio", Transform3D.IDENTITY) as Transform3D).affine_inverse(), 0.0]
 		return
 	var c := pieza(k)
 	_hueco[l].add_child(c)
@@ -343,6 +373,8 @@ func _eventos() -> void:
 		if vistos.has(n):
 			continue
 		vistos[n] = true
+		if (anim if l == "Left" else anim_d).get_playing_speed() < 0.0:
+			continue
 		var t: float = (anim if l == "Left" else anim_d).current_animation_position
 		var antes: float = _t_gesto.get(n, -1.0)
 		if t < antes:
@@ -368,7 +400,10 @@ func _alcance(l: String) -> Vector3:
 	var fin: float = float(datos.animaciones[_meta[l][1]].segundos)
 	var k := smoothstep(0.0, float(a[3]) * 0.92, t) * (1.0 - smoothstep(float(a[4]), minf(fin, float(a[4]) + 0.5), t))
 	var cam: Node3D = get_parent()
+	if _meta[l][0] is Node3D and not is_instance_valid(_meta[l][0]):
+		return Vector3.ZERO
 	var falta: Vector3 = (_meta[l][0].global_position if _meta[l][0] is Node3D else _meta[l][0] as Vector3) - cam.to_global(Vector3(a[0], a[1], a[2]))
+	falta = falta.limit_length(0.30)      # más allá no llega un brazo: el resto lo pone el cuerpo (GwManos)
 	return esqueleto.global_basis.inverse() * falta * k
 
 ## La cuerda de mano a mano: tres cordones retorcidos que cuelgan si las manos están cerca y se tensan al separarlas.

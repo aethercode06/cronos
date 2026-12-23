@@ -301,7 +301,7 @@ func bloquear(d: Dictionary, m: Dictionary, al_momento := false) -> bool:
 	var t := 0.95
 	ZarekSonido.en(juego, "gw_arrastre", (ab.get_center() + centro) * 0.5, 4.0, 22.0, 0.9)
 	if juego.evan and juego.evan.mano:
-		juego.evan.mano.accion("empujar")
+		juego.evan.mano.accion("empujar", 0.9)
 	partida.vibrar(140, 0.4)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(mueve, "global_position", destino, t).set_trans(Tween.TRANS_SINE)

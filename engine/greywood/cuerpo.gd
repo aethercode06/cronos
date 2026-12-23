@@ -1,14 +1,14 @@
 extends Node
 class_name GwCuerpo
-## Estar dentro del juego: la linterna en la mano de Evan (la de Zarek, ZarekEnMano: abajo a la izquierda, se mece
-## al andar, respira, se recoge pegada a una pared) y la luz sale de su cristal con un poco de retraso y temblor;
+## Estar dentro del juego: las manos de Evan (GwManos y GwEvanBrazos: la linterna en la izquierda, todo lo demás con la derecha) y la luz que
+## sale del cristal de la linterna con un poco de temblor;
 ## pasos según el suelo (madera, alfombra, baldosa, piedra, escalón, hierba, barro), tablas que crujen, respiración
 ## al correr o cuando algo asusta, latidos con Damian cerca, el ruido al agacharse, y un punto en el centro para
 ## saber qué se mira.
 
 var juego: Node
 const FOV := 84.0
-var mano          # ZarekEnMano
+var mano: GwManos
 var flash_node: Node3D
 var _t := 0.0
 var _snd_paso: AudioStreamPlayer3D
@@ -44,10 +44,10 @@ func construir(j: Node, amu: Dictionary) -> void:
 	pl.run_speed = 4.9
 	pl.balanceo = 1.7
 	# la linterna en la mano: la luz sale de su cristal
-	mano = ZarekEnMano.crear(juego, null)
-	# con el campo de visión más cerrado la de Zarek se veía enorme y cortada abajo: más lejos y más a la izquierda
-	mano.LINTERNA_P = Vector3(-0.31, -0.22, -0.6)
-	mano.LINTERNA_EJE = Vector3(0.2, 0.12, -1.0)
+	mano = GwManos.new()
+	mano.name = "Manos"
+	add_child(mano)
+	mano.construir(juego)
 	flash_node = Node3D.new()
 	flash_node.name = "Linterna"
 	juego.add_child(flash_node)
@@ -59,19 +59,6 @@ func construir(j: Node, amu: Dictionary) -> void:
 	# la linterna no alumbra lo que llevas en la mano (a medio metro lo quemaba de blanco): lo alumbra una luz suave
 	for l in [f, juego.flash_halo]:
 		(l as Light3D).light_cull_mask = 0xFFFFF & ~(1 << 19)
-	var lm0 := DirectionalLight3D.new()
-	lm0.light_cull_mask = 1 << 19
-	lm0.light_energy = 0.8
-	lm0.light_color = Color(1.0, 0.88, 0.74)
-	lm0.light_specular = 0.15
-	lm0.rotation = Vector3(deg_to_rad(-55), deg_to_rad(-15), 0)
-	pl.camera.add_child(lm0)
-	var lm1 := DirectionalLight3D.new()
-	lm1.light_cull_mask = 1 << 19
-	lm1.light_energy = 0.35
-	lm1.light_color = Color(0.85, 0.87, 0.92)
-	lm1.rotation = Vector3(deg_to_rad(-12), deg_to_rad(8), 0)
-	pl.camera.add_child(lm1)
 	# los pasos suenan abajo y un poco hacia el pie que pisa (izquierda, derecha, izquierda…)
 	_snd_paso = AudioStreamPlayer3D.new()
 	_snd_paso.volume_db = -11.0
@@ -114,8 +101,8 @@ func tick(delta: float, escondido: bool) -> void:
 	var v := Vector2(pl.velocity.x, pl.velocity.z).length()
 	var corre := pl.running and v > 3.0
 	var mov := clampf(v / 3.0, 0.0, 1.0)
-	var lente: Vector3 = mano.lente()
-	var pos := cam.global_position + cam.global_transform.basis * lente
+	var l0 := mano.ev.luz_linterna()
+	var pos := l0.origin
 	# pegada a una pared o a una puerta, la linterna (que va por delante de los ojos) quedaba al otro lado
 	var q := PhysicsRayQueryParameters3D.create(cam.global_position, pos + (pos - cam.global_position).normalized() * 0.08)
 	q.exclude = [pl.get_rid()]
@@ -127,13 +114,11 @@ func tick(delta: float, escondido: bool) -> void:
 	# la mano no es una cámara: la luz va con un poco de retraso y un temblor muy leve (más al correr o con miedo)
 	var tiembla := 1.0 + _miedo * 2.5 + (1.5 if corre else 0.0)
 	var temblor := Quaternion(Vector3(1, 0, 0), (sin(_t * 1.7) * 0.004 + sin(_t * 4.3) * 0.0015) * tiembla) * Quaternion(Vector3(0, 1, 0), sin(_t * 1.3 + 1.0) * 0.005 * tiembla)
-	var target := cam.global_transform.basis.get_rotation_quaternion() * temblor
-	flash_node.quaternion = flash_node.quaternion.slerp(target, minf(1.0, delta * 11.0))
-	var atras := flash_node.quaternion.angle_to(target)
-	if atras > deg_to_rad(7.0):
-		flash_node.quaternion = target.slerp(flash_node.quaternion, deg_to_rad(7.0) / atras)
+	# el retraso al girar ya lo lleva el brazo: la luz solo lo sigue
+	flash_node.quaternion = flash_node.quaternion.slerp(l0.basis.get_rotation_quaternion() * temblor, minf(1.0, delta * 26.0))
 	var partida = juego.get("partida")
-	mano.raiz.visible = not escondido and not (partida and (partida.sin_linterna or partida.preso or not partida.jugando))
+	var atado: bool = partida != null and partida.preso and partida._negro.color.a < 0.995
+	mano.raiz.visible = pl.camera.current and not escondido and not (partida and (partida.sin_linterna and not mano.ocupadas() or partida.preso and not atado or not partida.jugando or partida.matando))
 	# respiración: al correr un rato, y cuando algo asusta
 	_t_corriendo = _t_corriendo + delta if corre else maxf(0.0, _t_corriendo - delta * 0.6)
 	_miedo = maxf(0.0, _miedo - delta * 0.12)

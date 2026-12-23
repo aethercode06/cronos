@@ -135,6 +135,9 @@ func usar(o: Dictionary) -> void:
 	_ocupado = true
 	var cam: Camera3D = juego.player.camera
 	var reg := {"nodo": x["nodo"], "pos": x["centro"], "tam": Vector3.ONE, "tipo": "cajon", "ruido": "", "hecho": false, "botin": ""}
+	if juego.get("evan") != null:
+		var hacia: Vector3 = (x["centro"] as Vector3) - cam.global_position
+		juego.evan.mano.toca(cam.global_position + hacia.normalized() * maxf(0.45, hacia.length() - 0.28), 1.5)
 	var tipo := ZarekRegistro.abrir(juego.interior, reg, cam.global_position)
 	x["hecho"] = true
 	var c: Vector3 = x["centro"]

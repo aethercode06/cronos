@@ -328,6 +328,8 @@ func _coger(ob: Dictionary) -> void:
 	var info: Dictionary = OBJETOS[id]
 	var n: Node3D = ob["nodo"]
 	objetos.erase(ob)
+	if not info.get("nota", false) and juego.get("evan") != null:
+		juego.evan.mano.coger(n)
 	ZarekSonido.en(self, "pagina" if info.get("nota", false) else "llaves", ob["pos"], -8.0, 8.0)
 	n.queue_free()
 	if info.get("nota", false):

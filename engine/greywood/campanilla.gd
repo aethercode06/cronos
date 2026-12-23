@@ -30,6 +30,8 @@ func puntos() -> Array:
 func coger() -> void:
 	donde = "mano"
 	mia = true
+	if juego.evan:
+		juego.evan.mano.coger(n)
 	n.visible = false
 	ZarekSonido.en(juego, "gw_campanilla", juego.player.camera.global_position, -22.0, 6.0, 1.1)
 	juego.aviso("La coges por el badajo, para que no suene. Pesa más de lo que parece. Cuando la toques, él vendrá a donde estés.")
@@ -42,8 +44,10 @@ func tocar() -> void:
 	_t_toca = 9.0
 	toques += 1
 	var p: Vector3 = juego.player.global_position
-	ZarekSonido.en(juego, "gw_campanilla", juego.player.camera.global_position + Vector3(0.2, -0.3, 0), 2.0, 60.0)
-	partida.vibrar(60, 0.5)
+	var tarda: float = juego.evan.mano.campanilla() if juego.evan else 0.0
+	get_tree().create_timer(maxf(0.01, tarda), false).timeout.connect(func():
+		ZarekSonido.en(juego, "gw_campanilla", juego.player.camera.global_position + Vector3(0.2, -0.3, 0), 2.0, 60.0)
+		partida.vibrar(60, 0.5))
 	if partida.acude_a_la_tumba():
 		return
 	if juego.damian:

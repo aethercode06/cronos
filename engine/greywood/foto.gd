@@ -81,6 +81,8 @@ func instantanea() -> void:
 		var c: Vector3 = juego.player.camera.global_position
 		_fig.rotation.y = atan2(c.x - _fig.global_position.x, c.z - _fig.global_position.z)
 		_fig.visible = true
+	var cam_: Camera3D = juego.player.camera
+	cam_.cull_mask &= ~(1 << 19)      # sin las manos
 	var ui_antes: bool = juego.ui.visible
 	var to_antes: bool = juego.touch.visible
 	juego.ui.visible = false
@@ -94,6 +96,7 @@ func instantanea() -> void:
 		await RenderingServer.frame_post_draw
 		ultima = juego.get_viewport().get_texture().get_image()
 	_fig.visible = false
+	cam_.cull_mask |= 1 << 19
 	juego.ui.visible = ui_antes
 	juego.touch.visible = to_antes
 	partida.capa.visible = true

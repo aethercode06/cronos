@@ -94,7 +94,38 @@ func _hoja(d: Dictionary, h: Dictionary, tipo: String) -> Dictionary:
 		_estanteria(cuerpo, ancho, alto, d)
 	else:
 		_modelo(cuerpo, tipo, ancho, alto, gro, d)
+	if not secreta and String(d["k"]) != "blindada" and not d.has("pomos"):
+		_pomo(d, cuerpo, ancho, gro)
 	return {"piv": piv, "base": base, "ang": 0.0, "dir": dir, "ancho": ancho}
+
+## El escudo con su pomo y su bocallave (kit de Blender). d["pomos"] = por cada cara, [el pomo, el ojo de la cerradura] para la mano de Evan.
+func _pomo(d: Dictionary, hoja: Node3D, ancho: float, gro: float) -> void:
+	var e: Node3D = (load("res://zarek/kit/escudo_pomo.glb") as PackedScene).instantiate()
+	hoja.add_child(e)
+	e.scale = Vector3(1, 1, 0.80 * gro / GROSOR)
+	e.position = Vector3(ancho - 0.085, 1.07, 0)
+	for m: MeshInstance3D in e.find_children("*", "MeshInstance3D", true, false):
+		m.visibility_range_end = 9.0
+		for i in m.mesh.get_surface_count():
+			var negro := m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name.contains("negro")
+			var k := "pomo_negro" if negro else "pomo_laton"
+			if not _mats.has(k):
+				var mt := StandardMaterial3D.new()
+				mt.albedo_color = Color(0.01, 0.01, 0.01) if negro else Color(0.24, 0.19, 0.115)
+				mt.metallic = 0.0 if negro else 0.8
+				mt.roughness = 0.42
+				_mats[k] = mt
+			m.set_surface_override_material(i, _mats[k])
+	var r := []
+	for lado in [1.0, -1.0]:
+		var par := []
+		for q in [Vector3(0, -0.10, lado * 0.082), Vector3(0, 0.055, lado * 0.040)]:
+			var n := Node3D.new()
+			hoja.add_child(n)
+			n.position = e.position + q
+			par.append(n)
+		r.append(par)
+	d["pomos"] = r
 
 func _modelo(padre: Node3D, tipo: String, ancho: float, alto: float, gro: float, d: Dictionary) -> void:
 	var info: Dictionary = HOJAS[tipo]
@@ -244,6 +275,7 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.9)
 		juego.aviso("Está bloqueada con un mueble.")
 		return
+	var con_llave := false
 	if not d["abierta"]:
 		var c: Dictionary = d["cerrojo"]
 		if not c.is_empty() and not bool(d.get("libre", false)):
@@ -268,18 +300,23 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 			if juego.get("partida") != null:
 				juego.partida.guardar()
 			if c.has("llave"):
+				con_llave = true
 				ZarekSonido.en(self, "llaves", centro(d), -6.0, 10.0)
 				juego.aviso("Abres con la %s." % String(c["llave"]))
 				if d.has("candado_n"):
 					_quitar_candado(d)
 			elif String(d["k"]) == "secreta":
 				juego.aviso("La estantería cede y gira sobre sí misma.")
-	abrir(d, not d["abierta"], quien)
+	var espera := 0.0
+	if juego.get("evan") != null:
+		espera = juego.evan.mano.puerta(d, not d["abierta"], con_llave)
+	abrir(d, not d["abierta"], quien, espera)
 	# Damian oye las puertas
 	if juego.get("damian") != null:
 		juego.damian.oir(centro(d), 10.0)
 
-func abrir(d: Dictionary, si: bool, quien := Vector3.INF) -> void:
+## `espera`: segundos hasta que la mano la mueve.
+func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0) -> void:
 	var ang := 0.0
 	if si:
 		# hacia el lado contrario de quien abre
@@ -297,7 +334,11 @@ func abrir(d: Dictionary, si: bool, quien := Vector3.INF) -> void:
 	d["abierta"] = si
 	var secreta := String(d["k"]) == "secreta"
 	var blind := String(d["k"]) == "blindada"
-	ZarekSonido.en(self, ("tablon" if secreta else ("puerta_crujido" if si else "puerta_cerrar")), centro(d), -4.0 if blind else -8.0, 14.0, 0.7 if blind or secreta else 1.0)
+	var suena := func(): ZarekSonido.en(self, ("tablon" if secreta else ("puerta_crujido" if si else "puerta_cerrar")), centro(d), -4.0 if blind else -8.0, 14.0, 0.7 if blind or secreta else 1.0)
+	if espera > 0.0:
+		get_tree().create_timer(espera, false).timeout.connect(suena)
+	else:
+		suena.call()
 	for h in d["nodos"]:
 		var piv: Node3D = h["piv"]
 		var ss := 1.0
@@ -315,6 +356,8 @@ func abrir(d: Dictionary, si: bool, quien := Vector3.INF) -> void:
 		h["ang"] = hasta
 		var tw := create_tween()
 		h["tw"] = tw
+		if espera > 0.0:
+			tw.tween_interval(espera)
 		tw.tween_method(func(a: float): piv.basis = Basis(Vector3.UP, a) * base, desde, hasta, 1.3 if secreta else (0.9 if blind else 0.6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _quitar_candado(d: Dictionary) -> void:

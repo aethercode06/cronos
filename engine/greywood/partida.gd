@@ -488,7 +488,7 @@ func olfatear(p: Vector3) -> Vector3:
 
 # ================================================================================================== captura
 ## Damian se lo lleva al taller y lo ata. Cada vez vuelve antes y le deja peor; la segunda le quita la linterna.
-const TALLER := Vector3(10.2, -2.6, -0.9)
+const TALLER := Vector3(9.916, -2.6, -1.315)     # en el sitio de antes hay una bolsa
 func capturar() -> void:
 	acertijos.cerrar()
 	capturas += 1
@@ -508,10 +508,14 @@ func capturar() -> void:
 		matando = true
 		juego.ui.visible = false
 		juego.touch.visible = false
+		capa.visible = false
+		diario.visible = false
 		await juego.damian.agarra(pl)
 		if not is_inside_tree():
 			return
 		_negro.color.a = 1.0
+		capa.visible = true
+		diario.visible = true
 		juego.ui.visible = true
 		juego.touch.visible = true
 		matando = false
@@ -529,8 +533,8 @@ func _despertar_taller() -> void:
 	pl.crouching = false
 	pl.altura_fija = true
 	pl.pies_quietos = true
-	pl.head.position.y = 1.12
-	pl.set_look(0.5, -0.1)     # de cara a la puerta por la que vuelve
+	pl.head.position.y = 1.17
+	pl.set_look(0.5, -0.45)     # lo primero que se ve son las manos atadas; de cara a la puerta por la que vuelve
 	pl.frozen = false
 	salud = [58.0, 46.0, 38.0][mini(capturas - 1, 2)]
 	sangrando = true
@@ -546,6 +550,8 @@ func _despertar_taller() -> void:
 	if not pu.is_empty() and pu["abierta"]:
 		juego.puertas.abrir(pu, false)
 	_poner_silla(true)
+	if juego.evan:
+		juego.evan.mano.atar()
 	var txt := "Un golpe. Oscuridad. Te despiertas en su taller, atado a una silla."
 	if capturas >= 2:
 		sin_linterna = true
@@ -562,7 +568,7 @@ func _mesa() -> Vector3:
 	return Vector3(o.x, float(r["position"].y) if not r.is_empty() else -1.75, o.z)
 
 func _poner_silla(si: bool) -> void:
-	if si and _silla == null:
+	if si and _silla == null and not juego.evan:
 		_silla = (load("res://zarek/muebles/painted_wooden_chair_01.glb") as PackedScene).instantiate()
 		juego.add_child(_silla)
 		_silla.global_position = TALLER + Vector3(0, 0, 0.05)
@@ -601,6 +607,8 @@ func _linterna_en_mesa(si: bool) -> void:
 func tirar() -> void:
 	if not preso or _negro.color.a > 0.6:
 		return
+	if juego.evan:
+		juego.evan.mano.tiron()
 	cuerda += (0.075 if capturas < 2 else 0.062) * (2.0 if acecho.clavo else 1.0)
 	vibrar(35, 0.5)
 	juego.player.shake(0.7)
@@ -612,8 +620,16 @@ func soltarse() -> void:
 	preso = false
 	acecho.clavo = false
 	var pl: AetherPlayerFP = juego.player
-	pl.altura_fija = false
-	pl.pies_quietos = false
+	var tarda: float = juego.evan.mano.soltarse() if juego.evan else 0.0
+	if tarda > 0.0:
+		# lo que tarda en sacar las manos y ponerse de pie
+		get_tree().create_timer(tarda, false).timeout.connect(func():
+			if not preso:
+				pl.altura_fija = false
+				pl.pies_quietos = false)
+	else:
+		pl.altura_fija = false
+		pl.pies_quietos = false
 	_poner_silla(false)
 	ZarekSonido.en(juego, "impacto_madera", TALLER, -8.0, 8.0)
 	juego.aviso("La cuerda cede. Estás suelto. Sal de aquí sin hacer ruido." if not sin_linterna else "La cuerda cede. Estás suelto. Coge la linterna de la mesa y sal.")
@@ -655,10 +671,14 @@ func la_toca() -> void:
 		juego.ui.visible = false
 		juego.touch.visible = false
 		_t_cerilla = 0.0
+		capa.visible = false
+		diario.visible = false
 		await md.mata.hacer(md, pl)
 		if not is_inside_tree():
 			return
 		_negro.color.a = 1.0
+		capa.visible = true
+		diario.visible = true
 		juego.ui.visible = true
 		juego.touch.visible = true
 		md.mata.acaba(pl)
@@ -918,6 +938,8 @@ func _ella_tick(delta: float) -> void:
 func encender_cerilla() -> void:
 	inventos.llevo["cerillas"] = int(inventos.llevo["cerillas"]) - 1
 	_t_cerilla = 9.0
+	if juego.evan:
+		return          # la enciende con las manos, y la llama va en la punta (GwManos)
 	ZarekSonido.en(juego, "cerilla", juego.player.camera.global_position + Vector3(0, -0.3, 0), -2.0, 8.0)
 	if _cerilla == null:
 		_cerilla = Node3D.new()
@@ -1163,6 +1185,11 @@ func flash() -> void:
 		bombillas -= 1
 		consejo("bombillas", "La cámara gasta una bombilla cada vez. Guárdalas para cuando no quede otra.")
 	_t_flash = 5.0 if ritual.estado >= 1 else 9.0
+	var tarda: float = juego.evan.mano.camara() if juego.evan else 0.0
+	if tarda > 0.0:
+		await get_tree().create_timer(tarda, false).timeout
+		if preso or matando or fin != "":
+			return
 	juego.flash_camara()
 	foto.instantanea()
 	acude(juego.player.global_position)
@@ -1260,12 +1287,16 @@ func usar(o: Dictionary) -> void:
 		"tirar":
 			tirar()
 		"linterna":
+			if juego.evan:
+				juego.evan.mano.toca(o["p"], 1.8)
 			sin_linterna = false
 			_linterna_en_mesa(false)
 			juego.flash.visible = true
 			ZarekSonido.en(juego, "interruptor", o["p"], -8.0, 6.0)
 		"botiquin":
 			o["b"]["hecho"] = true
+			if juego.evan:
+				juego.evan.mano.toca(o["p"], 1.5)
 			ZarekSonido.en(juego, "armario", o["p"], -10.0, 8.0, 1.5)
 			_dar_venda("Un botiquín viejo. Queda un rollo de vendas limpio.")
 		"coche":

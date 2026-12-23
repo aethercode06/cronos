@@ -350,6 +350,8 @@ func _examinar_tick(delta: float) -> void:
 
 func coger(rb: RigidBody3D) -> void:
 	llevado = rb
+	if juego.get("evan") != null:
+		juego.evan.mano.toca(rb.global_position, 2.2)
 	_capa_llevado = rb.collision_layer
 	# mientras lo llevas no choca contigo (sí con todo lo demás: no atraviesa paredes)
 	rb.collision_layer = 0
@@ -368,6 +370,8 @@ func soltar(lanzar: bool) -> void:
 	rb.collision_layer = _capa_llevado
 	rb.gravity_scale = 1.0
 	if lanzar:
+		if juego.get("evan") != null:
+			juego.evan.mano.accion("lanzar")
 		var cam: Camera3D = juego.player.camera
 		var f := -cam.global_transform.basis.z
 		var v := clampf(11.0 - rb.mass * 0.6, 4.0, 10.0)

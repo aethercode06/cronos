@@ -39,6 +39,8 @@ var _exhaust := false
 var crouching := false
 ## El juego fija la altura de la vista (escondida, debajo de la cama…): no la toca el agacharse.
 var altura_fija := false
+## Metros que baja la cabeza para llegar a algo con la mano (GwManos).
+var inclina := 0.0
 var _shape: CollisionShape3D
 var _roll := 0.0
 var _yaw_prev := 0.0
@@ -238,7 +240,7 @@ func _physics_process(delta: float) -> void:
 	if not crouching and _shape and (_shape.shape as CapsuleShape3D).height < 1.6 and _techo_bajo():
 		crouching = true
 	if not frozen and not altura_fija:
-		var ojo := crouch_eye if crouching else eye_height
+		var ojo := (crouch_eye if crouching else eye_height) - inclina
 		head.position.y = lerpf(head.position.y, ojo, minf(1.0, delta * 9.0))
 		if _shape:
 			var cap := _shape.shape as CapsuleShape3D

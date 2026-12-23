@@ -799,7 +799,8 @@ func _empieza_puerta(d: Dictionary, modo: String) -> void:
 	# en su cuerpo (mira a −Z): la mano izquierda llega a 20 cm a su izquierda, y la patada va por el medio
 	var h: Dictionary = d["nodos"][0]
 	var pomo := (h["piv"] as Node3D).global_position + (h["dir"] as Vector3) * (float(h["ancho"]) - 0.09)
-	var q := (Vector3(pomo.x, global_position.y, pomo.z) + b * Vector3(0.20, 0, 0.66)) if modo == "abre" else m + n * 1.18
+	var lejos := 0.20 if (pomo - m).dot(b.x) < 0.0 else 0.0      # con el pomo a su derecha no se sale del hueco
+	var q := (Vector3(pomo.x, global_position.y, pomo.z) + b * Vector3(lejos, 0, 0.66)) if modo == "abre" else m + n * 1.18
 	if camino and camino.hay and not camino.recto(planta, Vector2(global_position.x, global_position.z), Vector2(q.x, q.z)):
 		q = global_position
 	var vel := 1.3 if modo == "abre" else 1.55
@@ -826,6 +827,7 @@ func _abre_tick(delta: float) -> void:
 				ZarekSonido.en(self, "portazo", juego.puertas.centro(d), 2.0, 30.0)
 	if float(_abre["t"]) >= float(_abre["dura"]):
 		_abre = {}
+		_cam_p = Vector3.INF      # desde aquí, camino nuevo
 
 func _ojos() -> Vector3:
 	return global_position + Vector3(0, 1.75, 0)
@@ -836,6 +838,8 @@ func _ve_punto(desde: Vector3, hasta: Vector3) -> bool:
 	return r.is_empty()
 
 func _ve_a_evan() -> bool:
+	if has_meta("no_ve"):      # pruebas
+		return false
 	var pl: AetherPlayerFP = juego.player
 	var ojo_e := pl.camera.global_position
 	var v := ojo_e - _ojos()
@@ -1038,6 +1042,8 @@ var _persiguiendo := false
 
 ## Se queda sin aparecer un rato (te ha atado, o te ha dejado).
 func descansar(t: float) -> void:
+	if OS.get_environment("GW_VER_DM") != "":
+		print("GW dm descansa %.0f · %s" % [t, get_stack().map(func(x): return "%s:%s" % [x["function"], x["line"]])])
 	_musica_obj = -60.0
 	vio_esconderse = false
 	_dormir()
@@ -1556,7 +1562,7 @@ func agarra(pl: AetherPlayerFP) -> void:
 		cab = model.esqueleto.find_bone("mixamorig:Head")
 	var t := 0.0
 	var hechos := 0
-	while t < 2.84:
+	while t < 2.80:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return

@@ -118,6 +118,8 @@ func comer(x: Dictionary) -> void:
 
 func beber(p: Vector3) -> void:
 	agua = 150.0
+	if juego.evan:
+		juego.evan.mano.toca(p, 1.4)
 	ZarekSonido.en(juego, "grifo", p, -6.0, 12.0)
 	juego.aviso("Agua helada, con sabor a hierro. No quita el hambre, pero la calla un rato.")
 	if juego.damian:

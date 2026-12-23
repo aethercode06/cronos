@@ -619,6 +619,8 @@ func usar(o: Dictionary) -> void:
 				juego.aviso("No puedes con más.")
 				return
 			llevo["clavos"] += 1
+			if juego.evan and not (o["c"]["nodos"] as Array).is_empty():
+				juego.evan.mano.coger(o["c"]["nodos"][0])
 			_quitar(o["c"])
 			ZarekSonido.en(juego, "tablon", o["p"], -10.0, 8.0, 1.3)
 		"gas":
@@ -637,6 +639,8 @@ func _coger(c: Dictionary) -> void:
 		return
 	llevo[k] = mini(MAX_CERILLAS, int(llevo[k]) + 3) if k == "cerillas" else int(llevo[k]) + 1
 	cosas.erase(c)
+	if juego.evan:
+		juego.evan.mano.coger(c["nodo"])
 	(c["nodo"] as Node3D).queue_free()
 	(vistas.get(k, []) as Array).erase(c["sala"])
 	ZarekSonido.en(juego, {"cadena": "cadenas", "cerillas": "impacto_tela", "cuerda": "gw_cuerda", "clavos": "tablon", "manta": "impacto_tela", "pastillas": "tintineo"}.get(k, "gw_loza"), c["p"], -10.0, 8.0, 1.2)
@@ -764,10 +768,14 @@ func _empieza(op: Dictionary) -> void:
 		juego.aviso(String(op["ing"]))
 	if juego.damian and float(op["ruido"]) > 0.0:
 		juego.damian.oir(op["p"], float(op["ruido"]))
-	if juego.evan and juego.evan.mano:
-		juego.evan.mano.accion("empujar")
+	if juego.evan and juego.evan.mano.activas():
+		var id := String(op["id"])
+		var k: String = {"clavos": "clavos", "alcohol": "alcohol", "encierro": "cadena", "vela": "vela", "luz_vela": "vela"}.get(id, "")
+		juego.evan.mano.prepara(id, op["p"], float(op["t"]), juego.evan.mano.pieza_de(_modelo(k), k in ["vela", "alcohol"]) if k != "" else null)
 
-func _suelta() -> void:
+func _suelta(a_medias := false) -> void:
+	if a_medias and juego.evan:
+		juego.evan.mano.suelta()
 	armando = {}
 	if not partida.preso:
 		juego.player.pies_quietos = false
@@ -777,8 +785,8 @@ func _armando_tick(delta: float) -> void:
 	var hecho := float(armando["T"]) - float(armando["t"])
 	# moverse (o un golpe) lo interrumpe; la pieza no se pierde
 	var mueve: bool = pl.move_override.length() > 0.5 or Input.get_vector("left", "right", "up", "down").length() > 0.5
-	if partida.preso or partida.salud < float(armando["salud"]) - 1.0 or mueve and hecho > 0.35 or pl.global_position.distance_to(armando["pos"]) > 0.8:
-		_suelta()
+	if partida.preso or partida.salud < float(armando["salud"]) - 1.0 or mueve and hecho > 0.35 or pl.global_position.distance_to(armando["pos"]) > 1.4:
+		_suelta(true)
 		if not partida.preso:
 			juego.aviso("Lo dejas a medias.")
 		return

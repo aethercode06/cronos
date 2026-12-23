@@ -1632,6 +1632,13 @@ func _choques() -> void:
 	# verja del jardín, cobertizo y coches
 	for seg in [[-24, 46, -3.05, 46], [2.05, 46, 24, 46], [-24, 46, -24, 24], [24, 46, 24, 24]]:
 		_muro(Vector2(seg[0], seg[1]), Vector2(seg[2], seg[3]), 0.0, 2.1, 0.1)
+	# los pilares de piedra, la hoja cerrada de la cancela y la que quedó abierta (antes se atravesaban)
+	for x in [-2.7, 1.7]:
+		_caja(Vector3(x, 1.4, 46.0), Vector3(0.72, 2.8, 0.72), Basis())
+	for x in [-24.0, 24.0]:
+		_caja(Vector3(x, 1.2, 46.0), Vector3(0.6, 2.4, 0.6), Basis())
+	_caja(Vector3(-1.6, 1.05, 46.0), Vector3(1.95, 2.1, 0.07), Basis())
+	_caja(Vector3(1.55 - cos(1.15) * 0.96, 1.05, 46.0 - sin(1.15) * 0.96), Vector3(1.95, 2.1, 0.07), Basis(Vector3.UP, -1.15))
 	for seg in [[24, -10.25, 30, -10.25], [30, -10.25, 30, -5.75], [30, -5.75, 24, -5.75], [24, -5.75, 24, -10.25]]:
 		_muro(Vector2(seg[0], seg[1]), Vector2(seg[2], seg[3]), 0.0, 2.6, 0.12)
 	if not FileAccess.file_exists(D + "exterior.json"):
@@ -2354,7 +2361,12 @@ func _interactuar() -> void:
 	if t != "" and Input.is_action_just_pressed("usar"):
 		match quien:
 			"e":
-				elec.usar(mejor)
+				var pe: Vector3 = mejor["it"]["pos"] if mejor["k"] == "interruptor" else (elec.cuadro["pos"] if mejor["k"] == "general" else Vector3(float(elec.circuitos[mejor["c"]]["p"][0]), float(elec.circuitos[mejor["c"]]["p"][1]) - 0.08, float(elec.circuitos[mejor["c"]]["p"][2])))
+				var tarda: float = evan.mano.toca(pe, 2.3) if evan else 0.0
+				if tarda > 0.0:
+					get_tree().create_timer(tarda, false).timeout.connect(func(): elec.usar(mejor))
+				else:
+					elec.usar(mejor)
 			"p":
 				puertas.usar(mejor, player.global_position)
 			"h":
@@ -2384,6 +2396,7 @@ func flash_camara() -> void:
 	l.light_color = Color(0.9, 0.95, 1.0)
 	l.light_energy = 14.0
 	l.omni_range = 9.0
+	l.light_cull_mask = 0xFFFFF & ~(1 << 19)      # las manos, a un palmo, se quemaban de blanco
 	player.camera.add_child(l)
 	var tw := create_tween()
 	tw.tween_property(l, "light_energy", 0.0, 0.35)
@@ -2416,7 +2429,7 @@ func _linterna_tick() -> void:
 	_d_haz = d if foto else lerpf(_d_haz, d, 0.25)
 	# el ojo se acostumbra a lo que tiene delante: pegada a una pared no la quema, a partir de unos metros va entera
 	var k := clampf(pow(_d_haz / 6.0, 0.85), 0.2, 1.0)
-	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k * (1.0 - 0.62 * amarilla)
+	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k * (evan.mano.linterna if evan else 1.0) * (1.0 - 0.62 * amarilla)
 	var tono := Color(1.0, 0.95, 0.86).lerp(Color(1.0, 0.6, 0.16), minf(1.0, amarilla * 1.25))
 	flash.light_color = tono
 	flash_halo.light_color = tono
@@ -4650,6 +4663,7 @@ func _prueba_partida() -> bool:
 	# --- la campanilla
 	exige.call(p.campanilla.puntos().size() == 1, "la campanilla está en la mesa")
 	p.campanilla.coger()
+	madre.calmar(9999.0)          # comer la ha llamado
 	poner.call(Vector3(8.0, 4.5, 0.5))
 	damian.aparecer("0")
 	p.campanilla.tocar()
@@ -4657,6 +4671,8 @@ func _prueba_partida() -> bool:
 	while t0 < 60.0 and damian.planta != "1":
 		await espera.call(0.2)
 		t0 += 0.2
+		if OS.get_environment("GW_VER_DM") != "" and fmod(t0, 2.0) < 0.2:
+			print("GW dm %.1f %s %s planta %s esc %s abre %s v %.2f inv %.0f %s" % [t0, GwDamian.S.keys()[damian.estado], damian.global_position.snapped(Vector3.ONE * 0.1), damian.planta, damian._esc, damian._abre.get("modo", ""), damian.velocity.length(), damian._t_invest, damian._cur])
 	exige.call(damian.planta == "1", "la tocas arriba y Damian sube (%.0f s)" % t0)
 	damian.descansar(9999.0)
 	p.salud = 100.0
