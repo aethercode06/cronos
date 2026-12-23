@@ -39,8 +39,42 @@ var _recoge := 0.0                     # cuánto se recoge la linterna porque ha
 ## Lo último que se le hace al esqueleto cada fotograma: llevar una mano al sitio de verdad de lo que toca y el vaivén de la que sostiene algo.
 class Ajuste extends SkeletonModifier3D:
 	var mueve := {"Left": Vector3.ZERO, "Right": Vector3.ZERO}      # metros, en los ejes del esqueleto
+	var _huesos := {}
+	var _ult := {}                       # lado -> lo último que se vio de cada hueso
+	var _de := {}                        # lado -> [cómo estaba al cambiar de animación, segundos que lleva, lo que dura]
+	## Pasar de una animación a otra. La mezcla de Godot suma los giros respecto a la postura de reposo y con estos brazos daba la vuelta por fuera
+	## de la pantalla (la mano desaparecía y entraba de golpe): aquí cada hueso va por el camino corto desde donde estaba.
+	func mezcla(l: String, dura: float) -> void:
+		if dura > 0.0 and _ult.has(l):
+			_de[l] = [_ult[l].duplicate(), 0.0, dura]
+		else:
+			_de.erase(l)
+	func pasa(delta: float) -> void:
+		for l in _de.keys():
+			_de[l][1] += delta
+			if _de[l][1] >= _de[l][2]:
+				_de.erase(l)
 	func _process_modification() -> void:
 		var sk := get_skeleton()
+		if _huesos.is_empty():
+			for l in mueve:
+				_huesos[l] = []
+				for i in sk.get_bone_count():
+					if sk.get_bone_name(i).contains(l):
+						_huesos[l].append(i)
+		for l in _huesos:
+			var k := 1.0
+			if _de.has(l):
+				k = smoothstep(0.0, 1.0, float(_de[l][1]) / float(_de[l][2]))
+			var ahora := []
+			for i: int in _huesos[l]:
+				ahora.append(sk.get_bone_global_pose(i))
+			if k < 1.0:                     # en el espacio de los ojos y no hueso a hueso: la mano va recta de un sitio al otro
+				for n in ahora.size():
+					ahora[n] = (_de[l][0][n] as Transform3D).interpolate_with(ahora[n], k)
+				for n in ahora.size():
+					sk.set_bone_global_pose(_huesos[l][n], ahora[n])
+			_ult[l] = ahora
 		for l in mueve:
 			var v: Vector3 = mueve[l]
 			if v.length_squared() < 1e-9:
@@ -153,7 +187,8 @@ func haz(n: String, mezcla := 0.16, vel := 1.0, mundo = Vector3.INF, cosa: Node3
 		gesto[l] = n
 		_t_gesto[n] = -1.0
 		a.speed_scale = 1.0
-		a.play(n, mezcla, vel)
+		ajuste.mezcla(l, mezcla)
+		a.play(n, 0.0, vel)
 		var lle: Dictionary = datos.animaciones[n].get("lleva", {})
 		if lle.has(l):
 			_lleva(l, String(lle[l]))
@@ -169,7 +204,8 @@ func pone(n: String, mezcla := 0.25) -> void:
 			continue
 		var a := anim if l == "Left" else anim_d
 		if a.has_animation("p_" + n):
-			a.play("p_" + n, mezcla)
+			ajuste.mezcla(l, mezcla)
+			a.play("p_" + n, 0.0)
 		_lleva(l, String(datos.posturas.get(n, {}).get(l, "")))
 
 func agarre(k: String, l: String) -> Transform3D:
@@ -213,6 +249,7 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 	var quiere := "corre" if pl.running and v > 3.0 else ("anda" if v > 0.5 else "quieto")
 	# un ciclo de «anda» y «corre» son dos zancadas en dos segundos; una zancada es una vuelta de _bob (la cabeza baja con cada pie)
 	var fase := fposmod(pl._bob / TAU, 2.0)
+	ajuste.pasa(delta)
 	_eventos()
 	var era := postura
 	postura = quiere
@@ -223,7 +260,8 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 		var a := anim if l == "Left" else anim_d
 		var q0: String = sosten.get(l, quiere)
 		if a.current_animation != q0:
-			a.play(q0, 0.0 if era == "" else (0.45 if quiere == "quieto" else 0.32))
+			ajuste.mezcla(l, 0.0 if era == "" else (0.45 if quiere == "quieto" else 0.32))
+			a.play(q0, 0.0)
 			_lleva(l, String(datos.animaciones.get(q0, {}).get("lleva", datos.posturas.get(q0, {})).get(l, "")))
 			if q0 == quiere and quiere != "quieto":
 				a.seek(fase, false)
@@ -266,7 +304,7 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 		var largo := _cristal0.length()
 		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + dir * (largo + 0.4), 1, [pl.get_rid()]))
 		if not r.is_empty():
-			falta = clampf(largo + 0.10 - cam.global_position.distance_to(r["position"]), 0.0, 0.30)
+			falta = clampf(largo + 0.07 - cam.global_position.distance_to(r["position"]), 0.0, 0.22)
 	_recoge = lerpf(_recoge, falta, 1.0 - exp(-delta * 6.0))
 	if _recoge > 0.002:
 		var atras := cam.global_basis * Vector3(-0.08, -0.62, 0.72) * _recoge
