@@ -127,7 +127,7 @@ for k in 'AB':
     # lo tejido, gastado como lo demás: desteñido por zonas, chorreones, barro abajo, salpicado
     c = c*(1+nw*((n1-.5)*.75+(n2-.5)*.55+(n3-.5)*.30))[..., None]; cho = r(30, 8, (1, 1, .12)); c *= (1-nw*.35*paso(.52, .70, cho))[..., None]
     lar = np.array([70, 84, 96], np.float32); des = (paso(.58, .74, n2*.6+n3*.4)*nw*.35)[..., None]; c = c*(1-des)+(c*.5+lar*.55)*des
-    if k == 'A': mancha(paso(.80, .50, Zz)*(.25+n2)*.7*nw, (44, 58, 70)); mancha(paso(.63, .70, n2*.5+n3*.5)*paso(.5, .6, r(3, 14))*nw*.8, (22, 20, 62))
+    if k == 'A': c *= (1+nw*(.10*np.sin(X*34+3*n1)*paso(1.0, .6, Zz)))[..., None]; mancha(paso(.80, .50, Zz)*(.25+n2)*.7*nw, (44, 58, 70)); mancha(paso(.60, .78, n2*.55+n3*.45)*paso(.5, .68, r(3, 14))*nw*.75, (20, 19, 46))
     else: mancha(paso(.66, .74, n2*.5+n3*.5)*nw*.5, (18, 18, 58))
     sal = paso(.70, .76, r(90, 21)*.6+n4*.4)*paso(.52, .62, r(5, 22)); mancha(sal*nw*.75, (24, 22, 70))
     ao = np.clip(AO[k], 0, 1); c *= (.42+.58*ao**.8)[..., None]**(.35+.65*nw)[..., None]                    # en lo que viene de la imagen ya hay sombra

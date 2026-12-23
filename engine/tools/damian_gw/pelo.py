@@ -6,7 +6,7 @@ from mathutils.bvhtree import BVHTree
 src, out, tx = sys.argv[1:4]; rng = np.random.default_rng(33); H, W = 2048, 1024; NC = 8; w = W//NC
 # ---------------------------------------------------------------- textura: pelos sueltos dibujados uno a uno (los del fondo, más oscuros)
 #            pelos ancho  canas (raíz, punta)
-TIPO = [(62, .47, .06, .10), (50, .47, .34, .40), (42, .47, .60, .60), (36, .47, .85, .75), (27, .46, .30, .35), (23, .46, .70, .65), (12, .42, .55, .55), (6, .38, .7, .6)]
+TIPO = [(62, .47, .16, .20), (50, .47, .50, .52), (42, .47, .72, .66), (36, .47, .85, .75), (27, .46, .30, .35), (23, .46, .70, .65), (12, .42, .55, .55), (6, .38, .7, .6)]
 def columna(k):
     n, a, g0, g1 = TIPO[k]; a *= w; su = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, H); c = cairo.Context(su); c.set_line_cap(cairo.LINE_CAP_BUTT); ng = 6 if k < 6 else 3; gx = rng.uniform(-.8, .8, (ng, 3))*a; T = np.linspace(0, 1, 40)
     for i in range(n):
@@ -15,7 +15,7 @@ def columna(k):
         for t in T:
             q = min(1, t*2.2); q = q*q*(3-2*q); cen = np.interp(t, [0, .5, 1], g); X.append((w/2+np.clip(x0*(1-pull*q)+cen*pull*q+am*math.sin(ph+t*fq*6.28)*(.25+t)+sal*max(0, t-.6)*2, -a, a), ini+t*(fin-ini)))
         for (xa, ya), (xb, yb), t in zip(X, X[1:], T):
-            m = gr*(1-t)**.8+gp*(1-(1-t)**.8); m = max(0, min(1, m)); L = luz*(.82+.22*math.sin(br+t*11)+.10*math.sin(br*3+t*31)); col = np.array([.120, .118, .130])*(1-m)*L+np.array([.44, .45, .47])*m*(.30+.70*L); c.set_source_rgba(*np.clip(col[::1], 0, 1), 1); c.set_line_width(max(.55, lw*(1-.65*max(0, t-.4)/.6)*min(1, .4+t*8))); c.move_to(xa, ya-.7); c.line_to(xb, yb+.7); c.stroke()
+            m = gr*(1-t)**.8+gp*(1-(1-t)**.8); m = max(0, min(1, m)); L = luz*(.82+.22*math.sin(br+t*11)+.10*math.sin(br*3+t*31)); col = np.array([.115, .105, .100])*(1-m)*L+np.array([.66, .64, .62])*m*(.30+.70*L); c.set_source_rgba(*np.clip(col[::1], 0, 1), 1); c.set_line_width(max(.55, lw*(1-.65*max(0, t-.4)/.6)*min(1, .4+t*8))); c.move_to(xa, ya-.7); c.line_to(xb, yb+.7); c.stroke()
     return np.frombuffer(su.get_data(), np.uint8).reshape(H, su.get_stride()//4, 4)[:, :w].copy()
 im = np.concatenate([columna(k) for k in range(NC)], 1); al = im[:, :, 3:4].astype(np.float32)/255; col = np.where(al > .02, im[:, :, :3]/np.maximum(al, .02), 0).clip(0, 255); m = (al[:, :, 0] > .3).astype(np.float32); bl = cv2.GaussianBlur(col*m[..., None], (0, 0), 5)/np.maximum(cv2.GaussianBlur(m, (0, 0), 5), 1e-3)[..., None]
 col = np.where(al > .3, col, bl); os.makedirs(tx, exist_ok=True); cv2.imwrite(tx+'/pelo.png', np.concatenate([col, al*255], 2).astype(np.uint8)); print('cobertura', [round(float(al[:, i*w:(i+1)*w].mean()), 2) for i in range(NC)])
@@ -77,7 +77,7 @@ for it in range(260):
     y = choca(y); v = (y-x)/dt; v = np.clip(v, -2.5, 2.5); x = y
 print('soltado: queda a', float(np.abs(v[:, 3:]).mean()), 'm/s; punta más baja', x[..., 2].min())
 # ondas del pelo mojado y sin peinar
-G = x.copy(); T = NN(np.gradient(G, axis=1)); RA = NN(np.stack([G[..., 0], G[..., 1]+.07, np.maximum(0, G[..., 2]-1.735)], 2)); A = NN(np.cross(T, RA)); B = np.cross(T, A); s = f_[None]*LG[:, None]; ph = rng.uniform(0, 6.28, (NG, 3)); om = rng.uniform(33, 56, NG)[:, None]; am = rng.uniform(.007, .017, NG)[:, None]*sm(.12, .5, f_)[None]
+G = x.copy(); T = NN(np.gradient(G, axis=1)); RA = NN(np.stack([G[..., 0], G[..., 1]+.07, np.maximum(0, G[..., 2]-1.735)], 2)); A = NN(np.cross(T, RA)); B = np.cross(T, A); s = f_[None]*LG[:, None]; ph = rng.uniform(0, 6.28, (NG, 3)); om = rng.uniform(22, 40, NG)[:, None]; am = rng.uniform(.007, .017, NG)[:, None]*sm(.12, .5, f_)[None]
 G = G+A*(np.sin(ph[:, :1]+s*om)*am)[..., None]+B*(np.cos(ph[:, 1:2]+s*om*.83)*am*.8)[..., None]
 np.save(out.replace('.blend', '_guias.npy'), np.concatenate([vuelta(G), np.repeat(cruza[:, None, None], NJ, 1)*1.], 2))
 # ---------------------------------------------------------------- tiras: cada una nace en su sitio y sigue a las guías vecinas
@@ -93,7 +93,7 @@ def tira(P, ancho, colu, osc, gir, gui):
     for i in range(N-1):
         fa = bm.faces.new((row[i][0], row[i+1][0], row[i+1][1], row[i][1])); fa.smooth = True
         for l, (b_, j_) in zip(fa.loops, ((0, i), (0, i+1), (1, i+1), (1, i))): l[uvl].uv = ((colu+.01+.98*(1-b_ if esp else b_))/NC, 1-(j_/(N-1))**1.3*.998); l[cl] = (osc, osc, osc, 1)
-NS_ = 14; u = np.linspace(0, 1, NS_)**1.3
+NS_ = 17; u = np.linspace(0, 1, NS_)**1.3
 def sigue(p, n, junta, radio, cola, vec=3, cual=None):
     d = np.linalg.norm(R0-np.array(p), axis=1)+cruza*9; ii = np.argsort(d)[:vec] if cual is None else np.array([cual]); ii = ii[lado[ii] == lado[ii[0]]]; w_ = 1/np.maximum(d[ii], .004)**1.5; w_ /= w_.sum(); uu = u*cola; D = sum(k*(esp_[i](uu)-R0[i]) for k, i in zip(w_, ii)); m = ii[0]; own = np.array(p)-np.array(n)*.003+D; cl_ = esp_[m](uu); T = NN(np.gradient(cl_, axis=0)); a = NN(np.cross(T, NN(cl_-np.array([0, -.07, 1.70])))); b = np.cross(T, a); th = rng.uniform(0, 6.28); r = radio*(.35+.65*rng.random())*(1-.35*u)*(1+.9*sm(.75, 1, u)); cl_ = cl_+a*(np.cos(th+u*2.6)*r)[:, None]+b*(np.sin(th+u*2.6)*r)[:, None]; k = (junta*sm(.10, .62, u))[:, None]; fz = rng.uniform(0, 6.28); return own*(1-k)+cl_*k+a*(np.sin(fz+u*15)*.0022*sm(.1, .4, u))[:, None], int(m)
 def limpia(P):
@@ -112,9 +112,9 @@ def grupo(n, cond, cols, ancho, junta, radio, gir, cola=(.82, 1.), osc=(.6, 1.25
     for p, nn in puntos(n, cond): P, m = sigue(p, nn, rng.uniform(*junta), radio, rng.uniform(*cola)); c_ = cols(p) if callable(cols) else cols; tira(limpia(P), ancho*rng.uniform(.7, 1.35), int(rng.choice(c_)), rng.uniform(*osc), (rng.normal()*gir*.3, rng.normal()*gir), m)
 al_ = lambda p: float(sm(-.075, -.12, p.y)*sm(1.735, 1.765, p.z))
 grupo(150, lambda p: True, [0, 0, 1], .024, (.25, .6), .010, .25, (.70, .95), (.40, .7))                                              # fondo tupido
-grupo(305, lambda p: True, lambda p: [0, 1, 1, 2, 3, 5] if al_(p) > .5 else [0, 0, 1, 1, 4, 2], .0125, (.55, .95), .009, .8)         # mechones
+grupo(340, lambda p: True, lambda p: [0, 1, 1, 2, 3, 5] if al_(p) > .5 else [0, 0, 1, 1, 4, 2], .0105, (.45, .9), .011, .9)         # mechones
 grupo(60, lambda p: p.z < liz(p)+.012 and abs(azi(p)) < 1.4, [1, 2, 5, 5], .009, (.35, .85), .008, .6, (.8, 1.))                     # nacimiento de la frente
-grupo(70, lambda p: p.z > 1.70, [4, 6, 6, 5], .013, (.0, .35), .020, 1.2, (.85, 1.), (.8, 1.3))                                      # sueltos
+grupo(95, lambda p: p.z > 1.70, [6, 7, 6, 5], .013, (.0, .35), .026, 1.2, (.85, 1.), (.8, 1.3))                                      # sueltos
 grupo(95, lambda p: abs(p.x-.01) < .034 and p.z > 1.792, [0, 0, 1, 2], .019, (.0, .45), .006, .15, (.8, 1.), (.7, 1.1))                # la raya
 for i in np.where(cruza)[0]:
     for _ in range(3): P, m = sigue(Vector(R0[i]), Vector(N0[i]), 1., .004, rng.uniform(.8, 1), 1, i); tira(limpia(P), rng.uniform(.006, .010), int(rng.choice([4, 6, 6])), 1., (0, rng.normal()*.5), int(i))
@@ -134,5 +134,5 @@ ca = me.color_attributes['Color']; vi = np.zeros(len(me.loops), np.int32); me.lo
 gi_ = np.array([p.normal.dot(rad(p.center)) < 0 for p in me.polygons]); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.reverse_faces(bm, faces=[f for f, g in zip(bm.faces, gi_) if g]); bm.to_mesh(me); bm.free()      # la cara buena, siempre hacia fuera
 nn = np.array([v.normal for v in me.vertices]); ra = np.array([rad(Vector(x)) for x in co]); nn *= np.sign((nn*ra).sum(1, keepdims=True)+1e-9); nn = ra*.55+nn*.6; nn /= np.linalg.norm(nn, axis=1, keepdims=True); me.normals_split_custom_set_from_vertices(nn.tolist())
 me.vertices.foreach_set('co', vuelta(co).astype(np.float32).ravel()); me.normals_split_custom_set_from_vertices(nn.tolist()); me.update(); gv = ob.vertex_groups.new(name='mixamorig:Head'); gv.add(range(len(me.vertices)), 1., 'REPLACE'); md_ = ob.modifiers.new('esq', 'ARMATURE'); md_.object = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); m = bpy.data.materials.new('damian_pelo'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(tx+'/pelo.png'); a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Color'; x = nt.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1
-nt.links.new(t.outputs[0], x.inputs[6]); nt.links.new(a.outputs[0], x.inputs[7]); nt.links.new(x.outputs[2], b.inputs['Base Color']); nt.links.new(t.outputs[1], b.inputs['Alpha']); b.inputs['Roughness'].default_value = .36; b.inputs['Specular IOR Level'].default_value = .45; me.materials.append(m)
+nt.links.new(t.outputs[0], x.inputs[6]); nt.links.new(a.outputs[0], x.inputs[7]); nt.links.new(x.outputs[2], b.inputs['Base Color']); nt.links.new(t.outputs[1], b.inputs['Alpha']); b.inputs['Roughness'].default_value = .62; b.inputs['Specular IOR Level'].default_value = .2; me.materials.append(m)
 bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=out); print('PELO OK')
