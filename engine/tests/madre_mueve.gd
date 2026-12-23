@@ -46,7 +46,7 @@ func _ready() -> void:
 	e.background_color = Color(0.004, 0.005, 0.006)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.42, 0.5, 0.6)
-	e.ambient_light_energy = 0.16
+	e.ambient_light_energy = 0.24
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.01, 0.012, 0.014)
@@ -89,10 +89,10 @@ func _ready() -> void:
 	_fotos = Array(s.split(",")).map(func(q: String) -> float: return float(q)) if s != "" else []
 	var solo := OS.get_environment("MM_SOLO")
 	if solo != "":
-		for q in int(solo):
-			t0 += float(TOMAS[q][1])
-		t = t0
-		toma = int(solo) - 1
+		for q in int(solo) - 1:
+			t += float(TOMAS[q][1])
+		toma = int(solo) - 2
+		t0 = t - (float(TOMAS[toma][1]) if toma >= 0 else 0.0)
 	for f in 3:
 		await get_tree().process_frame
 
@@ -125,7 +125,7 @@ func _process(d: float) -> void:
 		m.anim.stop()
 		m.position = Vector3.ZERO
 		m.rotation = Vector3.ZERO
-		foco.light_energy = 4.0
+		foco.light_energy = 5.0
 		fuego.light_energy = 0
 		i = toma
 	var u := t - t0
@@ -180,7 +180,7 @@ func _process(d: float) -> void:
 				m.haz("alcanza", 0)
 				m.gesto("sonrisa", 60)
 			_mira(Vector3(0.02, 1.53, 1.36), Vector3(0, 1.42, 0), 58)
-			foco.light_energy = 1.3
+			foco.light_energy = 1.9
 		"corre":
 			if _una("a"):
 				m.haz("corre", 0, 2.6)
@@ -191,7 +191,7 @@ func _process(d: float) -> void:
 				m.anim.seek(0.16)
 				m.gesto("grito", 20)
 			_mira(Vector3(0.05, 1.5, 1.25), Vector3(0, 1.3, m.position.z), 60)
-			foco.light_energy = 2.0
+			foco.light_energy = 2.6
 		"fuego":
 			if _una("a"):
 				m.haz("arde", 0)
@@ -207,8 +207,8 @@ func _process(d: float) -> void:
 			if _una("a"):
 				m.haz("mece", 0)
 				m.gesto("pena", 60)
-			_mira(Vector3(-0.7, 1.35, 2.2), Vector3(0, 1.15, 0), 44)
-			foco.light_energy = 1.8
+			_mira(Vector3(0.75, 1.3, 2.1), Vector3(0, 1.15, 0), 44)
+			foco.light_energy = 2.6
 		"calma":
 			if _una("a"):
 				m.haz("calma", 0)

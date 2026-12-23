@@ -64,6 +64,8 @@ def falda(c, lazo=False, g=(0, 0, -9.8)):
     zt = J[0, 0, 2]; zj = p.H[p.b('LeftUpLeg')][2]; yj = p.H[p.b('LeftUpLeg')][1]
     for a, ra, b, rb in (((0, yj+.0, zt), .10, (0, yj+.01, zj+.04), .125), ((.075, yj+.045, zj+.06), .085, (.075, yj+.055, zj-.05), .088), ((-.075, yj+.045, zj+.06), .085, (-.075, yj+.055, zj-.05), .088)): caps.append(np.concatenate([pb(a), np.full((N_, 1), ra), pb(b), np.full((N_, 1), rb)], 1))
     for s in SG: cap(s+'UpLeg', s+'Leg', .102, .086); cap(s+'Leg', s+'Foot', .080, .056); cap(s+'Foot', s+'ToeBase', .046, .036)
+    for s in SG:                                                                       # la rótula sobresale al doblar la rodilla
+        k_, u_, f_ = (X[:, p.b(s+q)] for q in ('Leg', 'UpLeg', 'Foot')); d_ = (k_-(u_+f_)/2); L_ = np.linalg.norm(d_, axis=1, keepdims=True); o_ = k_+d_/np.maximum(L_, 1e-3)*np.clip(L_*.35, 0, .035); caps.append(np.concatenate([o_*.8+u_*.2, np.full((N_, 1), .100), o_*.8+f_*.2, np.full((N_, 1), .088)], 1))
     cp = np.stack(caps, 1); q = lambda x: np.ascontiguousarray(x, np.float32); sal = np.zeros((N_, nr, nc, 3), np.float32); F = ctypes.POINTER(ctypes.c_float); a_, c_, r_, g_ = q(anc), q(cp), q(rep), q(g); ptr = lambda x: x.ctypes.data_as(F)
     tela(N_, nr, nc, cp.shape[1], ptr(a_), ptr(c_), ptr(r_), ptr(g_), ctypes.c_float(.012), 1, 0, ptr(sal)); Y = sal[-n:].astype(float)
     if lazo: w = min(10, n//2); k = np.linspace(0, 1, w+1)[1:, None, None, None]; Y[-w:] = Y[-w:]*(1-k)+sal[-n-w:-n]*k if vu > 1 else Y[-w:]; ex = np.concatenate([Y[-1:], Y, Y[:1]])
@@ -93,7 +95,7 @@ def anda():
     c.h[:, 2] -= .015; c.gira('Spine', 'x', 2); c.gira('Spine1', 'y', s*5-3); c.gira('Spine2', 'x', 8); c.gira('Spine2', 'z', s*4)
     # la cabeza no se entera de los pasos: clavada en ti, ladeada
     cabeza(c, 6+d*1.5, 15+s*3, 3, .92)
-    c.ik('Right', 'mano', np.stack([-.19+s*.02, -.36-s*.05, .88+d*.02], 1), .92, polo=[-.8, .5, -.4]); c.ik('Left', 'mano', np.stack([.24+s*.02, -.12+s*.07, .82+d*.015], 1), .92, polo=[.7, .6, -.4])
+    c.ik('Right', 'mano', np.stack([-.21+s*.02, -.42-s*.05, .80+d*.02], 1), .95, polo=[-.25, 1., -.2]); c.ik('Left', 'mano', np.stack([.25+s*.02, -.27+s*.08, .75+d*.015], 1), .95, polo=[.25, 1., -.2])
     c.mano('Right', (.1, -.55, -.83), (.25, .65, -.6)); c.mano('Left', (0, -.15, -.98), (-.6, .55, 0)); garra(c, 'Right', .30, 10, .06, 1); garra(c, 'Left', .45, 8, .04, 1, 2.); return suelo(c)
 def corre():
     """hacia ti: pasos cortos y rápidos, doblada, una mano por delante; la cabeza quieta en el aire"""
@@ -200,8 +202,8 @@ def mece():
     """acuna algo que no está"""
     n = 144; c = p.quieto(n); w = onda(n, 1); r = onda(n, 2, .4); c.h[:, 0] += w*.045; c.h[:, 2] -= .012-r*.004; c.gira('Hips', 'z', w*7); c.gira('Spine', 'x', 5); c.gira('Spine1', 'y', w*4); c.gira('Spine2', 'x', 9+r); c.gira('Spine2', 'z', w*5)
     for s in SG: c.gira(s+'Shoulder', 'z', -SG[s]*8)
-    cabeza(c, 27+r, 13+w*4, 17+w*5, .95); q = lambda x, y, z: V([x, y, z])+np.stack([w*.075, -np.abs(w)*.01, r*.008], 1); c.ik('Right', 'mano', q(.10, -.31, 1.08), 1., polo=[-1., .1, -.7]); c.ik('Left', 'mano', q(-.06, -.30, 1.16), 1., polo=[1., .1, -.8])
-    c.mano('Right', (.88, -.05, .35), (-.2, .55, .8)); c.mano('Left', (-.85, -.2, .3), (.1, .75, .6)); c.dedos('Right', .40, 1); c.dedos('Left', {'Index': .38+onda(n, 4, 0, .1), 'Middle': .42+onda(n, 4, .5, .1), 'Ring': .45+onda(n, 4, 1., .1), 'Pinky': .45, 'Thumb': .3}, 1); return pies(c)
+    cabeza(c, 27+r, 13+w*4, 17+w*5, .95); q = lambda x, y, z: V([x, y, z])+np.stack([w*.075, -np.abs(w)*.01, r*.008], 1); c.ik('Right', 'mano', q(.07, -.30, 1.09), 1., polo=[-1., .1, -.7]); c.ik('Left', 'mano', q(-.06, -.30, 1.16), 1., polo=[1., .1, -.8])
+    c.mano('Right', (.88, -.05, .35), (-.2, .55, .8)); c.mano('Left', (-.85, -.2, .3), (.1, .75, .6)); c.dedos('Right', .55, 1); c.dedos('Left', {'Index': .38+onda(n, 4, 0, .1), 'Middle': .42+onda(n, 4, .5, .1), 'Ring': .45+onda(n, 4, 1., .1), 'Pinky': .45, 'Thumb': .3}, 1); return pies(c)
 def presenta():
     """la de enseñar el cuerpo: quieta, sonríe y ladea la cabeza, tic, y se echa encima"""
     return quieta().une(ataca(), 6)
