@@ -38,7 +38,9 @@ def malla(nombre, G, cerrada=False, uv=(0, 0, 1, 1)):
         for i in range(m):
             j = (i+1) % nc; f = bm.faces.new((vs[r][i], vs[r+1][i], vs[r+1][j], vs[r][j])); f.smooth = True
             for l, (c, q) in zip(f.loops, ((i, r), (i, r+1), (i+1, r+1), (i+1, r))): l[ul].uv = (uv[0]+(uv[2]-uv[0])*c/m, uv[3]-(uv[3]-uv[1])*q/(nr-1))
-    me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(nombre, me); sc.collection.objects.link(o); print(nombre, len(me.vertices)); return o
+    bm.normal_update(); ej = [np.mean([v.co for v in f], axis=0) if cerrada else np.array([0, -.045, f[0].co.z]) for f in vs]; k = sum(f.normal.dot(Vector((np.array(f.calc_center_median())-ej[min(nr-1, i//m)])*(1 if cerrada else np.array([1, 1, .0])))) for i, f in enumerate(bm.faces))
+    if k < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bm.normal_update(); me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(nombre, me); sc.collection.objects.link(o); print(nombre, len(me.vertices)); return o
 def dobladillo(G, lados, g=.007, h=.03):
     """grosor: una vuelta de tela hacia dentro en los bordes pedidos (abajo, izq, der)"""
     G = np.asarray(G, float); c = np.array([0, -.03, 0])
@@ -48,7 +50,7 @@ def dobladillo(G, lados, g=.007, h=.03):
     if 'der' in lados: G = np.concatenate([G, den(G[:, -1])[:, None], den(G[:, -4])[:, None]], 1)
     return G
 # ========== ABRIGO: cuerpo y faldón
-YC = -.045; NC, NZ1, NZ2 = 132, 62, 20; ZH, ZA = .495, 1.30
+YC = -.045; NC, NZ1, NZ2 = 132, 62, 20; ZH, ZA = .478, 1.30
 def borde(z, l): return float(np.interp(z, (.5, 1.0, 1.30, 1.50, 1.62), ((.172, .150, .132, .095, .062) if l < 0 else (.158, .130, .126, .098, .062))))
 A = np.linspace(-math.pi, math.pi, 193)[:-1]; zs = np.linspace(ZA, ZH, NZ1); R = np.zeros((NZ1, 192)); ok = np.zeros_like(R, bool); RB = np.zeros_like(R)
 for r, z in enumerate(zs):
@@ -89,7 +91,7 @@ for r, t in enumerate(el):
         an.append(a)
     G2.append([(f(a)*math.sin(a)*math.cos(e), YC-f(a)*math.cos(a)*math.cos(e), ZA+f(a)*math.sin(e)) for a in an[0]-(an[0]-(an[1]-math.tau))*np.linspace(0, 1, NC)])
 GA = np.array(G2[::-1]+G1); GA[:, :, 0] += 0; np.save(out.replace('.blend', '_abrigo.npy'), GA)
-bajo = np.array([.010*math.sin(i*.31)+.007*math.sin(i*.83+1)+.004*rng.normal() for i in range(NC)]); GA[-1, :, 2] += bajo; malla('abrigo', dobladillo(GA, ('abajo', 'izq', 'der')))
+bajo = np.array([.010*math.sin(i*.31)+.007*math.sin(i*.83+1)+.004*rng.normal() for i in range(NC)]); GA[-1, :, 2] += bajo; malla('abrigo', dobladillo(GA, ('izq', 'der')))
 # ========== MANGAS
 def eje_guia(z, sg): o_ = np.interp(z, (.91, .95, 1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45), (.385, .396, .400, .396, .393, .386, .379, .366, .353, .339, .325, .311)); y_ = np.interp(z, (.91, 1.0, 1.05, 1.1, 1.15, 1.2, 1.3, 1.45), (.335, .357, .375, .393, .402, .412, .415, .397)); return np.array([sg*(o_-.066), y_-.42, z])
 NP, NT = 32, 58
@@ -100,7 +102,7 @@ def arrugas(ts, L1, L2, NP):
         c = rng.choice([L1, L1+L2*.72, L1*.45, L1+L2*.4], p=[.36, .34, .14, .16])+rng.normal()*.035; f0 = rng.uniform(0, math.tau); an = rng.uniform(.7, 1.3); q = c+rng.uniform(-.03, .03)*np.sin(f-f0)+rng.uniform(-.012, .012)*np.sin(2*(f-f0)); g = np.exp(-((ts[:, None]-q[None])/rng.uniform(.006, .010))**2)*np.exp(-(((f-f0+math.pi) % math.tau-math.pi)/an)**2)[None]; R += g*rng.uniform(.004, .0085)
     return R
 for sg, s in ((1, 'Left'), (-1, 'Right')):
-    hp, ep, wp = (Mp[s+k][:3, 3] for k in ('Arm', 'ForeArm', 'Hand')); hr, er, wr = (Mr[s+k][:3, 3] for k in ('Arm', 'ForeArm', 'Hand')); L1, L2 = np.linalg.norm(ep-hp), np.linalg.norm(wp-ep); ts = np.linspace(-.02, L1+L2*.98, NT); R = np.zeros((NT, NP)); ok = np.zeros_like(R, bool); pr = []
+    hp, ep, wp = (Mp[s+k][:3, 3] for k in ('Arm', 'ForeArm', 'Hand')); hr, er, wr = (Mr[s+k][:3, 3] for k in ('Arm', 'ForeArm', 'Hand')); L1, L2 = np.linalg.norm(ep-hp), np.linalg.norm(wp-ep); ts = np.linspace(-.02, L1+L2*1.06, NT); R = np.zeros((NT, NP)); ok = np.zeros_like(R, bool); pr = []
     Dp = {k: Mp[s+k][:3, :3] for k in ('Arm', 'ForeArm')}; Dr = {k: Mr[s+k][:3, :3] for k in ('Arm', 'ForeArm')}; nrm = lambda M: M/np.linalg.norm(M, axis=0)
     for r, t in enumerate(ts):
         c = hp+(ep-hp)*t/L1 if t < L1 else ep+(wp-ep)*(t-L1)/L2; k = float(paso(L1-.05, L1+.05, t)); g = eje_guia(c[2], sg); cr = hr+(er-hr)*t/L1 if t < L1 else er+(wr-er)*(t-L1)/L2; fila_ = []
@@ -111,16 +113,16 @@ for sg, s in ((1, 'Left'), (-1, 'Right')):
         pr.append(fila_)
     R = rellena(R, ok, True); R = suave(R, .7, True); lib = np.array([[x[2] for x in f] for f in pr]); hol = np.interp(ts, (0, .06, .15, L1, L1+L2), (.012, .018, .022, .020, .018)); arr = suave(rng.normal(size=R.shape), 1.3, True); fr = np.exp(-((ts-L1)/.07)**2)+.7*np.exp(-((ts-L1-L2*.75)/.06)**2)+.25
     R = np.maximum(R, suave(np.minimum(lib, .075), 1.2, True)+hol[:, None]); R += arrugas(ts, L1, L2, NP)+arr*.004
-    R[-7:] = R[-8:-7].mean()*.3+R[-7:]*.7; R[-6:] += .004; R[0] *= .80; R[1] *= .92                        # puño y sisa (la tapa la esclavina)
+    R[-7:] = R[-8:-7].mean()*.3+R[-7:]*.7; R[-6:] += .004; R[:9] *= np.linspace(.74, 1, 9)[:, None]                        # puño y sisa (la tapa la esclavina)
     G = np.array([[pr[r][i][0]+pr[r][i][1]*R[r, i] for i in range(NP)] for r in range(NT)]); ej = np.array([pr[r][0][0] for r in range(NT)]); G = np.concatenate([G, (ej[-1]+(G[-1]-ej[-1])*.90)[None], (ej[-4]+(G[-4]-ej[-4])*.86)[None]], 0); malla('manga_'+s, G[:, ::(1 if sg > 0 else -1)], True)
 # ========== DELANTAL (por dentro del abrigo) y camisa
-NA, NZ = 60, 60; zs = np.linspace(1.425, .612, NZ); an = np.interp(zs, (.6, 1.0, 1.15, 1.32, 1.43), (88, 96, 94, 66, 46)); G = np.zeros((NZ, NA)); ok = np.zeros_like(G, bool); GB = np.zeros_like(G); aa = np.radians(an[:, None]*np.linspace(-1, 1, NA)[None])
+NA, NZ = 60, 60; zs = np.linspace(1.425, .598, NZ); an = np.interp(zs, (.6, 1.0, 1.15, 1.32, 1.43), (88, 96, 94, 66, 46)); G = np.zeros((NZ, NA)); ok = np.zeros_like(G, bool); GB = np.zeros_like(G); aa = np.radians(an[:, None]*np.linspace(-1, 1, NA)[None])
 for r, z in enumerate(zs):
     for i, a in enumerate(aa[r]):
         d = (math.sin(a), -math.cos(a), 0); q = rayo(TG, (0, YC, z), d, .42); x = (q or 0)*math.sin(a); G[r, i] = q or 0; ok[r, i] = q is not None and -borde(z, -1)+.02 < x < borde(z, 1)-.02 and z < 1.10; GB[r, i] = (rayo(TC, (0, YC, z), d, .5) or .1)+.017
 for r in range(1, NZ): GB[r] = np.maximum(GB[r], GB[r-1]*.998) if zs[r] < 1.05 else GB[r]
 GB = suave(GB, 1.5); m = ok & (G > .1); dif = np.where(m, G-GB, 0); dif = rellena(dif, m); G = GB+np.clip(dif, -.004, .05)*paso(1.14, 1.04, zs)[:, None]*paso(math.radians(75), math.radians(50), abs(aa)); G = suave(G, .7)
-GD = np.stack([G*np.sin(aa), YC-G*np.cos(aa), np.repeat(zs[:, None], NA, 1)], -1); GD[-1, :, 2] += rng.normal(size=NA)*.004; malla('delantal', dobladillo(GD, ('abajo', 'izq', 'der'), .004))
+GD = np.stack([G*np.sin(aa), YC-G*np.cos(aa), np.repeat(zs[:, None], NA, 1)], -1); GD[-1, :, 2] += rng.normal(size=NA)*.004; malla('delantal', dobladillo(GD, ('izq', 'der'), .004))
 NA = 56; G = []; aa = np.linspace(-1.5, 1.5, NA)
 for z in np.linspace(1.12, 1.30, 7)[:-1]: G.append([np.array([0, YC, z])+np.array(d)*((rayo(TC, (0, YC, z), d, .5) or .1)+.009) for a in aa for d in ((math.sin(a), -math.cos(a), 0),)])
 for t in np.linspace(0, 1, 18):
@@ -131,13 +133,13 @@ G = np.array(G)[::-1]; q = np.stack([suave(G[:, :, k], .9) for k in range(3)], -
 # ========== PANTALÓN: dos perneras que se pierden bajo el abrigo; abajo, embolsadas sobre la bota
 NP, NT = 32, 40
 for sg, s in ((1, 'Left'), (-1, 'Right')):
-    a_, b_, c_ = (Mr[s+k][:3, 3] for k in ('UpLeg', 'Leg', 'Foot')); G = []; zz = np.linspace(1.0, .405, NT); R = np.zeros((NT, NP)); ce = []
+    a_, b_, c_ = (Mr[s+k][:3, 3] for k in ('UpLeg', 'Leg', 'Foot')); G = []; zz = np.linspace(1.0, .372, NT); R = np.zeros((NT, NP)); ce = []
     for r, z in enumerate(zz):
         c = a_+(b_-a_)*(a_[2]-z)/(a_[2]-b_[2]) if z > b_[2] else b_+(c_-b_)*(b_[2]-z)/(b_[2]-c_[2]); gx = c.copy()
         ce.append(gx)
         for i in range(NP):
             f = math.tau*i/NP; d = (math.cos(f), math.sin(f), 0); qb = rayo(TB, gx, d, .2) or .07; qg = rayo(TG, gx, d, .2) if .44 < z < .60 else None; R[r, i] = max(min(qb, .11)+.016, min(qg or 0, .115))
-    R = suave(R, 1., True); f = np.arange(NP)*math.tau/NP; on = np.sin((zz[:, None]+.012*np.sin(f+sg)[None]+.006*np.sin(3*f)[None])*math.tau/.062); R += .010*on*(paso(.64, .54, zz)*paso(.405, .43, zz))[:, None]+(.012*paso(.60, .50, zz)*paso(.405, .425, zz))[:, None]; R[-2:] *= .92; R[-1] *= .9
+    R = suave(R, 1., True); f = np.arange(NP)*math.tau/NP; on = np.sin((zz[:, None]+.012*np.sin(f+sg)[None]+.006*np.sin(3*f)[None])*math.tau/.062); R += .010*on*(paso(.64, .54, zz)*paso(.372, .40, zz))[:, None]+(.012*paso(.60, .50, zz)*paso(.372, .395, zz))[:, None]; R[-2:] *= .92; R[-1] *= .9
     malla('pernera_'+s, [[ce[r]+np.array([math.cos(q), math.sin(q), 0])*R[r, i] for i, q in enumerate(f)] for r in range(NT)], True)
 # ========== ESCLAVINA (capa corta de hombros, deshilachada), SOLAPAS, CUELLO y TAPAS DE BOLSILLO: encima del abrigo
 def arbol(*n):
@@ -166,7 +168,7 @@ for k, (z, d, cae) in enumerate(per):
 G = np.array(G); G = np.stack([np.stack([np.convolve(np.pad(G[r, :, k], 4, 'edge'), np.ones(9)/9, 'valid') for r in range(len(G))]) for k in range(3)], -1); malla('cuello', G)
 # ========== BOTAS: piezas rígidas de la guía (por debajo del pantalón), rehechas en malla limpia
 for sg, s in ((1, 'Left'), (-1, 'Right')):
-    bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]; [bm.faces.new([vs[i] for i in f]) for f in F if all(V[i][0]*sg > .02 and V[i][2] < .44 for i in f)]; bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=(0, 0, .425), plane_no=(0, 0, 1), clear_outer=True)
+    bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]; [bm.faces.new([vs[i] for i in f]) for f in F if all(V[i][0]*sg > .02 and V[i][2] < .41 for i in f)]; bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=(0, 0, .392), plane_no=(0, 0, 1), clear_outer=True)
     me = bpy.data.meshes.new('bota_'+s); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('bota_'+s, me); sc.collection.objects.link(o); print(o.name, len(me.vertices))
     for p in me.polygons: p.use_smooth = True
 bpy.ops.wm.save_as_mainfile(filepath=out); print('ROPA OK')

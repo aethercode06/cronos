@@ -21,17 +21,17 @@ for o in (hu, ojos): o.parent = None; o.matrix_world.identity(); o.data.transfor
 rig.matrix_world.identity(); rig.data.transform(M)
 # hombros caídos y brazos un poco más largos, como en la imagen
 paso = lambda a, b, x: (lambda t: t*t*(3-2*t))(min(1., max(0., (x-a)/(b-a))))
-g = {x.index: x.name.replace('mixamorig:', '') for x in hu.vertex_groups}; BAJA = .055; SEP = {s: rig.data.bones['mixamorig:'+s+'Arm'].head_local.copy() for s in ('Left', 'Right')}; LAR = 1.05
+g = {x.index: x.name.replace('mixamorig:', '') for x in hu.vertex_groups}; BAJA = .055; MET = .036; SEP = {s: rig.data.bones['mixamorig:'+s+'Arm'].head_local.copy() for s in ('Left', 'Right')}; LAR = 1.07
 es_brazo = lambda n: any(n.endswith(q) for q in ('Arm', 'ForeArm', 'Hand')) or 'Hand' in n
 for v in hu.data.vertices:
-    b = min(1., sum(q.weight for q in v.groups if es_brazo(g[q.group]))); cz = min(1., sum(q.weight for q in v.groups if g[q.group].endswith('Head'))); c = SEP['Left' if v.co.x > 0 else 'Right']; v.co = v.co+(v.co-c)*(LAR-1)*b; h = max(b, paso(.045, .17, abs(v.co.x))*paso(1.33, 1.50, v.co.z)*(1-cz)); v.co.z -= BAJA*h
+    b = min(1., sum(q.weight for q in v.groups if es_brazo(g[q.group]))); cz = min(1., sum(q.weight for q in v.groups if g[q.group].endswith('Head'))); c = SEP['Left' if v.co.x > 0 else 'Right']; v.co = v.co+(v.co-c)*(LAR-1)*b; h = max(b, paso(.045, .17, abs(v.co.x))*paso(1.33, 1.50, v.co.z)*(1-cz)); v.co.z -= BAJA*h; v.co.x -= math.copysign(MET, v.co.x)*h
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
 for b in rig.data.edit_bones: b.use_connect = False
 co = {b.name: (b.head.copy(), b.tail.copy()) for b in rig.data.edit_bones}
 for b in rig.data.edit_bones:
-    n = b.name.replace('mixamorig:', ''); s_ = 'Left' if n.startswith('Left') else 'Right'
-    if es_brazo(n): f = lambda p: SEP[s_]+(p-SEP[s_])*LAR-Vector((0, 0, BAJA)); b.head, b.tail = f(co[b.name][0]), f(co[b.name][1])
-    elif n.endswith('Shoulder'): b.tail = rig.data.edit_bones['mixamorig:'+s_+'Arm'].head if False else SEP[s_]-Vector((0, 0, BAJA))
+    n = b.name.replace('mixamorig:', ''); s_ = 'Left' if n.startswith('Left') else 'Right'; dl = Vector((-MET if s_ == 'Left' else MET, 0, -BAJA))
+    if es_brazo(n): f = lambda p: SEP[s_]+(p-SEP[s_])*LAR+dl; b.head, b.tail = f(co[b.name][0]), f(co[b.name][1])
+    elif n.endswith('Shoulder'): b.tail = SEP[s_]+dl
 bpy.ops.object.mode_set(mode='OBJECT')
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'); hb = rig.data.edit_bones['mixamorig:Head']; hb.tail = hb.head+(hb.tail-hb.head)*K; bpy.ops.object.mode_set(mode='OBJECT')
 for o in (hu, ojos):
