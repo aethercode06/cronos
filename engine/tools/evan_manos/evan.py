@@ -118,28 +118,28 @@ class Evan:
         A = np.stack([s.X, s.Y, s.Z], 1); return (s.E@A if lado == 'Right' else A), s.H[s.b(lado+'HandMiddle1')]          # la columna X ya es la del espejo
     def objeto_en_mano(s, a, lado):
         """sitio del objeto respecto a la mano en reposo (mundo)"""
-        A, o = s.marco(lado); return A@a.R@(np.diag([-1., 1, 1]) if lado == 'Right' else np.eye(3)), o+A@a.t
-    def brazo(s, L, lado, Rm, tm, codo=(.55, .25, -.8), avanza=0.):
-        """Rm, tm (F,…): giro (respecto al reposo) y sitio de la muñeca en el mundo; codo = hacia dónde cae el codo. Devuelve cuánto dobla la muñeca"""
-        F = len(L); Rm = np.broadcast_to(Rm, (F, 3, 3)); tm = np.broadcast_to(tm, (F, 3)); z = 1. if lado == 'Left' else -1.; a, b, h = (s.b(lado+q) for q in ('Arm', 'ForeArm', 'Hand')); c0 = s.b(lado+'Shoulder')
-        G, X = s.fk(L); l1 = np.linalg.norm(s.H[b]-s.H[a]); l2 = np.linalg.norm(s.H[h]-s.H[b]); A = X[:, a]+np.broadcast_to(avanza, (F, 3) if np.ndim(avanza) else (F, 3)); v = tm-A; d = np.linalg.norm(v, axis=1)
-        # el hombro acompaña si no llega (la clavícula se mueve hasta 9 cm)
-        fa = np.maximum(d-(l1+l2)*.985, 0); A = A+N(v)*fa[:, None]; s.falta = float(fa.max()); v = tm-A; d = np.clip(np.linalg.norm(v, axis=1), abs(l1-l2)+.02, (l1+l2)*.99); u = N(v); po = np.broadcast_to(V(codo, float)*[z, 1, 1], (F, 3)); w = N(po-(po*u).sum(1)[:, None]*u); ca = np.clip((l1*l1+d*d-l2*l2)/(2*l1*d), -1, 1); nB = A+u*(l1*ca)[:, None]+w*(l1*np.sqrt(1-ca*ca))[:, None]; s.hombro = getattr(s, 'hombro', {}); s.hombro[lado] = A-X[:, a]
-        e1, e2 = s.H[b]-s.H[a], s.H[h]-s.H[b]; D1 = entre(np.broadcast_to(e1, (F, 3)), nB-A); D2 = entre(np.einsum('fij,j->fi', D1, e2), tm-nB)@D1
-        # el giro de la mano: lo que gira alrededor del antebrazo lo hacen el antebrazo (los dos huesos Twist) y, si pasa de lo cómodo, el brazo
-        f = N(tm-nB); Q = Rm@np.swapaxes(D2, 1, 2); w_ = np.stack([Q[:, 2, 1]-Q[:, 1, 2], Q[:, 0, 2]-Q[:, 2, 0], Q[:, 1, 0]-Q[:, 0, 1]], 1); qw = np.sqrt(np.maximum(1e-9, 1+np.trace(Q, axis1=1, axis2=2)))/2; tw = 2*np.arctan2((w_/(4*qw[:, None])*f).sum(1), qw); tw = (tw+np.pi) % (2*np.pi)-np.pi
-        t1, t2, me, mh = (s.b(lado+q) for q in ('ForeArmTwist1', 'ForeArmTwist2', 'ForeArmMedio', 'HandMedio')); I3 = np.broadcast_to(np.eye(3), (F, 3, 3))
-        L[:, a] = np.eye(3); G, _ = s.fk(L); s._pon(L, a, D1, G); G, _ = s.fk(L); s._pon(L, b, D2, G); s._pon(L, me, ort((D1+D2)/2), G); G, _ = s.fk(L); s._pon(L, t1, rot(f, tw*.45)@D2, G); s._pon(L, t2, rot(f, tw*.92)@D2, G); s._pon(L, h, Rm, G); D3 = rot(f, tw)@D2; s._pon(L, mh, ort((rot(f, tw*.92)@D2+Rm)/2), G)
-        dob = np.degrees(np.arccos(np.clip((np.trace(np.swapaxes(D3, 1, 2)@Rm, axis1=1, axis2=2)-1)/2, -1, 1))); return dob, np.degrees(tw)
+        A, o = s.marco(lado); return A@a.R@(np.diag([-1., 1, 1]) if lado == 'Left' else np.eye(3)), o+A@a.t
+    def brazo(s, L, lado, Rm, tm, f, giro=30.):
+        """Rm, tm (F,…): giro (respecto al reposo) y sitio de la muñeca en el mundo; f = hacia dónde va el antebrazo (mundo). El codo y el hombro
+        no se ven en primera persona: se ponen donde el antebrazo pida. giro = lo que la manga se tuerce hasta el puño. Devuelve cuánto dobla la muñeca"""
+        F = len(L); Rm = np.broadcast_to(Rm, (F, 3, 3)); tm = np.broadcast_to(tm, (F, 3)); f = N(np.broadcast_to(V(f, float), (F, 3))); a, b, h = (s.b(lado+q) for q in ('Arm', 'ForeArm', 'Hand')); e1, e2 = s.H[b]-s.H[a], s.H[h]-s.H[b]; z = 1. if lado == 'Left' else -1.
+        y = N(np.einsum('fij,j->fi', Rm, e2)); D3 = entre(y, f)@Rm; tw = np.radians(np.broadcast_to(giro*z, (F,))); D2 = rot(f, -tw)@D3; bi = N(np.cross(e1, e2)); D1 = D2@rot(np.broadcast_to(bi, (F, 3)), np.radians(np.full(F, -35.))); nB = tm-np.einsum('fij,j->fi', D2, e2); A = nB-np.einsum('fij,j->fi', D1, e1)
+        L[:, a] = np.eye(3); G, X = s.fk(L); s.hombro = getattr(s, 'hombro', {}); s.hombro[lado] = A-X[:, a]; t1, t2, me, mh = (s.b(lado+q) for q in ('ForeArmTwist1', 'ForeArmTwist2', 'ForeArmMedio', 'HandMedio'))
+        s._pon(L, a, D1, G); G, _ = s.fk(L); s._pon(L, b, D2, G); s._pon(L, me, ort((D1+D2)/2), G); G, _ = s.fk(L); s._pon(L, t1, rot(f, tw*.45)@D2, G); s._pon(L, t2, rot(f, tw*.92)@D2, G); s._pon(L, h, Rm, G); s._pon(L, mh, ort((rot(f, tw*.92)@D2+Rm)/2), G)
+        return np.degrees(np.arccos(np.clip((y*f).sum(1), -1, 1)))
     # ------------------------------------------------------------------ colocar: el objeto donde se ve, y la mano y el brazo detrás
     def ojo(s, p): p = V(p, float); return OJOS+np.stack([-p[..., 0], p[..., 2], p[..., 1]], -1)          # de la cámara (derecha, arriba, −delante) al cuerpo
     def dir(s, d): d = V(d, float); return np.stack([-d[..., 0], d[..., 2], d[..., 1]], -1)
     def pega(s, a, lado, Ro, to):
         """giro y sitio de la muñeca para que el objeto quede en (Ro, to)"""
         R, t = s.objeto_en_mano(a, lado); h = s.H[s.b(lado+'Hand')]; Rm = Ro@R.T; return Rm, to+np.einsum('...ij,j->...i', Rm, h-t)
-    def comodo(s, a, lado, p, d, codo=(.5, .3, -.8), pref=None, arriba=None, paso=6, ancla=None, wt=.10, sesgo=0.):
-        """objeto con su eje Z hacia d y el punto p (cámara); prueba todos los giros alrededor de Z y se queda con el más cómodo para la muñeca"""
-        z = N(s.dir(d)); q = N(np.cross(z, [0, 0, 1.] if abs(z[2]) < .9 else [0, 1., 0])); B0 = np.stack([q, np.cross(z, q), z], 1); m = None; A = np.radians(np.arange(0, 360, paso)); Rs = V([B0@rot([0, 0, 1.], x)[0] for x in A]); to = s.ojo(p); L = s.reposo(len(A)); Rm, tm = s.pega(a, lado, Rs, np.broadcast_to(to, (len(A), 3))); dob, tw = s.brazo(L, lado, Rm, tm, codo); c = dob+wt*np.abs(tw-sesgo)+(0 if pref is None else 30*(1-Rs[:, :, 1]@N(s.dir(pref)))); i = int(c.argmin()); print(f'   {lado}: giro {np.degrees(A[i]):.0f}° muñeca {dob[i]:.0f}° antebrazo {tw[i]:.0f}° le falta {s.falta*100:.1f} cm'); return Rs[i], to, Rm[i], tm[i]
+    def comodo(s, a, lado, p, d, f=(.5, .3, -.8), dorso=(.1, -1., 0), tope=20, wd=40, ver=True):
+        """objeto con su eje Z hacia d y el punto p (cámara): de todos los giros alrededor de Z, el que deja el antebrazo más cerca de f y el dorso de
+        la mano más cerca de dorso; la muñeca no dobla más de tope. f y dorso, para la izquierda (en la derecha, el espejo)"""
+        z_ = -1. if lado == 'Right' else 1.; m = V([z_, 1, 1]); fw, dw = N(s.dir(V(f)*m)), N(s.dir(V(dorso)*m)); z = N(s.dir(d)); q = N(np.cross(z, [0, 0, 1.] if abs(z[2]) < .9 else [0, 1., 0])); B0 = np.stack([q, np.cross(z, q), z], 1); A = np.radians(np.arange(0, 360, 4)); Rs = V([B0@rot([0, 0, 1.], x)[0] for x in A]); to = s.ojo(p); Rm, tm = s.pega(a, lado, Rs, np.broadcast_to(to, (len(A), 3)))
+        e2 = N(s.H[s.b(lado+'Hand')]-s.H[s.b(lado+'ForeArm')]); y = np.einsum('fij,j->fi', Rm, e2); an = np.degrees(np.arccos(np.clip(y@fw, -1, 1))); dn = np.einsum('fij,j->fi', Rm, s.Z*V([z_, 1, 1])); i = int((an+wd*(1-dn@dw)).argmin()); g = min(1., tope/max(an[i], 1e-3)); an_ = np.radians(an[i]); fr = N((np.sin((1-g)*an_)*y[i]+np.sin(g*an_)*fw)/max(np.sin(an_), 1e-6)) if an[i] > .5 else fw
+        if ver: print(f'   {lado}: giro {np.degrees(A[i]):.0f}° la mano queda a {an[i]:.0f}° del antebrazo pedido; dorso {dn[i].round(2)}')
+        return Rs[i], to, Rm[i], tm[i], fr
     def al_blender(s, L, f=0):
         from mathutils import Matrix, Vector
         G, X = s.fk(L)

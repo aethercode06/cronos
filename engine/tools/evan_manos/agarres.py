@@ -8,7 +8,7 @@ def todos(e, solo=None):
     R = {}
     def ok(k): return solo is None or k in solo
     # la linterna: mango de 2,07 cm de radio a lo largo de su Z (hacia la luz = hacia el índice), cruzado en la palma, el pulgar encima
-    if ok('linterna'): R['linterna'] = e.agarra(cilindro(.0183, -.105, .030), (rv(V([0, 0, 1.])*g2(-17))@V([[0, 0, -1.], [0, 1, 0], [1, 0, 0]]), (0, -.010, -.034)), F3+[('Index', 2), ('Middle', 2), ('Ring', 2), ('Pinky', 2), ('Index', 1), ('Middle', 1), ('Ring', 1), 'palma', ('Thumb', 3)], PUÑO, ver='linterna')
+    if ok('linterna'): R['linterna'] = e.agarra(cilindro(.0183, -.105, .030), (rv(V([0, 0, 1.])*g2(-42))@V([[0, 0, -1.], [0, 1, 0], [1, 0, 0]]), (.004, -.016, -.033)), F3+[('Index', 2), ('Middle', 2), ('Ring', 2), ('Pinky', 2), ('Index', 1), ('Middle', 1), ('Ring', 1), 'palma', ('Thumb', 3)], PUÑO, ver='linterna')
     return R
 def pieza(k, bpy, H='/home/claude/cronos/engine/'):
     """el modelo de verdad en los ejes de su forma (metros); si no hay, la forma sola"""

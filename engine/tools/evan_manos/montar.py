@@ -11,7 +11,7 @@ r = eb.new('Root'); r.head = (0, 0, 0); r.tail = (0, 0, .12); eb[M+'Hips'].paren
 for b in list(eb):      # el derecho, espejo exacto del izquierdo
     if b.name.startswith(M+'Left'): d = eb[b.name.replace('Left', 'Right')]; d.head = b.head*Vector((-1, 1, 1)); d.tail = b.tail*Vector((-1, 1, 1)); d.roll = -b.roll
 for s in ('Left', 'Right'):
-    f, h = eb[M+s+'ForeArm'], eb[M+s+'Hand']; h.use_connect = False
+    f, h = eb[M+s+'ForeArm'], eb[M+s+'Hand']; h.use_connect = False; eb[M+s+'Arm'].use_connect = False
     for i, t in ((1, .33), (2, .66)): e = eb.new(f'{M}{s}ForeArmTwist{i}'); e.head = f.head.lerp(h.head, t); e.tail = f.head.lerp(h.head, t+.2); e.roll = f.roll; e.parent = f
     for q in ['ForeArm', 'Hand']+[f'Hand{d}{j}' for d in DE for j in (1, 2, 3)]: o_ = eb[M+s+q]; e = eb.new(f'{M}{s}{q}Medio'); e.head = o_.head; e.tail = o_.head.lerp(o_.tail, .4); e.roll = o_.roll; e.parent = o_.parent
     e = eb.new('objeto_'+s); m = eb[f'{M}{s}HandMiddle1']; e.head = h.head.lerp(m.head, .8); e.tail = e.head+Vector((0, 0, .05)); e.parent = h
