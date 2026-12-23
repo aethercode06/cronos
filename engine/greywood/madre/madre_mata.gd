@@ -6,6 +6,7 @@ extends Node3D
 
 var cam: Camera3D
 var luz: OmniLight3D
+var luz2: OmniLight3D
 var en_marcha := false
 var vistas := {"atrapa": 0, "derriba": 0}
 var foto := -1.0            # para las fotos: se queda parada en ese segundo
@@ -23,6 +24,10 @@ func _ready() -> void:
 	luz.light_energy = 0.0
 	luz.visible = false
 	add_child(luz)
+	luz2 = luz.duplicate()      # relleno frío del otro lado: sin él, media cara quedaba a manchas
+	luz2.light_color = Color(0.62, 0.72, 0.85)
+	luz2.light_specular = 0.0
+	add_child(luz2)
 
 ## ¿Cabe caer de espaldas? (hacia atrás de ti y a los lados)
 func cabe(md: GwMadre, pl: AetherPlayerFP, d: Vector3) -> bool:
@@ -59,7 +64,9 @@ func hacer(md: GwMadre, pl: AetherPlayerFP) -> void:
 	cam.fov = f0
 	cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	cam.make_current()
+	m.brillo_pelo(0.12)
 	luz.visible = true
+	luz2.visible = true
 	var w := 0.0
 	var fin := (1.75 if corta else 2.95) if n == "atrapa" else (2.35 if corta else 3.95)
 	var hecho := {}
@@ -90,7 +97,7 @@ func hacer(md: GwMadre, pl: AetherPlayerFP) -> void:
 				hecho["b"] = true
 				m.gesto("grito", 5)
 				ZarekSonido.en(md, "madre_gime", cara, 8.0, 20.0, 1.35)
-			luz.light_energy = 0.75
+			luz.light_energy = 0.62
 		else:
 			var k := clampf((w - 0.10) / 0.42, 0.0, 1.0)
 			var g := exp(-maxf(0.0, w - 0.52) * 7.0) if w > 0.52 else 0.0
@@ -116,7 +123,9 @@ func hacer(md: GwMadre, pl: AetherPlayerFP) -> void:
 		var mira := Transform3D(Basis.IDENTITY, esp.call(c)).looking_at(cara, arriba)
 		cam.global_transform = c0.interpolate_with(mira, k0)
 		cam.fov = lerpf(f0, fov, k0)
-		luz.global_position = cam.global_position + cam.global_basis * Vector3(0.24, 0.16, 0.05)
+		luz.global_position = cam.global_position + cam.global_basis * Vector3(0.13, 0.15, 0.05)
+		luz2.global_position = cam.global_position + cam.global_basis * Vector3(-0.3, 0.02, 0.12)
+		luz2.light_energy = luz.light_energy * 0.3
 
 ## Devuelve la vista a Evan (con la pantalla ya en negro).
 func acaba(pl: AetherPlayerFP) -> void:
@@ -124,4 +133,6 @@ func acaba(pl: AetherPlayerFP) -> void:
 		return
 	en_marcha = false
 	luz.visible = false
+	luz2.visible = false
 	pl.camera.make_current()
+	(get_parent() as GwMadre).model.brillo_pelo()

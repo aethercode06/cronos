@@ -85,6 +85,7 @@ func limpia() -> void:
 		print("GW madre: parada por panel %s · cuerpo %s · activa %s (fin %s, foto %s, matando %s) · preso %s" % [j.historia.panel.visible, p.poseido.activo, p.activa(), p.fin, p.foto.escena, p.matando, p.preso])
 		j.historia.cerrar_nota()
 		p.poseido.acabar()
+	await hasta(func(): return not p.matando and not pl.frozen, 9.0, false)
 	m.suelta = true
 	m.forzado = ""
 	m._poner(GwMadre.C.FUERA)
@@ -94,7 +95,6 @@ func limpia() -> void:
 	j.damian.set_meta("foto", true)
 	j.damian.visible = false
 	j.damian.global_position = Vector3(0, -200, 0)
-	pl.frozen = false
 	p._negro.color.a = 0.0
 	if j.elec.corriente:
 		j.elec.pulsar_general()
@@ -196,17 +196,16 @@ func correr(juego: Node) -> bool:
 			if t < 0.0:
 				continue
 			hecho = true
-			await espera(0.7, true)
-			await foto("techo_1")
-			t = await hasta(func(): return m._hito == 2 and m.t_caza > 0.6, 8.0)
-			await foto("techo_2")
-			t = await hasta(func(): return m._hito == 3 and m.t_caza > 0.9, 12.0)
-			await foto("techo_3")
-			var f := m.model.apoyo.medida.duplicate()
-			t = await hasta(func(): return m._hito == 5 and m.t_caza > 0.3, 6.0)
-			await foto("techo_4")
-			t = await hasta(func(): return m.caza != C.TECHO, 8.0)
-			exige(m.caza == C.VIENE and absf(m.global_position.y - pl.global_position.y) < 0.3 and m.model.transform.is_equal_approx(Transform3D.IDENTITY), "baja del techo de pie, en el suelo (y %.2f · dedos %s)" % [m.global_position.y - pl.global_position.y, str(f)])
+			var pasos := {}
+			var tt := 0.0
+			while m.caza == C.TECHO and tt < 25.0:
+				var h := m._hito
+				if not pasos.has(h) and m.t_caza > [0.6, 0.5, 0.7, 0.9, 0.2, 0.3][h]:
+					pasos[h] = true
+					await foto("techo_%d" % h)
+				await espera(1.0 / 60.0, true)
+				tt += 1.0 / 60.0
+			exige(m.caza == C.VIENE and absf(m.global_position.y - pl.global_position.y) < 0.3 and m.model.transform.is_equal_approx(Transform3D.IDENTITY) and pasos.size() >= 5, "pared, techo y al suelo de pie (%.1f s · pasos %s · dedos %s)" % [tt, pasos.keys(), str(m.model.apoyo.medida)])
 			break
 		exige(hecho, "encuentra una pared y un techo libres")
 		await limpia()
@@ -263,8 +262,12 @@ func correr(juego: Node) -> bool:
 	if va.call("asoma"):
 		m.suelta = false
 		var n := 0
-		for q in [[Vector3(-9.0, 0.85, 5.0)], [Vector3(9.0, 0.85, 4.0)], [Vector3(-10.0, 0.85, -5.0)], [Vector3(-9.6, 4.45, 5.0)], [Vector3(9.0, 4.45, -5.0)], [Vector3(-0.5, 0.85, 3.0)]]:
+		for q in [[Vector3(-9.0, 0.85, 5.0)], [Vector3(9.0, 0.85, 4.0)], [Vector3(-10.0, 0.85, -5.0)], [Vector3(-9.6, 4.45, 5.0)], [Vector3(9.0, 4.45, -5.0)], [Vector3(-0.5, 0.85, 3.0)], [Vector3(0.0, 4.45, 0.5)], [Vector3(8.0, 4.45, 0.5)], [Vector3(-6.0, 7.95, 0.5)], [Vector3(6.0, 7.95, 0.5)], [Vector3(3.0, -2.5, 0.0)], [Vector3(-8.0, -2.5, 0.0)], [Vector3(11.0, 4.45, 3.4)], [Vector3(-10.0, 0.85, 4.0)]]:
 			for a in 12:
+				for x in j.puertas.puertas:
+					if a == 0 and not x["abierta"] and (x["cerrojo"] as Dictionary).is_empty() and String(x["k"]) == "puerta" and j.puertas.centro(x).distance_to(q[0]) < 9.0:
+						j.puertas._poner(x, 1.5 * (1.0 if x["id"].length() % 2 == 0 else -1.0))
+						x["abierta"] = true
 				pon(q[0], (q[0] as Vector3) + Vector3(0, 1.6, 5).rotated(Vector3.UP, a * TAU / 12.0))
 				await get_tree().physics_frame
 				m.forzado = "asoma"
@@ -272,14 +275,14 @@ func correr(juego: Node) -> bool:
 				if m._asoma():
 					n += 1
 					mira(m.global_position + Vector3(0, 1.3, 0))
-					await espera(1.9)
+					await espera(3.8)
 					await foto("asoma_%d" % n)
-					await espera(1.0)
+					await espera(0.3)
 					m._irse("")
 					await espera(0.6)
 					exige(not m.visible, "se asoma en %s y se mete (%s)" % [m.global_position.snapped(Vector3.ONE * 0.1), j._donde(pl.global_position)])
 					break
-			if n >= 2:
+			if n >= 4:
 				break
 		m.forzado = ""
 		exige(n > 0, "encuentra una puerta por la que asomarse (%d)" % n)
@@ -313,6 +316,8 @@ func correr(juego: Node) -> bool:
 		m._poner(C.VIENE)
 		var t := await hasta(func(): return m._t_borde > 1.6, 12.0)
 		await foto("vela")
+		if t < 0.0:
+			print("GW madre: %s caza %s · visto hace %.1f · borde %.1f · a salvo %s · sala %s · en %s" % [m.visible, C.keys()[m.caza], m._sin_ver, m._t_borde, p.a_salvo_de_ella(), j.lbl_sala.text, m.global_position])
 		exige(t >= 0.0 and m.anim.current_animation == "alcanza", "la vela la para y alarga la mano (%s, a %.1f m)" % [m.anim.current_animation, m._d2(pl.global_position)])
 		m.fogonazo()
 		await espera(0.5, true)

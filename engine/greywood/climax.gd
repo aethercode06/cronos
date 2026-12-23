@@ -232,6 +232,8 @@ func _final_tick(delta: float) -> void:
 				_hito = 2
 				if juego.madre:
 					juego.madre.vaciarse(Vector3.INF if verdadero else pl.camera.global_position)
+					if verdadero:      # de cara a la puerta, por donde entra su hijo
+						create_tween().tween_property(juego.madre, "rotation:y", juego.madre.rotation.y + wrapf(-juego.madre.rotation.y, -PI, PI), 1.6).set_trans(Tween.TRANS_SINE)
 				ZarekSonido.en(juego, "gw_tension", c + Vector3(0, 1.6, 0), 4.0, 40.0, 0.55)
 				partida.vibrar(500, 0.8)
 			if tf > 9.0:
@@ -266,10 +268,12 @@ func _final_tick(delta: float) -> void:
 				_hito = 2
 				tf = 0.0
 				_deja_hacha(c + Vector3(0.62, 0.03, 2.75))
+				if juego.madre:
+					juego.madre.levantarse()
 				ZarekSonido.en(juego, "impacto_madera", c + Vector3(0.62, 0.1, 2.7), -4.0, 20.0, 0.7)
 				juego.aviso("Deja el hacha en el suelo, con cuidado, como quien se quita los zapatos en la entrada.")
 			elif _hito == 2 and tf > 4.0:
-				if _anda(c + Vector3(0, 0.02, 0.35), 0.75, delta):
+				if _anda(c + Vector3(0, 0.02, 0.6), 0.75, delta):
 					_hito = 0
 					tf = 0.0
 					fase = F.ABRAZO

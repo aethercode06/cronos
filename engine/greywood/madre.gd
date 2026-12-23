@@ -296,7 +296,10 @@ func _aparicion_tick(delta: float, sala: String) -> void:
 			if t > 6.4 or v.length() < 1.9:
 				_irse(sala)
 		"asoma":
-			if t > 5.4 or t_mirada > 2.4 or v.length() < 1.8:
+			# saca los dedos, luego la cara (a los 3 s) y se mete sola; alumbrada en la cara, antes
+			if t < 3.0:
+				t_mirada = 0.0
+			if t > 5.5 or t_mirada > 1.4 or v.length() < 1.8:
 				_irse(sala)
 		"quieta2":
 			# la cara al techo, y de golpe te mira
@@ -328,12 +331,9 @@ func _aparecer(z: Dictionary, sala: String) -> bool:
 		var p := pl.global_position + dir * dist
 		if not sp.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, p + Vector3(0, 1.4, 0), 1)).is_empty():
 			continue
-		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p + Vector3(0, -1.5, 0), 1))
-		if r.is_empty() or absf(float(r["position"].y) - pl.global_position.y) > 0.4:
+		if not _pisa(p):
 			continue
-		p = r["position"]
-		if GwMadreApoyo.separa(sp, p, 0.36) != CERO:
-			continue
+		p = _ok
 		global_position = p
 		var d := pl.global_position - global_position
 		rotation.y = atan2(d.x, d.z)
@@ -376,6 +376,9 @@ func _irse(sala: String) -> void:
 	activa = false
 	if juego.interior and sala != "":
 		juego.interior.parpadear(sala, 0.6)
+	if _cual == "asoma" and t > 5.5:
+		visible = false
+		return
 	if _cual == "asoma":
 		# se mete otra vez detrás del marco
 		var tw := create_tween()
@@ -390,7 +393,7 @@ func _irse(sala: String) -> void:
 	_retrocede()
 
 ## Se asoma por el marco de una puerta abierta: el cuerpo detrás de la pared, la cara y los dedos fuera. La pared tiene que
-## quedar a su derecha (la animación está hecha así) y la hoja, al otro lado.
+## quedar a su derecha (la animación está hecha así) y la bisagra, al otro lado.
 func _asoma() -> bool:
 	if juego.puertas == null:
 		return false
@@ -402,7 +405,7 @@ func _asoma() -> bool:
 			continue
 		var c: Vector3 = juego.puertas.centro(d)
 		var lejos := Vector2(c.x - pl.global_position.x, c.z - pl.global_position.z).length()
-		if absf(c.y - 1.1 - pl.global_position.y) > 0.5 or lejos < 2.6 or lejos > 8.0 or not cam.is_position_in_frustum(c):
+		if absf(c.y - 1.1 - pl.global_position.y) > 0.5 or lejos < 2.2 or lejos > 9.0 or not cam.is_position_in_frustum(c):
 			continue
 		var n := Vector3(float(d["n"][0]), 0, float(d["n"][1]))
 		var f := n if (pl.global_position - c).dot(n) > 0.0 else -n          # hacia dónde mira ella
@@ -412,11 +415,9 @@ func _asoma() -> bool:
 		var borde := c - Vector3(0, 1.1, 0) - x * (float(d["w"]) * 0.5)
 		var h: Dictionary = d["nodos"][0]
 		var piv := (h["piv"] as Node3D).global_position
-		if Vector2(piv.x - borde.x, piv.z - borde.z).length() < 0.2:
-			# la bisagra está en su lado: solo vale si la hoja se abre hacia Evan
-			if ((h["piv"] as Node3D).global_basis.x).dot(f) < 0.3:
-				continue
-		var p := borde - x * 0.27 - f * (float(d.get("muro", 0.14)) * 0.5 + 0.12)
+		if Vector2(piv.x - borde.x, piv.z - borde.z).length() < 0.25:
+			continue      # la bisagra está en su lado: la hoja la taparía
+		var p := borde - x * 0.10 - f * (float(d.get("muro", 0.14)) * 0.5 + 0.12)
 		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p - Vector3(0, 0.5, 0), 1))
 		if r.is_empty() or absf(float(r["position"].y) - pl.global_position.y) > 0.3:
 			continue
@@ -425,7 +426,8 @@ func _asoma() -> bool:
 		for y in [0.4, 1.0, 1.5]:
 			for q in [-f * 0.45, -x * 0.35, x * 0.3]:
 				libre = libre and sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, y, 0), p + Vector3(0, y, 0) + q, 1)).is_empty()
-		if not libre or not _libre(cam.global_position, c + Vector3(0, 0.4, 0)):
+		# que la hoja no la tape: se tiene que ver el sitio donde saca la cara
+		if not libre or not _libre(cam.global_position, p + x * 0.18 + f * 0.05 + Vector3(0, 1.5, 0)) or not _libre(cam.global_position, borde + x * 0.3 + Vector3(0, 1.3, 0)):
 			continue
 		_apunta("asoma")
 		_sale_a_escena()
@@ -526,10 +528,16 @@ func vaciarse(hacia := Vector3.INF) -> void:
 	if anim.current_animation != "vacia":
 		return
 	model.haz("cae", 0.2)
-	await get_tree().create_timer(2.5, false).timeout
-	if anim.current_animation == "cae":
-		model.haz("calma", 0.45)
-		model.gesto("pena", 0.8)
+	model.gesto("pena", 0.8)
+
+## De rodillas (acaba «cae»): se pone de pie despacio y se queda en calma. Es la única vez en todo el juego.
+func levantarse() -> void:
+	anim.play("cae", 0.2, -0.62, true)
+	await get_tree().create_timer(4.0, false).timeout
+	if caza == C.QUIETA:
+		anim.speed_scale = 1.0
+		model.haz("calma", 0.7)
+		model.gesto({"neutra": 1.0, "pena": 0.35}, 0.6)
 
 func _sale_azmoreth(hacia: Vector3) -> void:
 	var h: CPUParticles3D = _humo.duplicate()
@@ -1009,9 +1017,9 @@ func _techo_sitio() -> bool:
 	var pl: AetherPlayerFP = juego.player
 	var sp := get_world_3d().direct_space_state
 	var ojo := pl.camera.global_position
-	for i in 20:
+	for i in 36:
 		var d := Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU)
-		if i < 12:
+		if i < 24:
 			var f := -pl.camera.global_basis.z
 			d = Vector3(f.x, 0, f.z).normalized().rotated(Vector3.UP, _rng.randf_range(-0.6, 0.6))
 		var p := pl.global_position + d * _rng.randf_range(4.5, 9.5)
@@ -1030,22 +1038,38 @@ func _techo_sitio() -> bool:
 				continue
 			n = Vector3(n.x, 0, n.z).normalized()
 			var pie := Vector3(r["position"].x, p.y, r["position"].z)
-			var lisa := true
-			for y in [0.35, 0.8, 1.6, 2.0, _alto_techo - 0.2]:
-				for l in [-0.35, 0.0, 0.35]:
-					var o: Vector3 = pie + n * 0.6 + n.cross(Vector3.UP) * l + Vector3(0, y, 0)
-					var q := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o - n * 0.9, 1))
-					lisa = lisa and not q.is_empty() and absf(o.distance_to(q["position"]) - 0.6) < 0.05
-			if not lisa:
+			# desde qué altura hay pared libre (encima de una cómoda también vale)
+			var y0 := -1.0
+			for q0 in [0.55, 1.0, 1.4]:
+				if q0 < _alto_techo - 0.85 and _pared_lisa(pie, n, q0 - 0.6):
+					y0 = q0
+					break
+			if y0 < 0.0:
 				continue
 			var ini := pie + n * 0.72
 			var fin := pl.global_position + (ini - pl.global_position).normalized() * 2.6
-			if ini.distance_to(fin) < 1.2 or _hay_lampara(ini, fin) or not _techo_seguido(ini, fin):
+			if ini.distance_to(fin) < 1.7 or _hay_lampara(ini, fin) or not _techo_seguido(ini, fin):
 				continue
-			_tp = {"n": n, "p": pie, "h": _alto_techo, "f": n, "y": p.y}
+			_tp = {"n": n, "p": pie, "h": _alto_techo, "f": n, "y": p.y, "y0": y0}
 			global_position = ini
 			return true
 	return false
+
+func _pared_lisa(pie: Vector3, n: Vector3, desde: float) -> bool:
+	var sp := get_world_3d().direct_space_state
+	var l := n.cross(Vector3.UP)
+	var y := maxf(0.15, desde)
+	while y < _alto_techo - 0.15:
+		for k in [-0.6, 0.0, 0.6]:
+			var o: Vector3 = pie + n * 0.6 + l * k + Vector3(0, y, 0)
+			var q := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o - n * 0.9, 1))
+			if q.is_empty() or absf(o.distance_to(q["position"]) - 0.6) > 0.06:
+				return false
+		var c: Vector3 = pie + n * 0.28 + Vector3(0, y, 0)
+		if not _libre(c - l * 0.65, c + l * 0.65) or not _libre(c + l * 0.65, c - l * 0.65):
+			return false
+		y += 0.35
+	return true
 
 func _techo_seguido(a: Vector3, b: Vector3) -> bool:
 	var h := _alto_techo
@@ -1073,10 +1097,11 @@ func _techo_tick(delta: float, esc: bool) -> void:
 	var pie: Vector3 = _tp["p"]
 	var h: float = _tp["h"]
 	var arriba := h - 0.735
-	var t1 := (arriba - 0.55) / TREPA_V
+	var y0: float = _tp["y0"]
+	var t1 := (arriba - y0) / TREPA_V
 	match _hito:
 		0:
-			model.global_transform = Transform3D(_b_pared(n), pie + Vector3(0, minf(arriba, 0.55 + TREPA_V * t_caza), 0))
+			model.global_transform = Transform3D(_b_pared(n), pie + Vector3(0, minf(arriba, y0 + TREPA_V * t_caza), 0))
 			global_position = Vector3(global_position.x, pie.y, global_position.z)
 			if t_caza >= t1:
 				_hito = 1
@@ -1094,12 +1119,13 @@ func _techo_tick(delta: float, esc: bool) -> void:
 			var p := model.global_position
 			var v := Vector3(pj.x - p.x, 0, pj.z - p.z)
 			var f: Vector3 = _tp["f"]
-			f = Basis(Vector3.UP, clampf(f.signed_angle_to(v.normalized(), Vector3.UP), -delta * 2.6, delta * 2.6)) * f
+			var gira := f.signed_angle_to(v.normalized(), Vector3.UP)
+			f = Basis(Vector3.UP, clampf(gira, -delta * 2.6, delta * 2.6)) * f
 			_tp["f"] = f
-			var q := p + f * delta * 1.05
+			var q := p + f * delta * 1.05 * clampf(cos(gira), 0.2, 1.0)
 			_pon_modelo(_b_techo(f), q)
 			var aqui := Vector3(q.x, pie.y, q.z)
-			var sigue := _techo_seguido(aqui, aqui + f * 0.9) and not _hay_lampara(aqui, aqui + f * 0.9)
+			var sigue := _techo_seguido(aqui, aqui + f * 0.6) and not _hay_lampara(aqui, aqui + f * 0.5)
 			if v.length() < 2.7 or not sigue or t_caza > 9.0 or esc:
 				_hito = 3
 				t_caza = 0.0
@@ -1349,7 +1375,21 @@ func _pisa(p: Vector3) -> bool:
 	if r.is_empty() or absf(float(r["position"].y) - y) > 0.3:
 		return false
 	_ok = r["position"]
-	return GwMadreApoyo.separa(sp, _ok, 0.34) == CERO
+	return not _ocupado(_ok) and GwMadreApoyo.separa(sp, _ok, 0.34) == CERO
+
+## ¿Hay algo sólido donde iría el cuerpo? (los rayos que empiezan dentro de un mueble no lo ven)
+var _capsula: CapsuleShape3D
+func _ocupado(p: Vector3) -> bool:
+	if _capsula == null:
+		_capsula = CapsuleShape3D.new()
+		_capsula.radius = 0.24
+		_capsula.height = 1.4
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _capsula
+	q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.95, 0))
+	q.collision_mask = 1
+	q.exclude = _fuera()
+	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 ## ¿Se llega andando desde p hasta Evan?
 func _llega(p: Vector3) -> bool:

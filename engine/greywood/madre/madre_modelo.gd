@@ -164,19 +164,30 @@ func _material(n: String) -> Material:
 			m.alpha_scissor_threshold = 0.4
 		"madre_dientes":
 			m.albedo_texture = load(RUTA + "dientes.webp")
-			m.roughness = 0.3
+			m.albedo_color = Color(0.72, 0.64, 0.58)
+			m.roughness = 0.42
 		"madre_ojos":
 			m.albedo_color = Color(0.012, 0.009, 0.009)
 			m.roughness = 0.07
 			m.metallic_specular = 0.7
 		"madre_lengua":
-			m.albedo_color = Color(0.09, 0.03, 0.035)
-			m.roughness = 0.3
-		_:
-			m.albedo_color = Color(0.03, 0.025, 0.025)
-			m.roughness = 0.8
-			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.albedo_color = Color(0.075, 0.016, 0.018)
+			m.roughness = 0.6
+			m.metallic_specular = 0.3
+		_:      # las pestañas son una lámina entera: de cerca se veía como una almendra gris alrededor del ojo
+			m.albedo_color = Color(0, 0, 0, 0)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			m.alpha_scissor_threshold = 0.5
 	return m
+
+## Brillo de las hebras (de cerca y con la luz encima, el pelo salía blanco).
+func brillo_pelo(v := 0.34) -> void:
+	for m: MeshInstance3D in find_children("pelo*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var x := m.get_surface_override_material(i)
+			if x is ShaderMaterial:
+				(x as ShaderMaterial).set_shader_parameter("brillo", v)
+				(x as ShaderMaterial).set_shader_parameter("tinte", Vector3.ONE * (1.0 if v > 0.3 else 0.5))
 
 func _oscuro(n: String) -> Material:
 	var m := _material(n)

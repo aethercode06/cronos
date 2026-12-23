@@ -2851,7 +2851,9 @@ func _foto_partida(que: String) -> void:
 			cl.verdadero = que != "vacio"
 			if que in ["entra", "abrazo"]:
 				cl.fase = GwClimax.F.ENTRA
-				cl._pon_damian(GwRitual.CENTRO + (Vector3(0, 0.02, 2.3) if que == "entra" else Vector3(0, 0.02, 0.35)), 0.0, "idle" if que == "entra" else "dolor")
+				madre.posa("calma", 2.0, "pena")
+				madre.rotation.y = 0.0
+				cl._pon_damian(GwRitual.CENTRO + (Vector3(0, 0.02, 2.3) if que == "entra" else Vector3(0, 0.02, 0.6)), 0.0, "idle" if que == "entra" else "dolor")
 				if que == "entra":
 					cl._deja_hacha(GwRitual.CENTRO + Vector3(0.62, 0.03, 2.75))
 			elif que == "vacio":
