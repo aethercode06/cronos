@@ -59,7 +59,7 @@ func asentar() -> void:
 	nodo.position.y = y
 
 func puntos() -> Array:
-	if partida.recuerda or _hecho or partida.explorar or partida.noche.activa:
+	if partida.recuerda or _hecho or partida.explorar or partida.aparte():
 		return []
 	return [{"k": "foto_cena", "p": nodo.global_position + Vector3(0, 0.05, 0), "txt": "DAR LA VUELTA A LA FOTO", "r": 2.3, "peso": 0.4}]
 

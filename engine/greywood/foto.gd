@@ -290,7 +290,7 @@ func _mano_ui() -> void:
 	m.add_child(_mano_borra)
 
 func tiene_foto() -> bool:
-	return partida.recuerda and not partida.explorar and not partida.noche.activa
+	return partida.recuerda and not partida.explorar and not partida.aparte()
 
 func mirar_mano(si: bool) -> void:
 	_mano.visible = si and tiene_foto()

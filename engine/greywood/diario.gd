@@ -134,9 +134,11 @@ func frase(id: String) -> String:
 
 ## El paso con su porqué, sus pistas y su sitio. Los de la primera noche («n0…») los lleva noche.gd.
 func hay(id: String) -> bool:
-	return PASOS.has(id) or id.begins_with("n0")
+	return PASOS.has(id) or id.begins_with("n0") or id.begins_with("r0")
 
 func datos(id: String) -> Array:
+	if id.begins_with("r0"):
+		return partida.relato.info()
 	return partida.noche.info() if id.begins_with("n0") else PASOS[id]
 
 # ================================================================================================== abrir y cerrar
@@ -281,7 +283,11 @@ func _txt(v: Control, t: String, tam := 19, col := TINTA) -> Label:
 # ================================================================================================== las páginas
 func _mision() -> void:
 	var v := _lista()
-	_txt(v, "La primera noche · Tomás" if partida.noche.activa else "Evan · Capítulo %d · %s" % [partida.cap, GwPartida.CAPITULOS[partida.cap].capitalize()], 16, Color(0.4, 0.3, 0.2))
+	if partida.relato.activa:
+		_txt(v, "Encontrar a mi hermana y salir vivos de aquí", 21, ROJO)
+		_txt(v, "", 6)
+	else:
+		_txt(v, "La primera noche · Tomás" if partida.noche.activa else "Evan · Capítulo %d · %s" % [partida.cap, GwPartida.CAPITULOS[partida.cap].capitalize()], 16, Color(0.4, 0.3, 0.2))
 	var r: Dictionary = {}
 	if partida.ritual.estado >= 1 and partida.ritual.estado < 10:
 		_txt(v, partida.ritual.objetivo(), 27)
@@ -300,7 +306,7 @@ func _mision() -> void:
 			_txt(v, "Está marcado en el mapa.", 17, Color(0.4, 0.3, 0.2))
 	var hechos := hechos()
 	var l := PackedStringArray()
-	if partida.noche.activa:
+	if partida.aparte():
 		return
 	for h in HECHOS:
 		if h[0] in hechos:

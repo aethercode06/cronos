@@ -74,7 +74,7 @@ func tick(delta: float) -> void:
 	juego.touch.set_visible_button("campanilla", mia and not partida.preso and juego.historia.escondido.is_empty() and _t_toca <= 0.0)
 	if mia and Input.is_action_just_pressed("campanilla"):
 		tocar()
-	if donde != "mesa" or partida.noche.activa or not juego._dentro or partida.climax.encierro or partida.ritual.estado >= 1:
+	if donde != "mesa" or partida.aparte() or not juego._dentro or partida.climax.encierro or partida.ritual.estado >= 1:
 		return
 	t_sola -= delta
 	if t_sola <= 0.0:

@@ -195,6 +195,12 @@ func _llevarse() -> void:
 	ZarekSonido.en(juego, "llaves", juego.player.camera.global_position, -10.0, 5.0)
 	partida.vibrar(70, 0.6)
 	var h: GwHistoria = juego.historia
+	if partida.relato.activa:
+		if not partida.relato.roba():
+			partida.inventos.llevo["cerillas"] = mini(6, int(partida.inventos.llevo["cerillas"]) + 3)
+			partida._dar_venda("Cerillas y una venda.")
+		partida.guardar()
+		return
 	if not h.tiene("llave del cobertizo") and not juego.partida.lugares.abierto_cob():
 		h._dar("llave del cobertizo")
 		juego.aviso("Una llave pequeña, brillante de tanto usarla. Huele a jabón, como el cobertizo.")

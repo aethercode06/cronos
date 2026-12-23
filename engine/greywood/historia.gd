@@ -258,12 +258,16 @@ func _dar(cosa: String) -> void:
 # ------------------------------------------------------------------------------------------------- buscar / usar
 func buscar(cam: Camera3D) -> Dictionary:
 	if not escondido.is_empty():
+		if juego.get("partida") != null and juego.partida.relato.activa:
+			var r: Variant = juego.partida.relato.en_escondite()
+			if r != null:
+				return r
 		return {"k": "salir", "s": 0.0}
 	var o := cam.global_position
 	var f := -cam.global_transform.basis.z
 	var mejor := {}
 	var bs := 99.0
-	var primera: bool = juego.get("partida") != null and juego.partida.noche.activa     # Tomás no busca nada de esto
+	var primera: bool = juego.get("partida") != null and juego.partida.aparte()     # Tomás no busca nada de esto
 	for ob in objetos:
 		if primera or String(ob.get("cerrado", "")) != "":
 			continue
@@ -295,6 +299,8 @@ func _puntua(o: Vector3, f: Vector3, p: Vector3, alcance: float, cos_min: float)
 
 func texto(obj: Dictionary) -> String:
 	match String(obj.get("k", "")):
+		"relato":
+			return String(obj["txt"])
 		"salir":
 			return "SALIR"
 		"coger":
@@ -312,6 +318,8 @@ func texto(obj: Dictionary) -> String:
 
 func usar(obj: Dictionary) -> void:
 	match String(obj.get("k", "")):
+		"relato":
+			juego.partida.relato.usar(obj)
 		"salir":
 			salir()
 		"coger":

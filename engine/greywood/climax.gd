@@ -500,7 +500,7 @@ func reiniciar() -> void:
 
 # ================================================================================================== cada fotograma
 func _physics_process(delta: float) -> void:
-	if partida == null or not partida.jugando or partida.explorar or partida.fin != "" or partida.noche.activa:
+	if partida == null or not partida.jugando or partida.explorar or partida.fin != "" or partida.aparte():
 		return
 	if toca_encierro():
 		empezar_encierro()

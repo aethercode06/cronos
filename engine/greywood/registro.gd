@@ -162,7 +162,7 @@ func _resultado(x: Dictionary) -> void:
 	var miedo: float = juego.terror.miedo if juego.terror else 30.0
 	if juego.get("partida") != null and juego.partida.botin():
 		return
-	if juego.get("partida") != null and juego.partida.noche.activa:
+	if juego.get("partida") != null and juego.partida.aparte():
 		# la primera noche los cajones no cuentan nada: solo lo que hay
 		juego.aviso("Nada que me sirva para salir." if _nadas.is_empty() else String(_nadas.pop_back()))
 		return

@@ -56,7 +56,7 @@ void fragment() {
 	capa.add_child(_vista)
 
 func puntos() -> Array:
-	if partida.explorar or partida.noche.activa or not partida.recuerda or not juego.historia.marcado("registros"):
+	if partida.explorar or partida.aparte() or not partida.recuerda or not juego.historia.marcado("registros"):
 		return []
 	return rito.puntos()
 

@@ -2210,7 +2210,7 @@ func _process(delta: float) -> void:
 			damian.oir(player.global_position, 13.0 * (partida.victimas.sigilo() if partida and partida.victimas else 1.0))
 	if madre and player and not (partida and partida.noche.activa) and (not autotest or prueba_viva) and viva and not (partida and partida.explorar):
 		madre.tick(delta, lbl_sala.text.get_slice(" · ", 0))
-	var primera: bool = partida != null and partida.noche.activa
+	var primera: bool = partida != null and partida.aparte()
 	if terror and player and not primera and not autotest and viva and not (partida and partida.explorar) and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_SUCESO") != ""):
 		terror.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 		if paranormal and not _dentro:
@@ -2303,7 +2303,7 @@ func _interactuar() -> void:
 		quien = "f"
 	elif not (historia and historia.panel.visible):
 		for par in [["e", elec], ["p", puertas], ["h", historia], ["f", fisica], ["c", coches], ["t", terror], ["r", registro], ["g", partida]]:
-			if par[1] == null or (par[0] in ["c", "t", "f"] and partida and partida.noche.activa):
+			if par[1] == null or (par[0] in ["c", "t", "f"] and partida and partida.noche.activa) or (par[0] == "t" and partida and partida.aparte()):
 				continue
 			var o: Dictionary = par[1].buscar(player.camera)
 			if o.is_empty():

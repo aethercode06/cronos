@@ -263,6 +263,15 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.6)
 		juego.aviso("La losa no se mueve. No va a dejarme salir.")
 		return
+	if d.get("cadena", false):
+		ZarekSonido.en(self, "cadenas", centro(d), -2.0, 14.0, 1.0)
+		if quien != Vector3.INF:
+			juego.aviso("La cadena no da más que una rendija.")
+		return
+	if d.get("suya", false) and not d["abierta"] and not d.get("libre", false) and sala_jugador(d, quien) != "Taller de Damian":
+		ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)
+		juego.aviso("Cerrada con llave. El hombre lleva un manojo colgado del cinto.")
+		return
 	if d.get("tuerca", false):
 		if juego.partida and juego.partida.noche.activa:
 			juego.partida.noche.desmontar(d)

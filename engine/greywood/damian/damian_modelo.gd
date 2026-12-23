@@ -219,3 +219,8 @@ func _esfera(h: String, r: float, p: Vector3) -> void:
 func _process(d: float) -> void:
 	mezcla_.pasa(d)
 	muelles.external_force = viento
+
+## Dónde tiene una mano («Left» o «Right»), en el mundo.
+func mano_mundo(l: String) -> Vector3:
+	var b := esqueleto.find_bone(l + "Hand")
+	return esqueleto.global_transform * esqueleto.get_bone_global_pose(b).origin if b >= 0 else global_position + Vector3(0, 0.9, 0)

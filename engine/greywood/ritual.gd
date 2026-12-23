@@ -275,7 +275,7 @@ func fogonazo() -> void:
 		juego.aviso("No estaba encima del sello. Aún no.")
 
 func _process(delta: float) -> void:
-	if partida == null or not partida.jugando or partida.explorar or partida.noche.activa:
+	if partida == null or not partida.jugando or partida.explorar or partida.aparte():
 		return
 	_t += delta
 	if estado == 0:

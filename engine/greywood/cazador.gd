@@ -251,7 +251,7 @@ func _coge_arma(lv: String) -> void:
 		n = "motosierra"
 	elif prisa > 1.0:
 		n = "hacha"
-	elif partida and partida.cap >= 5 and not partida.noche.activa and _rng.randf() < (0.4 if lv == "-1" else 0.15):
+	elif partida and partida.cap >= 5 and not partida.aparte() and _rng.randf() < (0.4 if lv == "-1" else 0.15):
 		n = "motosierra"
 	model.toma(n)
 	if n == "motosierra":
@@ -337,6 +337,14 @@ func manda(parte: int, t := -1.0) -> void:
 	_cur = ""
 
 func _vida_tick(delta: float) -> void:
+	# las puertas suyas las vuelve a cerrar con llave
+	if juego.puertas and Engine.get_physics_frames() % 30 == 0:
+		for dd in juego.puertas.puertas:
+			if dd.get("suya", false) and dd["abierta"] and not dd.get("libre", false):
+				var c: Vector3 = juego.puertas.centro(dd)
+				var lejos := Vector2(c.x - global_position.x, c.z - global_position.z).length()
+				if absf(c.y - global_position.y - 1.1) < 1.5 and lejos > 1.6 and lejos < 6.0:
+					juego.puertas.abrir(dd, false)
 	if not tarea.is_empty():
 		_tarea_tick(delta)
 		if tarea.is_empty():
@@ -856,7 +864,8 @@ func _abrir_puertas(dir: Vector3) -> void:
 				_t_golpe_puerta = 0.5
 				_poner(S.ROMPE)
 				return
-			dd["libre"] = true
+			if not dd.get("suya", false):
+				dd["libre"] = true
 			if prisa > 1.0 or not _esc.is_empty() or escena:
 				juego.puertas.abrir(dd, true, global_position)
 				if estado == S.PERSIGUE:
