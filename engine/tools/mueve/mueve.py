@@ -95,7 +95,7 @@ class Personaje:
     def escribe(s, nom, c, bucle=False):
         import bpy
         from mathutils import Matrix
-        c.antebrazos()
+        c.antebrazos(); c.medios()
         rg = s.rig; rg.animation_data_create(); ac = bpy.data.actions.new(nom); ac.use_fake_user = True; rg.animation_data.action = ac
         L = c.L; F = len(L); hk = s.b('Hips'); rk = s.b('Root'); cola = {}
         from mathutils import Matrix as Mx
@@ -170,6 +170,21 @@ class Clip:
             if t1 < 0: continue
             e = N(p.H[h]-p.H[f]); G, _ = s.fk(); D = np.swapaxes(G[:, f]@p.R0[f].T, 1, 2)@(G[:, h]@p.R0[h].T); w = np.array([[m[2, 1]-m[1, 2], m[0, 2]-m[2, 0], m[1, 0]-m[0, 1]] for m in D]); qw = np.sqrt(np.maximum(1e-9, 1+np.trace(D, axis1=1, axis2=2)))/2; tw = 2*np.arctan2((w/(4*qw[:, None]))@e, qw)
             for b, k in ((t1, .5), (t2, 1.)): s.L[:, b] = p.R0[b].T@rot(e, tw*k)@p.R0[b]
+        return s
+    def medios(s):
+        """huesos de media articulación (…Medio doblan la mitad) y ArmTwist1/2 (deshacen el giro del brazo): los que haya"""
+        p = s.p; I3 = np.eye(3)
+        def giro(D, e):
+            w = np.stack([D[:, 2, 1]-D[:, 1, 2], D[:, 0, 2]-D[:, 2, 0], D[:, 1, 0]-D[:, 0, 1]], 1); qw = np.sqrt(np.maximum(1e-9, 1+np.trace(D, axis1=1, axis2=2)))/2; return 2*np.arctan2((w/(4*qw[:, None]))@e, qw)
+        for l in ('Left', 'Right'):
+            for q, h in (('Arm', 'ForeArm'), ('ForeArm', 'Hand'), ('UpLeg', 'Leg'), ('Leg', 'Foot'), ('Foot', 'ToeBase')):
+                k, m = p.b(l+q), p.b(l+q+'Medio')
+                if m < 0: continue
+                D = p.R0[k]@s.L[:, k]@p.R0[k].T; e = N(p.H[p.b(l+h)]-p.H[k]); tw = (giro(D, e)+np.pi)%(2*np.pi)-np.pi; S = D@rot(e, -tw) if q in ('Arm', 'UpLeg') else D; s.L[:, m] = p.R0[m].T@mezcla(np.broadcast_to(I3, D.shape).copy(), S, np.full(len(D), .5))@p.R0[m]
+                if q == 'Arm':
+                    for t, f in ((1, 1.), (2, .5)):
+                        b = p.b(f'{l}ArmTwist{t}')
+                        if b >= 0: s.L[:, b] = p.R0[b].T@rot(e, -tw*f)@p.R0[b]
         return s
     def dedos(s, lado, cierra, abre=0., pulgar=None):
         """cierra: 0 estirados, 1 puño (número o curva, o dict por dedo); abre: grados de separación"""

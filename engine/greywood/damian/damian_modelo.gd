@@ -6,7 +6,7 @@ extends Node3D
 const RUTA := "res://greywood/damian/"
 const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre"]
 ## Metros por segundo al natural de las que avanzan (los imprime animar.py)
-const PASO := {"anda": 1.19, "corre": 2.37, "sierra_anda": 1.19, "sierra_corre": 2.37}
+const PASO := {"anda": 0.94, "corre": 3.23, "sierra_anda": 0.94, "sierra_corre": 3.23}
 const ARMAS := ["hacha", "machete", "motosierra"]
 ## Con la motosierra, cada movimiento tiene su versión a dos manos
 const CON_SIERRA := {"quieto": "sierra_quieto", "anda": "sierra_anda", "corre": "sierra_corre", "golpe": "sierra_corta", "golpe_2": "sierra_corta"}
@@ -77,6 +77,8 @@ func _material(n: String) -> Material:
 	if q.has(n):
 		var f: String = q[n]
 		m.albedo_texture = load(RUTA + f + ".webp")
+		if f == "cabeza":      # la foto traía la luz de la ventana en la frente
+			m.albedo_color = Color(0.62, 0.58, 0.54)
 		m.normal_enabled = true
 		m.normal_texture = load(RUTA + f + "_n.webp")
 		m.normal_scale = 0.8

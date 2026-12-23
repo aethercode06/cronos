@@ -112,7 +112,9 @@ for sg, s in ((1, 'Left'), (-1, 'Right')):
             fila_.append((cr, dr, qb))
         pr.append(fila_)
     R = rellena(R, ok, True); R = suave(R, .7, True); lib = np.array([[x[2] for x in f] for f in pr]); hol = np.interp(ts, (0, .06, .15, L1, L1+L2), (.012, .018, .022, .020, .018)); arr = suave(rng.normal(size=R.shape), 1.3, True); fr = np.exp(-((ts-L1)/.07)**2)+.7*np.exp(-((ts-L1-L2*.75)/.06)**2)+.25
-    R = np.maximum(R, suave(np.minimum(lib, .075), 1.2, True)+hol[:, None]); R += arrugas(ts, L1, L2, NP)+arr*.004
+    R = np.maximum(R, suave(np.minimum(lib, .075), 1.2, True)+hol[:, None]*.6)
+    # anchos medidos en la imagen (brazo .078, codo .068, antebrazo .060, puño .054): se conserva la forma y se corrige el tamaño
+    ob = np.interp(ts, (0, .10, L1*.7, L1, L1+L2*.5, L1+L2*.92, L1+L2*1.06), (.088, .086, .078, .069, .062, .053, .054)); R = np.maximum(suave(R*(ob/R.mean(1))[:, None], .8, True), suave(np.minimum(lib, .075), 1.2, True)+.006); R += .8*arrugas(ts, L1, L2, NP)+arr*.004
     R[-7:] = R[-8:-7].mean()*.3+R[-7:]*.7; R[-6:] += .004; R[:9] *= np.linspace(.74, 1, 9)[:, None]                        # puño y sisa (la tapa la esclavina)
     G = np.array([[pr[r][i][0]+pr[r][i][1]*R[r, i] for i in range(NP)] for r in range(NT)]); ej = np.array([pr[r][0][0] for r in range(NT)]); G = np.concatenate([G, (ej[-1]+(G[-1]-ej[-1])*.90)[None], (ej[-4]+(G[-4]-ej[-4])*.86)[None]], 0); malla('manga_'+s, G[:, ::(1 if sg > 0 else -1)], True)
 # ========== DELANTAL (por dentro del abrigo) y camisa
@@ -125,9 +127,9 @@ GB = suave(GB, 1.5); m = ok & (G > .1); dif = np.where(m, G-GB, 0); dif = rellen
 GD = np.stack([G*np.sin(aa), YC-G*np.cos(aa), np.repeat(zs[:, None], NA, 1)], -1); GD[-1, :, 2] += rng.normal(size=NA)*.004; malla('delantal', dobladillo(GD, ('izq', 'der'), .004))
 NA = 56; G = []; aa = np.linspace(-1.5, 1.5, NA)
 for z in np.linspace(1.12, 1.30, 7)[:-1]: G.append([np.array([0, YC, z])+np.array(d)*((rayo(TC, (0, YC, z), d, .5) or .1)+.009) for a in aa for d in ((math.sin(a), -math.cos(a), 0),)])
-for t in np.linspace(0, 1, 18):
-    e = t*math.radians(66); f = []
-    for a in aa: d = (math.sin(a)*math.cos(e), -math.cos(a)*math.cos(e), math.sin(e)); p = C0+np.array(d)*((rayo(TC, C0, d, .7) or .15)+.010); p[2] = min(p[2], 1.590); f.append(p)
+for t in np.linspace(0, 1, 22):
+    e = t*math.radians(79); f = []
+    for a in aa: d = (math.sin(a)*math.cos(e), -math.cos(a)*math.cos(e), math.sin(e)); p = C0+np.array(d)*((rayo(TC, C0, d, .7) or .15)+.010); p[2] = min(p[2], 1.575); f.append(p)
     G.append(f)
 G = np.array(G)[::-1]; q = np.stack([suave(G[:, :, k], .9) for k in range(3)], -1); malla('camisa', q)
 # ========== PANTALÓN: dos perneras que se pierden bajo el abrigo; abajo, embolsadas sobre la bota
@@ -139,7 +141,7 @@ for sg, s in ((1, 'Left'), (-1, 'Right')):
         ce.append(gx)
         for i in range(NP):
             f = math.tau*i/NP; d = (math.cos(f), math.sin(f), 0); qb = rayo(TB, gx, d, .2) or .07; qg = rayo(TG, gx, d, .2) if .44 < z < .60 else None; R[r, i] = max(min(qb, .11)+.016, min(qg or 0, .115))
-    R = suave(R, 1., True); f = np.arange(NP)*math.tau/NP; on = np.sin((zz[:, None]+.012*np.sin(f+sg)[None]+.006*np.sin(3*f)[None])*math.tau/.062); R += .010*on*(paso(.64, .54, zz)*paso(.372, .40, zz))[:, None]+(.012*paso(.60, .50, zz)*paso(.372, .395, zz))[:, None]; R[-2:] *= .92; R[-1] *= .9
+    R = suave(R, 1., True); ob = np.interp(zz, (.372, .42, .50, .60, .72, .85), (.070, .076, .078, .082, .100, .112)); R = R*np.minimum(1, ob/R.mean(1))[:, None]; f = np.arange(NP)*math.tau/NP; on = np.sin((zz[:, None]+.012*np.sin(f+sg)[None]+.006*np.sin(3*f)[None])*math.tau/.062); R += .006*on*(paso(.64, .54, zz)*paso(.372, .40, zz))[:, None]+(.005*paso(.60, .50, zz)*paso(.372, .395, zz))[:, None]; R[-2:] *= .92; R[-1] *= .9
     malla('pernera_'+s, [[ce[r]+np.array([math.cos(q), math.sin(q), 0])*R[r, i] for i, q in enumerate(f)] for r in range(NT)], True)
 # ========== ESCLAVINA (capa corta de hombros, deshilachada), SOLAPAS, CUELLO y TAPAS DE BOLSILLO: encima del abrigo
 def arbol(*n):
@@ -171,4 +173,6 @@ for sg, s in ((1, 'Left'), (-1, 'Right')):
     bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]; [bm.faces.new([vs[i] for i in f]) for f in F if all(V[i][0]*sg > .02 and V[i][2] < .41 for i in f)]; bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=(0, 0, .392), plane_no=(0, 0, 1), clear_outer=True)
     me = bpy.data.meshes.new('bota_'+s); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('bota_'+s, me); sc.collection.objects.link(o); print(o.name, len(me.vertices))
     for p in me.polygons: p.use_smooth = True
+    # la caña, al ancho de la imagen (13 cm; la guía la da de 17,5): encoge alrededor de la pierna, y el pie se queda
+    P = np.array([v.co for v in me.vertices]); c0, c1 = P[P[:, 2] > .33].mean(0), P[(P[:, 2] > .17) & (P[:, 2] < .22)].mean(0); tz = np.clip((P[:, 2]-c1[2])/(c0[2]-c1[2]), -.5, 1.3)[:, None]; ej = c1+(c0-c1)*tz; k = paso(.05, .20, P[:, 2]); P[:, 0] = ej[:, 0]+(P[:, 0]-ej[:, 0])*(1-.23*k); P[:, 1] = ej[:, 1]+(P[:, 1]-ej[:, 1])*(1-.17*k); me.vertices.foreach_set('co', P.astype(np.float32).ravel()); me.update()
 bpy.ops.wm.save_as_mainfile(filepath=out); print('ROPA OK')

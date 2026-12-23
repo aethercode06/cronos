@@ -33,6 +33,16 @@ for b in rig.data.edit_bones:
     if es_brazo(n): f = lambda p: SEP[s_]+(p-SEP[s_])*LAR+dl; b.head, b.tail = f(co[b.name][0]), f(co[b.name][1])
     elif n.endswith('Shoulder'): b.tail = SEP[s_]+dl
 bpy.ops.object.mode_set(mode='OBJECT')
+# manos a la medida de la imagen (salían un 30 % grandes): encogen desde la muñeca, malla y huesos
+KM = .86; MU = {s_: rig.data.bones['mixamorig:'+s_+'Hand'].head_local.copy() for s_ in ('Left', 'Right')}
+for v in hu.data.vertices:
+    m = min(1., sum(q.weight for q in v.groups if 'Hand' in g[q.group]))
+    if m > 0: c = MU['Left' if v.co.x > 0 else 'Right']; v.co = c+(v.co-c)*(1+(KM-1)*m)
+bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
+for b in rig.data.edit_bones:
+    n = b.name.replace('mixamorig:', '')
+    if 'Hand' in n: c = MU['Left' if n.startswith('Left') else 'Right']; h, t = b.head.copy(), b.tail.copy(); b.head, b.tail = c+(h-c)*KM, c+(t-c)*KM
+bpy.ops.object.mode_set(mode='OBJECT')
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'); hb = rig.data.edit_bones['mixamorig:Head']; hb.tail = hb.head+(hb.tail-hb.head)*K; bpy.ops.object.mode_set(mode='OBJECT')
 for o in (hu, ojos):
     for m in [m for m in o.modifiers if m.type == 'ARMATURE']: m.object = rig

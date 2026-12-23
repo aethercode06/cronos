@@ -4,9 +4,12 @@ extends Node3D
 # título, animación, arma, segundos, cámara [ángulo, distancia, altura, fov], veces
 var TOMAS := [
 	["QUIETO", "quieto", "machete", 5.4, [0.35, 3.4, 1.35, 40.0]],
-	["CAMINA", "anda", "machete", 4.2, [0.3, 3.3, 1.15, 42.0]],
+	["CAMINA", "anda", "machete", 4.0, [0.3, 3.3, 1.15, 42.0]],
+	["CAMINA, DE LADO", "anda", "machete", 4.4, [1.5, 3.3, 1.05, 42.0]],
+	["CAMINA, POR DETRAS", "anda", "machete", 3.0, [2.7, 3.3, 1.3, 42.0]],
 	["BUSCA", "busca", "hacha", 6.0, [-0.35, 3.3, 1.3, 42.0]],
-	["CORRE", "corre", "hacha", 3.2, [0.45, 3.7, 1.1, 42.0]],
+	["CORRE", "corre", "hacha", 2.6, [0.45, 3.7, 1.1, 42.0]],
+	["CORRE, DE LADO", "corre", "hacha", 2.6, [1.5, 3.5, 1.05, 42.0]],
 	["GOLPE CON UNA MANO", "golpe", "machete", 3.0, [0.6, 4.3, 1.25, 42.0]],
 	["GOLPE A DOS MANOS", "golpe_2", "hacha", 2.6, [-0.55, 4.9, 1.3, 42.0]],
 	["MOTOSIERRA", "quieto", "motosierra", 3.6, [-0.4, 3.0, 1.3, 42.0]],
@@ -72,7 +75,7 @@ func _ready() -> void:
 	foco = SpotLight3D.new()
 	foco.spot_angle = 38
 	foco.spot_range = 14
-	foco.light_energy = 7.0
+	foco.light_energy = 4.6
 	foco.light_color = Color(1, 0.94, 0.86)
 	foco.shadow_enabled = true
 	foco.shadow_bias = 0.1
