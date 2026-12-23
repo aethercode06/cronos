@@ -38,7 +38,7 @@ var TOMAS_CAZA := [
 	["TIRA LA PUERTA: PATADA", "patada", "hacha", 2.2, [-1.95, 3.8, 1.4, 44.0, 0.6], "puerta"],
 	["TIRA LA PUERTA (LO QUE VES TU)", "patada", "hacha", 2.2, "pov", "puerta"],
 	["SUBE LA ESCALERA", "sube", "machete", 4.4, [-1.35, 3.6, 1.1, 42.0], "escalera"],
-	["SUBE CORRIENDO", "sube_corre", "hacha", 2.4, [-0.9, 4.0, 0.9, 42.0], "escalera"],
+	["SUBE CORRIENDO", "sube_corre", "hacha", 2.4, [-1.75, 4.0, 1.8, 42.0], "escalera"],
 	["BAJA LA ESCALERA", "baja", "machete", 4.4, [0.75, 3.7, 0.7, 42.0], "escalera"],
 	["TE ATRAPA", "atrapa", "machete", 3.4, [-0.6, 2.7, 1.5, 42.0], ""],
 	["TE ATRAPA (LO QUE VES TU)", "atrapa", "hacha", 3.6, "pov", ""],

@@ -475,7 +475,7 @@ def sube():
     HU, CO = ESCALON; n = 44; c = de_marcha(anda(), n); d = onda(n, 2, .9); H0 = p.H[p.b('Hips')]; c.h[:, 1] = H0[1]-.055+d*.012; c.h[:, 2] = H0[2]-.045+d*.020; c.gira('Hips', 'x', 7); c.gira('Spine', 'x', 5); c.gira('Spine1', 'x', 3); cabeza(c, -4, 0, 0, .85); peldanos(c, HU, CO, .62, .27, .105, .055, 20.); return c
 def sube_corre():
     """sube corriendo, de dos en dos"""
-    HU, CO = ESCALON[0]*2, ESCALON[1]*2; n = 22; c = de_marcha(corre(), n); d = onda(n, 2, .6); H0 = p.H[p.b('Hips')]; c.h[:, 1] = H0[1]-.10+d*.015; c.h[:, 2] = H0[2]-.055+d*.032; c.gira('Hips', 'x', 6); c.gira('Spine', 'x', 4); cabeza(c, -6, 0, 0, .85); peldanos(c, HU, CO, .46, .30, .15, .10, 34.); return c
+    HU, CO = ESCALON[0]*2, ESCALON[1]*2; n = 22; c = de_marcha(corre(), n); d = onda(n, 2, .6); H0 = p.H[p.b('Hips')]; c.h[:, 1] = H0[1]-.10+d*.015; c.h[:, 2] = H0[2]-.055+d*.032; c.gira('Hips', 'x', 6); c.gira('Spine', 'x', 4); cabeza(c, -6, 0, 0, .85); alza_arma(c, .72, 5.); limita(c, 'Right'); coge(c, 'Right', MANGO); peldanos(c, HU, CO, .46, .30, .15, .10, 34.); return c
 def baja():
     """baja pesado, dejándose caer en cada peldaño"""
     HU, CO = ESCALON; n = 40; c = de_marcha(anda(), n); d = onda(n, 2, -.9); H0 = p.H[p.b('Hips')]; c.h[:, 1] = H0[1]+.015+d*.012; c.h[:, 2] = H0[2]-.075+d*.024; c.gira('Hips', 'x', 2); c.gira('Spine', 'x', 2); cabeza(c, 24, 0, 0, .85); peldanos(c, HU, CO, .60, .21, -.075, .045, 24., True); return c
