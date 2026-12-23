@@ -90,6 +90,7 @@ def falda(c, lazo=False, g=(0, 0, -9.8), piso=.012):
     from scipy.interpolate import CubicSpline
     J = np.array([[p.H[p.b(f'falda_{k}_{i+1}')] for i in range(NB)]+[p.T[p.b(f'falda_{k}_{NB}')]] for k in range(NF)]); nc = NF*SC; nr = NB*SR+1
     A = CubicSpline(np.arange(NF+1), np.concatenate([J, J[:1]]), bc_type='periodic')(np.arange(nc)/SC); u = np.arange(nr)/SR; i = np.minimum(u.astype(int), NB-1); f = (u-i)[None, :, None]; rep = (A[:, i]*(1-f)+A[:, i+1]*f).transpose(1, 0, 2)
+    if getattr(c, 'viaje', None) is not None: c.h[:, 1] += c.viaje      # la tela nota que se la llevan
     n = len(c); vu = int(np.ceil(110/n))+1 if lazo else 1; m = 36 if abs(c.L[0, p.b('Hips')]-np.eye(3)).max() < .5 else 110; e = np.linspace(0, 1, m); e = e*e*(3-2*e); a = p.quieto(m); z = Clip(p, np.repeat(c.L[:1], m, 0), np.repeat(c.h[:1], m, 0)); pre = a.funde(z, e); T = Clip(p, np.concatenate([a.L[:8], pre.L, z.L[:24]]+[c.L]*vu), np.concatenate([a.h[:8], pre.h, z.h[:24]]+[c.h]*vu)); N_ = len(T); G, X = T.fk(); hk = p.b('Hips'); B = G[:, hk]@p.R0[hk].T
     anc = X[:, hk][:, None, None]+np.einsum('fij,rcj->frci', B, rep[:2]-p.H[hk]); caps = []
     def cap(a, b, ra, rb, off=0): caps.append(np.concatenate([X[:, p.b(a)]+off, np.full((N_, 1), ra), X[:, p.b(b)]+off, np.full((N_, 1), rb)], 1))
@@ -112,6 +113,7 @@ def falda(c, lazo=False, g=(0, 0, -9.8), piso=.012):
         for b in range(NB):
             l0, l1 = b*SR, (b+1)*SR; tg = lambda Z: (Z[..., l0:l1+1, (j+1) % nc, :]-Z[..., l0:l1+1, (j-1) % nc, :]).mean(-2); d0 = J[k, b+1]-J[k, b]; i = p.b(f'falda_{k}_{b+1}'); M0 = marco(d0[None], tg(rep)[None])[0]; d = Y[:, l1, j]-X0; Bn = marco(d, tg(Y))@M0.T
             c.L[:, i] = p.R0[i].T@np.swapaxes(Bp, 1, 2)@Bn@p.R0[i]; X0 = X0+N(d)*np.linalg.norm(d0); Bp = Bn
+    if getattr(c, 'viaje', None) is not None: c.h[:, 1] -= c.viaje
     return c
 # ================================================================================================= quieta
 def quieta():
@@ -410,12 +412,27 @@ def derriba():
     for l, a in (('Left', .16), ('Right', .26)):
         z = SG[l]; u = sua((t-a)/.36); U = u[:, None]; q = V([PIE[l][0], PIE[l][1], ZP])*(1-U)+V([z*.20, H0[1]-.17, .085])*U; q[:, 2] += np.sin(u*np.pi)*.10; c.ik(l, 'pie', q, 1., polo=V([z*.25, -1., 0])*(1-U)+V([z*.35, -1., -.35])*U, orienta=rot([1, 0, 0], np.radians(62*u))@p.R0[p.b(l+'Foot')])
     return c
+RETRO_T, RETRO_D = 2.0, .75      # cuándo tira de ella y cuánto dura el tirón
+def retro_pasos(t): return -cur([(0, 0.), (.30, 0.), (.85, -.29), (1.12, -.31), (1.66, -.60), (9., -.60)], len(t))
+def retrocede():
+    """se va sin dejar de mirarte: dos pasos atrás, despacio; se para, ladea la cabeza… y algo tira de ella por la cintura hacia lo oscuro, con los
+    talones a rastras y los brazos hacia ti. Raíz hacia atrás: pasos·zancada + largo·u^1,7 (GwMadreModelo.retro)"""
+    n = 84; t = np.arange(n)/30.; fa = -retro_pasos(t); c = marcha('136_26', 150, 30, 58, fa, reves=True); D = 0.9604; vu = round(fa[-1]+fa[1]-fa[0]); des = (fa-np.arange(n)/n*vu)*D; c.h[:, 1] += des-des.mean(); dentro(c, 12, 5); recta(c, (-4, -3, 2), 0., -3); cuelga_brazo(c, 'Left', .05, .035, curva=(.30, 7)); crispado(c, 'Right'); c = suelo(c)
+    q = quieta(); q0 = Clip(p, np.repeat(q.L[:1], n, 0), np.repeat(q.h[:1], n, 0)); c = q0.funde(c, sua((t-.18)/.35)); u = np.clip((t-RETRO_T)/RETRO_D, 0, 1); k = C(n, (0, 0.), (RETRO_T-.02, 0.), (RETRO_T+.16, 1.), (2.8, 1.)); K = k[:, None]; av = np.where((t > RETRO_T-.30) & (t < RETRO_T), np.sin((t-RETRO_T+.30)/.30*np.pi), 0); tb = np.sin(t*TAU*7)*k
+    c.h[:, 1] += k*.16-av*.03; c.h[:, 2] -= k*(.24+.02*np.sin(t*TAU*4)); c.h[:, 0] += tb*.012; c.gira('Hips', 'x', -k*10)
+    for h, a in (('Spine', 17), ('Spine1', 15), ('Spine2', 10)): c.gira(h, 'x', k*a-av*5)
+    c.gira('Spine1', 'z', tb*3); la = brusco(n, (0, 25.), (.95, 12.), (1.62, -24.), (1.86, -36.), (RETRO_T+.14, 10.), r=.10); cabeza(c, 22-k*16+av*6, la+tb*4, -4+tb*3, .98); cuello(c, 70); G, X = c.fk()
+    for l in SG:
+        z = SG[l]; H_ = X[:, p.b(l+'Arm')]; M_ = X[:, p.b(l+'Hand')].copy(); b = K if l == 'Right' else sua((t-RETRO_T-.05)/.16)[:, None]; q_ = M_*(1-b)+(H_+V([z*(.02 if l == 'Right' else .17), -.50, .05 if l == 'Right' else -.17]))*b+pil([tb*.012, 0*t, np.sin(t*TAU*7+z)*k*.02], 1); c.ik(l, 'mano', q_, 1., polo=V([z*.35, 1., 0])*(1-b)+V([z*.6, .1, -.8])*b); Gh = c.fk()[0][:, p.b(l+'Hand')]; c.mano(l, V([z*.05, -.95, -.05 if l == 'Left' else .35]), V([-z*.25, .1 if l == 'Left' else -.35, -.95]), k=b[:, 0]); garra(c, l, .06*b[:, 0]+.16*(1-b[:, 0]), 9*b[:, 0], .03, 6)
+        F_ = X[:, p.b(l+'Foot')]; a = k if l == 'Left' else sua((t-RETRO_T-.07)/.18); A = a[:, None]; bo = np.abs(np.sin(t*TAU*(3.1 if l == 'Left' else 3.9)+z))*.045*a; f1 = pil([np.full(n, z*.115), np.full(n, PIE[l][1]-(.42 if l == 'Left' else .30)), ZP-.012+bo], 1); Gf = G[:, p.b(l+'Foot')]; des_ = rot([0, 0, 1], np.radians(np.full(n, z*16.)))@rot([1, 0, 0], np.radians(np.full(n, -34.)))@p.R0[p.b(l+'Foot')]
+        c.ik(l, 'pie', F_*(1-A)+f1*A, 1., polo=[z*.25, -1., .35], orienta=mezcla(Gf, des_, a))
+    c.viaje = retro_pasos(t)*D+2.6*u**1.7; return c
 def presenta():
     """la de enseñar el cuerpo: quieta, sonríe y ladea la cabeza, tic, y se echa encima"""
     return quieta().une(ataca(), 6)
 REVES = ['aterriza']      # la tela se calcula desde el final (de pie, bien puesta) hacia atrás
 def del_reves(c): return Clip(p, c.L[::-1].copy(), c.h[::-1].copy())
-ANIMS = dict(quieta=quieta, anda=anda, corre=corre, gira_cabeza=gira_cabeza, techo=techo, se_tapa=se_tapa, tapada=tapada, alcanza=alcanza, ataca=ataca, arde=arde, cae=cae, calma=calma, mece=mece, viene=viene, sube=sube, techo_quieta=techo_quieta, trepa=trepa, aterriza=aterriza, atrapa=atrapa, borde_luz=borde_luz, golpe=golpe, clavada=clavada, busca=busca, asoma=asoma, baja=baja, voltea=voltea, sale=sale, quieta2=quieta2, derriba=derriba); LAZO = 'baja quieta2 quieta anda viene corre sube techo techo_quieta trepa tapada borde_luz clavada arde calma mece'.split(); G_ = {k: (0, 7., -4.5) for k in ('techo', 'techo_quieta', 'trepa')}; G_['baja'] = (0, 6., -6.5); SU_ = {'baja': -9.}; solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]
+ANIMS = dict(quieta=quieta, anda=anda, corre=corre, gira_cabeza=gira_cabeza, techo=techo, se_tapa=se_tapa, tapada=tapada, alcanza=alcanza, ataca=ataca, arde=arde, cae=cae, calma=calma, mece=mece, viene=viene, sube=sube, techo_quieta=techo_quieta, trepa=trepa, aterriza=aterriza, atrapa=atrapa, borde_luz=borde_luz, golpe=golpe, clavada=clavada, busca=busca, asoma=asoma, baja=baja, voltea=voltea, sale=sale, quieta2=quieta2, derriba=derriba, retrocede=retrocede); LAZO = 'baja quieta2 quieta anda viene corre sube techo techo_quieta trepa tapada borde_luz clavada arde calma mece'.split(); G_ = {k: (0, 7., -4.5) for k in ('techo', 'techo_quieta', 'trepa')}; G_['baja'] = (0, 6., -6.5); SU_ = {'baja': -9.}; solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]
 for a in list(bpy.data.actions): bpy.data.actions.remove(a)
 def tela_(n):
     c = ANIMS[n](); g = G_.get(n, (0, 0, -9.8))

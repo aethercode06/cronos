@@ -103,6 +103,19 @@ func sale_fin() -> void:
 	anim.seek(1.0, true)
 	apoyo.patas = true
 
+## Se va hacia atrás sin dejar de mirarte. `retrocede` en marcha, la raíz va hacia su espalda retro(segundo, largo) metros:
+## dos pasos (0,58 m) y, desde RETRO_T, algo tira de ella `largo` metros en RETRO_D segundos. Ahí ya se la puede esconder.
+const RETRO_T := 2.0
+const RETRO_D := 0.75
+const RETRO_PASOS := [[0.0, 0.0], [0.30, 0.0], [0.85, 0.2785], [1.12, 0.2977], [1.66, 0.5762]]
+static func retro(s: float, largo := 2.6) -> float:
+	var d := 0.5762
+	for i in range(1, RETRO_PASOS.size()):
+		if s <= float(RETRO_PASOS[i][0]):
+			d = lerpf(RETRO_PASOS[i - 1][1], RETRO_PASOS[i][1], smoothstep(RETRO_PASOS[i - 1][0], RETRO_PASOS[i][0], s))
+			break
+	return d + largo * pow(clampf((s - RETRO_T) / RETRO_D, 0.0, 1.0), 1.7)
+
 func _material(n: String) -> Material:
 	if n == "madre_pelo":
 		var s := ShaderMaterial.new()

@@ -18,6 +18,7 @@ var _hecho := {}
 var TOMAS := [["quieta", 5.0], ["anda", 6.4], ["corre", 6.6], ["cabeza", 8.0], ["trepa", 11.0], ["asoma", 5.4], ["luz", 7.0], ["flash", 1.6], ["busca", 6.8], ["escalera", 4.4], ["clavada", 4.5]]
 # MM_LISTA=2: la tercera tanda
 var TOMAS2 := [["baja", 7.4], ["voltea", 6.4], ["sale", 9.4], ["quieta2", 7.4], ["derriba", 5.7]]
+var TOMAS3 := [["retro", 4.4], ["retro2", 3.6]]      # MM_LISTA=3
 var grupos := {}
 var _grupo := ""
 var _techo_caja: Node3D
@@ -60,6 +61,8 @@ func _caja(tam: Vector3, p: Vector3, mt: Material) -> void:
 func _ready() -> void:
 	if OS.get_environment("MM_LISTA") == "2":
 		TOMAS = TOMAS2
+	elif OS.get_environment("MM_LISTA") == "3":
+		TOMAS = TOMAS3
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
@@ -406,6 +409,30 @@ func _process(d: float) -> void:
 			foco.position = c + Vector3(0.22, 0.12 if w < 0.3 else 0.0, 0.16)
 			foco.look_at(q)
 			foco.light_energy = 6.0 if w <= 0.0 else lerpf(6.0, 1.1, k)
+		"retro", "retro2":
+			# al fondo, a oscuras; la alumbras y se va hacia atrás
+			var lado := n == "retro2"
+			var de := 0.3 if lado else 1.1
+			if _una("a"):
+				m.visible = true
+				m.haz("quieta", 0)
+				m.gesto("seria", 60)
+			var w := u - de
+			if w > 0.0 and _una("b"):
+				m.haz("retrocede", 0.15)
+			if w > 1.75 and _una("c"):
+				m.gesto("sonrisa", 6)
+			if w > 2.05 and _una("d"):
+				m.gesto("grito", 16)
+			var z0 := -1.6
+			m.position = Vector3(0, 0, z0 - GwMadreModelo.retro(maxf(0.0, w), 5.5))
+			m.visible = w < 2.74
+			if lado:
+				_mira(Vector3(1.2, 1.25, 1.2), Vector3(0, 0.95, lerpf(z0, minf(m.position.z, z0), 0.75)), 52)
+				foco.light_energy = 13.0
+			else:
+				_mira(Vector3(0.25, 1.55, 1.7), Vector3(0, 1.2, -1.8), 50)
+				foco.light_energy = 12.0 * smoothstep(0.55, 0.75, u) * (1.0 - 0.8 * smoothstep(2.35, 2.72, w))
 		"clavada":
 			if _una("a"):
 				m.haz("clavada", 0)
