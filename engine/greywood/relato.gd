@@ -259,6 +259,10 @@ var _iv := 0
 
 func _escena_tick(delta: float) -> void:
 	var dm: GwDamian = juego.damian
+	# la vista se va sola detrás de él, despacio; el dedo manda
+	var pl: AetherPlayerFP = juego.player
+	var w: Vector3 = dm.global_position + Vector3(0, 1.45, 0) - pl.camera.global_position
+	pl.set_look(lerp_angle(pl.rotation.y, atan2(-w.x, -w.z), minf(1.0, delta * 1.5)), lerp_angle(pl.head.rotation.x, asin(clampf(w.normalized().y, -1.0, 1.0)), minf(1.0, delta * 1.2)))
 	match _sub:
 		0:
 			# negro: se oye antes de ver
@@ -402,6 +406,9 @@ func tick(delta: float) -> void:
 		F.ARMARIO:
 			_escena_tick(delta)
 		F.MESA:
+			if not hechos.has("titulo1") and juego.historia.escondido.is_empty():
+				hechos["titulo1"] = true
+				partida.titulo(PARTES[F.ARMARIO][0], PARTES[F.ARMARIO][1])
 			if sala == "Comedor" and not hechos.has("mesa"):
 				hechos["mesa"] = true
 				juego.aviso("Cinco platos. Aquí cenamos. No hay nadie.")
@@ -500,7 +507,6 @@ func usar(o: Dictionary) -> void:
 		"papel":
 			juego.historia.nota_extra("papel de Inés", "La letra de Inés", PAPEL)
 			_a(F.MESA)
-			partida.titulo(PARTES[F.ARMARIO][0], PARTES[F.ARMARIO][1])
 		"mochila":
 			if juego.evan:
 				juego.evan.mano.toca(o["p"], 1.4)

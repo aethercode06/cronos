@@ -1255,6 +1255,8 @@ func consejo(id: String, txt: String) -> void:
 func buscar(cam: Camera3D) -> Dictionary:
 	if preso:
 		return {"k": "tirar", "s": -1.0}
+	if relato.activa and relato.corte.abierto:
+		return {"k": "nada", "s": -1.0, "txt": "SOLTAR"}
 	if foto.escena or fin != "" or refugio.abierto:
 		return {}
 	if not lugares.cogido_pie.is_empty():

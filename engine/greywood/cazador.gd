@@ -843,7 +843,7 @@ func _abrir_puertas(dir: Vector3) -> void:
 	if juego.puertas == null:
 		return
 	for dd in juego.puertas.puertas:
-		if dd["abierta"] or String(dd["k"]) == "secreta":
+		if dd["abierta"] or String(dd["k"]) == "secreta" or dd.get("cadena", false) or dd.get("atrancada", false):
 			continue
 		# las que tienen llave las deja como están (abrirlas él te quitaría el acertijo)
 		if not (dd["cerrojo"] as Dictionary).is_empty() and not bool(dd.get("libre", false)):

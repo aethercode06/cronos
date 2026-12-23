@@ -1732,7 +1732,7 @@ func _abre_puertas() -> void:
 		return
 	var q := global_position
 	for dd in juego.puertas.puertas:
-		if dd["abierta"] or dd.get("sellada", false) or String(dd["k"]) == "secreta":
+		if dd["abierta"] or dd.get("sellada", false) or dd.get("cadena", false) or dd.get("atrancada", false) or String(dd["k"]) == "secreta":
 			continue
 		if not (dd["cerrojo"] as Dictionary).is_empty() and not bool(dd.get("libre", false)):
 			continue

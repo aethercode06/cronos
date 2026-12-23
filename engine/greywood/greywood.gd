@@ -2291,7 +2291,7 @@ func _interactuar() -> void:
 	var quien := ""
 	var mejor := {}
 	var bs := 99.0
-	if partida and partida.preso:
+	if partida and (partida.preso or partida.relato.activa and partida.relato.corte.abierto):
 		mejor = partida.buscar(player.camera)
 		quien = "g"
 	elif historia and not historia.escondido.is_empty():

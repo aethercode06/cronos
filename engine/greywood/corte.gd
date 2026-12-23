@@ -214,13 +214,14 @@ func tick(delta: float) -> void:
 		dm.oir(c, r)
 	# la vista, cerca del eslabón, con el pulso
 	var k := smoothstep(0.0, 0.6, _t)
-	var ojo := c + Vector3(0.10, 0.17, -0.36)
+	var ojo := c + Vector3(-0.07, 0.2, -0.5)
 	var mira := Transform3D(Basis(), ojo + Vector3(sin(_t * 1.3) * 0.004, sin(_t * 1.9) * 0.003, 0)).looking_at(c + Vector3(0, -0.015, 0), Vector3.UP)
 	_cam.global_transform = _de.interpolate_with(mira, k)
 	var hondo := float(hecho[i]) * 0.012
 	# la hoja a lo largo de X, encima del eslabón, y el mango hacia Evan
-	var b := Basis(Vector3.UP, PI * 0.5 - 0.35)
-	_sierra.global_transform = Transform3D(b, c + b * Vector3(_x, 0.0, 0) + Vector3(0, 0.012 - hondo, 0))
+	# (de lado: el dedo a la derecha, la sierra a la derecha), con los dientes contra el hierro y el arco hacia arriba
+	var b := Basis(Vector3.UP, 0.22) * Basis(Vector3.RIGHT, -0.95)
+	_sierra.global_transform = Transform3D(b, c + b * Vector3(_x, 0.0, 0) + Vector3(0, 0.004, -0.008 + hondo))
 	_polvo.position = Vector3(-_x, 0, 0)
 	if float(hecho[i]) >= (0.62 if i == 2 else 1.0):
 		if i == 2:

@@ -487,11 +487,13 @@ func leer(id: String) -> void:
 	_lbl_titulo.text = String(nota[0])
 	_lbl_texto.text = String(nota[1])
 	panel.visible = true
+	_rendija.visible = false
 	_t_abierta = Time.get_ticks_msec()
 	juego.player.frozen = true
 
 func cerrar_nota() -> void:
 	panel.visible = false
+	_rendija.visible = not escondido.is_empty() and String(escondido["tipo"]) in ["armario", "cortina", "baul", "cama"]
 	juego.player.frozen = false
 	_t_cerrada = Time.get_ticks_msec()
 
