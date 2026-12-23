@@ -111,7 +111,7 @@ im = lambda a: (lambda I: (I.__setitem__(ii, a), I)[1])(np.zeros((T, T)+a.shape[
 def llena(I, s):      # desenfoque que no se sale de la piel
     k_ = gf(M.astype(np.float32), s); return np.stack([gf(I[..., c], s) for c in range(I.shape[2])], 2)/np.maximum(k_, 1e-3)[..., None] if I.ndim == 3 else gf(I, s)/np.maximum(k_, 1e-3)
 hi_ = im(h.astype(np.float32)); cav = (llena(hi_, 5)[ii]-h); cavg = (llena(hi_, 14)[ii]-h); lin = lambda c: np.where(c < .04045, c/12.92, ((c+.055)/1.055)**2.4); srgb = lambda c: np.where(c < .0031308, c*12.92, 1.055*np.clip(c, 0, None)**(1/2.4)-.055)
-co = lin(co.clip(0, 1)); med = np.median(co[dorso > .8], 0); print('piel base', srgb(med).round(3)); co = co/co.mean(1, keepdims=True).clip(.02)*(.35*co.mean(1, keepdims=True)+.65*med.mean()); obj = lin(V([.70, .535, .445])); co = co/np.median(co, 0)*obj
+co = lin(co.clip(0, 1)); med = np.median(co[dorso > .8], 0); print('piel base', srgb(med).round(3)); co = co/co.mean(1, keepdims=True).clip(.02)*(.35*co.mean(1, keepdims=True)+.65*med.mean()); obj = lin(V([.655, .490, .400])); co = co/np.median(co, 0)*obj
 mz = lambda c, k_, b: c*(1-k_[:, None])+c*V(b)*k_[:, None]
 co = mz(co, np.clip(ro, 0, 1)*.75*piel, (1.02, .70, .66)); co = mz(co, palma*.55*piel, (1.10, .88, .84))
 for i, d in enumerate(DE): ax = N(J[d][3]-J[d][2]); q = dd == i; s = (J[d][3]-p[q])@ax; k_ = np.zeros(len(p)); k_[q] = np.exp(-(s/9.)**2)*esd[q]; co = mz(co, k_*.65*piel, (1.04, .74, .72))
@@ -122,14 +122,14 @@ co = mz(co, pe*piel, (.62, .48, .40))
 # uñas: rosadas, la media luna y el borde con mugre
 cu = lin(V([.74, .56, .50]))*(1+.05*est_+.05*r4)[:, None]; cu = cu*(1-lu[:, None]*.45)+lin(V([.80, .70, .65]))*lu[:, None]*.45; cu = cu*(1-borde[:, None])+lin(V([.62, .56, .47]))*(.75+.25*r2[:, None])*borde[:, None]; co = co*(1-uña[:, None])+cu*uña[:, None]
 # mugre: en los surcos, alrededor de las uñas, en las yemas y a manchas
-sc = np.clip(cav/.10, 0, 1)*(.35+.65*sua((r9+.35)/.8)); mg = np.clip(sc*.50+raiz*.62+np.exp(-((borde-.5)/.3)**2)*borde*.5+sua((r25+.40*r9+.22*r4-.02)/.55)*.46, 0, 1); 
+sc = np.clip(cav/.10, 0, 1)*(.35+.65*sua((r9+.35)/.8)); mg = np.clip(sc*.70+raiz*.80+np.exp(-((borde-.5)/.3)**2)*borde*.5+sua((r25+.40*r9+.25*r4+.05)/.85)*.62, 0, 1); 
 for i, d in enumerate(DE): ax = N(J[d][3]-J[d][2]); q = (dd == i) & esd; mg[q] = np.maximum(mg[q], np.exp(-(((J[d][3]-p[q])@ax)/7.)**2)*sua((r4[q]+.55*r2[q]+.35)/.8)*.55)
-mg *= (1-uña*.55); co = co*(1-mg[:, None]*.80)+lin(V([.235, .19, .15]))*(1+.25*r2[:, None])*mg[:, None]*.80
+mg *= (1-uña*.55); co = co*(1-mg[:, None]*.80)+lin(V([.27, .195, .135]))*(1+.25*r2[:, None])*mg[:, None]*.80
 # arañazos con sangre seca
 ar = np.zeros(len(p)); al = ar.copy()
 for pts, a_ in (([(.62, .66), (.70, .52), (.74, .40)], .38), ([(.70, .70), (.78, .55), (.80, .47)], .30), ([(.28, .30), (.42, .26), (.50, .28)], .33)): ds, k_ = linea(pts, 1); e = np.sin(np.pi*k_)**.5; ar = np.maximum(ar, np.exp(-(ds/a_)**2)*e*dorso*(ds < 3)); al = np.maximum(al, np.exp(-(ds/2.2)**2)*e*dorso)
 co = mz(co, al*.6, (1.1, .72, .70)); ar *= sua((r2+r1+.9)/.9); co = co*(1-ar[:, None]*.9)+lin(V([.30, .055, .04]))*ar[:, None]*.9; h += ar*.10
-br = np.clip(.50+.10*mg+.06*dorso+.05*r4+.10*np.clip(cav/.1, 0, 1), .3, .95)*(1-uña)+uña*(.27+.35*mg+.10*borde); br = br*(1-ar*.4)
+br = np.clip(.54+.10*mg+.06*dorso+.05*r4+.10*np.clip(cav/.1, 0, 1), .3, .95)*(1-uña)+uña*(.27+.35*mg+.10*borde); br = br*(1-ar*.4)
 # normal: gradiente de la altura en la hoja con la medida real de cada texel
 Pm = llena(im(p.astype(np.float32)), .8); hh = im((h).astype(np.float32)); far = distance_transform_edt(~M, return_indices=True)[1]; hh = hh[far[0], far[1]]; Pm2 = R[..., :3][far[0], far[1]]
 gx = np.gradient(hh, axis=1); gy = np.gradient(hh, axis=0); mu_ = np.linalg.norm(np.gradient(Pm2, axis=1), axis=2); mv_ = np.linalg.norm(np.gradient(Pm2, axis=0), axis=2); mm = np.median(mu_[M]); print('mm por texel', mm.round(3)); mu_ = gf(np.clip(mu_, mm*.4, mm*3), 2); mv_ = gf(np.clip(mv_, mm*.4, mm*3), 2)

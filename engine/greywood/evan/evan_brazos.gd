@@ -52,11 +52,11 @@ func _material(f: String) -> Material:
 	m.normal_enabled = true
 	m.normal_texture = load(RUTA + f + "_n.webp")
 	m.normal_scale = 1.3
-	m.albedo_color = Color(0.78, 0.72, 0.68) if f == "mano" else Color(0.8, 0.8, 0.8)
+	m.albedo_color = Color(0.84, 0.78, 0.74) if f == "mano" else Color(0.8, 0.8, 0.8)
 	m.roughness = 1.0
 	m.roughness_texture = load(RUTA + f + "_r.webp")
 	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	m.metallic_specular = 0.45 if f == "mano" else 0.2
+	m.metallic_specular = 0.35 if f == "mano" else 0.2
 	if f == "manga":
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m

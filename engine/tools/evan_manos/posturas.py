@@ -26,5 +26,5 @@ def todas(e, AG):
     return dict(linterna=sola(), manos=manos, camara=camara,
                 cerilla=con('cerilla', (.13, -.055, -.42), (-.30, .90, -.30), f=(.40, .40, -.82), dorso=(-.8, .3, .2), tope=30),
                 llave=con('llave', (.11, -.075, -.44), (-.38, .50, -.78), f=(.26, .45, -.85), dorso=(-1., .2, .2), tope=36),
-                campanilla=con('campanilla', (.115, -.055, -.45), (-.05, 1., .10), f=(.30, .42, -.86), dorso=(-.8, .55, .1), tope=44),
+                campanilla=con('campanilla', (.105, -.115, -.47), (-.05, 1., .10), f=(.26, .52, -.82), dorso=(-.8, .55, .1), tope=58),
                 pomo=con('pomo', (.10, -.10, -.58), (.0, .0, 1.), f=(.30, .62, -.70), dorso=(-.1, .3, 1.), tope=50, wd=5))

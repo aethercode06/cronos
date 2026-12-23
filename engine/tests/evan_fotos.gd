@@ -10,6 +10,7 @@ const VISTAS := {      # postura: [ojos, hacia dónde mira, linterna encendida]
 }
 var gw: Node3D
 var ev: GwEvanBrazos
+var _llama: MeshInstance3D
 
 func _ready() -> void:
 	seed(7)
@@ -74,18 +75,21 @@ func _foto(k: String) -> void:
 		luz.omni_range = 6.0
 		ev._hueco["Right"].add_child(luz)
 		luz.position = Vector3(0, 0, 0.05)
-		var ll: Node3D = (load("res://zarek/kit/llama.glb") as PackedScene).instantiate()
-		ev._hueco["Right"].add_child(ll)
-		var m: MeshInstance3D = ll.find_children("*", "MeshInstance3D", true, false)[0]
-		var c := m.get_aabb()
-		ll.scale = Vector3.ONE * 0.024 / c.size.y
-		# la llama sube derecha aunque la cerilla esté inclinada
-		ev.anim.advance(0.0)
-		await get_tree().process_frame
-		ll.global_basis = Basis.IDENTITY.scaled(ll.scale)
-		ll.global_position = ev._hueco["Right"].to_global(Vector3(0.0015, -0.001, 0.033)) - Vector3(0, c.position.y * ll.scale.y, 0)
-		m.set_surface_override_material(0, gw.interior._mat_kit("llama"))
-		ev._capa(ll)
+		var ll := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.016, 0.032)
+		ll.mesh = qm
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.disable_fog = true
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.albedo_texture = load("res://greywood/evan/llama_cerilla.png")
+		m.albedo_color = Color(2.2, 2.2, 2.2)
+		ll.material_override = m
+		_llama = ll
+		add_child(ll)
 	var pl: AetherPlayerFP = gw.player
 	for i in 70:
 		gw.flash.visible = q[2]
@@ -95,6 +99,9 @@ func _foto(k: String) -> void:
 		pl.global_position += Vector3(q[0].x, (0.8 if q[0].y < 4.0 else 4.4), q[0].z) - Vector3(pl.camera.global_position.x, pl.global_position.y, pl.camera.global_position.z)
 		pl.head.position.y += q[0].y - pl.camera.global_position.y
 		pl.camera.fov = 84.0
+		if _llama:      # sube derecha aunque la cerilla esté inclinada
+			_llama.global_basis = Basis(Vector3.UP, pl.camera.global_rotation.y)
+			_llama.global_position = ev._hueco["Right"].to_global(Vector3(0.0015, -0.001, 0.031)) + Vector3(0, 0.0125, 0)
 		await get_tree().process_frame
 	gw.evan.mano.raiz.visible = false
 	RenderingServer.render_loop_enabled = true
@@ -107,3 +114,5 @@ func _foto(k: String) -> void:
 	print("EVAN foto ", k, " · ", gw.lbl_sala.text)
 	if luz:
 		luz.queue_free()
+		_llama.queue_free()
+		_llama = null
