@@ -45,6 +45,12 @@ func _ready() -> void:
 			x.visible = false
 			x.set_process(false)
 			x.set_physics_process(false)
+	for x in [pa.silla, gw.paranormal, gw.terror, gw.entidad, gw.bichos, gw.vida]:      # nada cambia de sitio mientras se graba
+		if x:
+			x.set_process(false)
+			x.set_physics_process(false)
+	if pa.silla and pa.silla.get("nodo"):
+		pa.silla.nodo.visible = false
 	gw.elec.corriente = true
 	gw.interior.corriente = true
 	gw._t_bienvenida = 0.0

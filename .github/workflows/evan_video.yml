@@ -56,6 +56,9 @@ jobs:
         run: |
           cd engine
           grep -rl "Time.get_ticks_msec()" greywood zarek addons | xargs sed -i 's/Time\.get_ticks_msec()/int(Engine.get_process_frames() * 1000 \/ 30)/g'
+          # la misma casa en todas las máquinas
+          grep -rl "\.randomize()" greywood zarek addons | xargs sed -i 's/\.randomize()/.seed = 7/g'
+          grep -rlE "^[[:space:]]+[a-z_]+\.shuffle\(\)" greywood zarek | xargs sed -i -E 's/^([[:space:]]+)([a-z_]+)\.shuffle\(\)/\1seed(5); \2.shuffle()/'
           godot --headless --path . --import > /dev/null 2>&1 || true
           X="${{ matrix.trozo }}"; T=${X%%:*}; P=${X##*:}; I=${P%%/*}
           case $T in camino*) ;; *) export GW_SIN_IMPOSTORES=1;; esac
