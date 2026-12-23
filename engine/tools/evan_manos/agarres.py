@@ -24,10 +24,12 @@ def todos(e, solo=None):
     # el pomo de una puerta
     if ok('pomo'): R['pomo'] = e.agarra(bola((0, 0, 0), .029), (ej((0, .25, 1.), (0, 1, 0)), (.006, .030, -.052)), F3+[('Thumb', 3)], dict(Index=(38, -4, 34, 18), Middle=(42, 0, 36, 20), Ring=(44, 2, 36, 20), Pinky=(44, 6, 34, 18), Thumb=(28, 12, 0, 8, 16)), libre=(.03, .4), ver='pomo')
     return R
+def modelos():
+    """archivo, escala, giro y sitio del modelo en los ejes de su forma"""
+    return {'cerilla': ('greywood/evan/cerilla.glb', 1., np.eye(3), (0, 0, 0)), 'linterna': ('zarek/objetos/linterna_retro.glb', .0090, rv(V([0, 1., 0])*g2(-90)), (0, 0, 0)), 'llave': ('greywood/objetos/o_llave_vieja.glb', 1., rv(V([0, 1., 0])*g2(90)), (-.0175, 0, .034)), 'campanilla': ('zarek/objetos/s_campanilla.glb', 1.15, np.eye(3), (0, 0, -.0545)), 'camara': ('greywood/objetos/o_camara.glb', 1., np.eye(3), (0, .017, -.0345))}
 def pieza(k, bpy, H='/home/claude/cronos/engine/'):
     """el modelo de verdad en los ejes de su forma (metros); si no hay, la forma sola"""
-    MO = {'linterna': ('zarek/objetos/linterna_retro.glb', .0090, rv(V([0, 1., 0])*g2(-90)), (0, 0, 0)), 'llave': ('greywood/objetos/o_llave_vieja.glb', 1., rv(V([0, 1., 0])*g2(90)), (-.0175, 0, .034)), 'campanilla': ('zarek/objetos/s_campanilla.glb', 1.15, np.eye(3), (0, 0, -.0545)), 'camara': ('greywood/objetos/o_camara.glb', 1., np.eye(3), (0, .017, -.0345))}; MO['camara_izq'] = MO['camara']
-    if k == 'cerilla': bpy.ops.mesh.primitive_cube_add(size=1, scale=(.0021, .0021, .043), location=(0, 0, .0135)); o = bpy.context.object; bpy.ops.object.transform_apply(location=True, scale=True); m = bpy.data.materials.new('madera'); m.diffuse_color = (.6, .45, .25, 1); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.45, .30, .14, 1); o.data.materials.append(m); return o
+    MO = modelos(); MO['camara_izq'] = MO['camara']
     if k == 'pomo': bpy.ops.mesh.primitive_uv_sphere_add(radius=.029); o = bpy.context.object; m = bpy.data.materials.new('laton'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs[0].default_value = (.35, .22, .07, 1); b.inputs['Metallic'].default_value = 1; b.inputs['Roughness'].default_value = .35; o.data.materials.append(m); return o
     if k in MO:
         f, s, R, t = MO[k]; a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=H+f); bpy.context.view_layer.update(); ms = [o for o in bpy.data.objects if o not in a and o.type == 'MESH']; from mathutils import Matrix
