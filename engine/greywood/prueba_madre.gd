@@ -192,7 +192,7 @@ func correr(juego: Node) -> bool:
 			await espera(0.3)
 			caza_ya("techo")
 			var t := await hasta(func(): return m.caza == C.TECHO, 4.0, false)
-			print("GW madre: techo en %s: %s" % [q[0], t])
+			print("GW madre: techo en %s: %s %s" % [q[0], t, str(m._por)])
 			if t < 0.0:
 				continue
 			hecho = true

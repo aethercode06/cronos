@@ -1,0 +1,5 @@
+La madre (GREYWOOD)
+- Cuerpo, dientes y ojos: MakeHuman / MPFB2 (CC0).
+- Parte de los movimientos (andar, correr, subir) parte de capturas de la Carnegie Mellon University:
+  "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+- Cara, vestido, pelo y el resto de los movimientos: Aether Code.

@@ -1013,28 +1013,37 @@ func _hay_lampara(a: Vector3, b: Vector3) -> bool:
 	return false
 
 ## Una pared lisa a 5-10 m, a la vista, con el techo libre desde ella hasta cerca de Evan.
+var _por := {}
+func _no(k: String) -> void:
+	_por[k] = int(_por.get(k, 0)) + 1
+
 func _techo_sitio() -> bool:
+	_por = {}
 	var pl: AetherPlayerFP = juego.player
 	var sp := get_world_3d().direct_space_state
 	var ojo := pl.camera.global_position
-	for i in 36:
+	for i in 90:
 		var d := Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU)
-		if i < 24:
+		if i < 45:
 			var f := -pl.camera.global_basis.z
 			d = Vector3(f.x, 0, f.z).normalized().rotated(Vector3.UP, _rng.randf_range(-0.6, 0.6))
 		var p := pl.global_position + d * _rng.randf_range(4.5, 9.5)
 		if not _pisa(p) or not _libre(ojo, _ok + Vector3(0, 1.4, 0)):
+			_no("suelo")
 			continue
 		p = _ok
 		if _mide_techo(p) < 2.4 or _alto_techo > 4.0:
+			_no("alto")
 			continue
 		for s in [1.0, -1.0]:
 			var hacia: Vector3 = d.cross(Vector3.UP) * s
 			var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.2, 0), p + Vector3(0, 1.2, 0) + hacia * 2.4, 1))
 			if r.is_empty():
+				_no("sin pared")
 				continue
 			var n: Vector3 = r["normal"]
 			if absf(n.y) > 0.05 or n.dot(-hacia) < 0.8:
+				_no("de lado")
 				continue
 			n = Vector3(n.x, 0, n.z).normalized()
 			var pie := Vector3(r["position"].x, p.y, r["position"].z)
@@ -1045,10 +1054,12 @@ func _techo_sitio() -> bool:
 					y0 = q0
 					break
 			if y0 < 0.0:
+				_no("pared ocupada")
 				continue
 			var ini := pie + n * 0.72
 			var fin := pl.global_position + (ini - pl.global_position).normalized() * 2.6
 			if ini.distance_to(fin) < 1.7 or _hay_lampara(ini, fin) or not _techo_seguido(ini, fin):
+				_no("techo" if ini.distance_to(fin) >= 1.7 else "cerca")
 				continue
 			_tp = {"n": n, "p": pie, "h": _alto_techo, "f": n, "y": p.y, "y0": y0}
 			global_position = ini
@@ -1488,6 +1499,7 @@ func _andar(p: Vector3, v: float, delta: float) -> void:
 			if cam.recto(_planta, aqui, _camino[i]):
 				meta = _camino[i]
 				break
+	meta = _rodea_hojas(aqui, meta, delta)
 	var d := meta - aqui
 	if d.length() < 0.03:
 		return
@@ -1501,6 +1513,34 @@ func _andar(p: Vector3, v: float, delta: float) -> void:
 	global_position += a.limit_length(delta * minf(1.0, v * 0.7))
 	_abre_puertas()
 
+## Las hojas abiertas no están en el mapa: si el paso siguiente cruza una, rodea la punta.
+var _t_hoja := 0.0
+func _rodea_hojas(a: Vector2, b: Vector2, delta: float) -> Vector2:
+	if juego.puertas == null:
+		return b
+	var fin := a + (b - a).limit_length(1.6)
+	for d in juego.puertas.puertas:
+		var c: Vector3 = juego.puertas.centro(d)
+		if absf(c.y - global_position.y - 1.1) > 1.2 or Vector2(c.x - a.x, c.z - a.y).length() > 2.8:
+			continue
+		for h in d["nodos"]:
+			if absf(float(h["ang"])) < 0.5:
+				continue      # cerrada: se abre sola
+			var n: Node3D = h["piv"]
+			var p := Vector2(n.global_position.x, n.global_position.z)
+			var u := Vector2(n.global_basis.x.x, n.global_basis.x.z).normalized()
+			var punta := p + u * float(h["ancho"])
+			if Geometry2D.segment_intersects_segment(a, fin, p + u * 0.05, punta + u * 0.24) == null:
+				continue
+			_t_hoja += delta
+			if _t_hoja > 2.5:      # no cabe por ahí: la empuja
+				if _t_hoja > 4.0:
+					_t_hoja = 0.0
+				return b
+			return punta + u * 0.36
+	_t_hoja = maxf(0.0, _t_hoja - delta * 0.5)
+	return b
+
 ## Las puertas se abren solas delante de ella (con llave, no).
 func _abre_puertas() -> void:
 	if juego.puertas == null:
@@ -1512,7 +1552,7 @@ func _abre_puertas() -> void:
 		if not (dd["cerrojo"] as Dictionary).is_empty() and not bool(dd.get("libre", false)):
 			continue
 		var c: Vector3 = juego.puertas.centro(dd)
-		if absf(c.y - q.y - 1.1) < 1.4 and Vector2(c.x - q.x, c.z - q.z).length() < 1.3:
+		if absf(c.y - q.y - 1.1) < 1.4 and Vector2(c.x - q.x, c.z - q.z).length() < (2.3 if _corre or caza == C.ESCALERA else 1.5):
 			if dd.has("bloqueo") and juego.get("bloqueos") != null:
 				juego.bloqueos.porrazo(dd, 99)     # a ella un mueble no la para
 				continue

@@ -97,7 +97,7 @@ func hacer(md: GwMadre, pl: AetherPlayerFP) -> void:
 				hecho["b"] = true
 				m.gesto("grito", 5)
 				ZarekSonido.en(md, "madre_gime", cara, 8.0, 20.0, 1.35)
-			luz.light_energy = 0.62
+			luz.light_energy = 0.8
 		else:
 			var k := clampf((w - 0.10) / 0.42, 0.0, 1.0)
 			var g := exp(-maxf(0.0, w - 0.52) * 7.0) if w > 0.52 else 0.0
@@ -119,7 +119,7 @@ func hacer(md: GwMadre, pl: AetherPlayerFP) -> void:
 				hecho["c"] = true
 				m.gesto("gruñe", 2.0)
 				ZarekSonido.en(md, "madre_gime", cara, 6.0, 20.0, 0.75)
-			luz.light_energy = 0.55
+			luz.light_energy = 0.72
 		var mira := Transform3D(Basis.IDENTITY, esp.call(c)).looking_at(cara, arriba)
 		cam.global_transform = c0.interpolate_with(mira, k0)
 		cam.fov = lerpf(f0, fov, k0)

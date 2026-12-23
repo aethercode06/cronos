@@ -142,7 +142,7 @@ func _material(n: String) -> Material:
 		"madre_cabeza", "madre_cuerpo":
 			var q := n.trim_prefix("madre_")
 			m.albedo_texture = load(RUTA + q + ".webp")
-			m.albedo_color = Color(0.86, 0.84, 0.83)
+			m.albedo_color = Color(0.6, 0.585, 0.575)
 			m.normal_enabled = true
 			m.normal_texture = load(RUTA + q + "_n.webp")
 			m.normal_scale = 0.9 if q == "cabeza" else 0.55
@@ -153,7 +153,7 @@ func _material(n: String) -> Material:
 				m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 		"madre_vestido":
 			m.albedo_texture = load(RUTA + "vestido.webp")
-			m.albedo_color = Color(0.66, 0.68, 0.7)
+			m.albedo_color = Color(0.42, 0.43, 0.44)
 			m.normal_enabled = true
 			m.normal_texture = load(RUTA + "vestido_n.webp")
 			m.normal_scale = 0.4
