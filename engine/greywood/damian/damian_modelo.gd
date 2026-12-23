@@ -1,0 +1,159 @@
+class_name GwDamianModelo
+extends Node3D
+## El cuerpo de Damian: materiales, pelo con física y el arma que lleva en la mano, que es siempre un objeto aparte.
+## Se hace con tools/damian_gw (hacer.sh). Mira a +Z.
+
+const RUTA := "res://greywood/damian/"
+const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre"]
+## Metros por segundo al natural de las que avanzan (los imprime animar.py)
+const PASO := {"anda": 1.19, "corre": 2.37, "sierra_anda": 1.19, "sierra_corre": 2.37}
+const ARMAS := ["hacha", "machete", "motosierra"]
+## Con la motosierra, cada movimiento tiene su versión a dos manos
+const CON_SIERRA := {"quieto": "sierra_quieto", "anda": "sierra_anda", "corre": "sierra_corre", "golpe": "sierra_corta", "golpe_2": "sierra_corta"}
+
+var esqueleto: Skeleton3D
+var anim: AnimationPlayer
+var muelles: SpringBoneSimulator3D
+var arma := ""
+var viento := Vector3.ZERO
+var _mano: BoneAttachment3D
+var _nodo_arma: Node3D
+var _cr: Curve
+
+func _notification(q: int) -> void:
+	if q == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
+		process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
+
+func _ready() -> void:
+	var g: Node3D = (load(RUTA + "damian.glb") as PackedScene).instantiate()
+	add_child(g)
+	esqueleto = g.find_children("*", "Skeleton3D", true, false)[0]
+	anim = g.find_children("*", "AnimationPlayer", true, false)[0]
+	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			m.set_surface_override_material(i, _material(str(m.mesh.surface_get_material(i).resource_name)))
+		m.extra_cull_margin = 1.0
+	for n: String in LAZO:
+		if anim.has_animation(n):
+			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	_mano = BoneAttachment3D.new()
+	esqueleto.add_child(_mano)
+	_mano.bone_name = "arma_Right"
+	_fisica()
+
+## Le pone en la mano «hacha», «machete» o «motosierra» ("" = las manos vacías).
+func toma(n: String) -> void:
+	arma = n
+	if _nodo_arma:
+		_nodo_arma.queue_free()
+		_nodo_arma = null
+	if n == "":
+		return
+	_nodo_arma = (load(RUTA + "arma_%s.glb" % n) as PackedScene).instantiate()
+	_mano.add_child(_nodo_arma)
+
+## Pone una animación; con la motosierra cambia sola a la de dos manos. v = metros por segundo a los que se mueve.
+func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
+	if arma == "motosierra":
+		n = CON_SIERRA.get(n, n)
+	if not anim.has_animation(n):
+		return
+	anim.speed_scale = v / float(PASO[n]) if v > 0.0 and PASO.has(n) else 1.0
+	if anim.current_animation != n:
+		anim.play(n, mezcla)
+
+func _material(n: String) -> Material:
+	if n == "damian_pelo":
+		var s := ShaderMaterial.new()
+		s.shader = load("res://greywood/madre/pelo.gdshader")
+		s.set_shader_parameter("tex", load(RUTA + "pelo.webp"))
+		s.set_shader_parameter("brillo", 0.12)
+		s.set_shader_parameter("tinte", Vector3(0.8, 0.77, 0.74))
+		return s
+	var m := StandardMaterial3D.new()
+	m.metallic_specular = 0.4
+	var q := {"damian_ropa_A": "ropa_A", "damian_ropa_B": "ropa_B", "damian_piel": "cabeza"}
+	if q.has(n):
+		var f: String = q[n]
+		m.albedo_texture = load(RUTA + f + ".webp")
+		m.normal_enabled = true
+		m.normal_texture = load(RUTA + f + "_n.webp")
+		m.normal_scale = 0.8
+		m.roughness = 1.0
+		m.roughness_texture = load(RUTA + f + "_r.webp")
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		if f.begins_with("ropa"):
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			m.alpha_scissor_threshold = 0.5
+		return m
+	match n:
+		"damian_ojos":
+			m.albedo_texture = load(RUTA + "ojos.webp")
+			m.roughness = 0.08
+			m.metallic_specular = 0.6
+		"damian_hilo":
+			m.albedo_color = Color(0.11, 0.1, 0.095)
+			m.roughness = 0.8
+		"damian_cordel":
+			m.albedo_color = Color(0.5, 0.44, 0.35)
+			m.roughness = 0.85
+		_:
+			m.albedo_color = Color(0.42, 0.38, 0.35)
+			m.metallic = 0.8
+			m.roughness = 0.45
+	return m
+
+func _hueso(n: String) -> int:
+	var i := esqueleto.find_bone(n)
+	return i if i >= 0 else esqueleto.find_bone(n.replace(":", "_"))
+
+func _fisica() -> void:
+	muelles = SpringBoneSimulator3D.new()
+	esqueleto.add_child(muelles)
+	var cad: Array[String] = []
+	for i in esqueleto.get_bone_count():
+		var n := esqueleto.get_bone_name(i)
+		if n.begins_with("pelo_") and n.ends_with("_1"):
+			cad.append(n.trim_suffix("_1"))
+	muelles.set_setting_count(cad.size())
+	for i in cad.size():
+		muelles.set_root_bone_name(i, cad[i] + "_1")
+		muelles.set_end_bone_name(i, cad[i] + "_3")
+		muelles.set_extend_end_bone(i, true)
+		muelles.set_end_bone_direction(i, SkeletonModifier3D.BONE_DIRECTION_FROM_PARENT)
+		muelles.set_end_bone_length(i, 0.08)
+		muelles.set_stiffness(i, 1.0)
+		muelles.set_drag(i, 0.4)
+		muelles.set_gravity(i, 0.8)
+		muelles.set_gravity_direction(i, Vector3.DOWN)
+		muelles.set_radius(i, 0.02)
+		muelles.set_radius_damping_curve(i, _curva())
+		muelles.set_enable_all_child_collisions(i, not cad[i].begins_with("pelo_c"))
+	_esfera("mixamorig:Head", 0.098, Vector3(0, 1.80, 0.055))
+	_esfera("mixamorig:Neck", 0.075, Vector3(0, 1.62, 0.03))
+	for s: float in [1.0, -1.0]:
+		var l := "Left" if s > 0 else "Right"
+		_esfera("mixamorig:Spine2", 0.135, Vector3(0.085 * s, 1.44, 0.055))
+		_esfera("mixamorig:Spine2", 0.125, Vector3(0.09 * s, 1.46, -0.01))
+		_esfera("mixamorig:%sShoulder" % l, 0.085, Vector3(0.10 * s, 1.52, 0.01))
+		_esfera("mixamorig:%sArm" % l, 0.095, esqueleto.get_bone_global_rest(_hueso("mixamorig:%sArm" % l)).origin)
+
+func _curva() -> Curve:
+	if _cr == null:
+		_cr = Curve.new()
+		_cr.add_point(Vector2(0, 0.2))
+		_cr.add_point(Vector2(0.4, 0.8))
+		_cr.add_point(Vector2(1, 1))
+	return _cr
+
+## p = en el cuerpo en reposo (metros)
+func _esfera(h: String, r: float, p: Vector3) -> void:
+	var c := SpringBoneCollisionSphere3D.new()
+	c.radius = r
+	muelles.add_child(c)
+	c.bone_name = esqueleto.get_bone_name(_hueso(h))
+	c.position_offset = esqueleto.get_bone_global_rest(_hueso(h)).affine_inverse() * p
+
+func _process(_d: float) -> void:
+	muelles.external_force = viento
