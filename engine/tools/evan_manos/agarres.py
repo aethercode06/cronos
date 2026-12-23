@@ -25,6 +25,17 @@ def todos(e, solo=None):
     if ok('botella'): R['botella'] = e.agarra(cilindro(.0378, -.13, .055), (rv(V([0, 0, 1.])*g2(-8))@V([[0, 0, -1.], [0, 1, 0], [1, 0, 0]]), (.004, .010, -.056)), F3+[('Index', 2), ('Middle', 2), ('Ring', 2), ('Pinky', 2), 'palma', ('Thumb', 3)], dict(Index=(36, -2, 42, 24), Middle=(40, 0, 44, 26), Ring=(42, 1, 44, 26), Pinky=(46, 3, 42, 24), Thumb=(24, 14, 0, 12, 18)), libre=(.02, .25), ver='botella')
     # la caja de cerillas: de canto, entre el pulgar y los dedos
     if ok('caja'): R['caja'] = e.agarra(caja((0, 0, 0), (.0275, .0055, .016)), (ej((-.35, .15, .9), (.9, .3, .3)), (-.012, .040, -.046)), [('Index', 3), ('Middle', 3), ('Thumb', 3)], dict(PINZA, Index=(40, 0, 46, 26), Middle=(46, 0, 48, 28), Thumb=(30, 10, 0, 8, 18)), libre=(.03, .5), ver='caja', cierra=False)
+    # el borde de algo plano que se lleva con las dos manos (el cepo, una tabla): los dedos por debajo, el pulgar por encima. x del objeto hacia fuera, z arriba
+    if ok('borde'):
+        no = dict(Index=(2, -3, 4, 2), Middle=(3, 0, 4, 2), Ring=(4, 3, 5, 2), Pinky=(6, 6, 6, 3), Thumb=(24, 30, 0, 4, 6)); x0 = V([v for d in ('Index', 'Middle', 'Ring', 'Pinky', 'Thumb') for v in no[d]], float); A, o = e.marco('Left'); p = lambda d, j: A.T@(e.mano(x0, e.yema[d, j]).mean(0)-o); m = lambda j: np.mean([p(d, j) for d in ('Index', 'Middle', 'Ring')], 0)
+        yd = m(3)-m(1); yd[0] = 0; yd /= np.linalg.norm(yd); up = V([0, 0, -1.]); up = up-yd*(up@yd); up /= np.linalg.norm(up)      # a lo largo de los dedos, y hacia el lado de la palma
+        R['borde'] = e.agarra(caja((-.10, 0, 0), (.10, .11, .013), .004), (np.stack([-yd, np.cross(up, -yd), up], 1), m(2)+up*.0135-yd*.030), F3+[('Index', 2), ('Middle', 2), ('Ring', 2), ('Thumb', 3)], no, libre=(.012, .12), ver='borde', cierra=False); R['cepo'] = R['borde']
+    # dentro del puño: una cuerda, el asa de un bidón (el centro del hueco que dejan los dedos)
+    def en_puño(R_, **q):
+        a = e.puño(**q); A, o = e.marco('Left'); p = lambda k: e.mano(a.x, e.yema[k]).mean(0); a.t = A.T@(np.mean([(p((d, 3))+p((d, 2))+p((d, 1)))/3 for d in ('Middle', 'Ring')], 0)-o); a.R = V(R_, float); return a
+    if ok('soga'): R['soga'] = en_puño([[0, 0, -1.], [0, 1, 0], [1, 0, 0]])
+    if ok('bidon'): R['bidon'] = en_puño(np.stack([V([-1., 0, 0]), np.cross([0, 0, 1.], [-1., 0, 0]), V([0, 0, 1.])], 1)      # la palma encima del asa, el tapón hacia el índice
+            , dedos=dict(Index=(58, 2, 86, 46), Middle=(62, 0, 88, 48), Ring=(65, -1, 86, 48), Pinky=(70, -4, 80, 46)))
     # el puño cerrado sin nada (correr): los dedos alrededor de un hueco pequeño y el pulgar cruzado por delante
     if ok('puño'): R['puño'] = e.puño()
     # el pomo de una puerta
@@ -32,7 +43,7 @@ def todos(e, solo=None):
     return R
 def modelos():
     """archivo, escala, giro y sitio del modelo en los ejes de su forma"""
-    return {'cerilla': ('greywood/evan/cerilla.glb', 1., np.eye(3), (0, 0, 0)), 'linterna': ('zarek/objetos/linterna_retro.glb', .0090, rv(V([0, 1., 0])*g2(-90)), (0, 0, 0)), 'llave': ('greywood/objetos/o_llave_vieja.glb', 1., rv(V([0, 1., 0])*g2(90)), (-.0175, 0, .034)), 'campanilla': ('zarek/objetos/s_campanilla.glb', 1.15, np.eye(3), (0, 0, -.0545)), 'camara': ('greywood/objetos/o_camara.glb', 1., np.eye(3), (0, .017, -.0345)), 'botella': ('zarek/objetos/s_botella.glb', 1., np.eye(3), (0, 0, -.115)), 'caja': ('zarek/objetos/s_cerillas.glb', 1., rv(V([1., 0, 0])*g2(90)), (0, .0055, 0))}
+    return {'cerilla': ('greywood/evan/cerilla.glb', 1., np.eye(3), (0, 0, 0)), 'linterna': ('zarek/objetos/linterna_retro.glb', .0090, rv(V([0, 1., 0])*g2(-90)), (0, 0, 0)), 'llave': ('greywood/objetos/o_llave_vieja.glb', 1., rv(V([0, 1., 0])*g2(90)), (-.0175, 0, .034)), 'campanilla': ('zarek/objetos/s_campanilla.glb', 1.15, np.eye(3), (0, 0, -.0545)), 'camara': ('greywood/objetos/o_camara.glb', 1., np.eye(3), (0, .017, -.0345)), 'botella': ('zarek/objetos/s_botella.glb', 1., np.eye(3), (0, 0, -.115)), 'cepo': ('zarek/objetos/s_cepo.glb', 1., np.eye(3), (-.205, 0, .013)), 'bidon': ('zarek/objetos/s_gasolina2.glb', .75, np.eye(3), (.0135, 0, -.347)), 'caja': ('zarek/objetos/s_cerillas.glb', 1., rv(V([1., 0, 0])*g2(90)), (0, .0055, 0))}
 def pieza(k, bpy, H='/home/claude/cronos/engine/'):
     """el modelo de verdad en los ejes de su forma (metros); si no hay, la forma sola"""
     MO = modelos(); MO['camara_izq'] = MO['camara']
@@ -42,3 +53,8 @@ def pieza(k, bpy, H='/home/claude/cronos/engine/'):
         for o in ms: m = np.eye(4); m[:3, :3] = R*s; m[:3, 3] = t; o.data.transform(o.matrix_world); o.data.transform(Matrix(m.tolist())); o.parent = None; o.matrix_world = Matrix.Identity(4)
         for o in [o for o in bpy.data.objects if o not in a and o.type != 'MESH']: bpy.data.objects.remove(o)
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ms]; bpy.context.view_layer.objects.active = ms[0]; bpy.ops.object.join(); return ms[0]
+
+def provisional(k, bpy):      # la forma sola, para ver el agarre
+    if k == 'soga': bpy.ops.mesh.primitive_cylinder_add(radius=.0055, depth=.24)
+    else: bpy.ops.mesh.primitive_cube_add(size=1, scale=(.2, .22, .026), location=(.10, 0, 0)); bpy.ops.object.transform_apply(location=True, scale=True)
+    return bpy.context.object

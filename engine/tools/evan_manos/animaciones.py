@@ -69,18 +69,18 @@ def todas(e, AG):
     def coge():
         n = 54; L = e.reposo(n); g = con('llave', (.075, -.155, -.52), (-.45, .12, -.88), f=(.28, .40, -.87), dorso=(-.55, .85, .1), tope=40); m = con('llave', (.075, -.050, -.36), (-.55, .55, -.62), f=(.26, .52, -.82), dorso=(-1., .1, .25), tope=38); x = AG['llave'].x
         camino(e, L, 'Right', [FUE, (.26, corre_(g, (.045, .035, .10)), abre_dedos('llave', .75)), (.44, corre_(g, (.004, .012, .012)), abre_dedos('llave', .38)), (.54, g, x), (.62, g, x), (.98, m, x), (1.22, corre_(m, (.002, .004, .003)), x), (1.75, FU, x)], n)
-        return L, [], dict(manos=['Right'], objeto='llave', eventos=[[.56, 'Right', 'lleva:llave'], [1.72, 'Right', 'suelta'], [1.72, 'Right', 'guardado']])
+        return L, [], dict(manos=['Right'], objeto='llave', alcance=[.075, -.155, -.52, .54, .62], eventos=[[.56, 'Right', 'lleva:llave'], [1.72, 'Right', 'suelta'], [1.72, 'Right', 'guardado']])
     # coger algo grande (una botella, una lata): la mano entera, se nota el peso al levantarlo
     def coge_grande():
         n = 60; L = e.reposo(n); g = con('botella', (.085, -.150, -.54), (0, 1., .0), f=(.30, .34, -.89), dorso=(-.9, .2, .1), tope=40); m = con('botella', (.080, -.095, -.40), (-.18, .95, .22), f=(.30, .46, -.83), dorso=(-.9, .3, .1), tope=40); x = AG['botella'].x
         camino(e, L, 'Right', [FUE, (.28, corre_(g, (.075, .010, .085)), abre_dedos('botella', .9)), (.46, corre_(g, (.020, .002, .014)), abre_dedos('botella', .45)), (.57, g, x), (.66, corre_(g, (0, -.004, 0)), x), (1.05, m, x), (1.12, corre_(m, (0, -.007, 0)), x), (1.35, m, x), (1.95, FU, x)], n)
-        return L, [], dict(manos=['Right'], objeto='botella', eventos=[[.59, 'Right', 'lleva:botella'], [1.92, 'Right', 'suelta'], [1.92, 'Right', 'guardado']])
+        return L, [], dict(manos=['Right'], objeto='botella', alcance=[.085, -.150, -.54, .57, .66], eventos=[[.59, 'Right', 'lleva:botella'], [1.92, 'Right', 'suelta'], [1.92, 'Right', 'guardado']])
     # abrir una puerta: al pomo, gira la muñeca, empuja y suelta
     def abre():
         n = 48; L = e.reposo(n); g = con('pomo', (.085, -.115, -.56), (0, 0, 1.), f=(.30, .62, -.70), dorso=(-.1, .3, 1.), tope=50, wd=5); x = AG['pomo'].x; tu = giro(0, 0, -38); c = g[1]
         gi = (g[0], c, tu@g[2], c+tu@(g[3]-c), N(g[4]+.25*(tu@g[4]-g[4])))
         camino(e, L, 'Right', [FUE, (.24, corre_(g, (.020, -.012, .085)), abre_dedos('pomo', .75, 0)), (.40, corre_(g, (0, 0, .010)), abre_dedos('pomo', .35, 0)), (.48, g, x), (.72, gi, x), (.98, corre_(gi, (.010, .004, -.125)), x), (1.10, corre_(g, (.020, -.02, -.070)), abre_dedos('pomo', .6, 0)), (1.55, FU, fl)], n)
-        return L, [], dict(manos=['Right'], eventos=[[.50, '', 'pomo'], [.72, '', 'abre']], pomo=[.085, -.115, -.56])
+        return L, [], dict(manos=['Right'], eventos=[[.50, '', 'pomo'], [.72, '', 'abre']], alcance=[.085, -.115, -.56, .48, 1.0])
     # una puerta entornada: la palma y a empujar
     def empuja():
         n = 39; L = e.reposo(n); q = ang(dict(Index=(-4, -5, 12, 7), Middle=(-6, 0, 12, 7), Ring=(-5, 4, 13, 8), Pinky=(-2, 9, 14, 8), Thumb=(-8, -10, 0, 4, 6))); a = dcha((.135, -.100, -.40), (-.18, .93, -.30), (.15, -.25, 1.), (-.24, .62, -.75)); b = dcha((.125, -.075, -.53), (-.16, .97, -.10), (.12, .05, 1.), (-.22, .50, -.84))
@@ -105,10 +105,10 @@ def todas(e, AG):
         mueve(e, L, 'Right', b, n, d=(D[0]*k+.012*s, D[1]*k-.01*np.abs(s), D[2]*k), g=(-8*k, 5*s, 0), muñeca=(4*np.abs(s), 24*s, 9*s)); e.dedos(L, 'Right', x); return L, [], dict(manos=['Right'], lleva={'Right': 'cerilla'}, eventos=[[.26, '', 'apaga'], [.92, 'Right', 'suelta']])
     def baja_i(L, n): mueve(e, L, 'Left', FI, n); e.dedos(L, 'Left', ang(PUÑO)*.55)
     # ================================================================= la cámara: la sube con las dos manos, encuadra, dispara y la baja
-    def juntas(L, f0, p, d, xd, xi):      # la cámara manda y las dos manos van pegadas a ella
+    def juntas(L, f0, p, d, xd, xi, ks=(('camara', 0), ('camara_izq', 0)), fo=(.28, .55, -.78), tope=45):      # el objeto manda y las dos manos van pegadas a él (ks: agarre y a cuánto del centro)
         n = len(L); Rs, ts = [], []; y = N(d@K.T); x = N(np.cross(y, np.broadcast_to([0, 0, 1.], y.shape))); Ro = np.stack([x, y, np.cross(x, y)], 2); to = OJOS+p@K.T; m = n-f0; S = e.reposo(m)
-        for k, l, xx in (('camara', 'Right', xd), ('camara_izq', 'Left', xi)):
-            R, t = e.objeto_en_mano(AG[k], l); h = e.H[e.b(l+'Hand')]; Rm = Ro@R.T; tm = to+np.einsum('fij,j->fi', Rm, h-t); z_ = -1. if l == 'Right' else 1.; fw = N(e.dir(V((.28, .55, -.78))*V([z_, 1, 1]))); f = V([e._doblez(l, q, fw, 45, ver=False) for q in Rm]); e.brazo(S, l, Rm, tm, f); e.dedos(S, l, xx); hb.setdefault(l, {})[f0] = e.hombro[l].copy()
+        for (k, ax), l, xx in ((ks[0], 'Right', xd), (ks[1], 'Left', xi)):
+            R, t = e.objeto_en_mano(AG[k], l); h = e.H[e.b(l+'Hand')]; Rm = Ro@R.T; tm = to+Ro[:, :, 0]*ax+np.einsum('fij,j->fi', Rm, h-t); z_ = -1. if l == 'Right' else 1.; fw = N(e.dir(V(fo)*V([z_, 1, 1]))); f = V([e._doblez(l, q, fw, tope, ver=False) for q in Rm]); e.brazo(S, l, Rm, tm, f); e.dedos(S, l, xx); hb.setdefault(l, {})[f0] = e.hombro[l].copy()
         return S
     hb = {}
     def camara():
@@ -124,9 +124,62 @@ def todas(e, AG):
         def tuerce(b, gr): Q = rv((K@a)*g2(gr)); return b[0], b[1], Q@b[2], b[1]+Q@(b[3]-b[1]), N(b[4]+.35*(Q@b[4]-b[4]))
         de = lambda b, s: corre_(b, a*s)
         camino(e, L, 'Right', [(0, FU, x), (.34, de(g, -.085), x), (.44, corre_(de(g, -.050), (.003, -.004, 0)), x), (.52, de(g, -.045), x), (.66, g, x), (.76, tuerce(g, 8), x), (.98, tuerce(g, 82), x), (1.06, tuerce(g, 78), x), (1.24, tuerce(g, 6), x), (1.42, de(g, -.075), x), (1.85, FU, x)], n)
-        return L, [], dict(manos=['Right'], lleva={'Right': 'llave'}, eventos=[[.60, '', 'mete'], [.94, '', 'gira'], [1.82, 'Right', 'suelta']])
+        return L, [], dict(manos=['Right'], lleva={'Right': 'llave'}, alcance=[.050, -.110, -.52, .52, 1.24], eventos=[[.60, '', 'mete'], [.94, '', 'gira'], [1.82, 'Right', 'suelta']])
     def campanilla():
         n = 60; L = e.reposo(n); t = np.arange(n)/30.; b = con('campanilla', (.095, -.098, -.47), (-.10, .92, .38), f=(.24, .66, -.72), dorso=(-.9, .4, .1), tope=62); k = 1-np.clip(t/.36, 0, 1); k = k*k*(3-2*k); k2 = np.clip((t-1.45)/.5, 0, 1); k = k+k2*k2*(3-2*k2); D = K.T@(FU[3]-b[3]); en = np.clip((t-.30)/.12, 0, 1)*np.clip((1.38-t)/.45, 0, 1); s = np.sin(TAU*3.6*(t-.34))*en
         mueve(e, L, 'Right', b, n, d=(D[0]*k+.006*np.roll(s, 1), D[1]*k+.007*np.abs(s), D[2]*k-.014*s), g=(-3.5*s-10*k, 0, 3*s), muñeca=(-11*np.roll(s, 1), 5*s, 7*np.roll(s, 2))); e.dedos(L, 'Right', AG['campanilla'].x)
         return L, [], dict(manos=['Right'], lleva={'Right': 'campanilla'}, eventos=[[.34+(q+.5)/7.2, '', 'suena'] for q in range(7)]+[[1.93, 'Right', 'suelta']])
-    return dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla)
+    # ================================================================= poner trampas
+    suave = lambda t, a, b: (lambda k: k*k*(3-2*k))(np.clip((t-a)/(b-a), 0, 1))
+    def cose(L, f0, S, ho, hasta=None):      # mete en L, desde f0, un trozo hecho aparte (con sus hombros)
+        m = len(S) if hasta is None else hasta-f0; L[f0:f0+m] = S[:m]
+        for l in ('Left', 'Right'): h = ho[l].copy(); h[f0:f0+m] = e.hombro[l][:m]; e.hombro[l] = h
+    # el bidón de aceite: lo levanta por el asa, lo inclina y va regando de lado a lado
+    def vista(gr):      # del suelo (x, arriba, atrás) a la cámara cuando mira gr grados hacia abajo
+        c_, s_ = np.cos(g2(gr)), np.sin(g2(gr)); return lambda *v: (lambda v: V([v[0], v[1]*c_-v[2]*s_, v[1]*s_+v[2]*c_]))(v[0] if len(v) == 1 else v)
+    def vierte():      # la palma encima del asa: al girar la muñeca hacia dentro, el tapón baja
+        n = 84; L = e.reposo(n); x = AG['bidon'].x; de = lambda p, u, f=(.24, .56, -.79), tp=60: con('bidon', p, u, f=f, dorso=u, tope=tp, wd=0); a = de((.110, -.085, -.44), (.05, 1., .02)); m = de((.100, -.075, -.46), (-.45, .88, -.10)); b = de((.085, -.060, -.48), (-.82, .55, -.16)); c = lambda dx, dz=0, dy=0: corre_(b, (dx, dy, dz))
+        camino(e, L, 'Right', [(0, FU, x), (.46, a, x), (.56, corre_(a, (0, -.010, 0)), x), (.74, m, x), (.94, b, x), (1.24, c(-.060, -.02), x), (1.55, c(.040, -.05, -.004), x), (1.88, c(-.045, -.06), x), (2.04, corre_(m, (-.01, .0, -.03)), x), (2.22, corre_(a, (0, .01, -.02)), x), (2.75, FU, x)], n)
+        return L, [], dict(manos=['Right'], lleva={'Right': 'bidon'}, mira=-15, eventos=[[.88, '', 'vierte'], [1.97, '', 'cierra'], [2.72, 'Right', 'suelta']])
+    # el cepo: lo lleva con las dos manos, lo baja al suelo y lo suelta despacio
+    def coloca():
+        n = 78; f0, f1 = 13, 42; L = e.reposo(n); t = np.arange(n)/30.; xb = AG['borde'].x; m = f1-f0; s_ = t[f0:f1]; T = [f0/30., .72, .84, 1.24, 1.40]; P = PC(T, V([(0, -.52, -.36), (0, -.155, -.47), (0, -.158, -.475), (0, -.200, -.60), (0, -.200, -.60)]))(np.clip(s_, T[0], T[-1])); D_ = PC(T, V([(0, .15, -1.), (0, .30, -1), (0, .30, -1), (0, .42, -1), (0, .42, -1)]))(np.clip(s_, T[0], T[-1])); q = [onda(m, [(1, .6), (2, .4)], k) for k in (51, 52)]; P = P+np.stack([q[0], q[1], q[0]*0], 1)*.0015
+        S = juntas(L[:m], 0, P, D_, np.tile(xb, (m, 1)), np.tile(xb, (m, 1)), ks=(('borde', .205), ('borde', -.205)), fo=(.30, .30, -.9), tope=48); ultimo = {}
+        for l in ('Left', 'Right'):      # dónde quedó cada mano al soltar
+            G, X = e.fk(S); h = e.b(l+'Hand'); z_ = 1. if l == 'Left' else -1.; Rm = G[-1, h]@e.R0[h].T; ultimo[l] = (np.eye(3), X[-1, h]+e.hombro[l][-1], Rm, X[-1, h]+e.hombro[l][-1], N(e.dir((.30*z_, .30, -.9))))
+        hs = {l: e.hombro[l].copy() for l in ('Left', 'Right')}; so = xb*.4+ab*.6
+        def mano_(l, FX, vuelta):
+            z_ = 1. if l == 'Right' else -1.; u = ultimo[l]; c = [(0, LI if l == 'Left' else FU, xl if l == 'Left' else fl), (.40, FX, xb), (1.38, u, xb), (1.40, u, xb), (1.54, corre_(u, (.020*z_, -.004, .006)), so), (1.72, corre_(u, (.045*z_, .030, .040)), so)]; c += [(2.02, FX, so), (2.06, FX, xl), (2.56, LI, xl)] if vuelta else [(2.15, FX, fl), (2.56, FX, fl)]; camino(e, L, l, c, n)
+        mano_('Left', FI, True); mano_('Right', FU, False); ho = {l: e.hombro[l].copy() for l in ('Left', 'Right')}; e.hombro.update(hs); cose(L, f0, S, ho)
+        return L, [], dict(manos=['Left', 'Right'], eventos=[[.38, 'Left', 'suelta'], [f0/30.-.01, 'Right', 'lleva:cepo'], [1.39, 'Right', 'suelta'], [1.39, '', 'puesto'], [2.03, 'Left', 'lleva:linterna']], mira=-32, alcance=[0, -.200, -.60, 1.30, 1.45])
+    # atar: dos puños con la cuerda; el derecho da dos vueltas y los dos tiran
+    def ata():
+        n = 81; L = e.reposo(n); xs = AG['soga'].x; g = lambda l, p, dy=.12: con('soga', p, ((1 if l == 'Left' else -1), dy, -.10), lado=l, f=(.34, .52, -.78), dorso=(-.35, .80, -.45), tope=48)
+        i0 = g('Left', (-.080, -.110, -.41)); d0 = g('Right', (.085, -.110, -.41)); r = lambda a, x=0.: corre_(d0, (-.075+x+.012*np.cos(a), .045*np.sin(a), -.035*np.cos(a)-.005))
+        camino(e, L, 'Left', [(0, LI, xl), (.36, FI, xs), (.72, i0, xs), (1.40, corre_(i0, (.006, .004, 0)), xs), (1.52, corre_(i0, (-.055, .006, .012)), xs), (1.66, corre_(i0, (-.038, .0, .006)), xs), (1.78, corre_(i0, (-.066, .008, .014)), xs), (1.92, corre_(i0, (-.050, .0, .01)), xs), (2.18, FI, xs), (2.22, FI, xl), (2.68, LI, xl)], n)
+        vu = [(.84+.066*k, r(-np.pi/2+TAU*k/4.), xs) for k in range(9)]
+        camino(e, L, 'Right', [(0, FU, xs), (.34, FU, xs), (.70, d0, xs)]+vu+[(1.42, corre_(d0, (-.03, 0, 0)), xs), (1.52, corre_(d0, (.060, .006, .012)), xs), (1.66, corre_(d0, (.042, 0, .006)), xs), (1.78, corre_(d0, (.072, .008, .014)), xs), (1.92, corre_(d0, (.05, 0, .01)), xs), (2.25, FU, xs), (2.68, FU, fl)], n)
+        return L, [], dict(manos=['Left', 'Right'], eventos=[[.34, 'Left', 'lleva:soga'], [.34, 'Right', 'lleva:soga'], [1.52, '', 'tensa'], [1.78, '', 'ata'], [2.20, 'Left', 'lleva:linterna'], [2.22, 'Right', 'suelta']])
+    # ================================================================= atado a la silla. Todo respecto a la vista baja 40° hacia los brazos de la silla
+    cs, sn = np.cos(g2(40)), np.sin(g2(40)); al = lambda x, y, z: V([x, y*cs-z*sn, y*sn+z*cs]); ar = lambda v: al(*v)      # del suelo (x, arriba, atrás) a la cámara
+    BR = dict(Index=(14, -2, 34, 18), Middle=(16, 0, 36, 20), Ring=(18, 2, 36, 20), Pinky=(22, 5, 34, 18), Thumb=(4, 10, 0, 14, 22)); xbr = ang(BR); xpu = AG['puño'].x
+    def en_silla(l, p=(0, 0, 0), y=(0, 0, 0), z=(0, 0, 0)):
+        s_ = 1. if l == 'Right' else -1.; W = al(.215*s_+p[0]*s_, -.485+p[1], -.385+p[2]); Rm = e.mira(l, ar((-.10*s_+y[0]*s_, .02+y[1], -1.+y[2])), ar((.10*s_+z[0]*s_, 1.+z[1], .02+z[2]))); w = e.ojo(W); return np.eye(3), w, Rm, w, N(e.dir(ar((-.16*s_, .06, -1.))))
+    def atado():
+        n = 120; t = np.arange(n)/n; L = e.reposo(n); r = .5-.5*np.cos(TAU*t)
+        for l, k in (('Left', 61), ('Right', 65)):
+            q = [onda(n, [(1, .6), (2, .4), (5, .3), (13, .12), (19, .08)], k+j) for j in range(3)]; mueve(e, L, l, en_silla(l), n, d=(.0008*q[0], .0022*r+.0006*q[1], .001*q[2]), g=(.5*r+.4*q[1], .3*q[0], .6*q[2]), muñeca=(.5*q[0], .3*q[2], .8*q[1])); c = pulso(n, 1.6 if l == 'Left' else 2.7, .35); e.dedos(L, l, xbr+c[:, None]*(xpu-xbr)*.28)
+        return L, [], dict(lazo=1, manos=['Left', 'Right'], silla=40)
+    def tira():      # un tirón contra las cuerdas (uno por cada toque del jugador)
+        n = 20; L = e.reposo(n); t = np.arange(n)/30.; k = suave(t, 0, .10)*(1-suave(t, .30, .62)); te = np.sin(t*TAU*13)*k*.5
+        for l, m_ in (('Left', .75), ('Right', 1.)):
+            s_ = 1. if l == 'Right' else -1.; mueve(e, L, l, en_silla(l), n, d=(.004*s_*k, .013*k*m_+.0012*te, .016*k*m_), g=(3*k*m_+.5*te, -2*s_*k, 0), muñeca=(9*k*m_, 3*te, (-13*s_*k+2*te)*m_)); e.dedos(L, l, xbr+k[:, None]*(xpu-xbr)*.95)
+        return L, [], dict(manos=['Left', 'Right'], silla=40, eventos=[[.10, '', 'tiron']])
+    def se_suelta():
+        n = 96; L = e.reposo(n); es = xbr.copy(); i = {k: j for j, k in enumerate(e.ORD)}; es[:16] *= .35; es[i['Thumb', 'b']] = -20; es[i['Thumb', 'a']] = 30; es[i['Index', 's']] = 6; es[i['Pinky', 's']] = -4; D = lambda **q: en_silla('Right', **q); I_ = en_silla('Left')
+        pin = con('llave', cam_p(I_[1])+ar((.030, .030, .012)), ar((-.3, .10, -.95)), f=ar((.80, .35, -.50)), dorso=ar((-.6, .8, .2)), tope=50); xp = AG['llave'].x; p_ = lambda v: corre_(pin, ar(v))
+        camino(e, L, 'Right', [(0, D(), xbr), (.14, D(p=(0, .010, .014), z=(-.35, 0, 0)), xpu), (.30, D(p=(0, .004, .010), z=(.30, 0, 0)), es), (.46, D(p=(-.004, .008, .036), z=(-.25, 0, 0)), es), (.58, D(p=(-.004, .006, .034), z=(.15, 0, 0)), es), (.74, D(p=(-.006, .012, .085)), es), (.90, D(p=(-.02, .085, .150), z=(-.2, 0, -.2)), fl), (1.06, D(p=(-.05, .090, .120), z=(-.4, 0, -.1)), ab*.6+fl*.4),
+            (1.34, p_((.030, .030, .020)), .5*xp+.5*ab), (1.46, pin, xp), (1.60, p_((.028, .020, .022)), xp), (1.70, p_((.008, .004, .006)), xp), (1.86, p_((.060, .050, .060)), xp), (2.02, p_((.120, .080, .100)), xp), (2.60, FU, fl), (3.2, FU, fl)], n)
+        camino(e, L, 'Left', [(0, I_, xbr), (.16, en_silla('Left', p=(0, .006, .006)), xpu*.6+xbr*.4), (.8, I_, xbr), (1.58, en_silla('Left', p=(0, .004, .0)), xbr), (1.90, I_, xbr), (2.04, en_silla('Left', p=(.0, .050, .060), z=(-.2, 0, 0)), fl), (2.24, en_silla('Left', p=(.02, .095, .070), z=(-.7, -.2, 0)), xpu*.7), (2.44, en_silla('Left', p=(.0, .090, .080), z=(-.2, 0, 0)), ab), (3.0, FI, fl), (3.2, FI, fl)], n)
+        return L, [], dict(manos=['Left', 'Right'], silla=40, eventos=[[.14, '', 'tiron'], [.44, '', 'tiron'], [.74, '', 'suelta_dcha'], [1.60, '', 'tiron'], [1.88, '', 'suelta_izq']])
+    return dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta)

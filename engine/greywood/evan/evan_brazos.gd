@@ -25,6 +25,25 @@ var _antes := Vector2.ZERO             # rumbo y cabeceo del fotograma anterior
 var _cansado := 0.0
 var _linterna0 := Quaternion.IDENTITY  # hacia dónde apunta la linterna en reposo (en la cámara)
 
+var sosten := {}                       # lado -> bucle que hace esa mano en vez de andar («cerilla_quieta»)
+var ancla = null                       # atado a la silla: los brazos se quedan en el mundo aunque mire a otro lado (la cámara con la vista baja 40°)
+var ajuste: Ajuste
+var _meta := {}                        # lado -> [punto del mundo, animación]
+var _soga: MeshInstance3D
+
+## Lo último que se le hace al esqueleto cada fotograma: llevar una mano al sitio de verdad de lo que toca y el vaivén de la que sostiene algo.
+class Ajuste extends SkeletonModifier3D:
+	var mueve := {"Left": Vector3.ZERO, "Right": Vector3.ZERO}      # metros, en los ejes del esqueleto
+	func _process_modification() -> void:
+		var sk := get_skeleton()
+		for l in mueve:
+			var v: Vector3 = mueve[l]
+			if v.length_squared() < 1e-9:
+				continue
+			var b := sk.find_bone("mixamorig_%sArm" % l)
+			var t := sk.get_bone_global_pose(b)
+			sk.set_bone_global_pose(b, Transform3D(t.basis, t.origin + v))
+
 func _ready() -> void:
 	datos = JSON.parse_string(FileAccess.get_file_as_string(RUTA + "piezas.json"))
 	var g: Node3D = (load(RUTA + "brazos.glb") as PackedScene).instantiate()
@@ -42,6 +61,12 @@ func _ready() -> void:
 		b.bone_name = "objeto_" + l
 		_hueco[l] = b
 	_separa()
+	ajuste = Ajuste.new()
+	esqueleto.add_child(ajuste)
+	_soga = MeshInstance3D.new()
+	esqueleto.add_child(_soga)
+	_soga.visible = false
+	esqueleto.skeleton_updated.connect(_dibuja_soga)
 	_capa(g)
 	# su luz: la que rebota de donde da la linterna (de delante y de arriba) y un resto frío del otro lado
 	for q in [[Vector3(-48, 28, 0), Color(1.0, 0.89, 0.76), 0.55], [Vector3(-20, -115, 0), Color(0.62, 0.72, 0.9), 0.12]]:
@@ -100,18 +125,30 @@ func _separa() -> void:
 
 func _acaba(l: String, n: String) -> void:
 	if gesto.get(l, "") == n:
+		_eventos()
 		gesto.erase(l)
+		_meta.erase(l)
+		var sig: String = datos.animaciones[n].get("sigue", {}).get(l, "")
+		if sig != "":
+			sosten[l] = sig
+		elif sosten.has(l) and not datos.animaciones[n].has("silla"):
+			sosten.erase(l)
 		gesto_fin.emit(l, n)
 
 ## Una acción (coger, abrir, encender…): cada mano que participa la hace y la otra sigue a lo suyo. Al acabar vuelve a la postura del cuerpo.
-func haz(n: String, mezcla := 0.16, vel := 1.0) -> void:
+## `mundo`: el sitio de verdad de lo que toca (el pomo, la llave en la mesa, el suelo): la mano va ahí.
+func haz(n: String, mezcla := 0.16, vel := 1.0, mundo := Vector3.INF) -> void:
 	for l in datos.animaciones.get(n, {}).get("manos", ["Right"]):
 		var a := anim if l == "Left" else anim_d
 		gesto[l] = n
 		_t_gesto[n] = -1.0
 		a.speed_scale = 1.0
 		a.play(n, mezcla, vel)
-		_lleva(l, String(datos.posturas.get(n, {}).get(l, "")))
+		var lle: Dictionary = datos.animaciones[n].get("lleva", {})
+		if lle.has(l):
+			_lleva(l, String(lle[l]))
+		if mundo != Vector3.INF and datos.animaciones[n].has("alcance"):
+			_meta[l] = [mundo, n]
 
 func pone(n: String, mezcla := 0.25) -> void:
 	postura = n
@@ -161,12 +198,13 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 		if gesto.has(l):
 			continue
 		var a := anim if l == "Left" else anim_d
-		if a.current_animation != quiere:
-			a.play(quiere, 0.0 if era == "" else (0.45 if quiere == "quieto" else 0.32))
-			_lleva(l, String(datos.posturas.get(quiere, {}).get(l, "")))
-			if quiere != "quieto":
+		var q0: String = sosten.get(l, quiere)
+		if a.current_animation != q0:
+			a.play(q0, 0.0 if era == "" else (0.45 if quiere == "quieto" else 0.32))
+			_lleva(l, String(datos.animaciones.get(q0, {}).get("lleva", datos.posturas.get(q0, {})).get(l, "")))
+			if q0 == quiere and quiere != "quieto":
 				a.seek(fase, false)
-		if quiere == "quieto":
+		if quiere == "quieto" or q0 != quiere:
 			a.speed_scale = lerpf(1.0, 2.6, _cansado)
 		else:
 			var falta := wrapf(fase - a.current_animation_position, -1.0, 1.0)
@@ -174,6 +212,15 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 	# la vista se acostumbra a la oscuridad (sube la exposición): su luz baja a la vez para que las manos no se quemen
 	for i in luces.size():
 		luces[i].light_energy = [0.50, 0.11][i] * pow(1.35 / maxf(0.4, exposicion), 0.9)
+	# lo que sostiene una mano sube y baja con los pasos (menos que la linterna: va con cuidado)
+	for l in _hueco:
+		var v3 := Vector3.ZERO
+		if sosten.has(l) and not gesto.has(l) and quiere != "quieto" and ancla == null:
+			var k := 0.016 if quiere == "corre" else 0.007
+			v3 = Vector3(sin(pl._bob) * k, cos(pl._bob * 2.0) * k * 0.8, cos(pl._bob) * k)
+		if _meta.has(l):
+			v3 += _alcance(l)
+		ajuste.mueve[l] = ajuste.mueve[l].lerp(v3, 1.0 if _meta.has(l) else minf(1.0, delta * 10.0))
 	# el peso de los brazos: un muelle que se queda atrás al girar, se pasa un poco y vuelve
 	var ahora := Vector2(pl._yaw, pl._pitch)
 	if _antes == Vector2.ZERO:
@@ -186,6 +233,9 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 		_vgiro += ((meta - _giro) * 130.0 - _vgiro * 15.0) * h
 		_giro += _vgiro * h
 	var q := Basis.from_euler(Vector3(_giro.y, _giro.x, -_giro.x * 0.55))
+	if ancla != null:
+		global_transform = (ancla as Transform3D) * _base
+		return
 	transform = Transform3D(q, Vector3(_giro.x * 0.10, -absf(_giro.x) * 0.10, 0)) * _base
 
 ## El cristal de la linterna, en el mundo, y cuánto se ha torcido respecto a la mirada (para que la luz siga a la mano).
@@ -218,3 +268,75 @@ func _eventos() -> void:
 					_lleva(e[1], "")
 				evento.emit(q)
 		_t_gesto[n] = t
+
+## Cuánto hay que mover el brazo para que la mano llegue al sitio de verdad. alcance = [x, y, z en la cámara, llega, suelta]: crece al ir y decrece al volver.
+func _alcance(l: String) -> Vector3:
+	var a: Array = datos.animaciones[_meta[l][1]]["alcance"]
+	var t: float = (anim if l == "Left" else anim_d).current_animation_position
+	var fin: float = float(datos.animaciones[_meta[l][1]].segundos)
+	var k := smoothstep(0.0, float(a[3]) * 0.92, t) * (1.0 - smoothstep(float(a[4]), minf(fin, float(a[4]) + 0.5), t))
+	var cam: Node3D = get_parent()
+	var falta: Vector3 = (_meta[l][0] as Vector3) - cam.to_global(Vector3(a[0], a[1], a[2]))
+	return esqueleto.global_basis.inverse() * falta * k
+
+## La cuerda de mano a mano: tres cordones retorcidos que cuelgan si las manos están cerca y se tensan al separarlas.
+func _dibuja_soga() -> void:
+	var si: bool = _que.get("Left", "") == "soga" and _que.get("Right", "") == "soga"
+	_soga.visible = si
+	if not si:
+		return
+	var inv := _soga.global_transform.affine_inverse()
+	var a: Transform3D = inv * _hueco["Left"].global_transform
+	var b: Transform3D = inv * _hueco["Right"].global_transform
+	var abajo := (inv.basis * Vector3.DOWN).normalized()
+	var za := a.basis.z.normalized()
+	var zb := b.basis.z.normalized()
+	var d := a.origin.distance_to(b.origin)
+	var cae := maxf(0.0, 0.27 - d) * 0.45
+	var c := Curve3D.new()
+	c.bake_interval = 0.006
+	c.add_point(a.origin - za * 0.10 + abajo * 0.11, Vector3.ZERO, za * 0.02 - abajo * 0.03)
+	c.add_point(a.origin - za * 0.045 + abajo * 0.004, -za * 0.02 + abajo * 0.02, za * 0.02)
+	c.add_point(a.origin + za * 0.045, -za * 0.03, za * (0.02 + cae))
+	c.add_point((a.origin + b.origin) * 0.5 + abajo * cae, (a.origin - b.origin) * 0.16, (b.origin - a.origin) * 0.16)
+	c.add_point(b.origin + zb * 0.045, zb * (0.02 + cae), -zb * 0.03)
+	c.add_point(b.origin - zb * 0.045 + abajo * 0.004, zb * 0.02, -zb * 0.02 + abajo * 0.02)
+	c.add_point(b.origin - zb * 0.10 + abajo * 0.13, -zb * 0.02 - abajo * 0.03, Vector3.ZERO)
+	var p := c.get_baked_points()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var u := Vector3(0.3, 0.2, 0.9)
+	var largo := 0.0
+	var filas: Array = [[], [], []]
+	for i in p.size():
+		var t := (p[mini(i + 1, p.size() - 1)] - p[maxi(i - 1, 0)]).normalized()
+		u = (u - t * u.dot(t)).normalized()
+		var w := t.cross(u)
+		if i > 0:
+			largo += p[i].distance_to(p[i - 1])
+		for k in 3:
+			var an := TAU * (largo / 0.024 + k / 3.0)
+			var fuera := u * cos(an) + w * sin(an)
+			var lado := t.cross(fuera)
+			var f: Array = []
+			for j in 5:
+				var e := TAU * j / 5.0
+				var n := fuera * cos(e) + lado * sin(e)
+				f.append([p[i] + fuera * 0.0038 + n * 0.0036, n, 0.32 + 0.68 * clampf((cos(e) + 0.55) / 1.55, 0.0, 1.0)])
+			filas[k].append(f)
+	for k in 3:
+		for i in p.size() - 1:
+			for j in 5:
+				var j2 := (j + 1) % 5
+				for q: Array in [filas[k][i][j], filas[k][i + 1][j], filas[k][i + 1][j2], filas[k][i][j], filas[k][i + 1][j2], filas[k][i][j2]]:
+					st.set_color(Color(0.36, 0.27, 0.165) * float(q[2]))
+					st.set_normal(q[1])
+					st.add_vertex(q[0])
+	_soga.mesh = st.commit()
+	if _soga.material_override == null:
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.roughness = 0.95
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_soga.material_override = m
+		_capa(_soga.get_parent())
