@@ -15,7 +15,7 @@ def viga(c, t, giro=(0, 0, 0), eje=2, gasto=.004):
     de = Vector(rs.rand(3)*50)
     for v in bm.verts: q = v.co*9+de; v.co += Vector([noise.noise(q), noise.noise(q+Vector((7, 0, 0))), noise.noise(q+Vector((0, 9, 0)))])*gasto
     me = bpy.data.meshes.new('v'); bm.to_mesh(me); o = bpy.data.objects.new('v', me); sc.collection.objects.link(o); o.location = c; o.rotation_euler = giro; bpy.context.view_layer.update(); me.transform(o.matrix_world); o.matrix_world.identity(); me.transform; uv_caja(o, 1.1); piezas.append(o); return o
-B = .605      # alto de la cara de arriba del brazo
+B = .642      # alto de la cara de arriba del brazo
 for s in (-1, 1):
     x = .215*s; viga((x, -.135, B-.0225), (.082, .75, .045)); viga((x*1.0, -.44, (B-.045)/2), (.062, .062, B-.045)); viga((x*.98, .215, .62), (.062, .062, 1.24), (-.06, 0, 0)); viga((x*.96, -.12, .20), (.035, .64, .05)); viga((x*.96, -.12, .385), (.04, .64, .07))
 viga((0, -.43, .385), (.40, .045, .075)); viga((0, .19, .385), (.40, .045, .075)); viga((0, -.43, .16), (.40, .04, .05))

@@ -28,8 +28,13 @@ var _linterna0 := Quaternion.IDENTITY  # hacia dónde apunta la linterna en repo
 var sosten := {}                       # lado -> bucle que hace esa mano en vez de andar («cerilla_quieta»)
 var ancla = null                       # atado a la silla: los brazos se quedan en el mundo aunque mire a otro lado (la cámara con la vista baja 40°)
 var ajuste: Ajuste
-var _meta := {}                        # lado -> [punto del mundo, animación]
+var _vaiven := {}
+var _meta := {}                        # lado -> [punto del mundo (o un Node3D que se mueve), animación]
+var _deja := {}                        # lado -> [la cosa de verdad, animación]: se esconde al cogerla
+var _desde := {}                       # lado -> [transform del mundo al cogerla, segundos]: de como estaba a como va en la mano
 var _soga: MeshInstance3D
+var _cristal0 := Vector3.ZERO           # dónde está el cristal de la linterna en reposo (en la cámara)
+var _recoge := 0.0                     # cuánto se recoge la linterna porque hay algo delante
 
 ## Lo último que se le hace al esqueleto cada fotograma: llevar una mano al sitio de verdad de lo que toca y el vaivén de la que sostiene algo.
 class Ajuste extends SkeletonModifier3D:
@@ -59,7 +64,9 @@ func _ready() -> void:
 		var b := BoneAttachment3D.new()
 		esqueleto.add_child(b)
 		b.bone_name = "objeto_" + l
-		_hueco[l] = b
+		var ag := Node3D.new()             # el agarre: dónde va la cosa según cómo la coge esa mano
+		b.add_child(ag)
+		_hueco[l] = ag
 	_separa()
 	ajuste = Ajuste.new()
 	esqueleto.add_child(ajuste)
@@ -85,6 +92,8 @@ func _capa(n: Node) -> void:
 		g.layers = 1 << 19
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.extra_cull_margin = 16384.0
+		g.ignore_occlusion_culling = true      # pegada a una puerta, la llave la tapaba el muro
+		g.lod_bias = 128.0        # nunca simplificado: en el teléfono la llave desaparecía
 
 func _material(f: String) -> Material:
 	var m := StandardMaterial3D.new()
@@ -137,7 +146,8 @@ func _acaba(l: String, n: String) -> void:
 
 ## Una acción (coger, abrir, encender…): cada mano que participa la hace y la otra sigue a lo suyo. Al acabar vuelve a la postura del cuerpo.
 ## `mundo`: el sitio de verdad de lo que toca (el pomo, la llave en la mesa, el suelo): la mano va ahí.
-func haz(n: String, mezcla := 0.16, vel := 1.0, mundo := Vector3.INF) -> void:
+## `cosa`: lo que coge de la mesa; al cerrar los dedos se esconde y sigue en la mano desde donde estaba.
+func haz(n: String, mezcla := 0.16, vel := 1.0, mundo = Vector3.INF, cosa: Node3D = null) -> void:
 	for l in datos.animaciones.get(n, {}).get("manos", ["Right"]):
 		var a := anim if l == "Left" else anim_d
 		gesto[l] = n
@@ -147,7 +157,9 @@ func haz(n: String, mezcla := 0.16, vel := 1.0, mundo := Vector3.INF) -> void:
 		var lle: Dictionary = datos.animaciones[n].get("lleva", {})
 		if lle.has(l):
 			_lleva(l, String(lle[l]))
-		if mundo != Vector3.INF and datos.animaciones[n].has("alcance"):
+		if cosa:
+			_deja[l] = [cosa, n]
+		if (mundo is Node3D or mundo != Vector3.INF) and datos.animaciones[n].has("alcance"):
 			_meta[l] = [mundo, n]
 
 func pone(n: String, mezcla := 0.25) -> void:
@@ -156,9 +168,14 @@ func pone(n: String, mezcla := 0.25) -> void:
 		if gesto.has(l):
 			continue
 		var a := anim if l == "Left" else anim_d
-		if a.has_animation(n):
-			a.play(n, mezcla)
+		if a.has_animation("p_" + n):
+			a.play("p_" + n, mezcla)
 		_lleva(l, String(datos.posturas.get(n, {}).get(l, "")))
+
+func agarre(k: String, l: String) -> Transform3D:
+	var q: Dictionary = datos.agarres[k][l]
+	var b: Array = q.base
+	return Transform3D(Basis(Vector3(b[0][0], b[0][1], b[0][2]), Vector3(b[1][0], b[1][1], b[1][2]), Vector3(b[2][0], b[2][1], b[2][2])), Vector3(q.sitio[0], q.sitio[1], q.sitio[2]))
 
 ## El modelo de una cosa, colocado como va en el hueso que la lleva.
 func pieza(k: String) -> Node3D:
@@ -168,6 +185,10 @@ func pieza(k: String) -> Node3D:
 	c.add_child(o)
 	var b: Array = q.base
 	c.transform = Transform3D(Basis(Vector3(b[0][0], b[0][1], b[0][2]), Vector3(b[1][0], b[1][1], b[1][2]), Vector3(b[2][0], b[2][1], b[2][2])), Vector3(q.sitio[0], q.sitio[1], q.sitio[2]))
+	c.set_meta("sitio", c.transform)
+	if k == "cepo":                       # el modelo viene sin textura
+		for m: MeshInstance3D in o.find_children("*", "MeshInstance3D", true, false):
+			m.material_override = oxido()
 	return c
 
 func _lleva(l: String, k: String) -> void:
@@ -177,6 +198,8 @@ func _lleva(l: String, k: String) -> void:
 	if _cosa.has(l):
 		_cosa[l].queue_free()
 		_cosa.erase(l)
+	if datos.agarres.has(k):
+		_hueco[l].transform = agarre(k, l)
 	if k == "" or not datos.piezas.has(k):
 		return
 	var c := pieza(k)
@@ -212,6 +235,17 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 	# la vista se acostumbra a la oscuridad (sube la exposición): su luz baja a la vez para que las manos no se quemen
 	for i in luces.size():
 		luces[i].light_energy = [0.50, 0.11][i] * pow(1.35 / maxf(0.4, exposicion), 0.9)
+	for l in _desde.keys():
+		_desde[l][1] += delta
+		var w := smoothstep(0.0, 0.22, float(_desde[l][1]))
+		if not _cosa.has(l) or w >= 1.0:
+			if _cosa.has(l):
+				_cosa[l].transform = _cosa[l].get_meta("sitio")
+			_desde.erase(l)
+			continue
+		var g0: Transform3D = (_desde[l][0] as Transform3D) * (_cosa[l].get_meta("sitio") as Transform3D)
+		var h0: Transform3D = (_hueco[l].global_transform as Transform3D) * (_cosa[l].get_meta("sitio") as Transform3D)
+		_cosa[l].global_transform = g0.interpolate_with(h0, w)
 	# lo que sostiene una mano sube y baja con los pasos (menos que la linterna: va con cuidado)
 	for l in _hueco:
 		var v3 := Vector3.ZERO
@@ -220,7 +254,23 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 			v3 = Vector3(sin(pl._bob) * k, cos(pl._bob * 2.0) * k * 0.8, cos(pl._bob) * k)
 		if _meta.has(l):
 			v3 += _alcance(l)
-		ajuste.mueve[l] = ajuste.mueve[l].lerp(v3, 1.0 if _meta.has(l) else minf(1.0, delta * 10.0))
+		_vaiven[l] = (_vaiven.get(l, Vector3.ZERO) as Vector3).lerp(v3, 1.0 if _meta.has(l) else minf(1.0, delta * 10.0))
+		ajuste.mueve[l] = _vaiven[l]
+	# pegado a una puerta o a una pared, la linterna se recoge hacia el pecho (si no, la atravesaría)
+	if _cristal0 == Vector3.ZERO:
+		_cristal0 = Vector3(-0.09, -0.16, -0.60)
+	var cam: Node3D = get_parent()
+	var falta := 0.0
+	if ancla == null and _que.get("Left", "") == "linterna":
+		var dir := cam.global_basis * _cristal0.normalized()
+		var largo := _cristal0.length()
+		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + dir * (largo + 0.4), 1, [pl.get_rid()]))
+		if not r.is_empty():
+			falta = clampf(largo + 0.10 - cam.global_position.distance_to(r["position"]), 0.0, 0.30)
+	_recoge = lerpf(_recoge, falta, 1.0 - exp(-delta * 9.0))
+	if _recoge > 0.002:
+		var atras := cam.global_basis * Vector3(-0.35, -0.42, 0.90) * _recoge
+		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * atras
 	# el peso de los brazos: un muelle que se queda atrás al girar, se pasa un poco y vuelve
 	var ahora := Vector2(pl._yaw, pl._pitch)
 	if _antes == Vector2.ZERO:
@@ -240,7 +290,7 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 
 ## El cristal de la linterna, en el mundo, y cuánto se ha torcido respecto a la mirada (para que la luz siga a la mano).
 func luz_linterna() -> Transform3D:
-	var h: BoneAttachment3D = _hueco["Left"]
+	var h: Node3D = _hueco["Left"]
 	var cam: Node3D = get_parent()
 	var eje := (cam.global_basis.inverse() * h.global_basis.z).normalized()
 	var reposo := Vector3(0.17, 0.12, -1.0).normalized()
@@ -264,6 +314,10 @@ func _eventos() -> void:
 				var q := String(e[2])
 				if q.begins_with("lleva:"):
 					_lleva(e[1], q.trim_prefix("lleva:"))
+					if _deja.has(e[1]) and _deja[e[1]][1] == n:
+						_desde[e[1]] = [(_deja[e[1]][0] as Node3D).global_transform, 0.0]
+						(_deja[e[1]][0] as Node3D).visible = false
+						_deja.erase(e[1])
 				elif q == "suelta":
 					_lleva(e[1], "")
 				evento.emit(q)
@@ -276,7 +330,7 @@ func _alcance(l: String) -> Vector3:
 	var fin: float = float(datos.animaciones[_meta[l][1]].segundos)
 	var k := smoothstep(0.0, float(a[3]) * 0.92, t) * (1.0 - smoothstep(float(a[4]), minf(fin, float(a[4]) + 0.5), t))
 	var cam: Node3D = get_parent()
-	var falta: Vector3 = (_meta[l][0] as Vector3) - cam.to_global(Vector3(a[0], a[1], a[2]))
+	var falta: Vector3 = (_meta[l][0].global_position if _meta[l][0] is Node3D else _meta[l][0] as Vector3) - cam.to_global(Vector3(a[0], a[1], a[2]))
 	return esqueleto.global_basis.inverse() * falta * k
 
 ## La cuerda de mano a mano: tres cordones retorcidos que cuelgan si las manos están cerca y se tensan al separarlas.
@@ -340,3 +394,21 @@ func _dibuja_soga() -> void:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_soga.material_override = m
 		_capa(_soga.get_parent())
+
+static func oxido() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://greywood/texturas/pbr/Rust009/color.jpg")
+	m.albedo_color = Color(0.30, 0.285, 0.28)
+	m.roughness = 0.62
+	m.metallic = 0.7
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * 3.0
+	return m
+
+## Dónde queda el hueso que lleva las cosas en el segundo t de una animación (en la cámara): para poner delante lo que va a coger.
+func mano_en(n: String, t: float, k: String, l := "Right") -> Transform3D:
+	var a := anim if l == "Left" else anim_d
+	a.play(n, 0.0)
+	a.seek(t, true)
+	a.advance(0.0)
+	return _base * (global_transform.affine_inverse() * esqueleto.global_transform) * esqueleto.get_bone_global_pose(esqueleto.find_bone("objeto_" + l)) * agarre(k, l)

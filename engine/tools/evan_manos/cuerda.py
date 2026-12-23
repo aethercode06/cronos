@@ -14,10 +14,10 @@ def cuerda(P, r=.0034, vuelta=.021, lados=6, cierra=False):
     return np.concatenate(V_), np.concatenate(F), np.concatenate(C)
 def camino_():
     P = []; m = 150
-    for i in range(m+1): t = i/m; a = 2*np.pi*3*t-.5; q = 1+.05*np.sin(a*2+1)+.03*np.sin(a*5); P.append([.0435*q*np.sign(np.cos(a))*abs(np.cos(a))**.8, .017-.034*t+.003*np.sin(a*3), -.022+.046*q*np.sign(np.sin(a))*abs(np.sin(a))**.8])
+    for i in range(m+1): t = i/m; a = 2*np.pi*3*t-.5; q = 1+.05*np.sin(a*2+1)+.03*np.sin(a*5); P.append([.057*q*np.sign(np.cos(a))*abs(np.cos(a))**.72, .017-.034*t+.003*np.sin(a*3), -.028+.080*q*np.sign(np.sin(a))*abs(np.sin(a))**.72])
     return np.array(P)
-Ps = [camino_()]; a = np.linspace(0, 2*np.pi, 26); Ps.append(np.stack([.030+.010*np.cos(a), .001+.013*np.sin(a), .020+.010*np.sin(a)+.004*np.cos(2*a)], 1))      # el nudo
-for q, d in (((.036, .004, .024), (.055, .03, -.075)), ((.030, -.006, .027), (.050, -.040, -.055))): t = np.linspace(0, 1, 24)[:, None]; q, d = np.array(q), np.array(d); Ps.append(q+d*t+np.array([.022, 0, .020])*np.sin(np.pi*t))
+Ps = [camino_()]; a = np.linspace(0, 2*np.pi, 26); Ps.append(np.stack([.036+.010*np.cos(a), .001+.013*np.sin(a), .049+.010*np.sin(a)+.004*np.cos(2*a)], 1))      # el nudo
+for q, d in (((.042, .004, .053), (.055, .03, -.085)), ((.036, -.006, .056), (.050, -.040, -.065))): t = np.linspace(0, 1, 24)[:, None]; q, d = np.array(q), np.array(d); Ps.append(q+d*t+np.array([.022, 0, .020])*np.sin(np.pi*t))
 bpy.ops.wm.read_factory_settings(use_empty=True); V, F, C = [], [], []; b = 0
 for P in Ps: v, f, c = cuerda(P); V.append(v); F.append(f+b); C.append(c); b += len(v)
 V, F, C = np.concatenate(V), np.concatenate(F), np.concatenate(C); me = bpy.data.meshes.new('ligadura'); me.from_pydata(V.tolist(), [], F.tolist()); me.shade_smooth(); o = bpy.data.objects.new('ligadura', me); bpy.context.scene.collection.objects.link(o)

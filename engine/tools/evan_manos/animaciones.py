@@ -80,7 +80,7 @@ def todas(e, AG):
         n = 48; L = e.reposo(n); g = con('pomo', (.085, -.115, -.56), (0, 0, 1.), f=(.30, .62, -.70), dorso=(-.1, .3, 1.), tope=50, wd=5); x = AG['pomo'].x; tu = giro(0, 0, -38); c = g[1]
         gi = (g[0], c, tu@g[2], c+tu@(g[3]-c), N(g[4]+.25*(tu@g[4]-g[4])))
         camino(e, L, 'Right', [FUE, (.24, corre_(g, (.020, -.012, .085)), abre_dedos('pomo', .75, 0)), (.40, corre_(g, (0, 0, .010)), abre_dedos('pomo', .35, 0)), (.48, g, x), (.72, gi, x), (.98, corre_(gi, (.010, .004, -.125)), x), (1.10, corre_(g, (.020, -.02, -.070)), abre_dedos('pomo', .6, 0)), (1.55, FU, fl)], n)
-        return L, [], dict(manos=['Right'], eventos=[[.50, '', 'pomo'], [.72, '', 'abre']], alcance=[.085, -.115, -.56, .48, 1.0])
+        return L, [], dict(manos=['Right'], eventos=[[.50, '', 'pomo'], [.72, '', 'abre']], alcance=[.085, -.115, -.56, .48, .80])
     # una puerta entornada: la palma y a empujar
     def empuja():
         n = 39; L = e.reposo(n); q = ang(dict(Index=(-4, -5, 12, 7), Middle=(-6, 0, 12, 7), Ring=(-5, 4, 13, 8), Pinky=(-2, 9, 14, 8), Thumb=(-8, -10, 0, 4, 6))); a = dcha((.135, -.100, -.40), (-.18, .93, -.30), (.15, -.25, 1.), (-.24, .62, -.75)); b = dcha((.125, -.075, -.53), (-.16, .97, -.10), (.12, .05, 1.), (-.22, .50, -.84))
@@ -138,7 +138,7 @@ def todas(e, AG):
     def vista(gr):      # del suelo (x, arriba, atrás) a la cámara cuando mira gr grados hacia abajo
         c_, s_ = np.cos(g2(gr)), np.sin(g2(gr)); return lambda *v: (lambda v: V([v[0], v[1]*c_-v[2]*s_, v[1]*s_+v[2]*c_]))(v[0] if len(v) == 1 else v)
     def vierte():      # la palma encima del asa: al girar la muñeca hacia dentro, el tapón baja
-        n = 84; L = e.reposo(n); x = AG['bidon'].x; de = lambda p, u, f=(.24, .56, -.79), tp=60: con('bidon', p, u, f=f, dorso=u, tope=tp, wd=0); a = de((.110, -.085, -.44), (.05, 1., .02)); m = de((.100, -.075, -.46), (-.45, .88, -.10)); b = de((.085, -.060, -.48), (-.82, .55, -.16)); c = lambda dx, dz=0, dy=0: corre_(b, (dx, dy, dz))
+        n = 84; L = e.reposo(n); x = AG['bidon'].x; de = lambda p, u, f=(.24, .56, -.79), tp=60: con('bidon', p, u, f=f, dorso=u, tope=tp, wd=0); a = de((.110, -.085, -.44), (.05, 1., .02)); m = de((.105, -.050, -.49), (-.45, .88, -.10)); b = de((.100, -.012, -.53), (-.82, .55, -.16)); c = lambda dx, dz=0, dy=0: corre_(b, (dx, dy, dz))
         camino(e, L, 'Right', [(0, FU, x), (.46, a, x), (.56, corre_(a, (0, -.010, 0)), x), (.74, m, x), (.94, b, x), (1.24, c(-.060, -.02), x), (1.55, c(.040, -.05, -.004), x), (1.88, c(-.045, -.06), x), (2.04, corre_(m, (-.01, .0, -.03)), x), (2.22, corre_(a, (0, .01, -.02)), x), (2.75, FU, x)], n)
         return L, [], dict(manos=['Right'], lleva={'Right': 'bidon'}, mira=-15, eventos=[[.88, '', 'vierte'], [1.97, '', 'cierra'], [2.72, 'Right', 'suelta']])
     # el cepo: lo lleva con las dos manos, lo baja al suelo y lo suelta despacio
