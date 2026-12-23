@@ -18,6 +18,7 @@ void fragment() {
 	if (c.a < mix(corte - 0.10, corte + 0.16, ruido)) {
 		discard;
 	}
+	c.rgb = mix(c.rgb, textureLod(tex, UV, 5.0).rgb, 0.55);      // menos contraste entre hebra y hebra: de lejos salía a rayas
 	ALBEDO = pow(c.rgb, vec3(1.22)) * COLOR.rgb * tinte;
 	// por dentro de la melena casi no entra luz
 	ALBEDO *= FRONT_FACING ? 1.7 : 0.18;

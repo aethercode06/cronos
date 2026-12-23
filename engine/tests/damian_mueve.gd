@@ -118,6 +118,7 @@ func _pasa() -> void:
 	lbl.text = q[0]
 	d.toma(q[2])
 	d.position = Vector3.ZERO
+	d.muelles.reset()
 	d.anim.stop()
 	d.haz(q[1], 0.0)
 

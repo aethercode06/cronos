@@ -77,7 +77,7 @@ def tr(s, k, P, k2): a, b = H[M+s+k][0], H[M+s+k2][0]; return ((P-a)@(b-a))/((b-
 for s, l in (('Left', 1), ('Right', -1)):
     o = O['manga_'+s]; P = V(o.name); t, u = tr(s, 'Arm', P, 'ForeArm'), tr(s, 'ForeArm', P, 'Hand'); x = np.where((t < 1) | (u < 0), np.minimum(t, 1), 1+np.clip(u, 0, 2)); pon(o, tubo(x, [(-.30, M+s+'Shoulder'), (.02, M+s+'ArmMedio'), (.26, M+s+'ArmTwist1'), (.55, M+s+'ArmTwist2'), (.76, M+s+'Arm'), (1., M+s+'ForeArmMedio'), (1.24, M+s+'ForeArm')]))
     o = O['pernera_'+s]; P = V(o.name); z = -P[:, 2]; zc, zr = -H[M+s+'UpLeg'][0][2], -H[M+s+'Leg'][0][2]; pon(o, tubo(z, [(zc-.10, M+'Hips'), (zc+.01, M+s+'UpLegMedio'), (zc+.13, M+s+'UpLeg'), (zr-.10, M+s+'UpLeg'), (zr, M+s+'LegMedio'), (zr+.10, M+s+'Leg')]))
-    o = O['bota_'+s]; P = V(o.name); z = -P[:, 2]; zt = -H[M+s+'Foot'][0][2]; W = tubo(z, [(zt-.075, M+s+'Leg'), (zt-.005, M+s+'FootMedio'), (zt+.05, M+s+'Foot')]); tb = H[M+s+'ToeBase'][0]; d = S(tb[1]+.025, tb[1]-.03, P[:, 1])*S(.13, .08, P[:, 2]); W *= (1-d)[:, None]; W[:, I[M+s+'ToeBase']] += d; pon(o, W)
+    o = O['bota_'+s]; P = V(o.name); z = -P[:, 2]; zt = -H[M+s+'Foot'][0][2]; W = tubo(z, [(zt-.15, M+s+'Leg'), (zt-.02, M+s+'FootMedio'), (zt+.055, M+s+'Foot')]); tb = H[M+s+'ToeBase'][0]; d = S(tb[1]+.025, tb[1]-.03, P[:, 1])*S(.13, .08, P[:, 2]); W *= (1-d)[:, None]; W[:, I[M+s+'ToeBase']] += d; pon(o, W)
 for n in ('abrigo', 'esclavina'):
     o = O[n]; P = V(n); W = lee(o)
     for s, l in (('Left', 1), ('Right', -1)):
@@ -93,7 +93,7 @@ def alisa(n, vueltas, m=None):
         S_ = np.zeros_like(W); np.add.at(S_, e[:, 0], W[e[:, 1]]); np.add.at(S_, e[:, 1], W[e[:, 0]]); W = W*(1-.6*m)[:, None]+S_/np.maximum(gr, 1)*(.6*m)[:, None]
     pon(o, W)
 alisa('esclavina', 45); alisa('abrigo', 30, lambda P: S(1.12, 1.25, P[:, 2]))
-for n in ('manga_Left', 'manga_Right', 'pernera_Left', 'pernera_Right'): alisa(n, 4)
+for n in ('manga_Left', 'manga_Right', 'pernera_Left', 'pernera_Right', 'bota_Left', 'bota_Right'): alisa(n, 4)
 # antebrazos
 def antebrazo(o):
     P = V(o.name); W = lee(o)

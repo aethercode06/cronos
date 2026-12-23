@@ -67,7 +67,7 @@ func _material(n: String) -> Material:
 		var s := ShaderMaterial.new()
 		s.shader = load("res://greywood/damian/pelo.gdshader")
 		s.set_shader_parameter("tex", load(RUTA + "pelo.webp"))
-		s.set_shader_parameter("brillo", 0.10)
+		s.set_shader_parameter("brillo", 0.04)
 		s.set_shader_parameter("corte", 0.26)
 		s.set_shader_parameter("tinte", Vector3(1.05, 1.0, 0.95))
 		return s
@@ -86,6 +86,7 @@ func _material(n: String) -> Material:
 		m.roughness_texture = load(RUTA + f + "_r.webp")
 		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 		if f.begins_with("ropa"):
+			m.metallic_specular = 0.22 if f == "ropa_A" else 0.4
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			m.alpha_scissor_threshold = 0.5
