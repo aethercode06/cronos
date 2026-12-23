@@ -978,6 +978,8 @@ func _figura_visible() -> bool:
 	return _figura != null and _figura.visible
 
 func _detras(cam: Camera3D, forzado: bool) -> bool:
+	if juego.madre and juego.madre.vive:
+		return false      # ella es una sola y está en su sitio
 	if _figura == null:
 		_figura = GwMadreModelo.figura()
 		add_child(_figura)

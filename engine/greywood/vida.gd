@@ -742,6 +742,8 @@ func _mecer_tick(delta: float) -> void:
 ## de un muro o del marco de una puerta y se mete detrás de otro; solo donde hay paso libre (no atraviesa nada).
 ## Si te acercas, ya no está.
 func _sombra_cruza(cam: Camera3D) -> bool:
+	if juego_vive():
+		return false      # ella es una sola y está en su sitio
 	if _figura == null:
 		_figura = figura_oscura()
 		if _figura == null:
@@ -848,3 +850,7 @@ func tick(pos: Vector3, cam: Camera3D, dentro: bool, sala: String, delta: float)
 		_humos_tick(pos)
 	_sonidos_tick(pos, dentro, delta)
 	_sucesos_tick(pos, cam, dentro, sala, delta)
+
+func juego_vive() -> bool:
+	var m = get_parent().get("madre")
+	return m != null and m.vive

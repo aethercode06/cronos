@@ -504,6 +504,8 @@ func _manos_tick(delta: float, cam: Camera3D) -> void:
 
 # ---------------------------------------------------------------- una sombra sin cuerpo delante de la linterna
 func _sombra_pasa(cam: Camera3D) -> bool:
+	if juego.madre and juego.madre.vive:
+		return false
 	if not juego.flash.visible or _sombra_t >= 0.0:
 		return false
 	var o := cam.global_position

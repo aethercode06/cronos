@@ -24,7 +24,7 @@ var t_mirada := 0.0
 var apariciones := 0
 var _rng := RandomNumberGenerator.new()
 
-enum C { FUERA, AVISO, VIENE, ATACA, HUYE, QUIETA, ESPALDA, CAMA, TECHO, ESCALERA, BUSCA, SE_VA }
+enum C { FUERA, AVISO, VIENE, ATACA, HUYE, QUIETA, ESPALDA, CAMA, TECHO, ESCALERA, BUSCA, SE_VA, VAGA }
 const LLEGA := 1.45
 const CERO := Vector3.ZERO
 var partida: GwPartida
@@ -53,6 +53,156 @@ var _corre := false
 var _t_arranca := -1.0     # se para un instante antes de echar a correr: es el aviso
 var _modo := ""
 var _hito := 0
+# ---------------------------------------------------------------- vive en la casa
+## Con `vive`, está siempre en un sitio concreto y va andando a todas partes: ni aparece ni se borra ni sale una copia
+## suya. `dominio` son los sitios por los que anda: [planta, dónde, hacia dónde mira, qué hace, segundos]. Encerrada en
+## su cuarto, los del cuarto; suelta, los de las plantas de arriba; en el sótano, los de abajo.
+var vive := false
+const CUARTO_E := [
+	["1", Vector2(-8.2, 4.2), Vector2(-9.6, 4.2), "mece", 24.0],
+	["1", Vector2(-10.2, 8.6), Vector2(-11.6, 10.4), "quieta", 18.0],
+	["1", Vector2(-6.4, 6.2), Vector2(-4.0, 5.5), "quieta2", 12.0],
+]
+const ARRIBA := [
+	["1", Vector2(-8.2, 4.2), Vector2(-9.6, 4.2), "mece", 14.0],
+	["1", Vector2(0.6, 4.0), Vector2(-3.0, 0.0), "quieta", 9.0],
+	["1", Vector2(5.0, 0.5), Vector2(9.0, 0.5), "quieta2", 7.0],
+	["1", Vector2(2.2, -4.4), Vector2(0.0, -7.0), "quieta", 8.0],
+	["2", Vector2(-0.3, -2.0), Vector2(-0.3, 1.0), "quieta2", 7.0],
+	["2", Vector2(-6.0, -2.6), Vector2(-9.0, -2.6), "mece", 12.0],
+]
+const ABAJO := [
+	["-1", Vector2(1.0, 4.6), Vector2(1.0, 8.0), "quieta", 7.0],
+	["-1", Vector2(8.0, 5.0), Vector2(11.0, 5.0), "mece", 14.0],
+	["-1", Vector2(1.0, -4.0), Vector2(1.0, -8.0), "quieta2", 7.0],
+	["-1", Vector2(-7.6, -4.4), Vector2(-11.0, -4.4), "quieta", 8.0],
+	["-1", Vector2(-7.6, 4.6), Vector2(-11.0, 6.0), "quieta2", 8.0],
+]
+var dominio: Array = CUARTO_E
+var mansa := false           # se la puede ver y oír, pero no persigue (las primeras partes)
+var _i_dom := 0
+var _ci := {}
+var _t_act := -1.0
+var _t_ci := 0.0
+var _nota := 0.0
+var _p_ant := Vector3.ZERO
+var _t_quieta := 0.0
+
+func vivir(d: Array, i := 0) -> void:
+	vive = true
+	suelta = true
+	activa = false
+	dominio = d
+	_i_dom = i
+	var c: Array = d[i]
+	_planta = String(c[0])
+	var y := float(juego.datos["niveles"][_planta]["y"])
+	var q := Vector3((c[1] as Vector2).x, y, (c[1] as Vector2).y)
+	var cam: GwCamino = juego.damian.camino if juego.damian else null
+	if cam and cam.hay:
+		var ru := cam.ruta(_planta, q, q + Vector3(0.05, 0, 0))
+		if not ru.is_empty():
+			q = Vector3(ru[0].x, y, ru[0].y)
+	global_position = q
+	_poner(C.VAGA)
+	t_proxima = 0.0
+
+## Otros sitios (se suelta, baja al sótano): va andando desde donde esté.
+func cambia_dominio(d: Array) -> void:
+	dominio = d
+	_i_dom = 0
+	_ci = {}
+	_t_act = -1.0
+
+## Algo la llama: va a ver.
+func ve_a(p: Vector3) -> void:
+	if not vive or caza != C.VAGA:
+		return
+	_ci = {"lv": juego.damian._planta_de(p.y + 0.1), "p": p, "m": p + global_basis.z, "que": "quieta", "t": 5.0, "prisa": true}
+	_t_act = -1.0
+	_t_ci = 0.0
+
+func _sig_dom() -> void:
+	_i_dom = (_i_dom + 1) % dominio.size()
+	_ci = {}
+	_t_act = -1.0
+	_t_ci = 0.0
+
+func _vaga_tick(delta: float, esc: bool) -> void:
+	t_proxima -= delta
+	if _ret >= 0.0:
+		return
+	if not mansa and _la_noto(delta, esc):
+		_nota = 0.0
+		_poner(C.AVISO)
+		model.haz("quieta", 0.25)
+		model.gesto("ojos_abiertos", 3)
+		if juego.ambiente:
+			juego.ambiente.callar(7.0)
+		if juego.evan:
+			juego.evan.asustar(0.7)
+		partida.vibrar(200, 0.5)
+		return
+	if _t_act >= 0.0:
+		_t_act -= delta
+		var m: Vector2 = _ci["m"] if _ci["m"] is Vector2 else Vector2(_ci["m"].x, _ci["m"].z)
+		rotation.y = lerp_angle(rotation.y, atan2(m.x - global_position.x, m.y - global_position.z), minf(1.0, delta * 2.0))
+		if _t_act < 0.0:
+			_sig_dom()
+		return
+	if _ci.is_empty():
+		var c: Array = dominio[_i_dom]
+		_ci = {"lv": String(c[0]), "p": Vector3((c[1] as Vector2).x, float(juego.datos["niveles"][c[0]]["y"]), (c[1] as Vector2).y), "m": c[2], "que": String(c[3]), "t": float(c[4])}
+	_t_ci += delta
+	_t_quieta = _t_quieta + delta if global_position.distance_to(_p_ant) < 0.002 else 0.0
+	_p_ant = global_position
+	if _t_quieta > 6.0 or _t_ci > 80.0:
+		_t_quieta = 0.0
+		_sig_dom()
+		return
+	if String(_ci["lv"]) != _planta:
+		var k: int = juego.damian.sig_escalera(_planta, String(_ci["lv"]))
+		if k < 0:
+			_sig_dom()
+			return
+		var sube: bool = String(GwDamian.ESCALERAS[k]["a"]) == _planta
+		var l := float(_linea(k)["l"])
+		var cita := _ci
+		_poner(C.ESCALERA)
+		_ci = cita
+		_es = {"k": k, "s": 0.0 if sube else l, "dir": 1.0 if sube else -1.0, "en": false, "vaga": true}
+		_camino = PackedVector2Array()
+		_t_cam = 0.0
+		return
+	var v := 1.5 if _ci.get("prisa", false) else 0.8
+	if _d2(_ci["p"]) < 0.4:
+		_t_act = float(_ci["t"])
+		model.haz(String(_ci["que"]), 0.5)
+		model.gesto("pena" if _ci["que"] == "mece" else "seria", 2)
+		return
+	_andar(_ci["p"], v, delta)
+	model.anda_a(v)
+	model.gesto("seria", 2)
+
+## ¿Se da cuenta de que Evan está ahí? A oscuras ve de lejos; en una sala con luz o junto a una llama, no quiere verlo.
+func _la_noto(delta: float, esc: bool) -> bool:
+	var pl: AetherPlayerFP = juego.player
+	_nota = maxf(0.0, _nota - delta * 0.5)
+	if t_proxima > 0.0 or esc or partida.a_salvo_de_ella() or partida.preso:
+		return false
+	if juego.damian and juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE, GwDamian.S.REVISA]:
+		return false
+	var v := pl.camera.global_position - (global_position + Vector3(0, 1.5, 0))
+	if absf(pl.global_position.y - global_position.y) > 1.5:
+		return false
+	var l := v.length()
+	v.y = 0.0
+	var frente := global_basis.z.dot(v.normalized())
+	var alcance := (9.0 if frente > 0.35 else 2.6) * (0.55 if pl.crouching else 1.0) * (1.25 if juego.flash.visible else 1.0)
+	if l > alcance or not _libre(global_position + Vector3(0, 1.5, 0), pl.camera.global_position):
+		return false
+	_nota += delta * (1.0 + maxf(0.0, 1.0 - l / 4.0) * 2.0)
+	return _nota > 1.0
 var _sala_ella := ""
 var _t_sala_ella := 0.0
 
@@ -153,6 +303,9 @@ func _retrocede(fin := Callable(), gesto := true) -> void:
 	_ret_de = global_position
 	_ret_l = _sitio_atras()
 	if _ret_l < 0.35:
+		if vive:
+			_ret_acaba()          # sin sitio detrás: se da la vuelta y se va andando
+			return
 		_apagon()
 		return
 	_ret = 0.0
@@ -225,7 +378,9 @@ func _process(delta: float) -> void:
 		ZarekSonido.en(self, "gw_arrastre", global_position + Vector3(0, 0.3, 0), 2.0, 22.0, 1.5)
 	if _ret >= 2.74:
 		_ret = -1.0
-		visible = false
+		visible = vive
+		if vive:
+			model.haz("quieta", 0.3)
 		_ret_acaba()
 
 var _apaga_n := 0
@@ -245,6 +400,8 @@ func tick(delta: float, sala: String) -> void:
 		return
 	if suelta:
 		_cazar(delta, sala)
+		return
+	if vive:
 		return
 	var pl: AetherPlayerFP = juego.player
 	if activa:
@@ -593,6 +750,8 @@ func cerca() -> float:
 	return 0.0
 
 func _poner(e: C) -> void:
+	if vive and e == C.FUERA:
+		e = C.VAGA          # no se borra: se va andando a lo suyo
 	caza = e
 	t_caza = 0.0
 	_hito = 0
@@ -603,6 +762,18 @@ func _poner(e: C) -> void:
 			_humo.emitting = false
 			_endereza()
 			clavada = 0.0
+		C.VAGA:
+			visible = true
+			_endereza()
+			_humo.emitting = false
+			clavada = 0.0
+			_corre = false
+			_ci = {}
+			_t_act = -1.0
+			_t_ci = 0.0
+			_nota = 0.0
+			_camino = PackedVector2Array()
+			_t_cam = 0.0
 		C.VIENE:
 			visible = true
 			_endereza()
@@ -661,6 +832,8 @@ func _cazar(delta: float, sala: String) -> void:
 				global_position = global_position.lerp(Vector3(c.x, global_position.y, c.z), minf(1.0, delta * 2.0))
 				if clavada <= 0.0:
 					partida.ritual.se_suelta()
+		C.VAGA:
+			_vaga_tick(delta, esc)
 		C.FUERA:
 			t_proxima -= delta
 			if t_proxima > 0.0:
@@ -684,6 +857,13 @@ func _cazar(delta: float, sala: String) -> void:
 			if partida:
 				partida.vibrar(200, 0.5)
 				partida.consejo("madre", "La casa se ha callado y la linterna amarillea. Es ella. Busca una sala con luz, una llama o un escondite. El flash también la echa. Que no te toque.")
+		C.AVISO when vive:
+			var va := pj - global_position
+			rotation.y = lerp_angle(rotation.y, atan2(va.x, va.z), minf(1.0, delta * 4.0))
+			if t_caza > 1.7:
+				cazas += 1
+				ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), 0.0, 26.0, 0.7)
+				_poner(C.VIENE)
 		C.AVISO:
 			if t_caza > (1.4 if final_ else 4.6):
 				if _salir():
@@ -722,6 +902,11 @@ func _cazar(delta: float, sala: String) -> void:
 			_escalera_tick(delta, esc)
 		C.BUSCA:
 			_busca_tick(delta, esc)
+	if caza == C.VAGA and _t_act < 0.0 and _ret < 0.0:
+		_t_paso -= delta
+		if _t_paso <= 0.0:
+			_t_paso = 1.25
+			ZarekSonido.en(self, "paso_descalzo" if ZarekSonido.hay("paso_descalzo") else "paso_madera", global_position, -12.0, 15.0, 0.7)
 	if caza in [C.VIENE, C.TECHO, C.ESCALERA]:
 		_t_paso -= delta
 		if _t_paso <= 0.0:
@@ -843,7 +1028,7 @@ func _en_luz(v: Vector3) -> bool:
 func _se_va(dif: float, enteras: int) -> void:
 	t_proxima = _descanso(dif, enteras)
 	var tras := t_proxima
-	if not visible or not _en_pantalla():
+	if vive or not visible or not _en_pantalla():
 		_poner(C.FUERA)
 		t_proxima = tras
 		ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), -4.0, 14.0, 0.8)
@@ -1230,7 +1415,7 @@ func _en_linea(k: int, s: float) -> Array:
 func _por_escalera(lv: String) -> bool:
 	if juego.damian == null:
 		return false
-	var k: int = juego.damian._escalera_entre(_planta, lv)
+	var k: int = juego.damian.sig_escalera(_planta, lv)
 	if k < 0:
 		return false
 	var sube: bool = String(GwDamian.ESCALERAS[k]["a"]) == _planta
@@ -1250,21 +1435,23 @@ func _escalera_tick(delta: float, esc: bool) -> void:
 	var l := float(_linea(k)["l"])
 	var s := float(_es["s"])
 	var dir := float(_es["dir"])
-	if t_caza > 22.0 or juego._donde(pj).begins_with("Fuera"):
+	var vaga: bool = _es.get("vaga", false)
+	if t_caza > (60.0 if vaga else 22.0) or not vaga and juego._donde(pj).begins_with("Fuera"):
 		_se_va(float(partida.d()["madre"]), 5 - partida.ataduras())
 		return
 	if not _es["en"]:
 		var ini: Vector3 = juego.damian.punto(k, s)
-		_andar(ini, 2.6, delta)
-		model.anda_a(2.6)
+		var vi := 2.6 if not vaga else (1.5 if _ci.get("prisa", false) else 0.8)
+		_andar(ini, vi, delta)
+		model.anda_a(vi)
 		if _d2(ini) < 0.4:
 			_es["en"] = true
 			_es["de"] = global_position
 			_es["t"] = 0.0
-		elif t_caza > 8.0:
+		elif t_caza > (45.0 if vaga else 8.0):
 			_se_va(float(partida.d()["madre"]), 5 - partida.ataduras())
 		return
-	if not esc and _d2(pj) < LLEGA and absf(pj.y - global_position.y) < 1.2 and _libre(global_position + Vector3(0, 0.9, 0), pl.camera.global_position):
+	if not esc and not mansa and _d2(pj) < LLEGA and absf(pj.y - global_position.y) < 1.2 and _libre(global_position + Vector3(0, 0.9, 0), pl.camera.global_position):
 		if partida.llama_cerca(pj, 2.2):
 			_modo = "falla"
 			_poner(C.HUYE)
@@ -1302,6 +1489,12 @@ func _escalera_tick(delta: float, esc: bool) -> void:
 	if s <= 0.0 or s >= l:
 		_planta = String(GwDamian.ESCALERAS[k]["a"] if s <= 0.0 else GwDamian.ESCALERAS[k]["b"])
 		var tv := _t_total
+		if vaga:
+			var ci := _ci
+			_poner(C.VAGA)
+			_ci = ci
+			model.haz("quieta", 0.4)
+			return
 		_poner(C.VIENE)
 		if bajando:
 			_t_arranca = 0.35      # se levanta y…
