@@ -222,7 +222,7 @@ func _llave() -> void:
 	await _abre_con("0:-10:2", 0.0, 1.0, 1.35, [1])
 
 ## Un sitio despejado encima de un mueble: barre con rayos y se queda con el hueco liso más alto y más cerca del borde.
-func _tapa(c: Vector3, r: float, suelo: float, hacia: Vector3) -> Vector3:
+func _tapa(c: Vector3, r: float, suelo: float, hacia: Vector3, libre := 4) -> Vector3:
 	var sp := get_world_3d().direct_space_state
 	var alto := {}
 	for i in range(-12, 13):
@@ -236,8 +236,8 @@ func _tapa(c: Vector3, r: float, suelo: float, hacia: Vector3) -> Vector3:
 		if alto[k] < suelo + 0.6:
 			continue
 		var ok := true
-		for i in range(-2, 3):
-			for j in range(-2, 3):
+		for i in range(-libre, libre + 1):
+			for j in range(-libre, libre + 1):
 				if absf(float(alto.get(k + Vector2i(i, j), -9.0)) - alto[k]) > 0.006:
 					ok = false
 		var p := c + Vector3(k.x, 0, k.y) * r / 12.0
@@ -257,7 +257,12 @@ func _coger() -> void:
 		yaw = m.get_slice(",", 2).to_float()
 	var adel := Basis(Vector3.UP, deg_to_rad(yaw)) * Vector3.FORWARD
 	var der := adel.cross(Vector3.UP)
-	var t := _tapa(c, 0.6, suelo, adel)
+	var t := Vector3.INF
+	for libre in [5, 4, 3, 2]:      # el hueco más despejado de las tres cómodas
+		for dz in [0.0, -1.33, 1.33]:
+			if t == Vector3.INF:
+				t = _tapa(c + Vector3(0, 0, dz), 0.6, suelo, adel, libre)
+	t += adel * -0.06
 	print("EVAN tapa ", t)
 	var cosas := []
 	var ojos := []

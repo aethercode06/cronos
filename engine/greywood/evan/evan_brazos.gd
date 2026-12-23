@@ -267,9 +267,9 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + dir * (largo + 0.4), 1, [pl.get_rid()]))
 		if not r.is_empty():
 			falta = clampf(largo + 0.10 - cam.global_position.distance_to(r["position"]), 0.0, 0.30)
-	_recoge = lerpf(_recoge, falta, 1.0 - exp(-delta * 9.0))
+	_recoge = lerpf(_recoge, falta, 1.0 - exp(-delta * 6.0))
 	if _recoge > 0.002:
-		var atras := cam.global_basis * Vector3(-0.35, -0.42, 0.90) * _recoge
+		var atras := cam.global_basis * Vector3(-0.08, -0.62, 0.72) * _recoge
 		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * atras
 	# el peso de los brazos: un muelle que se queda atrás al girar, se pasa un poco y vuelve
 	var ahora := Vector2(pl._yaw, pl._pitch)
