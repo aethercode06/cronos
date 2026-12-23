@@ -17,7 +17,7 @@ var _hecho := {}
 # nombre, segundos
 var TOMAS := [["quieta", 5.0], ["anda", 6.4], ["corre", 6.6], ["cabeza", 8.0], ["trepa", 11.0], ["asoma", 5.4], ["luz", 7.0], ["flash", 1.6], ["busca", 6.8], ["escalera", 4.4], ["clavada", 4.5]]
 # MM_LISTA=2: la tercera tanda
-var TOMAS2 := [["baja", 7.4], ["voltea", 6.4], ["sale", 9.4], ["quieta2", 7.4], ["derriba", 6.0]]
+var TOMAS2 := [["baja", 7.4], ["voltea", 6.4], ["sale", 9.4], ["quieta2", 7.4], ["derriba", 5.7]]
 var grupos := {}
 var _grupo := ""
 var _techo_caja: Node3D
