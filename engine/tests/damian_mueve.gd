@@ -7,8 +7,8 @@ var TOMAS := [
 	["CAMINA", "anda", "machete", 4.2, [0.3, 3.3, 1.15, 42.0]],
 	["BUSCA", "busca", "hacha", 6.0, [-0.35, 3.3, 1.3, 42.0]],
 	["CORRE", "corre", "hacha", 3.2, [0.45, 3.7, 1.1, 42.0]],
-	["GOLPE CON UNA MANO", "golpe", "machete", 3.0, [0.75, 3.7, 1.2, 42.0]],
-	["GOLPE A DOS MANOS", "golpe_2", "hacha", 2.6, [-0.8, 3.9, 1.25, 42.0]],
+	["GOLPE CON UNA MANO", "golpe", "machete", 3.0, [0.6, 4.3, 1.25, 42.0]],
+	["GOLPE A DOS MANOS", "golpe_2", "hacha", 2.6, [-0.55, 4.9, 1.3, 42.0]],
 	["MOTOSIERRA", "quieto", "motosierra", 3.6, [-0.4, 3.0, 1.3, 42.0]],
 	["CAMINA CON LA MOTOSIERRA", "anda", "motosierra", 3.6, [-0.35, 3.4, 1.15, 42.0]],
 	["CORTE CON LA MOTOSIERRA", "golpe", "motosierra", 4.4, [0.5, 3.8, 1.25, 42.0]],
@@ -142,13 +142,11 @@ func _process(dt: float) -> void:
 	foco.position = cam.position + Vector3(0.5, 0.55, 0)
 	foco.look_at(d.position + Vector3(0, 1.05, 0))
 	var v := OS.get_environment("DM_VIDEO")
-	if v != "":
+	if v != "":      # sin parar el árbol: parado, la animación no avanza
 		ocupado = true
-		get_tree().paused = true
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/f%05d.jpg" % [v, nf], 0.93)
 		nf += 1
-		get_tree().paused = false
 		ocupado = false
 	for f: Array in fotos:
 		if f[0] == toma and absf(f[1] - t) < dt * 0.51:

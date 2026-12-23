@@ -105,7 +105,10 @@ def anda():
     c = mx('caminar', .86); c.gira('Spine', 'x', -4); c.gira('Spine1', 'x', -2); c = cierra(c, 4); c = suelo(c); zancada(c); suelta(c, 'Left', .40); puno(c, 'Right'); return cabeza(c, 10, onda(len(c), 1, .4)*3, 0, .80)
 def corre():
     c = mx('correr', 1.); c.gira('Spine', 'x', -9); c.gira('Spine1', 'x', -7); c.gira('Hips', 'x', -4); c = cierra(c, 3); c = suelo(c, 0., False); zancada(c); suelta(c, 'Left', .62); puno(c, 'Right'); return cabeza(c, 12, 0, 0, .85)
-def busca(): c = mx('buscar', 1.); c = cierra(c, 6); respira(c, 3, .8); suelo(c); suelta(c, 'Left', .4); return puno(c, 'Right')
+def mano_baja(c, s='Right'):
+    """el arma, hacia delante y hacia abajo, como cuelga de verdad de un brazo suelto (y no metida en el abrigo)"""
+    G, X = c.fk(); i = p.b('Spine2'); B = G[:, i]@p.R0[i].T; f = N(B@V([0, -1., 0])*[1, 1, 0]); l = np.stack([-f[:, 1], f[:, 0], 0*f[:, 0]], 1); z = SG[s]; c.mano(s, -f*.34+V([0, 0, -.94]), -z*l*.95+f*-.05, desv=(-10, 30)); return c
+def busca(): c = mx('buscar', 1.); c = cierra(c, 6); respira(c, 3, .8); suelo(c); mano_baja(c); suelta(c, 'Left', .4); return puno(c, 'Right')
 def golpe(): c = mx('golpe_1mano', 1.); suelo(c); suelta(c, 'Left', .45); return puno(c, 'Right', 1.03)
 MANGO2 = -.25
 def golpe_2():
