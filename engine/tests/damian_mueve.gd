@@ -45,7 +45,7 @@ var TOMAS_CAZA := [
 ]
 ## Las de las trampas (DM_SOLO=trampas)
 var TOMAS_TRAMPAS := [
-	["RESBALA Y SE LEVANTA", "cae", "hacha", 6.6, [-1.35, 4.9, 1.35, 42.0, 0.16], "aceite"],
+	["RESBALA Y SE LEVANTA", "cae", "hacha", 6.6, [-1.30, 3.75, 1.35, 54.0, 0.12], "aceite"],
 	["RESBALA (DE FRENTE)", "cae", "machete", 6.6, [0.5, 4.6, 1.7, 42.0, 0.1], "aceite"],
 	["EN EL CEPO", "cepo", "machete", 5.2, [0.75, 3.2, 1.2, 42.0], "cepo"],
 	["EN EL CEPO (LO QUE VES TU)", "cepo", "hacha", 5.2, [0.12, 2.3, 1.55, 48.0], "cepo"],
@@ -174,7 +174,8 @@ func _ready() -> void:
 func _pasa() -> void:
 	toma += 1
 	t = 0.0
-	if toma >= TOMAS.size():
+	if toma >= TOMAS.size() or (OS.get_environment("DM_HASTA") != "" and toma > int(OS.get_environment("DM_HASTA"))):      # DM_HASTA=n acaba tras esa toma
+		toma = TOMAS.size()
 		print("DAMIAN MUEVE OK ", nf)
 		get_tree().quit()
 		return

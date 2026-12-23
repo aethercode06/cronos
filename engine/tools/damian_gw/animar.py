@@ -568,9 +568,14 @@ TODAS = {'quieto': (quieto, 1), 'anda': (anda, 1), 'corre': (corre, 1), 'busca':
 GRUESO = {'anda': .78}                                                      # la manga cede contra el costado al caminar
 DOS_MANOS = ('golpe_2', 'sierra_quieto', 'sierra_anda', 'sierra_corre', 'sierra_corta')
 LIBRES = ('patada', 'agacha', 'hombro', 'sube', 'sube_corre', 'baja', 'descubre', 'cae', 'levanta', 'cepo', 'chispa', 'ciego')      # aquí el tobillo ya va puesto a mano
+def empalma(c, antes, dur):
+    """el abrigo y el delantal salen de donde los dejó la animación de antes y resbalan a su sitio (mezclarlo en Godot hacía girar el arma)"""
+    r = hace(antes); n = len(c); k = 1-sua(np.arange(n)/30./dur); I = [i for i, b in enumerate(p.n) if 'mixamorig' not in b and 'pelo' not in b.lower() and 'arma' not in b and b != 'Root']; print('EMPALMA', len(I), 'huesos')
+    for i in I: c.L[:, i] = mezcla(c.L[:, i], np.broadcast_to(r.L[-1, i], (n, 3, 3)), k)
+    return c
 def hace(k):
     """la animación entera, tal como se exporta"""
-    f, lz = TODAS[k]; c = f(); botas(c, 1. if k in ('cojo', 'anda', 'corre', 'sierra_anda', 'sierra_corre') else .25); c.lazo = bool(lz); None if k in LIBRES else tobillo(c, 17 if k in ('anda', 'sierra_anda') else 26); punta(c) if getattr(c, 'vel', 0.) and not hasattr(c, 'rampa') else None; v = getattr(c, 'vel', 0.); separa(c, solo_codo=k in DOS_MANOS, grueso=GRUESO.get(k, 1.)); recoge(c); rh = getattr(c, 'rehaz', None); c = ropa(c, bool(lz), False); c.rehaz = rh; c.lazo = bool(lz); separa(c, solo_codo=k in DOS_MANOS, vueltas=2, grueso=GRUESO.get(k, 1.)); recoge(c); limita(c, 'Left', 40.) if k == 'levanta' else None; c.vel = v; c.medios(); return c
+    f, lz = TODAS[k]; c = f(); botas(c, 1. if k in ('cojo', 'anda', 'corre', 'sierra_anda', 'sierra_corre') else .25); c.lazo = bool(lz); None if k in LIBRES else tobillo(c, 17 if k in ('anda', 'sierra_anda') else 26); punta(c) if getattr(c, 'vel', 0.) and not hasattr(c, 'rampa') else None; v = getattr(c, 'vel', 0.); separa(c, solo_codo=k in DOS_MANOS, grueso=GRUESO.get(k, 1.)); recoge(c); rh = getattr(c, 'rehaz', None); c = ropa(c, bool(lz), False); c.rehaz = rh; c.lazo = bool(lz); separa(c, solo_codo=k in DOS_MANOS, vueltas=2, grueso=GRUESO.get(k, 1.)); recoge(c); limita(c, 'Left', 40.) if k == 'levanta' else None; c.vel = v; c.medios(); return empalma(c, 'cae', .6) if k == 'levanta' else c
 if __name__ == '__main__':
     from visor import Cuerpo; CU = Cuerpo(p, sys.argv[1].replace('.blend', '_tiras.npz'), '/tmp/dg/tx')
     solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]; solo = solo[0] if solo else list(TODAS)
