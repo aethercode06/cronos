@@ -9,10 +9,26 @@ def todos(e, solo=None):
     def ok(k): return solo is None or k in solo
     # la linterna: mango de 2,07 cm de radio a lo largo de su Z (hacia la luz = hacia el índice), cruzado en la palma, el pulgar encima
     if ok('linterna'): R['linterna'] = e.agarra(cilindro(.0183, -.105, .030), (rv(V([0, 0, 1.])*g2(-42))@V([[0, 0, -1.], [0, 1, 0], [1, 0, 0]]), (.004, -.016, -.033)), F3+[('Index', 2), ('Middle', 2), ('Ring', 2), ('Pinky', 2), ('Index', 1), ('Middle', 1), ('Ring', 1), 'palma', ('Thumb', 3)], PUÑO, ver='linterna')
+    ej = lambda z, y: (lambda z, y: np.stack([np.cross(y, z), y, z], 1))(*(lambda z, y: (z, (y-z*(y@z))/np.linalg.norm(y-z*(y@z))))(V(z, float)/np.linalg.norm(z), V(y, float)))      # marco con su Z en z y su Y lo más cerca de y
+    PINZA = dict(Index=(48, 0, 42, 22), Middle=(56, 0, 50, 28), Ring=(62, 0, 66, 38), Pinky=(64, 0, 68, 40), Thumb=(38, 6, 0, 10, 22))
+    # la cerilla: entre las yemas del pulgar y el índice, con el corazón detrás
+    if ok('cerilla'): R['cerilla'] = e.agarra(cilindro(.0014, -.008, .038), (ej((-.70, .70, .0), (0, 0, 1)), (-.022, .046, -.050)), [('Index', 3), ('Thumb', 3)], PINZA, libre=(.03, .5), ver='cerilla', cierra=False, hunde=.0006)
+    # la llave: el ojo, plano entre la yema del pulgar y el lado del índice
+    if ok('llave'): R['llave'] = e.agarra(une(caja((0, 0, 0), (.0165, .0034, .0115)), cilindro(.0027, .010, .085)), (ej((-.45, .9, -.1), (.5, .25, 1)), (-.026, .034, -.046)), [('Index', 3), ('Thumb', 3)], dict(PINZA, Index=(50, 0, 58, 34)), libre=(.03, .4), ver='llave', cierra=False)
+    # la campanilla: la cinta de arriba, colgando de tres dedos
+    if ok('campanilla'): R['campanilla'] = e.agarra(une(caja((0, 0, .006), (.0075, .0030, .012)), cilindro(.0245, -.055, -.012)), (ej((.15, -.55, .8), (0, .8, .5)), (-.018, .050, -.052)), [('Index', 3), ('Middle', 3), ('Thumb', 3)], PINZA, libre=(.03, .6), ver='campanilla', cierra=False)
+    # la cámara, por las puntas: el lado contra la palma, los dedos doblados por delante sin llegar al objetivo, el pulgar por detrás y el índice arriba
+    for k, sx in (('camara', 1), ('camara_izq', -1)):
+        ce = lambda p, sx=sx: une(caja((0, 0, 0), (.0685, .0165, .0335), .006), lambda p: cilindro(.0225, 0, .058, 1)(p-V([-.010*sx, 0, -.0067])))(p)
+        if ok(k): R[k] = e.agarra(ce, (ej((-1, 0, 0), (0, 1, 0)), (.014, .012, -.084)), [('Middle', 3), ('Ring', 3), ('Pinky', 3), ('Thumb', 3), 'palma'], dict(Index=(18, 0, 62, 38), Middle=(16, 0, 78, 34), Ring=(18, 0, 78, 34), Pinky=(22, 0, 74, 34), Thumb=(20, 10, 0, 10, 20)), libre=(.02, .3), ver=k)
+    # el pomo de una puerta
+    if ok('pomo'): R['pomo'] = e.agarra(bola((0, 0, 0), .029), (ej((0, .25, 1.), (0, 1, 0)), (.006, .030, -.052)), [('Index', 3), ('Middle', 3), ('Ring', 3), ('Pinky', 3), ('Thumb', 3)], dict(Index=(38, -4, 34, 18), Middle=(42, 0, 36, 20), Ring=(44, 2, 36, 20), Pinky=(44, 6, 34, 18), Thumb=(28, 12, 0, 8, 16)), libre=(.03, .4), ver='pomo')
     return R
 def pieza(k, bpy, H='/home/claude/cronos/engine/'):
     """el modelo de verdad en los ejes de su forma (metros); si no hay, la forma sola"""
-    MO = {'linterna': ('zarek/objetos/linterna_retro.glb', .0090, rv(V([0, 1., 0])*g2(-90)), (0, 0, 0))}
+    MO = {'linterna': ('zarek/objetos/linterna_retro.glb', .0090, rv(V([0, 1., 0])*g2(-90)), (0, 0, 0)), 'llave': ('greywood/objetos/o_llave_vieja.glb', 1., rv(V([0, 1., 0])*g2(90)), (-.0175, 0, .034)), 'campanilla': ('zarek/objetos/s_campanilla.glb', 1.15, np.eye(3), (0, 0, -.051)), 'camara': ('greywood/objetos/o_camara.glb', 1., np.eye(3), (0, .017, -.0345))}; MO['camara_izq'] = MO['camara']
+    if k == 'cerilla': bpy.ops.mesh.primitive_cube_add(size=1, scale=(.0021, .0021, .043), location=(0, 0, .0135)); o = bpy.context.object; bpy.ops.object.transform_apply(location=True, scale=True); m = bpy.data.materials.new('madera'); m.diffuse_color = (.6, .45, .25, 1); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.45, .30, .14, 1); o.data.materials.append(m); return o
+    if k == 'pomo': bpy.ops.mesh.primitive_uv_sphere_add(radius=.029); o = bpy.context.object; m = bpy.data.materials.new('laton'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs[0].default_value = (.35, .22, .07, 1); b.inputs['Metallic'].default_value = 1; b.inputs['Roughness'].default_value = .35; o.data.materials.append(m); return o
     if k in MO:
         f, s, R, t = MO[k]; a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=H+f); bpy.context.view_layer.update(); ms = [o for o in bpy.data.objects if o not in a and o.type == 'MESH']; from mathutils import Matrix
         for o in ms: m = np.eye(4); m[:3, :3] = R*s; m[:3, 3] = t; o.data.transform(o.matrix_world); o.data.transform(Matrix(m.tolist())); o.parent = None; o.matrix_world = Matrix.Identity(4)
