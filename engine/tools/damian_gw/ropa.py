@@ -64,7 +64,7 @@ for r, z in enumerate(zs):
         R[r, i] = q or 0; ok[r, i] = q is not None and not hue and q > .1; k = rayo(TC, (0, YC, z), d, .5); RB[r, i] = (k or 0)+.022
 R = rellena(R, ok, True); print('abrigo huecos', 1-ok.mean())
 # la espalda alta de la guía lleva pegotes de pelo: ahí manda una versión lisa
-Rl = suave(R, 5, True); k = paso(1.12, 1.22, zs)[:, None]*paso(1.9, 2.2, abs(A))[None]; R = R*(1-k)+Rl*k; R = suave(R, .8, True)
+Rl = suave(R, 5, True); k = paso(1.12, 1.22, zs)[:, None]*paso(1.9, 2.2, abs(A))[None]; R = R*(1-k)+Rl*k; R = suave(R, .8, True); Rl = suave(R, 3.2, True); k = paso(1.15, .8, abs(A))[None]; R = R*(1-k)+Rl*k
 col = []
 SUP = []
 def fila(z, Rf, n=NC, arriba=None):

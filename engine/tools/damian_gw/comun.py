@@ -10,7 +10,7 @@ def pose_imagen(rig):
     """de la postura de «A» a la de referencia.jpg"""
     for pb in rig.pose.bones: pb.matrix_basis.identity()
     for s, x in (('Left', 1), ('Right', -1)):
-        apunta(rig, s+'Shoulder', (x*.97, .02, -.16)); apunta(rig, s+'Arm', (x*.30, .02, -.95)); apunta(rig, s+'ForeArm', (x*.09, -.20, -.97)); apunta(rig, s+'Hand', (x*.02, -.20, -.98))
+        apunta(rig, s+'Shoulder', (x*.97, .02, -.34)); apunta(rig, s+'Arm', (x*.34, .02, -.94)); apunta(rig, s+'ForeArm', (x*.15, -.20, -.96)); apunta(rig, s+'Hand', (x*.02, -.20, -.98))
     dedos(rig)
 def dedos(rig, k=1.):
     """dedos relajados: se cierran un poco hacia la palma"""

@@ -46,7 +46,7 @@ PP, N, Mk = rasterizar(hu.data, Matrix(), S); ys, xs = np.nonzero(Mk); p = PP[ys
 g = col.mean(-1, keepdims=True); col = g*np.array([.62, .72, 1.02], np.float32)*.74*(.72+.35*n1+.25*n2)[:, None]
 def man(m, k, f=1.):
     global col; m = (np.clip(m, 0, 1)*f)[:, None]; col = col*(1-m)+np.array(k, np.float32)*m
-mano = paso(1.42, 1.35, p[:, 2]); man(mano*paso(.42, .60, n1*.5+n2*.5), (32, 30, 96), .75); man(mano*paso(.52, .62, n2*.5+n3*.5), (20, 16, 74), .85); man(paso(.55, .66, n3*.6+n4*.4), (38, 46, 60), .55); man((1-mano)*paso(.5, .7, n2)*.7, (34, 34, 92), .6)
+mano = paso(1.42, 1.35, p[:, 2]); man(mano*paso(.42, .60, n1*.5+n2*.5), (32, 30, 96), .75); man(mano*paso(.52, .62, n2*.5+n3*.5), (20, 16, 74), .85); man(paso(.50, .75, n3*.6+n4*.4), (38, 46, 60), .40); man((1-mano)*paso(.35, .7, n2*.6+n1*.4), (30, 34, 70), .75); man((1-mano)*paso(1.60, 1.50, p[:, 2]), (30, 36, 52), .45)
 # cuello y cara: de la imagen
 cc = (p[:, 2] > 1.50) & (abs(p[:, 0]) < .14); fx = ((q[:, 0])*4).astype(np.float32); fy = (q[:, 1]*4).astype(np.float32)
 def toma(I):
@@ -97,5 +97,5 @@ hu.data.materials.clear(); hu.data.materials.append(mt); hu.data.polygons.foreac
 for m in ojos.data.materials:
     for nd in m.node_tree.nodes:
         if nd.type == 'TEX_IMAGE' and nd.image and 'ojos' not in tx+nd.image.name:
-            im = nd.image; w_, h_ = im.size; a = np.array(im.pixels[:], np.float32).reshape(h_, w_, 4); g = a[:, :, :3].mean(-1); sat = a[:, :, :3].max(-1)-a[:, :, :3].min(-1); iris = np.clip((sat-.10)/.15, 0, 1)*(g < .75); gr_ = np.stack([.30+g*.75, .33+g*.8, .34+g*.8], -1); a[:, :, :3] = a[:, :, :3]*(1-iris[..., None])+gr_*iris[..., None]; bl = (1-iris)*(g > .35); a[:, :, :3] *= 1-bl[..., None]*np.array([.30, .44, .46]); n_ = bpy.data.images.new('ojos', w_, h_); n_.pixels.foreach_set(a.ravel()); n_.filepath_raw = tx+'/ojos.png'; n_.file_format = 'PNG'; n_.save(); nd.image = bpy.data.images.load(tx+'/ojos.png'); print('ojos', im.name, w_)
+            im = nd.image; w_, h_ = im.size; a = np.array(im.pixels[:], np.float32).reshape(h_, w_, 4); g = a[:, :, :3].mean(-1); sat = a[:, :, :3].max(-1)-a[:, :, :3].min(-1); iris = np.clip((sat-.10)/.15, 0, 1)*(g < .75); gr_ = np.stack([g*.95, g*.80, g*.66], -1); a[:, :, :3] = a[:, :, :3]*(1-iris[..., None])+gr_*iris[..., None]; bl = (1-iris)*(g > .35); a[:, :, :3] *= 1-bl[..., None]*np.array([.30, .44, .46]); n_ = bpy.data.images.new('ojos', w_, h_); n_.pixels.foreach_set(a.ravel()); n_.filepath_raw = tx+'/ojos.png'; n_.file_format = 'PNG'; n_.save(); nd.image = bpy.data.images.load(tx+'/ojos.png'); print('ojos', im.name, w_)
 bpy.ops.wm.save_as_mainfile(filepath=out); print('CABEZA OK')

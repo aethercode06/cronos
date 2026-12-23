@@ -50,7 +50,7 @@ def fase(ms, n=1024, e=.5, k=1.):
         m = cv2.resize(m, None, fx=e, fy=e, interpolation=cv2.INTER_AREA); m = m-m.reshape(-1, 3).mean(0); h, w = m.shape[:2]; h, w = min(h, n), min(w, n); v = np.outer(np.hanning(h), np.hanning(w))**.5; q = np.zeros((n, n, 3), np.float32); q[:h, :w] = m[:h, :w]*v[..., None]; F = np.fft.fft2(rng.normal(size=(n, n)))/math.sqrt((v**2).sum())
         rad = np.hypot(np.fft.fftfreq(n)[:, None], np.fft.fftfreq(n)[None])*n; ri = rad.astype(int).ravel(); A2 = (abs(np.fft.fft2(q.mean(-1)))**2).ravel(); perf = np.bincount(ri, A2)/np.maximum(np.bincount(ri), 1); iso = np.sqrt(perf[ri].reshape(n, n)); co = m.reshape(-1, 3).std(0); co = co/co.mean()      # mismo grano en todas las direcciones (si no, la espalda sale a rayas)
         for c in range(3): R[:, :, c] += (np.fft.ifft2(iso*F).real*co[c]*.8+np.fft.ifft2(np.fft.fft2(q[:, :, c])*F).real*.35)/math.sqrt(len(ms))
-    return np.clip(med+R*k, 2, 255).astype(np.float32)
+    return np.clip(med+R*k*.60, 2, 255).astype(np.float32)
 Z = lambda *q: [aplana(aplana(trozo(*x), 17, .95), 60, .5) for x in q]
 T_AB = fase(Z((482, 560, 515, 700), (484, 700, 540, 950), (236, 700, 268, 960), (500, 420, 540, 500))); T_MA = fase(Z((560, 440, 612, 520), (566, 520, 626, 640))); T_DE = fase(Z((330, 780, 420, 880), (345, 670, 420, 760))); T_CA = fase(Z((388, 345, 430, 400), (303, 380, 330, 455))); T_PA = fase(Z((255, 990, 340, 1050), (440, 990, 540, 1050))); T_BO = fase(Z((250, 1075, 318, 1150), (470, 1080, 532, 1150)))
 cv2.imwrite(tx+'/_telas.jpg', np.hstack([np.vstack([cv2.resize(a, (512, 512)), cv2.resize(b, (512, 512))]) for a, b in ((T_AB, T_MA), (T_DE, T_CA), (T_PA, T_BO))]))
@@ -133,7 +133,10 @@ for k in 'AB':
     ao = np.clip(AO[k], 0, 1); c *= (.42+.58*ao**.8)[..., None]**(.35+.65*nw)[..., None]                    # en lo que viene de la imagen ya hay sombra
     # alturas: arrugas de la imagen + las que faltan + grano
     L = cv2.GaussianBlur(c.mean(-1), (0, 0), 1.); L = np.where(M, L, L[M].mean()).astype(np.float32); h = np.clip(L-cv2.GaussianBlur(L, (0, 0), 9), -22, 22)*.12; plie = r(5, 41, (1, 1, .30))*7+r(13, 42, (1, 1, .55))*3.0+r(60, 43)*.8
-    h = h+plie*nw*(1.3 if k == 'A' else .7)+gr*.35+(tr*.22 if k == 'A' else 0); h = np.where(M, h, 0).astype(np.float32); gx = cv2.Sobel(h, cv2.CV_32F, 1, 0)/8; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1)/8; e = cv2.erode(M.astype(np.uint8), np.ones((5, 5))) > 0; gx *= e; gy *= e
+    h = h*(1-.55*nw)+plie*nw*(1.3 if k == 'A' else .7)+gr*.35+(tr*.22 if k == 'A' else 0); h = np.where(M, h, 0).astype(np.float32)
+    if k == 'B':
+        for n in ('bota_Left', 'bota_Right'): x0, y0, x1, y1 = zona(n); h[y0:y1, x0:x1] *= .45
+    gx = cv2.Sobel(h, cv2.CV_32F, 1, 0)/8; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1)/8; e = cv2.erode(M.astype(np.uint8), np.ones((5, 5))) > 0; gx *= e; gy *= e
     nm = np.dstack([-np.clip(gx*1.5, -.75, .75), np.clip(gy*1.5, -.75, .75), np.ones_like(gx)]); nm /= np.linalg.norm(nm, axis=-1, keepdims=True)
     # brillo: sangre fresca y cuero mojado
     f = c.astype(np.float32); rojo = np.clip((f[:, :, 2]-np.maximum(f[:, :, 0], f[:, :, 1]))/38., 0, 1); ru = np.full((S, S), .90, np.float32)
