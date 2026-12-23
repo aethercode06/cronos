@@ -22,6 +22,9 @@ const PIEZAS := {
 	"vela": {"m": "res://zarek/objetos/s_vela.glb", "alto": 0.2, "n": "vela", "txt": "COGER LA VELA", "salas": ["Comedor", "Biblioteca"], "donde": "el comedor o la biblioteca"},
 	"manta": {"m": "res://greywood/hogar/sabanas_dobladas.glb", "alto": 0.0, "n": "manta", "txt": "COGER LA MANTA", "salas": ["Lavadero", "Dormitorio", "Vestidor", "Habitación de los padres"], "donde": "los dormitorios o el lavadero"},
 	"pastillas": {"m": "res://greywood/hogar/pastillas.glb", "alto": 0.0, "n": "pastillas para dormir", "txt": "COGER LAS PASTILLAS", "salas": ["Baño de los padres", "Baño principal"], "donde": "los baños de la segunda planta"},
+	"tela": {"m": "res://zarek/objetos/s_trapo.glb", "alto": 0.0, "n": "trapo", "txt": "COGER EL TRAPO", "salas": ["Cocina", "Lavadero", "Baño principal", "Taller de Damian", "Antecocina", "Dormitorio de invitados"], "donde": "la cocina, el lavadero o los baños"},
+	"pilas": {"m": "res://zarek/objetos/s_pila.glb", "alto": 0.0, "n": "pilas", "txt": "COGER LAS PILAS", "salas": ["Oficina del padre", "Almacén", "Dormitorio", "Zona de mantenimiento", "Archivo"], "donde": "los escritorios y los almacenes"},
+	"gasolina": {"m": "res://zarek/objetos/s_gasolina.glb", "alto": 0.33, "n": "gasolina", "txt": "COGER LA GASOLINA", "salas": [], "donde": "donde haya coches o máquinas"},
 	"coctel": {"m": "res://zarek/objetos/s_botella.glb", "alto": 0.26, "n": "botella de fuego", "txt": "", "salas": [], "donde": "el banco de tu refugio"},
 	"senuelo": {"m": "res://zarek/objetos/t_maniqui_1900.glb", "alto": 1.62, "n": "muñeco con tu ropa", "txt": "", "salas": [], "donde": "el banco de tu refugio"},
 }
@@ -630,10 +633,59 @@ func usar(o: Dictionary) -> void:
 
 ## Cuántas se pueden llevar (con el cinturón de Tomás, tres).
 func tope(k: String) -> int:
+	if k == "gasolina":
+		return 3
 	return MAX_CERILLAS if k == "cerillas" else (partida.victimas.tope() if partida.victimas else MAX)
+
+## Los bolsillos: con la historia nueva caben pocas cosas; con la mochila de Nora, más.
+const HUECOS := 6
+const HUECOS_MOCHILA := 11
+func huecos() -> int:
+	return HUECOS_MOCHILA if partida.relato.hechos.has("mochila_nora") else HUECOS
+func ocupa() -> int:
+	var n := 0
+	for k in llevo:
+		n += (1 if int(llevo[k]) > 0 else 0) if k == "cerillas" else int(llevo[k]) * (2 if k in ["gasolina", "cadena", "clavos"] else 1)
+	return n + int(partida.trampas.llevo["cepo"]) + int(partida.trampas.llevo["latas"])
+func cabe(k: String) -> bool:
+	if not partida.relato.activa or k == "cerillas" and int(llevo[k]) > 0:
+		return true
+	return ocupa() + (2 if k in ["gasolina", "cadena", "clavos"] else 1) <= huecos()
+
+## Dejar una en el suelo, delante: sigue ahí si vuelves.
+func dejar(k: String) -> void:
+	if int(llevo[k]) <= 0:
+		return
+	var pl: AetherPlayerFP = juego.player
+	var f := pl.forward()
+	var p := pl.global_position + f * 0.6
+	var s := _ray(p + Vector3(0, 0.9, 0), p - Vector3(0, 0.6, 0))
+	if s.is_empty():
+		p = pl.global_position
+	else:
+		p = s["position"]
+	llevo[k] = 0 if k == "cerillas" else int(llevo[k]) - 1
+	poner_pieza(k, p, juego.lbl_sala.text.get_slice(" · ", 0))
+	partida.guardar()
+
+## Una pieza en un sitio concreto.
+func poner_pieza(k: String, p: Vector3, sala: String) -> Dictionary:
+	var n := _modelo(k)
+	add_child(n)
+	n.global_position = p
+	n.rotation.y = _rng.randf() * TAU
+	var c := GwPuertas._caja(n)
+	n.global_position.y += p.y - c.position.y
+	var d := {"k": k, "nodo": n, "p": p + Vector3(0, minf(0.2, c.size.y * 0.5), 0), "sala": sala}
+	cosas.append(d)
+	return d
 
 func _coger(c: Dictionary) -> void:
 	var k := String(c["k"])
+	if not cabe(k):
+		juego.aviso("No me cabe nada más. Tengo que dejar algo, o encontrar algo donde llevarlo.")
+		partida.consejo("bolsillos", "En el DIARIO, en COSAS, se puede dejar lo que no haga falta.")
+		return
 	if k == "cerillas" and int(llevo[k]) >= MAX_CERILLAS or k != "cerillas" and int(llevo[k]) >= tope(k):
 		juego.aviso("No puedes con más.")
 		return
@@ -652,6 +704,8 @@ func _coger(c: Dictionary) -> void:
 		"cerillas": "Una caja de cerillas. Quedan tres.",
 		"cadena": "Una cadena con su candado abierto. Serviría para que algo no salga.",
 		"vela": "Una vela entera. Una llama pequeña que se queda donde la dejas.",
+		"tela": "Un trapo. Sirve de venda, y para tapar cosas que miran.",
+		"pilas": "Dos pilas. Para la linterna, o para la radio.",
 		"manta": "Una manta limpia. Abriga, y con ropa encima engaña de lejos.",
 		"pastillas": "Pastillas para dormir. Muchas. Algo tan grande tardaría en notarlas en la comida."}.get(k, ""))
 	partida.guardar()
@@ -668,6 +722,8 @@ func _mide_opciones() -> Array:
 	var f := -cam.global_transform.basis.z
 	var fh := Vector3(f.x, 0, f.z).normalized()
 	var dm: GwDamian = juego.damian
+	if partida.relato.activa and partida.relato.bateria < 32.0 and int(llevo["pilas"]) > 0:
+		r.append({"id": "pilas", "p": cam.global_position + f * 0.5, "t": 1.5, "txt": "CAMBIAR PILAS", "ing": "", "snd": "gw_clic", "ruido": 1.0})
 	# encender lo derramado: se tira la cerilla desde lejos
 	if int(llevo["cerillas"]) > 0:
 		for t in puestas:
@@ -814,6 +870,10 @@ func _hecho(op: Dictionary) -> void:
 		"bolsillos":
 			_registrar_bolsillo()
 			return
+		"pilas":
+			llevo["pilas"] -= 1
+			partida.relato.bateria = 100.0
+			juego.aviso("Como nueva.")
 		"ajeno":
 			(op["fin"] as Callable).call()
 		"coctel":

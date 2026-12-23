@@ -121,7 +121,7 @@ func abrir() -> void:
 	_sierra.visible = true
 	if juego.evan and juego.evan.mano:
 		juego.evan.mano.raiz.visible = false
-	juego.player.reset_input() if juego.player.has_method("reset_input") else null
+	GwGesto.suelta_mando(juego)
 
 func cerrar() -> void:
 	if not abierto:

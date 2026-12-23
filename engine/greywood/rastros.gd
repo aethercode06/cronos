@@ -279,7 +279,7 @@ func _mugre_general() -> void:
 func _retratos() -> void:
 	for par in interior.piezas_nodos:
 		var m := String(par[1]["m"]).get_file()
-		if not ("picture_frame" in m or "newton_portrait" in m or "fancy_picture" in m) or "standing" in m or _rng.randf() < 0.45:
+		if not ("picture_frame" in m or "newton_portrait" in m or "fancy_picture" in m) or "standing" in m or String(par[1].get("t", "")) == "ojo" or _rng.randf() < 0.45:
 			continue
 		var n: Node3D = par[0]
 		var ab: AABB = juego.terror._caja_mundo(n) if juego.terror else AABB()

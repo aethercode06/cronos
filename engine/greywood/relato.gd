@@ -43,13 +43,14 @@ var activa := false
 var fase: int = F.NO
 var t := 0.0
 var comido := 0              # veces que ha comido de la olla
-var gasolina := 0
-var tela := 0
-var aceite := 0
+var aceite := 0              # la hoja de la sierra, aceitada
+var bateria := 70.0          # la linterna
 var tiene_radio := false
 var hechos := {}             # lo que ya ha pasado o se ha mirado
 var corte: GwCorte
 var ojos: GwOjos
+var gesto: GwGesto
+var paso: GwPaso
 var _sub := 0
 var _t_radio := 40.0
 var _t2 := 0.0
@@ -96,6 +97,14 @@ func montar() -> void:
 	_cierra("1:-4:5.5", {"atrancada": true})
 	_cierra("1:-6:2", {"atrancada": true})
 	_cierra(P_TALLER, {"suya": true})
+	gesto = GwGesto.new()
+	gesto.name = "Gesto"
+	add_child(gesto)
+	gesto.construir(juego, partida)
+	paso = GwPaso.new()
+	paso.name = "Paso"
+	add_child(paso)
+	paso.construir(juego, partida)
 	corte = GwCorte.new()
 	corte.name = "Corte"
 	add_child(corte)
@@ -195,18 +204,21 @@ func _a(f: int) -> void:
 			partida.titulo(PARTES[f][0], PARTES[f][1])
 	partida.guardar()
 
+## Con las manos puestas en algo (la sierra, un gesto) o pasando por un hueco.
+func ocupado() -> bool:
+	return activa and (corte.abierto or gesto.abierto or paso.yendo)
+
 func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])
 
 func estado() -> Dictionary:
-	return {"fase": fase, "comido": comido, "gasolina": gasolina, "tela": tela, "aceite": aceite, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado() if ojos else {}}
+	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado() if ojos else {}}
 
 func aplicar(s: Dictionary) -> void:
 	montar()
 	fase = int(s.get("fase", F.MESA))
 	comido = int(s.get("comido", 0))
-	gasolina = int(s.get("gasolina", 0))
-	tela = int(s.get("tela", 0))
+	bateria = float(s.get("bateria", 70.0))
 	aceite = int(s.get("aceite", 0))
 	tiene_radio = bool(s.get("radio", false))
 	hechos = s.get("hechos", {})
@@ -220,7 +232,7 @@ func aplicar(s: Dictionary) -> void:
 		_mochila.visible = false
 	if fase >= F.CORTAR and _segueta:
 		_segueta.visible = false
-	if gasolina > 0 and _gasolina:
+	if hechos.has("gas_tomas") and _gasolina:
 		_gasolina.visible = false
 	if fase >= F.TALLER:
 		juego.puertas.por_id(P_TALLER)["libre"] = true
@@ -397,8 +409,10 @@ func tick(delta: float) -> void:
 	t += delta
 	_bulto_tick(delta)
 	corte.tick(delta)
+	gesto.tick(delta)
 	ojos.tick(delta)
 	_radio_tick(delta)
+	_pilas_tick(delta)
 	var pl: AetherPlayerFP = juego.player
 	var p := pl.global_position
 	var sala: String = juego.lbl_sala.text.get_slice(" · ", 0)
@@ -419,13 +433,31 @@ func tick(delta: float) -> void:
 
 ## La radio de Inés: tres toques, silencio, tres toques. Suena de verdad en la que lleva Evan, bajito.
 func _radio_tick(delta: float) -> void:
-	if not tiene_radio or partida.preso or corte.abierto:
+	if not tiene_radio or partida.preso or ocupado():
 		return
 	_t_radio -= delta
 	if _t_radio > 0.0:
 		return
 	_t_radio = _rng.randf_range(95.0, 150.0)
 	tocar_radio()
+
+## La linterna gasta: unos catorce minutos encendida. Con poca, amarillea y falla; del todo no se apaga nunca.
+var _t_falla := 20.0
+func _pilas_tick(delta: float) -> void:
+	if partida.sin_linterna:
+		return
+	if juego.flash.visible:
+		bateria = maxf(0.0, bateria - delta * 100.0 / 840.0)
+	if bateria > 25.0:
+		return
+	_t_falla -= delta
+	if _t_falla <= 0.0 and juego.flash.visible:
+		_t_falla = lerpf(6.0, 26.0, bateria / 25.0) * _rng.randf_range(0.7, 1.3)
+		juego.falla_linterna = maxf(juego.falla_linterna, 0.9)
+		partida.consejo("pilas", "A la linterna le quedan pocas pilas. Apágala donde no haga falta.")
+
+func luz_pilas() -> float:
+	return 1.0 if not activa else lerpf(0.4, 1.0, clampf(bateria / 25.0, 0.0, 1.0))
 
 func tocar_radio() -> void:
 	var c: Vector3 = juego.player.camera.global_position + juego.player.global_basis * Vector3(0.25, -0.6, -0.1)
@@ -482,7 +514,7 @@ func _pt(id: String, p: Vector3, txt: String, r := 2.0, peso := 0.5) -> Dictiona
 	return {"k": "relato", "id": id, "p": p, "txt": txt, "r": r, "peso": peso}
 
 func puntos() -> Array:
-	if not activa or corte.abierto:
+	if not activa or ocupado():
 		return []
 	var r := []
 	if fase in [F.MESA, F.RADIO]:
@@ -493,11 +525,13 @@ func puntos() -> Array:
 		r.append(_pt("olla", OLLA + Vector3(0, 0.15, 0), "COMER DE LA OLLA" if hechos.has("olla") else "MIRAR LA OLLA", 2.0, 0.45))
 	if fase == F.PUERTA:
 		r.append(_pt("cadena", CADENA, "MIRAR LA CADENA", 2.5, 0.3))
+	elif fase in [F.CORTAR] and aceite == 0 and int(partida.inventos.llevo["aceite"]) > 0:
+		r.append(_pt("aceitar", CADENA, "ACEITAR LA HOJA", 2.3, 0.2))
 	elif fase == F.CORTAR:
 		r.append(_pt("cortar", CADENA, "CORTAR LA CADENA", 2.3, 0.25))
 	if fase == F.TALLER and _segueta and _segueta.visible:
 		r.append(_pt("segueta", MESA_SEG, "COGER LA SEGUETA", 2.1, 0.3))
-	if gasolina == 0 and _gasolina and _gasolina.visible and fase >= F.PUERTA:
+	if not hechos.has("gas_tomas") and _gasolina and _gasolina.visible and fase >= F.PUERTA:
 		r.append(_pt("gasolina", GASOLINA + Vector3(0, 0.2, 0), "COGER LA GASOLINA", 2.0, 0.6))
 	r += ojos.puntos()
 	return r
@@ -548,6 +582,11 @@ func usar(o: Dictionary) -> void:
 			_a(F.LLAVE)
 		"cortar":
 			corte.abrir()
+		"aceitar":
+			partida.inventos.llevo["aceite"] -= 1
+			aceite = 1
+			ZarekSonido.en(juego, "goteo", CADENA, -8.0, 6.0)
+			juego.aviso("Aceite en la hoja. Ahora casi no se oye.")
 		"segueta":
 			if juego.evan:
 				juego.evan.mano.coger(_segueta)
@@ -557,7 +596,11 @@ func usar(o: Dictionary) -> void:
 			_a(F.CORTAR)
 			_vuelve_damian()
 		"gasolina":
-			gasolina += 1
+			if not partida.inventos.cabe("gasolina"):
+				juego.aviso("Pesa. No me cabe: tendría que dejar algo.")
+				return
+			partida.inventos.llevo["gasolina"] += 1
+			hechos["gas_tomas"] = true
 			_gasolina.visible = false
 			if juego.evan:
 				juego.evan.mano.coger(_gasolina)

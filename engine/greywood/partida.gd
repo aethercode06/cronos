@@ -1255,8 +1255,8 @@ func consejo(id: String, txt: String) -> void:
 func buscar(cam: Camera3D) -> Dictionary:
 	if preso:
 		return {"k": "tirar", "s": -1.0}
-	if relato.activa and relato.corte.abierto:
-		return {"k": "nada", "s": -1.0, "txt": "SOLTAR"}
+	if relato.ocupado():
+		return {} if relato.paso.yendo else {"k": "nada", "s": -1.0, "txt": "SOLTAR"}
 	if foto.escena or fin != "" or refugio.abierto:
 		return {}
 	if not lugares.cogido_pie.is_empty():
@@ -1570,7 +1570,7 @@ func _acciones(delta: float) -> void:
 			victimas.tick(delta)
 	bloqueos.tick(delta)
 	diario.boton(menu == null and not foto.escena)
-	var libre: bool = not preso and juego.historia.escondido.is_empty() and not foto.escena
+	var libre: bool = not preso and not relato.ocupado() and juego.historia.escondido.is_empty() and not foto.escena
 	var lleva: bool = juego.fisica != null and juego.fisica.llevado != null
 	var to: AetherTouchFP = juego.touch
 	var ex: String = bloqueos.opcion() if libre and not lleva else ""

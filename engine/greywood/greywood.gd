@@ -2291,7 +2291,7 @@ func _interactuar() -> void:
 	var quien := ""
 	var mejor := {}
 	var bs := 99.0
-	if partida and (partida.preso or partida.relato.activa and partida.relato.corte.abierto):
+	if partida and (partida.preso or partida.relato.ocupado()):
 		mejor = partida.buscar(player.camera)
 		quien = "g"
 	elif historia and not historia.escondido.is_empty():
@@ -2429,7 +2429,7 @@ func _linterna_tick() -> void:
 	_d_haz = d if foto else lerpf(_d_haz, d, 0.25)
 	# el ojo se acostumbra a lo que tiene delante: pegada a una pared no la quema, a partir de unos metros va entera
 	var k := clampf(pow(_d_haz / 6.0, 0.85), 0.2, 1.0)
-	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k * (evan.mano.linterna if evan else 1.0) * (1.0 - 0.62 * amarilla)
+	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k * (evan.mano.linterna if evan else 1.0) * (1.0 - 0.62 * amarilla) * (partida.relato.luz_pilas() if partida else 1.0)
 	var tono := Color(1.0, 0.95, 0.86).lerp(Color(1.0, 0.6, 0.16), minf(1.0, amarilla * 1.25))
 	flash.light_color = tono
 	flash_halo.light_color = tono

@@ -362,8 +362,28 @@ func _notas() -> void:
 		b.pressed.connect(func(): nota = String(id); mostrar("notas"))
 		v.add_child(b)
 
+## Para qué sirve cada cosa (todas, para dos cosas al menos).
+const USOS := {
+	"aceite": "Resbala en una escalera; en la hoja de la sierra, no suena.",
+	"cuerda": "Para bajar, para atar, para tirar un armario.",
+	"clavos": "En una puerta abierta, para que cojee. O para tapar una ventana.",
+	"alcohol": "Arde. Y limpia una herida.",
+	"cerillas": "Luz que ella no soporta. Y prenden lo que haga falta.",
+	"cadena": "Para que una puerta no se abra.",
+	"vela": "Una llama que se queda donde la dejas. Ella no se acerca.",
+	"manta": "Abriga. Con ropa encima engaña de lejos.",
+	"pastillas": "Las mismas que él nos dio.",
+	"tela": "Venda, y tapa cosas que miran.",
+	"pilas": "Para la linterna o para la radio.",
+	"gasolina": "Para el generador. Y arde todo.",
+	"coctel": "Se lanza y arde.",
+	"senuelo": "De lejos, soy yo.",
+}
+
 func _cosas() -> void:
 	var v := _lista()
+	if partida.relato.activa:
+		_txt(v, "Bolsillos: %d de %d" % [partida.inventos.ocupa(), partida.inventos.huecos()], 16, Color(0.4, 0.3, 0.2))
 	var h: GwHistoria = juego.historia
 	for c in h.llevo:
 		_txt(v, "%s: %s." % [String(c).left(1).to_upper() + String(c).substr(1), PARA_QUE.get(c, "algo abrirá")], 20)
@@ -379,13 +399,24 @@ func _cosas() -> void:
 		var n := int(inv.llevo[k])
 		if n > 0:
 			var nom := String(GwInventos.PIEZAS[k]["n"])
-			_txt(v, "%s: %d." % [nom.left(1).to_upper() + nom.substr(1), n], 20)
+			if not partida.relato.activa:
+				_txt(v, "%s: %d." % [nom.left(1).to_upper() + nom.substr(1), n], 20)
+				continue
+			var fi := HBoxContainer.new()
+			fi.add_theme_constant_override("separation", 18)
+			v.add_child(fi)
+			_txt(fi, "%s: %d. %s" % [nom.left(1).to_upper() + nom.substr(1), n, USOS.get(k, "")], 19)
+			var bd := _pest("DEJAR", false, 16)
+			bd.custom_minimum_size = Vector2(104, 44)
+			bd.size_flags_horizontal = Control.SIZE_SHRINK_END
+			bd.pressed.connect(func(): inv.dejar(String(k)); mostrar("cosas"))
+			fi.add_child(bd)
 	if h.tiene("cámara de Abel"):
 		_txt(v, "Bombillas de flash: %d." % partida.bombillas, 20)
 	if v.get_child_count() == 0:
 		_txt(v, "Nada en los bolsillos.", 20)
 	_txt(v, "", 6)
-	if partida.recuerda:
+	if partida.recuerda or partida.relato.activa and partida.relato.fase >= GwRelato.F.ROTA:
 		_txt(v, "Contra la madre", 16, Color(0.4, 0.3, 0.2))
 		_txt(v, "Mata de un toque. No entra donde hay una lámpara encendida, no se acerca a una llama, y el flash la echa. La linterna no la para. Escondido no te encuentra.", 18, Color(0.25, 0.19, 0.13))
 		if juego.historia.marcas.get("nana", false):
