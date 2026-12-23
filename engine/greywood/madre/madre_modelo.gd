@@ -21,9 +21,15 @@ var anim: AnimationPlayer
 var cara: MeshInstance3D
 var muelles: SpringBoneSimulator3D
 ## Animaciones (tools/madre3d/animar.py) y metros por segundo al natural de las que avanzan
-const LAZO := ["quieta", "anda", "viene", "corre", "sube", "techo", "techo_quieta", "trepa", "tapada", "borde_luz", "clavada", "arde", "calma", "mece"]
-const PASO := {"anda": 0.60, "viene": 1.41, "corre": 3.82, "sube": 0.47, "techo": 0.59, "trepa": 0.65}
-const PATAS := ["techo", "techo_quieta", "trepa"]      # manos y pies en la superficie
+const LAZO := ["baja", "quieta2", "quieta", "anda", "viene", "corre", "sube", "techo", "techo_quieta", "trepa", "tapada", "borde_luz", "clavada", "arde", "calma", "mece"]
+const PASO := {"anda": 0.60, "viene": 1.41, "corre": 3.82, "sube": 0.47, "techo": 0.59, "trepa": 0.65, "baja": 0.49}
+const PATAS := ["techo", "techo_quieta", "trepa", "baja", "sale"]      # manos y pies en la superficie
+## «baja»: peldaños con los que se hizo (huella, alto) y a qué distancia de la raíz cae el centro de uno en el fotograma 0
+const BAJA_HU := 0.28
+const BAJA_CO := 0.17
+const BAJA_0 := 0.236
+## «sale» acaba a cuatro patas SALE metros por delante: ahí se mueve la raíz y se sigue con «aterriza» desde el segundo 1 (`sale_fin`)
+const SALE := 0.85
 var viento := Vector3.ZERO
 var apoyo: GwMadreApoyo
 var _obj := {}
@@ -62,10 +68,37 @@ func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
 	if anim.current_animation != n:
 		anim.play(n, mezcla)
 	apoyo.patas = n in PATAS
+	apoyo.peldanos = {}
 
 ## La que va mejor a esa velocidad (metros por segundo), de pie.
 func anda_a(v: float, mezcla := 0.3) -> void:
 	haz("anda" if v < 0.95 else ("viene" if v < 2.5 else "corre"), mezcla, v)
+
+## Baja una escalera a gatas y de cabeza. d = lo que lleva andado en horizontal, contado desde el centro de un peldaño, con peldaños de
+## `huella` metros: así cada mano cae en el centro del suyo, vaya deprisa, despacio o se pare. La raíz va por la línea de los centros.
+func baja(d: float, huella := BAJA_HU, mezcla := 0.25) -> void:
+	if anim.current_animation != "baja":
+		haz("baja", mezcla)
+	anim.speed_scale = 0.0
+	var f := fposmod((d / huella * BAJA_HU + BAJA_0) / (2.0 * BAJA_HU), 1.0)
+	anim.seek(f * anim.get_animation("baja").length, true)
+	for q: Array in [["Leftmano", 0.0], ["Rightmano", 0.5], ["Leftpie", 0.37], ["Rightpie", 0.87]]:
+		var u := fposmod(f + float(q[1]), 1.0)
+		apoyo.peldanos[q[0]] = smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.58, 0.64, u))
+
+## De espaldas y quieta («quieta»): se da la vuelta de golpe. Al acabar llamar a voltea_fin().
+func voltea() -> void:
+	haz("voltea", 0.08)
+
+func voltea_fin() -> void:
+	rotation.y += PI
+	haz("quieta", 0.0)
+
+func sale_fin() -> void:
+	position += transform.basis.z.normalized() * SALE
+	haz("aterriza", 0.0)
+	anim.seek(1.0, true)
+	apoyo.patas = true
 
 func _material(n: String) -> Material:
 	if n == "madre_pelo":

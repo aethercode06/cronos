@@ -10,6 +10,8 @@ const LADOS := ["Left", "Right"]
 const DEDOS := ["Index", "Middle", "Ring", "Pinky", "Thumb"]
 
 var patas := false
+## Bajando una escalera a gatas: cuánto apoya cada mano y cada pie (0-1), según el momento del ciclo. Vacío = suelo liso
+var peldanos := {}
 var activo := true
 var excluye: Array[RID] = []
 var toca := {}                 # limbo → {p, n} donde se apoya (para sonidos y pruebas)
@@ -84,7 +86,14 @@ func _pata(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, que: Strin
 	var alto := maxf((C - base).dot(U), 0.02)          # a qué altura la lleva la animación
 	var quiere := Vector3.ZERO
 	var N := U
-	if not r.is_empty() and (r["normal"] as Vector3).dot(U) > 0.45:
+	if not peldanos.is_empty():      # cada una en su peldaño: la que apoya baja o sube hasta tocarlo; la que va por el aire, a su aire
+		var k: float = peldanos.get(l + que, 0.0)
+		alto = lerpf(0.2, 0.075 if que == "mano" else 0.10, k)
+		if not r.is_empty() and (r["normal"] as Vector3).dot(U) > 0.8:
+			quiere = U * (alto - (C - (r["position"] as Vector3)).dot(U)) * k
+		else:
+			r = {}
+	elif not r.is_empty() and (r["normal"] as Vector3).dot(U) > 0.45:
 		N = r["normal"]
 		quiere = (r["position"] as Vector3) + N * alto - C
 	quiere = _suaviza(l + que, quiere, delta, 22.0)
@@ -100,6 +109,7 @@ func _pata(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, que: Strin
 	if N.dot(U) < 0.9995:
 		_gira(sk, h[2], Quaternion.IDENTITY.slerp(Quaternion(U, N), apoya))
 	if que == "mano":
+		_nudillos(sk, l, h[2], P, N)
 		_dedos(sk, l, P, N, apoya)
 		if r.is_empty():
 			medida.erase(l)      # en el aire no hay nada que tocar
@@ -110,6 +120,22 @@ func _pata(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, que: Strin
 			var C2 := _mundo(sk, h[2]).origin
 			_inclina(sk, h[2], pt.origin - C2, N, -d if d < 0.0 else -d * apoya * 0.8)
 	toca[l + que] = {"p": P, "n": N, "k": apoya}
+
+## la muñeca de la animación no siempre da para dejar la mano plana: si algún nudillo quedaba dentro, la mano se levanta
+func _nudillos(sk: Skeleton3D, l: String, mano: int, P: Vector3, N: Vector3) -> void:
+	for vez in 2:
+		var C := _mundo(sk, mano).origin
+		var peor := 0.0
+		var cual := Vector3.ZERO
+		for f: Array in _i[l + "dedos"].slice(0, 4):
+			var o := _mundo(sk, f[0]).origin
+			var d := (o - P).dot(N) - 0.017
+			if d < peor:
+				peor = d
+				cual = o
+		if peor > -0.001:
+			return
+		_inclina(sk, mano, cual - C, N, -peor)
 
 # ---- de pie: que el brazo no atraviese nada
 func _brazo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: float) -> void:
@@ -140,6 +166,7 @@ func _brazo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: fl
 func _dedos(sk: Skeleton3D, l: String, P: Vector3, N: Vector3, apoya: float) -> void:
 	var hondo := 0.0
 	for f: Array in _i[l + "dedos"]:
+		hondo = minf(hondo, (_mundo(sk, f[0]).origin - P).dot(N))
 		for k in 3:
 			var o := _mundo(sk, f[k]).origin
 			var e := _mundo(sk, f[k + 1]).origin if k < 2 else o + (_mundo(sk, f[2]).basis * _eje(sk, f)).normalized() * float(f[3])

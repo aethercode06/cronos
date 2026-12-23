@@ -16,6 +16,8 @@ var _fotos: Array = []
 var _hecho := {}
 # nombre, segundos
 var TOMAS := [["quieta", 5.0], ["anda", 6.4], ["corre", 6.6], ["cabeza", 8.0], ["trepa", 11.0], ["asoma", 5.4], ["luz", 7.0], ["flash", 1.6], ["busca", 6.8], ["escalera", 4.4], ["clavada", 4.5]]
+# MM_LISTA=2: la tercera tanda
+var TOMAS2 := [["baja", 8.6], ["voltea", 6.4], ["sale", 9.4], ["quieta2", 7.4], ["derriba", 6.0]]
 var grupos := {}
 var _grupo := ""
 var _techo_caja: Node3D
@@ -56,6 +58,8 @@ func _caja(tam: Vector3, p: Vector3, mt: Material) -> void:
 	b.add_child(sb)
 
 func _ready() -> void:
+	if OS.get_environment("MM_LISTA") == "2":
+		TOMAS = TOMAS2
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
@@ -96,6 +100,16 @@ func _ready() -> void:
 	for k in 12:
 		var nz := 0.217 + 0.30 * k
 		_caja(Vector3(1.7, 0.175 * (k + 1) , 0.30), Vector3(0, 0.5833 * nz - 0.175 * (k + 1) / 2.0, -4.2 + nz + 0.15), mad)
+	_grupo = "baja"      # diez peldaños de 28 × 17 cm que bajan hacia la cámara
+	_caja(Vector3(1.9, 0.2, 3.0), Vector3(0, 1.6, -5.36), mad)
+	for k in range(1, 10):
+		_caja(Vector3(1.7, 1.7 - 0.17 * k, 0.28), Vector3(0, (1.7 - 0.17 * k) / 2.0, -4.0 + 0.28 * k), mad)
+	_grupo = "sale"      # una cama de la casa, el canto en z = 0
+	_caja(Vector3(2.0, 0.05, 0.95), Vector3(0.1, 0.40, -0.5), mad)
+	var cama: Node3D = (load("res://zarek/muebles/old_bed_frame.glb") as PackedScene).instantiate()
+	cama.rotation.y = PI / 2
+	cama.position.z = -0.46
+	(grupos["sale"] as Node3D).add_child(cama)
 	_grupo = ""
 	m = GwMadreModelo.new()
 	add_child(m)
@@ -141,6 +155,12 @@ func _una(k: String) -> bool:      # una vez por toma
 	_hecho[k] = true
 	return true
 
+func C5(q: Array, x: float) -> float:      # curva suave por puntos (segundo, valor)
+	for i in range(1, q.size()):
+		if x <= float(q[i][0]):
+			return lerpf(q[i - 1][1], q[i][1], smoothstep(q[i - 1][0], q[i][0], x))
+	return q[-1][1]
+
 func _mira(p: Vector3, a: Vector3, fov := 46.0) -> void:
 	cam.position = p + Vector3(sin(t * 0.9) * 0.012, sin(t * 1.3) * 0.010, 0)
 	cam.look_at(a)
@@ -178,7 +198,7 @@ func _process(d: float) -> void:
 			(grupos[g] as Node3D).visible = si
 			for q: CollisionShape3D in grupos[g].find_children("*", "CollisionShape3D", true, false):
 				q.disabled = not si
-	_techo_caja.visible = n != "escalera"
+	_techo_caja.visible = n != "escalera" and n != "baja"
 	foco.shadow_enabled = true
 	cam.near = 0.05
 	match n:
@@ -291,6 +311,95 @@ func _process(d: float) -> void:
 			m.position = Vector3(0, 0.5833 * v, -4.2 + v)
 			_mira(m.position + Vector3(1.28, 1.15, 1.5), m.position + Vector3(0, 0.78, 0), 66)
 			foco.light_energy = 6.5
+		"baja":
+			# se asoma arriba, baja a tirones, llega al suelo y sigue a gatas hasta ti
+			var av := C5([[0.0, 0.0], [0.7, 0.0], [1.5, 0.84], [2.3, 0.84], [2.75, 1.40], [3.1, 1.40], [3.9, 2.55], [4.3, 2.8]], u)
+			var s := maxf(0.0, u - 4.3)
+			var z := -4.0 + av + C5([[0.0, 0.0], [1.0, 0.95], [1.5, 0.95], [2.0, 1.35], [9.0, 1.35]], s)
+			m.position = Vector3(0, maxf(0.0, 1.7 - 0.17 * av / 0.28), z)
+			if u < 4.0:
+				if _una("a"):
+					m.gesto("sonrisa", 60)
+				m.baja(av, 0.28, 0.0)
+			elif s < 2.0:
+				if _una("b"):
+					m.haz("techo", 0.35)
+					m.gesto("gruñe", 3)
+				m.anim.speed_scale = (1.6 if s < 1.0 else (0.0 if s < 1.5 else 1.35))
+			else:
+				if _una("c"):
+					m.gesto("grito", 5)
+				m.anim.speed_scale = 0.0
+			var a := smoothstep(3.0, 5.4, u)
+			_mira(Vector3(0.18, lerpf(1.5, 0.95, a), 1.25), Vector3(0, lerpf(1.35, 0.42, smoothstep(0.7, 4.6, u)), lerpf(-3.6, m.position.z + 0.55, smoothstep(0.7, 2.6, u))), lerpf(40, 52, a))
+			foco.light_energy = lerpf(8.0, 4.5, a)
+		"voltea":
+			if _una("a"):
+				m.haz("quieta", 0)
+				m.gesto("seria", 60)
+				m.rotation.y = PI
+			if u > 1.9 and _una("b"):
+				m.voltea()
+			if u > 2.92 and _una("c"):
+				m.gesto("sonrisa", 14)
+			if u > 1.9 + m.anim.get_animation("voltea").length - 0.02 and _una("d"):
+				m.voltea_fin()
+			var a := minf(u, 2.9)
+			_mira(Vector3(-0.25 + a * 0.05, 1.5, 3.1 - a * 0.42), Vector3(0, 1.28, 0), 46)
+			foco.light_energy = 5.0
+		"sale":
+			if _una("a"):
+				m.haz("sale", 0)
+				m.gesto("seria", 60)
+			if u > 2.9 and _una("b"):
+				m.gesto("sonrisa", 9)
+			if u > 6.38 and _una("c"):
+				m.sale_fin()
+			if u > 8.0:
+				m.apoyo.patas = false
+			var a := smoothstep(2.6, 5.4, u)
+			var b := smoothstep(6.6, 8.4, u)
+			_mira(Vector3(0.5, lerpf(0.75, 1.35, a), lerpf(1.35, 2.75, a)), Vector3(-0.05, lerpf(lerpf(0.12, 0.38, a), 1.15, b), lerpf(0.05, 0.75, a)), 48)
+			foco.light_energy = 3.4
+		"quieta2":
+			if _una("a"):
+				m.haz("quieta2", 0)
+				m.anim.seek(1.6, true)
+				m.gesto({"neutra": 1.0, "boca_abierta": 0.9, "ojos_abiertos": 0.6}, 60)
+			if u > 3.36 and _una("b"):
+				m.gesto("sonrisa", 30)
+			if u > 5.6 and _una("c"):
+				m.gesto({"neutra": 1.0, "boca_abierta": 0.9, "ojos_abiertos": 0.6}, 1.2)
+			_mira(Vector3(0.45 - u * 0.05, 1.35, 2.7 - minf(u, 3.3) * 0.22), Vector3(0, 1.22, 0), 46)
+		"derriba":
+			# corre, te tira de espaldas y se te sube encima
+			var z := -6.2 + 3.9 * minf(u, 1.42)
+			if u < 1.42:
+				if _una("a"):
+					m.haz("corre", 0, 3.9)
+					m.gesto("gruñe", 60)
+			elif _una("b"):
+				m.haz("derriba", 0.08)
+				m.gesto("grito", 12)
+			var w := maxf(0.0, u - 1.42)
+			if w > 1.0 and _una("c"):
+				m.gesto("sonrisa", 2.0)
+			if w > 2.3 and _una("d"):
+				m.gesto("gruñe", 2.0)
+			m.position = Vector3(0, 0, z)
+			var k := clampf((w - 0.24) / 0.38, 0.0, 1.0)
+			var golpe := exp(-maxf(0.0, w - 0.62) * 7.0) * (1.0 if w > 0.62 else 0.0)
+			var c := Vector3(0, lerpf(1.55, 0.20, k * k) + golpe * 0.05 * absf(sin(w * 38.0)), z + lerpf(0.62, 1.22, sin(k * PI / 2)) if w > 0.0 else -0.04)
+			var q := (m.esqueleto.global_transform * m.esqueleto.get_bone_global_pose(m._hueso("mixamorig:Head"))) * Vector3(0, 0.07, 0.03)
+			cam.position = c
+			var r := golpe * 0.05 + (0.004 if w > 0.7 else 0.0)
+			var a := q + Vector3(sin(t * 41) * r, sin(t * 53) * r, sin(t * 47) * r)
+			cam.look_at(a, Vector3(0, 1, 0) if w < 0.24 else Vector3(0, 1, 0).lerp(Vector3(0, 0.05, -1), k).normalized())
+			cam.fov = 62
+			cam.near = 0.02
+			foco.position = c + Vector3(0.55, 0.15 if w < 0.3 else 0.02, 0.35)
+			foco.look_at(q)
+			foco.light_energy = 6.0 if w < 0.24 else 1.5
 		"clavada":
 			if _una("a"):
 				m.haz("clavada", 0)
