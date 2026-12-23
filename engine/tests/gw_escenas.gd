@@ -41,7 +41,7 @@ func _ready() -> void:
 	if dir != "":
 		RenderingServer.render_loop_enabled = false
 	for e in ["puerta", "cerrar", "llave", "coger", "coger_suelo", "interruptor", "cajon", "cerilla", "camara", "campanilla", "aceite", "cepo", "latas", "clavos", "vela", "silla",
-			"d_puerta", "d_patada", "d_sube", "d_baja", "d_descubre", "d_agarra", "d_sierra", "d_revisa", "d_tarea", "d_rodillas"]:
+			"d_puerta", "d_patada", "d_sube", "d_baja", "d_descubre", "d_agarra", "d_sierra", "d_revisa", "d_tarea", "d_rodillas", "coste"]:
 		if OS.get_environment("ES_SOLO") != "" and not e in OS.get_environment("ES_SOLO").split(","):
 			continue
 		_nombre = e
@@ -422,3 +422,23 @@ func _d_rodillas() -> void:
 	dm._animar("rodillas")
 	await _corre(1.4, [1.2], func(): return _que(dm))
 	dm.descansar(9999.0)
+
+## Lo que cuestan en el procesador (ES_SOLO=coste).
+func _coste() -> void:
+	await _pon(Vector3(-0.5, 0.85, 7.6), Vector3(-0.5, 1.9, 0.0))
+	for q in ["nada", "manos", "damian", "todo", "nada"]:
+		gw.evan.mano.set_meta("x", q)
+		var con_m: bool = q in ["manos", "todo"]
+		pa.sin_linterna = not con_m
+		if q in ["damian", "todo"]:
+			var dm := _damian(Vector3(-0.5, 0.85, 1.2), "0", "hacha")
+			dm.objetivo = Vector3(-0.5, 0.8, -6.0)
+			dm._poner(GwDamian.S.INVESTIGA)
+		else:
+			gw.damian.descansar(9999.0)
+		for i in 60:
+			await get_tree().process_frame
+		var t0 := Time.get_ticks_usec()
+		for i in 400:
+			await get_tree().process_frame
+		print("ES coste %s: %.2f ms por fotograma" % [q, (Time.get_ticks_usec() - t0) / 400000.0])
