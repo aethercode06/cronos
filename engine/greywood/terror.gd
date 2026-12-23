@@ -394,7 +394,7 @@ func _calmo() -> bool:
 		return true
 	if juego.madre and juego.madre.suelta and juego.madre.caza != GwMadre.C.FUERA:
 		return true
-	return juego.partida != null and (juego.partida.preso or juego.partida.poseido.activo or juego.partida.ritual.estado >= 1 or juego.partida.climax.encierro)
+	return juego.partida != null and (juego.partida.preso or juego.partida.relato.ocupado())
 func _lista() -> Array:
 	# lo que hace dudar primero; lo que ya no tiene explicación, después
 	var l := ["pasos", "mecedora", "grifo", "puerta_detras", "nana"]
@@ -919,8 +919,7 @@ func _munecas_tick(delta: float, cam: Camera3D) -> void:
 				m["ve"] = 0.0
 				_t_vista = _t
 				if juego.partida and not juego.partida.explorar:
-					juego.partida.campanilla.suena(cam.global_position - Vector3(0, 1.5, 0))
-					if juego.partida.campanilla.donde != "mesa" and juego.damian:
+					if juego.damian:
 						juego.damian.llamar(cam.global_position - Vector3(0, 1.5, 0))
 					juego.partida.consejo("munecas", "La muñeca te miraba. Ella ve por sus ojos, y él ya viene. Gíralas contra la pared.")
 		if _visible(p, cam):

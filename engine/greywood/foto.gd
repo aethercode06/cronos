@@ -61,9 +61,6 @@ func _visible_en_camara(p: Vector3, lejos: float) -> bool:
 func quien_hay() -> Array:
 	if juego.madre and juego.madre.visible:
 		return []             # ya se la ve sin foto
-	var si: GwSilla = partida.silla
-	if si and si.fuera() and _visible_en_camara(si.sitio() + Vector3(0, 1.3, 0), 11.0):
-		return [si.detras(), "silla"]
 	var en: GwEntidad = juego.entidad
 	if en and en.estado in [GwEntidad.E.VIENE, GwEntidad.E.AQUI, GwEntidad.E.SE_VA] and _visible_en_camara(en.p + Vector3(0, 1.4, 0), 12.0):
 		return [en.p, "ella"]
@@ -290,7 +287,7 @@ func _mano_ui() -> void:
 	m.add_child(_mano_borra)
 
 func tiene_foto() -> bool:
-	return partida.recuerda and not partida.explorar and not partida.aparte()
+	return false
 
 func mirar_mano(si: bool) -> void:
 	_mano.visible = si and tiene_foto()

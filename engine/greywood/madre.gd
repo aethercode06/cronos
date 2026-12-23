@@ -27,6 +27,7 @@ var _rng := RandomNumberGenerator.new()
 enum C { FUERA, AVISO, VIENE, ATACA, HUYE, QUIETA, ESPALDA, CAMA, TECHO, ESCALERA, BUSCA, SE_VA, VAGA }
 const LLEGA := 1.45
 const CERO := Vector3.ZERO
+const CENTRO_SELLO := Vector3(-0.5, -8.0, -36.6)
 var partida: GwPartida
 var mata: GwMadreMata
 var suelta := false
@@ -815,23 +816,23 @@ func _suelo(p: Vector3) -> float:
 
 func _cazar(delta: float, sala: String) -> void:
 	var pl: AetherPlayerFP = juego.player
-	if (juego.historia and juego.historia.panel.visible) or (partida and (partida.preso or partida.inventos and partida.inventos.viendo or partida.poseido.activo)):
+	if (juego.historia and juego.historia.panel.visible) or (partida and (partida.preso or partida.inventos and partida.inventos.viendo)):
 		return
 	t_caza += delta
 	_t_total = _t_total + delta if caza != C.FUERA else 0.0
 	var dif: float = float(partida.d()["madre"]) if partida else 1.0
 	# cada atadura que sigue entera la hace más fuerte
-	var enteras: int = 5 - partida.ataduras() if partida else 2
+	var enteras: int = 2
 	var pj := pl.global_position
 	var esc: bool = not juego.historia.escondido.is_empty()
 	match caza:
 		C.QUIETA:
 			if clavada > 0.0:
 				clavada -= delta
-				var c := GwRitual.CENTRO
+				var c := CENTRO_SELLO
 				global_position = global_position.lerp(Vector3(c.x, global_position.y, c.z), minf(1.0, delta * 2.0))
 				if clavada <= 0.0:
-					partida.ritual.se_suelta()
+					partida.relato.se_suelta()
 		C.VAGA:
 			_vaga_tick(delta, esc)
 		C.FUERA:
@@ -1437,7 +1438,7 @@ func _escalera_tick(delta: float, esc: bool) -> void:
 	var dir := float(_es["dir"])
 	var vaga: bool = _es.get("vaga", false)
 	if t_caza > (60.0 if vaga else 22.0) or not vaga and juego._donde(pj).begins_with("Fuera"):
-		_se_va(float(partida.d()["madre"]), 5 - partida.ataduras())
+		_se_va(float(partida.d()["madre"]), 2)
 		return
 	if not _es["en"]:
 		var ini: Vector3 = juego.damian.punto(k, s)
@@ -1449,7 +1450,7 @@ func _escalera_tick(delta: float, esc: bool) -> void:
 			_es["de"] = global_position
 			_es["t"] = 0.0
 		elif t_caza > (45.0 if vaga else 8.0):
-			_se_va(float(partida.d()["madre"]), 5 - partida.ataduras())
+			_se_va(float(partida.d()["madre"]), 2)
 		return
 	if not esc and not mansa and _d2(pj) < LLEGA and absf(pj.y - global_position.y) < 1.2 and _libre(global_position + Vector3(0, 0.9, 0), pl.camera.global_position):
 		if partida.llama_cerca(pj, 2.2):
@@ -1553,7 +1554,7 @@ func _busca_tick(delta: float, esc: bool) -> void:
 					model.haz("quieta2", 0.4)
 			elif t_caza > 9.0:
 				_poner(C.FUERA)
-				t_proxima = _descanso(float(partida.d()["madre"]), 5 - partida.ataduras())
+				t_proxima = _descanso(float(partida.d()["madre"]), 2)
 		1, 2:
 			var k := smoothstep(0.0, 0.5, t_caza)
 			global_position = (_bu["de"] as Vector3).lerp(Vector3(p.x, global_position.y, p.z), k)
@@ -1564,7 +1565,7 @@ func _busca_tick(delta: float, esc: bool) -> void:
 				ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0) - f * 0.3, 2.0, 8.0, 0.7)
 				partida.vibrar(80, 0.5)
 			if t_caza > (6.6 if _bu["cerca"] else 5.2):
-				_se_va(float(partida.d()["madre"]), 5 - partida.ataduras())
+				_se_va(float(partida.d()["madre"]), 2)
 
 func _cabe_de_pie(p: Vector3) -> bool:
 	return _libre(p + Vector3(0, 0.9, 0), p + Vector3(0, 1.85, 0)) and GwMadreApoyo.separa(get_world_3d().direct_space_state, p, 0.16, [1.55]) == CERO
@@ -1615,7 +1616,7 @@ func _salir() -> bool:
 	var pj: Vector3 = juego.player.global_position
 	_planta = juego.damian._planta_de(pj.y) if juego.damian else "0"
 	if final_:
-		var c := GwRitual.CENTRO
+		var c := CENTRO_SELLO
 		var d := Vector3(c.x - pj.x, 0, c.z - pj.z)
 		d = d.normalized() if d.length() > 0.5 else Vector3.FORWARD
 		for giro in [0.0, 0.7, -0.7, 1.4, -1.4]:

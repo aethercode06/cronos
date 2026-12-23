@@ -246,8 +246,6 @@ func buscar(cam: Camera3D) -> Dictionary:
 
 func texto(obj: Dictionary) -> String:
 	var d: Dictionary = obj["d"]
-	if d.get("tuerca", false):
-		return "DESMONTAR EL CIERRE"
 	if String(d["k"]) == "secreta":
 		return "CERRAR" if d["abierta"] else "EMPUJAR"
 	return "CERRAR" if d["abierta"] else "ABRIR"
@@ -272,13 +270,9 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)
 		juego.aviso("Cerrada con llave. El hombre lleva un manojo colgado del cinto.")
 		return
-	if d.get("tuerca", false):
-		if juego.partida and juego.partida.noche.activa:
-			juego.partida.noche.desmontar(d)
-		return
 	if d.get("atrancada", false):
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -2.0, 12.0, 0.7)
-		juego.aviso("No cede. No es la cerradura: es como empujar una pared." if String(d["id"]) == "0:-0.5:9" else "No cede. Algo la sujeta desde el otro lado.")
+		juego.aviso(String(d.get("por", "No cede. Algo la sujeta desde el otro lado.")))
 		return
 	if d.has("bloqueo"):
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.9)
@@ -295,12 +289,6 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 				ok = false
 			if c.has("marca") and not juego.historia.marcado(String(c["marca"])):
 				ok = false
-			# hasta que Evan recuerda a Inés, algo la sujeta desde dentro
-			if ok and c.has("memoria") and juego.get("partida") != null and not juego.partida.recuerda and not juego.partida.prueba:
-				ZarekSonido.en(self, "cadenas", centro(d) + Vector3(2.0, 0, 2.0), -2.0, 14.0, 0.7)
-				ZarekSonido.en(self, "madre_gime", centro(d) + Vector3(2.0, 0, 2.0), -4.0, 14.0, 0.7)
-				juego.aviso("La llave entra, pero algo la empuja hacia fuera, despacio, desde el otro lado. Todavía no. Antes tengo que saber quién dormía en el cuarto de la vela.")
-				return
 			if not ok:
 				ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)
 				juego.aviso(String(c.get("texto", "Está cerrada.")))

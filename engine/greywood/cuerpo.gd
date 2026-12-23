@@ -232,4 +232,4 @@ func _paso(ruido: float) -> void:
 	if sup in ["madera", "escalera", "alfombra"] and not pl.crouching and randf() < (0.16 if pl.running else 0.07):
 		ZarekSonido.en(juego, "crujido", pp + Vector3(0, 0.1, 0), -10.0 if pl.running else -15.0, 12.0, randf_range(0.85, 1.1))
 		if juego.get("damian") != null:
-			juego.damian.oir(pp, 7.0 * juego.partida.victimas.sigilo() if juego.partida and juego.partida.victimas else 7.0)
+			juego.damian.oir(pp, 7.0)

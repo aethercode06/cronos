@@ -59,8 +59,6 @@ static func hueco(p: Vector3) -> bool:
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
-	if not GwPartida.VIEJA:
-		return
 	var lu: GwLugares = partida.lugares
 	lu._apagar(lu._pon("zarek/muebles/wooden_table_02", BANCO, PI, 0.84, self, true), Color(0.5, 0.48, 0.45))
 	lu._pon("greywood/hogar/panel_herramientas", BANCO + Vector3(0, 1.15, 0.38), PI, 0.0, self)
@@ -209,7 +207,6 @@ func abrir() -> void:
 	if abierto:
 		return
 	abierto = true
-	partida.abrir_herencia()
 	descubrir()
 	juego.player.pies_quietos = true
 	juego.player.frozen = true
@@ -489,7 +486,7 @@ func _asalto_tick(delta: float, dm: GwDamian, den: bool) -> void:
 			ZarekSonido.en(juego, "damian_olfatea", c, 4.0, 16.0)
 			juego.aviso("Se ha parado al otro lado de la puerta."))
 		return
-	if sospecha >= 100.0 and not dm.estado in [GwDamian.S.FUERA, GwDamian.S.CIEGO, GwDamian.S.PERSIGUE] and not partida.climax.encierro and partida.climax.fase == GwClimax.F.NADA:
+	if sospecha >= 100.0 and not dm.estado in [GwDamian.S.FUERA, GwDamian.S.CIEGO, GwDamian.S.PERSIGUE]:
 		_asaltando = true
 		asaltos += 1
 		_t_asalto = 0.0

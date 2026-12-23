@@ -88,16 +88,12 @@ func montar() -> void:
 		(ob["nodo"] as Node3D).visible = false
 	h.objetos.clear()
 	h.puntos.clear()
-	h.ver_chistes(false)
 	h.escondites.append({"t": "Detrás de los bidones", "s": "", "pos": Vector3(6.55, -2.6, -1.9), "tipo": "agachado", "ext": false})
 	h.escondites.append({"t": "Bajo la mesa", "s": "", "pos": Vector3(8.4, 0.8, 5.6), "tipo": "cama", "ext": false})
 	if juego.get("_figura") != null and juego._figura:
 		juego._figura.visible = false
 		juego._luz_figura.visible = false
 		juego._t_figura = 99999.0
-	partida.noche._mostrar(false)
-	if partida.campanilla.n:
-		partida.campanilla.n.visible = false
 	juego._t_bienvenida = 0.0
 	# las puertas: la principal, encadenada; el cuarto de la madre, cerrado; el taller, con su llave
 	_cierra(PUERTA, {"cadena": true})
@@ -220,6 +216,58 @@ func _a(f: int) -> void:
 ## Con las manos puestas en algo (la sierra, un gesto) o pasando por un hueco.
 func ocupado() -> bool:
 	return activa and (corte.abierto or gesto.abierto or paso.yendo)
+
+## Lo que mueve a Evan de principio a fin. Al encontrarla, cambia lo que falta, no el porqué.
+func motivo() -> String:
+	return "Encontrar a mi hermana y salir vivos de aquí"
+
+const NOMBRE_PARTE := {1: "El armario", 5: "Tomás", 10: "Nora"}
+static func donde(f: Variant) -> String:
+	var n := "El armario"
+	for k in NOMBRE_PARTE:
+		if int(f) >= k:
+			n = NOMBRE_PARTE[k]
+	return n
+
+## Lo ya hecho, para la página de la misión.
+func hecho_ya() -> Array:
+	var r := []
+	for x in [["mesa", "Mi linterna y mi radio"], ["tomas", "He encontrado a Tomás"], ["rota", "Dos eslabones, y medio"], ["nora", "He encontrado a Nora"], ["hoja", "Tengo la hoja que llevaba"]]:
+		if hechos.has(x[0]):
+			r.append(x[1])
+	return r
+
+func los_cinco() -> Array:
+	var gris := Color(0.4, 0.3, 0.2)
+	var rojo := Color(0.55, 0.1, 0.07)
+	return [
+		["Inés", "Mi hermana. Tiene su radio. Me llama." if tiene_radio else "Mi hermana. Dijo que volvía por mí.", gris],
+		["Tomás", "En el taller del sótano. No llegó a abrir la puerta." if hechos.has("tomas") else "Estaba con la cadena de la puerta.", rojo if hechos.has("tomas") else gris],
+		["Nora", "En el bosque. Iba dejando el camino marcado." if hechos.has("nora") else ("Salió a por ayuda." if fase >= F.ROTA else "No sé dónde está."), rojo if hechos.has("nora") else gris],
+		["Abel", "No sé dónde está.", gris],
+		["Yo", "Me duele la cabeza. Tengo hambre.", gris]]
+
+func sabe_de(sitio: String) -> bool:
+	return sitio == "pozo" and fase >= F.VUELTA or sitio in ["cabaña", "árbol caído"] and hechos.has("torre")
+
+func meta_fuera() -> Vector2:
+	match fase:
+		F.BOSQUE:
+			return Vector2(23, -45) if not hechos.has("torre") else Vector2(nora_p.x, nora_p.z)
+		F.VUELTA:
+			return Vector2(6, -12)
+		F.POZO:
+			return Vector2(-39, -25) if int(partida.inventos.llevo["cuerda"]) > 0 or hechos.has("cuerda_pozo") else Vector2(66, -47)
+	return Vector2.INF
+
+## La madre te ha tocado y has despertado en otra parte: todo sigue, ella lejos.
+func tras_ella() -> void:
+	recolocar()
+	juego.aviso("Estoy de pie, en otro sitio. Me duele el pecho donde me ha puesto la mano.")
+
+## (madre.gd) Se ha soltado de donde la tenían.
+func se_suelta() -> void:
+	pass
 
 func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])

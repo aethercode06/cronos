@@ -3,14 +3,10 @@ class_name GwPartida
 ## Lo que convierte la casa en un juego: el menú (continuar, nueva partida, dificultad, explorar), los capítulos y el
 ## objetivo de cada momento, la salud, la sangre que Damian sigue, las vendas, la respiración en los escondites, la
 ## captura (despiertas atado en el taller), la derrota, el guardado solo, la cámara de Abel, la pausa y los finales.
-## La historia va por noches: la primera es la de Tomás (noche.gd); la cuarta, la de Evan, es todo lo demás. El hambre
-## (hambre.gd), la campanilla (campanilla.gd), las fotos (foto.gd), la silla vacía (silla.gd), las ataduras (rito.gd,
-## poseido.gd), el recuerdo de Inés (memoria.gd), el sello (ritual.gd) y los finales (climax.gd) cuelgan de aquí.
+## La historia (relato.gd) cuelga de aquí: menús, salud, sangre, captura, guardado, luz contra la madre, finales.
 
 signal cambio_capitulo(n: int)
 
-## La historia anterior a «El armario» (el trato, las ataduras, la cena servida): apagada, no se levanta nada de ella.
-static var VIEJA := false
 const CLAVE := "gw_partida"
 const CLAVE_FINALES := "gw_finales"
 const CLAVE_CONSEJOS := "gw_consejos"
@@ -23,14 +19,11 @@ const DIF := [
 	{"n": "PESADILLA", "txt": "Casi sin vendas. Si caes, no hay segunda oportunidad.", "dano": 1.6, "capturas": 0, "ve": 1.3, "olvida": 6.5, "vendas": 0.08, "aire": 6.5, "revisa": 1.7, "madre": 1.3},
 ]
 
-const CAPITULOS := ["", "LA CUARTA NOCHE", "LA CASA", "EL HIJO", "LA FAMILIA", "EL CUARTO DE LA VELA", "INÉS", "BAJO LA CASA", "AZMORETH", "LAS CUATRO"]
-
 const FINALES := {
-	"descanso": ["EL DESCANSO", "Fuera era de día. Un día cualquiera, con pájaros.\n\nEvan se sentó en los escalones del porche y se ató los zapatos despacio, como le había enseñado ella: una vuelta, otra vuelta, y el lazo.\n\nEn su casa hay un cuarto. Ya sabe de quién es. No ha tocado nada.\n\nLa casa de los Greywood sigue en pie. La mesa sigue puesta. No se oye nada. A veces, si el viento viene del bosque, una campanilla. Una sola vez."],
-	"cambio": ["EL CAMBIO", "Damian acudió enseguida, como siempre.\n\nEvan le sirvió. Le puso bien la servilleta. Le dijo que lo había hecho muy bien.\n\nAhora la luz de esa ventana se ve desde más lejos. La próxima vez que llueva, alguien la verá entre los árboles y dirá: mirad, hay una casa."],
-	"tumba": ["LA TUMBA", "Damian leyó las dos fechas con el dedo, como leen los niños. Las volvió a leer. Luego se tumbó, se puso de lado y encogió las rodillas.\n\nEn la casa, una campanilla suena y suena, y no va nadie.\n\nElla tiene hambre, y no tiene manos. El sello no la deja salir. Pero en el pueblo dicen que por las noches, si pasas cerca, una mujer muy amable te pregunta desde la ventana si has cenado."],
-	"cien": ["CIEN", "Arrancaste sin encender los faros. Llegaste a casa. Echaste la llave, y luego una silla contra la puerta.\n\nTe despiertas a las cuatro en punto, en tu cama, boca arriba.\n\nLa silla está en su sitio, arrimada a la mesa. Hay un plato servido.\n\nLa puerta de la calle está abierta. Cien. Ya puede salir."],
-	"secreto": ["LA SEXTA SILLA", "En la foto de aquella noche no había nadie detrás de la cámara. Eso ya lo sabías.\n\nLa sostenías tú. Por eso no sales.\n\nLos has visto cenar. Los has visto volver, uno por uno, y has vuelto tú también, noche tras noche, a mirar. Ella nunca te ha perseguido. Te ha dejado la puerta abierta.\n\nTu plato está caliente. Siéntate."],
+	"amanecer": ["EL AMANECER", "El coche patrulla huele a café. Fuera ya es de día.\n\nEl agente ha escrito los cuatro nombres. Al llegar al de Inés ha levantado el bolígrafo y ha esperado.\n\n—Una última pregunta. Es pura rutina. ¿Qué comió usted esta noche?\n\nEvan mira por la ventanilla. Detrás de los árboles todavía sube humo.\n\n—Nada —dice.\n\nY es verdad."],
+	"cena": ["LA CENA", "El coche patrulla huele a café. Fuera ya es de día.\n\nEl agente ha escrito los cuatro nombres.\n\n—Una última pregunta. Es pura rutina. ¿Qué comió usted esta noche?\n\nEvan piensa en una olla roja. Estaba tibia. Sabía mejor que la noche antes. Repitió.\n\nEl agente espera con el bolígrafo en alto.\n\n—Lo que trajimos de casa —dice Evan.\n\nY se da cuenta de que tiene hambre."],
+	"huida": ["LA HUIDA", "La puerta se abrió y fuera había lo de siempre: aire, grava, el coche. No miraste atrás.\n\nTres semanas después te despiertas de pie, en tu cocina, a las cuatro en punto. La nevera está abierta. Estás masticando.\n\nEn la encimera está la radio. Hace días que no tiene pilas.\n\nTres toques. Silencio. Tres toques."],
+	"sello": ["EL SELLO", "La casa de los Varne sigue en pie. Algunas noches hay luz en una ventana.\n\nEn el comedor, la mesa está puesta para cinco, y alguien ha escrito una carta con una letra muy cuidada. Habla de una herencia, de una casa en el bosque, y de unas llaves.\n\nEl sobre lleva el nombre de alguien que todavía no sabe que tiene familia."],
 }
 
 var juego: Node3D
@@ -45,7 +38,7 @@ var sangrando := false
 var capturas := 0
 var tiempo := 0.0
 var usos := {}               # escondite -> veces que Evan lo ha usado con Damian cerca
-var recuerda := false         # Evan ya sabe quién es Inés
+var recuerda := false         # la madre ya ha salido de su cuarto
 var fin := ""                # el final que se está viendo
 var preso := false
 var cuerda := 0.0
@@ -56,17 +49,9 @@ var aire := 1.0
 var _ahogo := false
 var vibracion := true
 var rastro: Array = []       # gotas de sangre: {p, t, lv}
-var memoria: GwMemoria
-var ritual: GwRitual
 var foto: GwFoto
-var silla: GwSilla
-var hambre: GwHambre
-var campanilla: GwCampanilla
-var poseido: GwPoseido
-var noche: GwNoche
 var relato: GwRelato       # la historia del juego (relato.gd)
 var actor := "EVAN"
-var herencia := {}           # lo que dejó la noche de Tomás
 var muertes_ella := 0
 var sordo := false           # no se oye nada
 var oye := 1.0               # cuánto se oye (el rito del oído lo va bajando)
@@ -86,12 +71,10 @@ var inventos: GwInventos
 var lugares: GwLugares
 var acecho: GwAcecho
 var refugio: GwRefugio
-var victimas: GwVictimas
 var bombillas := 4            # las del flash de la cámara: se gastan
 var _t_bombilla := 0.0
 var bloqueos: GwBloqueos
 var acertijos: GwAcertijos
-var climax: GwClimax
 var diario: GwDiario
 
 var _punto := {}             # último punto de guardado: {p, yaw}
@@ -140,15 +123,6 @@ func construir(j: Node3D) -> void:
 	_consejos = Array(Aether.save.get_value(CLAVE_CONSEJOS, []))
 	_botiquines_poner()
 	_ui()
-	memoria = GwMemoria.new()
-	memoria.name = "Memoria"
-	juego.add_child(memoria)
-	memoria.construir(juego, self)
-	herencia = GwNoche.herencia()
-	ritual = GwRitual.new()
-	ritual.name = "Ritual"
-	juego.add_child(ritual)
-	ritual.construir(juego, self)
 	armas = GwArmas.new()
 	armas.name = "Armas"
 	juego.add_child(armas)
@@ -165,10 +139,6 @@ func construir(j: Node3D) -> void:
 	acertijos = GwAcertijos.new()
 	add_child(acertijos)
 	acertijos.construir(juego, self)
-	climax = GwClimax.new()
-	climax.name = "Climax"
-	juego.add_child(climax)
-	climax.construir(juego, self)
 	inventos = GwInventos.new()
 	inventos.name = "Inventos"
 	juego.add_child(inventos)
@@ -185,38 +155,14 @@ func construir(j: Node3D) -> void:
 	refugio.name = "Refugio"
 	juego.add_child(refugio)
 	refugio.construir(juego, self)
-	campanilla = GwCampanilla.new()
-	campanilla.name = "Campanilla"
-	juego.add_child(campanilla)
-	campanilla.construir(juego, self)
-	hambre = GwHambre.new()
-	hambre.name = "Hambre"
-	juego.add_child(hambre)
-	hambre.construir(juego, self)
-	silla = GwSilla.new()
-	silla.name = "Silla"
-	juego.add_child(silla)
-	silla.construir(juego, self)
 	foto = GwFoto.new()
 	foto.name = "Foto"
 	juego.add_child(foto)
 	foto.construir(juego, self)
-	poseido = GwPoseido.new()
-	poseido.name = "Poseido"
-	juego.add_child(poseido)
-	poseido.construir(juego, self)
-	noche = GwNoche.new()
-	noche.name = "Noche"
-	juego.add_child(noche)
-	noche.construir(juego, self)
 	relato = GwRelato.new()
 	relato.name = "Relato"
 	juego.add_child(relato)
 	relato.construir(juego, self)
-	victimas = GwVictimas.new()
-	victimas.name = "Victimas"
-	juego.add_child(victimas)
-	victimas.construir(juego, self)
 	diario = GwDiario.new()
 	diario.name = "Diario"
 	add_child(diario)
@@ -228,23 +174,19 @@ func d() -> Dictionary:
 	return DIF[dif]
 
 ## ¿Se mueve el mundo? (Damian, la madre y los sustos no andan con un menú abierto)
-## Con la primera noche o con la historia nueva, lo de antes no existe.
 func aparte() -> bool:
-	return noche != null and noche.activa or relato != null and relato.activa
+	return relato != null and relato.activa
 
 func activa() -> bool:
 	return jugando and fin == "" and not foto.escena and not matando
 
 # ================================================================================================== capítulos
+## Cada parte de la historia (relato.gd): lo que cuelga de aquí se entera.
 func capitulo(n: int) -> void:
-	if n <= cap or explorar or aparte():
+	if n <= cap or explorar:
 		return
 	cap = n
-	titulo("CAPÍTULO %d" % n, CAPITULOS[n])
-	if not prueba:
-		ZarekSonido.en(juego, "gw_tension", juego.player.camera.global_position, -8.0, 30.0, 0.8)
 	cambio_capitulo.emit(n)
-	guardar()
 
 func titulo(arriba: String, abajo: String) -> void:
 	_lbl_cap.text = arriba
@@ -263,62 +205,18 @@ func paso() -> String:
 		return "preso"
 	if relato.activa:
 		return "r0%d" % relato.fase
-	if noche.activa:
-		return "n0%d" % noche.fase
-	if climax.paso() != "":
-		return climax.paso()
-	if not _entro:
-		return "entrar" if h.tiene("cámara de Abel") else "coche"
-	if not recuerda:
-		if h.tiene("llave del cuarto"):
-			return "cuarto"
-		if h.tiene("llave de la torre"):
-			if h.marcas.get("revelado", false):
-				return "reloj_foto"
-			if h.marcas.get("fusibles", false):
-				return "revelar"
-			if h.marcas.get("torre_vista", false):
-				return "fusibles"
-			return "torre"
-		if h.tiene("llave del padre"):
-			return "caja" if "documentos del padre" in h.leidas else "despacho"
-		if "retrato" in h.leidas:
-			return "reloj"
-		return "retrato" if h.marcas.get("puerta_vista", false) else "buscar"
-	if ritual.estado >= 1:
-		return "fuego" if ritual.estado == 5 else "sello"
-	if poseido.activo and (not h.marcado("elemento1") or not h.marcado("elemento2")):
-		return "poseido"
-	if not h.marcado("elemento1") and not h.tiene("colgante de la madre"):
-		if h.tiene("llave de la contención"):
-			return "contencion"
-		if h.tiene("llave oxidada"):
-			return "cerrada"
-		return "cuarto_damian" if h.tiene("llave del candado") else ("mascaras" if h.marcas.get("mascaras_vistas", false) else "taller")
-	if not h.marcado("registros"):
-		if h.tiene("llave del archivo"):
-			return "cajon"
-		return "nana" if h.marcas.get("archivo_visto", false) else "registros"
-	if not h.tiene("cámara de Abel"):
-		return "camara"
-	if juego.player.global_position.y > -5.0:
-		return "bajar"
-	if not poseido.rito.roto and not h.marcado("elemento1"):
-		return "cuerpo"
-	if not h.marcado("elemento1"):
-		return "ofrenda"
-	return "sello" if h.marcado("elemento2") else "nombre"
+	return ""
 
 func objetivo() -> String:
 	if sin_nombres:
 		return ""
-	return ritual.objetivo() if ritual.estado >= 1 and ritual.estado < 10 else diario.frase(paso())
+	return diario.frase(paso())
 
 func _revisar() -> void:
 	var h: GwHistoria = juego.historia
 	if h == null or explorar:
 		return
-	if aparte():
+	if true:
 		diario.revisar(paso(), 0.3)
 		var o2 := objetivo()
 		if o2 != _obj:
@@ -326,26 +224,6 @@ func _revisar() -> void:
 			_lbl_obj.text = o2
 			_t_obj = 11.0
 		return
-	var dentro: bool = juego._dentro and not juego.lbl_sala.text.begins_with("Porche") and not GwLugares.es(juego.lbl_sala.text)
-	if cap == 0:
-		capitulo(1)
-	if dentro and not _entro:
-		_entro = true
-		capitulo(2)
-	if cap < 3 and _entro and (h.tiene("llave del padre") or (juego.damian and juego.damian.estado == GwDamian.S.PERSIGUE)):
-		capitulo(3)
-	if cap < 4 and cap >= 2 and ("documentos del padre" in h.leidas or "bocetos" in h.leidas or "diario de la madre" in h.leidas):
-		capitulo(4)
-	if cap < 5 and cap >= 2 and h.tiene("llave del cuarto"):
-		capitulo(5)
-	if cap < 7 and recuerda and juego.player.global_position.y < -6.0:
-		capitulo(7)
-	diario.revisar(paso(), 0.3)
-	var o := objetivo()
-	if o != _obj:
-		_obj = o
-		_lbl_obj.text = o
-		_t_obj = 11.0
 
 # ================================================================================================== golpes y salud
 func danar(k: float, causa: String) -> void:
@@ -373,7 +251,7 @@ func danar(k: float, causa: String) -> void:
 	if salud > 0.0:
 		return
 	salud = 0.0
-	if causa == "damian" and not preso and climax.fase == GwClimax.F.NADA and capturas < int(d()["capturas"]) + (1 if aparte() else 0):
+	if causa == "damian" and not preso and capturas < int(d()["capturas"]) + 1:
 		capturar()
 	else:
 		derrota(causa)
@@ -392,7 +270,7 @@ func _curar_tick(delta: float) -> void:
 		_curando = -1.0
 		vendas -= 1
 		sangrando = false
-		salud = minf(100.0, salud + 45.0 * (1.4 if victimas.hecho("ines") else 1.0))
+		salud = minf(100.0, salud + 45.0)
 		ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position, -8.0, 5.0, 1.1)
 		juego.aviso("Aprietas la venda. Ya no sangra.")
 
@@ -706,51 +584,15 @@ func la_toca() -> void:
 	juego.madre.calmar([75.0, 60.0, 48.0, 48.0][dif])
 	if juego.damian and juego.damian.estado != GwDamian.S.DORMIDO:
 		juego.damian.descansar(18.0)
-	var en_sello := ritual.estado >= 1 and ritual.estado < 9
 	await get_tree().create_timer(0.05 if prueba else 1.8).timeout
-	if en_sello:
-		_colocar({"p": [-0.5, -7.95, -27.6], "yaw": 0.0})
-		ritual.reiniciar()
-	else:
-		_colocar(_seguro if not _seguro.is_empty() else _punto)
-	hambre.h = minf(100.0, hambre.h + 12.0)
-	_casa_cambia()
+	_colocar(_seguro if not _seguro.is_empty() else _punto)
+	relato.tras_ella()
 	oye = 1.0
 	pl.frozen = false
 	create_tween().tween_property(_negro, "color:a", 0.0, 2.2)
 
-## Lo que encuentras distinto después de que te haya tocado.
-func _casa_cambia() -> void:
-	var pl: AetherPlayerFP = juego.player
-	var p := pl.global_position
-	var n := muertes_ella - 1
-	var q := silla.hueco(1.8, 4.0)
-	if q == Vector3.INF:
-		q = p - pl.global_transform.basis.z * 2.2
-	silla.poner(q, p)
-	var txt := "Estás de pie en un sitio con luz. Te duele el pecho. La silla no estaba ahí."
-	match n % 4:
-		1:
-			# todas las puertas de esta planta, abiertas
-			for x in juego.puertas.puertas:
-				if absf(juego.puertas.centro(x).y - p.y - 1.1) < 1.0 and not x["abierta"] and ((x["cerrojo"] as Dictionary).is_empty() or bool(x.get("libre", false))) and not x.has("bloqueo") and not x.get("atrancada", false) and String(x["k"]) != "secreta":
-					juego.puertas.abrir(x, true)
-			txt = "Otra vez de pie. Todas las puertas de la planta están abiertas. Tú las cerraste."
-		2:
-			if juego.elec.corriente:
-				juego.elec.pulsar_general()
-			txt = "Otra vez. No hay luz en toda la casa. En el espejo de la oscuridad alguien respira a la vez que tú."
-		3:
-			if bombillas > 1:
-				bombillas -= 1
-			txt = "Otra vez. Te falta algo del bolsillo. Y tienes los zapatos bien atados, con un lazo que no es el tuyo."
-	juego.aviso(txt)
-
 func derrota(causa: String) -> void:
 	if fin != "":
-		return
-	if noche.activa and noche.puede_seguir():
-		noche.acabar("atrapado" if hambre.comido < 3 else "mesa")
 		return
 	jugando = false
 	preso = false
@@ -792,10 +634,6 @@ func _reintentar() -> void:
 		juego.madre.calmar(45.0)
 	if juego.damian:
 		juego.damian.descansar(35.0)
-	ritual.reiniciar()
-	climax.reiniciar()
-	if noche.activa:
-		noche.reintentar()
 	if relato.activa:
 		relato.recolocar()
 	jugando = true
@@ -835,50 +673,9 @@ func final(id: String) -> void:
 	tw.tween_callback(func():
 		var f: Array = FINALES[id]
 		var m := int(tiempo / 60.0)
-		_menu_nuevo(String(f[0]), String(f[1]) + _coda(id), "Tiempo %d:%02d · te capturó %d %s · recuerdos %d de %d · finales %d de %d" % [m, int(tiempo) % 60, capturas,
-			"vez" if capturas == 1 else "veces", juego.registro.encontrados.size() if juego.registro else 0, GwRegistro.RECUERDOS.size(), vistos.size(), FINALES.size()])
+		_menu_nuevo(String(f[0]), String(f[1]), "Tiempo %d:%02d · te atrapó %d %s · finales %d de %d" % [m, int(tiempo) % 60, capturas, "vez" if capturas == 1 else "veces", vistos.size(), FINALES.size()])
 		_boton("JUGAR OTRA VEZ", func(): get_tree().paused = false; get_tree().reload_current_scene())
 		_boton("SALIR AL TÍTULO", _al_titulo))
-
-## Qué ha pesado en este final: que se entienda por qué ha salido.
-func _coda(id: String) -> String:
-	if id in ["secreto"]:
-		return ""
-	var t := "\n\nAlmas: %d de cien. Ataduras rotas: %d de cinco." % [almas() if id != "cien" else 100, ataduras()]
-	if id == "cambio":
-		var por := []
-		if ataduras() < 5:
-			por.append("quedaba algo atado a ella")
-		if not hambre.perdonado():
-			por.append("cenaste con ellos")
-		t += " El fuego no bastó: " + " y ".join(PackedStringArray(por)) + "."
-	return t
-
-## Las cinco ataduras: el oído (Tomás), la vista (Nora) y la memoria (Abel) las rompieron ellos si se les encuentra y
-## descansan; la voluntad, Inés; el cuerpo, Evan.
-func lista_ataduras() -> Array:
-	return []
-
-func ataduras() -> int:
-	return lista_ataduras().filter(func(x): return x[2]).size()
-
-## Las que tiene: la 96 es Inés. Cada amigo que no descansa es una más.
-func cuenta_almas() -> String:
-	var l := ["96, sin nombre." if not recuerda else "96: Inés."]
-	if String(herencia.get("fin", "libre")) != "libre":
-		l.append("97: Tomás.")
-	for x in [["nora", "Nora"], ["abel", "Abel"]]:
-		l.append(("El de %s está tachado." % x[1]) if victimas.hecho(x[0]) else "%s." % x[1])
-	return " ".join(PackedStringArray(l))
-
-func almas() -> int:
-	var n := 96
-	if String(herencia.get("fin", "libre")) != "libre":
-		n += 1
-	for id in ["nora", "abel"]:
-		if not victimas.hecho(id):
-			n += 1
-	return n
 
 # ================================================================================================== ella: avisos, luz y fuego
 func cerca_de_ella() -> float:
@@ -903,7 +700,7 @@ func a_salvo_de_ella() -> bool:
 
 func _ella_tick(delta: float) -> void:
 	var obj := ella_cerca
-	if juego.madre and not noche.activa:
+	if juego.madre:
 		obj = maxf(obj, juego.madre.cerca())
 	if juego.entidad and not aparte():
 		obj = maxf(obj, juego.entidad.cerca * 0.5)
@@ -1144,7 +941,6 @@ func aplicar(s: Dictionary) -> void:
 	diario.aplicar(s.get("diario", {}))
 	if juego.madre:
 		juego.madre.aplicar(s.get("ella", {}))
-	juego.historia.ver_chistes(String(s.get("noche", "evan")) != "tomas")
 	muertes_ella = int(s.get("muertes", 0))
 	_punto = s.get("punto", {})
 	_colocar(_punto)
@@ -1159,7 +955,7 @@ func _aliento_tick(delta: float) -> void:
 		_ahogo = false
 	conteniendo = quiere and not _ahogo
 	if conteniendo:
-		aire = maxf(0.0, aire - delta / (float(d()["aire"]) * victimas.aire()))
+		aire = maxf(0.0, aire - delta / float(d()["aire"]))
 		if aire <= 0.0:
 			_ahogo = true
 			conteniendo = false
@@ -1173,12 +969,12 @@ func _aliento_tick(delta: float) -> void:
 func flash() -> void:
 	if _t_flash > 0.0 or not juego.historia.tiene("cámara de Abel") or preso:
 		return
-	if not _flash_gratis():
-		if bombillas <= 0:
-			return
+	if bombillas <= 0:
+		return
+	if not prueba:
 		bombillas -= 1
 		consejo("bombillas", "La cámara gasta una bombilla cada vez. Guárdalas para cuando no quede otra.")
-	_t_flash = 5.0 if ritual.estado >= 1 else 9.0
+	_t_flash = 6.0
 	var tarda: float = juego.evan.mano.camara() if juego.evan else 0.0
 	if tarda > 0.0:
 		await get_tree().create_timer(tarda, false).timeout
@@ -1196,17 +992,12 @@ func flash() -> void:
 	if juego.madre:
 		if juego.madre.visible and _delante(juego.madre.global_position + Vector3(0, 1.4, 0), 9.0):
 			juego.madre.fogonazo()
-	ritual.fogonazo()
 	# lo que solo se ve con el flash
 	for pt in juego.historia.puntos:
 		if String(pt["t"]) == "Símbolos ocultos" and (pt["pos"] as Vector3).distance_to(cam.global_position) < 5.0 and not juego.historia.marcas.get("simbolos", false):
 			juego.historia._mirar("Símbolos ocultos", pt["pos"])
 	if dm:
 		dm.oir(cam.global_position, 5.0)
-
-## Lo que la historia pide con el flash (los símbolos ocultos, el sello) nunca se queda sin bombilla.
-func _flash_gratis() -> bool:
-	return prueba or ritual.estado >= 1 or climax.fase != GwClimax.F.NADA or juego.player.global_position.y < -5.5
 
 func _delante(p: Vector3, lejos: float) -> bool:
 	var cam: Camera3D = juego.player.camera
@@ -1243,29 +1034,14 @@ func buscar(cam: Camera3D) -> Dictionary:
 	var bs := 99.0
 	if bloqueos.mirando:
 		return {}
-	var lista := memoria.puntos() + ritual.puntos() + climax.puntos()
-	lista += acertijos.puntos()
-	if not explorar:
-		lista += armas.puntos() + trampas.puntos() + inventos.puntos() + acecho.puntos() + refugio.puntos() + victimas.puntos()
+	var lista: Array = acertijos.puntos() + lugares.puntos()
 	if relato.activa:
-		lista = relato.puntos() + relato.caza.puntos() + lugares.puntos() + armas.puntos() + trampas.puntos() + inventos.puntos() + acecho.puntos()
-	elif noche.activa:
-		# Tomás no sabe nada de lo demás: lo suyo, la mesa, el agua y la campanilla
-		lista = noche.puntos()
-		lista += hambre.puntos()
-		if noche.fase >= GwNoche.F.ROBAR:
-			lista += campanilla.puntos()
-	else:
-		lista += lugares.puntos()
-		if not explorar:
-			lista += hambre.puntos() + campanilla.puntos() + poseido.puntos() + _de_la_historia()
+		lista += relato.puntos() + relato.caza.puntos() + armas.puntos() + trampas.puntos() + inventos.puntos() + acecho.puntos() + refugio.puntos()
 	if sin_linterna and _linterna_mesa:
 		lista.append({"k": "linterna", "p": _linterna_mesa.global_position, "txt": "COGER LA LINTERNA", "r": 2.4})
 	for b in _botiquines:
 		if not b["hecho"] and not explorar:
 			lista.append({"k": "botiquin", "p": b["p"], "b": b, "txt": "ABRIR EL BOTIQUÍN", "r": 1.9})
-	if _entro and not explorar and not aparte() and juego.coches:
-		lista.append({"k": "coche", "p": Vector3(4.7, 1.2, 51.0), "txt": "MARCHARSE", "r": 2.3})
 	for pt in lista:
 		var s: float = juego.historia._puntua(o, f, pt["p"], float(pt.get("r", 2.0)), 0.72)
 		if s > 50.0:
@@ -1297,34 +1073,10 @@ func usar(o: Dictionary) -> void:
 				juego.evan.mano.toca(o["p"], 1.5)
 			ZarekSonido.en(juego, "armario", o["p"], -10.0, 8.0, 1.5)
 			_dar_venda("Un botiquín viejo. Queda un rollo de vendas limpio.")
-		"coche":
-			_preguntar_marcha()
 		"caza":
 			relato.caza.usar(o)
 		"relato", "ojo":
 			relato.usar(o)
-		"foto_cena":
-			memoria.usar(o)
-		"rito":
-			(o["rito"] as GwRito).empezar()
-		"comer", "beber":
-			hambre.usar(o)
-		"campanilla":
-			campanilla.coger()
-		"ultima_campanilla":
-			climax.ultima()
-		"prender":
-			ritual.prender()
-		"tarjeta", "papel_ines", "foto_tomas", "tubo":
-			noche.usar(o)
-		"tumba_damian":
-			_leer_tumba()
-		"tierra":
-			_echar_tierra()
-		"sexta":
-			_sentarse()
-		"ritual":
-			ritual.usar(o)
 		"abrir_cepo":
 			relato.caza.soltarse()
 		"lugar":
@@ -1333,8 +1085,6 @@ func usar(o: Dictionary) -> void:
 			acecho.usar(o)
 		"refugio":
 			refugio.usar(o)
-		"victima":
-			victimas.usar(o)
 		"revolver":
 			armas.mirar_revolver()
 		"pieza", "dibujo", "escena", "recoger", "gas", "bolsillos":
@@ -1344,116 +1094,10 @@ func usar(o: Dictionary) -> void:
 		"trampa_coger", "trampa_quitar", "lampara", "grifo", "cable", "radio":
 			trampas.usar(o)
 
-func _preguntar_marcha() -> void:
-	get_tree().paused = true
-	_menu_nuevo("¿Irte?", "El motor arrancaría. Podrías estar en casa antes de las cuatro." + ("\n\nInés se quedó para que pudieras hacer justo esto." if recuerda else "\n\nPero a las cuatro volverás a tener hambre."))
-	_boton("ARRANCAR", func(): get_tree().paused = false; _cerrar_menu(); final("cien"))
-	_boton("VOLVER A LA CASA", _seguir)
-
-# ---- la tumba de Damian y la sexta silla
-const TUMBA := Vector3(-52.6, 0.0, 12.4)
-var _t_tumba := -1.0
-func _de_la_historia() -> Array:
-	var r := []
-	if juego.player.global_position.distance_to(TUMBA) < 6.0:
-		if _t_tumba >= 9.0:
-			r.append({"k": "tierra", "p": TUMBA + Vector3(0, 0.3, 0.2), "r": 3.0, "peso": 0.3, "txt": "ECHAR LA TIERRA"})
-		elif _t_tumba < 0.0:
-			r.append({"k": "tumba_damian", "p": TUMBA + Vector3(0, 0.4, -0.5), "r": 2.4, "peso": 0.7, "txt": "LEER LA PIEDRA"})
-	if sexta_silla():
-		r.append({"k": "sexta", "p": Vector3(9.0, 1.45, 6.75), "r": 2.2, "peso": 0.5, "txt": "SENTARSE"})
-	return r
-
-func sexta_silla() -> bool:
-	return not aparte() and not climax.encierro and FINALES.keys().all(func(k): return k == "secreto" or k in finales_vistos())
-
-func _leer_tumba() -> void:
-	juego.historia.marcas["tumba"] = true
-	juego.historia.nota_extra("tumba", "Una tumba pequeña", "Es muy corta. De niño recién nacido.\n\nDAMIAN\n14 · 7 · 24\n14 · 7 · 24\n\nLas dos fechas son la misma.\n\nLa tierra está intacta: nunca llegaron a usarla. Él ronda a cincuenta pasos de aquí todas las noches y nunca ha pasado de los árboles. Nadie se lo ha enseñado.\n\nVendría si lo llamara su madre.")
-
-## La campanilla, tocada junto a su tumba.
-func acude_a_la_tumba() -> bool:
-	if _t_tumba >= 0.0 or juego.player.global_position.distance_to(TUMBA) > 7.5 or not juego.historia.marcas.get("tumba", false):
-		return false
-	_t_tumba = 0.0
-	var dm: GwDamian = juego.damian
-	climax._pon_damian(TUMBA + Vector3(6.5, 0.02, -6.0), 0.0, "walk")
-	if juego.madre:
-		juego.madre.calmar(9999.0)
-	if juego.ambiente:
-		juego.ambiente.callar(30.0)
-	return dm != null
-
-func _tumba_tick(delta: float) -> void:
-	if _t_tumba < 0.0:
-		return
-	var dm: GwDamian = juego.damian
-	var antes := _t_tumba
-	if _t_tumba < 1.0:
-		if climax._anda(TUMBA + Vector3(0.0, 0.02, 1.35), 1.35, delta):
-			_t_tumba = 1.0
-			juego.aviso("Viene despacio, sin el hacha en alto. No te mira. Mira la piedra.")
-		return
-	_t_tumba += delta
-	dm.rotation.y = lerp_angle(dm.rotation.y, 0.0, delta * 3.0)
-	if antes < 4.5 and _t_tumba >= 4.5:
-		ZarekSonido.en(juego, "damian_resp", dm.global_position + Vector3(0, 1.5, 0), 0.0, 20.0, 0.75)
-		juego.aviso("Pone el dedo en la primera fecha. Luego en la segunda. Otra vez en la primera.")
-	if antes < 8.0 and _t_tumba >= 8.0:
-		create_tween().tween_property(dm, "global_position", TUMBA + Vector3(0, 0.06, 0.9), 1.4)
-		dm._animar("acostarse")
-		ZarekSonido.en(juego, "impacto_tela", dm.global_position, 0.0, 20.0, 0.6)
-		juego.aviso("Se tumba. No cabe. Encoge las piernas y espera.")
-	if _t_tumba > 11.0 and juego.player.global_position.distance_to(TUMBA) > 13.0:
-		_t_tumba = -2.0
-		final("tumba")
-
-func _echar_tierra() -> void:
-	_t_tumba = -2.0
-	juego.player.pies_quietos = true
-	for i in 4:
-		get_tree().create_timer(i * 0.9, false).timeout.connect(func(): ZarekSonido.en(juego, "impacto_tela", TUMBA, 0.0, 20.0, 0.5))
-	juego.aviso("Damian cierra los ojos por dentro de la máscara. Se le oye respirar. Luego no se le oye.")
-	get_tree().create_timer(0.1 if prueba else 4.6, false).timeout.connect(func():
-		juego.player.pies_quietos = false
-		final("tumba"))
-
-func _sentarse() -> void:
-	juego.aviso("La tarjeta no tiene nombre. Tiene un espejo pequeño.")
-	juego.player.pies_quietos = true
-	get_tree().create_timer(0.1 if prueba else 3.5, false).timeout.connect(func():
-		juego.player.pies_quietos = false
-		final("secreto"))
-
 ## El destello se ve desde lejos.
 func acude(p: Vector3) -> void:
 	if juego.damian:
 		juego.damian.oir(p, 5.0)
-
-## Lo que Tomás dejó en el arcón de los almacenes.
-func abrir_herencia() -> void:
-	if aparte() or herencia.get("abierto", false) or herencia.get("vieja", false):
-		return
-	herencia["abierto"] = true
-	var c: Dictionary = herencia.get("cosas", {})
-	var l := []
-	for k in ["cerillas", "vela"]:
-		var n := int(c.get(k, 0))
-		if n > 0:
-			inventos.llevo[k] = mini(inventos.tope(k), int(inventos.llevo[k]) + n)
-			l.append("%d %s" % [n, k if k == "cerillas" else ("vela" if n == 1 else "velas")])
-	if int(c.get("vendas", 0)) > 0:
-		vendas += int(c["vendas"])
-		l.append("vendas")
-	if herencia.get("campanilla", false) and campanilla.donde == "arcon":
-		campanilla.donde = "mano"
-		campanilla.mia = true
-		l.append("la campanilla, envuelta en un calcetín para que no suene")
-	if l.is_empty():
-		juego.aviso("En el arcón, una nota de Tomás: «No me ha quedado nada que dejarte. Perdona». Y un caramelo.")
-	else:
-		juego.aviso("En el arcón, con la letra de Tomás: «Para el que venga». Dentro: %s." % ", ".join(PackedStringArray(l)))
-	guardar()
 
 # ================================================================================================== cada fotograma
 func _process(delta: float) -> void:
@@ -1484,15 +1128,7 @@ func _process(delta: float) -> void:
 	_sangre_tick(delta)
 	_curar_tick(delta)
 	_ella_tick(delta)
-	_tumba_tick(delta)
-	noche.tick(delta)
 	relato.tick(delta)
-	if not relato.activa and not preso and climax.fase == GwClimax.F.NADA and ritual.estado == 0:
-		hambre.tick(delta)
-	if not relato.activa:
-		campanilla.tick(delta)
-		silla.tick(delta)
-		poseido.tick(delta)
 	if juego.historia:
 		_aliento_tick(delta)
 		if juego.historia.escondido.is_empty() and not preso:
@@ -1511,8 +1147,8 @@ func _process(delta: float) -> void:
 	var puede := vendas > 0 and (salud < 92.0 or sangrando) and _curando < 0.0 and not preso
 	juego.touch.set_visible_button("curar", puede)
 	juego.touch.set_label("curar", "VENDAR %d" % vendas)
-	juego.touch.set_visible_button("flash", juego.historia != null and juego.historia.tiene("cámara de Abel") and _t_flash <= 0.0 and not preso and (bombillas > 0 or _flash_gratis()))
-	juego.touch.set_label("flash", "FLASH" if _flash_gratis() else "FLASH %d" % bombillas)
+	juego.touch.set_visible_button("flash", juego.historia != null and juego.historia.tiene("cámara de Abel") and _t_flash <= 0.0 and not preso and bombillas > 0)
+	juego.touch.set_label("flash", "FLASH %d" % bombillas)
 	# sin ninguna, al cabo de un rato se le ocurre que una gastada aún puede dar un destello
 	if bombillas <= 0 and juego.historia != null and juego.historia.tiene("cámara de Abel"):
 		_t_bombilla += delta
@@ -1537,15 +1173,12 @@ func _process(delta: float) -> void:
 
 ## Preparar trampas, bloquear puertas y mirar por la cerradura.
 func _acciones(delta: float) -> void:
-	if not noche.activa:
-		armas.tick(delta)
-		trampas.tick(delta)
-		inventos.tick(delta)
-		acecho.tick(delta)
-		lugares.tick(delta)
-		if not relato.activa:
-			refugio.tick(delta)
-			victimas.tick(delta)
+	armas.tick(delta)
+	trampas.tick(delta)
+	inventos.tick(delta)
+	acecho.tick(delta)
+	lugares.tick(delta)
+	refugio.tick(delta)
 	bloqueos.tick(delta)
 	diario.boton(menu == null and not foto.escena)
 	var libre: bool = not preso and not relato.ocupado() and juego.historia.escondido.is_empty() and not foto.escena
@@ -1557,8 +1190,8 @@ func _acciones(delta: float) -> void:
 	if ex != "" and Input.is_action_just_pressed("extra"):
 		bloqueos.hacer()
 	# lo que se puede preparar aquí: lo que inventas y, si no, lo que llevas hecho (cepo, latas)
-	var ops: Array = inventos.opciones().duplicate() if libre and not lleva and not bloqueos.mirando and not noche.activa else []
-	if libre and not lleva and not noche.activa and inventos.armando.is_empty() and ex != "DEJAR DE MIRAR":
+	var ops: Array = inventos.opciones().duplicate() if libre and not lleva and not bloqueos.mirando else []
+	if libre and not lleva and inventos.armando.is_empty() and ex != "DEJAR DE MIRAR":
 		var co: Dictionary = trampas.colocable()
 		if not co.is_empty():
 			ops.append({"id": "poner", "txt": "PONER EL CEPO" if co["k"] == "cepo" else "ATAR LAS LATAS"})
@@ -1866,11 +1499,10 @@ func portada() -> void:
 		juego.evan.mano.raiz.visible = false
 	var hay := not (Aether.save.get_value(CLAVE, {}) as Dictionary).is_empty()
 	var v := finales_vistos().size()
-	_menu_nuevo("GREYWOOD", "LA CENA", "" if v == 0 else ("Finales encontrados: %d de %d" % [v, FINALES.size()]) + ("\nEn el comedor hay un sitio más." if v == FINALES.size() - 1 else ""), 0.16)
+	_menu_nuevo("GREYWOOD", "LA CENA", "" if v == 0 else ("Finales encontrados: %d de %d" % [v, FINALES.size()]), 0.16)
 	if hay:
 		var s: Dictionary = Aether.save.get_value(CLAVE, {})
-		var c := clampi(int(s.get("cap", 1)), 1, 9)
-		var don := "La noche de Evan" if String(s.get("noche", "evan")) == "relato" else "La primera noche. Tomás" if String(s.get("noche", "evan")) == "tomas" else ("La cuarta noche. Evan" if bool(s.get("nueva", false)) else "Evan · Capítulo %d · %s" % [c, String(CAPITULOS[c]).capitalize()])
+		var don: String = GwRelato.donde((s.get("relato", {}) as Dictionary).get("fase", 1))
 		_boton("CONTINUAR", _continuar, "%s · %s" % [don, String(DIF[int(s.get("dif", 1))]["n"]).capitalize()])
 	_boton("NUEVA PARTIDA", _elegir_dif)
 	_boton("EXPLORAR LA CASA", _explorar, "Sin enemigos y con todo abierto")
@@ -1892,45 +1524,13 @@ func _arrancar() -> void:
 		_luz_menu = null
 	jugando = true
 	create_tween().tween_property(_negro, "color:a", 0.0, 1.6)
-	_poner_sexta()
 
-## Con los otros finales vistos, en la mesa hay un sitio más: la tarjeta es un espejo pequeño.
-func _poner_sexta() -> void:
-	if noche.has_meta("sexta") or not sexta_silla():
-		return
-	var n: Node3D = noche._tarjeta("", Vector3(9.0, 1.578, 5.78), 0.0)
-	var e := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(0.085, 0.045)
-	e.mesh = q
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.75, 0.78, 0.8)
-	m.metallic = 1.0
-	m.roughness = 0.06
-	e.material_override = m
-	e.position = Vector3(0, 0.028, 0.0156)
-	e.rotation.x = -0.42
-	n.add_child(e)
-	noche.set_meta("sexta", n)
-
-func _empezar(cual := "evan") -> void:
+func _empezar(_cual := "relato") -> void:
 	_negro.color.a = 1.0
 	_punto = {}
 	Aether.save.set_value(CLAVE, {})
 	_arrancar()
-	if cual == "relato":
-		relato.empezar()
-	elif cual == "tomas":
-		noche.empezar()
-	else:
-		actor = "EVAN"
-		_colocar({})
-		noche._mostrar(false)
-		juego.historia.ver_chistes(true)
-		if bool(herencia.get("campanilla", false)):
-			campanilla.donde = "arcon"
-			campanilla.n.visible = false
-		juego.aviso("Tomás, Nora y Abel volvieron aquí dormidos. Yo he venido despierto. En mi casa hay un cuarto que no sé de quién es.")
+	relato.empezar()
 	if not bool(Aether.save.get_value("gw_guia", false)):
 		_guia = 0
 		_gv = {}
@@ -1938,17 +1538,10 @@ func _empezar(cual := "evan") -> void:
 func _continuar() -> void:
 	var s: Dictionary = Aether.save.get_value(CLAVE, {})
 	dif = int(s.get("dif", 1))
-	if bool(s.get("nueva", false)):
-		_empezar(String(s.get("noche", "evan")))
-		return
 	_negro.color.a = 1.0
 	aplicar(s)
 	_arrancar()
 	_t_obj = 10.0
-
-## Al pasar de una noche a otra no se vuelve al menú.
-func sigue_sola() -> bool:
-	return bool((Aether.save.get_value(CLAVE, {}) as Dictionary).get("nueva", false))
 
 func _explorar() -> void:
 	explorar = true

@@ -635,7 +635,7 @@ func usar(o: Dictionary) -> void:
 func tope(k: String) -> int:
 	if k == "gasolina":
 		return 3
-	return MAX_CERILLAS if k == "cerillas" else (partida.victimas.tope() if partida.victimas else MAX)
+	return MAX_CERILLAS if k == "cerillas" else MAX
 
 ## Los bolsillos: con la historia nueva caben pocas cosas; con la mochila de Nora, más.
 const HUECOS := 6
@@ -787,7 +787,7 @@ func _mide_opciones() -> Array:
 		if not s.is_empty() and absf(float(s["position"].y) - o.y) < 0.12 and Vector2(p.x - _estufa.x, p.z - _estufa.z).length() > 2.2:
 			r.append({"id": "vela", "p": s["position"], "t": 1.6, "txt": "DEJAR LA VELA", "ing": "La cerilla tiembla. La mecha prende.", "snd": "cerilla", "ruido": 0.0})
 	# una vela encendida donde haga falta: ahí ella no se acerca
-	if int(llevo["vela"]) > 0 and int(llevo["cerillas"]) > 0 and partida.recuerda and f.y < -0.3:
+	if int(llevo["vela"]) > 0 and int(llevo["cerillas"]) > 0 and f.y < -0.3:
 		var p := o + fh * 0.75
 		var s := _ray(p + Vector3(0, 0.9, 0), p - Vector3(0, 0.4, 0))
 		if not s.is_empty() and (s["normal"] as Vector3).y > 0.9 and absf(float(s["position"].y) - o.y) < 1.1:
@@ -1003,7 +1003,7 @@ func _encender(t: Dictionary) -> void:
 			_cayo("fuego", "Estaba encima. Grita y se sacude las llamas.")
 
 func prender(p: Vector3, dura: float) -> void:
-	var fu: Dictionary = partida.climax.fabricar_fuego(self, p, false)
+	var fu: Dictionary = GwFuego.hacer(self, p, false)
 	fu["t"] = dura
 	fuegos.append(fu)
 	ZarekSonido.en(juego, "gw_racha", p, 4.0, 30.0, 0.7)
