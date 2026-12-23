@@ -1,22 +1,5 @@
-# búsquedas en Freesound (solo CC0): consulta|cuántos   — se bajan las vistas previas HQ (mp3) y la ficha
-male evil laugh|10
-creepy man laugh low|8
-man chuckle sinister|8
-psycho laugh male|8
-male grunt angry|10
-male effort grunt|8
-man growl human voice|8
-man heavy breathing|10
-male breathing angry|8
-man sniffing smelling|6
-male scream angry yell|10
-male roar human voice|8
-man humming creepy|6
-male groan|6
-evil chuckle|8
-maniacal laugh|8
-man laughing creepy|8
-heavy breathing|8
-sniffing|8
-grunt|10
-angry growl man|6
+# motosierra de Damian (dic 2026). Las consultas anteriores (voces) ya están convertidas en zarek/sonidos.
+chainsaw idle|8
+chainsaw start|8
+chainsaw rev|8
+chainsaw cutting|6
