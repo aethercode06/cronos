@@ -1,0 +1,74 @@
+name: Tráiler de GREYWOOD (cada toma en una máquina)
+# A mano: gh workflow run greywood_trailer.yml -f tomas='["camino","casa"]' -f modo=prueba|final
+# prueba = un fotograma de cada 12 en pequeño (hoja de fotos); final = 1920x1080 a 30 por segundo. Resultado: release gw-trailer.
+on:
+  workflow_dispatch:
+    inputs:
+      tomas: { description: 'Lista JSON de tomas', required: true, default: '["camino"]' }
+      modo: { description: 'prueba o final', required: true, default: 'prueba' }
+permissions:
+  contents: write
+env:
+  GODOT_VERSION: 4.7.2
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        uses: actions/cache@v4
+        with:
+          path: engine/.godot
+          key: gw-trailer-${{ hashFiles('engine/greywood/**/*.glb', 'engine/zarek/**/*.glb', 'engine/greywood/**/*.jpg', 'engine/**/*.gdshader') }}
+      - name: Importar
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          cd $RUNNER_TEMP
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip && sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          cd $GITHUB_WORKSPACE && (godot --headless --path engine --import > import.log 2>&1 || true); tail -3 import.log
+      - name: Release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release view gw-trailer > /dev/null 2>&1 || gh release create gw-trailer --title "Tráiler de GREYWOOD (tomas)" --notes "Tomas sueltas del tráiler" --prerelease
+  toma:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        toma: ${{ fromJSON(inputs.tomas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: engine/.godot
+          key: gw-trailer-${{ hashFiles('engine/greywood/**/*.glb', 'engine/zarek/**/*.glb', 'engine/greywood/**/*.jpg', 'engine/**/*.gdshader') }}
+      - name: Godot
+        run: |
+          cd $RUNNER_TEMP
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip && sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg > /dev/null
+      - name: Grabar ${{ matrix.toma }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd engine
+          # el reloj del juego = el de los fotogramas (si no, las velas parpadean a saltos al ir tan despacio)
+          grep -rl "Time.get_ticks_msec()" greywood zarek addons | xargs sed -i 's/Time\.get_ticks_msec()/int(Engine.get_process_frames() * 1000 \/ 30)/g'
+          godot --headless --path . --import > /dev/null 2>&1 || true
+          T=${{ matrix.toma }}
+          if [ "${{ inputs.modo }}" = final ]; then R=1920x1080; P=1; else R=960x540; P=12; fi
+          [ "$T" = camino ] || [ "$T" = casa ] || [ "$T" = puerta ] || export GW_SIN_IMPOSTORES=1
+          mkdir -p out
+          TR_PASO=$P TR_SOLO=$T TR_VIDEO=$PWD/out timeout 17000 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver opengl3 --resolution $R --fixed-fps 30 res://tests/gw_trailer.tscn > out/$T.txt 2>&1 || true
+          grep "^TR\|ERROR\|TRAILER" out/$T.txt | sort | uniq -c | head -30
+          if [ $P = 1 ]; then
+            ffmpeg -v error -y -framerate 30 -i out/$T/f%05d.jpg -c:v libx264 -crf 12 -preset medium -pix_fmt yuv420p out/$T.mp4
+            gh release upload gw-trailer out/$T.mp4 --clobber
+          else
+            ffmpeg -v error -y -pattern_type glob -i "out/$T/*.jpg" -vf "scale=480:-1,tile=4x4:nb_frames=16" -frames:v 1 -update 1 out/p_$T.jpg
+            gh release upload gw-trailer out/p_$T.jpg --clobber
+          fi
+          cp out/$T.txt out/log_$T.txt; gh release upload gw-trailer out/log_$T.txt --clobber
