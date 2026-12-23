@@ -4,7 +4,7 @@ render_mode cull_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec2 tam = vec2(1024.0, 2048.0);
 uniform float corte = 0.34;
-uniform float brillo = 0.55;
+uniform float brillo = 0.34;
 
 void fragment() {
 	vec4 c = texture(tex, UV, -0.8);

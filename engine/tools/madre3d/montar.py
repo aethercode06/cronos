@@ -1,4 +1,4 @@
-"""La madre, paso 7: esqueleto (Mixamo + cuello doble + 7 mechones + 8 tiras de falda), pesos del vestido y del pelo, cabeza
+"""La madre, paso 7: esqueleto (Mixamo + cuello doble + mechones + 12 tiras de falda), pesos del vestido y del pelo, cabeza
 con todos sus gestos en una malla, y fuera lo que no se ve. python3 montar.py <con todo.blend> <salida.blend>"""
 import bpy, bmesh, sys, os, math, numpy as np
 from mathutils import Vector
@@ -24,9 +24,9 @@ for _ in range(40): k = np.linalg.norm(fe[ok][:, None]-ce[None], axis=2).argmin(
 grup = np.full(len(GU), NPE); grup[ok] = k; PELO = {str(q): [tuple(en(GU[grup == q].mean(0), u)) for u in US] for q in range(NPE)}
 for q in range(int(cz.sum())): PELO[f'c{q}'] = [tuple(en(GU[np.where(cz)[0][q]], u)) for u in US]; grup[np.where(cz)[0][q]] = NPE+q
 print('cadenas de pelo', np.bincount(grup))
-PV = np.array([v.co for v in ve.data.vertices]); zc = H[M+'Spine1'][0][2]-.005; ZF = [1.10, .82, .52, .175]; NF = 8
+PV = np.array([v.co for v in ve.data.vertices]); zc = H[M+'Spine1'][0][2]-.005; ZF = [1.13, .99, .82, .61, .39, .175]; NF = 12; NB = len(ZF)-1     # 12 tiras de 5 huesos: las mueve tela.c en cada animación
 def radio(a, z):
-    m = np.abs(PV[:, 2]-z) < .03; d = np.arctan2(PV[m, 0], -(PV[m, 1]+.02)); k = np.abs((d-a+math.pi) % math.tau-math.pi) < .3; return np.hypot(PV[m, 0][k], PV[m, 1][k]+.02).mean()*.97
+    m = np.abs(PV[:, 2]-z) < .03; d = np.arctan2(PV[m, 0], -(PV[m, 1]+.02)); k = np.abs((d-a+math.pi) % math.tau-math.pi) < .26; return np.hypot(PV[m, 0][k], PV[m, 1][k]+.02).mean()*.97
 activa(rig); bpy.ops.object.mode_set(mode='EDIT'); eb = rig.data.edit_bones; r = eb.new('Root'); r.head = (0, 0, 0); r.tail = (0, 0, .12); eb[M+'Hips'].parent = r
 nk = eb[M+'Neck']; n1 = eb.new(M+'Neck1'); med = nk.head.lerp(nk.tail, .52); n1.head = med; n1.tail = nk.tail; n1.roll = nk.roll; eb[M+'Head'].use_connect = False; eb[M+'Head'].parent = n1; nk.tail = med; n1.parent = nk
 def cadena(pref, q, pad):
@@ -58,9 +58,9 @@ for s in ('Left', 'Right'):
 kd = cKDTree(P); d, ii = kd.query(PV, k=10); w = 1/np.maximum(d, .004)**2; w /= w.sum(1, keepdims=True); Wv = (W[ii]*w[..., None]).sum(1)
 ed = np.array([e.vertices for e in ve.data.edges]); gr_ = np.bincount(ed.ravel(), minlength=len(PV))[:, None]
 for _ in range(6): s = np.zeros_like(Wv); np.add.at(s, ed[:, 0], Wv[ed[:, 1]]); np.add.at(s, ed[:, 1], Wv[ed[:, 0]]); Wv = np.where(gr_ > 0, Wv*.5+.5*s/np.maximum(gr_, 1), Wv)
-z = PV[:, 2]; fa = (z < zc+.02) & (np.abs(PV[:, 0]) < .55) & ~((np.abs(PV[:, 0]) > .22) & (z > 1.1)); ang = (np.arctan2(PV[:, 0], -(PV[:, 1]+.02)) % math.tau)/math.tau*NF; k0 = np.floor(ang).astype(int) % NF; fr = S(0, 1, ang-np.floor(ang)); hp = S(1.06, 1.17, z); w1 = S(.72, .92, z); w2 = S(.42, .62, z); Wf = np.zeros_like(Wv); Wf[:, I[M+'Hips']] = hp
+z = PV[:, 2]; fa = (z < zc+.02) & (np.abs(PV[:, 0]) < .55) & ~((np.abs(PV[:, 0]) > .22) & (z > 1.1)); ang = (np.arctan2(PV[:, 0], -(PV[:, 1]+.02)) % math.tau)/math.tau*NF; k0 = np.floor(ang).astype(int) % NF; fr = S(0, 1, ang-np.floor(ang)); hp = S(1.09, 1.16, z); cz_ = [(ZF[i]+ZF[i+1])/2 for i in range(NB)]; e_ = [S(cz_[i+1], cz_[i], z) for i in range(NB-1)]; wn = [e_[0]]+[e_[i]*(1-e_[i-1]) for i in range(1, NB-1)]+[1-e_[-1]]; Wf = np.zeros_like(Wv); Wf[:, I[M+'Hips']] = hp
 for q, x in ((k0, 1-fr), ((k0+1) % NF, fr)):
-    for i, v in ((1, w1), (2, w2*(1-w1)), (3, 1-w2)): np.add.at(Wf, (np.arange(len(PV)), np.array([I[f'falda_{a}_{i}'] for a in q])), x*v*(1-hp))
+    for i, v in enumerate(wn, 1): np.add.at(Wf, (np.arange(len(PV)), np.array([I[f'falda_{a}_{i}'] for a in q])), x*v*(1-hp))
 mz = S(zc-.05, zc+.02, z)[:, None]; Wv = np.where(fa[:, None], Wf*(1-mz)+Wv*mz, Wv); pon(ve, Wv)
 # pelo
 Q = np.array([v.co for v in pe.data.vertices]); gi = np.array([d.value for d in pe.data.attributes['guia'].data]); from scipy.interpolate import interp1d
@@ -74,7 +74,7 @@ pon(pe, Wp)
 me = hu.data; nor = np.array([v.normal for v in me.vertices]); pon(hu, W); tv = BVHTree.FromPolygons([tuple(x) for x in PV], [tuple(p.vertices) for p in ve.data.polygons]); bo = cKDTree(np.array([(ve.data.vertices[e[0]].co+ve.data.vertices[e[1]].co)/2 for e in ve.data.edge_keys if True][:1]))
 bm = bmesh.new(); bm.from_mesh(ve.data); be = np.array([(e.verts[0].co+e.verts[1].co)/2 for e in bm.edges if e.is_boundary]); bm.free(); be = be[(np.abs(be[:, 2]-zc) > .03)]; kb_ = cKDTree(be); oc = np.zeros(len(P), bool)
 for i, (p, n) in enumerate(zip(P, nor)):
-    if p[2] < .62 or kb_.query(p)[0] < .045: continue
+    if p[2] < .84 or kb_.query(p)[0] < .045: continue
     h = tv.ray_cast(Vector(p+n*.001), Vector(n), .16); oc[i] = h[0] is not None
 ca_ = [m.name for m in me.materials]; ic = [i for i, n in enumerate(ca_) if 'cabeza' in n][0]
 att = me.attributes.new('nor0', 'FLOAT_VECTOR', 'POINT'); att.data.foreach_set('vector', nor.astype(np.float32).ravel())
@@ -106,7 +106,7 @@ for o in ex:
     a, b = o.data.uv_layers.active, cab.data.uv_layers.active
     if a and b: a.name = b.name
 activa(cab, *ex); bpy.ops.object.join()
-activa(cue); md = cue.modifiers.new('d', 'DECIMATE'); md.ratio = 8800/sum(len(p.vertices)-2 for p in cue.data.polygons); bpy.ops.object.modifier_apply(modifier='d')
+activa(cue); md = cue.modifiers.new('d', 'DECIMATE'); md.ratio = 9800/sum(len(p.vertices)-2 for p in cue.data.polygons); bpy.ops.object.modifier_apply(modifier='d')
 rig.name = 'Madre'
 for o in (cab, cue, ve, pe):
     for m in list(o.modifiers): o.modifiers.remove(m)

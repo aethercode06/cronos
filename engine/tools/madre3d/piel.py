@@ -85,14 +85,14 @@ for s, sg in (('Left', 1), ('Right', -1)):
         K_ = VJ[f'{s}Hand{d}1'][0]; arr = np.cross(VJ[s+'HandIndex1'][0]-VJ[s+'HandPinky1'][0], Md-Hn)*sg; arr /= np.linalg.norm(arr); 
         for q_ in (1, -1): 
             if arr[2]*q_ > 0: arr = arr*q_; break
-        camina(K_+arr*.02, Hn-K_, .0015, .10, quieb=.4); camina(K_+arr*.02, VJ[f'{s}Hand{d}2'][0]-K_, .0008, .04, 2, .3)
+        camina(K_+arr*.02, Hn-K_, .0010, .10, 1, quieb=.22); camina(K_+arr*.02, VJ[f'{s}Hand{d}2'][0]-K_, .0006, .04, 3, .2)
     for k_ in range(9): p = VJ[s+'Leg'][0]+(VJ[s+'Foot'][0]-VJ[s+'Leg'][0])*rng.uniform(.3, 1); u = rng.normal(size=3); camina(p+u*.03, (0, 0, -1), .0012, rng.uniform(.08, .16))
 for k_ in range(9): a = rng.uniform(-2.6, 2.6); camina((.075*np.sin(a), -.08*np.cos(a)-.01, rng.uniform(1.64, 1.78)), (np.sin(a), 0, rng.choice([-1, 1])), .001, rng.uniform(.04, .09))
 ven = np.array(ven); kd = cKDTree(ven[:, :3]); print('puntos de vena', len(ven))
 def pinta_venas(a, P, M, menos=0):
     d, i = kd.query(P[M], distance_upper_bound=.008); ii = np.minimum(i, len(ven)-1); r = ven[ii, 3]; b = ruido(P[M][None], 700, 5)[0]; n = np.clip(1-(d-r*(.7+.6*b))/(.00045), 0, 1); hal = np.exp(-np.maximum(d-r, 0)/.0022)*.45; n[~np.isfinite(d)] = 0; hal[~np.isfinite(d)] = 0
     m = (1-menos[M]) if np.ndim(menos) else 1.; n *= m; hal *= m; q = a[M]; q[:, 0] = q[:, 0]*(1-hal*.55)*(1-n*np.where(P[M][:, 2] > 1.40, .74, .56)*(.55+.45*ruido(P[M][None], 60, 8)[0])); q[:, 1] = q[:, 1]*(1-hal*.3)+127*hal*.3; q[:, 2] = q[:, 2]*(1-hal*.5)+118*hal*.5; q[:, 1:] = q[:, 1:]*(1-n[:, None]*.8)+np.array([127, 121])*n[:, None]*.8; a[M] = q; return a
-Ac = pinta_venas(Ac, Pc, Mc, np.clip(k*2.5, 0, 1)); Ab = pinta_venas(Ab, Pb, Mb)
+Ac = pinta_venas(Ac, Pc, Mc, np.clip(k*2.5, 0, 1)); Asv = Ab.copy(); Ab = pinta_venas(Ab, Pb, Mb, np.where(Pb[:, :, 2] > 1.40, .15, .5)); Asv = Asv*.8+Ab*.2      # en brazos, manos y piernas las venas van por debajo de la piel: a media fuerza y casi sin relieve
 # cuero cabelludo oscuro bajo el pelo (la misma línea que pelo.py)
 azc = np.abs(np.arctan2(Pc[:, :, 0], -(Pc[:, :, 1]+.075))); zl = np.interp(azc, np.radians([0, 35, 60, 78, 95, 120, 180]), [1.779, 1.775, 1.757, 1.728, 1.700, 1.655, 1.635]); pel = np.clip((Pc[:, :, 2]-zl+.010*(ruido(Pc, 90, 31)-.5)+.004)/.012, 0, 1)**1.3*Mc; Ac[:, :, 0] = Ac[:, :, 0]*(1-pel*.9)+18*pel*.9; Ac[:, :, 1:] = Ac[:, :, 1:]*(1-pel[..., None]*.9)+127*pel[..., None]*.9; k = k*(1-pel)
 # manos y pies: puntas de los dedos y uñas negruzcas; plantas sucias
@@ -124,5 +124,5 @@ def mat(n, img, rug=.55):
     m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(img); m.node_tree.links.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rug; return m
 me.materials.append(mat('madre_cabeza', out+'/cabeza.png')); me.materials.append(mat('madre_cuerpo', out+'/cuerpo.png'))
 for p in me.polygons: p.material_index = 0 if cab[p.index] else 1
-cv2.imwrite(out+'/cabeza_r.png', cv2.resize(np.clip(140+110*pel, 0, 255).astype(np.uint8), (512, 512), interpolation=cv2.INTER_AREA))      # aspereza: el cuero cabelludo no brilla
+cv2.imwrite(out+'/cuerpo_rel.png', np.clip(rellena(bgr(Asv), Mb), 0, 255).astype(np.uint8)); cv2.imwrite(out+'/cabeza_r.png', cv2.resize(np.clip(140+110*pel, 0, 255).astype(np.uint8), (512, 512), interpolation=cv2.INTER_AREA))      # aspereza: el cuero cabelludo no brilla
 bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=out+'/piel.blend'); print('PIEL OK')

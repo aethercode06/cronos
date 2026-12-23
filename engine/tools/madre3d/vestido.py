@@ -16,8 +16,9 @@ torso = w('Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder', 'Hips');
 zc = B['Spine1'][0][2]-.005; tr = np.arctan2(X, -(Y+.02))
 # escote redondo: baja por delante
 cu = B['Neck'][0]; esc = cu[2]+.008-.062*np.clip(np.cos(tr), 0, 1)**1.5-.10*np.maximum(0, np.hypot(X, Y-cu[1])-.10)*0
-rc = np.hypot(X/.105, (Y-cu[1]+.02)/.098)
-sel = (Z > zc) & (torso+w('LeftArm', 'RightArm')+w('Neck') > .5); sel &= ~((rc < 1) & (Z > esc-.01)); sel &= Z < cu[2]+.03
+atras = np.clip(-np.cos(tr), 0, 1)**.6; esc = esc+.040*atras      # por detrás sube hasta la nuca: encorvada no enseña la espalda
+rc = np.hypot(X/(.105-.040*atras), (Y-cu[1]+.02)/.098)
+sel = (Z > zc) & (torso+w('LeftArm', 'RightArm')+w('Neck') > .5); sel &= ~((rc < 1) & (Z > esc-.01)); sel &= Z < cu[2]+.03+.03*atras
 for s in ('Left', 'Right'):
     a, b = B[s+'Arm'][0], B[s+'ForeArm'][0]; t = ((P-a)@(b-a))/((b-a)@(b-a)); sel &= ~((w(s+'Arm', s+'ForeArm') > .3) & (t > .96))
 bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); uvl = bm.loops.layers.uv.active; dl = bm.verts.layers.deform.active

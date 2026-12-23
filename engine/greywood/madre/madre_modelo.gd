@@ -20,6 +20,9 @@ var esqueleto: Skeleton3D
 var anim: AnimationPlayer
 var cara: MeshInstance3D
 var muelles: SpringBoneSimulator3D
+## Animaciones (tools/madre3d/animar.py) y metros por segundo al natural de las que avanzan
+const LAZO := ["quieta", "anda", "corre", "techo", "tapada", "arde", "calma", "mece"]
+const PASO := {"anda": 0.80, "corre": 2.23, "techo": 0.59}
 var viento := Vector3.ZERO
 var _obj := {}
 var _val := {}
@@ -43,7 +46,19 @@ func _ready() -> void:
 			cara = m
 	for i in cara.mesh.get_blend_shape_count():
 		_val[str(cara.mesh.get_blend_shape_name(i))] = 0.0
+	if anim:
+		for n: String in LAZO:
+			if anim.has_animation(n):
+				anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_fisica()
+
+## Pone una animación. v = metros por segundo a los que se mueve (0 = a su ritmo): así no patinan los pies.
+func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
+	if anim == null or not anim.has_animation(n):
+		return
+	anim.speed_scale = v / float(PASO[n]) if v > 0.0 and PASO.has(n) else 1.0
+	if anim.current_animation != n:
+		anim.play(n, mezcla)
 
 func _material(n: String) -> Material:
 	if n == "madre_pelo":
@@ -60,7 +75,7 @@ func _material(n: String) -> Material:
 			m.albedo_color = Color(0.86, 0.84, 0.83)
 			m.normal_enabled = true
 			m.normal_texture = load(RUTA + q + "_n.webp")
-			m.normal_scale = 0.9
+			m.normal_scale = 0.9 if q == "cabeza" else 0.55
 			m.roughness = 0.52
 			if q == "cabeza":      # el cuero cabelludo no brilla bajo el pelo
 				m.roughness = 1.0
@@ -97,7 +112,7 @@ func _hueso(n: String) -> int:
 	var i := esqueleto.find_bone(n)
 	return i if i >= 0 else esqueleto.find_bone(n.replace(":", "_"))
 
-## Pelo y falda: cadenas de huesos con peso, inercia y choques contra la cabeza, el cuello, los hombros, el pecho y las piernas
+## Pelo: cadenas de huesos con peso, inercia y choques contra la cabeza, el cuello, los hombros y el pecho
 func _fisica() -> void:
 	muelles = SpringBoneSimulator3D.new()
 	muelles.name = "muelles"
@@ -105,7 +120,7 @@ func _fisica() -> void:
 	var cad: Array[Array] = []
 	for i in esqueleto.get_bone_count():
 		var n := esqueleto.get_bone_name(i)
-		if (n.begins_with("pelo_") or n.begins_with("falda_")) and n.ends_with("_1"):
+		if n.begins_with("pelo_") and n.ends_with("_1"):      # la falda va dentro de cada animación (tela.c), chocando con las piernas
 			var u := n
 			for k in range(2, 6):
 				if esqueleto.find_bone(n.trim_suffix("_1") + "_%d" % k) >= 0:
@@ -133,13 +148,6 @@ func _fisica() -> void:
 		var l := "Left" if s > 0 else "Right"
 		_esfera("mixamorig:%sArm" % l, 0.062, Vector3.ZERO)
 		_esfera("mixamorig:%sShoulder" % l, 0.06, _local("mixamorig:%sShoulder" % l, Vector3(0.09 * s, 1.455, 0.045)))
-		for k in ["UpLeg", "Leg"]:
-			var c := SpringBoneCollisionCapsule3D.new()
-			c.radius = 0.07 if k == "UpLeg" else 0.045
-			c.height = 0.44
-			muelles.add_child(c)
-			c.bone_name = esqueleto.get_bone_name(_hueso("mixamorig:" + l + str(k)))
-			c.position_offset = Vector3(0, 0.21, 0)
 
 func _local(h: String, p: Vector3) -> Vector3:
 	return esqueleto.get_bone_global_rest(_hueso(h)).affine_inverse() * p
