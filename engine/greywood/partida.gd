@@ -68,6 +68,7 @@ var muertes_ella := 0
 var sordo := false           # no se oye nada
 var oye := 1.0               # cuánto se oye (el rito del oído lo va bajando)
 var sin_nombres := false     # ni nombres de sala ni objetivo
+var matando := false          # la madre te tiene cogido (GwMadreMata)
 var ella_cerca := 0.0        # lo que diga noche.gd
 var _cerca := 0.0
 var _seguro := {}
@@ -221,7 +222,7 @@ func d() -> Dictionary:
 
 ## ¿Se mueve el mundo? (Damian, la madre y los sustos no andan con un menú abierto)
 func activa() -> bool:
-	return jugando and fin == "" and not foto.escena
+	return jugando and fin == "" and not foto.escena and not matando
 
 # ================================================================================================== capítulos
 func capitulo(n: int) -> void:
@@ -629,19 +630,36 @@ func la_toca() -> void:
 	muertes_ella += 1
 	if prueba:
 		print("GW la toca (%d) en %s" % [muertes_ella, juego.player.global_position.snapped(Vector3.ONE * 0.1)])
-	if dif >= 3:
-		derrota("madre")
-		return
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = true
+	var md: GwMadre = juego.madre
+	if md.visible and md.caza == GwMadre.C.ATACA and (not prueba or md.forzado == "mata"):
+		# te coge: la vista es suya
+		matando = true
+		vibrar(300, 1.0)
+		juego.ui.visible = false
+		juego.touch.visible = false
+		_t_cerilla = 0.0
+		await md.mata.hacer(md, pl)
+		if not is_inside_tree():
+			return
+		_negro.color.a = 1.0
+		juego.ui.visible = true
+		juego.touch.visible = true
+		md.mata.acaba(pl)
+		matando = false
 	_negro.color.a = 1.0
+	if dif >= 3:
+		md.calmar(48.0)
+		derrota("madre")
+		return
 	oye = 0.0
 	vibrar(700, 1.0)
 	juego.madre.calmar([75.0, 60.0, 48.0, 48.0][dif])
 	if juego.damian and juego.damian.estado != GwDamian.S.DORMIDO:
 		juego.damian.descansar(18.0)
 	var en_sello := ritual.estado >= 1 and ritual.estado < 9
-	await get_tree().create_timer(0.05 if prueba else 2.2).timeout
+	await get_tree().create_timer(0.05 if prueba else 1.8).timeout
 	if en_sello:
 		_colocar({"p": [-0.5, -7.95, -27.6], "yaw": 0.0})
 		ritual.reiniciar()
@@ -1006,7 +1024,7 @@ func estado_partida() -> Dictionary:
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
 		"corriente": juego.elec.corriente if juego.elec else true,
-		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "refugio": refugio.estado(), "victimas": victimas.estado(), "bombillas": bombillas, "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado()}
+		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "refugio": refugio.estado(), "victimas": victimas.estado(), "bombillas": bombillas, "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado(), "ella": juego.madre.estado() if juego.madre else {}}
 
 ## Los nombres de antes de esta historia.
 const CAMBIOS := {"cámara de Maya": "cámara de Abel", "llave de Maya": "llave del cuarto", "nota de Maya": "nota de Abel", "borrador de Maya": "carta de Nora"}
@@ -1077,6 +1095,8 @@ func aplicar(s: Dictionary) -> void:
 	victimas.aplicar(s.get("victimas", {}))
 	acertijos.aplicar(s.get("acertijos", {}))
 	diario.aplicar(s.get("diario", {}))
+	if juego.madre:
+		juego.madre.aplicar(s.get("ella", {}))
 	juego.historia.ver_chistes(String(s.get("noche", "evan")) != "tomas")
 	hambre.aplicar(s.get("hambre", {}))
 	campanilla.aplicar(s.get("campanilla", {}))

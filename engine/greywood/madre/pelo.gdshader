@@ -5,6 +5,7 @@ uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_d
 uniform vec2 tam = vec2(1024.0, 2048.0);
 uniform float corte = 0.34;
 uniform float brillo = 0.34;
+uniform vec3 tinte = vec3(1.0);
 
 void fragment() {
 	vec4 c = texture(tex, UV, -0.8);
@@ -17,7 +18,7 @@ void fragment() {
 	if (c.a < mix(corte - 0.22, corte + 0.38, ruido)) {
 		discard;
 	}
-	ALBEDO = pow(c.rgb, vec3(1.22)) * COLOR.rgb;
+	ALBEDO = pow(c.rgb, vec3(1.22)) * COLOR.rgb * tinte;
 	// por dentro de la melena casi no entra luz
 	ALBEDO *= FRONT_FACING ? 1.7 : 0.18;
 	ROUGHNESS = 0.5;

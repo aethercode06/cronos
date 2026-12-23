@@ -373,6 +373,13 @@ func _ready() -> void:
 			print("GREYWOOD PARANORMAL %s" % ("OK" if ok_pn else "MAL"))
 			get_tree().quit(0 if ok_pn else 1)
 			return
+		if OS.get_environment("GW_TEST_SOLO") == "madre":
+			var pm := GwPruebaMadre.new()
+			add_child(pm)
+			var bien9 := await pm.correr(self)
+			print("GREYWOOD MADRE " + ("OK" if bien9 else "MAL " + str(pm.mal)))
+			get_tree().quit()
+			return
 		if OS.get_environment("GW_TEST_SOLO") == "climax":
 			var bien6 := await _prueba_climax()
 			print("GREYWOOD CLIMAX " + ("OK" if bien6 else "MAL"))
@@ -509,7 +516,7 @@ func _precargar() -> void:
 	for h in cosas.get("hogar", []):
 		lista.append(GwLleno.H % String(h))
 	lista.append("res://zarek/modelos/damian.glb")
-	lista.append("res://zarek/modelos/elena.glb")
+	lista.append("res://greywood/madre/madre.glb")
 	for r in lista:
 		if not vistas.has(r):
 			vistas[r] = true
@@ -1818,9 +1825,7 @@ func _miedo() -> void:
 		_figura = fig
 		_figura.position = Vector3(-0.5, 7.92, 8.35)
 		add_child(_figura)
-		for ap in _figura.find_children("*", "AnimationPlayer", true, false):
-			if (ap as AnimationPlayer).has_animation("idle"):
-				(ap as AnimationPlayer).play("idle")
+		(_figura as GwMadreModelo).haz("quieta", 0.0)
 	else:
 		_figura = MeshInstance3D.new()
 		var q := QuadMesh.new()
@@ -2937,9 +2942,10 @@ func _foto_partida(que: String) -> void:
 			madre.global_position = player.global_position - player.global_transform.basis.z * 3.4
 			madre.rotation.y = player.rotation.y
 			madre._mide_techo()
-			madre.model.position.y = madre._alto_techo
-			madre.model.rotation.z = PI
-			madre._anim("walk", 0.6)
+			var fr := -madre.global_basis.z * -1.0
+			madre.model.global_transform = Transform3D(GwMadre._b_techo(fr), madre.global_position + Vector3(0, madre._alto_techo, 0))
+			madre.model.haz("techo_quieta", 0.0)
+			madre.model.gesto("gruñe", 60)
 			amarilla = 0.7
 		"cuerpo":
 			p.recuerda = true
@@ -3015,7 +3021,8 @@ func _foto_partida(que: String) -> void:
 			madre._planta = damian._planta_de(player.global_position.y)
 			madre.global_position = player.global_position - player.global_transform.basis.z * 3.4
 			madre._poner(GwMadre.C.VIENE)
-			madre._anim("run")
+			madre.model.haz("corre", 0.0)
+			madre.model.gesto("grito", 60)
 			madre.rotation.y = player.rotation.y
 			for i in 20:
 				await get_tree().process_frame
@@ -3032,7 +3039,8 @@ func _foto_partida(que: String) -> void:
 			madre.final_ = true
 			madre.global_position = GwRitual.CENTRO + Vector3(0.3, 0.05, -0.8)
 			madre._poner(GwMadre.C.VIENE)
-			madre._anim("run")
+			madre.model.haz("corre", 0.0)
+			madre.model.gesto("grito", 60)
 			madre.rotation.y = player.rotation.y
 			for i in 20:
 				await get_tree().process_frame
@@ -4688,7 +4696,7 @@ func _prueba_partida() -> bool:
 	h._mirar("Segundo elemento", Vector3.ZERO)
 	await sigue.call()
 	print("GW objetivos: \n  - " + "\n  - ".join(PackedStringArray(vistos)))
-	exige.call(vistos.size() == 15 and vistos.count("") <= 1, "un objetivo distinto en cada paso (%d)" % vistos.size())
+	exige.call(vistos.size() == 15 and vistos.count("") <= 2, "un objetivo distinto en cada paso (%d)" % vistos.size())   # con el cuerpo poseído (sin_nombres) no hay objetivo a la vista
 	poner.call(Vector3(-0.5, -7.95, -28.8))
 	await espera.call(0.6)
 	p.guardar()

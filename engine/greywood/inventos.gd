@@ -922,7 +922,7 @@ func _lanzar_fuego(q: Node3D) -> void:
 		if dm and dm.visible and _cerca(dm.global_position, b, 1.5) and dm.herir("golpe", 3.2, 2.2):
 			_cayo("fuego", "Arde. Se golpea el pecho, aullando.")
 		if juego.madre and juego.madre.visible and juego.madre.global_position.distance_to(b) < 2.6:
-			juego.madre.fogonazo())
+			juego.madre.fogonazo(true))
 
 func _encender(t: Dictionary) -> void:
 	var p: Vector3 = t["p"]

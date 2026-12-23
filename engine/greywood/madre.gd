@@ -1,18 +1,21 @@
 extends Node3D
 class_name GwMadre
-## La madre: el cuerpo de Adela con Azmoreth dentro. Mientras Evan no recuerda a Inés no persigue: en sus zonas del plano
-## (marcas «zona») a veces está ahí, al fondo, quieta, mirándolo, y se va en cuanto se la alumbra. Después caza.
+## La madre: el cuerpo de Adela con Azmoreth dentro (modelo, pelo, falda y gestos en madre/madre_modelo.gd).
+## Mientras Evan no recuerda a Inés no persigue: en sus zonas del plano (marcas «zona») a veces está ahí, al fondo, quieta,
+## mirándolo, y se va hacia atrás en cuanto se la alumbra. Después caza.
 ## Mata de un toque, y siempre avisa, en este orden: la casa se calla (GwAmbiente.callar), las llamas se inclinan
 ## apartándose de ella y la linterna se vuelve amarilla y corta. Se la para con luz y con fuego:
 ## - no entra en una sala con la lámpara encendida: se queda en el borde, esperando, y al rato se va;
 ## - no se acerca a una llama (vela, chimenea, cerilla en la mano, algo ardiendo);
 ## - el flash y una botella de fuego la echan al momento;
-## - escondido no te encuentra.
-## La linterna no la para. A veces viene por el techo.
+## - escondido no te encuentra (pero va a mirar).
+## La linterna no la para.
+## MOMENTOS ESPECIALES (estar de espaldas, salir de una cama, el techo, asomarse): nunca dos en menos de 4 minutos, nunca
+## el mismo dos veces seguidas y con un máximo por partida; se guardan con la partida (estado / aplicar).
 
 var juego: Node
 var zonas: Array = []          # {lv, c: Vector3, r}
-var model: Node3D
+var model: GwMadreModelo
 var anim: AnimationPlayer
 var activa := false
 var t := 0.0
@@ -21,11 +24,13 @@ var t_mirada := 0.0
 var apariciones := 0
 var _rng := RandomNumberGenerator.new()
 
-enum C { FUERA, AVISO, VIENE, ATACA, HUYE, QUIETA }
+enum C { FUERA, AVISO, VIENE, ATACA, HUYE, QUIETA, ESPALDA, CAMA, TECHO, ESCALERA, BUSCA, SE_VA }
 const LLEGA := 1.45
+const CERO := Vector3.ZERO
 var partida: GwPartida
+var mata: GwMadreMata
 var suelta := false
-var _oye := false          # está escuchando la nana
+var _oye := false          # está con la nana
 var final_ := false
 var rabia := 0
 var caza := C.FUERA
@@ -34,7 +39,6 @@ var t_proxima := 40.0
 var cazas := 0
 var _t_borde := 0.0        # cuánto rato lleva esperando en el borde de la luz
 var clavada := 0.0         # en el sello, el flash la deja quieta estos segundos
-var _techo := 0.0          # 0 en el suelo, 1 andando por el techo
 var _alto_techo := 3.0
 var _sin_ver := 0.0
 var _dado := false
@@ -44,6 +48,13 @@ var _t_cam := 0.0
 var _planta := ""
 var _humo: CPUParticles3D
 var _t_paso := 0.0
+var _t_total := 0.0        # desde el aviso
+var _corre := false
+var _t_arranca := -1.0     # se para un instante antes de echar a correr: es el aviso
+var _modo := ""
+var _hito := 0
+var _sala_ella := ""
+var _t_sala_ella := 0.0
 
 func construir(datos: Dictionary, j: Node) -> void:
 	juego = j
@@ -55,27 +66,34 @@ func construir(datos: Dictionary, j: Node) -> void:
 		var y := float(datos.get("niveles", {}).get(lv, {}).get("y", 0.0))
 		var a: Array = m["a"]
 		zonas.append({"lv": lv, "c": Vector3(float(a[0]), y, float(a[1])), "r": float(m.get("r", 2.6))})
-	var ps: PackedScene = load("res://zarek/modelos/elena.glb")
-	model = ps.instantiate()
+	model = GwMadreModelo.new()
+	model.name = "modelo"
 	add_child(model)
-	ZarekMateriales.arreglar(model, true)
-	var found := model.find_children("*", "AnimationPlayer", true, false)
-	if found.size() > 0:
-		anim = found[0]
-		if anim.has_animation("idle"):
-			anim.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+	anim = model.anim
+	model.haz("quieta", 0.0)
+	model.gesto("seria", 60)
+	mata = GwMadreMata.new()
+	mata.name = "mata"
+	add_child(mata)
 	visible = false
 	_humo_crear()
-	# para fotos: GW_MADRE_EN="x,y,z,giro"
+	# para fotos: GW_MADRE_EN="x,y,z,giro[,animación,segundo,gesto]"
 	var en := OS.get_environment("GW_MADRE_EN")
 	if en != "":
 		var v := en.split(",")
 		global_position = Vector3(float(v[0]), float(v[1]), float(v[2]))
 		rotation.y = float(v[3])
 		visible = true
-		if anim and anim.has_animation("idle"):
-			anim.play("idle")
+		if v.size() > 4:
+			posa(v[4], float(v[5]) if v.size() > 5 else 0.5, v[6] if v.size() > 6 else "seria")
 		set_meta("foto", true)
+
+## Quieta en un instante de una animación (fotos).
+func posa(n: String, s: float, gesto := "seria") -> void:
+	model.haz(n, 0.0)
+	anim.seek(s, true)
+	anim.speed_scale = 0.0
+	model.gesto(gesto, 60)
 
 func _zona_de(p: Vector3) -> Dictionary:
 	for z in zonas:
@@ -83,6 +101,143 @@ func _zona_de(p: Vector3) -> Dictionary:
 		if absf(p.y - c.y) < 2.0 and Vector2(p.x - c.x, p.z - c.z).length() < float(z["r"]) + 3.5:
 			return z
 	return {}
+
+# ================================================================================================== momentos especiales
+const ENTRE := 240.0
+const TOPE := {"espalda": 2, "cama": 2, "asoma": 3, "techo": 99, "cabeza": 1}
+var _reloj := 0.0
+var _ult := ""
+var _ult_t := -180.0
+var _cuenta := {}
+var forzado := ""          # pruebas: el siguiente, este
+
+func _puede(n: String) -> bool:
+	if forzado != "":
+		return forzado == n
+	if partida and partida.prueba:
+		return false
+	return _reloj - _ult_t >= ENTRE and _ult != n and int(_cuenta.get(n, 0)) < int(TOPE[n])
+
+func _apunta(n: String) -> void:
+	forzado = ""
+	_ult = n
+	_ult_t = _reloj
+	_cuenta[n] = int(_cuenta.get(n, 0)) + 1
+	if partida and partida.prueba:
+		print("GW madre: %s" % n)
+
+func estado() -> Dictionary:
+	return {"cuenta": _cuenta.duplicate(), "ult": _ult, "mata": mata.vistas.duplicate(), "apar": apariciones, "cazas": cazas, "nanas": nanas}
+
+func aplicar(s: Dictionary) -> void:
+	_cuenta = (s.get("cuenta", {}) as Dictionary).duplicate()
+	_ult = String(s.get("ult", ""))
+	_ult_t = _reloj - ENTRE + 90.0
+	for k in mata.vistas:
+		mata.vistas[k] = int((s.get("mata", {}) as Dictionary).get(k, 0))
+	apariciones = int(s.get("apar", 0))
+	cazas = int(s.get("cazas", 0))
+	nanas = int(s.get("nanas", 0))
+
+# ================================================================================================== irse hacia atrás
+var _ret := -1.0
+var _ret_de := CERO
+var _ret_l := 0.0
+var _ret_h := 0
+var _ret_fin := Callable()
+
+## Se va sin dejar de mirarte: dos pasos atrás y algo tira de ella a lo oscuro. Si detrás no hay sitio, falla la luz y ya
+## no está.
+func _retrocede(fin := Callable(), gesto := true) -> void:
+	_ret_fin = fin
+	_ret_de = global_position
+	_ret_l = _sitio_atras()
+	if _ret_l < 0.35:
+		_apagon()
+		return
+	_ret = 0.0
+	_ret_h = 0
+	model.haz("retrocede", 0.2)
+	if gesto:
+		model.gesto("seria", 6)
+
+func _apagon() -> void:
+	_ret = -1.0
+	if juego.flash and juego.flash.visible:
+		juego.falla_linterna = maxf(juego.falla_linterna, 0.6)
+	ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), -4.0, 12.0, 0.8)
+	_apaga_n += 1
+	var n := _apaga_n
+	var tw := create_tween()
+	tw.tween_interval(0.12)
+	tw.tween_callback(func():
+		if n == _apaga_n:
+			visible = false
+			_ret_acaba())
+
+func _ret_acaba() -> void:
+	var f := _ret_fin
+	_ret_fin = Callable()
+	if f.is_valid():
+		f.call()
+
+## Metros libres a su espalda (0-5,5) después de los dos pasos, con suelo a su altura.
+func _sitio_atras() -> float:
+	var sp := get_world_3d().direct_space_state
+	var d := -global_basis.z
+	var l := 6.4
+	for y in [0.3, 1.0, 1.6]:
+		for x in [-0.24, 0.24]:
+			var o: Vector3 = global_position + global_basis.x * x + Vector3(0, y, 0)
+			var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * l, 1, _fuera()))
+			if not r.is_empty():
+				l = minf(l, o.distance_to(r["position"]))
+	l -= 0.32
+	while l > 0.5:
+		var bien := true
+		for k in [0.4, 0.7, 1.0]:
+			var q: Vector3 = global_position + d * l * k
+			var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, 0.6, 0), q - Vector3(0, 0.4, 0), 1, _fuera()))
+			bien = bien and not r.is_empty() and absf(float(r["position"].y) - global_position.y) < 0.12
+		if bien:
+			break
+		l -= 0.5
+	return minf(5.5, l - 0.5762)
+
+func _fuera() -> Array[RID]:
+	var a: Array[RID] = []
+	if juego.player:
+		a.append((juego.player as CollisionObject3D).get_rid())
+	return a
+
+func _process(delta: float) -> void:
+	_reloj += delta
+	if _ret < 0.0:
+		return
+	_ret += delta
+	global_position = _ret_de - global_basis.z * GwMadreModelo.retro(_ret, _ret_l)
+	if _ret > 1.75 and _ret_h == 0:
+		_ret_h = 1
+		model.gesto("sonrisa", 6)
+	if _ret > 2.0 and _ret_h == 1:
+		_ret_h = 2
+		model.gesto("grito", 16)
+		ZarekSonido.en(self, "gw_arrastre", global_position + Vector3(0, 0.3, 0), 2.0, 22.0, 1.5)
+	if _ret >= 2.74:
+		_ret = -1.0
+		visible = false
+		_ret_acaba()
+
+var _apaga_n := 0
+func _corta_retro() -> void:
+	_apaga_n += 1
+	_ret = -1.0
+	_ret_fin = Callable()
+
+# ================================================================================================== antes de recordar
+var _cual := ""
+var _t_en_sala := 0.0
+var _sala_ant := ""
 
 ## Lo llama greywood cada fotograma.
 func tick(delta: float, sala: String) -> void:
@@ -93,19 +248,14 @@ func tick(delta: float, sala: String) -> void:
 		return
 	var pl: AetherPlayerFP = juego.player
 	if activa:
-		t += delta
-		# se va si la alumbras de frente un momento, o al rato
-		var cam := pl.camera
-		var v := (model.global_position + Vector3(0, 1.4, 0)) - cam.global_position
-		var de_frente := (-cam.global_transform.basis.z).dot(v.normalized()) > 0.93
-		if de_frente and juego.flash.visible:
-			t_mirada += delta
-		if t_mirada > 0.7 and not _oye or t > (6.5 if _oye else 4.5) or v.length() < 2.2:
-			_irse(sala)
-		else:
-			# siempre mirándote
-			var d := pl.global_position - global_position
-			rotation.y = atan2(d.x, d.z)
+		_aparicion_tick(delta, sala)
+		return
+	if _ret >= 0.0:
+		return
+	_t_en_sala = _t_en_sala + delta if sala == _sala_ant else 0.0
+	_sala_ant = sala
+	if _t_en_sala > 45.0 and _puede("asoma") and _asoma():
+		_t_en_sala = 0.0
 		return
 	t_espera -= delta
 	if t_espera > 0.0:
@@ -123,6 +273,45 @@ func tick(delta: float, sala: String) -> void:
 	else:
 		t_espera = 6.0
 
+func _aparicion_tick(delta: float, sala: String) -> void:
+	t += delta
+	var pl: AetherPlayerFP = juego.player
+	var cam := pl.camera
+	var v := (global_position + Vector3(0, 1.4, 0)) - cam.global_position
+	var de_frente := (-cam.global_transform.basis.z).dot(v.normalized()) > 0.93
+	if de_frente and juego.flash.visible:
+		t_mirada += delta
+	var d := pl.global_position - global_position
+	match _cual:
+		"mece":
+			if t > 7.5 or v.length() < 2.2:
+				_irse(sala)
+		"cabeza":
+			# de espaldas; la cabeza se gira hasta mirarte (a los 4 s) y el cuerpo no
+			if t > 3.95 and _hito == 0:
+				_hito = 1
+				model.gesto("sonrisa", 1.6)
+				if juego.evan:
+					juego.evan.asustar(0.8)
+			if t > 6.4 or v.length() < 1.9:
+				_irse(sala)
+		"asoma":
+			if t > 5.4 or t_mirada > 2.4 or v.length() < 1.8:
+				_irse(sala)
+		"quieta2":
+			# la cara al techo, y de golpe te mira
+			if t > 1.75 and _hito == 0:
+				_hito = 1
+				model.gesto("sonrisa", 30)
+				ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), 0.0, 14.0, 1.2)
+			if t > 1.6 and (t_mirada > 1.9 or t > 5.5) or v.length() < 2.2:
+				_irse(sala)
+		_:
+			if t_mirada > 0.7 or t > 4.5 or v.length() < 2.2:
+				_irse(sala)
+			else:
+				rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), minf(1.0, delta * 3.0))
+
 ## Busca un sitio a 4-9 m delante de Evan (en la dirección en que mira, con algo de lado), con suelo y sin muro en
 ## medio, y la pone ahí mirándole.
 func _aparecer(z: Dictionary, sala: String) -> bool:
@@ -132,28 +321,36 @@ func _aparecer(z: Dictionary, sala: String) -> bool:
 	var f := -cam.global_transform.basis.z
 	f.y = 0.0
 	f = f.normalized()
-	for intento in 10:
+	for intento in 14:
 		var ang := _rng.randf_range(-0.5, 0.5)
-		var dist := _rng.randf_range(4.0, 9.0)
+		var dist := _rng.randf_range(4.0, 9.0) if intento < 10 else _rng.randf_range(2.8, 4.5)
 		var dir := f.rotated(Vector3.UP, ang)
 		var p := pl.global_position + dir * dist
-		var q := PhysicsRayQueryParameters3D.create(cam.global_position, p + Vector3(0, 1.4, 0), 1)
-		if not sp.intersect_ray(q).is_empty():
+		if not sp.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, p + Vector3(0, 1.4, 0), 1)).is_empty():
 			continue
-		var abajo := PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p + Vector3(0, -1.5, 0), 1)
-		var r := sp.intersect_ray(abajo)
-		if r.is_empty():
+		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p + Vector3(0, -1.5, 0), 1))
+		if r.is_empty() or absf(float(r["position"].y) - pl.global_position.y) > 0.4:
 			continue
-		global_position = r["position"]
+		p = r["position"]
+		if GwMadreApoyo.separa(sp, p, 0.36) != CERO:
+			continue
+		global_position = p
 		var d := pl.global_position - global_position
 		rotation.y = atan2(d.x, d.z)
-		visible = true
-		activa = true
-		t = 0.0
-		t_mirada = 0.0
+		_sale_a_escena()
 		apariciones += 1
-		if anim and anim.has_animation("idle"):
-			anim.play("idle")
+		_cual = "quieta"
+		if _oye:
+			_cual = "mece"
+		elif sala == "Habitación de los padres" and int(_cuenta.get("cabeza", 0)) == 0 and (forzado == "cabeza" or not (partida and partida.prueba)):
+			_cual = "cabeza"
+			_apunta("cabeza")
+			rotation.y += PI
+		elif apariciones >= 3 and apariciones % 2 == 1:
+			_cual = "quieta2"
+		model.haz({"cabeza": "gira_cabeza"}.get(_cual, _cual), 0.0)
+		anim.seek(3.2 if _cual == "quieta2" else 0.0, true)
+		model.gesto({"neutra": 1.0, "boca_abierta": 0.9, "ojos_abiertos": 0.6} if _cual == "quieta2" else ("pena" if _cual == "mece" else "seria"), 60)
 		ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), -4.0, 16.0, 0.85)
 		if juego.get("evan") != null:
 			juego.evan.asustar(1.0)
@@ -162,22 +359,90 @@ func _aparecer(z: Dictionary, sala: String) -> bool:
 		return true
 	return false
 
+func _sale_a_escena() -> void:
+	_corta_retro()
+	_endereza()
+	visible = true
+	activa = true
+	t = 0.0
+	t_mirada = 0.0
+	_hito = 0
+
+func _endereza() -> void:
+	model.transform = Transform3D.IDENTITY
+	model.apoyo.patas = false
+
 func _irse(sala: String) -> void:
 	activa = false
-	ZarekSonido.en(self, "susto" if t_mirada > 0.7 else "aliento", global_position + Vector3(0, 1.5, 0), -6.0, 12.0)
 	if juego.interior and sala != "":
 		juego.interior.parpadear(sala, 0.6)
-	var tw := create_tween()
-	tw.tween_interval(0.12)
-	tw.tween_callback(func(): visible = false)
+	if _cual == "asoma":
+		# se mete otra vez detrás del marco
+		var tw := create_tween()
+		tw.tween_property(self, "global_position", global_position - global_basis.x * 0.62, 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.tween_callback(func(): visible = false)
+		ZarekSonido.en(self, "gw_sabana", global_position + Vector3(0, 1.0, 0), -4.0, 12.0, 1.2)
+		return
+	if _cual == "cabeza":
+		_apagon()
+		return
+	ZarekSonido.en(self, "susto" if t_mirada > 0.7 else "aliento", global_position + Vector3(0, 1.5, 0), -8.0, 12.0)
+	_retrocede()
 
+## Se asoma por el marco de una puerta abierta: el cuerpo detrás de la pared, la cara y los dedos fuera. La pared tiene que
+## quedar a su derecha (la animación está hecha así) y la hoja, al otro lado.
+func _asoma() -> bool:
+	if juego.puertas == null:
+		return false
+	var pl: AetherPlayerFP = juego.player
+	var cam := pl.camera
+	var sp := get_world_3d().direct_space_state
+	for d in juego.puertas.puertas:
+		if not d["abierta"] or String(d["k"]) in ["secreta", "principal"] or d.get("exterior", false) or (d["nodos"] as Array).size() != 1:
+			continue
+		var c: Vector3 = juego.puertas.centro(d)
+		var lejos := Vector2(c.x - pl.global_position.x, c.z - pl.global_position.z).length()
+		if absf(c.y - 1.1 - pl.global_position.y) > 0.5 or lejos < 2.6 or lejos > 8.0 or not cam.is_position_in_frustum(c):
+			continue
+		var n := Vector3(float(d["n"][0]), 0, float(d["n"][1]))
+		var f := n if (pl.global_position - c).dot(n) > 0.0 else -n          # hacia dónde mira ella
+		if absf((pl.global_position - c).normalized().dot(n)) < 0.45:
+			continue
+		var x := Vector3.UP.cross(f).normalized()
+		var borde := c - Vector3(0, 1.1, 0) - x * (float(d["w"]) * 0.5)
+		var h: Dictionary = d["nodos"][0]
+		var piv := (h["piv"] as Node3D).global_position
+		if Vector2(piv.x - borde.x, piv.z - borde.z).length() < 0.2:
+			# la bisagra está en su lado: solo vale si la hoja se abre hacia Evan
+			if ((h["piv"] as Node3D).global_basis.x).dot(f) < 0.3:
+				continue
+		var p := borde - x * 0.27 - f * (float(d.get("muro", 0.14)) * 0.5 + 0.12)
+		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p - Vector3(0, 0.5, 0), 1))
+		if r.is_empty() or absf(float(r["position"].y) - pl.global_position.y) > 0.3:
+			continue
+		p.y = float(r["position"].y)
+		var libre := true
+		for y in [0.4, 1.0, 1.5]:
+			for q in [-f * 0.45, -x * 0.35, x * 0.3]:
+				libre = libre and sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, y, 0), p + Vector3(0, y, 0) + q, 1)).is_empty()
+		if not libre or not _libre(cam.global_position, c + Vector3(0, 0.4, 0)):
+			continue
+		_apunta("asoma")
+		_sale_a_escena()
+		_cual = "asoma"
+		global_position = p
+		rotation.y = atan2(f.x, f.z)
+		model.haz("asoma", 0.0)
+		model.gesto("sonrisa", 60)
+		ZarekSonido.en(self, "crujido", c, -4.0, 14.0, 0.8)
+		return true
+	return false
 
 # ================================================================================================== suelta
 func soltar(t: float) -> void:
 	suelta = true
 	activa = false
-	visible = false
-	caza = C.FUERA
+	_poner(C.FUERA)
 	t_proxima = t
 
 func calmar(t: float) -> void:
@@ -198,7 +463,7 @@ func final_acaba() -> void:
 	rabia = 0
 	calmar(50.0)
 
-## La nana: aparece lejos del piano, quieta, escuchando. No ataca. Al rato ya no está, y tarda en volver.
+## La nana: aparece lejos del piano, de pie, meciendo a un niño que no está. No ataca. Al rato se va, y tarda en volver.
 var nanas := 0
 func escuchar(_p: Vector3) -> void:
 	nanas += 1
@@ -210,19 +475,20 @@ func escuchar(_p: Vector3) -> void:
 		return
 	var era := suelta
 	suelta = false
+	_oye = true
 	pl.camera.force_update_transform()
 	if not _aparecer({}, ""):
 		suelta = era
+		_oye = false
 		return
-	_anim("idle", 0.5)
-	_oye = true
-	partida.consejo("nana_madre", "Está ahí, quieta. No escucha ella: escucha lo que lleva dentro. Le han cantado eso durante trescientos años.")
-	await get_tree().create_timer(6.0).timeout
-	suelta = era
+	partida.consejo("nana_madre", "Está ahí. Mece a alguien que no está. No escucha ella: escucha lo que lleva dentro. Le han cantado eso durante trescientos años.")
+	await get_tree().create_timer(7.0).timeout
+	if activa:
+		_irse("")
 	_oye = false
+	await get_tree().create_timer(3.0).timeout
 	activa = false
-	visible = false
-	ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), -8.0, 12.0, 0.8)
+	suelta = suelta or era
 
 func atacar_ya() -> void:
 	if caza == C.FUERA:
@@ -230,12 +496,11 @@ func atacar_ya() -> void:
 
 ## Clavada sobre el sello por la luz: grita, no puede salir del círculo. Hay que prenderle fuego antes de que se suelte.
 func clavar(t: float) -> void:
-	_techo = 0.0
-	model.position.y = 0.0
-	model.rotation.z = 0.0
 	_poner(C.QUIETA)
 	clavada = t
-	_anim("attack", 0.5)
+	visible = true
+	model.haz("clavada", 0.12)
+	model.gesto("grito", 16)
 	_humo.emitting = true
 
 func soltarse() -> void:
@@ -243,68 +508,143 @@ func soltarse() -> void:
 	_poner(C.FUERA)
 	t_proxima = 1.5
 
-func fogonazo() -> void:
+## Arde sobre el sello (climax.gd).
+func arder() -> void:
+	model.haz("arde", 0.25)
+	model.gesto("grito", 10)
+
+## Azmoreth sale de ella: el cuerpo se arquea, tiembla y queda vacío; cae y, por primera vez, tiene la cara en calma.
+## hacia = adónde va lo que sale (INF: hacia arriba, se deshace).
+func vaciarse(hacia := Vector3.INF) -> void:
+	model.haz("vacia", 0.3)
+	model.gesto("grito", 5)
+	_humo.emitting = false
+	_sale_azmoreth(hacia)
+	await get_tree().create_timer(3.25, false).timeout
+	model.gesto("seria", 3)
+	await get_tree().create_timer(1.38, false).timeout
+	if anim.current_animation != "vacia":
+		return
+	model.haz("cae", 0.2)
+	await get_tree().create_timer(2.5, false).timeout
+	if anim.current_animation == "cae":
+		model.haz("calma", 0.45)
+		model.gesto("pena", 0.8)
+
+func _sale_azmoreth(hacia: Vector3) -> void:
+	var h: CPUParticles3D = _humo.duplicate()
+	add_child(h)
+	h.position = Vector3(0, 1.35, 0.05)
+	h.emission_box_extents = Vector3(0.1, 0.12, 0.08)
+	h.amount = 90
+	h.lifetime = 1.6
+	h.gravity = Vector3(0, 1.2, 0)
+	var d := Vector3.UP
+	if hacia != Vector3.INF:
+		d = (hacia - global_position - Vector3(0, 1.35, 0)).normalized()
+		h.gravity = Vector3.ZERO
+	h.direction = global_basis.inverse() * d
+	h.spread = 14.0
+	h.initial_velocity_min = 1.2
+	h.initial_velocity_max = 3.4
+	h.scale_amount_min = 0.7
+	h.scale_amount_max = 2.0
+	h.visible = true
+	h.emitting = false
+	await get_tree().create_timer(0.9, false).timeout
+	h.emitting = true
+	await get_tree().create_timer(2.35, false).timeout
+	h.emitting = false
+	await get_tree().create_timer(2.0, false).timeout
+	h.queue_free()
+
+func fogonazo(fuego := false) -> void:
 	if not suelta:
 		if activa:
-			t_mirada = 1.0
+			t_mirada = 9.0
+			t = maxf(t, 1.7)
 		return
-	if caza in [C.VIENE, C.ATACA]:
+	if caza in [C.VIENE, C.ATACA, C.ESPALDA, C.CAMA, C.TECHO, C.ESCALERA, C.BUSCA]:
 		ZarekSonido.en(self, "grito", global_position + Vector3(0, 1.5, 0), 2.0, 30.0, 0.9)
+		_modo = "fuego" if fuego else "flash"
 		_poner(C.HUYE)
 
 ## Lo cerca que está de Evan (0-1), para los avisos: la linterna, las llamas, la foto.
 func cerca() -> float:
 	if not suelta:
-		return 0.7 if activa else 0.0
+		return 0.7 if activa or _ret >= 0.0 else 0.0
 	match caza:
 		C.AVISO:
-			return clampf(t_caza / 3.0, 0.0, 1.0) * 0.6
-		C.VIENE, C.ATACA:
+			return clampf(_t_total / 3.0, 0.0, 1.0) * 0.6
+		C.ESPALDA, C.CAMA:
+			return 0.6
+		C.VIENE, C.ATACA, C.TECHO, C.ESCALERA, C.BUSCA:
 			return clampf(1.15 - global_position.distance_to(juego.player.global_position) / 14.0, 0.45, 1.0)
+		C.HUYE, C.SE_VA:
+			return 0.4 if visible else 0.0
 	return 0.0
-
-func _anim(n: String, vel := 1.0) -> void:
-	if anim == null or not anim.has_animation(n):
-		return
-	if n in ["walk", "run", "idle"]:
-		anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-	anim.speed_scale = vel
-	if anim.current_animation != n:
-		anim.play(n, 0.2)
 
 func _poner(e: C) -> void:
 	caza = e
 	t_caza = 0.0
+	_hito = 0
+	_corta_retro()
 	match e:
 		C.FUERA:
 			visible = false
 			_humo.emitting = false
-			_techo = 0.0
-			model.position.y = 0.0
-			model.rotation.z = 0.0
+			_endereza()
+			clavada = 0.0
 		C.VIENE:
 			visible = true
+			_endereza()
 			_humo.emitting = true
 			_t_borde = 0.0
 			_sin_ver = 0.0
+			_corre = false
+			_t_arranca = -1.0
 			_camino = PackedVector2Array()
 			_t_cam = 0.0
 		C.ATACA:
 			_dado = false
-			if anim:
-				anim.stop()
-			_anim("attack", 1.5)
+			_endereza()
+			model.haz("ataca", 0.1)
+			anim.seek(0.16 if _corre else 0.0, true)
+			model.gesto("grito", 14)
 			ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), 4.0, 20.0, 1.3)
+		C.HUYE:
+			var suelo := _suelo(global_position)
+			_endereza()
+			global_position.y = suelo
+			visible = true
+			var d: Vector3 = juego.player.global_position - global_position
+			if _modo != "falla":
+				rotation.y = atan2(d.x, d.z)
+			match _modo:
+				"flash":
+					model.haz("golpe", 0.05)
+					model.gesto("dolor", 20)
+				"fuego":
+					model.haz("se_tapa", 0.08)
+					model.gesto("dolor", 20)
+		C.QUIETA:
+			_endereza()
+
+func _suelo(p: Vector3) -> float:
+	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.9, 0), p - Vector3(0, 3.6, 0), 1, _fuera()))
+	return p.y if r.is_empty() else float(r["position"].y)
 
 func _cazar(delta: float, sala: String) -> void:
 	var pl: AetherPlayerFP = juego.player
 	if (juego.historia and juego.historia.panel.visible) or (partida and (partida.preso or partida.inventos and partida.inventos.viendo or partida.poseido.activo)):
 		return
 	t_caza += delta
+	_t_total = _t_total + delta if caza != C.FUERA else 0.0
 	var dif: float = float(partida.d()["madre"]) if partida else 1.0
 	# cada atadura que sigue entera la hace más fuerte
 	var enteras: int = 5 - partida.ataduras() if partida else 2
 	var pj := pl.global_position
+	var esc: bool = not juego.historia.escondido.is_empty()
 	match caza:
 		C.QUIETA:
 			if clavada > 0.0:
@@ -321,7 +661,7 @@ func _cazar(delta: float, sala: String) -> void:
 			if not final_ and juego.damian and juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE, GwDamian.S.REVISA]:
 				t_proxima = 12.0
 				return
-			if not final_ and (sala.begins_with("Fuera") or not juego.historia.escondido.is_empty()):
+			if not final_ and (sala.begins_with("Fuera") or esc):
 				t_proxima = 6.0
 				return
 			# con la luz dada no sale: espera a que cruces a lo oscuro
@@ -340,89 +680,311 @@ func _cazar(delta: float, sala: String) -> void:
 			if t_caza > (1.4 if final_ else 4.6):
 				if _salir():
 					cazas += 1
-					_poner(C.VIENE)
 					ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), 0.0, 26.0, 0.7)
-					_mide_techo()
 				else:
-					t_caza = 0.6
+					t_caza = maxf(0.6, t_caza - 1.0)
 		C.VIENE:
+			_viene(delta, sala, dif, enteras, esc)
+		C.ATACA:
 			var v := pj - global_position
 			v.y = 0.0
-			var esc: bool = not juego.historia.escondido.is_empty()
-			var ve := not esc and absf(pj.y - global_position.y) < 2.2 and _libre(global_position + Vector3(0, 1.4, 0), pl.camera.global_position)
-			_sin_ver = 0.0 if ve else _sin_ver + delta
-			if not final_ and (_sin_ver > (4.0 if esc else 7.0) or t_caza > 45.0 or sala.begins_with("Fuera")):
-				_se_va(dif, enteras)
-				return
-			# la luz y el fuego: se queda en el borde
-			var salvo: bool = partida != null and (partida.a_salvo_de_ella() if not final_ else partida.llama_cerca(pj, 2.2))
-			if salvo:
-				if v.length() < 3.4:
-					_t_borde += delta
-					# de cara a ti, sin entrar
-					rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 6.0))
-					_anim("idle")
-					if v.length() < 2.6 and _libre(global_position + Vector3(0, 0.6, 0), global_position - v.normalized() * 0.7 + Vector3(0, 0.6, 0)):
-						global_position -= v.normalized() * delta * 1.2
-				else:
-					_andar(pj, 1.7 * dif, delta)
-					_anim("walk", 0.7)
-				if not final_ and _t_borde > 11.0:
-					_se_va(dif, enteras)
-				return
-			if v.length() < LLEGA and ve:
-				_poner(C.ATACA)
-				return
-			var vel := (2.15 + 0.13 * enteras + 0.3 * rabia) * dif
-			_andar(pj, vel, delta)
-			_anim("run" if vel > 2.4 else "walk", clampf(vel / 2.9, 0.5, 1.4))
-			_techo_tick(delta, v.length(), ve)
-		C.ATACA:
-			var h := atan2(pj.x - global_position.x, pj.z - global_position.z)
-			_techo_tick(delta, 0.0, true)
 			if t_caza < 0.4:
-				rotation.y = lerp_angle(rotation.y, h, minf(1.0, delta * 8.0))
+				rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 8.0))
+				if v.length() > 1.0:
+					global_position += v.normalized() * delta * 1.6
 			elif not _dado:
 				_dado = true
-				if Vector2(pj.x - global_position.x, pj.z - global_position.z).length() < 1.75 and juego.historia.escondido.is_empty() and partida and not partida.llama_cerca(pj, 1.6):
+				if v.length() < 1.75 and absf(pj.y - global_position.y) < 1.2 and not esc and partida and not partida.llama_cerca(pj, 1.6):
 					partida.la_toca()
 					return
-			elif t_caza > 1.1:
+			elif t_caza > 1.15:
+				_modo = "falla"
 				_poner(C.HUYE)
 		C.HUYE:
-			# hacia atrás, deshaciéndose en humo
-			var atras := (global_position - pj)
-			atras.y = 0.0
-			var q := global_position + atras.normalized() * delta * 3.2
-			if _libre(global_position + Vector3(0, 0.6, 0), q + atras.normalized() * 0.4 + Vector3(0, 0.6, 0)):
-				global_position = q
-			_anim("idle")
-			if t_caza > 0.55:
-				_poner(C.FUERA)
-				t_proxima = (_rng.randf_range(4.0, 6.5) - rabia * 0.8) / dif if final_ else _descanso(dif, enteras)
-	if caza == C.VIENE:
+			_huye_tick(dif, enteras)
+		C.SE_VA:
+			pass      # lo lleva _process; al acabar, _ret_fin
+		C.ESPALDA:
+			_espalda_tick(delta, esc)
+		C.CAMA:
+			_cama_tick()
+		C.TECHO:
+			_techo_tick(delta, esc)
+		C.ESCALERA:
+			_escalera_tick(delta, esc)
+		C.BUSCA:
+			_busca_tick(delta, esc)
+	if caza in [C.VIENE, C.TECHO, C.ESCALERA]:
 		_t_paso -= delta
 		if _t_paso <= 0.0:
-			_t_paso = 3.4
-			ZarekSonido.en(self, "aliento" if _techo < 0.5 else "gw_rascar", global_position + Vector3(0, 1.5 + _techo, 0), -2.0, 22.0, _rng.randf_range(0.6, 0.8))
+			var a_gatas := anim.current_animation in GwMadreModelo.PATAS
+			_t_paso = 1.5 if a_gatas or _corre else 3.4
+			ZarekSonido.en(self, "gw_rascar" if a_gatas else "aliento", model.global_position + Vector3(0, 0.0 if a_gatas else 1.5, 0), -2.0, 22.0, _rng.randf_range(0.6, 0.8))
 
 func _descanso(dif: float, enteras: int) -> float:
 	return _rng.randf_range(80.0, 130.0) * (1.15 - 0.09 * enteras) / dif
 
+# ---------------------------------------------------------------- de pie, hacia ti
+func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> void:
+	var pl: AetherPlayerFP = juego.player
+	var pj := pl.global_position
+	var v := pj - global_position
+	var dy := absf(v.y)
+	v.y = 0.0
+	var lejos := v.length()
+	var ve := not esc and dy < 2.2 and _libre(global_position + Vector3(0, 1.4, 0), pl.camera.global_position)
+	_sin_ver = 0.0 if ve else _sin_ver + delta
+	if not final_:
+		if esc and _sin_ver < 5.0 and dy < 1.0 and _va_a_buscar():
+			return
+		var lv: String = juego.damian._planta_de(pj.y + 0.1) if juego.damian else _planta
+		if not esc and lv != _planta and _sin_ver < 5.0 and _por_escalera(lv):
+			return
+		if _sin_ver > (4.0 if esc else 9.0) or t_caza > 45.0 or sala.begins_with("Fuera"):
+			_se_va(dif, enteras)
+			return
+	# la luz y el fuego: se queda en el borde
+	var llama: bool = partida != null and partida.llama_cerca(pj, 2.2 if final_ else 2.6)
+	if llama or not final_ and partida and partida.a_salvo_de_ella():
+		_corre = false
+		_t_arranca = -1.0
+		if lejos < 3.4 or _en_luz(v):
+			_t_borde += delta
+			# de cara a ti, sin entrar
+			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 6.0))
+			if lejos < 2.4 and _libre(global_position + Vector3(0, 0.6, 0), global_position - v.normalized() * 0.7 + Vector3(0, 0.6, 0)):
+				global_position -= v.normalized() * delta * 1.2
+			if llama and not final_ and lejos < 4.0:
+				# alarga la mano hacia la llama y la retira
+				if anim.current_animation != "alcanza" and fmod(_t_borde, 6.0) < 4.4:
+					model.haz("alcanza", 0.3)
+					model.gesto("gruñe", 2)
+				elif not anim.is_playing():
+					model.haz("quieta", 0.35)
+			else:
+				if anim.current_animation != "borde_luz":
+					model.haz("borde_luz", 0.35)
+					model.gesto("dolor", 3)
+		else:
+			_andar(pj, 1.5 * dif, delta)
+			model.anda_a(1.5 * dif)
+			model.gesto("seria", 2)
+		if not final_ and _t_borde > 11.0:
+			_se_va(dif, enteras)
+		return
+	if lejos < LLEGA and ve and dy < 1.2:
+		_poner(C.ATACA)
+		return
+	var vel := (2.15 + 0.13 * enteras + 0.3 * rabia) * dif
+	if not final_:
+		vel = _ritmo(delta, vel, lejos, ve, dif)
+		if vel <= 0.0:
+			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 9.0))
+			return
+	else:
+		model.gesto("gruñe", 3)
+	_andar(pj, vel, delta)
+	model.anda_a(vel, 0.22)
+
+## Lejos y a la vista, despacio; a media distancia, de frente y seguido; cerca, o si echas a correr, se para un instante,
+## cambia la cara y corre. Lo que no ves lo hace deprisa.
+func _ritmo(delta: float, vel: float, lejos: float, ve: bool, dif: float) -> float:
+	var pl: AetherPlayerFP = juego.player
+	var jv := Vector2(pl.velocity.x, pl.velocity.z).length()
+	if _t_arranca >= 0.0:
+		_t_arranca -= delta
+		if _t_arranca < 0.0:
+			_corre = true
+			_t_corre = 0.0
+			model.gesto("grito", 10)
+			ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), 5.0, 28.0, 1.25)
+		return 0.0
+	if _corre:
+		_t_corre += delta
+		if lejos > 11.0 or _t_corre > 6.0 and lejos > 5.0:
+			_corre = false
+			model.gesto("seria", 2)
+		return (3.35 + (vel / maxf(0.1, dif) - 2.15) * 0.8) * dif
+	if ve and (lejos < 4.2 or jv > 3.6 and lejos < 9.0):
+		_t_arranca = 0.45
+		model.haz("quieta", 0.12)
+		model.gesto("tic", 20)
+		return 0.0
+	if ve and _en_pantalla():
+		if lejos > 7.0:
+			model.gesto("seria", 2)
+			return 0.86 * dif
+		model.gesto("sonrisa", 1.2)
+		return 1.5 * dif
+	return vel
+var _t_corre := 0.0
+
+func _en_pantalla(p := Vector3.INF) -> bool:
+	var q := (global_position if p == Vector3.INF else p) + Vector3(0, 1.3, 0)
+	var c: Camera3D = juego.player.camera
+	return c.is_position_in_frustum(q) and _libre(c.global_position, q)
+
+## ¿Está ya a la puerta de una sala con la lámpara dada? (no entra)
+func _en_luz(v: Vector3) -> bool:
+	_t_sala_ella -= get_process_delta_time()
+	if _t_sala_ella <= 0.0:
+		_t_sala_ella = 0.25
+		_sala_ella = juego._donde(global_position + v.normalized() * 0.5).get_slice(" · ", 0)
+	return juego.interior != null and juego.interior.sala_con_luz(_sala_ella)
+
 func _se_va(dif: float, enteras: int) -> void:
-	_poner(C.FUERA)
 	t_proxima = _descanso(dif, enteras)
-	ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), -4.0, 14.0, 0.8)
+	var tras := t_proxima
+	if not visible or not _en_pantalla():
+		_poner(C.FUERA)
+		t_proxima = tras
+		ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), -4.0, 14.0, 0.8)
+		return
+	_poner(C.SE_VA)
+	_humo.emitting = false
+	_retrocede(func():
+		_poner(C.FUERA)
+		t_proxima = tras)
 
-# ---- por el techo: solo si hay techo a su altura y línea recta hasta Evan sin dinteles; baja al acercarse
-func _mide_techo() -> void:
-	var o := global_position + Vector3(0, 1.2, 0)
-	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + Vector3(0, 3.2, 0), 1 | GwOido.CAPA))
-	_alto_techo = 0.0 if r.is_empty() else float(r["position"].y) - global_position.y
+func _huye_tick(dif: float, enteras: int) -> void:
+	if _hito == 9:
+		return
+	var fin := true
+	match _modo:
+		"flash":
+			fin = t_caza > (0.8 if final_ else 3.3)
+			if t_caza > 1.4 and _hito == 0:
+				_hito = 1
+				model.haz("se_tapa", 0.15)
+			elif t_caza > 2.5 and _hito == 1:
+				_hito = 2
+				model.haz("tapada", 0.15)
+		"fuego":
+			fin = t_caza > 1.9
+			if t_caza > 1.1 and _hito == 0:
+				_hito = 1
+				model.haz("tapada", 0.15)
+	if fin:
+		_hito = 9
+		_humo.emitting = false
+		var tras: float = maxf(0.8, (_rng.randf_range(2.0, 4.0) - rabia * 0.8) / dif) if final_ else _descanso(dif, enteras)
+		_retrocede(func():
+			_poner(C.FUERA)
+			t_proxima = tras)
 
-## Las lámparas que cuelgan (sitio de cada una): por el techo no las atraviesa, baja antes de llegar.
+# ---------------------------------------------------------------- de espaldas: te la encuentras así
+func _espalda_sitio() -> bool:
+	var pl: AetherPlayerFP = juego.player
+	var f := -pl.camera.global_basis.z
+	f.y = 0.0
+	f = f.normalized()
+	for i in 14:
+		var p := pl.global_position + f.rotated(Vector3.UP, _rng.randf_range(-0.7, 0.7)) * _rng.randf_range(5.0, 9.0)
+		if not _pisa(p) or not _libre(pl.camera.global_position, _ok + Vector3(0, 1.4, 0)) or not _llega(_ok):
+			continue
+		global_position = _ok
+		var d := _ok - pl.global_position
+		rotation.y = atan2(d.x, d.z)
+		return true
+	return false
+
+func _espalda_tick(delta: float, esc: bool) -> void:
+	var pl: AetherPlayerFP = juego.player
+	var v := pl.global_position - global_position
+	v.y = 0.0
+	if _hito == 0:
+		var c := pl.camera
+		var w := global_position + Vector3(0, 1.4, 0) - c.global_position
+		if juego.flash.visible and (-c.global_basis.z).dot(w.normalized()) > 0.95 and _en_pantalla():
+			t_mirada += delta
+		if esc or t_caza > 16.0 or v.length() > 13.0:
+			_poner(C.FUERA)
+			t_proxima = 25.0
+		elif v.length() < 3.6 or t_mirada > 2.2 and v.length() < 6.5:
+			_hito = 1
+			t_caza = 0.0
+			# la espalda, justo hacia Evan
+			rotation.y = atan2(-v.x, -v.z)
+			model.voltea()
+			ZarekSonido.en(self, "gw_sabana", global_position + Vector3(0, 1.3, 0), 4.0, 16.0, 1.5)
+	elif _hito == 1 and t_caza > 1.0:
+		_hito = 2
+		model.gesto("sonrisa", 14)
+		if juego.evan:
+			juego.evan.asustar(1.0)
+	elif t_caza > anim.get_animation("voltea").length - 0.02:
+		rotation.y += PI
+		model.haz("quieta", 0.0)
+		_poner(C.VIENE)
+		_t_arranca = 0.15
+
+# ---------------------------------------------------------------- de debajo de una cama
+var _camas: Array = []
+func _cama_sitio() -> bool:
+	if _camas.is_empty() and juego.interior:
+		for par in juego.interior.piezas_nodos:
+			if String(par[1].get("m", "")).ends_with("old_bed_frame") and is_instance_valid(par[0]):
+				_camas.append(par[0])
+	var pl: AetherPlayerFP = juego.player
+	for n: Node3D in _camas:
+		var c := n.global_position
+		var lejos := Vector2(c.x - pl.global_position.x, c.z - pl.global_position.z).length()
+		if absf(c.y - pl.global_position.y) > 0.6 or lejos < 1.6 or lejos > 7.0:
+			continue
+		var x := n.global_basis.x.normalized()
+		var medio := 0.45 * n.global_basis.x.length()
+		for s in [1.0, -1.0]:
+			var d: Vector3 = x * s
+			if (pl.global_position - c).dot(d) < -0.4:
+				continue
+			var p: Vector3 = Vector3(c.x, 0, c.z) + d * (medio + 0.02)
+			p.y = _suelo(p + d * 0.4 + Vector3(0, c.y, 0))
+			var libre := _libre(pl.camera.global_position, p + d * 0.3 + Vector3(0, 0.7, 0))
+			for y in [0.25, 0.9]:
+				for l in [-0.3, 0.3]:
+					var o: Vector3 = p + d * 0.12 + d.cross(Vector3.UP) * l + Vector3(0, y, 0)
+					libre = libre and _libre(o, o + d * 1.7)
+			if not libre:
+				continue
+			global_position = p
+			rotation.y = atan2(d.x, d.z)
+			return true
+	return false
+
+func _cama_tick() -> void:
+	if t_caza > 2.9 and _hito == 0:
+		_hito = 1
+		model.gesto("sonrisa", 9)
+	if t_caza > 6.36 and _hito == 1:
+		_hito = 2
+		global_position += global_basis.z * GwMadreModelo.SALE
+		_aterriza(1.0)
+	elif _hito == 2 and t_caza > 6.36 + 1.6:
+		_hito = 3
+		model.apoyo.patas = false
+		model.apoyo.activo = true
+	elif _hito == 3 and t_caza > 6.36 + 2.6:
+		_poner(C.VIENE)
+		_t_arranca = 0.1
+
+func _aterriza(desde: float) -> void:
+	model.haz("aterriza", 0.0 if desde > 0.0 else 0.06)
+	anim.seek(desde, true)
+	model.apoyo.patas = true
+
+# ---------------------------------------------------------------- por la pared y el techo
+const TREPA_V := 0.95
+var _tp := {}       # {n: normal de la pared, p: pie de la pared, h: alto del techo, f: hacia dónde va, d}
+
+func _mide_techo(p := Vector3.INF) -> float:
+	var o := (global_position if p == Vector3.INF else p) + Vector3(0, 1.2, 0)
+	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + Vector3(0, 3.4, 0), 1 | GwOido.CAPA))
+	_alto_techo = 0.0 if r.is_empty() else float(r["position"].y) - o.y + 1.2
+	return _alto_techo
+
+## Las lámparas que cuelgan (sitio de cada una): por el techo no las atraviesa.
 var _lamparas: Array = []
-func _hay_lampara() -> bool:
+func _hay_lampara(a: Vector3, b: Vector3) -> bool:
 	if _lamparas.is_empty() and juego.interior:
 		for par in juego.interior.piezas_nodos:
 			var n: Node3D = par[0]
@@ -431,36 +993,383 @@ func _hay_lampara() -> bool:
 				_lamparas.append(n.global_position)
 		if _lamparas.is_empty():
 			_lamparas.append(Vector3(0, -999, 0))
-	var v: Vector3 = juego.player.global_position - global_position
+	var v := b - a
 	v.y = 0.0
 	var dir := v.normalized()
 	for l: Vector3 in _lamparas:
-		if l.y < global_position.y + 1.2 or l.y > global_position.y + _alto_techo + 0.4:
+		if l.y < a.y + 1.2 or l.y > a.y + _alto_techo + 0.4:
 			continue
-		var w := Vector3(l.x - global_position.x, 0, l.z - global_position.z)
-		var a := clampf(w.dot(dir), -0.6, 1.6)
-		if (w - dir * a).length() < 0.95:
+		var w := Vector3(l.x - a.x, 0, l.z - a.z)
+		if (w - dir * clampf(w.dot(dir), 0.0, v.length())).length() < 0.95:
 			return true
 	return false
 
-func _techo_tick(delta: float, lejos: float, ve: bool) -> void:
-	var quiere := not final_ and cazas % 3 == 2 and _alto_techo > 2.5 and lejos > 3.6 and ve and not _hay_lampara() \
-		and _libre(global_position + Vector3(0, 2.3, 0), juego.player.global_position + Vector3(0, 2.3, 0))
-	var antes := _techo
-	_techo = move_toward(_techo, 1.0 if quiere else 0.0, delta * 3.2)
-	if antes >= 1.0 and _techo < 1.0:
-		ZarekSonido.en(self, "impacto_tela", global_position + Vector3(0, 1.0, 0), 4.0, 24.0, 0.6)
-		partida.vibrar(120, 0.8)
-	if _techo > 0.0 or antes > 0.0:
-		var k := _techo * _techo * (3.0 - 2.0 * _techo)
-		model.position.y = _alto_techo * k
-		model.rotation.z = PI * k
+## Una pared lisa a 5-10 m, a la vista, con el techo libre desde ella hasta cerca de Evan.
+func _techo_sitio() -> bool:
+	var pl: AetherPlayerFP = juego.player
+	var sp := get_world_3d().direct_space_state
+	var ojo := pl.camera.global_position
+	for i in 20:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU)
+		if i < 12:
+			var f := -pl.camera.global_basis.z
+			d = Vector3(f.x, 0, f.z).normalized().rotated(Vector3.UP, _rng.randf_range(-0.6, 0.6))
+		var p := pl.global_position + d * _rng.randf_range(4.5, 9.5)
+		if not _pisa(p) or not _libre(ojo, _ok + Vector3(0, 1.4, 0)):
+			continue
+		p = _ok
+		if _mide_techo(p) < 2.4 or _alto_techo > 4.0:
+			continue
+		for s in [1.0, -1.0]:
+			var hacia: Vector3 = d.cross(Vector3.UP) * s
+			var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.2, 0), p + Vector3(0, 1.2, 0) + hacia * 2.4, 1))
+			if r.is_empty():
+				continue
+			var n: Vector3 = r["normal"]
+			if absf(n.y) > 0.05 or n.dot(-hacia) < 0.8:
+				continue
+			n = Vector3(n.x, 0, n.z).normalized()
+			var pie := Vector3(r["position"].x, p.y, r["position"].z)
+			var lisa := true
+			for y in [0.35, 0.8, 1.6, 2.0, _alto_techo - 0.2]:
+				for l in [-0.35, 0.0, 0.35]:
+					var o: Vector3 = pie + n * 0.6 + n.cross(Vector3.UP) * l + Vector3(0, y, 0)
+					var q := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o - n * 0.9, 1))
+					lisa = lisa and not q.is_empty() and absf(o.distance_to(q["position"]) - 0.6) < 0.05
+			if not lisa:
+				continue
+			var ini := pie + n * 0.72
+			var fin := pl.global_position + (ini - pl.global_position).normalized() * 2.6
+			if ini.distance_to(fin) < 1.2 or _hay_lampara(ini, fin) or not _techo_seguido(ini, fin):
+				continue
+			_tp = {"n": n, "p": pie, "h": _alto_techo, "f": n, "y": p.y}
+			global_position = ini
+			return true
+	return false
 
-## Sale en un sitio con suelo a 7-13 m por donde se pueda llegar andando; en el sello, al otro lado.
+func _techo_seguido(a: Vector3, b: Vector3) -> bool:
+	var h := _alto_techo
+	for y in [h - 0.25, h - 0.6]:
+		for l in [-0.3, 0.3]:
+			var o: Vector3 = (b - a).normalized().cross(Vector3.UP) * l + Vector3(0, y, 0)
+			if not _libre(a + o, b + o):
+				return false
+	for k in 5:
+		var q := a.lerp(b, k / 4.0)
+		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, 1.4, 0), q + Vector3(0, 3.8, 0), 1 | GwOido.CAPA))
+		if r.is_empty() or absf(float(r["position"].y) - a.y - h) > 0.05:
+			return false
+	return true
+
+static func _b_pared(n: Vector3) -> Basis:
+	return Basis(n.cross(Vector3.UP), n, Vector3.UP)
+
+static func _b_techo(f: Vector3) -> Basis:
+	return Basis(Vector3.DOWN.cross(f), Vector3.DOWN, f)
+
+func _techo_tick(delta: float, esc: bool) -> void:
+	var pj: Vector3 = juego.player.global_position
+	var n: Vector3 = _tp["n"]
+	var pie: Vector3 = _tp["p"]
+	var h: float = _tp["h"]
+	var arriba := h - 0.735
+	var t1 := (arriba - 0.55) / TREPA_V
+	match _hito:
+		0:
+			model.global_transform = Transform3D(_b_pared(n), pie + Vector3(0, minf(arriba, 0.55 + TREPA_V * t_caza), 0))
+			global_position = Vector3(global_position.x, pie.y, global_position.z)
+			if t_caza >= t1:
+				_hito = 1
+				t_caza = 0.0
+				model.haz("techo", 0.5, 0.9)
+		1:
+			var k := smoothstep(0.0, 1.0, t_caza)
+			var a := k * PI / 2
+			var b := Basis(_b_pared(n).get_rotation_quaternion().slerp(_b_techo(n).get_rotation_quaternion(), k))
+			_pon_modelo(b, pie + n * 0.72 * (1.0 - cos(a)) + Vector3(0, arriba + 0.735 * sin(a), 0))
+			if t_caza >= 1.0:
+				_hito = 2
+				t_caza = 0.0
+		2:
+			var p := model.global_position
+			var v := Vector3(pj.x - p.x, 0, pj.z - p.z)
+			var f: Vector3 = _tp["f"]
+			f = Basis(Vector3.UP, clampf(f.signed_angle_to(v.normalized(), Vector3.UP), -delta * 2.6, delta * 2.6)) * f
+			_tp["f"] = f
+			var q := p + f * delta * 1.05
+			_pon_modelo(_b_techo(f), q)
+			var aqui := Vector3(q.x, pie.y, q.z)
+			var sigue := _techo_seguido(aqui, aqui + f * 0.9) and not _hay_lampara(aqui, aqui + f * 0.9)
+			if v.length() < 2.7 or not sigue or t_caza > 9.0 or esc:
+				_hito = 3
+				t_caza = 0.0
+				model.haz("techo_quieta", 0.35)
+				model.gesto("gruñe", 2)
+		3:
+			if t_caza > 1.9 or _d2(pj) < 1.2 and t_caza > 0.6:
+				_hito = 4
+				t_caza = 0.0
+				model.haz("techo", 0.1)
+				anim.speed_scale = 0.0
+				model.gesto("grito", 8)
+				_tp["x"] = model.global_position
+		4:
+			var k := clampf(t_caza / 0.42, 0.0, 1.0)
+			var x: Vector3 = _tp["x"]
+			var f: Vector3 = _tp["f"]
+			model.global_transform = Transform3D(_b_techo(f).rotated(f, PI * smoothstep(0.0, 0.8, k)), Vector3(x.x, pie.y + h * (1.0 - k * k), x.z))
+			if k >= 1.0:
+				_hito = 5
+				t_caza = 0.0
+				global_position = Vector3(x.x, pie.y, x.z)
+				rotation.y = atan2(f.x, f.z)
+				model.transform = Transform3D.IDENTITY
+				_aterriza(0.0)
+				ZarekSonido.en(self, "impacto_tela", global_position + Vector3(0, 0.4, 0), 6.0, 24.0, 0.6)
+				partida.vibrar(160, 0.9)
+				juego.player.shake(1.2)
+		5:
+			if t_caza > 1.4:
+				model.apoyo.patas = false
+			var v := pj - global_position
+			if t_caza > 1.9:
+				rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 2.0))
+			if t_caza > 3.2:
+				_poner(C.VIENE)
+				_t_arranca = 0.1
+
+func _pon_modelo(b: Basis, p: Vector3) -> void:
+	global_position = Vector3(p.x, float(_tp["y"]), p.z)
+	model.global_transform = Transform3D(b, p)
+
+func _d2(p: Vector3) -> float:
+	return Vector2(p.x - global_position.x, p.z - global_position.z).length()
+
+# ---------------------------------------------------------------- escaleras: sube de pie, baja a gatas y de cabeza
+var _lineas := {}
+var _es := {}        # {k, s, dir, ini: ya está en ella}
+
+## Una escalera medida cada 2 cm: los nudos (centro de cada peldaño; en los rellanos, sus dos puntas).
+func _linea(k: int) -> Dictionary:
+	if _lineas.has(k):
+		return _lineas[k]
+	var dm: GwDamian = juego.damian
+	var l := float(dm.tramo(k)["l"])
+	var sp := get_world_3d().direct_space_state
+	var trozos: Array = []        # [s0, s1, y]
+	var s := 0.0
+	while s <= l:
+		var q := dm.punto(k, s)
+		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, 0.5, 0), q - Vector3(0, 0.5, 0), 1, _fuera()))
+		var y := q.y if r.is_empty() else float(r["position"].y)
+		if trozos.is_empty() or absf(y - float(trozos[-1][2])) > 0.03:
+			trozos.append([s, s, y])
+		trozos[-1][1] = s
+		s += 0.02
+	var nudos: Array = []
+	for t in trozos:
+		var a := float(t[1]) - float(t[0])
+		if a < 0.1:
+			continue
+		if a > 0.5:
+			nudos.append([float(t[0]) + 0.14, float(t[2])])
+			nudos.append([float(t[1]) - 0.14, float(t[2])])
+		else:
+			nudos.append([(float(t[0]) + float(t[1])) * 0.5, float(t[2])])
+	_lineas[k] = {"n": nudos, "l": l}
+	return _lineas[k]
+
+## Altura en ese punto, si va por peldaños y cuántos peldaños lleva: [y, en_peldaños, índice con decimales].
+func _en_linea(k: int, s: float) -> Array:
+	var n: Array = _linea(k)["n"]
+	if s <= float(n[0][0]):
+		return [n[0][1], false, 0.0]
+	for i in range(1, n.size()):
+		if s <= float(n[i][0]):
+			var u := (s - float(n[i - 1][0])) / maxf(0.001, float(n[i][0]) - float(n[i - 1][0]))
+			return [lerpf(n[i - 1][1], n[i][1], u), absf(float(n[i][1]) - float(n[i - 1][1])) > 0.04, i - 1 + u]
+	return [n[-1][1], false, float(n.size() - 1)]
+
+func _por_escalera(lv: String) -> bool:
+	if juego.damian == null:
+		return false
+	var k: int = juego.damian._escalera_entre(_planta, lv)
+	if k < 0:
+		return false
+	var sube: bool = String(GwDamian.ESCALERAS[k]["a"]) == _planta
+	var l := float(_linea(k)["l"])
+	if _d2(juego.damian.punto(k, 0.0 if sube else l)) > 14.0:
+		return false
+	_poner(C.ESCALERA)
+	_es = {"k": k, "s": 0.0 if sube else l, "dir": 1.0 if sube else -1.0, "en": false}
+	_camino = PackedVector2Array()
+	_t_cam = 0.0
+	return true
+
+func _escalera_tick(delta: float, esc: bool) -> void:
+	var pl: AetherPlayerFP = juego.player
+	var pj := pl.global_position
+	var k: int = _es["k"]
+	var l := float(_linea(k)["l"])
+	var s := float(_es["s"])
+	var dir := float(_es["dir"])
+	if t_caza > 22.0 or juego._donde(pj).begins_with("Fuera"):
+		_se_va(float(partida.d()["madre"]), 5 - partida.ataduras())
+		return
+	if not _es["en"]:
+		var ini: Vector3 = juego.damian.punto(k, s)
+		_andar(ini, 2.6, delta)
+		model.anda_a(2.6)
+		if _d2(ini) < 0.4:
+			_es["en"] = true
+			_es["de"] = global_position
+			_es["t"] = 0.0
+		elif t_caza > 8.0:
+			_se_va(float(partida.d()["madre"]), 5 - partida.ataduras())
+		return
+	if not esc and _d2(pj) < LLEGA and absf(pj.y - global_position.y) < 1.2 and _libre(global_position + Vector3(0, 0.9, 0), pl.camera.global_position):
+		if partida.llama_cerca(pj, 2.2):
+			_modo = "falla"
+			_poner(C.HUYE)
+		else:
+			_planta = juego.damian._planta_de(global_position.y + 0.2)
+			_poner(C.ATACA)
+		return
+	var e := _en_linea(k, s)
+	var bajando := dir < 0.0
+	# por los peldaños abajo, a tirones; por el rellano, a gatas también
+	var v := 1.0 if not bajando else 1.45 * (1.0 if fmod(t_caza, 1.5) < 1.15 else 0.15)
+	s = clampf(s + dir * v * delta, 0.0, l)
+	_es["s"] = s
+	_es["t"] = float(_es["t"]) + delta
+	e = _en_linea(k, s)
+	var p: Vector3 = juego.damian.punto(k, s)
+	p.y = float(e[0])
+	var q: Vector3 = juego.damian.punto(k, clampf(s + dir * 0.35, 0.0, l))
+	var w := Vector3(q.x - p.x, 0, q.z - p.z)
+	if w.length() > 0.05:
+		rotation.y = lerp_angle(rotation.y, atan2(w.x, w.z), minf(1.0, delta * 6.0))
+	global_position = (_es["de"] as Vector3).lerp(p, minf(1.0, float(_es["t"]) * 3.0))
+	_abre_puertas()
+	if bajando:
+		if e[1]:
+			model.baja(-float(e[2]) * GwMadreModelo.BAJA_HU, GwMadreModelo.BAJA_HU, 0.25)
+		else:
+			model.haz("techo", 0.25, maxf(0.05, v))
+		model.gesto("sonrisa", 3)
+	elif e[1]:
+		model.haz("sube", 0.25, v * 1.16)
+		model.gesto("gruñe", 2)
+	else:
+		model.haz("viene", 0.25, v)
+	if s <= 0.0 or s >= l:
+		_planta = String(GwDamian.ESCALERAS[k]["a"] if s <= 0.0 else GwDamian.ESCALERAS[k]["b"])
+		var tv := _t_total
+		_poner(C.VIENE)
+		if bajando:
+			_t_arranca = 0.35      # se levanta y…
+			model.haz("quieta", 0.4)
+		t_caza = minf(tv, 25.0)
+
+# ---------------------------------------------------------------- escondido: va a mirar
+var _bu := {}
+func _va_a_buscar() -> bool:
+	var e: Dictionary = juego.historia.escondido
+	var sal: Vector3 = e["salida"]
+	if _d2(sal) > 12.0:
+		return false
+	var pos: Vector3 = e["pos"]
+	var f := Vector3(sal.x - pos.x, 0, sal.z - pos.z)
+	f = f.normalized() if f.length() > 0.1 else global_basis.z
+	_bu = {"f": f, "p": Vector3(sal.x, global_position.y, sal.z), "cerca": String(e["tipo"]) in ["armario", "cortina"]}
+	if _bu["cerca"]:
+		var ojo: Vector3 = juego.player.camera.global_position
+		# la puerta del armario: desde fuera hacia dentro
+		var o := Vector3(pos.x, ojo.y, pos.z) + f * 1.3
+		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, Vector3(pos.x, ojo.y, pos.z), 1, _fuera()))
+		var borde: Vector3 = r["position"] if not r.is_empty() and o.distance_to(r["position"]) > 0.55 else Vector3(ojo.x, ojo.y, ojo.z) + f * 0.16
+		var p := Vector3(borde.x, global_position.y, borde.z) + f * 0.48
+		# con el techo bajo (el armario de debajo de la escalera), un paso más atrás
+		for i in 6:
+			if _cabe_de_pie(p):
+				break
+			p += f * 0.1
+		_bu["p"] = p
+	_poner(C.BUSCA)
+	_camino = PackedVector2Array()
+	_t_cam = 0.0
+	return true
+
+func _busca_tick(delta: float, esc: bool) -> void:
+	if not esc:
+		# has salido delante de ella
+		_poner(C.VIENE)
+		_t_arranca = 0.25
+		return
+	var p: Vector3 = _bu["p"]
+	var f: Vector3 = _bu["f"]
+	match _hito:
+		0:
+			_andar(p, 1.35, delta)
+			model.anda_a(1.35)
+			model.gesto("seria", 2)
+			if _d2(p) < 0.4:
+				_hito = 1
+				t_caza = 0.0
+				_bu["de"] = global_position
+				if _bu["cerca"]:
+					model.haz("busca", 0.35)
+				else:
+					model.haz("quieta2", 0.4)
+			elif t_caza > 9.0:
+				_poner(C.FUERA)
+				t_proxima = _descanso(float(partida.d()["madre"]), 5 - partida.ataduras())
+		1, 2:
+			var k := smoothstep(0.0, 0.5, t_caza)
+			global_position = (_bu["de"] as Vector3).lerp(Vector3(p.x, global_position.y, p.z), k)
+			rotation.y = lerp_angle(rotation.y, atan2(-f.x, -f.z), minf(1.0, delta * 7.0))
+			if t_caza > 2.9 and _hito == 1:
+				_hito = 2
+				model.gesto({"ojos_abiertos": 0.6, "neutra": 0.3}, 3)
+				ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0) - f * 0.3, 2.0, 8.0, 0.7)
+				partida.vibrar(80, 0.5)
+			if t_caza > (6.6 if _bu["cerca"] else 5.2):
+				_se_va(float(partida.d()["madre"]), 5 - partida.ataduras())
+
+func _cabe_de_pie(p: Vector3) -> bool:
+	return _libre(p + Vector3(0, 0.9, 0), p + Vector3(0, 1.85, 0)) and GwMadreApoyo.separa(get_world_3d().direct_space_state, p, 0.16, [1.55]) == CERO
+
+# ================================================================================================== por dónde sale
+var _ok := CERO
+## ¿Se puede poner de pie en p? (deja en _ok el sitio, a ras de suelo)
+func _pisa(p: Vector3) -> bool:
+	var sp := get_world_3d().direct_space_state
+	var y: float = juego.player.global_position.y
+	var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 1.0, p.z), Vector3(p.x, y - 0.8, p.z), 1))
+	if r.is_empty() or absf(float(r["position"].y) - y) > 0.3:
+		return false
+	_ok = r["position"]
+	return GwMadreApoyo.separa(sp, _ok, 0.34) == CERO
+
+## ¿Se llega andando desde p hasta Evan?
+func _llega(p: Vector3) -> bool:
+	var cam: GwCamino = juego.damian.camino if juego.damian else null
+	if cam == null or not cam.hay:
+		return true
+	var pj: Vector3 = juego.player.global_position
+	var ru := cam.ruta(_planta, p, pj)
+	if ru.size() < 2 or ru[0].distance_to(Vector2(p.x, p.z)) > 0.8 or ru[ru.size() - 1].distance_to(Vector2(pj.x, pj.z)) > 1.2:
+		return false
+	var largo := 0.0
+	for i in range(1, ru.size()):
+		largo += ru[i].distance_to(ru[i - 1])
+	return largo < 26.0
+
+## Elige cómo sale y la pone. Normal: en un sitio con suelo a 7-13 m, donde no la estés mirando, y por donde se llegue
+## andando; en el sello, al otro lado.
 func _salir() -> bool:
 	var pj: Vector3 = juego.player.global_position
 	_planta = juego.damian._planta_de(pj.y) if juego.damian else "0"
-	var cam: GwCamino = juego.damian.camino if juego.damian else null
 	if final_:
 		var c := GwRitual.CENTRO
 		var d := Vector3(c.x - pj.x, 0, c.z - pj.z)
@@ -470,27 +1379,48 @@ func _salir() -> bool:
 			if p.distance_to(pj) > 4.5:
 				global_position = Vector3(p.x, c.y, p.z)
 				rotation.y = atan2(pj.x - p.x, pj.z - p.z)
+				_poner(C.VIENE)
+				model.haz("viene", 0.0)
 				return true
 		return false
-	var sp := get_world_3d().direct_space_state
-	for intento in 24:
+	if _puede("cama") and _cama_sitio():
+		_apunta("cama")
+		_poner(C.CAMA)
+		visible = true
+		model.apoyo.activo = false       # el choque de la cama es un bloque macizo
+		model.haz("sale", 0.0)
+		model.apoyo.patas = false
+		model.gesto("seria", 60)
+		ZarekSonido.en(self, "gw_rascar", global_position, 4.0, 18.0, 0.7)
+		return true
+	if (forzado == "techo" or cazas % 3 == 2) and _puede("techo") and _techo_sitio():
+		_apunta("techo")
+		_poner(C.TECHO)
+		visible = true
+		model.haz("trepa", 0.0, TREPA_V)
+		model.gesto("sonrisa", 60)
+		_techo_tick(0.0, false)
+		return true
+	if _puede("espalda") and _espalda_sitio():
+		_apunta("espalda")
+		_poner(C.ESPALDA)
+		visible = true
+		t_mirada = 0.0
+		model.haz("quieta", 0.0)
+		model.gesto("seria", 60)
+		return true
+	if forzado != "":
+		return false
+	for intento in 30:
 		var ang := _rng.randf() * TAU
 		var p := pj + Vector3(cos(ang), 0, sin(ang)) * _rng.randf_range(6.5, 13.0)
-		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p - Vector3(0, 0.8, 0), 1))
-		if r.is_empty() or absf(float(r["position"].y) - pj.y) > 0.3:
+		if not _pisa(p) or intento < 20 and _en_pantalla(_ok) or not _llega(_ok):
 			continue
-		p = r["position"]
-		if cam and cam.hay:
-			var ru := cam.ruta(_planta, p, pj)
-			if ru.size() < 2 or ru[0].distance_to(Vector2(p.x, p.z)) > 0.8 or ru[ru.size() - 1].distance_to(Vector2(pj.x, pj.z)) > 1.2:
-				continue
-			var largo := 0.0
-			for i in range(1, ru.size()):
-				largo += ru[i].distance_to(ru[i - 1])
-			if largo > 26.0:
-				continue
-		global_position = p
-		rotation.y = atan2(pj.x - p.x, pj.z - p.z)
+		global_position = _ok
+		rotation.y = atan2(pj.x - _ok.x, pj.z - _ok.z)
+		_poner(C.VIENE)
+		model.haz("quieta", 0.0)
+		model.gesto("seria", 60)
 		return true
 	return false
 
@@ -511,7 +1441,14 @@ func _andar(p: Vector3, v: float, delta: float) -> void:
 		return
 	while _cam_i < _camino.size() - 1 and aqui.distance_to(_camino[_cam_i]) < 0.25:
 		_cam_i += 1
-	var d := _camino[_cam_i] - aqui
+	# en línea recta hasta el punto más lejano que se pueda (si no, zigzaguea de casilla en casilla)
+	var meta := _camino[_cam_i]
+	if cam and cam.hay:
+		for i in range(mini(_cam_i + 8, _camino.size() - 1), _cam_i, -2):
+			if cam.recto(_planta, aqui, _camino[i]):
+				meta = _camino[i]
+				break
+	var d := meta - aqui
 	if d.length() < 0.03:
 		return
 	var dir := d.normalized()
@@ -519,19 +1456,27 @@ func _andar(p: Vector3, v: float, delta: float) -> void:
 	var q := aqui + dir * minf(v * delta, d.length())
 	var y := cam.altura(_planta, q, global_position.y) if cam and cam.hay else global_position.y
 	global_position = Vector3(q.x, move_toward(global_position.y, y, delta * 3.0), q.y)
-	# las puertas se abren solas delante de ella
-	if juego.puertas:
-		for dd in juego.puertas.puertas:
-			if dd["abierta"] or dd.get("sellada", false) or String(dd["k"]) == "secreta":
+	# el cuerpo, fuera de paredes y muebles
+	var a := GwMadreApoyo.separa(get_world_3d().direct_space_state, global_position, 0.31, [0.35, 0.95, 1.5], _fuera())
+	global_position += a.limit_length(delta * minf(1.0, v * 0.7))
+	_abre_puertas()
+
+## Las puertas se abren solas delante de ella (con llave, no).
+func _abre_puertas() -> void:
+	if juego.puertas == null:
+		return
+	var q := global_position
+	for dd in juego.puertas.puertas:
+		if dd["abierta"] or dd.get("sellada", false) or String(dd["k"]) == "secreta":
+			continue
+		if not (dd["cerrojo"] as Dictionary).is_empty() and not bool(dd.get("libre", false)):
+			continue
+		var c: Vector3 = juego.puertas.centro(dd)
+		if absf(c.y - q.y - 1.1) < 1.4 and Vector2(c.x - q.x, c.z - q.z).length() < 1.3:
+			if dd.has("bloqueo") and juego.get("bloqueos") != null:
+				juego.bloqueos.porrazo(dd, 99)     # a ella un mueble no la para
 				continue
-			if not (dd["cerrojo"] as Dictionary).is_empty() and not bool(dd.get("libre", false)):
-				continue
-			var c: Vector3 = juego.puertas.centro(dd)
-			if absf(c.y - global_position.y - 1.1) < 1.2 and Vector2(c.x - q.x, c.z - q.y).length() < 1.3:
-				if dd.has("bloqueo") and juego.get("bloqueos") != null:
-					juego.bloqueos.porrazo(dd, 99)     # a ella un mueble no la para
-					continue
-				juego.puertas.abrir(dd, true, global_position)
+			juego.puertas.abrir(dd, true, q)
 
 func _humo_crear() -> void:
 	_humo = CPUParticles3D.new()

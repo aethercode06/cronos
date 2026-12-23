@@ -979,11 +979,8 @@ func _figura_visible() -> bool:
 
 func _detras(cam: Camera3D, forzado: bool) -> bool:
 	if _figura == null:
-		if not ResourceLoader.exists("res://zarek/modelos/elena.glb"):
-			return false
-		_figura = (load("res://zarek/modelos/elena.glb") as PackedScene).instantiate()
+		_figura = GwMadreModelo.figura()
 		add_child(_figura)
-		ZarekMateriales.arreglar(_figura, true)
 		_figura.visible = false
 	var o := cam.global_position
 	var f := -cam.global_transform.basis.z
@@ -1002,12 +999,10 @@ func _detras(cam: Camera3D, forzado: bool) -> bool:
 		var dd := o - _figura.global_position
 		_figura.rotation.y = atan2(dd.x, dd.z)
 		_figura.visible = true
-		for ap in _figura.find_children("*", "AnimationPlayer", true, false):
-			var a := ap as AnimationPlayer
-			for nm in ["attack", "idle"]:
-				if a.has_animation(nm):
-					a.play(nm)
-					break
+		var mo := _figura as GwMadreModelo
+		mo.haz("ataca", 0.0)
+		mo.anim.seek(0.12, true)
+		mo.gesto("grito", 60)
 		_t_figura = 0.45
 		ZarekSonido.en(self, "susto", o + f, 2.0, 12.0)
 		if juego.flash.visible:
@@ -1022,8 +1017,6 @@ func _figura_tick(delta: float) -> void:
 	_t_figura -= delta
 	if _t_figura <= 0.0:
 		_figura.visible = false
-		for ap in _figura.find_children("*", "AnimationPlayer", true, false):
-			(ap as AnimationPlayer).stop()
 
 # ---------------------------------------------------------------- la puerta que se cierra detrás
 func _puertas_tick(pos: Vector3) -> void:

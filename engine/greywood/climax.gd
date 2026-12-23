@@ -165,6 +165,7 @@ func empezar_final() -> void:
 		juego.madre.clavar(9999.0)
 		juego.madre.global_position = c
 		juego.madre.visible = true
+		juego.madre.arder()
 	ZarekSonido.en(juego, "grito", c + Vector3(0, 1.4, 0), 6.0, 60.0, 0.7)
 	ZarekSonido.en(juego, "gw_fuego", c, 6.0, 40.0)
 	partida.vibrar(900, 1.0)
@@ -174,8 +175,8 @@ func _madre_fuera() -> void:
 	if juego.madre:
 		juego.madre.clavada = 0.0
 		juego.madre.final_ = false
-		juego.madre.suelta = false
 		juego.madre._poner(GwMadre.C.FUERA)
+		juego.madre.suelta = false
 		juego.madre.set_meta("foto", true)
 
 func _pon_damian(p: Vector3, yaw: float, n: String) -> void:
@@ -226,6 +227,13 @@ func _final_tick(delta: float) -> void:
 				_hito = 1
 				ZarekSonido.en(juego, "grito", c + Vector3(0, 1.4, 0), 2.0, 60.0, 0.55)
 				juego.aviso("Arde. Lo que grita no es una mujer. Debajo, muy bajito, hay otra voz." if verdadero else "Arde. Grita. Y mientras grita, te mira.")
+			if _hito == 1 and tf > 5.6:
+				# Azmoreth sale de ella: hacia arriba, o hacia Evan
+				_hito = 2
+				if juego.madre:
+					juego.madre.vaciarse(Vector3.INF if verdadero else pl.camera.global_position)
+				ZarekSonido.en(juego, "gw_tension", c + Vector3(0, 1.6, 0), 4.0, 40.0, 0.55)
+				partida.vibrar(500, 0.8)
 			if tf > 9.0:
 				tf = 0.0
 				_hito = 0

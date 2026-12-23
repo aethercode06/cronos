@@ -39,6 +39,19 @@ var _rapidez := 4.0
 var _parp := 2.0
 var _k_parp := 0.0
 
+## Otra igual, para las figuras que se ven de lejos o un instante (vida, terror, foto). oscura = en penumbra.
+static func figura(oscura := false) -> GwMadreModelo:
+	var f := GwMadreModelo.new()
+	f.oscura = oscura
+	return f
+
+var oscura := false
+
+## Escondida no gasta: ni huesos, ni pelo, ni cara.
+func _notification(q: int) -> void:
+	if q == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
+		process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
+
 func _ready() -> void:
 	var g: Node3D = (load(RUTA + "madre.glb") as PackedScene).instantiate()
 	add_child(g)
@@ -49,7 +62,7 @@ func _ready() -> void:
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var n := str(m.mesh.surface_get_material(i).resource_name) if m.mesh.surface_get_material(i) else ""
-			m.set_surface_override_material(i, _material(n))
+			m.set_surface_override_material(i, _oscuro(n) if oscura else _material(n))
 		m.extra_cull_margin = 1.0
 		if m.mesh.get_blend_shape_count() > 0:
 			cara = m
@@ -60,6 +73,7 @@ func _ready() -> void:
 			if anim.has_animation(n):
 				anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_fisica()
+	_notification(NOTIFICATION_VISIBILITY_CHANGED)
 
 ## Pone una animación. v = metros por segundo a los que se mueve (0 = a su ritmo): así no patinan los pies.
 func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
@@ -162,6 +176,17 @@ func _material(n: String) -> Material:
 			m.albedo_color = Color(0.03, 0.025, 0.025)
 			m.roughness = 0.8
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+func _oscuro(n: String) -> Material:
+	var m := _material(n)
+	if m is ShaderMaterial:
+		(m as ShaderMaterial).set_shader_parameter("tinte", Vector3(0.3, 0.3, 0.3))
+	else:
+		var b := m as StandardMaterial3D
+		b.albedo_color = Color(b.albedo_color.r * 0.16, b.albedo_color.g * 0.155, b.albedo_color.b * 0.15)
+		b.metallic_specular = 0.1
+		b.roughness = 0.95
 	return m
 
 func _hueso(n: String) -> int:

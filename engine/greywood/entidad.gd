@@ -519,16 +519,11 @@ func _sombra_pasa(cam: Camera3D) -> bool:
 	if d < 2.4 or d > 8.0:
 		return false
 	if _sombra == null:
-		_sombra = (load("res://zarek/modelos/elena.glb") as PackedScene).instantiate()
+		_sombra = GwMadreModelo.figura()
 		add_child(_sombra)
 		for mi in _sombra.find_children("*", "MeshInstance3D", true, false):
 			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		for ap in _sombra.find_children("*", "AnimationPlayer", true, false):
-			for nm in ["walk", "idle"]:
-				if (ap as AnimationPlayer).has_animation(nm):
-					(ap as AnimationPlayer).get_animation(nm).loop_mode = Animation.LOOP_LINEAR
-					(ap as AnimationPlayer).play(nm, -1, 0.7)
-					break
+		(_sombra as GwMadreModelo).haz("anda", 0.0, 0.85)
 	var lado := f.cross(Vector3.UP) * (1.0 if _rng.randf() < 0.5 else -1.0)
 	# a mitad de camino de la pared: su sombra sale más alta que una persona
 	var c: Vector3 = juego.player.global_position + f * d * 0.55

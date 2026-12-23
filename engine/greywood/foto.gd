@@ -17,7 +17,6 @@ var escena := false           # mirando una foto a pantalla completa: nada se mu
 var ultima: Image             # la última instantánea (para las pruebas)
 var salio := ""               # quién salió en ella: "" | "ella" | "silla"
 var _fig: Node3D
-var _anim: AnimationPlayer
 var _pol: Control
 var _pol_img: TextureRect
 var _pol_velo: ColorRect
@@ -42,15 +41,10 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_fig = Node3D.new()
 	juego.add_child(_fig)
 	_fig.visible = false
-	var n: Node3D = (load("res://zarek/modelos/elena.glb") as PackedScene).instantiate()
+	var n := GwMadreModelo.figura()
 	_fig.add_child(n)
-	ZarekMateriales.arreglar(n, true)
-	var a := n.find_children("*", "AnimationPlayer", true, false)
-	if not a.is_empty():
-		_anim = a[0]
-		_anim.play("idle")
-		_anim.seek(0.6, true)
-		_anim.pause()
+	n.haz("quieta", 0.0)
+	n.gesto("sonrisa", 60)
 	_polaroid_ui()
 	_grande_ui()
 	_mano_ui()

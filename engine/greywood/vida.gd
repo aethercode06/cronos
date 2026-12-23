@@ -738,7 +738,7 @@ func _mecer_tick(delta: float) -> void:
 			_mecer.erase(n)
 
 ## Una figura cruza al fondo de lo que miras (entre 6 y 11 m): no una silueta plana, sino la madre de verdad
-## (elena.glb con su animación de andar), oscurecida como alguien en penumbra, a paso de persona. Sale de detrás
+## (su modelo y su manera de andar), oscurecida como alguien en penumbra, a paso de persona. Sale de detrás
 ## de un muro o del marco de una puerta y se mete detrás de otro; solo donde hay paso libre (no atraviesa nada).
 ## Si te acercas, ya no está.
 func _sombra_cruza(cam: Camera3D) -> bool:
@@ -784,7 +784,7 @@ func _sombra_cruza(cam: Camera3D) -> bool:
 			dir.y = 0.0
 			_figura.rotation.y = atan2(dir.x, dir.z)
 			_figura.visible = true
-			_figura_anim("walk")
+			_figura_anim("viene")
 			ZarekSonido.en(self, "aliento", suelo + Vector3(0, 1.5, 0), -10.0, 16.0)
 			return true
 	return false
@@ -814,39 +814,11 @@ func _punto_oculto(o: Vector3, suelo: Vector3, dir: Vector3, espacio: PhysicsDir
 
 ## La madre como figura en penumbra (también la usa greywood.gd en la ventana del archivo).
 static func figura_oscura() -> Node3D:
-	if not ResourceLoader.exists("res://zarek/modelos/elena.glb"):
-		return null
-	var n: Node3D = (load("res://zarek/modelos/elena.glb") as PackedScene).instantiate()
-	ZarekMateriales.arreglar(n, true)
-	for mi in n.find_children("*", "MeshInstance3D", true, false):
-		var g := mi as MeshInstance3D
-		if g.mesh == null:
-			continue
-		for i in g.mesh.get_surface_count():
-			var m: Material = g.get_surface_override_material(i)
-			if m == null:
-				m = g.mesh.surface_get_material(i)
-			if m is BaseMaterial3D:
-				var m2 := (m as BaseMaterial3D).duplicate() as BaseMaterial3D
-				m2.albedo_color = Color(0.11, 0.105, 0.1)
-				m2.roughness = 0.95
-				m2.metallic = 0.0
-				g.set_surface_override_material(i, m2)
-	for ap in n.find_children("*", "AnimationPlayer", true, false):
-		var a := ap as AnimationPlayer
-		for nombre in ["walk", "idle"]:
-			if a.has_animation(nombre):
-				a.get_animation(nombre).loop_mode = Animation.LOOP_LINEAR
-	return n
+	return GwMadreModelo.figura(true)
 
 func _figura_anim(nombre: String) -> void:
-	if _figura == null:
-		return
-	for ap in _figura.find_children("*", "AnimationPlayer", true, false):
-		var a := ap as AnimationPlayer
-		if a.has_animation(nombre):
-			a.play(nombre)
-			a.speed_scale = 0.9
+	if _figura:
+		(_figura as GwMadreModelo).haz(nombre, 0.0, 1.25 if nombre == "viene" else 0.0)
 
 var pausa_sombra := false   # para las fotos: la figura se queda donde está
 
@@ -864,8 +836,6 @@ func _sombra_tick(delta: float) -> void:
 	var cerca := jug != null and jug.global_position.distance_to(_figura.global_position) < 2.5
 	if k >= 1.0 or cerca or _sombra_t > 8.0:
 		_figura.visible = false
-		for ap in _figura.find_children("*", "AnimationPlayer", true, false):
-			(ap as AnimationPlayer).stop()
 
 # ================================================================== cada fotograma
 func tick(pos: Vector3, cam: Camera3D, dentro: bool, sala: String, delta: float) -> void:
