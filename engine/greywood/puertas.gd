@@ -376,3 +376,49 @@ func por_id(id: String) -> Dictionary:
 		if String(d["id"]) == id:
 			return d
 	return {}
+
+# ================================================================================================== para los que andan por la casa
+## Damian y la madre no atraviesan las hojas abiertas (el mapa de caminos no las conoce). Si ir de `a` a `b` cruza una,
+## da el rodeo por la punta: [punto al que ir, puerta que estorba ({} si no hay)].
+func esquiva(a: Vector3, b: Vector2) -> Array:
+	var a2 := Vector2(a.x, a.z)
+	var fin := a2 + (b - a2).limit_length(1.5)
+	for d in puertas:
+		var c := centro(d)
+		if absf(c.y - a.y - 1.1) > 1.2 or Vector2(c.x - a.x, c.z - a.z).length() > 2.6:
+			continue
+		for h in d["nodos"]:
+			if absf(float(h["ang"])) < 0.3:
+				continue
+			var piv: Node3D = h["piv"]
+			var p := Vector2(piv.global_position.x, piv.global_position.z)
+			var u := _a_lo_largo(h)
+			var punta := p + u * float(h["ancho"])
+			if Geometry2D.segment_intersects_segment(a2, fin, p - u * 0.05, punta + u * 0.22) != null:
+				return [punta + u * 0.42, d]
+	return [b, {}]
+
+## Cuánto hay que apartar a alguien (de radio `r`) para que no se meta en una hoja abierta.
+func aparta(q: Vector3, r := 0.27) -> Vector3:
+	var o := Vector2.ZERO
+	var q2 := Vector2(q.x, q.z)
+	for d in puertas:
+		var c := centro(d)
+		if absf(c.y - q.y - 1.1) > 1.2 or Vector2(c.x - q.x, c.z - q.z).length() > 2.0:
+			continue
+		for h in d["nodos"]:
+			if absf(float(h["ang"])) < 0.3:
+				continue
+			var piv: Node3D = h["piv"]
+			var p := Vector2(piv.global_position.x, piv.global_position.z)
+			var k := Geometry2D.get_closest_point_to_segment(q2, p, p + _a_lo_largo(h) * float(h["ancho"]))
+			var v := q2 - k
+			if v.length() < r and v.length() > 0.001:
+				o += v.normalized() * (r - v.length())
+	return Vector3(o.x, 0, o.y)
+
+func _a_lo_largo(h: Dictionary) -> Vector2:
+	var piv: Node3D = h["piv"]
+	var base: Basis = h["base"]
+	var v: Vector3 = piv.global_basis * (base.inverse() * (h["dir"] as Vector3))
+	return Vector2(v.x, v.z).normalized()

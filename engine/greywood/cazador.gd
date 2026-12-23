@@ -190,12 +190,14 @@ func _dormir() -> void:
 
 ## Aparece en la ruta de una planta, en el punto más lejos de Evan que no vea.
 func aparecer(lv: String) -> void:
+	if vive:
+		return          # ya está en la casa: vendrá andando
 	if not rutas.has(lv):
 		return
 	planta = lv
 	_esc = {}
 	ruta = rutas[lv]
-	var pj: Vector3 = juego.player.global_position
+	var pj: Vector3 = presa().global_position
 	var mejor := 0
 	var md := -1.0
 	for k in ruta.size():
@@ -256,12 +258,128 @@ func _coge_arma(lv: String) -> void:
 		ZarekSonido.en(self, "gw_motosierra_arranca", global_position + Vector3(0, 1.1, 0), 6.0, 70.0)
 var _con_arma := true
 
+# ================================================================================================== a quién sigue
+## Todos los que se pueden perseguir. Hoy, solo Evan; en una partida con amigos, cada jugador se apunta al grupo
+## «gw_jugadores» y Damian va a por el que tiene más cerca (o al que ya perseguía, si no se le ha escapado).
+var _presa: AetherPlayerFP
+func presa() -> AetherPlayerFP:
+	if _presa and is_instance_valid(_presa) and (estado in [S.PERSIGUE, S.GOLPE] or Engine.get_physics_frames() == _presa_f):
+		return _presa
+	_presa_f = Engine.get_physics_frames()
+	var l := get_tree().get_nodes_in_group("gw_jugadores") if is_inside_tree() else []
+	if l.size() < 2:
+		_presa = juego.player
+		return _presa
+	var md := 1e9
+	for n: Node3D in l:
+		var d := n.global_position.distance_to(global_position) + absf(n.global_position.y - global_position.y) * 4.0
+		if d < md:
+			md = d
+			_presa = n as AetherPlayerFP
+	return _presa
+var _presa_f := -1
+
+# ================================================================================================== vive en la casa
+## Con `vive`, Damian está siempre en algún sitio concreto de la casa y va andando a todas partes: nunca aparece ni se
+## borra. Su día es este, siempre en el mismo orden: por eso se puede aprender. [planta, dónde se pone, hacia dónde mira,
+## qué hace, segundos]
+var vive := false
+const DIA := [
+	["-1", Vector2(9.0, -7.6), Vector2(11.4, -5.5), "serrar", 42.0],
+	["0", Vector2(9.5, -7.0), Vector2(9.3, -5.2), "cortar", 34.0],
+	["0", Vector2(10.8, 7.6), Vector2(9.9, 6.0), "servir", 22.0],
+	["0", Vector2(-0.5, 6.6), Vector2(-0.5, 9.0), "mirar", 6.0],
+	["0", Vector2(-6.4, 5.6), Vector2(-10.0, 6.4), "mirar", 7.0],
+	["1", Vector2(-2.4, 5.5), Vector2(-6.0, 5.5), "mama", 13.0],
+	["1", Vector2(4.6, 0.5), Vector2(9.0, 0.5), "mirar", 6.0],
+	["0", Vector2(-0.5, -6.8), Vector2(-0.5, -9.0), "mirar", 6.0],
+]
+var dia: Array = DIA
+var i_dia := 0
+var _cita := {}              # adónde va ahora: {lv, p, m, que, t}
+var _t_sordo := 0.0          # acaba de dejarte: unos segundos sin fijarse en nada
+var _t_cita := 0.0
+
+## Entra en la casa haciendo ya lo que toca (parte 0 = el taller).
+func vivir(parte := 0) -> void:
+	vive = true
+	_t_descanso = 0.0
+	i_dia = parte
+	var c: Array = dia[parte]
+	planta = String(c[0])
+	ruta = rutas[planta]
+	_esc = {}
+	tarea = {}
+	_abre = {}
+	_cur = ""
+	global_position = Vector3((c[1] as Vector2).x, float(juego.datos["niveles"][planta]["y"]) + 0.03, (c[1] as Vector2).y)
+	i_ruta = _punto_ruta_cercano()
+	_cam = PackedVector2Array()
+	_cam_p = Vector3.INF
+	visible = true
+	_coge_arma(planta)
+	set_physics_process(true)
+	estado = S.PATRULLA
+	_cita = _cita_de(c)
+
+func _cita_de(c: Array) -> Dictionary:
+	var y := float(juego.datos["niveles"][c[0]]["y"])
+	return {"lv": String(c[0]), "p": Vector3((c[1] as Vector2).x, y, (c[1] as Vector2).y), "m": c[2], "que": String(c[3]), "t": float(c[4])}
+
+## Deja lo que hacía y se va a otra parte de su día (andando). `t`: cuánto se queda allí.
+func manda(parte: int, t := -1.0) -> void:
+	i_dia = parte
+	_cita = _cita_de(dia[parte])
+	if t > 0.0:
+		_cita["t"] = t
+	_t_cita = 0.0
+	tarea = {}
+	_cur = ""
+
+func _vida_tick(delta: float) -> void:
+	if not tarea.is_empty():
+		_tarea_tick(delta)
+		if tarea.is_empty():
+			i_dia = (i_dia + 1) % dia.size()
+			_cita = _cita_de(dia[i_dia])
+			_t_cita = 0.0
+		return
+	if _cita.is_empty():
+		_cita = _cita_de(dia[i_dia])
+		_t_cita = 0.0
+	_t_cita += delta
+	if _t_cita > 75.0:          # algo le corta el paso: lo deja para luego
+		i_dia = (i_dia + 1) % dia.size()
+		_cita = {}
+		return
+	if String(_cita["lv"]) != planta:
+		var k := sig_escalera(planta, String(_cita["lv"]))
+		if k < 0:
+			_cita = {}
+			i_dia = (i_dia + 1) % dia.size()
+			return
+		_hacia_escalera(k, ANDA, delta, S.PATRULLA)
+		return
+	if _ir(_cita["p"], ANDA, delta):
+		if estado != S.PATRULLA:
+			return
+		tarea = {"i": -1, "que": _cita["que"], "t": float(_cita["t"]), "golpe": 0.4, "m": _cita["m"]}
+
+## La siguiente escalera para ir de una planta a otra, aunque haya varias por medio.
+const PLANTAS := ["-1", "0", "1", "2"]
+func sig_escalera(a: String, b: String) -> int:
+	var ia := PLANTAS.find(a)
+	var ib := PLANTAS.find(b)
+	if ia < 0 or ib < 0 or ia == ib:
+		return -1
+	return _escalera_entre(a, PLANTAS[ia + signi(ib - ia)])
+
 ## La primera vez: ya está ahí, trabajando en la cocina. Lo primero que se sabe de él son los golpes del cuchillo.
 func empezar_en_casa() -> void:
 	aparecer("0")
 	var t: Array = TAREAS[0]
 	var q := Vector3((t[1] as Vector2).x, global_position.y, (t[1] as Vector2).y)
-	if juego.player.global_position.distance_to(q) < 9.0 or _ve_punto(q + Vector3(0, 1.6, 0), juego.player.camera.global_position):
+	if presa().global_position.distance_to(q) < 9.0 or _ve_punto(q + Vector3(0, 1.6, 0), presa().camera.global_position):
 		return
 	global_position = q
 	i_ruta = _punto_ruta_cercano()
@@ -275,7 +393,7 @@ func _tarea_tick(delta: float) -> void:
 	tarea["t"] = float(tarea["t"]) - delta
 	tarea["golpe"] = float(tarea["golpe"]) - delta
 	velocity = Vector3.ZERO
-	var m: Vector2 = TAREAS[int(tarea["i"])][2]
+	var m: Vector2 = tarea["m"] if tarea.has("m") else TAREAS[int(tarea["i"])][2]
 	if mira_a != Vector3.INF:
 		m = Vector2(mira_a.x, mira_a.z)
 	rotation.y = lerp_angle(rotation.y, atan2(m.x - global_position.x, m.y - global_position.z) + PI, minf(1.0, delta * 5.0))
@@ -297,6 +415,22 @@ func _tarea_tick(delta: float) -> void:
 			tarea["golpe"] = _rng.randf_range(1.6, 2.6) if int(tarea["n"]) % 4 != 0 else 4.5
 			_animar("buscar" if int(tarea["n"]) % 4 != 0 else "idle")
 			ZarekSonido.en(self, "gw_loza", o, -6.0, 22.0, _rng.randf_range(0.9, 1.1))
+		elif tarea["que"] == "mirar":
+			# se para, levanta la cabeza y olfatea
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			tarea["golpe"] = _rng.randf_range(2.6, 3.8)
+			_animar("buscar" if int(tarea["n"]) % 2 == 1 else "idle")
+			if int(tarea["n"]) % 2 == 1:
+				ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.7, 0), -4.0, 20.0)
+		elif tarea["que"] == "mama":
+			# le deja la cena a su madre delante de la puerta y espera, sin moverse, a que le diga algo
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			tarea["golpe"] = 5.0
+			_animar("idle")
+			if int(tarea["n"]) == 1:
+				ZarekSonido.en(self, "gw_loza", o + Vector3(0, -0.8, 0), -4.0, 20.0, 0.85)
+			else:
+				ZarekSonido.en(self, "damian_resp", global_position + Vector3(0, 1.7, 0), -4.0, 16.0, 0.8)
 		else:
 			tarea["golpe"] = _rng.randf_range(0.75, 0.95)
 			_animar("buscar")
@@ -383,12 +517,14 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 		if t_activo > 24.0 and atrapadas == 0 and planta_fija == "":
 			empezar_en_casa()
 		elif t_activo > 45.0:
-			var lv := _planta_de(juego.player.global_position.y) if planta_fija == "" else planta_fija
+			var lv := _planta_de(presa().global_position.y) if planta_fija == "" else planta_fija
 			aparecer(lv if rutas.has(lv) else "0")
+		return
+	if vive:
 		return
 	# cambia de planta (sin que se le vea) si Evan lleva un rato en otra con ruta
 	if estado in [S.PATRULLA, S.VUELVE]:
-		var lvj := _planta_de(juego.player.global_position.y)
+		var lvj := _planta_de(presa().global_position.y)
 		if not dentro:
 			lvj = "ext"
 		if planta_fija != "":
@@ -399,7 +535,7 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 				# sube o baja andando: se le oye por la escalera
 				t_cambio = 0.0
 				_respiro = 0.0
-				objetivo = juego.player.global_position + Vector3(_rng.randf_range(-3, 3), 0, _rng.randf_range(-3, 3))
+				objetivo = presa().global_position + Vector3(_rng.randf_range(-3, 3), 0, _rng.randf_range(-3, 3))
 				_revisado = true
 				_poner(S.INVESTIGA)
 				_t_invest = 40.0
@@ -424,14 +560,15 @@ func _physics_process(delta: float) -> void:
 	if not _abre.is_empty():
 		_abre_tick(delta)
 		return
-	var pl: AetherPlayerFP = juego.player
+	var pl: AetherPlayerFP = presa()
 	if estado != S.PATRULLA and not tarea.is_empty():
 		tarea = {}
 		_cur = ""
 	if estado in [S.PATRULLA, S.VUELVE]:
 		_habitos(delta)
 	var escondido: bool = juego.historia != null and not juego.historia.escondido.is_empty()
-	le_ve = not escondido and not estado in [S.FUERA, S.RETIRA] and _ve_a_evan()
+	_t_sordo = maxf(0.0, _t_sordo - delta)
+	le_ve = not escondido and _t_sordo <= 0.0 and not estado in [S.FUERA, S.RETIRA] and _ve_a_evan()
 	var pj := pl.global_position
 	match estado:
 		S.PATRULLA:
@@ -440,6 +577,8 @@ func _physics_process(delta: float) -> void:
 				_poner(S.PERSIGUE)
 			elif _oler(delta):
 				pass
+			elif vive:
+				_vida_tick(delta)
 			elif not tarea.is_empty():
 				_tarea_tick(delta)
 			else:
@@ -460,8 +599,8 @@ func _physics_process(delta: float) -> void:
 			if le_ve:
 				visto = pj
 				_poner(S.PERSIGUE)
-			elif t_estado <= _t_invest and _planta_de(objetivo.y) != planta and _escalera_entre(planta, _planta_de(objetivo.y)) >= 0:
-				_hacia_escalera(_escalera_entre(planta, _planta_de(objetivo.y)), INVESTIGA_V, delta, S.INVESTIGA)
+			elif t_estado <= _t_invest and _planta_de(objetivo.y) != planta and sig_escalera(planta, _planta_de(objetivo.y)) >= 0:
+				_hacia_escalera(sig_escalera(planta, _planta_de(objetivo.y)), INVESTIGA_V, delta, S.INVESTIGA)
 			elif _ir(objetivo, INVESTIGA_V if global_position.distance_to(objetivo) > 5.5 else ANDA * 1.12, delta) or t_estado > _t_invest:
 				_animar("buscar")
 				velocity = Vector3.ZERO
@@ -575,6 +714,9 @@ func _physics_process(delta: float) -> void:
 			if le_ve:
 				visto = pj
 				_poner(S.PERSIGUE)
+			elif vive:
+				_t_cita = 0.0
+				_poner(S.PATRULLA)
 			else:
 				var k := _punto_ruta_cercano()
 				if _ir(ruta[k], ANDA, delta):
@@ -628,6 +770,7 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 				meta = _cam[_cam_i + k]
 				_cam_i += maxi(0, k - 6) if k > 6 else 0
 				break
+	meta = _rodea(meta, delta)
 	var d := meta - aqui
 	if d.length() < 0.02:
 		return false
@@ -654,10 +797,29 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 	var paso := minf(vv * delta, d.length())
 	velocity = dir * vv
 	global_position += dir * paso
+	if juego.puertas and _t_rodeo < 3.0:
+		global_position += juego.puertas.aparta(global_position).limit_length(delta * 1.2)
 	var y := camino.altura(planta, Vector2(global_position.x, global_position.z), global_position.y) if camino else global_position.y
 	global_position.y = move_toward(global_position.y, y, delta * 2.6)
 	_andar(vv)
 	return false
+
+## Una hoja abierta en medio: por la punta; y si por ahí no cabe, la cierra de un empujón y sigue.
+var _t_rodeo := 0.0
+func _rodea(meta: Vector2, delta: float) -> Vector2:
+	if juego.puertas == null:
+		return meta
+	var r: Array = juego.puertas.esquiva(global_position, meta)
+	if (r[1] as Dictionary).is_empty():
+		_t_rodeo = maxf(0.0, _t_rodeo - delta * 0.5)
+		return meta
+	_t_rodeo += delta
+	var aqui := Vector2(global_position.x, global_position.z)
+	if _t_rodeo > 0.9 or camino and camino.hay and not camino.recto(planta, aqui, r[0]):
+		_t_rodeo = 0.0
+		juego.puertas.abrir(r[1], false)
+		return meta
+	return r[0]
 
 func _parar() -> void:
 	velocity = Vector3.ZERO
@@ -771,7 +933,7 @@ func _descubre(era: int) -> void:
 	_t_desc = 0.0
 	if prisa > 1.0 or not _esc.is_empty() or not era in [S.PATRULLA, S.VUELVE, S.INVESTIGA] or t_reloj - _ult_desc < 40.0:
 		return
-	if global_position.distance_to(juego.player.global_position) < 4.0 or not juego.historia.escondido.is_empty():
+	if global_position.distance_to(presa().global_position) < 4.0 or not juego.historia.escondido.is_empty():
 		return
 	_ult_desc = t_reloj
 	_t_desc = 1.4
@@ -817,7 +979,8 @@ func _abre_tick(delta: float) -> void:
 	_abre["t"] = float(_abre["t"]) + delta
 	var q: Vector3 = _abre["p"]
 	var k := 1.0 - exp(-delta * 9.0)
-	global_position = Vector3(lerpf(global_position.x, q.x, k), global_position.y, lerpf(global_position.z, q.z, k))
+	var ap := Vector3(lerpf(global_position.x, q.x, k) - global_position.x, 0, lerpf(global_position.z, q.z, k) - global_position.z)
+	global_position += ap.limit_length(delta * 2.4)
 	rotation.y = lerp_angle(rotation.y, float(_abre["yaw"]), k)
 	if not _abre["hecho"] and float(_abre["t"]) >= float(_abre["da"]):
 		_abre["hecho"] = true
@@ -840,7 +1003,7 @@ func _ve_punto(desde: Vector3, hasta: Vector3) -> bool:
 func _ve_a_evan() -> bool:
 	if has_meta("no_ve"):      # pruebas
 		return false
-	var pl: AetherPlayerFP = juego.player
+	var pl: AetherPlayerFP = presa()
 	var ojo_e := pl.camera.global_position
 	var v := ojo_e - _ojos()
 	var dist := v.length()
@@ -862,7 +1025,7 @@ func _ve_a_evan() -> bool:
 	return _ve_punto(_ojos(), ojo_e)
 
 func _me_ve_evan() -> bool:
-	var cam: Camera3D = juego.player.camera
+	var cam: Camera3D = presa().camera
 	var v := (global_position + Vector3(0, 1.2, 0)) - cam.global_position
 	if v.length() > 30.0:
 		return false
@@ -876,7 +1039,7 @@ func oir_ruido(p: Vector3, fuerza: float) -> void:
 	oir(p, fuerza)
 
 func oir(p: Vector3, fuerza: float) -> void:
-	if estado in [S.DORMIDO, S.PERSIGUE, S.GOLPE, S.CIEGO, S.FUERA, S.ROMPE, S.RETIRA]:
+	if estado in [S.DORMIDO, S.PERSIGUE, S.GOLPE, S.CIEGO, S.FUERA, S.ROMPE, S.RETIRA] or _t_sordo > 0.0:
 		return
 	if absf(p.y - global_position.y) > 3.0:
 		return
@@ -913,7 +1076,7 @@ func _sacar() -> void:
 		ZarekSonido.en(self, "armario", p + Vector3(0, 1, 0), 2.0, 16.0, 1.2)
 	if partida:
 		partida.vibrar(160, 1.0)
-		juego.player.shake(1.6)
+		presa().shake(1.6)
 
 ## Un golpe, un tiro, una trampa. modo: golpe | caido | cepo | chispa. Devuelve false si no le afecta.
 func herir(modo: String, t: float, dano: float) -> bool:
@@ -975,8 +1138,8 @@ func _levantarse() -> void:
 	if heridas >= 3.0 + retiradas and prisa <= 1.0:
 		_retirarse()
 		return
-	if global_position.distance_to(juego.player.global_position) < 12.0:
-		visto = juego.player.global_position
+	if global_position.distance_to(presa().global_position) < 12.0:
+		visto = presa().global_position
 	objetivo = visto
 	_revisado = false
 	_poner(S.INVESTIGA)
@@ -985,7 +1148,7 @@ func _retirarse() -> void:
 	heridas = 0.0
 	retiradas += 1
 	# al punto de su ruta más lejos de Evan
-	var pj: Vector3 = juego.player.global_position
+	var pj: Vector3 = presa().global_position
 	var md := -1.0
 	for q in ruta:
 		var dd: float = (q as Vector3).distance_to(pj)
@@ -1046,12 +1209,29 @@ func descansar(t: float) -> void:
 		print("GW dm descansa %.0f · %s" % [t, get_stack().map(func(x): return "%s:%s" % [x["function"], x["line"]])])
 	_musica_obj = -60.0
 	vio_esconderse = false
+	if vive:
+		# no se borra: se va andando a otra cosa (si estás atado en su taller, a la cocina; si no, al taller)
+		_t_sordo = 7.0
+		_abre = {}
+		_saca = false
+		var ahi: bool = partida != null and partida.preso
+		manda(1 if ahi else 0, clampf(t, 12.0, 60.0))
+		_poner(S.PATRULLA)
+		return
 	_dormir()
 	_t_descanso = t
 	t_activo = 0.0
 
 ## Vuelve al taller donde te tiene atado.
 func entrar_taller() -> void:
+	if vive:
+		_t_sordo = 0.0
+		tarea = {}
+		objetivo = presa().global_position
+		_revisado = true
+		_poner(S.INVESTIGA)
+		_t_invest = 60.0
+		return
 	_esc = {}
 	_t_descanso = 0.0
 	planta = "-1"
@@ -1063,7 +1243,7 @@ func entrar_taller() -> void:
 	visible = true
 	tarea = {}
 	set_physics_process(true)
-	objetivo = juego.player.global_position
+	objetivo = presa().global_position
 	_poner(S.INVESTIGA)
 
 ## El flash en la cara.
@@ -1080,9 +1260,9 @@ func cegar(t: float) -> void:
 func oir_escondido() -> void:
 	if estado == S.DORMIDO or juego.historia.escondido.is_empty():
 		return
-	if global_position.distance_to(juego.player.global_position) < 7.0 and absf(global_position.y - juego.player.global_position.y) < 2.0:
+	if global_position.distance_to(presa().global_position) < 7.0 and absf(global_position.y - presa().global_position.y) < 2.0:
 		vio_esconderse = true
-		visto = juego.player.global_position
+		visto = presa().global_position
 		t_sin_ver = 0.0
 		_poner(S.PERSIGUE)
 
@@ -1092,7 +1272,7 @@ func atraer(p: Vector3) -> void:
 	if estado in [S.DORMIDO, S.PERSIGUE, S.GOLPE, S.CIEGO, S.FUERA, S.ROMPE, S.RETIRA]:
 		return
 	var lv := _planta_de(p.y)
-	if lv != planta and _escalera_entre(planta, lv) < 0:
+	if lv != planta and sig_escalera(planta, lv) < 0:
 		if not rutas.has(lv) or _me_ve_evan():
 			return
 		aparecer(lv)
@@ -1309,7 +1489,7 @@ func _tras_por_escalera(pj: Vector3, delta: float) -> bool:
 	if not c.is_empty() and planta in [ESCALERAS[c["k"]]["a"], ESCALERAS[c["k"]]["b"]]:
 		k = int(c["k"])
 	else:
-		k = _escalera_entre(planta, _planta_de(pj.y))
+		k = sig_escalera(planta, _planta_de(pj.y))
 	if k < 0:
 		return false
 	_t_esc += delta
@@ -1366,7 +1546,9 @@ func _escalera_tick(delta: float, pj: Vector3, escondido: bool) -> void:
 			return
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z) + PI, minf(1.0, delta * 8.0))
 	_esc["s"] = clampf(s, 0.0, l)
-	global_position = Vector3(p.x, move_toward(antes.y, p.y, delta * 3.2), p.z)
+	# entra en la escalera desde donde esté, sin dar un salto hasta la línea del medio
+	var pone := Vector3(p.x - antes.x, 0, p.z - antes.z).limit_length(delta * maxf(2.2, v * 1.35))
+	global_position = Vector3(antes.x + pone.x, move_toward(antes.y, p.y, delta * 3.2), antes.z + pone.z)
 	velocity = dir * v
 	_anima_escalera(k, clampf(s, 0.0, l), v, caza and _t_cojo <= 0.0)
 	if s <= 0.0 or s >= l:
@@ -1439,7 +1621,7 @@ func _acaba_escalera(lv: String, p: Vector3) -> void:
 		estado = S.PERSIGUE
 		t_estado = 0.0
 		if absf(visto.y - p.y) > 1.5:
-			visto = Vector3(juego.player.global_position.x, p.y, juego.player.global_position.z) if juego.player.global_position.distance_to(p) < 7.0 else p
+			visto = Vector3(presa().global_position.x, p.y, presa().global_position.z) if presa().global_position.distance_to(p) < 7.0 else p
 		t_sin_ver = 1.5
 	elif tras == S.RETIRA:
 		objetivo = ruta[(i_ruta + ruta.size() / 2) % ruta.size()]
@@ -1521,7 +1703,7 @@ func con_hacha(si: bool) -> void:
 
 # ================================================================================================== te agarra
 func puede_agarrar() -> bool:
-	return visible and _esc.is_empty() and model.arma != "motosierra" and global_position.distance_to(juego.player.global_position) < 3.2
+	return visible and _esc.is_empty() and model.arma != "motosierra" and global_position.distance_to(presa().global_position) < 3.2
 
 ## La captura, vista desde los ojos de Evan: te coge por la ropa, te mira de cerca y golpea. Acaba en negro. La vista es suya (cámara propia).
 func agarra(pl: AetherPlayerFP) -> void:

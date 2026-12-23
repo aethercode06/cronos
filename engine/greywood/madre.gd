@@ -1511,35 +1511,27 @@ func _andar(p: Vector3, v: float, delta: float) -> void:
 	# el cuerpo, fuera de paredes y muebles
 	var a := GwMadreApoyo.separa(get_world_3d().direct_space_state, global_position, 0.31, [0.35, 0.95, 1.5], _fuera())
 	global_position += a.limit_length(delta * minf(1.0, v * 0.7))
+	if juego.puertas:
+		global_position += juego.puertas.aparta(global_position).limit_length(delta * 1.2)
 	_abre_puertas()
 
-## Las hojas abiertas no están en el mapa: si el paso siguiente cruza una, rodea la punta.
+## Las hojas abiertas no están en el mapa: rodea la punta, y si por ahí no cabe, la puerta se cierra de golpe a su paso
+## (nunca la atraviesa).
 var _t_hoja := 0.0
 func _rodea_hojas(a: Vector2, b: Vector2, delta: float) -> Vector2:
 	if juego.puertas == null:
 		return b
-	var fin := a + (b - a).limit_length(1.6)
-	for d in juego.puertas.puertas:
-		var c: Vector3 = juego.puertas.centro(d)
-		if absf(c.y - global_position.y - 1.1) > 1.2 or Vector2(c.x - a.x, c.z - a.y).length() > 2.8:
-			continue
-		for h in d["nodos"]:
-			if absf(float(h["ang"])) < 0.5:
-				continue      # cerrada: se abre sola
-			var n: Node3D = h["piv"]
-			var p := Vector2(n.global_position.x, n.global_position.z)
-			var u := Vector2(n.global_basis.x.x, n.global_basis.x.z).normalized()
-			var punta := p + u * float(h["ancho"])
-			if Geometry2D.segment_intersects_segment(a, fin, p + u * 0.05, punta + u * 0.24) == null:
-				continue
-			_t_hoja += delta
-			if _t_hoja > 2.5:      # no cabe por ahí: la empuja
-				if _t_hoja > 4.0:
-					_t_hoja = 0.0
-				return b
-			return punta + u * 0.36
-	_t_hoja = maxf(0.0, _t_hoja - delta * 0.5)
-	return b
+	var r: Array = juego.puertas.esquiva(global_position, b)
+	if (r[1] as Dictionary).is_empty():
+		_t_hoja = maxf(0.0, _t_hoja - delta * 0.5)
+		return b
+	_t_hoja += delta
+	var cam: GwCamino = juego.damian.camino if juego.damian else null
+	if _t_hoja > 0.9 or cam and cam.hay and not cam.recto(_planta, a, r[0]):
+		_t_hoja = 0.0
+		juego.puertas.abrir(r[1], false)
+		return b
+	return r[0]
 
 ## Las puertas se abren solas delante de ella (con llave, no).
 func _abre_puertas() -> void:
