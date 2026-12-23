@@ -70,6 +70,8 @@ static func herencia() -> Dictionary:
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
+	if not GwPartida.VIEJA:
+		return
 	_rng.randomize()
 	rito = GwRito.new()
 	add_child(rito)
@@ -115,6 +117,8 @@ func _tarjeta(txt: String, p: Vector3, yaw: float) -> Node3D:
 func _mostrar(si: bool) -> void:
 	for n in _tarjetas:
 		(n as Node3D).visible = si
+	if rito == null:
+		return
 	rito.visible = si
 	for c in rito.find_children("*", "CollisionShape3D", true, false):
 		(c as CollisionShape3D).disabled = not si

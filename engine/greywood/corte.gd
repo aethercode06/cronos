@@ -71,11 +71,12 @@ func _eslabon(m: String, p: Vector3, eje: Vector3, de_canto: bool) -> Node3D:
 	return e
 
 func estado() -> Dictionary:
-	return {"hecho": hecho.duplicate(), "i": i}
+	return {"hecho": hecho.duplicate(), "i": i, "nueva": nueva}
 
 func aplicar(s: Dictionary) -> void:
 	hecho = Array(s.get("hecho", [0.0, 0.0, 0.0]))
 	i = int(s.get("i", 0))
+	nueva = bool(s.get("nueva", false))
 	for k in i:
 		_partir(k, false)
 
@@ -223,11 +224,17 @@ func tick(delta: float) -> void:
 	var b := Basis(Vector3.UP, 0.22) * Basis(Vector3.RIGHT, -0.95)
 	_sierra.global_transform = Transform3D(b, c + b * Vector3(_x, 0.0, 0) + Vector3(0, 0.004, -0.008 + hondo))
 	_polvo.position = Vector3(-_x, 0, 0)
-	if float(hecho[i]) >= (0.62 if i == 2 else 1.0):
-		if i == 2:
+	if float(hecho[i]) >= (0.62 if i == 2 and not nueva else 1.0):
+		if i == 2 and not nueva:
 			_se_parte()
 		else:
 			_cortado()
+
+## La hoja que llevaba Nora: el último eslabón se puede acabar.
+var nueva := false
+func hoja_nueva() -> void:
+	nueva = true
+	relato.aceite = 0
 
 func _cortado() -> void:
 	_partir(i)

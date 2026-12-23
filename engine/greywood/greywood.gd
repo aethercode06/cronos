@@ -85,6 +85,7 @@ func _ready() -> void:
 	await _paso("Abriendo el camino", 0.02)
 	_inputs()
 	datos = JSON.parse_string(FileAccess.get_file_as_string(D + "datos.json"))
+	GwMundo.abrir_muros(datos)
 	await _precargar()
 	_entorno()
 	cuerpo = StaticBody3D.new()
@@ -1350,13 +1351,13 @@ func _malla_suelo() -> ArrayMesh:
 			huecos.append(pg)
 	# la trampilla del pasadizo: el tejadillo de tablas de terreno.glb va de x -16,93 a -13,67 y de z -6,85 a -5,15
 	huecos.append(PackedVector2Array([Vector2(-16.85, -6.78), Vector2(-13.75, -6.78), Vector2(-13.75, -5.22), Vector2(-16.85, -5.22)]))
-	var caja := Rect2()
-	var primera := true
+	huecos.append_array(GwMundo.poligonos())
+	var cajas: Array[Rect2] = []
 	for h in huecos:
+		var c0 := Rect2(h[0], Vector2.ZERO)
 		for q in h:
-			caja = Rect2(q, Vector2.ZERO) if primera else caja.expand(q)
-			primera = false
-	caja = caja.grow(1.0)
+			c0 = c0.expand(q)
+		cajas.append(c0.grow(0.02))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
@@ -1366,17 +1367,23 @@ func _malla_suelo() -> ArrayMesh:
 	for i in 40:
 		for k in 40:
 			var r := Rect2(-L + i * paso, -L + k * paso, paso, paso)
-			if not r.intersects(caja):
+			var toca: Array[int] = []
+			for h in cajas.size():
+				if r.intersects(cajas[h]):
+					toca.append(h)
+			if toca.is_empty():
 				_trozo_suelo(st, [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 				continue
 			for a in int(paso):
 				for b in int(paso):
 					var c := Rect2(r.position + Vector2(a, b), Vector2.ONE)
 					var pols: Array = [PackedVector2Array([c.position, Vector2(c.end.x, c.position.y), c.end, Vector2(c.position.x, c.end.y)])]
-					for h in huecos:
+					for h in toca:
+						if not c.intersects(cajas[h]):
+							continue
 						var siguen: Array = []
 						for pg in pols:
-							siguen.append_array(Geometry2D.clip_polygons(pg, h))
+							siguen.append_array(Geometry2D.clip_polygons(pg, huecos[h]))
 						pols = siguen
 					for pg in pols:
 						_trozo_suelo(st, pg)
@@ -1603,7 +1610,7 @@ func _v2(a) -> Vector2:
 func _choques() -> void:
 	# el suelo de fuera y los límites del mapa
 	# (en losas: bajo la casa está el sótano y al oeste sale la trampilla, así que ahí el terreno tiene huecos)
-	for r in [[-210, -210, 210, -9.6], [-210, 9.6, 210, 210], [-210, -9.6, -17.0, 9.6], [13.6, -9.6, 210, 9.6], [-17.0, -9.6, -13.6, -6.8], [-17.0, -5.2, -13.6, 9.6]]:
+	for r in GwMundo.losas([[-210, -210, 210, -9.6], [-210, 9.6, 210, 210], [-210, -9.6, -17.0, 9.6], [13.6, -9.6, 210, 9.6], [-17.0, -9.6, -13.6, -6.8], [-17.0, -5.2, -13.6, 9.6]]):
 		_caja(Vector3((r[0] + r[2]) / 2.0, -0.25, (r[1] + r[3]) / 2.0), Vector3(r[2] - r[0], 0.5, r[3] - r[1]), Basis.IDENTITY, true)
 	for s in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
 		_caja(s * 205.0 + Vector3(0, 5, 0), Vector3(2 if s.x != 0 else 420, 10, 2 if s.z != 0 else 420))
@@ -1639,7 +1646,7 @@ func _choques() -> void:
 		_caja(Vector3(x, 1.2, 46.0), Vector3(0.6, 2.4, 0.6), Basis())
 	_caja(Vector3(-1.6, 1.05, 46.0), Vector3(1.95, 2.1, 0.07), Basis())
 	_caja(Vector3(1.55 - cos(1.15) * 0.96, 1.05, 46.0 - sin(1.15) * 0.96), Vector3(1.95, 2.1, 0.07), Basis(Vector3.UP, -1.15))
-	for seg in [[24, -10.25, 30, -10.25], [30, -10.25, 30, -5.75], [30, -5.75, 24, -5.75], [24, -5.75, 24, -10.25]]:
+	for seg in [[24, -10.25, 30, -10.25], [30, -10.25, 30, -5.75], [30, -5.75, 24, -5.75], [24, -5.75, 24, -7.35], [24, -8.65, 24, -10.25]]:
 		_muro(Vector2(seg[0], seg[1]), Vector2(seg[2], seg[3]), 0.0, 2.6, 0.12)
 	if not FileAccess.file_exists(D + "exterior.json"):
 		for c in [[5.5, 53.5, 0.25], [28, 17, 0.4], [33.5, 22, 2.0], [35, 14.5, -1.1]]:
@@ -5459,7 +5466,7 @@ func _donde(p: Vector3) -> String:
 	var dy := 99.0
 	for s in datos.get("suelos", []):
 		var y := float(s["y"])
-		if p.y < y - 0.6 or p.y > y + 3.0:
+		if p.y < y - 0.6 or p.y > y + (2.2 if s.get("lugar", false) else 3.0):
 			continue
 		var poly := PackedVector2Array()
 		for q in s["p"]:

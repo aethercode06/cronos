@@ -31,6 +31,8 @@ var _rng := RandomNumberGenerator.new()
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
+	if not GwPartida.VIEJA:
+		return
 	_rng.randomize()
 	rito = GwRito.new()
 	add_child(rito)

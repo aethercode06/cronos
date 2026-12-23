@@ -40,6 +40,8 @@ var _rng := RandomNumberGenerator.new()
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
+	if not GwPartida.VIEJA:
+		return
 	_rng.randomize()
 	var fijos := {"@pozo": GwLugares.CIST + Vector3(0.0, 0.6, -2.0), "@campa": GwLugares.CAMPA + Vector3(-0.35, 0.02, 0.1), "@cobertizo": Vector3(28.75, 0.9, -8.9),
 		"@tumba": GwLugares.TUMBAS + Vector3(-1.9, 0.5, -0.8), "@foso": GwLugares.FOSO + Vector3(3.4, 0.35, 0.0), "@armario": Vector3(-4.75, 5.5, 2.7), "@cuarto": GwLugares.CUARTO + Vector3(0.95, 0.75, 0.3)}
@@ -61,13 +63,13 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	print("GW víctimas: %d huellas" % cosas.size())
 
 func hecho(id: String) -> bool:
-	return (hallado[id] as Array).all(func(x): return x)
+	return hallado.has(id) and (hallado[id] as Array).all(func(x): return x)
 
 func todos() -> bool:
 	return ORDEN.all(func(id): return hecho(id))
 
 func cuantas(id: String) -> int:
-	return (hallado[id] as Array).count(true)
+	return (hallado.get(id, []) as Array).count(true)
 
 ## Los finales de Nora, Abel e Inés piden haber seguido su historia.
 func _falta_antes(c: Dictionary) -> bool:

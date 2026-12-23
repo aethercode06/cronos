@@ -748,7 +748,7 @@ func _mide_opciones() -> Array:
 	# la escalera
 	if int(llevo["aceite"]) > 0 and dm:
 		var e := dm.escalera_cerca(o)
-		if not e.is_empty() and float(e["d"]) < 0.9:
+		if not e.is_empty() and float(e["d"]) < 0.9 and not GwDamian.ESCALERAS[int(e["k"])].has("llano"):
 			var s := clampf(float(e["s"]), 1.2, float(e["l"]) - 0.7)
 			if not puestas.any(func(t): return t["k"] == "aceite" and int(t["e"]) == int(e["k"]) and absf(float(t["s"]) - s) < 2.0):
 				r.append({"id": "aceite", "p": dm.punto(int(e["k"]), s), "e": e["k"], "s": s, "t": 2.8, "txt": "DERRAMAR ACEITE", "ing": "El aceite cae escalón a escalón.", "snd": "goteo", "ruido": 5.0})

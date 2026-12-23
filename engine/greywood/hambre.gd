@@ -27,6 +27,8 @@ var _rng := RandomNumberGenerator.new()
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
+	if not GwPartida.VIEJA:
+		return
 	_rng.randomize()
 	var l := GwLleno.leer()
 	if not l.is_empty():

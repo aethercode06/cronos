@@ -9,7 +9,7 @@ class_name GwRelato
 ## en la cadena, de corte.gd; los retratos que miran, de ojos.gd. Damian y la madre están siempre en la casa (`vivir`).
 ## Con `activa`, la historia de antes no existe: ni sus objetos, ni sus notas, ni sus sistemas.
 
-enum F { NO, ARMARIO, SALIR, MESA, RADIO, PUERTA, LLAVE, TALLER, CORTAR, ROTA }
+enum F { NO, ARMARIO, SALIR, MESA, RADIO, PUERTA, LLAVE, TALLER, CORTAR, ROTA, BOSQUE, VUELTA, POZO, AGUA, CASA }
 const ARMARIO := {"t": "Armario bajo la escalera", "s": "", "pos": Vector3(-3.1, 0.8, -3.6), "tipo": "armario", "ext": false}
 const SALIDA := Vector3(-1.75, 0.82, -3.35)
 const PUERTA := "0:-0.5:9"
@@ -34,6 +34,11 @@ const PASOS := {
 	F.TALLER: ["Entra en el taller y busca la segueta", "Sin ella no hay forma de abrir la puerta.", "«En el sótano, al final del pasillo, a la derecha».", "«Cuando él esté arriba. La mesa del fondo».", "-1", "Taller de Damian"],
 	F.CORTAR: ["Corta la cadena de la puerta principal", "Tres eslabones. Despacio: cada pasada se oye.", "«Si voy despacio, no suena. Y si él está en el sótano, puedo ir más deprisa».", "«Con aceite en la hoja casi no se oiría. En la cocina hay».", "0", "Vestíbulo y escalera principal"],
 	F.ROTA: ["La hoja se ha partido. Hace falta otra", "Queda un eslabón. Uno solo.", "«Alguien más salió de aquí. Hay una ventana abierta, y entra el agua».", "«La ventana del lavadero. Hay una cinta roja atada fuera».", "0", "Lavadero"],
+	F.BOSQUE: ["Sigue las cintas rojas", "Nora ata cintas para no perderse. Salió a pedir ayuda: está al final.", "«Están en los troncos, a la altura de los ojos. Su nudo es una lazada con dos puntas».", "«Hay un puesto de caza, al norte. Desde arriba tiene que verse el camino».", "ext", "El bosque"],
+	F.VUELTA: ["Vuelve a la casa con la hoja nueva", "Un eslabón. Corto, busco a Inés y nos vamos.", "«Por donde salí: la ventana del lavadero».", "«Al oeste, las cintas del revés».", "ext", "El bosque"],
+	F.POZO: ["Entra por el pozo", "Han clavado la ventana. En el mapa de Nora hay un pozo, y una flecha que va a la casa.", "«Está al oeste de la casa, entre los árboles; ella dejó cintas. Hace falta una cuerda».", "«Cuerda: el lazo del camino, o la cabaña del otro lado del barranco, donde vi la luz».", "ext", "El bosque"],
+	F.AGUA: ["Encuentra el paso hacia la casa", "El agua viene de algún sitio. Y el aire también.", "«Por la galería, siempre hacia donde sube».", "«Las salas de piedra, la escalera antigua, y arriba un mueble que se mueve».", "-2", "Cámara de las ofrendas"],
+	F.CASA: ["Corta el último eslabón", "La hoja de Nora. Uno solo.", "«La puerta principal».", "«En el vestíbulo, al sur».", "0", "Vestíbulo y escalera principal"],
 }
 const PARTES := {F.ARMARIO: ["UNO", "EL ARMARIO"], F.LLAVE: ["DOS", "TOMÁS"], F.ROTA: ["TRES", "NORA"]}
 
@@ -50,7 +55,9 @@ var hechos := {}             # lo que ya ha pasado o se ha mirado
 var corte: GwCorte
 var ojos: GwOjos
 var gesto: GwGesto
+var caza: GwCaza
 var paso: GwPaso
+var no_guarda := false       # en medio de algo que no se puede continuar a medias
 var _sub := 0
 var _t_radio := 40.0
 var _t2 := 0.0
@@ -89,8 +96,6 @@ func montar() -> void:
 		juego._luz_figura.visible = false
 		juego._t_figura = 99999.0
 	partida.noche._mostrar(false)
-	partida.memoria.nodo.visible = false
-	partida.silla.fija = true
 	if partida.campanilla.n:
 		partida.campanilla.n.visible = false
 	juego._t_bienvenida = 0.0
@@ -107,6 +112,10 @@ func montar() -> void:
 	paso.name = "Paso"
 	add_child(paso)
 	paso.construir(juego, partida)
+	caza = GwCaza.new()
+	caza.name = "Caza"
+	add_child(caza)
+	caza.construir(juego, partida, self)
 	corte = GwCorte.new()
 	corte.name = "Corte"
 	add_child(corte)
@@ -141,6 +150,7 @@ func _poner_cosas() -> void:
 	_pon("zarek/objetos/s_telefono", TELEFONO + Vector3(0, 0.0, 0), -PI / 2)
 	_segueta = _pon("greywood/hogar/segueta", MESA_SEG, 0.7, Vector3(PI / 2, 0, 0))
 	_poner_tomas()
+	_poner_nora()
 	_gasolina = _pon("zarek/objetos/s_gasolina", GASOLINA, 0.4)
 	# las herramientas de Tomás, delante de la puerta, y lo que se llevaron a rastras de allí
 	_pon("zarek/objetos/s_martillo_clavos", Vector3(0.35, 0.82, 8.1), 1.1)
@@ -215,7 +225,7 @@ func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])
 
 func estado() -> Dictionary:
-	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado() if ojos else {}}
+	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}}
 
 func aplicar(s: Dictionary) -> void:
 	montar()
@@ -227,6 +237,8 @@ func aplicar(s: Dictionary) -> void:
 	hechos = s.get("hechos", {})
 	corte.aplicar(s.get("corte", {}))
 	ojos.aplicar(s.get("ojos", {}))
+	caza.aplicar(s.get("caza", {}))
+	_ventana(hechos.get("clavada", false))
 	t = 0.0
 	_sub = 0
 	if fase <= F.SALIR:
@@ -414,6 +426,8 @@ func tick(delta: float) -> void:
 	corte.tick(delta)
 	gesto.tick(delta)
 	ojos.tick(delta)
+	caza.tick(delta)
+	_nora_tick(delta)
 	_radio_tick(delta)
 	_pilas_tick(delta)
 	var pl: AetherPlayerFP = juego.player
@@ -529,14 +543,15 @@ func puntos() -> Array:
 		r.append(_pt("olla", OLLA + Vector3(0, 0.15, 0), "COMER DE LA OLLA" if hechos.has("olla") else "MIRAR LA OLLA", 2.0, 0.45))
 	if fase == F.PUERTA:
 		r.append(_pt("cadena", CADENA, "MIRAR LA CADENA", 2.5, 0.3))
-	elif fase in [F.CORTAR] and aceite == 0 and int(partida.inventos.llevo["aceite"]) > 0:
+	elif fase in [F.CORTAR, F.CASA] and aceite == 0 and int(partida.inventos.llevo["aceite"]) > 0:
 		r.append(_pt("aceitar", CADENA, "ACEITAR LA HOJA", 2.3, 0.2))
-	elif fase == F.CORTAR:
+	elif fase in [F.CORTAR, F.CASA]:
 		r.append(_pt("cortar", CADENA, "CORTAR LA CADENA", 2.3, 0.25))
 	if fase == F.TALLER and _segueta and _segueta.visible:
 		r.append(_pt("segueta", MESA_SEG, "COGER LA SEGUETA", 2.1, 0.3))
 	if not hechos.has("gas_tomas") and _gasolina and _gasolina.visible and fase >= F.PUERTA:
 		r.append(_pt("gasolina", GASOLINA + Vector3(0, 0.2, 0), "COGER LA GASOLINA", 2.0, 0.6))
+	r += _puntos_nora()
 	r += ojos.puntos()
 	return r
 
@@ -612,7 +627,8 @@ func usar(o: Dictionary) -> void:
 			juego.aviso("Gasolina, detrás de los abrigos. La escondió Tomás: es su manera de tapar las cosas. La guardo.")
 			partida.guardar()
 		_:
-			ojos.usar(o)
+			if not _usar_nora(o):
+				ojos.usar(o)
 
 ## El cinto de Damian (acecho.gd): la primera vez, la llave del taller.
 func roba() -> bool:
@@ -713,3 +729,306 @@ func _tomas_tick(delta: float, p: Vector3) -> void:
 		hechos["tomas"] = true
 		juego.aviso("Tomás. No. No, no, no…")
 		get_tree().create_timer(5.0, false).timeout.connect(func(): juego.aviso("La segueta está ahí, en la mesa, detrás de él."))
+
+
+# ================================================================================================== Nora
+## La ventana del lavadero está abierta: por ahí salió Nora. Sus cintas llevan a ella. Al volver, la han clavado.
+const VENTANA := Vector3(6.0, 1.75, -12.0)
+const NORA_Q := Vector2(67.4, -12.6)
+var nora_p := Vector3.INF
+var nora_d := Vector3.FORWARD
+var _tablas: Array = []
+var _cortina: Node3D
+var _nora: Node3D
+var _moch_n: Node3D
+var _t_nora := 0.0
+
+func _poner_nora() -> void:
+	var casa: Node = juego.get_node_or_null("casa")
+	if casa:
+		for mi in casa.find_children("*", "MeshInstance3D", true, false):
+			var n := String(mi.name)
+			if "vidrio" in n or "moldura" in n or "oro" in n or "madera" in n:
+				GwMundo.corta(mi, AABB(Vector3(5.6, 1.6, -12.47), Vector3(0.8, 0.98, 0.94)))
+	# su árbol: el tronco grueso más cercano al sitio
+	var t: Array = caza._arbol(NORA_Q, [], 6.0)
+	if t.is_empty():
+		t = [NORA_Q.x, NORA_Q.y, 0.2]
+	var c := Vector3(float(t[0]), 0, float(t[1]))
+	nora_d = (Vector3(65.6, 0, -15.4) - c)
+	nora_d.y = 0.0
+	nora_d = nora_d.normalized()
+	nora_p = c + nora_d * (float(t[2]) + 0.2)
+	var yaw := atan2(nora_d.x, nora_d.z)
+	_nora = _pon("greywood/amigos/nora", nora_p, yaw)
+	_enfria(_nora)
+	var b := Basis(Vector3.UP, yaw)
+	var ce: Node3D = partida.trampas._modelo("cepo")
+	add_child(ce)
+	ce.global_position = nora_p + b * Vector3(0.31, 0.03, 0.8)
+	ce.rotation.y = yaw + 0.3
+	# la cinta, todavía en la muñeca, y el ovillo que se le cayó
+	var ci: Node3D = partida.lugares.mundo.pieza("cinta_nora", nora_p + b * Vector3(0.45, 0.075, 0.2), yaw, self)
+	if ci:
+		ci.rotation = Vector3(-1.25, yaw + 0.4, 0)
+		ci.scale = Vector3.ONE * 0.8
+	var cq := GwMundo.CABANA + Basis(Vector3.UP, GwMundo.CABANA_R) * Vector3(0.2, 0.8, -1.8)
+	_cuerda_cab = _pon("greywood/hogar/cuerda_rollo", cq, 0.4)
+	_moch_n = _pon("greywood/objetos/o_mochila", nora_p + b * Vector3(-0.75, 0, 0.25), yaw + 2.1)
+	for q in [[Vector3(0.28, 0.012, 0.85), 1.1, "sangre_charco_3"], [Vector3(0.1, 0.014, 0.35), 0.8, "sangre_charco_1"], [Vector3(0.35, 0.013, 1.7), 0.9, "sangre_salpicadura_2"]]:
+		_charco(nora_p + b * (q[0] as Vector3), float(q[1]), String(q[2]))
+	for i in 9:
+		# por dónde se arrastró hasta el árbol
+		_charco(nora_p + b * Vector3(0.35 + sin(i * 1.3) * 0.2, 0.012, 2.2 + i * 0.55), 0.42, "sangre_salpicadura_%d" % (1 + i % 3))
+
+func _charco(p: Vector3, t: float, tex: String) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(t, t)
+	mi.mesh = pm
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://zarek/terror/%s.png" % tex)
+	m.albedo_color = Color(0.5, 0.42, 0.4)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.35
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.global_position = p
+	mi.rotation.y = _rng.randf() * TAU
+	return mi
+
+## Las tablas que clava Damian por dentro.
+func _ventana(clavada: bool) -> void:
+	if clavada and _tablas.is_empty():
+		for i in 4:
+			var n := _pon("zarek/kit/tabla_vieja", Vector3(5.98, 1.72 + i * 0.23, -12.0), 0.0)
+			if n == null:
+				continue
+			var c := GwPuertas._caja(n)
+			var k: float = 1.35 / maxf(0.05, maxf(c.size.x, maxf(c.size.y, c.size.z)))
+			var eje := c.size.max_axis_index()
+			n.scale = Vector3.ONE * k
+			n.rotation = Vector3(0, PI / 2, 0) if eje == 0 else (Vector3(PI / 2, 0, 0) if eje == 1 else Vector3.ZERO)
+			n.rotate_x((-1.0 if i % 2 == 0 else 1.0) * 0.09)
+			for mi in n.find_children("*", "MeshInstance3D", true, false):
+				(mi as MeshInstance3D).material_override = juego.material("madera")
+			_tablas.append(n)
+
+func _puntos_nora() -> Array:
+	var r := []
+	var p: Vector3 = juego.player.global_position
+	match fase:
+		F.ROTA:
+			if p.x > 5.9:
+				r.append(_pt("ventana", VENTANA, "SALIR POR LA VENTANA", 2.4, 0.4))
+		F.BOSQUE:
+			if p.x < 6.0 and p.distance_to(VENTANA) < 5.0:
+				r.append(_pt("ventana_e", VENTANA, "VOLVER A ENTRAR", 2.4, 0.6))
+			if hechos.has("nora"):
+				r.append(_pt("moch_nora", _moch_n.global_position + Vector3(0, 0.25, 0), "ABRIR SU MOCHILA", 2.3, 0.4))
+		F.VUELTA:
+			r.append(_pt("clavada", VENTANA, "MIRAR LA VENTANA", 3.0, 0.4))
+		F.POZO:
+			if not hechos.has("cuerda_pozo"):
+				r.append(_pt("atar", GwMundo.POZO + Vector3(0, 1.0, 0), "ATAR LA CUERDA" if int(partida.inventos.llevo["cuerda"]) > 0 else "MIRAR EL POZO", 2.8, 0.5))
+			else:
+				r.append(_pt("bajar", GwMundo.POZO + Vector3(0, 1.0, 0), "BAJAR POR LA CUERDA", 2.8, 0.5))
+	if fase in [F.BOSQUE, F.VUELTA, F.POZO]:
+		if not hechos.has("cuerda_cab") and _cuerda_cab:
+			r.append(_pt("cuerda_cab", _cuerda_cab.global_position + Vector3(0, 0.1, 0), "COGER LA CUERDA", 2.1, 0.5))
+		var t := GwMundo.TORRE
+		if p.y < 1.0:
+			r.append(_pt("torre", t + Vector3(0, 1.3, 1.6), "SUBIR AL PUESTO", 2.3, 0.6))
+		elif p.distance_to(t) < 7.0:
+			r.append(_pt("torre_b", t + Vector3(0, 5.6, 1.3), "BAJAR", 2.2, 0.8))
+	return r
+var _cuerda_cab: Node3D
+
+func _escala_torre(sube: bool) -> Array:
+	var t := GwMundo.TORRE
+	var l := []
+	var a := t + Vector3(0, 0, 1.95)
+	var b := t + Vector3(0, 5.2, 1.42)
+	if sube:
+		l.append({"p": a, "yaw": 0.0, "pitch": 0.35, "ojo": 1.5, "t": 0.6, "suave": true})
+		l.append({"p": b + Vector3(0, -0.5, 0.1), "yaw": 0.0, "pitch": 0.15, "ojo": 1.45, "t": 4.6, "son": "paso_madera", "cada": 0.46, "vol": -8.0})
+		l.append({"p": t + Vector3(0, 5.22, 0.55), "yaw": 0.0, "pitch": -0.15, "ojo": 1.2, "t": 1.0, "suave": true, "fin": "paso_madera"})
+		l.append({"p": t + Vector3(0, 5.22, 0.2), "yaw": -1.0, "pitch": -0.05, "ojo": 1.62, "t": 1.2, "suave": true})
+	else:
+		l.append({"p": t + Vector3(0, 5.22, 0.6), "yaw": 0.0, "pitch": -0.5, "ojo": 1.4, "t": 0.8, "suave": true})
+		l.append({"p": b + Vector3(0, -0.3, 0.1), "yaw": 0.0, "pitch": -0.2, "ojo": 1.4, "t": 0.9, "suave": true})
+		l.append({"p": a, "yaw": 0.0, "pitch": 0.0, "ojo": 1.5, "t": 3.8, "son": "paso_madera", "cada": 0.42, "vol": -8.0, "fin": "paso_hierba"})
+		l.append({"p": a + Vector3(0, 0, 0.3), "yaw": 0.0, "pitch": 0.0, "ojo": 1.62, "t": 0.4, "suave": true})
+	return l
+
+func _usar_nora(o: Dictionary) -> bool:
+	match String(o["id"]):
+		"ventana":
+			paso.recorre(GwPaso.ventana(Vector3(6.75, 0.8, -12.0), Vector3(4.7, 0.0, -12.0), 0.85), func():
+				_a(F.BOSQUE)
+				juego.aviso("Una cinta roja en el árbol. Es de Nora: siempre las lleva en la mochila."))
+		"ventana_e":
+			paso.recorre(GwPaso.ventana(Vector3(4.7, 0.0, -12.0), Vector3(6.9, 0.8, -12.0), 1.65), func(): _a(F.ROTA))
+		"torre":
+			paso.recorre(_escala_torre(true), func():
+				if not hechos.has("torre"):
+					hechos["torre"] = true
+					juego.aviso("Desde aquí se ve todo. Al este, un barranco con un árbol caído. Detrás, una ventana con luz.")
+					get_tree().create_timer(6.0, false).timeout.connect(func(): juego.aviso("Y las cintas siguen hacia allí. Algunas se desvían… el nudo es distinto."))
+					partida.guardar())
+		"torre_b":
+			paso.recorre(_escala_torre(false))
+		"moch_nora":
+			_abre_mochila_nora()
+		"clavada":
+			if not hechos.has("clavada"):
+				hechos["clavada"] = true
+				_ventana(true)
+			juego.aviso("La han clavado por dentro. Sabe que estoy fuera.")
+			get_tree().create_timer(4.5, false).timeout.connect(func(): juego.aviso("El dibujo de Nora: un pozo, y una flecha hacia la casa. Al oeste."))
+			_a(F.POZO)
+		"cuerda_cab":
+			if not partida.inventos.cabe("cuerda"):
+				juego.aviso("No me cabe. Tengo que dejar algo.")
+				return true
+			hechos["cuerda_cab"] = true
+			partida.inventos.llevo["cuerda"] += 1
+			if juego.evan:
+				juego.evan.mano.coger(_cuerda_cab)
+			_cuerda_cab.visible = false
+			juego.aviso("Una cuerda larga, de escalada. No es suya: se la quitó a alguien.")
+			partida.guardar()
+		"atar":
+			if int(partida.inventos.llevo["cuerda"]) <= 0:
+				hechos["pozo_visto"] = true
+				juego.aviso("Hondo. Abajo se oye agua, y sube aire. Con una cuerda se podría bajar.")
+				return true
+			var m: GwMundo = partida.lugares.mundo
+			m.cuerda.visible = true
+			gesto.abrir({"id": "atar", "tipo": "gira", "meta": 3.0, "ojo": GwMundo.POZO + _hacia(GwMundo.POZO, 1.25) + Vector3(0, 1.75, 0), "mira": GwMundo.POZO + Vector3(0.1, 1.5, 0.1), "txt": "Da tres vueltas a la cuerda", "snd": "gw_cuerda", "cada": 0.6, "vol": -6.0,
+				"al": func(k: float): m.cuerda.scale = Vector3(1, maxf(0.02, k), 1),
+				"fin": func():
+					partida.inventos.llevo["cuerda"] -= 1
+					hechos["cuerda_pozo"] = true
+					m.cuerda.scale = Vector3.ONE
+					juego.aviso("Aguanta. Creo.")
+					partida.guardar(),
+				"deja": func(): m.cuerda.visible = false})
+		"bajar":
+			_baja_pozo()
+		_:
+			return false
+	return true
+
+func _hacia(c: Vector3, m: float) -> Vector3:
+	var v: Vector3 = juego.player.global_position - c
+	v.y = 0.0
+	return v.normalized() * m
+
+func _abre_mochila_nora() -> void:
+	if juego.evan:
+		juego.evan.mano.toca(_moch_n.global_position + Vector3(0, 0.25, 0), 1.6)
+	ZarekSonido.en(juego, "cortina", _moch_n.global_position, -8.0, 6.0, 1.3)
+	hechos["mochila_nora"] = true
+	hechos["hoja"] = true
+	corte.hoja_nueva()
+	_moch_n.visible = false
+	juego.aviso("Una hoja de sierra. Tomás le dio la de repuesto, por la verja.")
+	get_tree().create_timer(4.6, false).timeout.connect(func():
+		juego.aviso("Me llevo su mochila. Perdóname, Nora.")
+		partida.consejo("mochila", "Con la mochila de Nora caben más cosas."))
+	var tex: Texture2D = load("res://greywood/texturas/mapa_nora.jpg") if ResourceLoader.exists("res://greywood/texturas/mapa_nora.jpg") else null
+	if tex:
+		get_tree().create_timer(9.0, false).timeout.connect(func():
+			partida.foto.ver(tex, ["Lo iba dibujando para no perderse. La casa, el puesto de caza, el árbol caído…", "Y un pozo, con una flecha que va por debajo hasta la casa."]))
+	_a(F.VUELTA)
+	# él ya sabe que hay alguien fuera: clava la ventana y sale por su túnel, con el farol
+	get_tree().create_timer(20.0, false).timeout.connect(func():
+		hechos["clavada"] = true
+		_ventana(true)
+		_al_bosque())
+
+## Damian sale a buscar por el bosque: el barranco, el puesto de caza, el pozo. Vuelve a la casa por donde salió.
+const DIA_BOSQUE := [
+	["ext", Vector2(22.0, -14.0), Vector2(20.0, -25.0), "mirar", 4.0],
+	["ext", Vector2(17.5, -37.0), Vector2(24.0, -44.0), "mirar", 6.0],
+	["ext", Vector2(35.0, -43.0), Vector2(45.0, -40.0), "mirar", 8.0],
+	["ext", Vector2(9.0, -30.0), Vector2(0.0, -24.0), "mirar", 6.0],
+	["ext", Vector2(-8.0, -22.6), Vector2(-20.0, -24.0), "mirar", 6.0],
+	["ext", Vector2(2.0, -17.0), Vector2(6.0, -12.0), "mirar", 6.0],
+	["ext", Vector2(20.5, -9.0), Vector2(27.0, -8.0), "mirar", 4.0],
+]
+func _al_bosque() -> void:
+	var dm: GwDamian = juego.damian
+	dm.dia = DIA_BOSQUE
+	dm.i_dia = 0
+	dm._cita = {}
+	dm.tarea = {}
+	juego.aviso("Un golpe de tablas, lejos. Y después una puerta. Ha salido.")
+
+func _a_casa() -> void:
+	var dm: GwDamian = juego.damian
+	dm.dia = GwDamian.DIA
+	dm.i_dia = 0
+	dm._cita = {}
+	dm.tarea = {}
+
+func _baja_pozo() -> void:
+	var p := GwMundo.POZO
+	var h := _hacia(p, 1.0)
+	var yaw := atan2(h.x, h.z)
+	var l := [
+		{"p": p + h * 1.25, "yaw": yaw, "pitch": -0.5, "ojo": 1.6, "t": 0.6, "suave": true},
+		{"p": p + h * 0.55 + Vector3(0, 0.75, 0), "yaw": yaw, "pitch": -0.9, "ojo": 1.3, "t": 1.3, "suave": true, "fin": "gw_piedra"},
+		{"p": p + Vector3(0, -0.4, 0), "yaw": yaw + 0.6, "pitch": -0.6, "ojo": 1.3, "t": 1.5, "suave": true, "son": "gw_cuerda", "cada": 0.8}]
+	var y := -0.4
+	var i := 0
+	while y > -5.6:
+		y -= 1.05
+		i += 1
+		l.append({"p": p + Vector3(sin(i * 1.7) * 0.08, y, cos(i * 1.3) * 0.08), "yaw": yaw + 0.6 + i * 0.35, "pitch": -0.75 if i % 2 == 0 else -0.35, "ojo": 1.3, "t": 1.35, "suave": true, "fin": "gw_cuerda", "vol": -6.0})
+	# el nudo cede a dos metros del agua
+	l.append({"p": p + Vector3(0, -8.55, 0), "yaw": yaw + 3.2, "pitch": 0.5, "ojo": 0.5, "t": 0.5, "suave": false, "fin": "chapoteo", "vol": 6.0})
+	l.append({"p": p + Vector3(0, -8.55, 0), "yaw": yaw + 3.0, "pitch": 0.9, "ojo": 0.4, "t": 1.6, "suave": true})
+	l.append({"p": p + Vector3(0.2, -8.55, 0), "yaw": -PI / 2, "pitch": 0.0, "ojo": 1.62, "t": 1.6, "suave": true})
+	paso.recorre(l, func():
+		partida.lugares.mundo.cuerda.visible = false
+		partida.danar(8.0, "casa")
+		juego.player.shake(2.0)
+		partida.vibrar(250, 1.0)
+		juego.aviso("El nudo. Por ahí ya no se vuelve.")
+		for id in ["-1:-0.5:-9"]:
+			var d: Dictionary = juego.puertas.por_id(id)
+			if not d.is_empty():
+				d["libre"] = true
+		_a(F.AGUA)
+		_a_casa())
+
+func _nora_tick(delta: float) -> void:
+	if fase < F.ROTA:
+		return
+	var pl: AetherPlayerFP = juego.player
+	var p := pl.global_position
+	# encontrarla
+	if fase == F.BOSQUE and not hechos.has("nora") and p.distance_to(nora_p) < 7.5:
+		var c := nora_p + Vector3(0, 0.6, 0) + nora_d * 0.2
+		var v := c - pl.camera.global_position
+		if _t_nora <= 0.0 and juego.flash.visible and (-pl.camera.global_basis.z).dot(v.normalized()) > 0.9 and v.length() < 7.0:
+			_t_nora = 0.01
+			if juego.evan:
+				juego.evan.asustar(1.2)
+			if juego.ambiente:
+				juego.ambiente.callar(6.0)
+			partida.vibrar(200, 0.8)
+		if _t_nora > 0.0:
+			_t_nora += delta
+			if _t_nora > 2.4:
+				hechos["nora"] = true
+				juego.aviso("Nora. Iba atando cintas para que pudiéramos seguirla.")
+				get_tree().create_timer(5.0, false).timeout.connect(func():
+					juego.aviso("No llegó a la carretera. Su mochila sigue aquí.")
+					partida.guardar())
+	if fase == F.AGUA and p.y > -3.2 and p.y < -1.0 and p.z > -9.0:
+		_a(F.CASA)
+		juego.aviso("El sótano. Estoy dentro otra vez.")

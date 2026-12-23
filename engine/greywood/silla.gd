@@ -24,6 +24,8 @@ var _rng := RandomNumberGenerator.new()
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
+	if not GwPartida.VIEJA:
+		return
 	_rng.randomize()
 	# la de la cabecera de la mesa, la de verdad
 	var md := 0.6

@@ -93,6 +93,10 @@ const ESCALERAS := [
 	{"a": "0", "b": "1", "pts": [[-3.0, 2.6], [-3.0, -3.3], [-2.4, -4.15], [2.3, -4.15]]},
 	{"a": "1", "b": "2", "pts": [[2.45, -7.3], [2.45, -8.15], [-3.3, -8.15], [-3.3, -7.2]]},
 	{"a": "-1", "b": "0", "pts": [[4.2, -7.8], [4.5, -6.9], [4.5, -1.4], [4.5, -0.2]]},
+	# su túnel: del taller al cobertizo, y de ahí al bosque
+	{"a": "-1", "b": "ext", "llano": true, "pts3": [Vector3(11.9, -2.58, -2.1), Vector3(13.4, -2.6, -2.1), Vector3(16.2, -2.66, -3.0), Vector3(19.0, -2.7, -6.4), Vector3(20.4, -2.7, -9.0),
+		Vector3(22.4, -2.72, -11.3), Vector3(25.2, -2.68, -12.2), Vector3(28.6, -2.6, -12.6), Vector3(31.2, -2.48, -11.6), Vector3(31.4, -2.33, -9.9), Vector3(30.3, -2.13, -9.3), Vector3(29.6, -2.04, -9.3),
+		Vector3(25.6, 0.03, -9.3), Vector3(24.95, 0.03, -8.7), Vector3(24.5, 0.03, -8.0), Vector3(22.6, 0.0, -8.0)]},
 ]
 var _tramos := {}            # escalera -> {p: [Vector3], l}
 var _esc := {}               # la que está subiendo o bajando: {k, s, dir, tras}
@@ -374,13 +378,25 @@ func _vida_tick(delta: float) -> void:
 		tarea = {"i": -1, "que": _cita["que"], "t": float(_cita["t"]), "golpe": 0.4, "m": _cita["m"]}
 
 ## La siguiente escalera para ir de una planta a otra, aunque haya varias por medio.
-const PLANTAS := ["-1", "0", "1", "2"]
+const PLANTAS := ["ext", "-1", "0", "1", "2"]
 func sig_escalera(a: String, b: String) -> int:
 	var ia := PLANTAS.find(a)
 	var ib := PLANTAS.find(b)
 	if ia < 0 or ib < 0 or ia == ib:
 		return -1
 	return _escalera_entre(a, PLANTAS[ia + signi(ib - ia)])
+
+## En qué planta está un punto; fuera de la casa (y en la cabaña o el cobertizo), «ext».
+var _pl_p := Vector3.INF
+var _pl_r := "0"
+func planta_p(p: Vector3) -> String:
+	if p.y < -1.0 or p.y > 2.4:
+		return _planta_de(p.y)
+	if p.distance_to(_pl_p) > 0.35:
+		_pl_p = p
+		var d: String = juego._donde(p).get_slice(" · ", 0)
+		_pl_r = "ext" if d == "Fuera" or GwLugares.es(d) else "0"
+	return _pl_r
 
 ## La primera vez: ya está ahí, trabajando en la cocina. Lo primero que se sabe de él son los golpes del cuchillo.
 func empezar_en_casa() -> void:
@@ -609,8 +625,8 @@ func _physics_process(delta: float) -> void:
 			if le_ve:
 				visto = pj
 				_poner(S.PERSIGUE)
-			elif t_estado <= _t_invest and _planta_de(objetivo.y) != planta and sig_escalera(planta, _planta_de(objetivo.y)) >= 0:
-				_hacia_escalera(sig_escalera(planta, _planta_de(objetivo.y)), INVESTIGA_V, delta, S.INVESTIGA)
+			elif t_estado <= _t_invest and planta_p(objetivo) != planta and sig_escalera(planta, planta_p(objetivo)) >= 0:
+				_hacia_escalera(sig_escalera(planta, planta_p(objetivo)), INVESTIGA_V, delta, S.INVESTIGA)
 			elif _ir(objetivo, INVESTIGA_V if global_position.distance_to(objetivo) > 5.5 else ANDA * 1.12, delta) or t_estado > _t_invest:
 				_animar("buscar")
 				velocity = Vector3.ZERO
@@ -1283,7 +1299,7 @@ func oir_escondido() -> void:
 func atraer(p: Vector3) -> void:
 	if estado in [S.DORMIDO, S.PERSIGUE, S.GOLPE, S.CIEGO, S.FUERA, S.ROMPE, S.RETIRA]:
 		return
-	var lv := _planta_de(p.y)
+	var lv := planta_p(p)
 	if lv != planta and sig_escalera(planta, lv) < 0:
 		if not rutas.has(lv) or _me_ve_evan():
 			return
@@ -1303,7 +1319,7 @@ func llamar(p: Vector3) -> void:
 			return          # curándose: no puede
 		_t_descanso = 0.0
 		t_activo = 60.0
-		var lv := _planta_de(p.y)
+		var lv := planta_p(p)
 		if not rutas.has(lv):
 			lv = "0"
 		aparecer(lv)
@@ -1404,6 +1420,21 @@ func tramo(k: int) -> Dictionary:
 	if _tramos.has(k):
 		return _tramos[k]
 	var e: Dictionary = ESCALERAS[k]
+	if e.has("pts3"):
+		var lp: Array = []
+		var lt := 0.0
+		var sq := [0.0]
+		for i in (e["pts3"] as Array).size() - 1:
+			var a3: Vector3 = e["pts3"][i]
+			var b3: Vector3 = e["pts3"][i + 1]
+			var n3 := maxi(1, int(a3.distance_to(b3) / 0.4))
+			for j in n3 + (1 if i == (e["pts3"] as Array).size() - 2 else 0):
+				lp.append(a3.lerp(b3, float(j) / n3))
+		for i in lp.size() - 1:
+			lt += Vector2(lp[i].x, lp[i].z).distance_to(Vector2(lp[i + 1].x, lp[i + 1].z))
+			sq.append(lt)
+		_tramos[k] = {"p": lp, "s": sq, "l": lt}
+		return _tramos[k]
 	var y := float(juego.datos["niveles"][e["a"]]["y"])
 	var pts: Array = e["pts"]
 	var l: Array = []
@@ -1493,7 +1524,7 @@ func _hacia_escalera(k: int, v: float, delta: float, tras: S) -> void:
 ## Evan huye por una escalera: detrás.
 func _tras_por_escalera(pj: Vector3, delta: float) -> bool:
 	var suelo := float(juego.datos["niveles"][planta]["y"]) if juego.datos["niveles"].has(planta) else 0.0
-	if planta == "ext" or absf(pj.y - suelo) < 0.55:
+	if planta == planta_p(pj) and absf(pj.y - suelo) < (0.55 if planta != "ext" else 1.0):
 		_t_esc = 0.0
 		return false
 	var k := -1
@@ -1501,7 +1532,7 @@ func _tras_por_escalera(pj: Vector3, delta: float) -> bool:
 	if not c.is_empty() and planta in [ESCALERAS[c["k"]]["a"], ESCALERAS[c["k"]]["b"]]:
 		k = int(c["k"])
 	else:
-		k = sig_escalera(planta, _planta_de(pj.y))
+		k = sig_escalera(planta, planta_p(pj))
 	if k < 0:
 		return false
 	_t_esc += delta

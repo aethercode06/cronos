@@ -28,6 +28,9 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	partida = p
 	nodo = Node3D.new()
 	add_child(nodo)
+	if not GwPartida.VIEJA:
+		set_process(false)
+		return
 	nodo.position = SITIO + Vector3(0, 0.3, 0)
 	var f := MeshInstance3D.new()
 	var bm := BoxMesh.new()

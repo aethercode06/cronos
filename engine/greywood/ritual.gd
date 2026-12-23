@@ -28,6 +28,8 @@ var _tocando := false
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
+	if not GwPartida.VIEJA:
+		return
 	for id in PIEDRAS:
 		var pos: Vector3 = PIEDRAS[id][0]
 		# los pedestales ya están en las cámaras (obra.js: 1,1 m y un tambor de 25 cm encima); aquí, su choque

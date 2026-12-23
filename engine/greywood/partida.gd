@@ -9,6 +9,8 @@ class_name GwPartida
 
 signal cambio_capitulo(n: int)
 
+## La historia anterior a «El armario» (el trato, las ataduras, la cena servida): apagada, no se levanta nada de ella.
+static var VIEJA := false
 const CLAVE := "gw_partida"
 const CLAVE_FINALES := "gw_finales"
 const CLAVE_CONSEJOS := "gw_consejos"
@@ -855,8 +857,7 @@ func _coda(id: String) -> String:
 ## Las cinco ataduras: el oído (Tomás), la vista (Nora) y la memoria (Abel) las rompieron ellos si se les encuentra y
 ## descansan; la voluntad, Inés; el cuerpo, Evan.
 func lista_ataduras() -> Array:
-	return [["El oído", "Tomás", bool(herencia.get("oido", false))], ["La vista", "Nora", victimas.hecho("nora")], ["La memoria", "Abel", victimas.hecho("abel")],
-		["La voluntad", "Inés", victimas.hecho("ines")], ["El cuerpo", "Evan", poseido.rito.roto]]
+	return []
 
 func ataduras() -> int:
 	return lista_ataduras().filter(func(x): return x[2]).size()
@@ -1039,9 +1040,7 @@ func guardar() -> void:
 	if prueba or explorar or not jugando:
 		return
 	var dm = juego.damian
-	if noche.activa and noche.fase in [GwNoche.F.ELLA, GwNoche.F.FIN]:
-		return
-	if preso or poseido.activo or noche.rito.activo or poseido.rito.activo or foto.escena or (ritual.estado >= 1 and ritual.estado != 10) or climax.encierro or climax.fase != GwClimax.F.NADA or not juego.historia.escondido.is_empty() or not juego.player.is_on_floor() or (dm and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]):
+	if preso or foto.escena or relato.ocupado() or relato.activa and not relato.caza.cogido.is_empty() or relato.no_guarda or not juego.historia.escondido.is_empty() or not juego.player.is_on_floor() or (dm and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]):
 		_guardar_pend = true
 		return
 	_guardar_pend = false
@@ -1068,13 +1067,13 @@ func estado_partida() -> Dictionary:
 		for i in juego.registro.muebles.size():
 			if juego.registro.muebles[i]["hecho"]:
 				reg.append(i)
-	return {"v": 2, "relato": relato.estado() if relato.activa else {}, "noche": "relato" if relato.activa else ("tomas" if noche.activa else "evan"), "n": noche.estado(), "hambre": hambre.estado(), "campanilla": campanilla.estado(), "muertes": muertes_ella, "cuerpo": poseido.rito.roto, "arcon": bool(herencia.get("abierto", false)), "dif": dif, "cap": cap, "salud": salud, "vendas": vendas, "sangrando": sangrando, "capturas": capturas, "tiempo": tiempo,
+	return {"v": 2, "relato": relato.estado() if relato.activa else {}, "noche": "relato", "muertes": muertes_ella, "dif": dif, "cap": cap, "salud": salud, "vendas": vendas, "sangrando": sangrando, "capturas": capturas, "tiempo": tiempo,
 		"usos": usos, "recuerda": recuerda, "sin_linterna": sin_linterna, "punto": _punto, "entro": _entro,
 		"cogidos": GwHistoria.OBJETOS.keys().filter(func(k): return not k in quedan), "llevo": h.llevo.duplicate(), "marcas": h.marcas.duplicate(),
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
 		"corriente": juego.elec.corriente if juego.elec else true,
-		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "refugio": refugio.estado(), "victimas": victimas.estado(), "bombillas": bombillas, "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado(), "ella": juego.madre.estado() if juego.madre else {}}
+		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "bombillas": bombillas, "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado(), "ella": juego.madre.estado() if juego.madre else {}}
 
 ## Los nombres de antes de esta historia.
 const CAMBIOS := {"cámara de Maya": "cámara de Abel", "llave de Maya": "llave del cuarto", "nota de Maya": "nota de Abel", "borrador de Maya": "carta de Nora"}
@@ -1141,38 +1140,15 @@ func aplicar(s: Dictionary) -> void:
 	bombillas = int(s.get("bombillas", 4))
 	lugares.aplicar(s.get("lugares", {}))
 	acecho.aplicar(s.get("acecho", {}))
-	refugio.aplicar(s.get("refugio", {}))
-	victimas.aplicar(s.get("victimas", {}))
 	acertijos.aplicar(s.get("acertijos", {}))
 	diario.aplicar(s.get("diario", {}))
 	if juego.madre:
 		juego.madre.aplicar(s.get("ella", {}))
 	juego.historia.ver_chistes(String(s.get("noche", "evan")) != "tomas")
-	hambre.aplicar(s.get("hambre", {}))
-	campanilla.aplicar(s.get("campanilla", {}))
 	muertes_ella = int(s.get("muertes", 0))
-	herencia["abierto"] = bool(s.get("arcon", false))
-	poseido.rito.roto = bool(s.get("cuerpo", false))
-	if String(s.get("noche", "evan")) == "tomas":
-		noche.aplicar(s.get("n", {}))
-		_punto = s.get("punto", {})
-		_colocar(_punto)
-		return
-	if String(s.get("noche", "evan")) == "relato":
-		_punto = s.get("punto", {})
-		_colocar(_punto)
-		relato.aplicar(s.get("relato", {}))
-		return
-	if recuerda:
-		memoria.irse_ya()
-		if juego.madre:
-			juego.madre.soltar(60.0)
 	_punto = s.get("punto", {})
 	_colocar(_punto)
-	if h.marcas.get("sellado", false):
-		climax.empezar_final()
-	if _entro:
-		juego._t_bienvenida = 0.0
+	relato.aplicar(s.get("relato", {}))
 
 # ================================================================================================== respiración, flash
 func _aliento_tick(delta: float) -> void:
@@ -1259,8 +1235,8 @@ func buscar(cam: Camera3D) -> Dictionary:
 		return {} if relato.paso.yendo else {"k": "nada", "s": -1.0, "txt": "SOLTAR"}
 	if foto.escena or fin != "" or refugio.abierto:
 		return {}
-	if not lugares.cogido_pie.is_empty():
-		return {"k": "abrir_cepo", "s": -1.0, "txt": "ABRIR EL CEPO"}
+	if relato.activa and not relato.caza.cogido.is_empty():
+		return {"k": "abrir_cepo", "s": -1.0, "txt": relato.caza.texto()}
 	var o := cam.global_position
 	var f := -cam.global_transform.basis.z
 	var mejor := {}
@@ -1272,7 +1248,7 @@ func buscar(cam: Camera3D) -> Dictionary:
 	if not explorar:
 		lista += armas.puntos() + trampas.puntos() + inventos.puntos() + acecho.puntos() + refugio.puntos() + victimas.puntos()
 	if relato.activa:
-		lista = relato.puntos() + armas.puntos() + trampas.puntos() + inventos.puntos() + acecho.puntos()
+		lista = relato.puntos() + relato.caza.puntos() + lugares.puntos() + armas.puntos() + trampas.puntos() + inventos.puntos() + acecho.puntos()
 	elif noche.activa:
 		# Tomás no sabe nada de lo demás: lo suyo, la mesa, el agua y la campanilla
 		lista = noche.puntos()
@@ -1323,6 +1299,8 @@ func usar(o: Dictionary) -> void:
 			_dar_venda("Un botiquín viejo. Queda un rollo de vendas limpio.")
 		"coche":
 			_preguntar_marcha()
+		"caza":
+			relato.caza.usar(o)
 		"relato", "ojo":
 			relato.usar(o)
 		"foto_cena":
@@ -1348,7 +1326,7 @@ func usar(o: Dictionary) -> void:
 		"ritual":
 			ritual.usar(o)
 		"abrir_cepo":
-			lugares.abrir_cepo()
+			relato.caza.soltarse()
 		"lugar":
 			lugares.usar(o)
 		"robar", "sabotaje":
@@ -1564,8 +1542,8 @@ func _acciones(delta: float) -> void:
 		trampas.tick(delta)
 		inventos.tick(delta)
 		acecho.tick(delta)
+		lugares.tick(delta)
 		if not relato.activa:
-			lugares.tick(delta)
 			refugio.tick(delta)
 			victimas.tick(delta)
 	bloqueos.tick(delta)

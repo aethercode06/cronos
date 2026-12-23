@@ -19,6 +19,8 @@ var _rng := RandomNumberGenerator.new()
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
+	if not GwPartida.VIEJA:
+		return
 	_rng.randomize()
 	n = partida.lugares._pon("zarek/objetos/s_campanilla", MESA, 0.4, 0.15, self)
 

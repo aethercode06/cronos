@@ -8,7 +8,7 @@ class_name GwCamino
 const RUTA := "res://greywood/camino.res"
 const PASO := 0.25
 const RADIO := 0.29
-const CAJAS := {"-2": Rect2(-12, -46, 24, 30), "-1": Rect2(-14, -10, 28, 20), "0": Rect2(-16, -16, 30, 28), "1": Rect2(-16, -10, 30, 22), "2": Rect2(-16, -10, 30, 22), "ext": Rect2(-21, -20, 50, 38)}
+const CAJAS := {"-2": Rect2(-12, -46, 24, 30), "-1": Rect2(-14, -10, 28, 20), "0": Rect2(-16, -16, 30, 28), "1": Rect2(-16, -10, 30, 22), "2": Rect2(-16, -10, 30, 22), "ext": Rect2(-60, -90, 140, 150)}
 
 var _rejas := {}       # planta -> AStarGrid2D
 var _altos := {}       # planta -> PackedFloat32Array

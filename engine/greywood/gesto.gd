@@ -179,7 +179,7 @@ func tick(delta: float) -> void:
 		return
 	_t += delta
 	var dm: GwDamian = juego.damian
-	if partida.preso or partida.matando or dm.estado == GwDamian.S.GOLPE or Input.is_action_just_pressed("usar") and _t > 0.5:
+	if partida.preso or partida.matando or dm.estado == GwDamian.S.GOLPE or Input.is_action_just_pressed("usar") and _t > 0.5 and not _g.get("fijo", false):
 		cerrar()
 		return
 	var tipo := String(_g["tipo"])
@@ -229,6 +229,12 @@ func tick(delta: float) -> void:
 			_ruido(clampf(v / 1.1, 0.0, 1.0), false)
 	_t_oye -= delta
 	# la vista
+	if _g.has("camara"):
+		_cam.global_transform = _de.interpolate_with((_g["camara"] as Callable).call(), smoothstep(0.0, 0.4, _t))
+		_dedo.queue_redraw()
+		if k >= 1.0:
+			cerrar(true)
+		return
 	var ojo: Vector3 = _g["ojo"]
 	var mira: Vector3 = _g["mira"]
 	var arriba := Vector3.UP if absf((mira - ojo).normalized().y) < 0.97 else (-_de.basis.z).slide(Vector3.UP).normalized()
