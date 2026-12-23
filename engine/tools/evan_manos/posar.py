@@ -14,10 +14,10 @@ if '-cerca' in sys.argv:
     for x in bpy.data.objects: x.hide_render = x != o
     ca = bpy.data.cameras.new('c'); ca.lens = 62; co = bpy.data.objects.new('c', ca); sc.collection.objects.link(co); sc.camera = co; li = bpy.data.lights.new('l', 'AREA'); li.size = .2; li.energy = 5; lo = bpy.data.objects.new('l', li); sc.collection.objects.link(lo); from mathutils import Vector
     for k, a in AG.items():
-        p = E_.mano(a.x, np.arange(len(E_.P))); o.data.vertices.foreach_set('co', p.astype(np.float32).ravel()); o.data.update(); R, t = E_.objeto_en_mano(a, 'Left'); ob = ag.pieza(k, bpy); T = np.eye(4); T[:3, :3] = R; T[:3, 3] = t; ob.matrix_world = Matrix(T.tolist()); c = E_.H[E_.b('LeftHandMiddle1')]+E_.pal*.03; im = []
+        p = E_.mano(a.x, np.arange(len(E_.P))); o.data.vertices.foreach_set('co', p.astype(np.float32).ravel()); o.data.update(); R, t = E_.objeto_en_mano(a, 'Left'); ob = ag.pieza(k, bpy); T = np.eye(4); T[:3, :3] = R; T[:3, 3] = t; ob = ob or bpy.data.objects.new('nada', None); ob.matrix_world = Matrix(T.tolist()); c = E_.H[E_.b('LeftHandMiddle1')]+E_.pal*.03; im = []
         for v in (E_.Z*.8+E_.X*-.5, E_.X*-1.+E_.Z*.1, E_.pal*1.+E_.Y*.3, E_.X*1.+E_.Z*.2, E_.Y*1.+E_.Z*.15):
             co.location = Vector(c+N(v)*.46); q = (Vector(c)-co.location).to_track_quat('-Z', 'Y'); co.rotation_euler = q.to_euler(); lo.location = co.location+Vector((.15, .1, .25)); lo.rotation_euler = (Vector(c)-lo.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = '/tmp/ev/_p.png'; bpy.ops.render.render(write_still=True); im.append(cv2.imread('/tmp/ev/_p.png'))
-        bpy.data.objects.remove(ob); I_ = np.hstack(im); cv2.putText(I_, k, (8, 24), 0, .7, (255,)*3, 2); cv2.imwrite(f'{D}/{k}.jpg', I_)
+        bpy.data.objects.remove(ob); I_ = np.hstack(im); cv2.putText(I_, k, (8, 24), 0, .7, (255,)*3, 2); cv2.imwrite(f'{D}/{k.replace("ñ", "n")}.jpg', I_)
 
 # ------------------------------------------------------------------ desde los ojos
 if '-ojos' in sys.argv:

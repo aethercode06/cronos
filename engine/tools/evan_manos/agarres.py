@@ -21,6 +21,8 @@ def todos(e, solo=None):
     for k, sx in (('camara', 1), ('camara_izq', -1)):
         ce = lambda p, sx=sx: une(caja((0, 0, 0), (.0685, .0165, .0335), .006), lambda p: cilindro(.0225, 0, .058, 1)(p-V([-.010*sx, 0, -.0067])))(p)
         if ok(k): R[k] = e.agarra(ce, (ej((-1, 0, 0), (0, 1, 0)), (.014, .012, -.084)), [('Middle', 3), ('Ring', 3), ('Pinky', 3), ('Thumb', 3), 'palma'], dict(Index=(18, 0, 62, 38), Middle=(16, 0, 78, 34), Ring=(18, 0, 78, 34), Pinky=(22, 0, 74, 34), Thumb=(20, 10, 0, 10, 20)), libre=(.02, .3), ver=k)
+    # el puño cerrado sin nada (correr): los dedos alrededor de un hueco pequeño y el pulgar cruzado por delante
+    if ok('puño'): R['puño'] = e.puño()
     # el pomo de una puerta
     if ok('pomo'): R['pomo'] = e.agarra(bola((0, 0, 0), .029), (ej((0, .25, 1.), (0, 1, 0)), (.006, .030, -.052)), F3+[('Thumb', 3)], dict(Index=(38, -4, 34, 18), Middle=(42, 0, 36, 20), Ring=(44, 2, 36, 20), Pinky=(44, 6, 34, 18), Thumb=(28, 12, 0, 8, 16)), libre=(.03, .4), ver='pomo')
     return R

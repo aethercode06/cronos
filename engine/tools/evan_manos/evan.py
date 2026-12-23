@@ -7,7 +7,7 @@ import bpy, sys, os, numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as Rt
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../mueve'))
-from mueve import N, rot, entre, ort
+from mueve import N, rot, entre, ort, cur
 V = np.array; M = 'mixamorig:'; DE = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']; rv = lambda v: Rt.from_rotvec(v).as_matrix(); g2 = np.radians
 OJOS = V([0, -.085, 1.665])          # los ojos en el cuerpo de pie (mira a −Y)
 # ================================================================================================= formas (distancia con signo, metros)
@@ -93,6 +93,20 @@ class Evan:
         q = np.concatenate([x0, np.zeros(6)]); L_ = np.concatenate([lo, [-1.2]*3, [-.06]*3]); H_ = np.concatenate([hi, [1.2]*3, [.06]*3])
         for v in range(vueltas): q = least_squares(res, q, bounds=(L_, H_), diff_step=1e-3 if v else 4e-3, x_scale=np.concatenate([np.full(na, 12.), np.full(3, .15), np.full(3, .008)]), max_nfev=60).x
         d = d_(q); a = Agarre(); a.x = q[:na]; a.R, a.t = obj(q); a.toca = {str(k): round(float(d[co[i]:co[i+1]].min()*1000), 1) for i, k in enumerate(toca)}; a.entra = float(-min(0, d.min())*1000); print('AGARRE', ver or '', 'mm a la yema', a.toca, '· entra %.1f mm' % a.entra); print('   ', {d_: a.x[4*i:4*i+4].round().astype(int).tolist() if d_ != 'Thumb' else a.x[16:].round().astype(int).tolist() for i, d_ in enumerate(DE)}); return a
+    def puño(s, dedos=dict(Index=(70, 2, 92, 46), Middle=(76, 0, 94, 48), Ring=(80, -1, 92, 48), Pinky=(84, -4, 86, 46)), sobre=('Index', 'Middle'), pul=(20, 10, 10, 30, 40), suelto=0.):
+        """la mano cerrada sin nada: el pulgar se resuelve para que su yema descanse encima de la falange media del índice y el corazón, sin atravesarlos"""
+        x0 = V([v for d in DE[:4] for v in dedos[d]]+list(pul), float); art = lambda x, d, j: s.mano(x, s.yema[d, j]).mean(0); R = s.giros(x0); cap = []
+        for d in DE[:4]:      # las falanges ya dobladas, como cápsulas
+            G, c = np.eye(3), np.zeros(3); P = []
+            for j in (1, 2, 3): h = s.H[s.b(f'LeftHand{d}{j}')]; o = c+G@h; P.append(o); G = G@R[d, j]; c = o-G@h
+            P.append(c+G@s.T[s.b(f'LeftHand{d}3')]); cap += [(P[j], P[j+1], (.0098, .0088, .0080)[j]*(1 if d != 'Pinky' else .88), d, j+1) for j in range(3)]
+        th = np.where(s.W[:, [s.b(f'LeftHandThumb{j}') for j in (2, 3)]].sum(1) > .6)[0][::3]; ye = s.yema['Thumb', 3]
+        def dist(p, a, b, r): u = b-a; t = np.clip((p-a)@u/(u@u), 0, 1); return np.linalg.norm(p-a-t[:, None]*u, axis=1)-r
+        ce = np.mean([(a+b)/2 for a, b, r, d, j in cap if d in sobre and j == 2], 0); nu = -s.Z*.6+s.Y*.0; fuera = N(ce-np.mean([a for a, b, r, d, j in cap if d in sobre and j == 1], 0))
+        def res(q):
+            x = np.r_[x0[:16], q]; p = s.mano(x, th); y = s.mano(x, ye); m = np.min([dist(p, a, b, r) for a, b, r, d, j in cap], 0); my = np.min([dist(y, a, b, r) for a, b, r, d, j in cap if d in sobre and j == 2], 0)
+            return np.r_[np.minimum(m, 0)*700, np.array([np.sort(my)[:12].mean()-suelto])*900, (y.mean(0)-(ce+s.pal*.012))*160, (q-V(pul))/60.]
+        q = least_squares(res, V(pul, float), bounds=([-45, -60, -60, -20, -15.], [70, 60, 60, 65, 80.]), diff_step=1e-2, x_scale=10., max_nfev=80).x; a = Agarre(); a.x = np.r_[x0[:16], q]; a.R, a.t = np.eye(3), np.zeros(3); print('PUÑO pulgar', q.round(0), 'entra %.1f mm' % (-1000*min(0, np.min([dist(s.mano(a.x, th), *c[:3]).min() for c in cap])))); return a
     # ------------------------------------------------------------------ el esqueleto entero
     def reposo(s, F): return np.broadcast_to(np.eye(3), (F, len(s.n), 3, 3)).copy()          # L[f, k]: giro del hueso respecto al padre, en ejes propios
     def fk(s, L, hombro=None):

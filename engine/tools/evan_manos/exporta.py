@@ -21,6 +21,22 @@ for k, f in posturas.todas(e, AG).items():
     for fr in (1, 31):
         for b in rg.pose.bones: b.keyframe_insert('rotation_quaternion', frame=fr); b.keyframe_insert('location', frame=fr)
     a.use_fake_user = True
+# ------------------------------------------------------------------ las animaciones: 30 claves por segundo; cada objeto va fijo a la mano que lo lleva
+import animaciones; J['animaciones'] = {}
+for k, f in animaciones.todas(e, AG).items():
+    rg.animation_data.action = None; L, obs, info = f(); n = len(L); lados = {}; e.al_blender(L); bpy.context.view_layer.update()
+    for nom, R, t in obs:
+        l = 'Left' if nom == 'linterna' else 'Right'; T = np.eye(4); T[:3, :3] = R; T[:3, 3] = t; rg.pose.bones['objeto_'+l].matrix = Matrix(T.tolist()); lados[l] = nom
+    bpy.context.view_layer.update(); J['posturas'][k] = lados; J['animaciones'][k] = dict(info, segundos=n/30); a = bpy.data.actions.new(k); rg.animation_data.action = a; hueso = [(b, 'objeto' in b.name) for b in rg.pose.bones]; q0 = {}
+    ob_ = {b.name: b.matrix_basis.copy() for b, x in hueso if x}
+    for fr in range(n+(1 if info.get('lazo') else 0)):
+        e.al_blender(L, fr % n)
+        for b, x in hueso:
+            if x: b.matrix_basis = ob_[b.name]
+            q = b.rotation_quaternion.copy()
+            if b.name in q0 and q.dot(q0[b.name]) < 0: q.negate(); b.rotation_quaternion = q
+            q0[b.name] = q; b.keyframe_insert('rotation_quaternion', frame=fr+1); b.keyframe_insert('location', frame=fr+1)
+    a.use_fake_user = True; print('ANIMACION', k, n, 'fotogramas')
 for m in bpy.data.materials: m.use_nodes = True; nt = m.node_tree; [nt.nodes.remove(n) for n in list(nt.nodes) if n.type not in ('BSDF_PRINCIPLED', 'OUTPUT_MATERIAL')]
 for o in list(bpy.data.objects):
     if o.name not in ('Human.rig', 'brazo_izq', 'brazo_der', 'manga_izq', 'manga_der'): bpy.data.objects.remove(o)

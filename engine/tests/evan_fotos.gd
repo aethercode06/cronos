@@ -55,6 +55,9 @@ func _ready() -> void:
 	ev = GwEvanBrazos.new()
 	pl.camera.add_child(ev)
 	get_viewport().msaa_3d = Viewport.MSAA_4X
+	if has_method("_tras"):      # evan_video.gd
+		await call("_tras")
+		return
 	var solo := OS.get_environment("EV_SOLO")
 	for k: String in VISTAS:
 		if solo != "" and not k in solo.split(","):

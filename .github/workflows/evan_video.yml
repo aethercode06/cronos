@@ -1,0 +1,65 @@
+name: Vídeo de las manos de Evan (cada trozo en una máquina)
+# gh workflow run evan_video.yml -f trozos='["casa:0/8","casa:1/8"]' -f paso=1 → release gw-trailer, evan_<toma>_<i>.tar (fotogramas jpg)
+on:
+  workflow_dispatch:
+    inputs:
+      trozos: { description: 'Lista JSON toma:i/n', required: true, default: '["casa:0/1"]' }
+      paso: { description: '1 = todos los fotogramas; 10 = uno de cada 10', required: true, default: '1' }
+      tam: { description: 'Tamaño', required: true, default: '1560x720' }
+permissions:
+  contents: write
+env:
+  GODOT_VERSION: 4.7.2
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        uses: actions/cache@v4
+        with:
+          path: engine/.godot
+          key: gw-trailer-${{ hashFiles('engine/greywood/**/*.glb', 'engine/zarek/**/*.glb', 'engine/greywood/**/*.jpg', 'engine/**/*.gdshader') }}
+      - name: Importar
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          cd $RUNNER_TEMP
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip && sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          cd $GITHUB_WORKSPACE && (godot --headless --path engine --import > import.log 2>&1 || true); tail -3 import.log
+      - name: Release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release view gw-trailer > /dev/null 2>&1 || gh release create gw-trailer --title "Tráiler de GREYWOOD (tomas)" --notes "Tomas sueltas del tráiler" --prerelease
+  toma:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        trozo: ${{ fromJSON(inputs.trozos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: engine/.godot
+          key: gw-trailer-${{ hashFiles('engine/greywood/**/*.glb', 'engine/zarek/**/*.glb', 'engine/greywood/**/*.jpg', 'engine/**/*.gdshader') }}
+      - name: Godot
+        run: |
+          cd $RUNNER_TEMP
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip && sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg > /dev/null
+      - name: Grabar ${{ matrix.trozo }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd engine
+          grep -rl "Time.get_ticks_msec()" greywood zarek addons | xargs sed -i 's/Time\.get_ticks_msec()/int(Engine.get_process_frames() * 1000 \/ 30)/g'
+          godot --headless --path . --import > /dev/null 2>&1 || true
+          X="${{ matrix.trozo }}"; T=${X%%:*}; P=${X##*:}; I=${P%%/*}
+          case $T in camino*) ;; *) export GW_SIN_IMPOSTORES=1;; esac
+          mkdir -p out/f
+          EV_PASO=${{ inputs.paso }} EV_TOMA=$T EV_PARTE=$P EV_VIDEO=$PWD/out/f timeout 17000 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver opengl3 --resolution ${{ inputs.tam }} --fixed-fps 30 res://tests/evan_video.tscn > out/f/log.txt 2>&1 || true
+          grep "^EVAN\|SCRIPT\|CORTE" out/f/log.txt | tail -40
+          tar -cf out/evan_${T}_$I.tar -C out/f . && gh release upload gw-trailer out/evan_${T}_$I.tar --clobber
