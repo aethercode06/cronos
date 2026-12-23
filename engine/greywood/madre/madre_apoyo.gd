@@ -88,6 +88,11 @@ func _pata(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, que: Strin
 		N = r["normal"]
 		quiere = (r["position"] as Vector3) + N * alto - C
 	quiere = _suaviza(l + que, quiere, delta, 22.0)
+	if not r.is_empty():      # la suavidad nunca la mete dentro
+		var falta := minf(alto, 0.06) - (C + quiere - (r["position"] as Vector3)).dot(N)
+		if falta > 0.0:
+			quiere += N * falta
+			_suave[l + que] = quiere
 	if quiere.length() > 0.002:
 		_ik(sk, h, C + quiere)
 	var P: Vector3 = r["position"] if not r.is_empty() else C + quiere - U * alto
@@ -96,6 +101,8 @@ func _pata(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, que: Strin
 		_gira(sk, h[2], Quaternion.IDENTITY.slerp(Quaternion(U, N), apoya))
 	if que == "mano":
 		_dedos(sk, l, P, N, apoya)
+		if r.is_empty():
+			medida.erase(l)      # en el aire no hay nada que tocar
 	else:
 		var pt := _mundo(sk, _i[l + "punta"])
 		var d := (pt.origin - P).dot(N) - 0.022        # la bola del pie

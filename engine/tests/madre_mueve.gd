@@ -15,9 +15,10 @@ var _ocupado := false
 var _fotos: Array = []
 var _hecho := {}
 # nombre, segundos
-var TOMAS := [["quieta", 5.0], ["anda", 6.4], ["corre", 6.6], ["cabeza", 8.0], ["trepa", 11.0], ["asoma", 5.4], ["luz", 7.0], ["flash", 1.6], ["busca", 6.8], ["escalera", 5.0], ["clavada", 4.5]]
+var TOMAS := [["quieta", 5.0], ["anda", 6.4], ["corre", 6.6], ["cabeza", 8.0], ["trepa", 11.0], ["asoma", 5.4], ["luz", 7.0], ["flash", 1.6], ["busca", 6.8], ["escalera", 4.4], ["clavada", 4.5]]
 var grupos := {}
 var _grupo := ""
+var _techo_caja: Node3D
 var _peor := {}
 
 func _mat(carpeta: String, k: float, c: Color) -> StandardMaterial3D:
@@ -70,11 +71,12 @@ func _ready() -> void:
 	add_child(we)
 	var pared := _mat("PaintedPlaster006", 0.45, Color(0.42, 0.42, 0.38))
 	var piso := _mat("Concrete047A", 0.5, Color(0.3, 0.26, 0.22))
-	_caja(Vector3(0.2, ALTO, 16), Vector3(-ANCHO / 2 - 0.1, ALTO / 2, -3), pared)
-	_caja(Vector3(0.2, ALTO, 16), Vector3(ANCHO / 2 + 0.1, ALTO / 2, -3), pared)
-	_caja(Vector3(ANCHO, 0.2, 16), Vector3(0, -0.1, -3), piso)
-	_caja(Vector3(ANCHO, 0.2, 16), Vector3(0, ALTO + 0.1, -3), pared)
-	_caja(Vector3(ANCHO, ALTO, 0.2), Vector3(0, ALTO / 2, -9), pared)
+	_caja(Vector3(0.2, ALTO, 24), Vector3(-ANCHO / 2 - 0.1, ALTO / 2, -7), pared)
+	_caja(Vector3(0.2, ALTO, 24), Vector3(ANCHO / 2 + 0.1, ALTO / 2, -7), pared)
+	_caja(Vector3(ANCHO, 0.2, 24), Vector3(0, -0.1, -7), piso)
+	_caja(Vector3(ANCHO, 0.2, 24), Vector3(0, ALTO + 0.1, -7), pared)
+	_techo_caja = get_child(get_child_count() - 1)
+	_caja(Vector3(ANCHO, ALTO, 0.2), Vector3(0, ALTO / 2, -19), pared)
 	var mad := _mat("nada", 0.8, Color(0.13, 0.085, 0.055))
 	var mt := "res://zarek/texturas/Planks037A"
 	for f in DirAccess.get_files_at(mt) if DirAccess.dir_exists_absolute(mt) else []:
@@ -176,6 +178,7 @@ func _process(d: float) -> void:
 			(grupos[g] as Node3D).visible = si
 			for q: CollisionShape3D in grupos[g].find_children("*", "CollisionShape3D", true, false):
 				q.disabled = not si
+	_techo_caja.visible = n != "escalera"
 	foco.shadow_enabled = true
 	cam.near = 0.05
 	match n:
@@ -286,7 +289,7 @@ func _process(d: float) -> void:
 				m.gesto("sonrisa", 60)
 			var v := 0.70 * u / sqrt(1.0 + 0.5833 * 0.5833)
 			m.position = Vector3(0, 0.5833 * v, -4.2 + v)
-			_mira(m.position + Vector3(1.25, 1.35, 1.75), m.position + Vector3(0, 0.75, 0), 58)
+			_mira(m.position + Vector3(1.28, 1.15, 1.5), m.position + Vector3(0, 0.78, 0), 66)
 			foco.light_energy = 6.5
 		"clavada":
 			if _una("a"):
@@ -307,6 +310,8 @@ func _process(d: float) -> void:
 		foco.light_energy = 0.5
 		foco.position += Vector3(0.25, 0.1, 0)
 	for k: String in m.apoyo.medida:
+		if OS.get_environment("MM_DEDOS") != "" and float(m.apoyo.medida[k]) < -0.004:
+			print("dedo %s t=%.2f %.1f mm" % [k, u, float(m.apoyo.medida[k]) * -1000.0])
 		_peor[n] = minf(float(_peor.get(n, 0.0)), float(m.apoyo.medida[k]))
 	var car := OS.get_environment("MM_VIDEO")
 	if car != "":
