@@ -17,7 +17,7 @@ var _hecho := {}
 # nombre, segundos
 var TOMAS := [["quieta", 5.0], ["anda", 6.4], ["corre", 6.6], ["cabeza", 8.0], ["trepa", 11.0], ["asoma", 5.4], ["luz", 7.0], ["flash", 1.6], ["busca", 6.8], ["escalera", 4.4], ["clavada", 4.5]]
 # MM_LISTA=2: la tercera tanda
-var TOMAS2 := [["baja", 8.6], ["voltea", 6.4], ["sale", 9.4], ["quieta2", 7.4], ["derriba", 6.0]]
+var TOMAS2 := [["baja", 7.4], ["voltea", 6.4], ["sale", 9.4], ["quieta2", 7.4], ["derriba", 6.0]]
 var grupos := {}
 var _grupo := ""
 var _techo_caja: Node3D
@@ -105,7 +105,9 @@ func _ready() -> void:
 	for k in range(1, 10):
 		_caja(Vector3(1.7, 1.7 - 0.17 * k, 0.28), Vector3(0, (1.7 - 0.17 * k) / 2.0, -4.0 + 0.28 * k), mad)
 	_grupo = "sale"      # una cama de la casa, el canto en z = 0
-	_caja(Vector3(2.0, 0.05, 0.95), Vector3(0.1, 0.40, -0.5), mad)
+	var colchon := StandardMaterial3D.new()
+	colchon.albedo_color = Color(0.16, 0.145, 0.12)
+	_caja(Vector3(1.94, 0.12, 0.86), Vector3(0, 0.485, -0.46), colchon)
 	var cama: Node3D = (load("res://zarek/muebles/old_bed_frame.glb") as PackedScene).instantiate()
 	cama.rotation.y = PI / 2
 	cama.position.z = -0.46
@@ -387,19 +389,23 @@ func _process(d: float) -> void:
 			if w > 2.3 and _una("d"):
 				m.gesto("gruñe", 2.0)
 			m.position = Vector3(0, 0, z)
-			var k := clampf((w - 0.24) / 0.38, 0.0, 1.0)
-			var golpe := exp(-maxf(0.0, w - 0.62) * 7.0) * (1.0 if w > 0.62 else 0.0)
-			var c := Vector3(0, lerpf(1.55, 0.20, k * k) + golpe * 0.05 * absf(sin(w * 38.0)), z + lerpf(0.62, 1.22, sin(k * PI / 2)) if w > 0.0 else -0.04)
-			var q := (m.esqueleto.global_transform * m.esqueleto.get_bone_global_pose(m._hueso("mixamorig:Head"))) * Vector3(0, 0.07, 0.03)
+			var k := clampf((w - 0.10) / 0.42, 0.0, 1.0)
+			var golpe := exp(-maxf(0.0, w - 0.52) * 7.0) * (1.0 if w > 0.52 else 0.0)
+			var c := Vector3(0, lerpf(1.55, 0.10, k * k) + golpe * 0.05 * absf(sin(w * 38.0)), z + lerpf(0.66, 1.31, sin(k * PI / 2)) if w > 0.0 else 0.0)
+			var q := (m.esqueleto.global_transform * m.esqueleto.get_bone_global_pose(m._hueso("mixamorig:Head"))) * Vector3(0, 0.07, 0.0)
+			if OS.get_environment("MM_LEE") != "":
+				var hh := (m.esqueleto.global_transform * m.esqueleto.get_bone_global_pose(m._hueso("mixamorig:RightHand"))).origin
+				print("LEE w=%.2f cabeza %s camara %s dist %.2f mano %s" % [w, q - m.position, c - m.position, q.distance_to(c), hh - m.position])
 			cam.position = c
 			var r := golpe * 0.05 + (0.004 if w > 0.7 else 0.0)
 			var a := q + Vector3(sin(t * 41) * r, sin(t * 53) * r, sin(t * 47) * r)
-			cam.look_at(a, Vector3(0, 1, 0) if w < 0.24 else Vector3(0, 1, 0).lerp(Vector3(0, 0.05, -1), k).normalized())
-			cam.fov = 62
+			cam.look_at(a, Vector3(0, 1, 0).lerp(Vector3(0, 0.02, 1), k).normalized())
+			cam.fov = 66
 			cam.near = 0.02
-			foco.position = c + Vector3(0.55, 0.15 if w < 0.3 else 0.02, 0.35)
+			foco.shadow_enabled = false
+			foco.position = c + Vector3(0.22, 0.12 if w < 0.3 else 0.0, 0.16)
 			foco.look_at(q)
-			foco.light_energy = 6.0 if w < 0.24 else 1.5
+			foco.light_energy = 6.0 if w <= 0.0 else lerpf(6.0, 1.1, k)
 		"clavada":
 			if _una("a"):
 				m.haz("clavada", 0)
