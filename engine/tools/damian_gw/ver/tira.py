@@ -9,7 +9,7 @@ for k in ks:
     for a in an:
         fila=[]
         for f in F:
-            P=cu.pon(c,f,G,X); im=cu.foto(P,a,W,H,(0,-.25,al*.42),al); s=H/al; r=np.radians(a); pr=lambda q:(int(W/2+((q[0])*np.cos(r)+(q[1]+.25)*np.sin(r))*s),int(H/2-(q[2]-al*.42)*s))
+            P=cu.pon(c,f,G,X); im=cu.foto(P,a,W,H,(X[f,0,0]*0+(X[f,p.b('Hips'),0] if k in ('levanta','cae') else 0),-.25+(X[f,p.b('Hips'),1] if k in ('levanta','cae') else 0),al*.42),al); s=H/al; r=np.radians(a); pr=lambda q:(int(W/2+((q[0])*np.cos(r)+(q[1]+.25)*np.sin(r))*s),int(H/2-(q[2]-al*.42)*s))
             if k in PU and abs(a)>45: cv2.line(im,pr((0,PU[k],0)),pr((0,PU[k],.32 if k=='agacha' else 2.05)),(60,60,220),2)
             if hasattr(c,'rampa') and abs(a)>45:
                 HU,CO,y1,al0,z=c.rampa; av=f/len(c)*2*HU; q=2 if k=='sube_corre' else 1; HU/=q; CO/=q; pts=[]

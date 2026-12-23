@@ -71,7 +71,7 @@ class Personaje:
         nn, pa, X, G = _c[nom]; ix = {q: k for k, q in enumerate(nn)}
         t = np.arange(a, b, vel) if tiempos is None else np.asarray(tiempos, float); t = np.clip(t*4, 0, len(X)-2); i = t.astype(int); u = t-i
         Xs = X[i]*(1-u)[:, None, None]+X[i+1]*u[:, None, None]; Gs = mezcla(G[i], G[i+1], np.repeat(u[:, None], len(nn), 1))
-        D = C@(Gs@np.swapaxes(G[0], 1, 2)[None])@C.T; h = Xs[:, ix['Hips']]@C.T; e = s.cad/X[0, ix['Hips']][1]; h = h*e
+        D = C@(Gs@np.swapaxes(G[0], 1, 2)[None])@C.T; h = Xs[:, ix['Hips']]@C.T; al = X[0, ix['Hips']][1]; al2 = al-X[0, :, 1].min(); al = al2 if abs(al/al2-1) > .08 else al; e = s.cad/al; h = h*e; h[:, 2] += s.cad-e*al-(X[0, :, 1].min()*e if al == al2 else 0)      # algunas empiezan con la cadera en el origen: la altura se mide hasta los pies
         if espejo:
             E = np.diag([-1., 1, 1]); D2 = E@D@E; D = D2.copy(); h = h*[-1, 1, 1]
             for q in nn:
