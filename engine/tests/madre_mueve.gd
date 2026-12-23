@@ -15,7 +15,10 @@ var _ocupado := false
 var _fotos: Array = []
 var _hecho := {}
 # nombre, segundos
-var TOMAS := [["quieta", 5.0], ["anda", 5.5], ["cabeza", 8.5], ["techo", 5.0], ["luz", 4.6], ["mano", 4.6], ["corre", 2.4], ["fuego", 8.2], ["mece", 4.6], ["calma", 3.6]]
+var TOMAS := [["quieta", 5.0], ["anda", 6.4], ["corre", 6.6], ["cabeza", 8.0], ["trepa", 11.0], ["asoma", 5.4], ["luz", 7.0], ["flash", 1.6], ["busca", 6.8], ["escalera", 5.0], ["clavada", 4.5]]
+var grupos := {}
+var _grupo := ""
+var _peor := {}
 
 func _mat(carpeta: String, k: float, c: Color) -> StandardMaterial3D:
 	var x := StandardMaterial3D.new()
@@ -37,7 +40,19 @@ func _caja(tam: Vector3, p: Vector3, mt: Material) -> void:
 	(b.mesh as BoxMesh).size = tam
 	b.material_override = mt
 	b.position = p
-	add_child(b)
+	var padre: Node = self
+	if _grupo != "":
+		if not grupos.has(_grupo):
+			grupos[_grupo] = Node3D.new()
+			add_child(grupos[_grupo])
+		padre = grupos[_grupo]
+	padre.add_child(b)
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	cs.shape = BoxShape3D.new()
+	(cs.shape as BoxShape3D).size = tam
+	sb.add_child(cs)
+	b.add_child(sb)
 
 func _ready() -> void:
 	var we := WorldEnvironment.new()
@@ -60,6 +75,26 @@ func _ready() -> void:
 	_caja(Vector3(ANCHO, 0.2, 16), Vector3(0, -0.1, -3), piso)
 	_caja(Vector3(ANCHO, 0.2, 16), Vector3(0, ALTO + 0.1, -3), pared)
 	_caja(Vector3(ANCHO, ALTO, 0.2), Vector3(0, ALTO / 2, -9), pared)
+	var mad := _mat("nada", 0.8, Color(0.13, 0.085, 0.055))
+	var mt := "res://zarek/texturas/Planks037A"
+	for f in DirAccess.get_files_at(mt) if DirAccess.dir_exists_absolute(mt) else []:
+		if f.to_lower().contains("color") and not f.ends_with(".import"):
+			mad.albedo_texture = load(mt + "/" + f)
+			mad.albedo_color = Color(0.4, 0.32, 0.26)
+	_grupo = "asoma"      # un tabique con hueco: el canto en x = +0,26
+	_caja(Vector3(1.76, ALTO, 0.14), Vector3(-0.62, ALTO / 2, 0.17), pared)
+	_caja(Vector3(0.36, ALTO, 0.14), Vector3(1.32, ALTO / 2, 0.17), pared)
+	_grupo = "busca"      # las puertas de un armario, con su rendija
+	_caja(Vector3(0.545, 1.95, 0.03), Vector3(-0.29, 0.975, 0.495), mad)
+	_caja(Vector3(0.545, 1.95, 0.03), Vector3(0.29, 0.975, 0.495), mad)
+	_caja(Vector3(0.03, 1.95, 0.6), Vector3(-0.57, 0.975, 0.80), mad)
+	_caja(Vector3(0.03, 1.95, 0.6), Vector3(0.57, 0.975, 0.80), mad)
+	_caja(Vector3(1.17, 0.03, 0.62), Vector3(0, 1.96, 0.79), mad)
+	_grupo = "escalera"
+	for k in 12:
+		var nz := 0.217 + 0.30 * k
+		_caja(Vector3(1.7, 0.175 * (k + 1) , 0.30), Vector3(0, 0.5833 * nz - 0.175 * (k + 1) / 2.0, -4.2 + nz + 0.15), mad)
+	_grupo = ""
 	m = GwMadreModelo.new()
 	add_child(m)
 	cam = Camera3D.new()
@@ -70,6 +105,8 @@ func _ready() -> void:
 	foco.spot_range = 12
 	foco.light_color = Color(1, 0.95, 0.88)
 	foco.shadow_enabled = true
+	foco.shadow_bias = 0.06
+	foco.shadow_normal_bias = 2.0
 	add_child(foco)
 	fuego = OmniLight3D.new()
 	fuego.light_color = Color(1, 0.45, 0.13)
@@ -116,9 +153,12 @@ func _process(d: float) -> void:
 	var i := maxi(toma, 0)
 	if toma < 0 or t >= t0 + float(TOMAS[toma][1]):
 		if toma >= 0:
+			if _peor.has(TOMAS[toma][0]):
+				print("DEDOS ", TOMAS[toma][0], " entran como mucho ", snappedf(_peor[TOMAS[toma][0]] * -1000.0, 0.1), " mm")
 			t0 += float(TOMAS[toma][1])
 		toma += 1
 		if toma >= TOMAS.size():
+			print("DEDOS lo más hondo que entran (m): ", _peor)
 			get_tree().quit()
 			return
 		_hecho.clear()
@@ -130,6 +170,14 @@ func _process(d: float) -> void:
 		i = toma
 	var u := t - t0
 	var n: String = TOMAS[i][0]
+	for g: String in grupos:
+		var si: bool = g == n
+		if (grupos[g] as Node3D).visible != si or _una("g" + g):
+			(grupos[g] as Node3D).visible = si
+			for q: CollisionShape3D in grupos[g].find_children("*", "CollisionShape3D", true, false):
+				q.disabled = not si
+	foco.shadow_enabled = true
+	cam.near = 0.05
 	match n:
 		"quieta":
 			if _una("a"):
@@ -139,13 +187,40 @@ func _process(d: float) -> void:
 				m.gesto("tic", 16)
 			if u > 3.2 and _una("c"):
 				m.gesto("sonrisa", 2.0)
-			_mira(Vector3(0.75 - u * 0.05, 1.25, 2.9 - u * 0.14), Vector3(0, 1.0, 0))
+			_mira(Vector3(0.6 - u * 0.05, 1.3, 3.0 - u * 0.14), Vector3(0, 1.0, 0))
 		"anda":
 			if _una("a"):
 				m.haz("anda", 0)
+				m.gesto("seria", 60)
+			if u > 3.0 and _una("b"):
+				m.gesto("sonrisa", 0.8)
+			m.position = Vector3(0, 0, -3.6 + 0.60 * u)
+			_mira(Vector3(0.85, 1.2, 2.5), Vector3(0, 1.0, m.position.z), 44 + u * 0.6)
+			foco.light_energy = 7.0
+		"corre":
+			# viene despacio, de pronto corre, y te agarra la cara
+			if _una("a"):
+				m.haz("viene", 0, 1.5)
 				m.gesto("sonrisa", 60)
-			m.position = Vector3(0, 0, -4.2 + 0.8 * u)
-			_mira(Vector3(0.95, 1.15, 2.6), Vector3(0, 0.98, m.position.z), 44 + u * 0.8)
+			var z := -9.0 + 1.5 * minf(u, 2.0)
+			if u > 2.0:
+				if _una("b"):
+					m.haz("corre", 0.22, 3.6)
+				z = -6.0 + 3.6 * minf(u - 2.0, 1.62)
+			var c := Vector3(0.0, 1.55, 0.62)
+			if u > 3.45:
+				if _una("c"):
+					m.haz("atrapa", 0.12)
+					m.gesto("gruñe", 16)
+				var k := smoothstep(0.42, 1.5, u - 3.45)
+				c.z = lerpf(0.62, 0.47, k) + sin(t * 41) * 0.003
+				c.y = lerpf(1.55, 1.575, k)
+				c.x = sin(t * 47) * 0.003
+			if u > 4.9 and _una("d"):
+				m.gesto("grito", 5)
+			m.position = Vector3(0, 0, z)
+			_mira(c, Vector3(0, lerpf(1.35, 1.6, clampf(u - 2.6, 0, 1)), m.position.z), 62)
+			foco.light_energy = 6.0 if u < 3.4 else 2.0
 		"cabeza":
 			if _una("a"):
 				m.haz("gira_cabeza", 0)
@@ -153,68 +228,86 @@ func _process(d: float) -> void:
 			if u > 3.95 and _una("b"):
 				m.gesto("sonrisa", 1.6)
 			m.rotation.y = PI
-			_mira(Vector3(-0.35 + u * 0.03, 1.35, 2.7 - u * 0.10), Vector3(0, 1.15, 0), 42)
-		"techo":
+			_mira(Vector3(-0.35 + u * 0.03, 1.4, 2.7 - u * 0.10), Vector3(0, 1.2, 0), 42)
+		"trepa":
+			_trepa(u)
+		"asoma":
 			if _una("a"):
-				m.haz("techo", 0, 0.95)
-				m.gesto("gruñe", 60)
-			if u > 2.6 and _una("b"):
-				m.gesto("grito", 5)
-			m.position = Vector3(0.1, ALTO, -4.6 + 0.95 * u)
-			m.rotation.z = PI
-			_mira(Vector3(-0.35, 1.5, 1.7), Vector3(0, 2.25, m.position.z + 0.4), 50)
-			foco.light_energy = 6.0
+				m.haz("asoma", 0)
+				m.gesto("sonrisa", 60)
+			m.position = Vector3(0, 0, 0)
+			_mira(Vector3(0.62 - u * 0.02, 1.45, 1.75 - u * 0.05), Vector3(0.26, 1.42, 0.1), 40)
+			foco.light_energy = 3.0
 		"luz":
+			if _una("a"):
+				m.haz("borde_luz", 0)
+				m.gesto("seria", 60)
+			if u > 2.7 and _una("b"):
+				m.gesto("dolor", 16)
+			if u > 5.0 and _una("c"):
+				m.gesto("gruñe", 1.5)
+			foco.light_energy = 1.4
+			fuego.position = Vector3(-0.15, 2.3, 1.25)
+			fuego.light_color = Color(1, 0.82, 0.55)
+			fuego.omni_range = 2.1
+			fuego.light_energy = 5.0
+			_mira(Vector3(0.85, 1.35, 2.6), Vector3(-0.05, 1.12, 0.1), 42)
+			foco.light_energy = 1.4
+		"flash":
 			if _una("a"):
 				m.haz("quieta", 0)
 				m.gesto("sonrisa", 60)
-			foco.light_energy = 0.25 if u < 0.7 else 7.5
-			if u > 0.75 and _una("b"):
-				m.haz("se_tapa", 0.08)
-				m.gesto("dolor", 16)
-			if u > 1.9 and _una("c"):
-				m.haz("tapada", 0.12)
-			_mira(Vector3(0.35, 1.45, 2.5), Vector3(0, 1.05, 0))
-		"mano":
+			foco.light_energy = 2.0
+			if u > 0.3:
+				if _una("b"):
+					m.haz("golpe", 0.05)
+					m.gesto("dolor", 20)
+				foco.light_energy = 2.0 + 14.0 * exp(-(u - 0.3) * 7.0)
+			_mira(Vector3(0.25, 1.45, 2.4), Vector3(0, 1.1, 0), 48)
+		"busca":
 			if _una("a"):
-				m.haz("alcanza", 0)
+				m.haz("busca", 0)
+				m.gesto("seria", 60)
+			if u > 2.9 and _una("b"):
+				m.gesto({"ojos_abiertos": 0.6, "neutra": 0.3}, 3)
+			if u < 2.5:
+				_mira(Vector3(-1.05, 1.5, -0.75), Vector3(0.05, 1.2, 0.35), 60)
+				foco.light_energy = 2.2
+			else:      # desde dentro del armario
+				_mira(Vector3(0.0, 1.47, 0.63), Vector3(0.0, 1.49, 0.3), 62)
+				cam.near = 0.02
+				foco.position = Vector3(0.9, 2.0, 0.44)
+				foco.shadow_enabled = false
+				foco.look_at(Vector3(0, 1.5, 0.2))
+				foco.light_energy = 2.4
+		"escalera":
+			if _una("a"):
+				m.haz("sube", 0, 0.70)
 				m.gesto("sonrisa", 60)
-			_mira(Vector3(0.02, 1.53, 1.36), Vector3(0, 1.42, 0), 58)
-			foco.light_energy = 1.9
-		"corre":
+			var v := 0.70 * u / sqrt(1.0 + 0.5833 * 0.5833)
+			m.position = Vector3(0, 0.5833 * v, -4.2 + v)
+			_mira(m.position + Vector3(1.25, 1.35, 1.75), m.position + Vector3(0, 0.75, 0), 58)
+			foco.light_energy = 6.5
+		"clavada":
 			if _una("a"):
-				m.haz("corre", 0, 2.6)
-				m.gesto("gruñe", 60)
-			m.position = Vector3(0, 0, minf(-4.6 + 2.6 * u, 0.05))
-			if u > 1.55 and _una("b"):
-				m.haz("ataca", 0.12)
-				m.anim.seek(0.16)
-				m.gesto("grito", 20)
-			_mira(Vector3(0.05, 1.5, 1.25), Vector3(0, 1.3, m.position.z), 60)
-			foco.light_energy = 2.6
-		"fuego":
-			if _una("a"):
-				m.haz("arde", 0)
+				m.haz("clavada", 0)
 				m.gesto("grito", 60)
-			if u > 5.2 and _una("b"):
-				m.haz("cae", 0.35)
-				m.gesto("pena", 1.2)
-			foco.light_energy = 0.7
-			fuego.position = Vector3(0.2, 0.7, 0.9)
-			fuego.light_energy = (2.2 + sin(t * 23) * 0.35 + sin(t * 37) * 0.3) * (1.0 if u < 5.4 else maxf(0.25, 1.0 - (u - 5.4) * 0.6))
-			_mira(Vector3(0.5, 1.2, 3.5 - u * 0.05), Vector3(0, 1.0 - clampf((u - 5.3) * 0.4, 0, 0.3), 0), 46)
-		"mece":
-			if _una("a"):
-				m.haz("mece", 0)
-				m.gesto("pena", 60)
-			_mira(Vector3(0.75, 1.3, 2.1), Vector3(0, 1.15, 0), 44)
-			foco.light_energy = 2.6
-		"calma":
-			if _una("a"):
-				m.haz("calma", 0)
-				m.gesto({"neutra": 0.75, "pena": 0.25}, 60)
-			_mira(Vector3(0.25, 1.4, 2.3 - u * 0.1), Vector3(0, 1.2, 0), 42)
-			foco.light_color = Color(1, 0.86, 0.68)
+			foco.light_energy = 1.2
+			fuego.position = Vector3(0, 0.25, 0.7)
+			fuego.light_color = Color(0.8, 0.9, 1.0)
+			fuego.omni_range = 4.0
+			fuego.light_energy = 2.4
+			_mira(Vector3(-0.5, 1.2, 3.1), Vector3(0, 1.05, 0), 48)
+			foco.light_energy = 1.2
+	var lupa := OS.get_environment("MM_LUPA")      # de cerca: "LeftHand,dx,dy,dz"
+	if lupa != "":
+		var v := lupa.split(",")
+		var q := (m.esqueleto.global_transform * m.esqueleto.get_bone_global_pose(m._hueso("mixamorig:" + v[0]))).origin
+		_mira(q + Vector3(float(v[1]), float(v[2]), float(v[3])), q, 40)
+		foco.light_energy = 0.5
+		foco.position += Vector3(0.25, 0.1, 0)
+	for k: String in m.apoyo.medida:
+		_peor[n] = minf(float(_peor.get(n, 0.0)), float(m.apoyo.medida[k]))
 	var car := OS.get_environment("MM_VIDEO")
 	if car != "":
 		var de := float(OS.get_environment("MM_DE")) if OS.get_environment("MM_DE") != "" else 0.0
@@ -240,3 +333,50 @@ func _process(d: float) -> void:
 			_ocupado = false
 			if _fotos.is_empty():
 				get_tree().quit()
+
+## Sube por la pared, pasa al techo, viene, se queda colgada mirando y cae
+func _trepa(u: float) -> void:
+	var pared := Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0))
+	var tec := Basis(Vector3(-1, 0, 0), Vector3(0, -1, 0), Vector3(0, 0, 1))
+	var tec0 := Basis(Vector3(0, 0, 1), Vector3(0, -1, 0), Vector3(1, 0, 0))
+	var x0 := -ANCHO / 2
+	foco.light_energy = 7.0
+	if u < 1.7:
+		if _una("a"):
+			m.haz("trepa", 0, 0.95)
+			m.gesto("sonrisa", 60)
+		m.transform = Transform3D(pared, Vector3(x0, 0.55 + 0.95 * u, -1.7))
+	elif u < 2.7:
+		if _una("b"):
+			m.haz("techo", 0.5, 0.9)
+		var k := smoothstep(0.0, 1.0, u - 1.7)
+		var b := Basis(pared.get_rotation_quaternion().slerp(tec0.get_rotation_quaternion(), k))
+		var a := k * PI / 2
+		m.transform = Transform3D(b, Vector3(x0 + 0.72 * (1.0 - cos(a)), 2.165 + 0.735 * sin(a), -1.7))
+	elif u < 5.0:
+		var k := smoothstep(0.0, 1.0, (u - 2.7) / 1.0)
+		var b := Basis(tec0.get_rotation_quaternion().slerp(tec.get_rotation_quaternion(), k))
+		var w := u - 2.7
+		m.transform = Transform3D(b, Vector3(x0 + 0.72 + 0.72 * sin(minf(w, 1.0) * PI / 2), ALTO, -1.7 + maxf(0.0, w - 0.35) * 0.75))
+	elif u < 7.0:
+		if _una("c"):
+			m.haz("techo_quieta", 0.35)
+			m.gesto("gruñe", 2)
+	else:
+		if _una("d"):
+			m.haz("techo", 0.1)
+			m.anim.speed_scale = 0.0
+			m.gesto("grito", 8)
+			m.set_meta("z", m.position.z)
+		var k := clampf((u - 7.0) / 0.42, 0.0, 1.0)
+		m.transform = Transform3D(tec.rotated(Vector3(0, 0, 1), PI * smoothstep(0.0, 0.8, k)), Vector3(m.position.x, ALTO * (1.0 - k * k), float(m.get_meta("z"))))
+		if k >= 1.0 and _una("e"):
+			m.transform = Transform3D(Basis.IDENTITY, Vector3(m.position.x, 0, float(m.get_meta("z"))))
+			m.haz("aterriza", 0.06)
+			m.apoyo.patas = true
+		elif k >= 1.0:
+			m.transform = Transform3D(Basis.IDENTITY, Vector3(m.position.x, 0, float(m.get_meta("z"))))
+		if u > 8.4:
+			m.apoyo.patas = false
+	var alto := clampf(m.position.y, 0.0, 2.5)
+	_mira(Vector3(0.45, 1.45, 2.35), Vector3(clampf(m.position.x, -0.9, 0.2), lerpf(0.75, 2.1, alto / 2.5), m.position.z + 0.2), 54)

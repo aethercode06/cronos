@@ -21,9 +21,11 @@ var anim: AnimationPlayer
 var cara: MeshInstance3D
 var muelles: SpringBoneSimulator3D
 ## Animaciones (tools/madre3d/animar.py) y metros por segundo al natural de las que avanzan
-const LAZO := ["quieta", "anda", "corre", "techo", "tapada", "arde", "calma", "mece"]
-const PASO := {"anda": 0.80, "corre": 2.23, "techo": 0.59}
+const LAZO := ["quieta", "anda", "viene", "corre", "sube", "techo", "techo_quieta", "trepa", "tapada", "borde_luz", "clavada", "arde", "calma", "mece"]
+const PASO := {"anda": 0.60, "viene": 1.41, "corre": 3.82, "sube": 0.47, "techo": 0.59, "trepa": 0.65}
+const PATAS := ["techo", "techo_quieta", "trepa"]      # manos y pies en la superficie
 var viento := Vector3.ZERO
+var apoyo: GwMadreApoyo
 var _obj := {}
 var _val := {}
 var _rapidez := 4.0
@@ -59,6 +61,11 @@ func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
 	anim.speed_scale = v / float(PASO[n]) if v > 0.0 and PASO.has(n) else 1.0
 	if anim.current_animation != n:
 		anim.play(n, mezcla)
+	apoyo.patas = n in PATAS
+
+## La que va mejor a esa velocidad (metros por segundo), de pie.
+func anda_a(v: float, mezcla := 0.3) -> void:
+	haz("anda" if v < 0.95 else ("viene" if v < 2.5 else "corre"), mezcla, v)
 
 func _material(n: String) -> Material:
 	if n == "madre_pelo":
@@ -114,6 +121,9 @@ func _hueso(n: String) -> int:
 
 ## Pelo: cadenas de huesos con peso, inercia y choques contra la cabeza, el cuello, los hombros y el pecho
 func _fisica() -> void:
+	apoyo = GwMadreApoyo.new()
+	apoyo.name = "apoyo"
+	esqueleto.add_child(apoyo)
 	muelles = SpringBoneSimulator3D.new()
 	muelles.name = "muelles"
 	esqueleto.add_child(muelles)
@@ -139,15 +149,45 @@ func _fisica() -> void:
 		muelles.set_drag(i, 0.36 if pelo else 0.5)
 		muelles.set_gravity(i, 0.9 if pelo else 0.8)
 		muelles.set_gravity_direction(i, Vector3.DOWN)
-		muelles.set_radius(i, 0.012 if pelo else 0.015)
+		muelles.set_radius(i, 0.024)
+		muelles.set_radius_damping_curve(i, _curva_radio())
 		muelles.set_enable_all_child_collisions(i, not cruza)
 	_esfera("mixamorig:Head", 0.088, _local("mixamorig:Head", Vector3(0, 1.725, 0.075)))
 	_esfera("mixamorig:Neck", 0.052, _local("mixamorig:Neck", Vector3(0, 1.555, 0.045)))
-	_esfera("mixamorig:Spine2", 0.118, _local("mixamorig:Spine2", Vector3(0, 1.40, 0.035)))
+	# el pecho, la espalda y la cintura, a la medida del vestido (tools/madre3d: cortes a cada altura)
 	for s in [1.0, -1.0]:
 		var l := "Left" if s > 0 else "Right"
-		_esfera("mixamorig:%sArm" % l, 0.062, Vector3.ZERO)
-		_esfera("mixamorig:%sShoulder" % l, 0.06, _local("mixamorig:%sShoulder" % l, Vector3(0.09 * s, 1.455, 0.045)))
+		_esfera("mixamorig:Spine2", 0.095, _local("mixamorig:Spine2", Vector3(0.072 * s, 1.425, 0.042)))
+		_esfera("mixamorig:Spine2", 0.105, _local("mixamorig:Spine2", Vector3(0.075 * s, 1.325, 0.068)))
+		_esfera("mixamorig:Spine1", 0.107, _local("mixamorig:Spine1", Vector3(0.05 * s, 1.215, 0.056)))
+		_esfera("mixamorig:%sArm" % l, 0.070, Vector3.ZERO)
+		_esfera("mixamorig:Spine2", 0.062, _local("mixamorig:Spine2", Vector3(0.055 * s, 1.505, 0.032)))
+		_esfera("mixamorig:%sShoulder" % l, 0.078, _local("mixamorig:%sShoulder" % l, Vector3(0.075 * s, 1.478, 0.022)))
+		_esfera("mixamorig:%sShoulder" % l, 0.074, _local("mixamorig:%sShoulder" % l, Vector3(0.125 * s, 1.462, 0.030)))
+		_capsula(l + "Arm", l + "ForeArm", 0.054)
+		_capsula(l + "ForeArm", l + "Hand", 0.040)
+	_esfera("mixamorig:Hips", 0.125, _local("mixamorig:Hips", Vector3(0, 1.09, 0.045)))
+
+## el pelo junto al cráneo no lleva radio (si no, la cabeza lo empuja); las puntas, el grosor del mechón
+var _cr: Curve
+func _curva_radio() -> Curve:
+	if _cr == null:
+		_cr = Curve.new()
+		_cr.add_point(Vector2(0, 0.2))
+		_cr.add_point(Vector2(0.35, 0.8))
+		_cr.add_point(Vector2(1, 1))
+	return _cr
+
+func _capsula(a: String, b: String, radio: float) -> void:
+	var ia := _hueso("mixamorig:" + a)
+	var q := _local("mixamorig:" + a, esqueleto.get_bone_global_rest(_hueso("mixamorig:" + b)).origin)
+	var c := SpringBoneCollisionCapsule3D.new()
+	c.radius = radio
+	c.height = q.length() + radio
+	muelles.add_child(c)
+	c.bone_name = esqueleto.get_bone_name(ia)
+	c.position_offset = q * 0.5
+	c.rotation_offset = Quaternion(Vector3.UP, q.normalized())
 
 func _local(h: String, p: Vector3) -> Vector3:
 	return esqueleto.get_bone_global_rest(_hueso(h)).affine_inverse() * p

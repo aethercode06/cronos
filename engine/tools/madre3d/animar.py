@@ -66,6 +66,14 @@ def cuelga_brazo(c, s, ade=0., lado=.045, giro=(-.55, .8, 0), curva=(.25, 7), ti
 def recta(c, esp=(-3, -3, 1), lad=0., cadera=-3):
     """tiesa: la cadera por delante y el pecho izado, como si colgara de un hilo; un hombro más alto que otro"""
     c.gira('Hips', 'x', cadera); c.gira('Spine', 'x', esp[0]); c.gira('Spine1', 'x', esp[1]); c.gira('Spine2', 'x', esp[2]); c.gira('Spine1', 'y', lad); c.gira('RightShoulder', 'y', 9); c.gira('LeftShoulder', 'y', 4); return c
+def dentro(c, g=16, mu=7):
+    """las puntas de los pies hacia dentro: el cuerpo no es suyo y no sabe andar con él"""
+    for s in SG: c.gira(s+'UpLeg', [0, 0, 1.], -SG[s]*mu); c.gira(s+'Foot', [0, 0, 1.], -SG[s]*g)
+    return c
+def crispado(c, s, tir=0., k=3):
+    """el otro brazo: tieso, separado del cuerpo, la muñeca quebrada hacia arriba y los dedos abiertos, temblando"""
+    n = len(c); G, X = c.fk(); H_ = X[:, p.b(s+'Arm')]; z = SG[s]; o = colgando(c, s)*.5; hz = lambda f: max(1, round(n/30*f)); tb = np.stack([onda(n, hz(8), 0, .003), onda(n, hz(11), 1, .003), onda(n, hz(9), 2, .004)], 1); q = H_+V([z*.115, .045, -.485])+pil([o[:, 1]*.3, o[:, 0]*.4, np.abs(tir)*.05])+tb
+    c.ik(s, 'mano', q, 1., polo=[z*.35, 1., 0]); c.mano(s, (z*.42, -.80, -.42), (-z*.1, .35, -.95), flex=(-62, 45)); c.dedos(s, {'Index': .02+onda(n, k*3, 0, .05), 'Middle': .20+onda(n, k*2, 1, .05), 'Ring': .34+onda(n, k*2, 2, .05), 'Pinky': .10+onda(n, k*3, 3, .05), 'Thumb': .30}, 13); return c
 def suelo(c, m=.0):
     """pies que ni se hunden ni flotan: sube o baja la cadera lo justo"""
     G, X = c.fk(); z = np.minimum(X[:, p.b('LeftToeBase')][:, 2]-p.H[p.b('LeftToeBase')][2], X[:, p.b('RightToeBase')][:, 2]-p.H[p.b('RightToeBase')][2]); z = np.minimum(z, np.minimum(X[:, p.b('LeftFoot')][:, 2], X[:, p.b('RightFoot')][:, 2])-ZP); k = np.ones(7)/7; zz = np.convolve(np.r_[z[-3:], z, z[:3]], k, 'valid'); c.h[:, 2] -= zz-m; return c
@@ -112,9 +120,9 @@ def quieta():
     c.h[:, 0] += w*.022; c.h[:, 1] += w2*.016; c.h[:, 2] += .004*r-.004; recta(c, (-3+r*.4, -3+r*.7, 2+r*.8), w*1.5); t = np.arange(n)/30.
     ti = brusco(n, (0, 0.), (2.35, 1.), (2.47, .3), (2.6, 1.15), (2.9, 1.), (4.2, 0.), (6.1, -.7), (6.25, -.2), (6.4, -.75), (7.4, 0.), r=.06)
     c.gira('Spine2', 'y', ti*4); c.gira('LeftShoulder', 'y', -np.abs(ti)*7)
-    cabeza(c, 17+r*.6-5*np.abs(ti), 15+w*2-27*np.clip(ti, 0, 2)+12*np.clip(-ti, 0, 2), -3+w*2-7*ti)
-    g = np.clip(np.abs(ti), 0, 1); cuelga_brazo(c, 'Right', -.04, .03, curva=(.24-g*.12, 7+g*8), tiembla=.05); cuelga_brazo(c, 'Left', .02, .03, curva=(.30-g*.2, 7+g*9), tiembla=.04)
-    return pies(c, dx=-.02, dy={'Left': -.01, 'Right': .02})
+    c.gira('Spine1', 'z', -7); c.gira('RightShoulder', 'y', 6); cabeza(c, 24+r*.6-8*np.abs(ti), 25+w*2-42*np.clip(ti, 0, 2)+10*np.clip(-ti, 0, 2), -4+w*2-7*ti)
+    g = np.clip(np.abs(ti), 0, 1); crispado(c, 'Right', g); cuelga_brazo(c, 'Left', .02, .03, curva=(.30-g*.2, 7+g*9), tiembla=.04)
+    return dentro(pies(c, dx=-.01, dy={'Left': -.01, 'Right': .03}), 18, 0)
 # ================================================================================================= anda (poseída: la mueven) y corre
 def anda():
     """recta y muerta de cintura para arriba; los pasos son de una captura de alguien que andaba hacia atrás, pasada al revés, y el
@@ -122,16 +130,16 @@ def anda():
     n = 96; fa = fases(n, (0, 0), (.50, .34), (.74, .37), (.84, .52), (1.34, .88), (1.60, .90), (1.70, 1.04), (2.12, 1.32), (2.22, 1.36), (2.56, 1.375), (2.66, 1.55), (3.2, 2.))
     c = marcha('136_26', 150, 30, 58, fa, reves=True); t = np.arange(n)/30.; v = np.gradient(fa)*30; k = np.convolve(np.r_[v[-4:], v, v[:4]], np.ones(5)/5, 'same')[4:-4]; tir = np.clip((k-1.05)/.9, 0, 1)      # 1 en los tirones
     recta(c, (-4, -3, 2), -3); c.gira('Spine2', 'x', -tir*5); c.gira('Spine2', 'y', tir*4); c.gira('LeftShoulder', 'y', -tir*10)
-    ca = brusco(n, (0, 0.), (.84, .35), (1.0, 0.), (1.70, 1.), (2.66, 0.), r=.07); cabeza(c, 18-tir*5, 17-ca*31, -2-ca*4, .95)
+    ca = brusco(n, (0, 0.), (.84, .35), (1.0, 0.), (1.70, 1.), (2.66, 0.), r=.07); c.gira('Spine1', 'z', -9); c.gira('RightShoulder', 'y', 8); cabeza(c, 25-tir*7, 27-ca*46, -4-ca*4, .97)
     G, X = c.fk()
     for s in SG: al = np.clip((X[:, p.b(s+'Foot')][:, 2]-ZP-.02)/.10, 0, 1); c.gira(s+'Foot', 'x', al*(26 if s == 'Left' else 12))      # arrastra la punta
-    cuelga_brazo(c, 'Right', -.02, .03, curva=(.22-tir*.12, 7+tir*9), tiembla=.05); cuelga_brazo(c, 'Left', .05, .035, curva=(.32-tir*.2, 6+tir*8), tiembla=.04); return suelo(c)
+    dentro(c); crispado(c, 'Right', tir); cuelga_brazo(c, 'Left', .05, .035, curva=(.32-tir*.2, 6+tir*8), tiembla=.04); return suelo(c)
 def corre():
     """viene a por ti: las piernas corren y lo demás no se entera. Recta, los brazos colgando, la cara quieta"""
     n = 21; c = marcha('09_01', 6, 17, 25, np.arange(n)/n); s = onda(n, 1); d = onda(n, 2)
     G, _ = c.fk(); hk = p.b('Hips'); c.L[:, hk] = p.R0[hk].T@mezcla(G[:, hk], np.broadcast_to(rot([1, 0, 0], np.radians(3.))[0]@p.R0[hk], G[:, hk].shape), .55)
     for h, q in (('Spine', 2), ('Spine1', 1), ('Spine2', 2)): c.pon(p.b(h), (rot([0, 0, 1], np.radians(s*3))@rot([1, 0, 0], np.radians(np.full(n, 3.+q))))@p.R0[p.b(h)])
-    c.gira('RightShoulder', 'y', 9); cabeza(c, 14, 15+s*1.5, 0, .97)
+    c.gira('RightShoulder', 'y', 9); cabeza(c, 20, 24+s*1.5, 0, .97)
     cuelga_brazo(c, 'Right', .16, .05, curva=(.16, 12), tiembla=.06, k=2); cuelga_brazo(c, 'Left', .22, .05, curva=(.24, 11), tiembla=.05, k=2); return suelo(c)
 # ================================================================================================= de espaldas: la cabeza gira de más y luego la sigue el cuerpo
 def gira_cabeza():
@@ -195,18 +203,19 @@ def aterriza():
         a, b = (.95, 1.25) if l == 'Right' else (1.3, 1.62); u = sua((t-a)/(b-a)); u_ = u[:, None]; f0 = V([z*.235, y0+(.32 if l == 'Left' else .06), .10]); q = f0*(1-u_)+V([PIE[l][0], PIE[l][1], ZP])*u_; q[:, 2] += np.sin(u*np.pi)*.07
         R = rot([0, 0, 1], np.radians(z*22*(1-u)))@rot([1, 0, 0], np.radians(28*(1-u))); c.ik(l, 'pie', q, 1., polo=V([z*.55, -1., .55])*(1-u_)+V([z*.25, -1., 0])*u_, orienta=R@p.R0[p.b(l+'Foot')])
     return c
-def sube():
-    """subir escalones: las piernas, de una captura; el resto, muerto"""
-    nom = '83_27'; a, b, L = ciclo(nom, 146, 26, 50); m = 5; c = p.captura(nom, a, b+m); d = c.h[L]-c.h[0]; g = np.arctan2(d[0], -d[1]); Z = rot([0, 0, 1], -g)[0]; hk = p.b('Hips'); G = c.fk()[0]; c.L[:, hk] = p.R0[hk].T@(Z@G[:, hk]); h0 = c.h[0].copy(); c.h = (c.h-h0)@Z.T; u = np.arange(L+m)/L; c.h[:, 1] += u*np.linalg.norm(d[:2]); c.h[:, 2] += -u*d[2]
-    c.h[:, :2] += p.H[hk][:2]-c.h[:L, :2].mean(0); c.h[:, 2] += p.H[hk][2]-.03-c.h[:L, 2].mean(); c = c.bucle(m); n = len(c); c.vel = np.linalg.norm(d)/(n/30.); print('   sube', a, b, 'avanza', round(np.linalg.norm(d[:2]), 2), 'sube', round(d[2], 2), n, f'{c.vel:.2f} m/s')
-    G, _ = c.fk(); c.L[:, hk] = p.R0[hk].T@mezcla(G[:, hk], np.broadcast_to(rot([1, 0, 0], np.radians(5.))[0]@p.R0[hk], G[:, hk].shape), .6)
-    for h, q in (('Spine', 3.), ('Spine1', 1.), ('Spine2', 2.)): c.pon(p.b(h), rot([1, 0, 0], np.radians(np.full(n, q)))@p.R0[p.b(h)])
-    c.gira('RightShoulder', 'y', 9); cabeza(c, 6, 17+onda(n, 1, 0, 2), 0, .95)
-    cuelga_brazo(c, 'Right', .02, .035, curva=(.24, 8), k=2); cuelga_brazo(c, 'Left', .06, .035, curva=(.3, 7), k=2); return c
+def sube(HU=.30, CO=.175):
+    """subir escalones (huella HU, alto CO): cada pie, clavado en su peldaño hasta que salta dos más arriba; el resto, muerto. El juego la mueve en diagonal"""
+    n = 44; f = np.arange(n)/n; c = p.quieto(n); d = onda(n, 2, 1.2); s = onda(n, 1); hk = p.H[p.b('Hips')]; ap = .60; c.h[:, 0] += onda(n, 1, 2.6, .028); c.h[:, 1] += .02+d*.012; c.h[:, 2] += -.055+d*.018
+    c.gira('Hips', 'x', 7); c.gira('Hips', 'z', s*6); c.gira('Hips', 'y', onda(n, 1, 2.6, 4))
+    for h, q in (('Spine', 5.), ('Spine1', 3.), ('Spine2', 3.)): c.pon(p.b(h), (rot([0, -1, 0], np.radians(-s*2))@rot([1, 0, 0], np.radians(np.full(n, q))))@p.R0[p.b(h)])
+    c.gira('RightShoulder', 'y', 9); cabeza(c, 5, 17+onda(n, 1, 0, 2), 0, .95)
+    for l, fa in (('Left', 0.), ('Right', .5)):
+        u = (f+fa) % 1; w = np.clip((u-ap)/(1-ap), 0, 1); sw = sua(w); ade = sw*2*HU-u*2*HU; alt = sua(np.clip(w*1.7, 0, 1))*2*CO-u*2*CO+np.sin(w*np.pi)*.05; q = np.stack([np.full(n, PIE[l][0]), PIE[l][1]-(ade+.30), ZP+alt+.115], 1); ta = np.where(u < ap, np.clip((u-.42)/.18, 0, 1)*24, 24*(1-w)-18*np.sin(w*np.pi)); c.ik(l, 'pie', q, 1., polo=[SG[l]*.2, -1., .1], orienta=rot([1, 0, 0], np.radians(ta))@p.R0[p.b(l+'Foot')])
+    c.vel = 2*np.hypot(HU, CO)/(n/30.); print('   sube', f'{c.vel:.2f} m/s'); cuelga_brazo(c, 'Right', .02, .035, curva=(.24, 8), k=2); cuelga_brazo(c, 'Left', .06, .035, curva=(.3, 7), k=2); return c
 def viene():
     """a paso rápido y tieso, sin mover los brazos"""
     n = 27; fa = fases(n, (0, 0), (.30, .40), (.40, .52), (.70, .90), (.9, 1.), sua_=3); c = marcha('132_17', 25, 21, 30, fa); G, _ = c.fk(); s = onda(n, 1)
-    recta(c, (-4, -3, 1), s*2); cabeza(c, 17, -14+s*2, 0, .97); cuelga_brazo(c, 'Right', .06, .03, curva=(.18, 11), tiembla=.05, k=2); cuelga_brazo(c, 'Left', .10, .035, curva=(.26, 10), tiembla=.05, k=2); return suelo(c)
+    recta(c, (-4, -3, 1), s*2); dentro(c, 12, 5); c.gira('Spine1', 'z', -7); cabeza(c, 25, -23+s*2, 0, .97); crispado(c, 'Right', 0., 1); cuelga_brazo(c, 'Left', .10, .035, curva=(.26, 10), tiembla=.05, k=2); return suelo(c)
 # ================================================================================================= la luz le quema
 def _tapa(n, ini):
     t = np.arange(n)/30.; c = p.quieto(n); k = sua((t-.05)/.22) if ini else np.ones(n); K = k[:, None]

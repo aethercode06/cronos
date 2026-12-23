@@ -17,7 +17,7 @@ ojo = cen-Rm.T@np.array([0, d0, 0])
 U0, U1, V0, V1 = .635, 1.0, .14, .825; uvl = me.uv_layers.active.data; uv0 = np.array([u.uv for u in uvl])
 im0 = [i for i in bpy.data.images if 'diffuse' in i.name and 'female' in i.name][0]; W0 = im0.size[0]; px = (np.array(im0.pixels[:]).reshape(W0, W0, 4)[::-1, :, :3]*255).astype(np.uint8)[:, :, ::-1]
 cab = np.zeros(len(me.polygons), bool)
-for p in me.polygons: u = uv0[list(p.loop_indices)].mean(0); cab[p.index] = U0 < u[0] and V0 < u[1] < V1
+for p in me.polygons: u = uv0[list(p.loop_indices)].mean(0); cab[p.index] = U0 < u[0] and V0 < u[1] < V1 and p.center.z > 1.42 and abs(p.center.x) < .2      # (un trozo del antebrazo caía en el mismo rincón)
 S = 2048
 tr = BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get())
 def zona(m, ajuste):

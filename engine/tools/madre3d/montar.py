@@ -67,7 +67,7 @@ Q = np.array([v.co for v in pe.data.vertices]); gi = np.array([d.value for d in 
 fi = interp1d(np.linspace(0, 1, NJ), GU, axis=1)(np.linspace(0, 1, 60)); uu = np.linalg.norm(fi[gi]-Q[:, None], axis=2).argmin(1)/59.; ks = list(PELO); ct = np.array([PELO[q][2] for q in ks]); mio = en(GU, .6)[gi]; dc = np.linalg.norm(mio[:, None]-ct[None], axis=2); dc[:, NPE:] = 9.; wa = np.exp(-(dc/.045)**2)+1e-9; m = grup[gi] >= NPE; wa[m] = 0; wa[m, grup[gi][m]] = 1
 o2 = np.argsort(-wa, 1)[:, 2:]; np.put_along_axis(wa, o2, 0, 1); wa /= wa.sum(1, keepdims=True); cu = S(.12, .26, uu); Wp = np.zeros((len(Q), len(huesos))); Wp[:, I[M+'Head']] = 1-cu
 for j_, q in enumerate(ks):
-    e = [S(u-.07, u+.07, uu) for u in US[1:4]]
+    e = [np.clip((uu-u+.115)/.23, 0, 1) for u in US[1:4]]      # se reparten en todo el tramo: el mechón se curva, no se dobla en esquina
     for i, v in ((1, 1-e[0]), (2, e[0]*(1-e[1])), (3, e[1]*(1-e[2])), (4, e[2])): Wp[:, I[f'pelo_{q}_{i}']] += cu*wa[:, j_]*v
 pon(pe, Wp)
 # ---------------------------------------------------------------- cuerpo: normales, fuera lo tapado, cabeza aparte
