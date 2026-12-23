@@ -149,17 +149,46 @@ def respira(c, veces, fuerza=1.):
     n = len(c); r = onda(n, veces)*fuerza; c.gira('Spine1', 'x', -1.3*r); c.gira('Spine2', 'x', -2.0*r); c.gira('Neck', 'x', 1.6*r)
     for s in SG: c.gira(s+'Shoulder', 'y', SG[s]*-2.6*r); c.gira(s+'Arm', 'y', SG[s]*1.6*r)
     return c
+MANGO = .0145
 PUNO = {'Index': .92, 'Middle': .97, 'Ring': .99, 'Pinky': 1.0}
 def puno(c, s, k=1., pul=.75): return c.dedos(s, {d: v*k for d, v in PUNO.items()} | {'Thumb': pul*k}, 0)
 def suelta(c, s, f=.32, fase=0.): n = len(c); return c.dedos(s, {'Index': f*.75+onda(n, 1, fase, .02), 'Middle': f, 'Ring': f*1.15, 'Pinky': f*1.25, 'Thumb': f*.8}, 4)
 def fr_arma(s):
     """marco de agarre en reposo: centro respecto a la muñeca, eje (meñique → índice) y frente (nudillos)"""
     k, h = p.b('arma_'+s), p.b(s+'Hand'); R = p.R0[k]; return p.H[k]-p.H[h], R[:, 1], R[:, 2]
-def agarra(c, s, pos, eje, frente=None, k=1., polo=None):
+def agarra(c, s, pos, eje, frente=None, k=1., polo=None, dia=0., pref=None, suave=0.):
     """lleva el puño a un mango: centro en pos, el eje del puño a lo largo de eje; frente = hacia dónde miran los nudillos (si no, lo más natural)"""
     n = len(c); o, ax, lar = fr_arma(s); pos = np.broadcast_to(pos, (n, 3)); eje = N(np.broadcast_to(eje, (n, 3))); h, fa = p.b(s+'Hand'), p.b(s+'ForeArm'); A = np.stack([ax, lar, np.cross(ax, lar)], -1)
-    for it in range(3):
-        G, X = c.fk(); d = N(X[:, h]-X[:, fa]) if frente is None else np.broadcast_to(frente, (n, 3)); l = N(d-eje*(d*eje).sum(1, keepdims=True)); R = np.stack([eje, l, np.cross(eje, l)], -1)@A.T; c.ik(s, 'mano', pos-np.einsum('fij,j->fi', R, o), k, polo=polo, orienta=R@p.R0[h])
+    eje0 = eje
+    for it in range(5 if dia else 3):
+        G, X = c.fk(); d = N(X[:, h]-X[:, fa]) if frente is None else np.broadcast_to(frente, (n, 3))
+        if pref is not None: d = N(d+pref)
+        if suave: from scipy.ndimage import gaussian_filter1d as gf; d = N(gf(d, suave, axis=0, mode='nearest'))
+        if dia: f = N(X[:, h]-X[:, fa]); q = (eje0*f).sum(1); a = np.degrees(np.arcsin(np.clip(np.abs(q), 0, 1))); w = np.minimum(1, dia/np.maximum(a, 1e-3))[:, None]; eje = N(eje0*(1-w)+N(eje0-f*q[:, None])*w)      # el mango cruza la palma en diagonal
+        l = N(d-eje*(d*eje).sum(1, keepdims=True)); R = np.stack([eje, l, np.cross(eje, l)], -1)@A.T; c.ik(s, 'mano', pos-np.einsum('fij,j->fi', R, o), k, polo=polo, orienta=R@p.R0[h])
+    return c
+_AG = {}
+def agarre(s, r):
+    """cómo se cierra cada dedo sobre un mango de radio r: falange a falange, hasta que toca (y no antes ni después)"""
+    if (s, r) in _AG: return _AG[s, r]
+    z = 1. if s == 'Left' else -1.; q = lambda n: p.H[p.b(s+'Hand'+n)]; k = p.b('arma_'+s); C_, a = p.H[k], p.R0[k][:, 1]; ax = N(q('Pinky1')-q('Index1')); lar = N(q('Middle1')-p.H[p.b(s+'Hand')]); pal = N(np.cross(lar, ax))*-z; R = {}; inf = []
+    for d in ('Index', 'Middle', 'Ring', 'Pinky', 'Thumb'):
+        j = [p.b(f'{s}Hand{d}{i}') for i in (1, 2, 3)]; J = [p.H[i] for i in j]+[p.T[j[2]]]; B = np.eye(3); o = J[0]; tope = (88, 102, 72) if d != 'Thumb' else (40, 52, 62); gr = (.0105, .0095, .0085) if d != 'Thumb' else (.013, .011, .010); toca = 0
+        for i in range(3):
+            v = J[i+1]-J[i]; e = N(np.cross(N(v), pal if d != 'Thumb' else N(ax*1.+pal*.5))); A = np.arange(-6. if i == 0 else 0., tope[i]+1, 1.5); mej = None
+            for g in A:
+                M_ = B@rot(e, np.radians(g))[0]; pts = o+(M_@v)[None]*np.linspace(.25 if i == 0 else .15, 1, 7)[:, None]; x = pts-C_; di = np.linalg.norm(x-np.outer(x@a, a), axis=1).min()
+                if di <= r+gr[i]: mej = g; toca += 1; break
+            if mej is None: mej = tope[i]*(.8 if d != 'Thumb' else .6)
+            Ri = rot(e, np.radians(mej))[0]; R[j[i]] = Ri; B = B@Ri; o = o+B@v
+        inf.append(f'{d[:2]}{toca}')
+    print(f'   agarre {s} r {r*100:.1f} cm: falanges que tocan', ' '.join(inf)); _AG[s, r] = R; return R
+def recoge(c):
+    """tras apartar los codos, las manos vuelven a su asa con la muñeca cómoda; el arma casi no se mueve"""
+    if getattr(c, 'rehaz', None) is None: return c
+    P, W, asas, unida, lazo = c.rehaz; G, X = c.fk(); return dos_manos(c, P, W, asas, {s: X[:, p.b(s+'ForeArm')]-(X[:, p.b(s+'Arm')]+X[:, p.b(s+'Hand')])/2 for s in SG}, unida, lazo, libre=(.01, .06, 1., .18))
+def coge(c, s, r):
+    for i, R in agarre(s, r).items(): c.L[:, i] = (p.R0[i].T@R@p.R0[i])[None]
     return c
 def donde(c, s):
     """centro, eje y frente del puño en cada fotograma"""
@@ -238,7 +267,7 @@ def quieto():
     n = 210; t = np.arange(n)/30.; c = postura(n); w = onda(n, 1, .7); c.h[:, 0] += .018*w; c.gira('Spine', 'y', w*1.0); respira(c, 3); l = C(n, (0, 0.), (2.4, 0.), (2.75, 1.), (4.5, 1.), (5.0, 0.), (7., 0.)); gi = C(n, (0, 0.), (2.3, 0.), (2.6, -24.), (4.4, -20.), (5.3, 10.), (6.3, 0.), (7., 0.))
     c.gira('Spine2', 'z', gi*.18); cabeza(c, 11-l*3+onda(n, 3, 1)*.8, l*17+w*1.5, gi, .96)
     for s in SG: c.ik(s, 'pie', V([PIE[s][0]+SG[s]*.02, PIE[s][1]+(.06 if s == 'Left' else -.07), ZP]), 1., polo=V([SG[s]*.45, -1., 0]))
-    brazo(c, 'Left', .205+.008*w, -.03+onda(n, 3, .4)*.004, dob=.05); brazo(c, 'Right', .215+.006*w, -.05+onda(n, 3, .2)*.004, dob=.05, giro=(-.95, .05, 0), atras=.30); suelta(c, 'Left', .38); return puno(c, 'Right', .97+.03*C(n, (0, 0.), (3.0, 0.), (3.3, 1.), (4.2, 1.), (4.6, 0.), (7., 0.)))
+    brazo(c, 'Left', .205+.008*w, -.03+onda(n, 3, .4)*.004, dob=.05); brazo(c, 'Right', .215+.006*w, -.05+onda(n, 3, .2)*.004, dob=.05, giro=(-.95, .05, 0), atras=.30); suelta(c, 'Left', .38); return coge(c, 'Right', MANGO)
 def calma_brazo(c, s, k):
     """el brazo se mueve k veces lo suyo alrededor de su postura media (el que lleva peso se balancea menos)"""
     for q in ('Arm', 'ForeArm'): i = p.b(s+q); m = ort(c.L[:, i].mean(0)[None]); c.L[:, i] = mezcla(np.repeat(m, len(c), 0), c.L[:, i], np.full(len(c), k))
@@ -251,13 +280,13 @@ def sin_vaiven(c, cad=.65, tro=.45):
 def anda(arma=True):
     """un hombre que camina despacio, sin actuar (CMU 07_04, «slow walk»): el tronco quieto, los brazos sueltos junto al cuerpo"""
     c = recto('07_04', 1, 118, .95); c = dos_pasos(c, 15, 24); c.lazo = True; n = len(c); estira_codo(c, .45); sin_vaiven(c); [c.gira(q+'Arm', 'y', -SG[q]*3) for q in SG]; botas(c); suelo(c); alarga(c, 1.08); suelo(c); zancada(c); pisa(c); c.gira('Spine1', 'x', 2); c.gira('Spine2', 'x', 3); cabeza(c, 8, 0, 0, .7); suelta(c, 'Left', .40)
-    if arma: calma_brazo(c, 'Right', .55); mano_baja(c); puno(c, 'Right')
+    if arma: calma_brazo(c, 'Right', .55); mano_baja(c); coge(c, 'Right', MANGO)
     return c
 def corre(arma=True):
     """trote pesado de hombre grande, echado hacia delante (CMU 16_35)"""
     c = recto('16_35', 3, 41, .94); c = dos_pasos(c, 9, 15, 4); estira_codo(c, .25); c.lazo = True; n = len(c); c.gira('Spine', 'x', 7); c.gira('Spine1', 'x', 6); c.gira('Spine2', 'x', 4); suelo(c, 0., False); alarga(c, 1.25); botas(c); suelo(c, 0., False); zancada(c); planta(c, .035, 2)
     for s in SG: c.gira(s+'Arm', 'y', SG[s]*-10)
-    cabeza(c, 8, onda(n, 1, .4)*2, 0, .8); suelta(c, 'Left', .62); puno(c, 'Right'); return c
+    cabeza(c, 8, onda(n, 1, .4)*2, 0, .8); suelta(c, 'Left', .62); coge(c, 'Right', MANGO); return c
 def cae_arma(c, s='Right', g=30):
     """el mango cruza el puño en diagonal, como se lleva un arma que cuelga: la punta cae hacia el suelo"""
     P, E, F = donde(c, s); return c.gira('arma_'+s, np.cross(E, F), g)
@@ -268,31 +297,68 @@ def botas(c, k=.25):
 def mano_baja(c, s='Right', fuera=.45):
     """el arma, hacia delante y hacia abajo, como cuelga de verdad de un brazo suelto (y no metida en el abrigo)"""
     G, X = c.fk(); i = p.b('Spine2'); B = G[:, i]@p.R0[i].T; f = N(B@V([0, -1., 0])*[1, 1, 0]); l = np.stack([-f[:, 1], f[:, 0], 0*f[:, 0]], 1); z = SG[s]; c.mano(s, -f*.50+V([0, 0, -.87]), -z*l*.90+f*fuera, desv=(-10, 30)); return cae_arma(c, s)
-def busca(): c = mx('buscar', 1.); estira_codo(c, .7); c = cierra(c, 6); respira(c, 3, .8); suelo(c); mano_baja(c); suelta(c, 'Left', .4); return puno(c, 'Right')
-def golpe(): c = mx('golpe_1mano', 1.); suelo(c); suelta(c, 'Left', .45); return puno(c, 'Right', 1.03)
+def busca(): c = mx('buscar', 1.); estira_codo(c, .7); c = cierra(c, 6); respira(c, 3, .8); suelo(c); mano_baja(c); suelta(c, 'Left', .4); return coge(c, 'Right', MANGO)
+def golpe(): c = mx('golpe_1mano', 1.); suelo(c); suelta(c, 'Left', .45); return coge(c, 'Right', MANGO)
 MANGO2 = -.25
 def golpe_2():
     """las dos manos en el mango: por encima de la cabeza y abajo con todo el peso"""
-    c = mx('golpe_2manos', 1.); suelo(c); puno(c, 'Right', 1.03); puno(c, 'Left', 1.03); P, E, F = donde(c, 'Right'); return agarra(c, 'Left', P+E*MANGO2, E)
-def dolor(): c = mx('golpeado1', 1.1); suelo(c); suelta(c, 'Left', .6); return puno(c, 'Right')
+    c = mx('golpe_2manos', 1.); suelo(c); n = len(c); coge(c, 'Right', MANGO); coge(c, 'Left', MANGO); G, X = c.fk(); i = p.b('Spine2'); B = G[:, i]@p.R0[i].T; H = X[:, p.b('Head')]; P, E, F = donde(c, 'Right')
+    # los brazos, a mano (en la captura el izquierdo le cruzaba la cara): el hacha sube por encima del hombro y baja por delante, por el centro
+    K = ((6, (-.22, -.48, -.38), (-.86, -.05, .50)), (11, (-.24, -.30, -.06), (-.45, .75, .48)), (15, (-.10, -.20, .25), (-.22, .90, .34)), (16.5, (-.10, -.26, .25), (-.2, .70, .68)), (18, (-.09, -.46, .12), (-.2, -.35, .90)), (20, (-.06, -.58, -.15), (-.15, -.95, .30)), (22, (-.03, -.55, -.24), (-.20, -.94, -.25)), (25, (.0, -.55, -.23), (-.25, -.92, -.28)), (28, (.0, -.55, -.26), (-.50, -.75, .20)), (33, (.0, -.53, -.34), (-.52, -.30, .65)))
+    l = lambda v, f: np.einsum('ji,j->i', B[f], v[f]); q = C(n, (0, l(P-H, 0)), *[(k[0]/30, V(k[1])) for k in K], ((n-1)/30, l(P-H, n-1))); e = N(C(n, (0, l(E, 0)), *[(k[0]/30, V(k[2])) for k in K], ((n-1)/30, l(E, n-1))))
+    P, E = H+np.einsum('fij,fj->fi', B, q), np.einsum('fij,fj->fi', B, e)
+    k = np.einsum('fij,fj->fi', B, C(n, (0, V([.5, -.6, -.4])), (.37, V([-.2, -.7, .6])), (.5, V([.0, -.4, .9])), (.6, V([0, -1., .3])), (.72, V([0, -.35, -1.])), (.95, V([.1, -.5, -.9])), (1.25, V([.5, -.6, -.4])))); k = N(k-E*(k*E).sum(1, keepdims=True)); W = np.stack([np.cross(E, k), E, k], -1); asa = lambda y: ((0, y, 0), (0, 1., 0), (0, 0, 1.))
+    return dos_manos(c, P, W, {'Right': asa(0.), 'Left': asa(MANGO2)}, {'Right': np.einsum('fij,j->fi', B, V([-.8, .1, -.7])), 'Left': np.einsum('fij,j->fi', B, V([.8, .1, -.7]))}, libre=(.07, .5, .9, .9))
+def dolor(): c = mx('golpeado1', 1.1); suelo(c); suelta(c, 'Left', .6); return coge(c, 'Right', MANGO)
 # ================================================================================================= motosierra
 # medidas del modelo (armas.py deja el origen en el asa de atrás, +Z a lo largo de la espada, −Y hacia abajo): el asa de delante
-SI_D = V([.265, .215]); SI_L = .02          # (a lo largo de la espada, hacia arriba) y hacia su izquierda
-def sierra(c, pos, d, arriba=(0, -.55, .85), tiembla=1.):
-    """coge la motosierra: pos = mano derecha, d = hacia dónde apunta la espada; la izquierda, en el asa de delante"""
+SI_D = V([.247, .207]); SI_L = .06; SI_R = (.0125, .0125)          # (a lo largo de la espada, hacia arriba), hacia su izquierda y radios de las dos asas
+def sierra(c, pos, d, arriba=(0, -.30, .95), tiembla=1., lazo=True):
+    """coge la motosierra: pos = mano derecha, d = hacia dónde apunta la espada; la izquierda, en el asa de delante. Las muñecas van rectas:
+    el puño gira alrededor del asa lo que pida el antebrazo, y la sierra mantiene su postura (hueso arma_Right)"""
     n = len(c); t = np.arange(n); tb = np.stack([np.sin(t*2.6), np.sin(t*2.1+1), np.sin(t*2.9+2)], 1)*.0022*np.asarray(tiembla, float).reshape(-1, 1); d = N(np.broadcast_to(d, (n, 3))+tb*2); u = np.broadcast_to(V(arriba, float), (n, 3)); u = N(u-d*(u*d).sum(1, keepdims=True)); iz = np.cross(u, d); pos = np.broadcast_to(pos, (n, 3))+tb
-    agarra(c, 'Right', pos, d, -u, polo=[-.8, .8, -.1]); P, E, F = donde(c, 'Right'); u = -F; iz = np.cross(u, E); agarra(c, 'Left', P+E*SI_D[0]+u*SI_D[1]+iz*SI_L, -iz, E, polo=[.9, .3, -.35]); puno(c, 'Right', .98); return puno(c, 'Left', .95)
+    W = np.stack([np.cross(d, -u), d, -u], -1); coge(c, 'Right', SI_R[0]); coge(c, 'Left', SI_R[1])
+    return dos_manos(c, pos, W, {'Right': ((0, 0, 0), (0, 1., 0), (0, 0, 1.)), 'Left': ((SI_L, SI_D[0], -SI_D[1]), (-1., 0, 0), (0, 1., .35))}, {'Right': V([-.55, .7, -.8]), 'Left': V([.45, .25, -1.])}, unida=False, lazo=lazo, libre=(.05, .22, .8, .7))
+def dos_manos(c, P, W, asas, polos, unida=True, lazo=False, tope=32, libre=(.05, .30, .7, .8)):
+    """las dos manos en un arma, sin muñecas rotas ni tirones. P, W: por dónde se quiere el centro del puño derecho y el arma (columnas); asas: por
+    mano, (punto, eje, nudillos) en el marco del arma; polos: hacia dónde los codos. Busca, para todos los fotogramas a la vez, lo que menos cambie
+    el arma (sitio y giro), cuánto gira cada puño en su asa y por dónde va cada codo. unida = el arma gira con la mano derecha"""
+    from scipy.optimize import least_squares; from scipy.sparse import lil_matrix
+    n = len(c); G, X = c.fk(); W = np.asarray(W, float); D = {}
+    for s in ('Right', 'Left'):
+        o, ax, lar = fr_arma(s); lar = N(lar-ax*(lar@ax)); h, fa, ar = p.b(s+'Hand'), p.b(s+'ForeArm'), p.b(s+'Arm'); pt, e, k = (V(q, float) for q in asas[s]); e = N(e); k = N(k-e*(k@e)); D[s] = dict(o=o, A=np.stack([ax, lar, np.cross(ax, lar)], -1), e0=N(p.H[h]-p.H[fa]), pt=pt, B=np.stack([e, k, np.cross(e, k)], -1), S=X[:, ar], l1=np.linalg.norm(p.H[fa]-p.H[ar]), l2=np.linalg.norm(p.H[h]-p.H[fa]), po=np.broadcast_to(polos[s], (n, 3)))
+    def giro(v): a = np.linalg.norm(v, axis=1); return rot(np.where(a[:, None] > 1e-9, v, [1., 0, 0]), a)
+    def calcula(x):
+        x = x.reshape(n, 10); P2 = P+x[:, :3]; W2 = giro(x[:, 3:6])@W; r = {}
+        for i, s in enumerate(('Right', 'Left')):
+            d = D[s]; B = W2@d['B']; f = x[:, 6+i]; cf, sf = np.cos(f)[:, None], np.sin(f)[:, None]; B = np.stack([B[..., 0], B[..., 1]*cf+B[..., 2]*sf, B[..., 2]*cf-B[..., 1]*sf], -1); R = B@d['A'].T; ce = P2+np.einsum('fij,j->fi', W2, d['pt']); M_ = ce-np.einsum('fij,j->fi', R, d['o']); v = M_-d['S']; L = np.linalg.norm(v, axis=1); u = v/L[:, None]; Lc = np.clip(L, abs(d['l1']-d['l2'])+.01, (d['l1']+d['l2'])*.997); w = N(d['po']-u*(d['po']*u).sum(1, keepdims=True)); t = x[:, 8+i]; w = w*np.cos(t)[:, None]+np.cross(u, w)*np.sin(t)[:, None]; ca = np.clip((d['l1']**2+Lc**2-d['l2']**2)/(2*d['l1']*Lc), -1, 1); E = d['S']+u*(d['l1']*ca)[:, None]+w*(d['l1']*np.sqrt(1-ca*ca+1e-9))[:, None]; fo = N(M_-E); m = np.einsum('fij,j->fi', R, d['e0']); r[s] = (ce, R, M_, E, L, np.degrees(np.arctan2(np.linalg.norm(np.cross(fo, m), axis=1), (fo*m).sum(1))))
+        return P2, W2, r
+    esc = np.r_[np.full(3, libre[0]), np.full(3, libre[1]), .01 if unida else libre[2], libre[2], libre[3], libre[3]]
+    def res(x):
+        P2, W2, r = calcula(x); y = x.reshape(n, 10)/esc; o = [y*.35]
+        d2 = (np.roll(y, -1, 0)-2*y+np.roll(y, 1, 0)) if lazo else np.concatenate([y[1:2]-y[:1], y[2:]-2*y[1:-1]+y[:-2], y[-1:]-y[-2:-1]]); o.append(d2*2.2)
+        for s in ('Right', 'Left'): ce, R, M_, E, L, b = r[s]; LL = D[s]['l1']+D[s]['l2']; o.append(np.stack([np.maximum(0, b-tope)/6, np.maximum(0, L-.95*LL)/.01], 1))
+        return np.concatenate([q.reshape(n, -1) for q in o], 1).ravel()
+    m = len(res(np.zeros(n*10)))//n; sp = lil_matrix((n*m, n*10), dtype=int)
+    for f in range(n):
+        sp[f*m:(f+1)*m, f*10:(f+1)*10] = 1
+        for g in ((f-1, f+1) if lazo or 0 < f < n-1 else (1, n-2)):
+            for i in range(10): sp[f*m+10+i, (g % n)*10+i] = 1
+    x = least_squares(res, np.zeros(n*10), jac_sparsity=sp, method='trf', x_scale=np.tile(esc, n), max_nfev=60, loss='linear').x; P2, W2, r = calcula(x); y = np.abs(x.reshape(n, 10)).max(0)
+    for s in ('Right', 'Left'): ce, R, M_, E, L, b = r[s]; h = p.b(s+'Hand'); c.ik(s, 'mano', M_, 1., polo=E-(D[s]['S']+M_)/2, orienta=R@p.R0[h]); print(f'   dos manos {s}: muñeca máx {b.max():.0f}° · arma movida {y[:3].max()*100:.0f} cm, girada {np.degrees(y[3:6].max()):.0f}° · puño {np.degrees(y[6+(s == "Left")]):.0f}° · codo {np.degrees(y[8+(s == "Left")]):.0f}°')
+    if not unida: c.pon(p.b('arma_Right'), W2)
+    c.rehaz = (P2, W2, asas, unida, lazo); return c
 def pecho(c, q):
     """un punto que va con el pecho (metros respecto a Spine2, en su marco)"""
     G, X = c.fk(); i = p.b('Spine2'); B = G[:, i]@p.R0[i].T; return X[:, i]+np.einsum('fij,...j->fi', B, V(q)), B
 def sierra_quieto():
     n = 150; c = postura(n, .03, (-.10, .08)); w = onda(n, 1, .5); c.h[:, 0] += .012*w; respira(c, 2); c.gira('Spine1', 'z', 8); cabeza(c, 12+onda(n, 2, 1), 7+w*2, 0, .96)
     for s in SG: c.ik(s, 'pie', V([PIE[s][0]+SG[s]*.03, PIE[s][1]+(-.10 if s == 'Left' else .08), ZP]), 1., polo=V([SG[s]*.45, -1., 0]))
-    P, B = pecho(c, (-.20, -.34, -.41)); return sierra(c, P, V([.30, -.93, .10])+w[:, None]*V([.03, 0, .02]))
-def con_sierra(c, av=(-.20, -.34, -.40), d=(.30, -.92, .16)):
+    P, B = pecho(c, (-.04, -.41, -.42)); return sierra(c, P, V([.04, -.99, .10])+w[:, None]*V([.03, 0, .02]))
+def con_sierra(c, av=(-.04, -.41, -.41), d=(.04, -.98, .16)):
     P, B = pecho(c, av); D = np.einsum('fij,j->fi', mezcla(B, np.broadcast_to(np.eye(3), B.shape), np.full(len(c), .6)), V(d)); return sierra(c, P, D)
 def sierra_anda(): c = anda(False); return con_sierra(c)
-def sierra_corre(): c = corre(False); return con_sierra(c, (-.21, -.33, -.34), (.26, -.90, .34))
+def sierra_corre(): c = corre(False); return con_sierra(c, (-.04, -.40, -.36), (.04, -.94, .34))
 def sierra_corta():
     """la levanta hacia un lado y barre de derecha a izquierda; al final empuja la espada hacia delante"""
     n = 66; t = np.arange(n)/30.; c = postura(n, .05, (-.20, .14)); g = C(n, (0, 6.), (.50, -34.), (.62, -36.), (.95, 34.), (1.15, 38.), (1.45, 10.), (2.2, 6.)); a = C(n, (0, 0.), (.5, -5.), (.95, 15.), (1.45, 19.), (1.75, 14.), (2.2, 0.)); c.h[:, 1] += C(n, (0, 0.), (.5, .05), (1.0, -.13), (1.45, -.20), (1.8, -.15), (2.2, 0.)); c.h[:, 2] -= C(n, (0, 0.), (.5, .0), (1.0, .07), (1.45, .08), (2.2, 0.))
@@ -300,13 +366,18 @@ def sierra_corta():
     for h, k in (('Spine', .2), ('Spine1', .3), ('Spine2', .3)): c.gira(h, [0, 0, 1.], g*k); c.gira(h, 'x', a*k)
     cabeza(c, 14, C(n, (0, 5.), (.5, 12.), (1., -8.), (2.2, 5.)), g*.12, .95)
     for s in SG: c.ik(s, 'pie', V([PIE[s][0]+SG[s]*.05, PIE[s][1]+(-.20 if s == 'Left' else .14), ZP]), 1., polo=V([SG[s]*.45, -1., 0]))
-    q = C(n, (0, V([-.20, -.34, -.41])), (.5, V([-.30, -.24, -.05])), (.62, V([-.30, -.25, -.04])), (.95, V([-.07, -.43, -.27])), (1.45, V([-.07, -.49, -.27])), (2.2, V([-.20, -.34, -.41]))); d = C(n, (0, V([.30, -.93, .10])), (.5, V([-.38, -.55, .74])), (.62, V([-.42, -.55, .72])), (.95, V([.40, -.90, -.02])), (1.45, V([.10, -.99, -.05])), (2.2, V([.30, -.93, .10])))
-    G, X = c.fk(); i = p.b('Spine2'); B = G[:, i]@p.R0[i].T; P = X[:, i]+np.einsum('fij,fj->fi', B, q); return sierra(c, P, N(d)@np.eye(3), tiembla=C(n, (0, 1.), (.6, 1.), (.9, 3.), (1.5, 3.), (2.2, 1.)))
+    q = C(n, (0, V([-.04, -.41, -.42])), (.5, V([-.14, -.42, -.28])), (.62, V([-.14, -.42, -.27])), (.95, V([-.05, -.38, -.30])), (1.45, V([-.05, -.42, -.30])), (2.2, V([-.04, -.41, -.42]))); d = C(n, (0, V([.04, -.99, .10])), (.5, V([-.30, -.80, .50])), (.62, V([-.34, -.80, .48])), (.95, V([.40, -.90, -.02])), (1.45, V([.10, -.99, -.05])), (2.2, V([.04, -.99, .10])))
+    G, X = c.fk(); i = p.b('Spine2'); B = G[:, i]@p.R0[i].T; P = X[:, i]+np.einsum('fij,fj->fi', B, q); return sierra(c, P, N(d)@np.eye(3), lazo=False, tiembla=C(n, (0, 1.), (.6, 1.), (.9, 3.), (1.5, 3.), (2.2, 1.)))
 def natural(c, nom):
     """balanceo de cadera y tronco y apertura de los brazos (una persona: cadera 1-3 cm, tronco 2-7°, brazos 3-12°)"""
     G, X = c.fk(); h = X[:, p.b('Hips')][:, 0]; t = N(X[:, p.b('Neck')]-X[:, p.b('Hips')]); r = [np.ptp(h)*100, np.ptp(np.degrees(np.arcsin(t[:, 0])))]
     for s in SG: a = N(X[:, p.b(s+'ForeArm')]-X[:, p.b(s+'Arm')]); w = N(X[:, p.b(s+'Hand')]-X[:, p.b(s+'ForeArm')]); r += [np.degrees(np.arcsin(a[:, 0]*SG[s])).mean(), np.ptp(np.degrees(np.arctan2(-a[:, 1], -a[:, 2]))), np.degrees(np.arcsin(w[:, 0]*SG[s])).mean(), np.degrees(np.arccos(np.clip((a*w).sum(1), -1, 1))).mean()]
     print('NATURAL %s cadera %.1f cm · tronco %.1f° · izq abre %.0f° vaivén %.0f° antebrazo %.0f° codo %.0f° · der abre %.0f° vaivén %.0f° antebrazo %.0f° codo %.0f°' % (nom, *r), flush=True)
+def munecas(c, nom):
+    """grados que dobla cada muñeca (una persona: hasta 60-70, y cómoda por debajo de 35)"""
+    G, X = c.fk(); r = []
+    for s in SG: f, h = p.b(s+'ForeArm'), p.b(s+'Hand'); D = np.swapaxes(G[:, f]@p.R0[f].T, 1, 2)@(G[:, h]@p.R0[h].T); e = N(p.H[h]-p.H[f]); r.append(np.degrees(np.arccos(np.clip((D@e)@e, -1, 1))))
+    print(f'MUÑECAS {nom:12s} izq media {r[0].mean():.0f}° máx {r[0].max():.0f}° · der media {r[1].mean():.0f}° máx {r[1].max():.0f}°', flush=True)
 def arma_libre(c, nom):
     """cuánto se mete el arma (hacha o machete, 62 cm desde el puño) en la ropa y las piernas"""
     P, E, F = donde(c, 'Right'); G, X = c.fk(); ob = np.flatnonzero(CU.es('abrigo', 'delantal', 'pernera'))[::2]; r = []
@@ -315,10 +386,13 @@ def arma_libre(c, nom):
 TODAS = {'quieto': (quieto, 1), 'anda': (anda, 1), 'corre': (corre, 1), 'busca': (busca, 1), 'golpe': (golpe, 0), 'golpe_2': (golpe_2, 0), 'dolor': (dolor, 0), 'sierra_quieto': (sierra_quieto, 1), 'sierra_anda': (sierra_anda, 1), 'sierra_corre': (sierra_corre, 1), 'sierra_corta': (sierra_corta, 0)}
 GRUESO = {'anda': .78}                                                      # la manga cede contra el costado al caminar
 DOS_MANOS = ('golpe_2', 'sierra_quieto', 'sierra_anda', 'sierra_corre', 'sierra_corta')
+def hace(k):
+    """la animación entera, tal como se exporta"""
+    f, lz = TODAS[k]; c = f(); botas(c, 1. if k in ('anda', 'corre', 'sierra_anda', 'sierra_corre') else .25); c.lazo = bool(lz); tobillo(c, 17 if k in ('anda', 'sierra_anda') else 26); punta(c) if getattr(c, 'vel', 0.) else None; v = getattr(c, 'vel', 0.); separa(c, solo_codo=k in DOS_MANOS, grueso=GRUESO.get(k, 1.)); recoge(c); rh = getattr(c, 'rehaz', None); c = ropa(c, bool(lz), False); c.rehaz = rh; c.lazo = bool(lz); separa(c, solo_codo=k in DOS_MANOS, vueltas=2, grueso=GRUESO.get(k, 1.)); recoge(c); c.vel = v; c.medios(); return c
 if __name__ == '__main__':
     from visor import Cuerpo; CU = Cuerpo(p, sys.argv[1].replace('.blend', '_tiras.npz'), '/tmp/dg/tx')
     solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]; solo = solo[0] if solo else list(TODAS)
     for a in list(bpy.data.actions): bpy.data.actions.remove(a)
     for k in solo:
-        f, lz = TODAS[k]; c = f(); botas(c, 1. if k in ('anda', 'corre', 'sierra_anda', 'sierra_corre') else .25); c.lazo = bool(lz); tobillo(c, 17 if k in ('anda', 'sierra_anda') else 26); punta(c) if getattr(c, 'vel', 0.) else None; v = getattr(c, 'vel', 0.); separa(c, solo_codo=k in DOS_MANOS, grueso=GRUESO.get(k, 1.)); c = ropa(c, bool(lz), k != 'anda'); c.lazo = bool(lz); separa(c, solo_codo=k in DOS_MANOS, vueltas=2, grueso=GRUESO.get(k, 1.)); c.vel = v; c.medios(); CU.mide(c, k); natural(c, k) if v else None; None if k in DOS_MANOS else arma_libre(c, k); ac = p.escribe(k, c); print('ANIM', k, len(c), 'fotogramas', f'{v:.2f} m/s', flush=True)
+        c = hace(k); v = c.vel; CU.mide(c, k); natural(c, k) if v else None; munecas(c, k); None if k in DOS_MANOS else arma_libre(c, k); ac = p.escribe(k, c); print('ANIM', k, len(c), 'fotogramas', f'{v:.2f} m/s', flush=True)
     bpy.context.scene.render.fps = 30; bpy.ops.wm.save_as_mainfile(filepath=sys.argv[2]); print('ANIMAR OK')

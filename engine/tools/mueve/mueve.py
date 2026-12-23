@@ -129,6 +129,7 @@ class Clip:
         return G, X
     def pon(s, k, g, G=None):
         """giro en el mundo g (F,3,3) para el hueso k"""
+        g = np.asarray(g, float); x = N(g[..., 0]); y = g[..., 1]-x*(x*g[..., 1]).sum(-1, keepdims=True); y = N(y); g = np.stack([x, y, np.cross(x, y)], -1)       # giro limpio (al encadenar cuentas se iba deformando)
         p = s.p; G = s.fk()[0] if G is None else G; q = p.pa[k]; s.L[:, k] = np.swapaxes(G[:, q]@(p.R0[q].T@p.R0[k]), 1, 2)@g
     def gira(s, n, eje, a, k=1.):
         """a en grados (número o curva); eje del mundo, o 'x','y','z' propios: x = asentir (＋ hacia abajo), y = ladear, z = girar"""

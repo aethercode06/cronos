@@ -95,8 +95,13 @@ def alisa(n, vueltas, m=None):
     for _ in range(vueltas):
         S_ = np.zeros_like(W); np.add.at(S_, e[:, 0], W[e[:, 1]]); np.add.at(S_, e[:, 1], W[e[:, 0]]); W = W*(1-.6*m)[:, None]+S_/np.maximum(gr, 1)*(.6*m)[:, None]
     pon(o, W)
-alisa('esclavina', 45); alisa('abrigo', 30, lambda P: S(1.12, 1.25, P[:, 2]))
-for n in ('manga_Left', 'manga_Right', 'pernera_Left', 'pernera_Right', 'bota_Left', 'bota_Right'): alisa(n, 4)
+from scipy.spatial import cKDTree
+def copia(n, de, k=6, mas=None):
+    """la prenda de encima se mueve exactamente como la de debajo (si no, la manga la atravesaba)"""
+    Q = np.concatenate([V(x) for x in de]); W = np.concatenate([lee(O[x]) for x in de]); d, i = cKDTree(Q).query(V(n), k); w = 1/np.maximum(d, .004)**2; w /= w.sum(1, keepdims=True); pon(O[n], np.einsum('vk,vkb->vb', w, W[i]))
+alisa('manga_Left', 4); alisa('manga_Right', 4); alisa('abrigo', 30, lambda P: S(1.12, 1.25, P[:, 2])); copia('esclavina', ('abrigo', 'manga_Left', 'manga_Right')); alisa('esclavina', 6)
+# alisa('abrigo', 30, lambda P: S(1.12, 1.25, P[:, 2]))
+for n in ('pernera_Left', 'pernera_Right', 'bota_Left', 'bota_Right'): alisa(n, 4)
 # antebrazos
 def antebrazo(o):
     P = V(o.name); W = lee(o)
@@ -114,7 +119,23 @@ for j_, q in enumerate(ks):
 pon(pe, Wp)
 # la manga, aplastada por el lado del cuerpo (la tela cede entre el brazo y el costado; si no, asomaba por dentro del abrigo)
 for s_, l in (('Left', 1), ('Right', -1)):
-    o = O['manga_'+s_]; P = V(o.name); a, b = H[M+s_+'Arm'][0], H[M+s_+'ForeArm'][0]; t = ((P-a)@(b-a))/((b-a)@(b-a)); e = (b-a)/np.linalg.norm(b-a); d = P-a-t[:, None]*(b-a); r = np.linalg.norm(d, axis=1, keepdims=True); m = np.array([-l, 0, 0.]); m = m-e*(m@e); m /= np.linalg.norm(m); k = .48*S(.10, .35, t)*S(1.05, .80, t)*S(.0, .75, (d/r)@m); P = P-d*k[:, None]; o.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); o.data.update()
+    o = O['manga_'+s_]; P = V(o.name); a, b = H[M+s_+'Arm'][0], H[M+s_+'ForeArm'][0]; t = ((P-a)@(b-a))/((b-a)@(b-a)); e = (b-a)/np.linalg.norm(b-a); d = P-a-t[:, None]*(b-a); r = np.linalg.norm(d, axis=1, keepdims=True); m = np.array([-l, 0, 0.]); m = m-e*(m@e); m /= np.linalg.norm(m); k = .48*S(.10, .35, t)*S(1.05, .80, t)*S(.0, .75, (d/r)@m); P = P-d*k[:, None]
+    d = P-a-t[:, None]*(b-a); P = P-d*(.13*S(.52, .34, t))[:, None]                      # bajo la capa, más estrecha
+    if len(P) == 60*32:                                                                 # las dos últimas vueltas: el puño entra y se cierra sobre la muñeca
+        w0 = H[M+s_+'Hand'][0]; G_ = P.reshape(60, 32, 3); ce = G_[57].mean(0); eje_ = w0-H[M+s_+'ForeArm'][0]; eje_ /= np.linalg.norm(eje_); G_[58] = ce-eje_*.004+(G_[57]-ce)*.90; c2 = H[M+s_+'ForeArm'][0]+eje_*((ce-H[M+s_+'ForeArm'][0])@eje_); G_[59] = c2-eje_*.016+(G_[57]-ce)*.52; P = G_.reshape(-1, 3)
+    else: print('OJO: manga con', len(P), 'vértices')
+    o.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); o.data.update()
+# capas que se tocaban: bolsillos por fuera del abrigo y pegados a él, abrigo hundido bajo la capa, muñeca más fina dentro del puño
+def nor(n): o = O[n]; o.data.update(); return np.array([v.normal for v in o.data.vertices])
+def sube(n, P): O[n].data.vertices.foreach_set('co', P.astype(np.float32).ravel()); O[n].data.update()
+def altura(P, Q, N_): d, i = cKDTree(Q).query(P, 4); w = 1/np.maximum(d, 1e-3); w /= w.sum(1, keepdims=True); m = (N_[i]*w[..., None]).sum(1); m /= np.linalg.norm(m, axis=1, keepdims=True); return (((P[:, None]-Q[i])*N_[i]).sum(-1)*w).sum(1), m, d[:, 0]
+Q, N_ = V('abrigo'), nor('abrigo'); c_ = np.array([0, YC, 0]); N_ = N_ if ((Q-c_)*[1, 1, 0]*N_).sum(1).mean() > 0 else -N_
+for n in ('tapa_der', 'tapa_izq'): P = V(n); h, m, _ = altura(P, Q, N_); print('   bolsillo', n, 'altura mm', np.percentile(h, [0, 50, 100])*1000 // 1); f = np.clip(h, -.02, None); f = .005+(f-f.min())*.5; sube(n, P+m*(f-h)[:, None]); copia(n, ('abrigo',), 3)
+E_, NE = V('esclavina'), nor('esclavina'); NE = NE if ((E_-c_)*[1, 1, 0]*NE).sum(1).mean() > 0 else -NE; h, m, d = altura(Q, E_, NE); sube('abrigo', Q-m*(np.maximum(0, .012+h)*(d < .03)*S(.03, .015, d))[:, None])
+P = V('Human')
+for s_ in ('Left', 'Right'):
+    a, w0 = H[M+s_+'ForeArm'][0], H[M+s_+'Hand'][0]; e = (w0-a)/np.linalg.norm(w0-a); fin = (V('manga_'+s_)-a)@e; fin = np.sort(fin)[-40:].mean(); t = (P-a)@e; r = P-a-t[:, None]*e; m = (np.linalg.norm(r, axis=1) < .07) & (t < fin+.004) & (t > 0) & (P[:, 0]*(1 if s_ == 'Left' else -1) > .1); print('   muñeca', s_, int(m.sum()), 'vértices dentro del puño'); P[m] -= (r*(.42*S(fin+.004, fin-.012, t))[:, None])[m]
+sube('Human', P)
 # --- aligerar: es para un teléfono
 def ligera(n, k):
     o = O[n]; activa(o); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = k; m.use_collapse_triangulate = True; bpy.ops.object.modifier_move_to_index(modifier='d', index=0); bpy.ops.object.modifier_apply(modifier='d')

@@ -2,13 +2,28 @@ extends Node3D
 ## Las animaciones de Damian, una detrás de otra, con cada arma.
 ## DM_FOTOS=carpeta DM_T="toma:segundo,…" fotos sueltas · DM_VIDEO=carpeta un jpg por fotograma (con --fixed-fps 30) · DM_CLARO=1 más luz
 # título, animación, arma, segundos, cámara [ángulo, distancia, altura, fov], veces
-## DM_SOLO=anda solo el caminar, desde cuatro sitios
+## DM_SOLO=anda solo el caminar, desde cuatro sitios · DM_SOLO=arreglos de cerca, por donde se metían los brazos
 var TOMAS_ANDA := [
 	["DE FRENTE", "anda", "machete", 5.0, [0.0, 3.6, 1.2, 40.0]],
 	["DE LADO", "anda", "machete", 6.0, [1.5, 3.4, 1.05, 42.0]],
 	["POR DETRAS", "anda", "machete", 4.0, [3.05, 3.5, 1.35, 40.0]],
 	["EN DIAGONAL", "anda", "hacha", 5.0, [0.65, 3.5, 1.2, 42.0]],
 	["CON LA MOTOSIERRA", "anda", "motosierra", 4.0, [-0.5, 3.5, 1.2, 42.0]],
+]
+var TOMAS_ARREGLOS := [
+	["MOTOSIERRA, DE CERCA", "quieto", "motosierra", 4.0, [-0.5, 2.0, 1.25, 42.0]],
+	["CAMINA CON LA MOTOSIERRA", "anda", "motosierra", 4.0, [-0.5, 3.0, 1.15, 42.0]],
+	["POR SU BRAZO IZQUIERDO", "anda", "motosierra", 4.0, [0.8, 2.7, 1.2, 42.0]],
+	["POR SU BRAZO DERECHO", "anda", "motosierra", 3.2, [-1.4, 2.7, 1.2, 42.0]],
+	["CORRE CON LA MOTOSIERRA", "corre", "motosierra", 2.8, [0.4, 3.4, 1.1, 42.0]],
+	["CORTE CON LA MOTOSIERRA", "golpe", "motosierra", 4.4, [0.35, 3.6, 1.2, 42.0]],
+	["GOLPE A DOS MANOS", "golpe_2", "hacha", 2.6, [-0.6, 4.2, 1.3, 42.0]],
+	["GOLPE A DOS MANOS, DE LADO", "golpe_2", "hacha", 2.6, [0.9, 4.2, 1.25, 42.0]],
+	["GOLPE CON UNA MANO", "golpe", "machete", 3.0, [0.6, 4.2, 1.2, 42.0]],
+	["CAMINA", "anda", "machete", 4.0, [0.35, 2.9, 1.2, 42.0]],
+	["BUSCA", "busca", "hacha", 6.0, [-0.35, 3.0, 1.25, 42.0]],
+	["CORRE", "corre", "hacha", 2.6, [0.6, 3.5, 1.1, 42.0]],
+	["LE DAN", "dolor", "hacha", 2.2, [0.6, 3.4, 1.2, 42.0]],
 ]
 var TOMAS := [
 	["QUIETO", "quieto", "machete", 5.4, [0.35, 3.4, 1.35, 40.0]],
@@ -60,6 +75,8 @@ func _caja(tam: Vector3, p: Vector3, mt: Material) -> void:
 func _ready() -> void:
 	if OS.get_environment("DM_SOLO") == "anda":
 		TOMAS = TOMAS_ANDA
+	if OS.get_environment("DM_SOLO") == "arreglos":
+		TOMAS = TOMAS_ARREGLOS
 	var claro := OS.get_environment("DM_CLARO") != ""
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
