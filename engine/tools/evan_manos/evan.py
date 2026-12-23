@@ -157,9 +157,9 @@ class Evan:
         e2 = N(s.H[s.b(lado+'Hand')]-s.H[s.b(lado+'ForeArm')]); y = np.einsum('fij,j->fi', Rm, e2); an = np.degrees(np.arccos(np.clip(y@fw, -1, 1))); dn = np.einsum('fij,j->fi', Rm, s.Z*V([z_, 1, 1])); i = int((an+wd*(1-dn@dw)).argmin()); g = min(1., tope/max(an[i], 1e-3)); an_ = np.radians(an[i]); fr = N((np.sin((1-g)*an_)*y[i]+np.sin(g*an_)*fw)/max(np.sin(an_), 1e-6)) if an[i] > .5 else fw
         if ver: print(f'   {lado}: giro {np.degrees(A[i]):.0f}° la mano queda a {an[i]:.0f}° del antebrazo pedido; dorso {dn[i].round(2)}')
         return Rs[i], to, Rm[i], tm[i], fr
-    def _doblez(s, lado, Rm, fw, tope):
+    def _doblez(s, lado, Rm, fw, tope, ver=True):
         """el antebrazo hacia fw, sin que la muñeca doble más de tope grados"""
-        y = Rm@N(s.H[s.b(lado+'Hand')]-s.H[s.b(lado+'ForeArm')]); an = np.arccos(np.clip(y@fw, -1, 1)); g = min(1., np.radians(tope)/max(an, 1e-3)); print(f'   {lado}: la mano queda a {np.degrees(an):.0f}° del antebrazo pedido'); return N((np.sin((1-g)*an)*y+np.sin(g*an)*fw)/max(np.sin(an), 1e-6)) if an > .01 else fw
+        y = Rm@N(s.H[s.b(lado+'Hand')]-s.H[s.b(lado+'ForeArm')]); an = np.arccos(np.clip(y@fw, -1, 1)); g = min(1., np.radians(tope)/max(an, 1e-3)); ver and print(f'   {lado}: la mano queda a {np.degrees(an):.0f}° del antebrazo pedido'); return N((np.sin((1-g)*an)*y+np.sin(g*an)*fw)/max(np.sin(an), 1e-6)) if an > .01 else fw
     def fija(s, a, lado, Ro, to, f, tope=25):
         """la mano que coge un objeto que ya está puesto"""
         Rm, tm = s.pega(a, lado, Ro, to); return Rm, tm, s._doblez(lado, Rm, N(s.dir(V(f, float)*V([-1. if lado == 'Right' else 1., 1, 1]))), tope)

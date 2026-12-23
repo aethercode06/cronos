@@ -54,11 +54,20 @@ func _tras() -> void:
 			c.disabled = false
 	gw.partida.sin_linterna = false
 	gw.flash.visible = true
+	if OS.get_environment("EV_CAMINO") != "":
+		for z in range(12, 58, 2):
+			var x0 := 99.0
+			var x1 := -99.0
+			for i in range(-60, 61):
+				if gw.en_camino(Vector3(i * 0.25, 0, z)):
+					x0 = minf(x0, i * 0.25)
+					x1 = maxf(x1, i * 0.25)
+			print("CAMINO z %d: %.1f a %.1f" % [z, x0, x1])
 	match OS.get_environment("EV_TOMA"):
 		"casa":
 			await _toma(Vector3(-0.5, 2.45, 8.7), Vector3(-0.8, 2.25, 0.0), [[0.0, 0, false, 2, -5], [2.6, 0, false, 24, 3], [4.2, 0, false, -14, -8], [5.6, 0.9, false, 1, -5], [8.4, 0, false, -10, -3]], 11.0)
 		"camino":
-			await _toma(Vector3(-9.0, 1.65, 55.5), Vector3(-3.6, 1.5, 47.6), [[0.0, 0.9, false, -34, -4], [1.6, 1.0, true, -33, -3], [6.4, 0, false, -8, -4], [8.0, 0, false, 14, 0]], 10.0)
+			await _toma(Vector3(-1.9, 1.65, 52.0), Vector3(-0.6, 1.6, 42.0), [[0.0, 0, false, -7, -3], [0.7, 0.9, false, -7, -4], [2.2, 1.0, true, -3, -3], [7.0, 0, false, -10, -4], [8.4, 0, false, 14, 3]], 10.0)
 	print("EVAN VIDEO OK")
 	get_tree().quit()
 
