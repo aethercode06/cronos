@@ -21,6 +21,10 @@ def todos(e, solo=None):
     for k, sx in (('camara', 1), ('camara_izq', -1)):
         ce = lambda p, sx=sx: une(caja((0, 0, 0), (.0685, .0165, .0335), .006), lambda p: cilindro(.0225, 0, .058, 1)(p-V([-.010*sx, 0, -.0067])))(p)
         if ok(k): R[k] = e.agarra(ce, (ej((-1, 0, 0), (0, 1, 0)), (.014, .012, -.084)), [('Middle', 3), ('Ring', 3), ('Pinky', 3), ('Thumb', 3), 'palma'], dict(Index=(18, 0, 62, 38), Middle=(16, 0, 78, 34), Ring=(18, 0, 78, 34), Pinky=(22, 0, 74, 34), Thumb=(20, 10, 0, 10, 20)), libre=(.02, .3), ver=k)
+    # la botella por el cuerpo (3,7 cm de radio), de pie: el pulgar por un lado y los dedos por el otro
+    if ok('botella'): R['botella'] = e.agarra(cilindro(.0378, -.13, .055), (rv(V([0, 0, 1.])*g2(-8))@V([[0, 0, -1.], [0, 1, 0], [1, 0, 0]]), (.004, .010, -.056)), F3+[('Index', 2), ('Middle', 2), ('Ring', 2), ('Pinky', 2), 'palma', ('Thumb', 3)], dict(Index=(36, -2, 42, 24), Middle=(40, 0, 44, 26), Ring=(42, 1, 44, 26), Pinky=(46, 3, 42, 24), Thumb=(24, 14, 0, 12, 18)), libre=(.02, .25), ver='botella')
+    # la caja de cerillas: de canto, entre el pulgar y los dedos
+    if ok('caja'): R['caja'] = e.agarra(caja((0, 0, 0), (.0275, .0055, .016)), (ej((-.35, .15, .9), (.9, .3, .3)), (-.012, .040, -.046)), [('Index', 3), ('Middle', 3), ('Thumb', 3)], dict(PINZA, Index=(40, 0, 46, 26), Middle=(46, 0, 48, 28), Thumb=(30, 10, 0, 8, 18)), libre=(.03, .5), ver='caja', cierra=False)
     # el puño cerrado sin nada (correr): los dedos alrededor de un hueco pequeño y el pulgar cruzado por delante
     if ok('puño'): R['puño'] = e.puño()
     # el pomo de una puerta
@@ -28,7 +32,7 @@ def todos(e, solo=None):
     return R
 def modelos():
     """archivo, escala, giro y sitio del modelo en los ejes de su forma"""
-    return {'cerilla': ('greywood/evan/cerilla.glb', 1., np.eye(3), (0, 0, 0)), 'linterna': ('zarek/objetos/linterna_retro.glb', .0090, rv(V([0, 1., 0])*g2(-90)), (0, 0, 0)), 'llave': ('greywood/objetos/o_llave_vieja.glb', 1., rv(V([0, 1., 0])*g2(90)), (-.0175, 0, .034)), 'campanilla': ('zarek/objetos/s_campanilla.glb', 1.15, np.eye(3), (0, 0, -.0545)), 'camara': ('greywood/objetos/o_camara.glb', 1., np.eye(3), (0, .017, -.0345))}
+    return {'cerilla': ('greywood/evan/cerilla.glb', 1., np.eye(3), (0, 0, 0)), 'linterna': ('zarek/objetos/linterna_retro.glb', .0090, rv(V([0, 1., 0])*g2(-90)), (0, 0, 0)), 'llave': ('greywood/objetos/o_llave_vieja.glb', 1., rv(V([0, 1., 0])*g2(90)), (-.0175, 0, .034)), 'campanilla': ('zarek/objetos/s_campanilla.glb', 1.15, np.eye(3), (0, 0, -.0545)), 'camara': ('greywood/objetos/o_camara.glb', 1., np.eye(3), (0, .017, -.0345)), 'botella': ('zarek/objetos/s_botella.glb', 1., np.eye(3), (0, 0, -.115)), 'caja': ('zarek/objetos/s_cerillas.glb', 1., rv(V([1., 0, 0])*g2(90)), (0, .0055, 0))}
 def pieza(k, bpy, H='/home/claude/cronos/engine/'):
     """el modelo de verdad en los ejes de su forma (metros); si no hay, la forma sola"""
     MO = modelos(); MO['camara_izq'] = MO['camara']

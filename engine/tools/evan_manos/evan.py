@@ -137,7 +137,10 @@ class Evan:
         """Rm, tm (F,…): giro (respecto al reposo) y sitio de la muñeca en el mundo; f = hacia dónde va el antebrazo (mundo). El codo y el hombro
         no se ven en primera persona: se ponen donde el antebrazo pida. giro = lo que la manga se tuerce hasta el puño. Devuelve cuánto dobla la muñeca"""
         F = len(L); Rm = np.broadcast_to(Rm, (F, 3, 3)); tm = np.broadcast_to(tm, (F, 3)); f = N(np.broadcast_to(V(f, float), (F, 3))); a, b, h = (s.b(lado+q) for q in ('Arm', 'ForeArm', 'Hand')); e1, e2 = s.H[b]-s.H[a], s.H[h]-s.H[b]; z = 1. if lado == 'Left' else -1.
-        y = N(np.einsum('fij,j->fi', Rm, e2)); D3 = entre(y, f)@Rm; tw = np.radians(np.broadcast_to(giro*z, (F,))); D2 = rot(f, -tw)@D3; bi = N(np.cross(e1, e2)); D1 = D2@rot(np.broadcast_to(bi, (F, 3)), np.radians(np.full(F, -35.))); nB = tm-np.einsum('fij,j->fi', D2, e2); A = nB-np.einsum('fij,j->fi', D1, e1)
+        y = N(np.einsum('fij,j->fi', Rm, e2)); D3 = entre(y, f)@Rm; tw = np.radians(np.broadcast_to(giro*z, (F,))); D2 = rot(f, -tw)@D3; bi = N(np.cross(e1, e2)); D1 = D2@rot(np.broadcast_to(bi, (F, 3)), np.radians(np.full(F, -35.))); nB = tm-np.einsum('fij,j->fi', D2, e2)
+        # el brazo va del codo hacia el hombro de verdad (si no, al estirarse se veía la boca de la manga)
+        v0 = np.einsum('fij,j->fi', D1, N(e1)); u = N(nB-s.ojo((.19*-z, -.27, .06))); an = np.arccos(np.clip((v0*u).sum(1), -1, 1)); k = np.minimum(1, np.radians(75)/np.maximum(an, 1e-4)); D1 = rot(np.cross(v0, u)+1e-9, an*k)@D1
+        A = nB-np.einsum('fij,j->fi', D1, e1)
         L[:, a] = np.eye(3); G, X = s.fk(L); s.hombro = getattr(s, 'hombro', {}); s.hombro[lado] = A-X[:, a]; t1, t2, me, mh = (s.b(lado+q) for q in ('ForeArmTwist1', 'ForeArmTwist2', 'ForeArmMedio', 'HandMedio'))
         s._pon(L, a, D1, G); G, _ = s.fk(L); s._pon(L, b, D2, G); s._pon(L, me, ort((D1+D2)/2), G); G, _ = s.fk(L); s._pon(L, t1, rot(f, tw*.45)@D2, G); s._pon(L, t2, rot(f, tw*.92)@D2, G); s._pon(L, h, Rm, G); s._pon(L, mh, ort((rot(f, tw*.92)@D2+Rm)/2), G)
         return np.degrees(np.arccos(np.clip((y*f).sum(1), -1, 1)))
