@@ -11,7 +11,7 @@ var TOMAS_ANDA := [
 	["CON LA MOTOSIERRA", "anda", "motosierra", 4.0, [-0.5, 3.5, 1.2, 42.0]],
 ]
 var TOMAS_ARREGLOS := [
-	["MOTOSIERRA, DE CERCA", "quieto", "motosierra", 4.0, [-0.5, 2.0, 1.25, 42.0]],
+	["MOTOSIERRA, DE CERCA", "quieto", "motosierra", 4.0, [-0.35, 2.4, 1.2, 42.0]],
 	["CAMINA CON LA MOTOSIERRA", "anda", "motosierra", 4.0, [-0.5, 3.0, 1.15, 42.0]],
 	["POR SU BRAZO IZQUIERDO", "anda", "motosierra", 4.0, [0.8, 2.7, 1.2, 42.0]],
 	["POR SU BRAZO DERECHO", "anda", "motosierra", 3.2, [-1.4, 2.7, 1.2, 42.0]],
