@@ -25,6 +25,24 @@ var TOMAS_ARREGLOS := [
 	["CORRE", "corre", "hacha", 2.6, [0.6, 3.5, 1.1, 42.0]],
 	["LE DAN", "dolor", "hacha", 2.2, [0.6, 3.4, 1.2, 42.0]],
 ]
+## Las de cazar: [título, animación, arma, segundos, cámara, escenario]. Cámara: [ángulo, distancia, alto, fov] o "pov" (los ojos de Evan)
+var TOMAS_CAZA := [
+	["TE DESCUBRE", "descubre", "hacha", 2.9, [0.25, 2.9, 1.45, 42.0], ""],
+	["ESCUCHA EN TU ESCONDITE", "escucha", "hacha", 5.9, [-1.8, 2.7, 1.5, 42.0, 0.3], "armario"],
+	["TE SACA (LO QUE VES TU)", "saca", "machete", 2.2, "pov", "armario"],
+	["TE SACA", "saca", "machete", 2.2, [-2.2, 3.4, 1.7, 44.0, 0.35], "armario"],
+	["MIRA DEBAJO DE LA CAMA", "agacha", "machete", 6.2, [-2.0, 3.5, 1.15, 44.0, 0.4], "cama"],
+	["MIRA DEBAJO DE LA CAMA (LO QUE VES TU)", "agacha", "machete", 5.0, "pov", "cama"],
+	["ABRE UNA PUERTA", "abre", "machete", 2.4, [-2.2, 3.5, 1.6, 44.0, 0.45], "puerta"],
+	["TIRA LA PUERTA: HOMBRO", "hombro", "hacha", 2.2, [-1.95, 3.6, 1.45, 44.0, 0.5], "puerta"],
+	["TIRA LA PUERTA: PATADA", "patada", "hacha", 2.2, [-1.95, 3.8, 1.4, 44.0, 0.6], "puerta"],
+	["TIRA LA PUERTA (LO QUE VES TU)", "patada", "hacha", 2.2, "pov", "puerta"],
+	["SUBE LA ESCALERA", "sube", "machete", 4.4, [-1.35, 3.6, 1.1, 42.0], "escalera"],
+	["SUBE CORRIENDO", "sube_corre", "hacha", 2.4, [-0.9, 4.0, 0.9, 42.0], "escalera"],
+	["BAJA LA ESCALERA", "baja", "machete", 4.4, [0.75, 3.7, 0.7, 42.0], "escalera"],
+	["TE ATRAPA", "atrapa", "machete", 3.4, [-0.6, 2.7, 1.5, 42.0], ""],
+	["TE ATRAPA (LO QUE VES TU)", "atrapa", "hacha", 3.6, "pov", ""],
+]
 var TOMAS := [
 	["QUIETO", "quieto", "machete", 5.4, [0.35, 3.4, 1.35, 40.0]],
 	["CAMINA", "anda", "machete", 4.0, [0.3, 3.3, 1.15, 42.0]],
@@ -77,6 +95,8 @@ func _ready() -> void:
 		TOMAS = TOMAS_ANDA
 	if OS.get_environment("DM_SOLO") == "arreglos":
 		TOMAS = TOMAS_ARREGLOS
+	if OS.get_environment("DM_SOLO") == "caza":
+		TOMAS = TOMAS_CAZA
 	var claro := OS.get_environment("DM_CLARO") != ""
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
@@ -93,8 +113,8 @@ func _ready() -> void:
 	var piso := _mat("res://greywood/texturas/pbr/Concrete047A", 0.4, Color(0.34, 0.3, 0.26))
 	_caja(Vector3(9, 0.2, 60), Vector3(0, -0.1, 10), piso)
 	for x in [-1.0, 1.0]:
-		_caja(Vector3(0.2, 4, 60), Vector3(x * 4.0, 2, 10), pared)
-	_caja(Vector3(9, 4, 0.2), Vector3(0, 2, -5), pared)
+		_caja(Vector3(0.2, 9, 60), Vector3(x * 4.0, 4.5, 10), pared)
+	_caja(Vector3(9, 9, 0.2), Vector3(0, 4.5, -5), pared)
 	d = GwDamianModelo.new()
 	add_child(d)
 	cam = Camera3D.new()
@@ -132,6 +152,7 @@ func _ready() -> void:
 		fotos.append([int(q.get_slice(":", 0)), float(q.get_slice(":", 1))])
 	if OS.get_environment("DM_FOTOS") != "":
 		RenderingServer.render_loop_enabled = false
+	toma = int(OS.get_environment("DM_DESDE")) - 1      # DM_DESDE=n empieza en esa toma
 	_pasa()
 
 func _pasa() -> void:
@@ -145,6 +166,7 @@ func _pasa() -> void:
 	lbl.text = q[0]
 	d.toma(q[2])
 	d.position = Vector3.ZERO
+	_monta(q[5] if q.size() > 5 else "", q[1])
 	d.muelles.reset()
 	d.anim.stop()
 	d.haz(q[1], 0.0)
@@ -162,16 +184,31 @@ func _process(dt: float) -> void:
 		return
 	var n := d.anim.current_animation
 	if n == "":      # las que no son bucle: otra vez
-		d.anim.play(d.anim.assigned_animation)
-		n = d.anim.assigned_animation
+		if q.size() > 5:
+			d.haz("quieto", 0.5)
+			n = "quieto"
+		else:
+			d.anim.play(d.anim.assigned_animation)
+			n = d.anim.assigned_animation
 	d.position.z += float(GwDamianModelo.PASO.get(n, 0.0)) * dt
-	var c: Array = q[4]
+	if GwDamianModelo.ESCALONES.has(n):
+		var e: Array = GwDamianModelo.ESCALONES[n]
+		d.position.z += e[0] * dt
+		d.position.y += e[1] * dt
+	if q.size() > 5:
+		_mueve_escenario(q)
+	var c: Array = q[4] if q[4] is Array else [0.0, 3.0, 1.3, 42.0]
 	var a := float(c[0]) + 0.10 * sin(t * 0.5)
 	cam.fov = c[3]
 	cam.position = d.position + Vector3(sin(a) * c[1], c[2], cos(a) * c[1])
-	cam.look_at(d.position + Vector3(0, 1.0, 0))
+	var mz := float(c[4]) if c.size() > 4 else 0.0
+	cam.position.z += mz
+	cam.look_at(d.position + Vector3(0, 1.0, mz))
+	foco.light_energy = 4.6
 	foco.position = cam.position + Vector3(0.5, 0.55, 0)
 	foco.look_at(d.position + Vector3(0, 1.05, 0))
+	if not q[4] is Array:
+		_pov(q[1])
 	var v := OS.get_environment("DM_VIDEO")
 	if v != "":      # sin parar el árbol: parado, la animación no avanza
 		ocupado = true
@@ -190,3 +227,116 @@ func _process(dt: float) -> void:
 			RenderingServer.render_loop_enabled = false
 			get_tree().paused = false
 			ocupado = false
+
+# ------------------------------------------------------------------------- escenario de las de cazar
+var _deco: Node3D
+var _hoja: Node3D
+var _negro: ColorRect
+var _peld := 0.0
+
+func _pieza(ruta: String, pos: Vector3, giro := 0.0) -> Node3D:
+	var n: Node3D = (load(ruta) as PackedScene).instantiate()
+	_deco.add_child(n)
+	n.position = pos
+	n.rotation.y = giro
+	return n
+
+func _bloque(tam: Vector3, p: Vector3, mt: Material) -> void:
+	var m := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = tam
+	m.mesh = b
+	m.material_override = mt
+	m.position = p
+	_deco.add_child(m)
+
+func _monta(que: String, an: String) -> void:
+	if _deco:
+		_deco.queue_free()
+	_deco = Node3D.new()
+	add_child(_deco)
+	_hoja = null
+	if _negro == null:
+		_negro = ColorRect.new()
+		_negro.color = Color.BLACK
+		_negro.set_anchors_preset(Control.PRESET_FULL_RECT)
+		lbl.get_parent().add_child(_negro)
+		lbl.get_parent().move_child(_negro, 0)
+	_negro.visible = false
+	var pared := _mat("res://greywood/texturas/pbr/PaintedPlaster006", 0.4, Color(0.4, 0.4, 0.37))
+	var mad := _mat("res://zarek/texturas/Wood066", 1.6, Color(0.24, 0.2, 0.17))
+	match que:
+		"armario":
+			_hoja = _pieza("res://zarek/kit/armario_escondite.glb", Vector3(0, 0, 1.125), PI)
+			for m: MeshInstance3D in _hoja.find_children("*", "MeshInstance3D", true, false):
+				m.material_override = mad
+		"cama":
+			_pieza("res://zarek/muebles/old_bed_frame.glb", Vector3(0, 0, 1.24), PI / 2)
+			_bloque(Vector3(1.86, 0.16, 0.86), Vector3(0, 0.50, 1.24), _mat("res://greywood/texturas/pbr/Carpet014", 0.5, Color(0.5, 0.46, 0.4)))
+		"puerta":
+			var z := {"abre": 0.60, "patada": 1.12, "hombro": 0.80}[an] as float
+			_hoja = _pieza("res://zarek/objetos/p_cuarterones.glb", Vector3(-0.80, 0, z + 0.09))
+			_bloque(Vector3(3.2, 4, 0.16), Vector3(-2.42, 2, z + 0.05), pared)
+			_bloque(Vector3(3.7, 4, 0.16), Vector3(2.13, 2, z + 0.05), pared)
+			_bloque(Vector3(1.12, 1.9, 0.16), Vector3(-0.27, 3.06, z + 0.05), pared)
+			for x in [-0.86, 0.32]:
+				_bloque(Vector3(0.12, 2.16, 0.22), Vector3(x, 1.08, z + 0.05), mad)
+			_bloque(Vector3(1.30, 0.12, 0.22), Vector3(-0.27, 2.17, z + 0.05), mad)
+		"escalera":
+			var e: Array = GwDamianModelo.ESCALONES[an]
+			d.position.y = 1.75 if an != "baja" else 3.0
+			for j in range(-7, 18):
+				var y := d.position.y + float(e[3]) + signf(float(e[1])) * 0.18 * j
+				if y < 0.02 or y > 5.2:
+					continue
+				var zz := -float(e[2]) + 0.28 * j
+				_bloque(Vector3(1.9, y, 0.28), Vector3(0, y / 2, zz + 0.14), mad)
+				_bloque(Vector3(1.9, 0.035, 0.30), Vector3(0, y - 0.0175, zz + 0.13), mad)
+				_bloque(Vector3(0.9, 0.004, 0.27), Vector3(0, y + 0.002, zz + 0.145), _mat("res://greywood/texturas/pbr/Carpet014", 0.5, Color(0.34, 0.12, 0.1)))
+
+func _mueve_escenario(q: Array) -> void:
+	if _hoja == null:
+		return
+	var a := 0.0
+	match q[1]:
+		"abre":
+			a = 15.0 * smoothstep(0.5, 0.98, t) + 62.0 * (1.0 - exp(-maxf(t - 0.95, 0.0) * 3.0))
+		"patada":
+			a = 88.0 * (1.0 - exp(-maxf(t - 0.50, 0.0) * 14.0)) - 7.0 * sin(clampf((t - 0.68) / 0.5, 0, 1) * PI)
+		"hombro":
+			var u := maxf(t - 0.56, 0.0)
+			a = 5.0 * exp(-u * 9.0) * absf(cos(u * 38.0)) if u > 0.0 else 0.0
+		"saca":
+			a = 16.0 * smoothstep(0.44, 0.56, t) + 92.0 * (1.0 - exp(-maxf(t - 0.55, 0.0) * 11.0))
+			(_hoja.find_child("puerta_izq", true, false) as Node3D).rotation.y = -deg_to_rad(a)
+			return
+		"escucha":
+			return
+	_hoja.rotation.y = -deg_to_rad(a)
+
+func _pov(an: String) -> void:
+	var tb := Vector3(sin(t * 7.1), sin(t * 9.3 + 1.0), 0) * 0.004
+	cam.fov = 62.0
+	match an:
+		"saca":
+			cam.position = Vector3(0.05, 1.46, 1.26) + tb
+			cam.look_at(Vector3(0.0, 1.50, 0.0))
+		"agacha":
+			cam.position = Vector3(0.10, 0.20, 1.38) + tb
+			cam.look_at(Vector3(-0.02, 0.33, 0.5))
+		"patada":
+			cam.position = Vector3(0.1, 1.55, 3.3) + tb + Vector3(0, 0, 0.5 * smoothstep(0.5, 1.4, t))
+			cam.look_at(Vector3(-0.2, 1.25, 0.0))
+		"atrapa":
+			var k := smoothstep(0.42, 1.2, t)
+			var g := smoothstep(2.66, 2.76, t)
+			var susto := exp(-maxf(t - 0.27, 0.0) * 9.0) * float(t > 0.27)
+			var cz := d.esqueleto.to_global(d.esqueleto.get_bone_global_pose(d.esqueleto.find_bone("mixamorig_Head") if d.esqueleto.find_bone("mixamorig_Head") >= 0 else d.esqueleto.find_bone("mixamorig:Head")).origin)
+			cam.position = Vector3(0, lerpf(1.58, 1.66, k), lerpf(1.18, 0.98, k)) + tb * (1.0 + 3.0 * k) + Vector3(0.10 * g, -0.16 * g, 0.14 * g + 0.05 * susto)
+			cam.look_at(Vector3(cz.x * 0.6, cz.y + lerpf(-0.02, 0.0, k), cz.z))
+			cam.rotate_object_local(Vector3.FORWARD, 0.5 * g + 0.05 * susto)
+			cam.fov = 66.0
+			_negro.visible = t > 2.80
+	foco.light_energy = 2.6
+	foco.position = cam.position + Vector3(0.16, 0.18, 0.05)
+	foco.look_at(d.position + Vector3(0, 0.4 if an == "agacha" else 1.45, 0))

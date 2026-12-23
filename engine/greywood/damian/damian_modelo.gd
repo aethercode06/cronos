@@ -4,9 +4,12 @@ extends Node3D
 ## Se hace con tools/damian_gw (hacer.sh). Mira a +Z.
 
 const RUTA := "res://greywood/damian/"
-const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre"]
+const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja"]
 ## Metros por segundo al natural de las que avanzan (los imprime animar.py)
 const PASO := {"anda": 0.98, "corre": 3.23, "sierra_anda": 0.98, "sierra_corre": 3.23}
+## Escaleras: metros por segundo en horizontal y en vertical (peldaños de 28 × 18 cm) y, al empezar el ciclo, dónde está el canto del peldaño
+## que pisa el pie izquierdo (hacia atrás de Damian) y su altura
+const ESCALONES := {"sube": [0.3818, 0.2455, -0.222, 0.105], "sube_corre": [1.5273, 0.9818, -0.252, 0.150], "baja": [0.42, -0.27, -0.162, -0.075]}
 const ARMAS := ["hacha", "machete", "motosierra"]
 ## Con la motosierra, cada movimiento tiene su versión a dos manos
 const CON_SIERRA := {"quieto": "sierra_quieto", "anda": "sierra_anda", "corre": "sierra_corre", "golpe": "sierra_corta", "golpe_2": "sierra_corta"}
