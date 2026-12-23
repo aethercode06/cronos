@@ -32,6 +32,7 @@ const BAJA_0 := 0.236
 const SALE := 0.85
 var viento := Vector3.ZERO
 var apoyo: GwMadreApoyo
+var falda: GwMadreFalda
 var _obj := {}
 var _val := {}
 var _rapidez := 4.0
@@ -66,6 +67,8 @@ func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
 		return
 	anim.speed_scale = v / float(PASO[n]) if v > 0.0 and PASO.has(n) else 1.0
 	if anim.current_animation != n:
+		if mezcla > 0.02 and anim.current_animation != "":
+			falda.empieza(maxf(mezcla, 0.25))
 		anim.play(n, mezcla)
 	apoyo.patas = n in PATAS
 	apoyo.peldanos = {}
@@ -157,6 +160,10 @@ func _fisica() -> void:
 	apoyo = GwMadreApoyo.new()
 	apoyo.name = "apoyo"
 	esqueleto.add_child(apoyo)
+	falda = GwMadreFalda.new()
+	falda.name = "falda"
+	falda.anim = anim
+	esqueleto.add_child(falda)
 	muelles = SpringBoneSimulator3D.new()
 	muelles.name = "muelles"
 	esqueleto.add_child(muelles)
