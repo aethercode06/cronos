@@ -48,6 +48,6 @@ for v in hu.data.vertices:
     w = {gn[g.group]: g.weight for g in v.groups}; m = sum(x for k, x in w.items() if 'Hand' in k); f = 0
     for s in ('Left', 'Right'):
         if w.get(s+'ForeArm', 0) > .3: f = max(f, float(tr(s, 'ForeArm', np.array(v.co)[None])[0]))
-    ver[v.index] = m > .02 or f > .78 or (v.co.z > 1.50 and math.hypot(v.co.x, v.co.y+.01) < (9 if v.co.z > 1.645 else .135 if v.co.z > 1.60 else .115) and abs(v.co.x) < .2)
+    ver[v.index] = m > .02 or f > .78 or (v.co.z > 1.50 and abs(v.co.x) < (9 if v.co.z > 1.645 else .10 if v.co.z > 1.60 else .085))
 bm = bmesh.new(); bm.from_mesh(hu.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not ver[v.index]], context='VERTS'); bm.to_mesh(hu.data); bm.free(); print('cuerpo', len(hu.data.polygons))
 bpy.ops.wm.save_as_mainfile(filepath=out); print('PESOS OK')
