@@ -6,7 +6,7 @@ extends Node3D
 const RUTA := "res://greywood/damian/"
 const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre"]
 ## Metros por segundo al natural de las que avanzan (los imprime animar.py)
-const PASO := {"anda": 0.94, "corre": 3.23, "sierra_anda": 0.94, "sierra_corre": 3.23}
+const PASO := {"anda": 0.98, "corre": 3.23, "sierra_anda": 0.98, "sierra_corre": 3.23}
 const ARMAS := ["hacha", "machete", "motosierra"]
 ## Con la motosierra, cada movimiento tiene su versión a dos manos
 const CON_SIERRA := {"quieto": "sierra_quieto", "anda": "sierra_anda", "corre": "sierra_corre", "golpe": "sierra_corta", "golpe_2": "sierra_corta"}

@@ -2,6 +2,14 @@ extends Node3D
 ## Las animaciones de Damian, una detrás de otra, con cada arma.
 ## DM_FOTOS=carpeta DM_T="toma:segundo,…" fotos sueltas · DM_VIDEO=carpeta un jpg por fotograma (con --fixed-fps 30) · DM_CLARO=1 más luz
 # título, animación, arma, segundos, cámara [ángulo, distancia, altura, fov], veces
+## DM_SOLO=anda solo el caminar, desde cuatro sitios
+var TOMAS_ANDA := [
+	["DE FRENTE", "anda", "machete", 5.0, [0.0, 3.6, 1.2, 40.0]],
+	["DE LADO", "anda", "machete", 6.0, [1.5, 3.4, 1.05, 42.0]],
+	["POR DETRAS", "anda", "machete", 4.0, [3.05, 3.5, 1.35, 40.0]],
+	["EN DIAGONAL", "anda", "hacha", 5.0, [0.65, 3.5, 1.2, 42.0]],
+	["CON LA MOTOSIERRA", "anda", "motosierra", 4.0, [-0.5, 3.5, 1.2, 42.0]],
+]
 var TOMAS := [
 	["QUIETO", "quieto", "machete", 5.4, [0.35, 3.4, 1.35, 40.0]],
 	["CAMINA", "anda", "machete", 4.0, [0.3, 3.3, 1.15, 42.0]],
@@ -50,6 +58,8 @@ func _caja(tam: Vector3, p: Vector3, mt: Material) -> void:
 	add_child(b)
 
 func _ready() -> void:
+	if OS.get_environment("DM_SOLO") == "anda":
+		TOMAS = TOMAS_ANDA
 	var claro := OS.get_environment("DM_CLARO") != ""
 	var we := WorldEnvironment.new()
 	var e := Environment.new()

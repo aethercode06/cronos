@@ -17,6 +17,9 @@ ce = np.array(ce)
 for _ in range(40): k = np.linalg.norm(fe[ok][:, None]-ce[None], axis=2).argmin(1); ce = np.array([fe[ok][k == q].mean(0) if (k == q).any() else ce[q] for q in range(NPE)])
 grup = np.full(len(GU), NPE); grup[ok] = k; PELO = {str(q): [tuple(en(GU[grup == q].mean(0), u)) for u in US] for q in range(NPE)}
 for q in range(int(cz.sum())): PELO[f'c{q}'] = [tuple(en(GU[np.where(cz)[0][q]], u)) for u in US]; grup[np.where(cz)[0][q]] = NPE+q
+# los costados del abrigo, pegados al cuerpo a la altura del codo: con el abrigo ancho los brazos no podían colgar y andaba con ellos abiertos
+for n in ('abrigo', 'delantal', 'tapa_der', 'tapa_izq'):
+    P = V(n); x = np.abs(P[:, 0]); z = P[:, 2]; mx = np.interp(z, (.50, .70, .85, 1.0, 1.2, 1.30, 1.40), (.26, .238, .222, .212, .212, .225, .30)); ini = .11; ti = np.interp(z, (.50, .70, .85, 1.0, 1.2, 1.30, 1.40), (.275, .275, .262, .256, .252, .250, .30)); k = np.clip((mx-ini)/(ti-ini), .3, 1); x2 = np.where(x > ini, ini+(x-ini)*k, x); P[:, 0] = np.sign(P[:, 0])*x2; O[n].data.vertices.foreach_set('co', P.astype(np.float32).ravel()); O[n].data.update()
 # --- faldón del abrigo y delantal
 PA, PD = V('abrigo'), V('delantal'); NF, ZF = 12, [1.05, .90, .76, .62, .49]; ND, ZD = 5, [1.02, .87, .73, .605]
 az = lambda P: np.arctan2(P[:, 0], -(P[:, 1]-YC)) % math.tau
