@@ -462,6 +462,7 @@ func _habitos(delta: float) -> void:
 			juego.elec.pulsar_interruptor(it)
 		return
 var t_reloj := 0.0
+var t_parado := 0.0
 
 func _poner(e: S) -> void:
 	# a media escalera no puede andar por el mapa de una planta: primero la termina
@@ -476,6 +477,7 @@ func _poner(e: S) -> void:
 	estado = e
 	t_estado = 0.0
 	_t_invest = 14.0
+	t_parado = 0.0
 	t_atasco = 0.0
 	_abre = {}
 	match e:
@@ -604,6 +606,7 @@ func _physics_process(delta: float) -> void:
 			elif _ir(objetivo, INVESTIGA_V if global_position.distance_to(objetivo) > 5.5 else ANDA * 1.12, delta) or t_estado > _t_invest:
 				_animar("buscar")
 				velocity = Vector3.ZERO
+				t_parado += delta
 				if llamado and planta == "0" and _llego(objetivo) and Vector2(objetivo.x - 9.9, objetivo.z - 7.5).length() < 1.6:
 					llamado = false
 					i_ruta = _punto_ruta_cercano()
@@ -613,7 +616,7 @@ func _physics_process(delta: float) -> void:
 					_poner(S.REVISA)
 				elif _oler(delta):
 					pass
-				elif t_estado > 5.0 and _llego(objetivo):
+				elif t_estado > 5.0 and _llego(objetivo) or vive and t_parado > 5.0:
 					_poner(S.VUELVE)
 				elif t_estado > _t_invest:
 					_poner(S.VUELVE)

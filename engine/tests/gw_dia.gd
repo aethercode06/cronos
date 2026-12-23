@@ -29,7 +29,7 @@ func _ready() -> void:
 			x.set_physics_process(false)
 	var dm: GwDamian = gw.damian
 	var ma: GwMadre = gw.madre
-	if not caza:
+	if not caza or OS.get_environment("DIA_CAZA") == "madre":
 		dm.set_meta("no_ve", true)
 	dm.vivir(0)
 	var dom: Array = {"arriba": GwMadre.ARRIBA, "abajo": GwMadre.ABAJO}.get(OS.get_environment("DIA_MADRE"), GwMadre.CUARTO_E)
@@ -49,7 +49,7 @@ func _ready() -> void:
 		dur = 420.0
 	var t := 0.0
 	var tm := 0.0
-	var sitios := [["0", -0.4, 5.0], ["0", -9.0, 5.2], ["0", 0.8, -3.0], ["0", 7.4, -3.4], ["0", 9.5, 0.4], ["1", 0.6, 5.0], ["1", -6.2, 6.0], ["1", 2.2, 0.5], ["2", -0.3, -2.0], ["-1", 1.0, -5.0], ["-1", 1.0, 5.0]]
+	var sitios := [["0", -0.4, 5.0], ["0", -9.0, 5.2], ["0", 0.8, -3.0], ["0", 7.4, -3.4], ["0", 9.5, 0.4], ["1", 0.6, 5.0], ["1", -6.2, 6.0], ["1", 2.2, 0.5], ["1", 0.6, 5.0], ["1", 2.2, -4.0], ["2", -0.3, -2.0], ["2", -6.0, -2.2], ["-1", 1.0, -5.0], ["-1", 1.0, 5.0]]
 	while t < dur:
 		await get_tree().physics_frame
 		var d := get_physics_process_delta_time()
