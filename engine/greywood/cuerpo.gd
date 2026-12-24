@@ -111,6 +111,8 @@ func tick(delta: float, escondido: bool) -> void:
 	mano.pegada = not hp.is_empty()
 	if mano.pegada:
 		pos = ojos.global_position.lerp(hp.position, 0.6)
+	if juego.telas and juego.telas.pegada > 0.0:
+		pos = pos.lerp(ojos.global_position + ojos.global_basis.z * 0.30, juego.telas.pegada)
 	flash_node.global_position = pos
 	# la mano no es una cámara: la luz va con un poco de retraso y un temblor muy leve (más al correr o con miedo)
 	var tiembla := 1.0 + _miedo * 2.5 + (1.5 if corre else 0.0)

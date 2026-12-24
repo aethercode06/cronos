@@ -620,6 +620,8 @@ func _poner(e: S) -> void:
 		_da_tregua.call_deferred()
 	match e:
 		S.PERSIGUE:
+			_recazas = _recazas + 1 if t_reloj - _ult_caza < 70.0 else 0
+			_ult_caza = t_reloj
 			_respiro = 35.0
 			_tras_caza = true
 			_descubre(era)
@@ -806,9 +808,18 @@ func _physics_process(delta: float) -> void:
 			elif prisa <= 1.0 and not escondido and _tras_por_escalera(pj, delta):
 				pass
 			elif t_sin_ver > (float(partida.d()["olvida"]) if partida else 3.5):
-				objetivo = visto
-				_revisado = false
-				_poner(S.INVESTIGA)
+				_ult_caza = t_reloj
+				# una persecución es una, no seis seguidas: si le has dado esquinazo otra vez, gruñe y se va a lo suyo
+				if vive and partida and prisa <= 1.0 and _recazas >= [0, 1, 2, 5][partida.dif]:
+					_t_sordo = maxf(_t_sordo, [12.0, 9.0, 6.0, 3.0][partida.dif])
+					ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), 2.0, 24.0, 0.8)
+					partida.consejo("se_va", "Ha perdido tu rastro y se va. Tienes un rato tranquilo: aprovéchalo.")
+					_poner(S.VUELVE)
+				else:
+					objetivo = visto
+					_revisado = false
+					_t_calma = maxf(_t_calma, [14.0, 8.0, 3.0, 0.0][partida.dif] if partida else 8.0)
+					_poner(S.INVESTIGA)
 			else:
 				_ir(visto, CORRE * prisa, delta)
 		S.GOLPE:
@@ -1275,6 +1286,8 @@ func oir(p: Vector3, fuerza: float) -> void:
 	objetivo = p
 	_revisado = false
 	_poner(S.INVESTIGA)
+var _recazas := 0              # veces que te ha vuelto a ver en la misma persecución
+var _ult_caza := -999.0
 var _atento := 0.0
 var _ult_ruido := -9.0
 var _t_escucha := 0.0

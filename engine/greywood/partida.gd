@@ -13,8 +13,8 @@ const CLAVE_CONSEJOS := "gw_consejos"
 const INICIO := Vector3(2.0, 0.1, 49.0)
 
 const DIF := [
-	{"n": "FÁCIL", "txt": "Más vendas, golpes más flojos y Damian te olvida antes.", "dano": 0.5, "capturas": 3, "ve": 0.65, "olvida": 2.2, "vendas": 0.42, "aire": 13.0, "revisa": 0.55, "madre": 0.8},
-	{"n": "NORMAL", "txt": "Como está pensado.", "dano": 0.8, "capturas": 2, "ve": 0.85, "olvida": 3.2, "vendas": 0.3, "aire": 11.0, "revisa": 0.85, "madre": 1.0},
+	{"n": "FÁCIL", "txt": "Más vendas, golpes más flojos y Damian te olvida antes.", "dano": 0.5, "capturas": 3, "ve": 0.6, "olvida": 1.8, "vendas": 0.42, "aire": 13.0, "revisa": 0.55, "madre": 0.8},
+	{"n": "NORMAL", "txt": "Como está pensado.", "dano": 0.8, "capturas": 2, "ve": 0.8, "olvida": 2.6, "vendas": 0.3, "aire": 11.0, "revisa": 0.85, "madre": 1.0},
 	{"n": "DIFÍCIL", "txt": "Pocas vendas. Damian insiste y solo te perdona una vez.", "dano": 1.3, "capturas": 1, "ve": 1.15, "olvida": 5.0, "vendas": 0.16, "aire": 8.0, "revisa": 1.35, "madre": 1.15},
 	{"n": "PESADILLA", "txt": "Casi sin vendas. Si caes, no hay segunda oportunidad.", "dano": 1.6, "capturas": 0, "ve": 1.3, "olvida": 6.5, "vendas": 0.08, "aire": 6.5, "revisa": 1.7, "madre": 1.3},
 ]

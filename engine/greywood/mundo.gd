@@ -301,7 +301,7 @@ func tubo(nombre: String, lv: String, nodos: Array, m_pared := "roca", m_suelo :
 	# los pasos estrechos, para las telarañas (GwTelas)
 	for i in range(2, an.size() - 2):
 		if float(an[i]["w"]) < 1.75 and String(an[i]["k"]) == "" and float(an[i]["h"]) > 1.8 and (estrechos.is_empty() or (estrechos[-1]["p"] as Vector3).distance_to(an[i]["c"]) > 9.0):
-			estrechos.append({"p": an[i]["c"], "d": (an[i + 1]["c"] as Vector3) - (an[i - 1]["c"] as Vector3), "w": an[i]["w"], "h": an[i]["h"]})
+			estrechos.append({"s": nombre, "p": an[i]["c"], "d": (an[i + 1]["c"] as Vector3) - (an[i - 1]["c"] as Vector3), "w": an[i]["w"], "h": an[i]["h"]})
 	var raiz := _raiz(nombre)
 	for m in st:
 		var s: SurfaceTool = st[m]

@@ -48,12 +48,12 @@ void vertex() {
 }
 void fragment() {
 	vec4 c = texture(dibujo, UV);
-	ALBEDO = c.rgb * 0.75;
+	ALBEDO = c.rgb * 0.34;
 	float hueco = smoothstep(rota * 0.40, rota * 0.40 + 0.05, r + (c.g - 0.5) * 0.12);
-	ALPHA = c.a * mix(1.0, hueco, step(0.001, rota)) * (1.0 - 0.35 * rota);
+	ALPHA = c.a * 0.62 * mix(1.0, hueco, step(0.001, rota)) * (1.0 - 0.35 * rota);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.05;
-	BACKLIGHT = vec3(0.12);
+	BACKLIGHT = vec3(0.03);
 }"""
 
 var juego: Node3D
@@ -61,6 +61,7 @@ var telas: Array = []       # {n, mat, c (centro), nor, tan, medio, y0, y1, tipo
 var webs: Array = []        # {n, mat, c, nor, w, rota}
 var _sh: Shader
 var _t := 0.0
+var pegada := 0.0          # 1 con una sábana en la cara (la linterna queda detrás de ella: la luz se retira con la mano)
 
 func construir(j: Node3D) -> void:
 	juego = j
@@ -72,6 +73,21 @@ func pon(nombre: String, malla: Mesh, tr: Transform3D, mat: Material, planta: No
 	if _sh == null:
 		var c := (mat as ShaderMaterial).shader.code
 		c = c.replace("void vertex() {", VERTICE + "\nvoid vertex() {" + DOBLA)
+		# la suciedad, pegada a la tela: ni se mueve al doblarse ni salta de un pliegue a otro (cada pliegue cogía otra cara del mundo y se veían arcos)
+		c = c.replace("pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;", "pm = w0;")
+		c = c.replace("vec2 q = an.y > 0.65 ? pm.xz : (an.x > an.z ? vec2(pm.z, pm.y) : vec2(pm.x, pm.y));", "vec2 q = vec2(dot(pm, normalize(cross(vec3(0.0, 1.0, 0.0), normal_t))) + dot(pm, normal_t) * 0.37, pm.y);")
+		# las manchas venían pintadas por vértices, lisas como un degradado: con borde irregular y vetas, manchas secas de verdad
+		c = c.replace("	vec4 orm = texture(t_orm, UV);", """	{
+		vec2 q0 = vec2(dot(pm, normalize(cross(vec3(0.0, 1.0, 0.0), normal_t))), pm.y);
+		float st = clamp((vc.r / max(vc.g, 0.01) - 1.2) * 0.9, 0.0, 1.0);
+		float nz = texture(ruido, q0 * 0.9).r * 0.5 + texture(ruido, q0 * vec2(3.1, 1.7) + 0.3).r * 0.5;
+		float se = smoothstep(0.42, 0.62, st * 0.95 + (nz - 0.5) * 1.1);
+		vec3 lim = vec3(max(vc.r, 0.10)) * vec3(0.95, 0.90, 0.78) * (0.8 + 0.4 * nz);
+		c = texture(t_color, UV).rgb * color.rgb * mix(lim, vec3(0.060, 0.015, 0.010) * (0.6 + 0.9 * nz), se * 0.92);
+	}
+	vec4 orm = texture(t_orm, UV);""")
+		c = c.replace("	SPECULAR = 0.4;", "	SPECULAR = 0.15;\n	BACKLIGHT = vec3(dot(c, vec3(0.33))) * 0.35;")
+		assert(c.contains("pm = w0;") and c.contains("dot(pm, normal_t)") and c.contains("BACKLIGHT"))
 		_sh = Shader.new()
 		_sh.code = c
 	var m := (mat as ShaderMaterial).duplicate() as ShaderMaterial
@@ -101,6 +117,8 @@ func telaranas(sitios: Array) -> void:
 	var sh := Shader.new()
 	sh.code = TELARANA
 	for q in sitios:
+		if String(q.get("s", "")) == "Túnel de Damian":      # por ahí pasa él todos los días
+			continue
 		var g := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
 		pm.orientation = PlaneMesh.FACE_Z
@@ -173,6 +191,7 @@ func _process(delta: float) -> void:
 	var cs := _cuerpos()
 	var yo: Vector3 = cs[0][0]
 	delta = minf(delta, 0.04)
+	var mia := false
 	for t in telas:
 		var c: Vector3 = t["c"]
 		if absf(c.y - yo.y) > 4.5 or Vector2(c.x - yo.x, c.z - yo.z).length() > 20.0:
@@ -201,6 +220,7 @@ func _process(delta: float) -> void:
 				if va > -float(q[2]) and va < 0.52:
 					meta = (va + float(q[2]) + 0.02) * s
 					toca = true
+					mia = mia or q == cs[0]
 					t["x"] = p
 				elif va >= 0.52:
 					t["lado"] = 0.0
@@ -236,6 +256,7 @@ func _process(delta: float) -> void:
 		m.set_shader_parameter("pendulo", pen)
 		if t["x"] is Vector3:
 			m.set_shader_parameter("cuerpo", t["x"])
+	pegada = move_toward(pegada, 1.0 if mia else 0.0, delta * 9.0)
 	for w in webs:
 		if w["yendo"]:
 			continue

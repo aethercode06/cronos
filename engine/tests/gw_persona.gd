@@ -19,10 +19,11 @@ func _ready() -> void:
 	_rng.seed = int(OS.get_environment("PE_SEMILLA")) if OS.get_environment("PE_SEMILLA") != "" else 3
 	super()
 
+var _ult_enc := -999.0
 func _m(k: String, v: float) -> void:
 	var f := "%02d" % int(re.fase)
 	if not medidas.has(f):
-		medidas[f] = {"t": 0.0, "persecuciones": 0.0, "capturas": 0.0, "golpes": 0.0, "escondites": 0.0, "cerca": 0.0, "tele": 0.0, "muertes": 0.0, "hundido": 0.0}
+		medidas[f] = {"t": 0.0, "persecuciones": 0.0, "capturas": 0.0, "golpes": 0.0, "escondites": 0.0, "cerca": 0.0, "tele": 0.0, "muertes": 0.0, "hundido": 0.0, "empujones": 0.0, "encuentros": 0.0, "junto": 0.0}
 	medidas[f][k] = float(medidas[f][k]) + v
 
 var atr = preload("res://tests/atraviesa.gd").new()
@@ -93,6 +94,10 @@ func _process(delta: float) -> void:
 	if OS.get_environment("PE_HASTA") != "" and pa.tiempo > float(OS.get_environment("PE_HASTA")):
 		get_tree().quit()
 	var pe: bool = dm.estado == GwDamian.S.PERSIGUE
+	if pe and pa.tiempo - _ult_enc > 60.0:
+		_m("encuentros", 1)
+	if pe:
+		_ult_enc = pa.tiempo
 	if pe and not _persig:
 		_m("persecuciones", 1)
 		print("PE   le persigue %.0f s, paso %d, a %.1f m, %s" % [pa.tiempo, re.fase, dm.global_position.distance_to(pl.global_position), gw.lbl_sala.text])
@@ -102,6 +107,8 @@ func _process(delta: float) -> void:
 		_m("empujones", 1)
 	if dm.visible and dm.global_position.distance_to(pl.global_position) < 12.0:
 		_m("cerca", delta)
+		if absf(dm.global_position.y - pl.global_position.y) < 2.2:
+			_m("junto", delta)
 	if pa.capturas > _cap:
 		_m("capturas", pa.capturas - _cap)
 		print("PE   ¡COGIDO! %.0f s, paso %d, %s" % [pa.tiempo, re.fase, gw.lbl_sala.text])

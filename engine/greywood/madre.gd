@@ -233,7 +233,12 @@ func _cita_tick(delta: float, esc: bool) -> bool:
 	if juego.damian.visible and (juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE, GwDamian.S.REVISA] or juego.damian.planta == lv and juego.damian.global_position.distance_to(pl.global_position) < 11.0):
 		_t_cita = 6.0
 		return false
-	_t_cita = _rng.randf_range(100.0, 160.0) / float(partida.d()["madre"])
+	# los dos sustos grandes no van pegados: si él acaba de perseguirle, ella espera; y al revés, él se queda en lo suyo
+	if juego.damian.t_reloj - juego.damian._ult_caza < 75.0:
+		_t_cita = 20.0
+		return false
+	juego.damian._da_tregua(0.45)
+	_t_cita = _rng.randf_range(190.0, 290.0) / float(partida.d()["madre"])
 	# la primera vez, solo la cara en el marco de una puerta
 	if int(_cuenta.get("asoma", 0)) == 0 and forzado == "":
 		suelta = true
