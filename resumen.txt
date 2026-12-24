@@ -1,0 +1,53 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1301 superficies con 322 materiales
+GREYWOOD interior: 1048 piezas · 482 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 55 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    3.0 la puerta se abre un palmo
+RE bien    8.6 y se cierra de golpe
+RE bien    8.6 solo una vez
+RE bien   15.7 se pone en la ventana ((-14.2, 4.4, 7.2))
+RE bien   21.6 te mira y se apaga la vela
+RE bien   24.8 se pone en la ventana ((-11.4, 4.4, 10.15))
+RE bien   30.7 te mira y se apaga la vela
+RE   asoma en (-9.0, 0.85, 5.0): caza ESCALERA · cita 2.0 · prox -0.0 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Salón · primera planta · busco false t 7.1 · dam (9.0, -2.57, 6.2)
+RE   asoma en (-9.0, 0.85, 5.0): caza ESCALERA · cita 67.3 · prox 10.0 · preso false · esc 0 · guarda false · gesto false · pantalla true · donde Salón · primera planta · busco false t 1.1 · dam (9.0, -2.57, 6.2)
+RE bien   45.1 asoma: nadie la ve llegar ((-13.9, 0.8, 7.6), Evan en (-9.0, 0.85, 5.0))
+RE bien   48.8 asoma: pasa
+RE bien   53.4 cama: nadie la ve llegar ((11.7, 4.4, 3.8), Evan en (8.9, 4.45, 3.4))
+RE bien   59.1 cama: pasa
+RE   techo en (-0.5, 0.85, 6.0): caza VAGA · cita 127.0 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Vestíbulo y escalera principal · primera planta · busco false t 2.5 · dam (7.625, -2.6, 5.625)
+RE   techo en (-0.5, 0.85, 6.0): caza VAGA · cita 113.9 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Vestíbulo y escalera principal · primera planta · busco false t 2.5 · dam (7.612604, -2.6, 5.627388)
+RE   techo en (-0.5, 0.85, 6.0): caza VAGA · cita 109.2 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Vestíbulo y escalera principal · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-0.5, 0.85, 6.0): caza VAGA · cita 136.9 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Vestíbulo y escalera principal · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-9.0, 0.85, 6.0): caza VAGA · cita 94.7 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Salón · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-9.0, 0.85, 6.0): caza VAGA · cita 118.6 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Salón · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-9.0, 0.85, 6.0): caza VAGA · cita 108.9 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Salón · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-9.0, 0.85, 6.0): caza VAGA · cita 140.9 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Salón · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-11.0, 0.85, -2.5): caza VAGA · cita 104.1 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Oficina del padre · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-11.0, 0.85, -2.5): caza VAGA · cita 95.2 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Oficina del padre · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-11.0, 0.85, -2.5): caza VAGA · cita 104.8 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Oficina del padre · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-11.0, 0.85, -2.5): caza VAGA · cita 105.3 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Oficina del padre · primera planta · busco false t 2.5 · dam (8.724483, -2.6, 6.042027)
+RE   techo en (-3.0, 4.45, 3.0): caza VAGA · cita 123.8 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Pasillo de la segunda planta · segunda planta · busco false t 2.5 · dam (4.356606, -2.6, 1.930722)
+RE   techo en (-3.0, 4.45, 3.0): caza VAGA · cita 104.5 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Pasillo de la segunda planta · segunda planta · busco false t 2.5 · dam (8.731941, -2.6, 6.044454)
+RE   techo en (-3.0, 4.45, 3.0): caza VAGA · cita 132.5 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Pasillo de la segunda planta · segunda planta · busco false t 2.5 · dam (8.731941, -2.6, 6.044454)
+RE   techo en (-3.0, 4.45, 3.0): caza VAGA · cita 120.6 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Pasillo de la segunda planta · segunda planta · busco false t 2.5 · dam (8.731941, -2.6, 6.044454)
+RE   techo en (9.0, 0.85, 7.0): caza VAGA · cita 127.9 · prox -2.5 · preso false · esc 0 · guarda false · gesto false · pantalla false · donde Comedor · primera planta · busco false t 2.5 · dam (8.731941, -2.6, 6.044454)
+RE bien  185.3 techo: nadie la ve llegar ((3.9, 0.8, 8.1), Evan en (9.0, 0.85, 7.0))
+RE bien  191.0 techo: pasa
+RE bien  195.6 espalda: nadie la ve llegar ((-5.5, 0.8, 7.4), Evan en (-0.5, 0.85, 6.0))
+RE bien  197.3 espalda: pasa
+RE bien  197.4 nada: nadie la ve llegar ((-10.7, 0.8, 3.0), Evan en (-0.5, 0.85, 6.0))
+RE bien  203.1 nada: pasa
+RELATO OK
+RE bien  195.6 espalda: nadie la ve llegar ((-5.5, 0.8, 7.4), Evan en (-0.5, 0.85, 6.0))
+RE bien  197.3 espalda: pasa
+RE bien  197.4 nada: nadie la ve llegar ((-10.7, 0.8, 3.0), Evan en (-0.5, 0.85, 6.0))
+RE bien  203.1 nada: pasa
+RELATO OK
