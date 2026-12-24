@@ -99,22 +99,20 @@ func _hoja(d: Dictionary, h: Dictionary, tipo: String) -> Dictionary:
 
 ## El escudo con su pomo y su bocallave (kit de Blender). d["pomos"] = por cada cara, [el pomo, el ojo de la cerradura] para la mano de Evan.
 func _pomo(d: Dictionary, hoja: Node3D, ancho: float, gro: float) -> void:
-	var e: Node3D = (load("res://zarek/kit/escudo_pomo.glb") as PackedScene).instantiate()
+	if _malla_escudo.is_empty():
+		_parte_escudo()
+	var e := Node3D.new()
 	hoja.add_child(e)
 	e.scale = Vector3(1, 1, 0.80 * gro / GROSOR)
 	e.position = Vector3(ancho - 0.085, 1.07, 0)
-	for m: MeshInstance3D in e.find_children("*", "MeshInstance3D", true, false):
+	for i in 2:
+		var m := MeshInstance3D.new()
+		m.mesh = _malla_escudo[i]
 		m.visibility_range_end = 9.0
-		for i in m.mesh.get_surface_count():
-			var negro := m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name.contains("negro")
-			var k := "pomo_negro" if negro else "pomo_laton"
-			if not _mats.has(k):
-				var mt := StandardMaterial3D.new()
-				mt.albedo_color = Color(0.01, 0.01, 0.01) if negro else Color(0.24, 0.19, 0.115)
-				mt.metallic = 0.0 if negro else 0.8
-				mt.roughness = 0.42
-				_mats[k] = mt
-			m.set_surface_override_material(i, _mats[k])
+		e.add_child(m)
+		if i == 1:                   # los dos pomos van en el mismo eje y giran juntos
+			m.position = POMO
+			d["pomo_n"] = m
 	var r := []
 	for lado in [1.0, -1.0]:
 		var par := []
@@ -125,6 +123,132 @@ func _pomo(d: Dictionary, hoja: Node3D, ancho: float, gro: float) -> void:
 			par.append(n)
 		r.append(par)
 	d["pomos"] = r
+
+## El modelo del escudo viene de una pieza: se separa el pomo (lo que sobresale de la chapa) para que gire.
+const POMO := Vector3(0, -0.10, 0)
+var _malla_escudo: Array = []
+func _parte_escudo() -> void:
+	var e: Node3D = (load("res://zarek/kit/escudo_pomo.glb") as PackedScene).instantiate()
+	var fijo := ArrayMesh.new()
+	var gira := ArrayMesh.new()
+	for m: MeshInstance3D in e.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var negro := m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name.contains("negro")
+			var mt := StandardMaterial3D.new()
+			mt.albedo_color = Color(0.01, 0.01, 0.01) if negro else Color(0.24, 0.19, 0.115)
+			mt.metallic = 0.0 if negro else 0.8
+			mt.roughness = 0.42
+			var ar := m.mesh.surface_get_arrays(i)
+			var vs: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+			var ns: PackedVector3Array = ar[Mesh.ARRAY_NORMAL]
+			var ix: PackedInt32Array = ar[Mesh.ARRAY_INDEX]
+			var st := [SurfaceTool.new(), SurfaceTool.new()]
+			var n := [0, 0]
+			for q in 2:
+				(st[q] as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
+			for t in ix.size() / 3:
+				var c := (vs[ix[t * 3]] + vs[ix[t * 3 + 1]] + vs[ix[t * 3 + 2]]) / 3.0
+				var es := 1 if absf(c.z) > 0.046 and Vector2(c.x, c.y - POMO.y).length() < 0.04 and not negro else 0
+				n[es] += 1
+				for j in 3:
+					(st[es] as SurfaceTool).set_normal(ns[ix[t * 3 + j]])
+					(st[es] as SurfaceTool).add_vertex(vs[ix[t * 3 + j]] - (POMO if es == 1 else Vector3.ZERO))
+			for q in 2:
+				if n[q] > 0:
+					(st[q] as SurfaceTool).commit(gira if q == 1 else fijo)
+					var k: ArrayMesh = gira if q == 1 else fijo
+					k.surface_set_material(k.get_surface_count() - 1, mt)
+	e.free()
+	_malla_escudo = [fijo, gira]
+
+## El pomo se mueve de verdad. «gira»: lo abre alguien; «prueba»: está cerrada y lo zarandean; «lento»: al otro lado, muy despacio.
+func pomo(d: Dictionary, modo := "gira", vel := 1.0) -> void:
+	if not d.has("pomo_n"):
+		return
+	var n: Node3D = d["pomo_n"]
+	if d.has("tw_pomo") and (d["tw_pomo"] as Tween).is_valid():
+		(d["tw_pomo"] as Tween).kill()
+	var tw := create_tween()
+	d["tw_pomo"] = tw
+	var pasos: Array = {
+		"gira": [[-0.66, 0.22], [-0.66, 0.30], [0.0, 0.24]],
+		"prueba": [[-0.45, 0.12], [-0.42, 0.08], [-0.47, 0.08], [-0.07, 0.08], [-0.49, 0.10], [-0.49, 0.22], [0.0, 0.14]],
+		"lento": [[-0.12, 0.5], [-0.10, 0.35], [-0.68, 1.3], [-0.68, 0.7], [0.0, 0.16]],
+	}.get(modo, [])
+	for q in pasos:
+		tw.tween_property(n, "rotation:z", float(q[0]), float(q[1]) / vel).set_trans(Tween.TRANS_SINE)
+
+## La hoja tiembla en su marco (un golpe, alguien que empuja) y de arriba cae polvo.
+func tiembla(d: Dictionary, k := 1.0, polvo := true) -> void:
+	for h in d["nodos"]:
+		if h.has("tw") and (h["tw"] as Tween).is_valid():
+			return
+		var piv: Node3D = h["piv"]
+		var base := Basis(Vector3.UP, float(h["ang"])) * (h["base"] as Basis)
+		var tw := create_tween()
+		h["tw"] = tw
+		var de := 0.0
+		for a in [0.034, -0.022, 0.017, -0.010, 0.006, 0.0]:
+			tw.tween_method(func(x: float): piv.basis = Basis(Vector3.UP, x) * base, de, float(a) * k, 0.045)
+			de = float(a) * k
+	if polvo and k > 0.5:
+		_polvo(d, k)
+	if d.has("pomo_n") and k > 0.5:
+		var n: Node3D = d["pomo_n"]
+		var tp := create_tween()
+		for a in [0.10, -0.08, 0.05, 0.0]:
+			tp.tween_property(n, "rotation:z", float(a) * k, 0.05)
+
+var _polvos: Array = []
+func _polvo(d: Dictionary, k: float) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var p := CPUParticles3D.new()
+	add_child(p)
+	var u := Vector3(float(d["u"][0]), 0, float(d["u"][1])).normalized()
+	p.global_transform = Transform3D(Basis(u, Vector3.UP, u.cross(Vector3.UP)), centro(d) + Vector3(0, float(d["alto"]) - 1.12, 0))
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(0.5, 0.01, 0.06)
+	p.one_shot = true
+	p.explosiveness = 0.8
+	p.amount = int(26 * k)
+	p.lifetime = 1.6
+	p.direction = Vector3(0, -1, 0)
+	p.spread = 25.0
+	p.initial_velocity_min = 0.1
+	p.initial_velocity_max = 0.5
+	p.gravity = Vector3(0, -1.9, 0)
+	p.scale_amount_min = 0.4
+	p.scale_amount_max = 1.3
+	var qm := QuadMesh.new()
+	qm.size = Vector2.ONE * 0.011
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.36, 0.33, 0.28)
+	m.roughness = 1.0
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.material = m
+	p.mesh = qm
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.emitting = true
+	get_tree().create_timer(2.4, false).timeout.connect(p.queue_free)
+
+## No cede: la mano de Evan va al pomo, lo prueba y la hoja se mueve en su marco.
+func _no_cede(d: Dictionary, db := -5.0, tono := 1.0) -> void:
+	var t := 0.0
+	if juego.get("evan") != null:
+		t = juego.evan.mano.prueba(d)
+	var c := centro(d)
+	if t <= 0.0:
+		ZarekSonido.en(self, "pomo_cerrado", c, db, 10.0, tono)
+		pomo(d, "prueba")
+		return
+	get_tree().create_timer(t, false).timeout.connect(func():
+		ZarekSonido.en(self, "pomo_cerrado", c, db, 10.0, tono)
+		pomo(d, "prueba"))
+	for q in [0.42, 0.60]:
+		get_tree().create_timer(t + q, false).timeout.connect(func():
+			if not d["abierta"]:
+				tiembla(d, 0.35, false))
 
 func _modelo(padre: Node3D, tipo: String, ancho: float, alto: float, gro: float, d: Dictionary) -> void:
 	var info: Dictionary = HOJAS[tipo]
@@ -257,7 +381,7 @@ func sala_jugador(d: Dictionary, p: Vector3) -> String:
 func usar(obj: Dictionary, quien: Vector3) -> void:
 	var d: Dictionary = obj["d"]
 	if d.get("sellada", false):
-		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.6)
+		_no_cede(d, -4.0, 0.6)
 		juego.aviso("La losa no se mueve. No va a dejarme salir.")
 		return
 	if d.get("cadena", false):
@@ -270,17 +394,17 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 			d["libre"] = true
 			ZarekSonido.en(self, "llaves", centro(d), -6.0, 10.0)
 		else:
-			ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)
+			_no_cede(d)
 			juego.aviso(String(d.get("por", "Cerrada con llave. El hombre lleva un manojo colgado del cinto.")))
 			if juego.get("partida") != null:
 				juego.partida.relato.puerta_cerrada(String(d["id"]))
 			return
 	if d.get("atrancada", false):
-		ZarekSonido.en(self, "pomo_cerrado", centro(d), -2.0, 12.0, 0.7)
+		_no_cede(d, -2.0, 0.7)
 		juego.aviso(String(d.get("por", "No cede. Algo la sujeta desde el otro lado.")))
 		return
 	if d.has("bloqueo"):
-		ZarekSonido.en(self, "pomo_cerrado", centro(d), -4.0, 10.0, 0.9)
+		_no_cede(d, -4.0, 0.9)
 		juego.aviso("Está bloqueada con un mueble.")
 		return
 	var con_llave := false
@@ -299,7 +423,7 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 					return
 				ok = false
 			if not ok:
-				ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)
+				_no_cede(d)
 				juego.aviso(String(c.get("texto", "Está cerrada.")))
 				return
 			d["libre"] = true
@@ -319,10 +443,12 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 	abrir(d, not d["abierta"], quien, espera)
 	# Damian oye las puertas
 	if juego.get("damian") != null:
-		juego.damian.oir(centro(d), 10.0)
+		var pl: AetherPlayerFP = juego.player
+		juego.damian.oir(centro(d), 2.0 if pl.crouching else (10.0 if pl.running else 7.0))
 
 ## `espera`: segundos hasta que la mano la mueve.
-func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0) -> void:
+## `golpe`: de una patada: va de golpe, da en el tope y rebota.
+func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0, golpe := false) -> void:
 	var ang := 0.0
 	if si:
 		# hacia el lado contrario de quien abre
@@ -340,7 +466,7 @@ func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0) -> void
 	d["abierta"] = si
 	var secreta := String(d["k"]) == "secreta"
 	var blind := String(d["k"]) == "blindada"
-	var suena := func(): ZarekSonido.en(self, ("tablon" if secreta else ("puerta_crujido" if si else "puerta_cerrar")), centro(d), -4.0 if blind else -8.0, 14.0, 0.7 if blind or secreta else 1.0)
+	var suena := func(): ZarekSonido.en(self, ("tablon" if secreta else ("puerta_crujido" if si else "puerta_cerrar")), centro(d), -4.0 if blind else (-17.0 if quien != Vector3.INF and juego.player.crouching and juego.player.global_position.distance_to(quien) < 0.5 else -8.0), 14.0, 0.7 if blind or secreta else 1.0)
 	if espera > 0.0:
 		get_tree().create_timer(espera, false).timeout.connect(suena)
 	else:
@@ -364,7 +490,17 @@ func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0) -> void
 		h["tw"] = tw
 		if espera > 0.0:
 			tw.tween_interval(espera)
-		tw.tween_method(func(a: float): piv.basis = Basis(Vector3.UP, a) * base, desde, hasta, 1.3 if secreta else (0.9 if blind else 0.6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		var pon := func(a: float): piv.basis = Basis(Vector3.UP, a) * base
+		if golpe and si:
+			var s2 := signf(hasta)
+			tw.tween_method(pon, desde, hasta + 0.10 * s2, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tw.tween_method(pon, hasta + 0.10 * s2, hasta - 0.30 * s2, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			tw.tween_method(pon, hasta - 0.30 * s2, hasta, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			continue
+		tw.tween_method(pon, desde, hasta, 1.3 if secreta else (0.9 if blind else 0.6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	if golpe and si:
+		_polvo(d, 1.3)
 
 func _quitar_candado(d: Dictionary) -> void:
 	var n: Node3D = d["candado_n"]

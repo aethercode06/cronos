@@ -254,7 +254,7 @@ def cocina():
     pared("cacerolas", L, 8.0, -5.55, -1, 0, 2.05); pared("cacerolas", L, 9.4 + 1.5, -3, 0, 1, 2.0)
 def lavadero():
     L = "0"
-    for z, r in ((-13.3, 0), (-12.0, PI), (-10.7, 0)): pon("tendedero", L, 9.0, z, r, 3.2, [1.98, 1, 1], False, False)
+    for z, r in ((-13.3, 0), (-12.0, PI), (-10.7, 0)): pon("tendedero", L, 9.0, z, r, 2.22, [1.98, 1, 1], False, False)
 def sotano():
     L = "-1"
     for x, z in ((8.2, 8.62), (9.0, 8.6)): pass

@@ -25,6 +25,7 @@ var _pide_chorro := 0.0
 var _k_chorro := 0.0
 var _caido := 0.0
 var _t := 0.0
+var gestos: GwGestos                 # lo que hace por su cuenta: temblar, apoyarse, limpiarse la cara…
 var _atado := {}                     # la silla del taller
 var _luego: Array = []               # [segundos que faltan, Callable]
 var _oculto: Node3D                  # el cepo de verdad, escondido hasta que lo deja en el suelo
@@ -35,6 +36,10 @@ func construir(j: Node) -> void:
 	juego.player.camera.add_child(ev)
 	raiz = ev
 	ev.evento.connect(_evento)
+	gestos = GwGestos.new()
+	gestos.name = "Gestos"
+	add_child(gestos)
+	gestos.construir(juego, self)
 	_haz_llama()
 
 func activas() -> bool:
@@ -42,7 +47,7 @@ func activas() -> bool:
 
 ## Sin linterna las manos no se ven, salvo mientras hacen algo o están atadas.
 func ocupadas() -> bool:
-	return gesticula or not _atado.is_empty() or ev.gesto.has("Right") or _cer == 1
+	return gesticula or gestos.apoyado or not _atado.is_empty() or ev.gesto.has("Right") or _cer == 1
 
 ## Un modelo suelto, preparado para ir en la mano (lo que se pone en el suelo).
 func pieza_de(n: Node3D, derecho := false) -> Node3D:
@@ -220,13 +225,27 @@ func puerta(d: Dictionary, abrir: bool, llave: bool) -> float:
 		despues(1.36, func():
 			if raiz.visible:
 				ev._lleva("Right", "")
+				_en_puerta = d
 				ev.haz("abre", 0.15, 1.6, q[0])
 				_ve_a("abre", (q[0] as Node3D).global_position, 1.6))
 		return 1.36 + 0.45
 	var vel := 1.6
+	_en_puerta = d
 	ev.haz("abre", 0.12, vel, q[0])
 	_ve_a("abre", (q[0] as Node3D).global_position, vel)
 	return 0.45
+
+var _en_puerta := {}
+## Una puerta que no se abre: la mano prueba el pomo. Devuelve cuánto tarda en llegar (0 = no va).
+func prueba(d: Dictionary) -> float:
+	if not activas() or _prisa() or not d.has("pomos") or ev.gesto.get("Right", "") == "prueba":
+		return 0.0
+	ev.gesto.erase("Right")
+	var q: Array = d["pomos"][0 if _lado(d) > 0.0 else 1]
+	var vel := 1.25
+	ev.haz("prueba", 0.12, vel, q[0])
+	_ve_a("prueba", (q[0] as Node3D).global_position, vel)
+	return 0.48 / vel
 
 func _lado(d: Dictionary) -> float:
 	var h: Dictionary = d["nodos"][0]
@@ -373,13 +392,29 @@ func campanilla() -> float:
 	ev.haz("campanilla", 0.12, 1.35)
 	return 0.41 / 1.35
 
+## Se lo quita de encima con los dos brazos. Devuelve cuánto tarda en darle.
+func empellon() -> float:
+	if gesticula or not _atado.is_empty():
+		return 0.0
+	suelta()
+	ev.haz("empellon", 0.06, 1.0)
+	if not juego.flash.visible:
+		ev._lleva("Left", "")
+	return 0.24
+
 ## Un golpe: las manos saltan y tardan en volver a su sitio.
 func golpeada() -> void:
 	ev._vgiro += Vector2(randf_range(-1.6, 1.6), -1.9)
 	ev._giro += Vector2(randf_range(-0.05, 0.05), -0.05)
 
 func _evento(n: String) -> void:
+	if gestos:
+		gestos.evento(n)
 	match n:
+		"pomo":
+			if not _en_puerta.is_empty() and juego.puertas:
+				juego.puertas.pomo(_en_puerta, "gira", 1.5)
+			_en_puerta = {}
 		"raspa":
 			ZarekSonido.en(juego, "cerilla", juego.player.camera.global_position + Vector3(0, -0.3, 0), -4.0, 8.0)
 		"prende":
@@ -434,8 +469,10 @@ func tick(delta: float) -> void:
 	var pl: AetherPlayerFP = juego.player
 	_acerca_tick(delta, pl)
 	_cerilla_tick(delta)
+	gestos.tick(delta)
 	ev.exposicion = juego.env.tonemap_exposure if juego.env else 1.35
 	ev.guardada = not juego.flash.visible and not gesticula
+	ev.oculta_izq = gestos.tapando
 	ev.tick(delta, pl)
 	var q := 1.0 if ev._que.get("Left", "") == "linterna" else 0.0
 	linterna = move_toward(linterna, q, delta * 7.0)

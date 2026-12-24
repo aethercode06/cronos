@@ -247,7 +247,76 @@ def todas(e, AG):
             b = con('soga', (.085*s_, -.105, -.43), (-s_, .02, .0), lado=l, f=(.28, .50, -.82), dorso=(-.1, .95, .3), tope=58)
             mueve(e, L, l, b, n, d=(.0007*q[0], .0009*q[1], .0009*q[2]), g=(.5*q[3], .3*q[0], .3*q[1]), muñeca=(.6*q[2], .4*q[0], .5*q[3])); e.dedos(L, l, np.tile(x, (n, 1))*(1.02+.02*q[2])[:, None])
         return L, [], dict(lazo=1, manos=['Left', 'Right'])
-    T_ = dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta, m_puno=m_puno, m_tira=m_tira, m_palma=m_palma, m_pinza=m_pinza, m_sierra=m_sierra, m_ciz=m_ciz, venda=venda, come=come, bebe=bebe, lanza=lanza, protege=protege, sujeta=sujeta)
+    # ================================================================= los gestos pequeños: lo que hace que las manos sean de alguien
+    def gira_(b, p=0., y=0., r=0., c=None):      # la misma postura girada alrededor de lo que lleva (o de c)
+        Q = giro(p, y, r); c = b[1] if c is None else c; return Q@b[0], c+Q@(b[1]-c), Q@b[2], c+Q@(b[3]-c), N(b[4]+.3*(Q@b[4]-b[4]))
+    pla = ang(dict(Index=(2, -7, 12, 7), Middle=(3, -1, 13, 8), Ring=(5, 5, 15, 9), Pinky=(8, 11, 17, 10), Thumb=(-4, -14, 0, 5, 8)))      # la palma abierta, sin tensión
+    def palmada():      # la linterna falla: se la acerca y le da tres golpes con la palma, el último más fuerte
+        n = 57; L = e.reposo(n); a = corre_(gira_(LI, 4, 10, -8), (.075, .012, .050)); g = lambda s: corre_(gira_(a, 0, 2.5*s, 3*s), (-.012*s, -.002*s, 0))
+        camino(e, L, 'Left', [(0, LI, xl), (.30, a, xl), (.385, a, xl), (.42, g(1.), xl), (.56, a, xl), (.625, a, xl), (.66, g(1.1), xl), (.86, a, xl), (.915, a, xl), (.95, g(1.9), xl), (1.12, a, xl), (1.36, corre_(a, (.0, .004, 0)), xl), (1.88, LI, xl)], n)
+        to = manoz('Right', (-.004, -.122, -.352), (-.42, .40, -.81), (.80, .55, -.15), (-.50, .52, -.69)); le = lambda k: corre_(gira_(to, 0, -9*k, -20*k), (.070*k, .030*k, .012*k))
+        camino(e, L, 'Right', [(0, FU, fl), (.30, le(1.), pla), (.40, to, pla), (.52, le(.75), pla), (.64, to, pla), (.80, le(1.45), pla), (.93, corre_(to, (-.004, 0, 0)), pla), (1.10, le(.9), pla), (1.62, FU, fl), (1.9, FU, fl)], n)
+        return L, [], dict(manos=['Left', 'Right'], lleva={'Left': 'linterna'}, eventos=[[.40, '', 'palmada'], [.64, '', 'palmada'], [.93, '', 'palmada3']])
+    def boca():      # aguanta la respiración con la mano en la boca: solo se ven los dedos y los nudillos, abajo
+        n = 120; L = e.reposo(n); q = [onda(n, [(1, .5), (2, .4), (7, .25), (15, .2), (23, .12)], k) for k in (101, 102, 103)]
+        b = manoz('Right', (.098, -.098, -.168), (-.95, .26, -.16), (.05, .35, -.94), (-.52, .80, .30))
+        mueve(e, L, 'Right', b, n, d=(.0009*q[0], .0013*q[1], .0008*q[2]), g=(.4*q[1], .3*q[0], .3*q[2]), muñeca=(.5*q[2], .4*q[0], .5*q[1])); e.dedos(L, 'Right', np.tile(ang(dict(Index=(20, -2, 20, 10), Middle=(22, 0, 21, 11), Ring=(24, 2, 23, 12), Pinky=(27, 5, 24, 12), Thumb=(0, 6, 0, 10, 14))), (n, 1))); return L, [], dict(lazo=1, manos=['Right'])
+    def aparta():      # una rama o una telaraña: el antebrazo entra por la izquierda y la barre con el dorso hacia la derecha
+        n = 42; L = e.reposo(n); a = manoz('Right', (-.085, -.092, -.285), (-.42, .84, -.34), (.45, .30, -.84), (-.66, .58, -.48)); m = manoz('Right', (.070, -.062, -.350), (-.10, .93, -.34), (.80, .20, -.56), (-.28, .68, -.68)); b = manoz('Right', (.215, -.080, -.390), (.24, .90, -.36), (.92, -.10, .37), (.10, .72, -.69))
+        camino(e, L, 'Right', [(0, FU, fl), (.30, a, pla), (.36, a, pla), (.56, m, pla), (.76, b, pla*1.15), (.88, corre_(b, (.02, -.03, .02)), pla*1.2), (1.32, FU, fl), (1.4, FU, fl)], n)
+        return L, [], dict(manos=['Right'], eventos=[[.40, '', 'aparta']])
+    def seca():      # el agua de los ojos: la mano pasa por la frente, de izquierda a derecha, y se la sacude
+        n = 45; L = e.reposo(n); de = lambda x, y, z, i=.24: manoz('Right', (x, y, z), (-.95, i, -.10), (.04, .28, -.96), (-.62, .72, .30)); xs = ang(dict(Index=(12, -2, 16, 8), Middle=(13, 0, 16, 8), Ring=(14, 2, 18, 9), Pinky=(17, 4, 19, 10), Thumb=(2, 2, 0, 8, 10)))
+        s = manoz('Right', (.225, -.120, -.330), (.10, .20, -.97), (.55, .82, .10), (-.05, .45, -.89))
+        camino(e, L, 'Right', [(0, FU, fl), (.32, de(.040, -.055, -.150), xs), (.38, de(.045, -.040, -.145), xs), (.62, de(.190, -.028, -.160, .30), xs), (.78, corre_(s, (-.01, .05, .05)), xs), (.88, s, ab), (1.0, corre_(s, (.0, .012, 0)), fl), (1.42, FU, fl), (1.5, FU, fl)], n)
+        return L, [], dict(manos=['Right'], eventos=[[.40, '', 'seca'], [.88, '', 'sacude']])
+    def mira_mano():      # se ha tocado la herida: sube la mano, ve la sangre, la gira, frota los dedos y la cierra
+        n = 102; L = e.reposo(n); t = np.arange(n)/30.; p1 = manoz('Right', (.062, -.128, -.285), (-.34, .52, -.78), (.12, -.78, -.61), (-.42, .50, -.76)); p2 = manoz('Right', (.070, -.112, -.300), (-.30, .72, -.62), (.55, .52, .65), (-.40, .55, -.73)); he = manoz('Right', (.10, -.36, -.13), (-.80, .1, -.5), (.45, .1, -.88), (-.60, .35, .30))
+        ce = ang(dict(Index=(26, 0, 44, 24), Middle=(30, 0, 46, 26), Ring=(33, 0, 48, 27), Pinky=(36, 2, 48, 26), Thumb=(30, -4, 10, 30, 40))); ro = ang(dict(Index=(30, 0, 34, 18), Middle=(26, 0, 32, 18), Ring=(20, 2, 26, 15), Pinky=(18, 5, 24, 14), Thumb=(22, 0, 4, 20, 22)))
+        camino(e, L, 'Right', [(0, FU, fl), (.34, he, pla), (.55, he, pla), (1.05, p1, pla*1.2), (1.35, corre_(p1, (0, .003, .004)), pla*.9), (1.55, p1, ro), (1.68, p1, ro*.85+pla*.15), (1.80, p1, ro), (1.98, p1, pla), (2.30, p2, pla*1.3), (2.55, p2, pla*1.2), (2.80, corre_(p2, (.004, -.004, 0)), AG['puño'].x*.9), (3.30, FU, fl), (3.4, FU, fl)], n)
+        return L, [], dict(manos=['Right'], eventos=[[.50, '', 'herida'], [1.0, '', 've_sangre']])
+    def apoya():      # la palma en la pared o en el marco: el peso del cuerpo encima. El juego la lleva a su sitio y la gira hacia la pared
+        n = 120; L = e.reposo(n); r = .5-.5*np.cos(TAU*np.arange(n)/n); q = [onda(n, [(1, .6), (2, .4), (5, .2)], k) for k in (111, 112, 113)]; b = dcha((.170, -.075, -.470), (-.12, .985, -.10), (.10, .10, .99), (-.10, .58, -.81)); x = ang(dict(Index=(-3, -7, 9, 5), Middle=(-4, 0, 9, 5), Ring=(-3, 7, 10, 6), Pinky=(0, 14, 12, 7), Thumb=(-10, -24, 0, 2, 4)))
+        mueve(e, L, 'Right', b, n, d=(0, 0, 0), g=(.5*r, .2*q[0], .2*q[1])); xx = np.tile(x, (n, 1))+.7*np.stack([np.roll(q[2], j*4) for j in range(len(x))], 1); e.dedos(L, 'Right', xx); return L, [], dict(lazo=1, manos=['Right'], palma=dict(p=[.147, .093, -.538], n=[-.035, .105, -.994]))
+    def tropieza():      # el pie se engancha: las manos por delante, al suelo (el puño de la linterna y la palma), y arriba. La vista baja 50°
+        n = 57; L = e.reposo(n); lh = lin(p=(-.165, -.150, -.555), d=(.22, .74, -.64), f=(.28, .10, -.95)); sa = corre_(gira_(LI, 14, 0, 0), (.010, .060, -.050)); xx = ang(dict(Index=(-6, -8, 10, 6), Middle=(-6, 0, 10, 6), Ring=(-5, 7, 11, 7), Pinky=(-2, 14, 13, 8), Thumb=(-10, -26, 0, 2, 5)))
+        camino(e, L, 'Left', [(0, LI, xl), (.16, sa, xl), (.44, lh, xl), (.52, corre_(lh, (0, .010, .018)), xl), (.86, lh, xl), (1.10, corre_(lh, (0, .02, .05)), xl), (1.80, LI, xl), (1.9, LI, xl)], n)
+        g = dcha((.180, -.205, -.525), (-.14, .76, -.64), (.04, .64, .77), (-.12, .16, -.98)); s2 = dcha((.200, -.050, -.440), (-.10, .90, -.42), (.10, .42, .90), (-.16, .56, -.81))
+        camino(e, L, 'Right', [(0, FU, fl), (.20, s2, xx), (.42, g, xx), (.52, corre_(g, (0, .008, .014)), xx*1.1), (.90, g, xx), (1.10, corre_(g, (.0, .03, .05)), pla), (1.60, FU, fl), (1.9, FU, fl)], n)
+        return L, [], dict(manos=['Left', 'Right'], lleva={'Left': 'linterna'}, eventos=[[.43, '', 'suelo'], [1.02, '', 'arriba']], mira=-50)
+    def prueba():      # una puerta que no cede: al pomo, lo gira a un lado y a otro, tira tres veces y suelta
+        n = 54; L = e.reposo(n); g = con('pomo', (.085, -.115, -.56), (0, 0, 1.), f=(.30, .62, -.70), dorso=(-.1, .3, 1.), tope=50, wd=5); x = AG['pomo'].x; c = g[1]
+        def tu(a, dz=0.): Q = giro(0, 0, -a); return corre_((g[0], c, Q@g[2], c+Q@(g[3]-c), N(g[4]+.25*(Q@g[4]-g[4]))), (0, 0, dz))
+        camino(e, L, 'Right', [FUE, (.24, corre_(g, (.020, -.012, .085)), abre_dedos('pomo', .75, 0)), (.40, corre_(g, (0, 0, .010)), abre_dedos('pomo', .35, 0)), (.48, g, x), (.60, tu(26), x), (.68, tu(24, -.006), x), (.76, tu(27, .010), x), (.84, tu(4), x), (.94, tu(28, -.006), x), (1.02, tu(28, .012), x), (1.10, tu(28, -.008), x), (1.18, tu(28, .010), x), (1.30, tu(0), x), (1.40, corre_(g, (.010, -.01, .050)), abre_dedos('pomo', .6, 0)), (1.75, FU, fl), (1.8, FU, fl)], n)
+        return L, [], dict(manos=['Right'], eventos=[[.50, '', 'pomo_no']], alcance=[.085, -.115, -.56, .48, 1.30])
+    # ================================================================= sin linterna en la mano: las dos delante, tanteando en lo oscuro
+    li_ = ang(dict(Index=(9, -5, 20, 11), Middle=(13, 0, 23, 13), Ring=(17, 3, 25, 14), Pinky=(21, 7, 25, 14), Thumb=(4, -12, 0, 10, 14)))
+    def TI(l): return manoz(l, (.158, -.134, -.375), (-.24, .30, -.92), (.42, .84, .30), (-.26, .42, -.87)) if l == 'Right' else manoz(l, (.168, -.150, -.345), (-.36, .34, -.87), (.50, .80, .30), (-.30, .46, -.84))
+    def t_quieto():
+        n = 240; t = np.arange(n)/n; L = e.reposo(n); r = .5-.5*np.cos(TAU*2*t)
+        for l, k, z_ in (('Left', 120, -1.), ('Right', 130, 1.)):
+            q = [onda(n, [(1, .7), (2, .4), (5, .2), (11, .08)], k+j) for j in range(5)]; tan = pulso(n, 5.4 if l == 'Right' else 2.4, .75)      # de vez en cuando una se adelanta a tocar el aire
+            mueve(e, L, l, TI(l), n, d=(.006*q[0]-.012*z_*tan, .006*r+.004*q[1]+.012*tan, .006*q[2]-.055*tan), g=(1.2*r+1.2*q[1]+2*tan, 1.6*q[0], 1.5*q[3]), muñeca=(1.6*q[2]+5*tan, 1.6*q[4], 1.8*q[0])); x = np.tile(li_, (n, 1)); x[:, :16] *= (1-.38*tan-.06*q[3])[:, None]; e.dedos(L, l, x)
+        return L, [], dict(lazo=1, manos=['Left', 'Right'], lleva={'Left': '', 'Right': ''})
+    def t_anda():
+        n = 60; a, g, f = paso(n); g = (g+np.roll(g, 1)+np.roll(g, 2))/3; L = e.reposo(n)
+        for l, z_, w in (('Left', -1., np.cos(a-.35)), ('Right', 1., -np.cos(a-.35))):      # cada brazo con el pie contrario
+            mueve(e, L, l, TI(l), n, d=(.007*np.sin(a-.5), .0045*np.cos(2*a+.3)-.0070*g, .020*w), g=(1.2*np.cos(2*a-.5)-1.2*g-2.0*w, 1.6*np.sin(a-.7), 1.8*np.sin(a-.9)), muñeca=(-1.8*np.roll(g, 2)-2.0*np.roll(w, 3), 1.0*np.sin(a-1.3), 1.6*np.sin(a-1.6))); e.dedos(L, l, np.tile(li_, (n, 1))*(1+.05*w)[:, None])
+        return L, [], dict(lazo=1, manos=['Left', 'Right'], lleva={'Left': '', 'Right': ''}, zancadas=2)
+    def t_corre():
+        n = 60; L = e.reposo(n); a, g, f = paso(n); g = (g+np.roll(g, 1))/2
+        for l, z_, s_ in (('Left', -1., 1.), ('Right', 1., -1.)):
+            b = manoz(l, (.215, -.205, -.315), (-.42, .42, -.80), (.86, .42, .28), (-.30, .42, -.86)); w = s_*np.cos(a-.25)+.18*np.cos(2*a-.8)
+            mueve(e, L, l, b, n, d=(.040*w*z_, -.060*w-.016*g, .085*w), g=(-12*w-3*g, -8*w*z_, 5*np.sin(a+.6)*z_), muñeca=(7*s_*np.cos(a+2.2)-4*np.roll(g, 2), 3*np.sin(a), 5*np.sin(a+1.))); e.dedos(L, l, np.tile(AG['puño'].x, (n, 1))*(.9+.03*np.sin(a))[:, None])
+        return L, [], dict(lazo=1, manos=['Left', 'Right'], lleva={'Left': '', 'Right': ''}, zancadas=2)
+    def empellon():      # se lo quita de encima: los dos brazos recogidos y, de golpe, la palma derecha y el puño de la linterna por delante
+        n = 42; L = e.reposo(n); ea = ang(dict(Index=(-6, -6, 10, 6), Middle=(-6, 0, 10, 6), Ring=(-5, 6, 11, 7), Pinky=(-2, 12, 13, 8), Thumb=(-10, -22, 0, 2, 5)))
+        a = dcha((.150, -.155, -.265), (-.16, .92, -.36), (.12, .34, .93), (-.20, .62, -.76)); b = dcha((.075, -.045, -.560), (-.10, .97, -.22), (.08, .20, .98), (-.18, .40, -.90))
+        camino(e, L, 'Right', [(0, FU, fl), (.13, a, ea), (.17, a, ea), (.27, b, ea), (.36, corre_(b, (.004, -.012, .030)), ea), (.62, corre_(a, (.02, -.03, -.02)), pla), (1.05, FU, fl), (1.4, FU, fl)], n)
+        la = corre_(gira_(LI, 16, -14, 0), (.045, -.020, .105)); lb = corre_(gira_(LI, 30, -26, 0), (.115, .050, -.075))
+        camino(e, L, 'Left', [(0, LI, xl), (.13, la, xl), (.17, la, xl), (.27, lb, xl), (.36, corre_(lb, (-.004, -.010, .028)), xl), (.66, corre_(la, (-.02, .0, -.03)), xl), (1.15, LI, xl), (1.4, LI, xl)], n)
+        return L, [], dict(manos=['Left', 'Right'], lleva={'Left': 'linterna'}, eventos=[[.26, '', 'empuja']])
+    T_ = dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta, m_puno=m_puno, m_tira=m_tira, m_palma=m_palma, m_pinza=m_pinza, m_sierra=m_sierra, m_ciz=m_ciz, venda=venda, come=come, bebe=bebe, lanza=lanza, protege=protege, sujeta=sujeta, palmada=palmada, boca=boca, aparta=aparta, seca=seca, mira_mano=mira_mano, apoya=apoya, tropieza=tropieza, prueba=prueba, t_quieto=t_quieto, t_anda=t_anda, t_corre=t_corre, empellon=empellon)
     def con_nombre(k, f):
         def g():
             AHORA[0] = k; q = f(); AHORA[0] = None; return q

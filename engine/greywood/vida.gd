@@ -305,7 +305,7 @@ func _crear_cortinas(indices: Array) -> void:
 				m.roughness = 1.0
 				m.emission_enabled = false
 				g.set_surface_override_material(i, m)
-		_cortinas.append({"piv": piv, "eje": eje, "signo": signo, "fase": rng.randf() * TAU, "k": rng.randf_range(0.6, 1.3), "pos": piv.global_position})
+		_cortinas.append({"piv": piv, "eje": eje, "signo": signo, "fase": rng.randf() * TAU, "k": rng.randf_range(0.6, 1.3), "pos": piv.global_position, "s": 0.0, "v": 0.0})
 
 func _cortinas_tick(pos: Vector3, delta: float) -> void:
 	# rachas de corriente: la casa tiene cristales rotos
@@ -322,6 +322,15 @@ func _cortinas_tick(pos: Vector3, delta: float) -> void:
 		# que haya delante ni volver hacia la pared
 		var ola := 0.5 + 0.5 * sin(_t * (1.3 + 0.4 * k) + float(c["fase"]))
 		var ang := float(c["signo"]) * k * (0.012 + 0.05 * r * ola + 0.012 * r)
+		# alguien que pasa a su lado la arrastra con el aire: sale hacia la sala y vuelve
+		var sv: float = c["v"]
+		var pv: Vector3 = gw.player.velocity
+		if Vector2(pos.x - c["pos"].x, pos.z - c["pos"].z).length() < 1.15 and absf(pos.y + 1.2 - (c["pos"] as Vector3).y) < 2.2:
+			sv += Vector2(pv.x, pv.z).length() * delta * 0.55
+		sv += (-float(c["s"]) * 11.0 - sv * 1.3) * delta
+		c["v"] = sv
+		c["s"] = clampf(float(c["s"]) + sv * delta, -0.02, 0.15)
+		ang += float(c["signo"]) * maxf(0.0, float(c["s"]))
 		piv.basis = Basis(c["eje"], ang)
 		if antes < 0.75 and r >= 0.75 and d < 6.0 and rng.randf() < 0.5:
 			ZarekSonido.en(self, "cortina", c["pos"] - Vector3(0, 1.0, 0), -14.0, 10.0, rng.randf_range(0.8, 1.0))

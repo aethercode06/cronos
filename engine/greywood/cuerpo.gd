@@ -114,12 +114,13 @@ func tick(delta: float, escondido: bool) -> void:
 	flash_node.global_position = pos
 	# la mano no es una cámara: la luz va con un poco de retraso y un temblor muy leve (más al correr o con miedo)
 	var tiembla := 1.0 + _miedo * 2.5 + (1.5 if corre else 0.0)
+	# con las manos temblando la luz tiembla con ellas (el hueso ya la mueve), y estos dos se notan menos
 	var temblor := Quaternion(Vector3(1, 0, 0), (sin(_t * 1.7) * 0.004 + sin(_t * 4.3) * 0.0015) * tiembla) * Quaternion(Vector3(0, 1, 0), sin(_t * 1.3 + 1.0) * 0.005 * tiembla)
 	# el retraso al girar ya lo lleva el brazo: la luz solo lo sigue
 	flash_node.quaternion = flash_node.quaternion.slerp(l0.basis.get_rotation_quaternion() * temblor, minf(1.0, delta * 26.0))
 	var partida = juego.get("partida")
 	var atado: bool = partida != null and partida.preso and partida._negro.color.a < 0.995
-	mano.raiz.visible = (pl.camera.current or mano.gesticula) and (not escondido or partida != null and partida.aguanta.activo) and not (partida and (partida.sin_linterna and not mano.ocupadas() or partida.preso and not atado or not partida.jugando or partida.matando))
+	mano.raiz.visible = (pl.camera.current or mano.gesticula) and (not escondido or partida != null and partida.aguanta.activo or mano.gestos.tapando) and not (partida and (partida.preso and not atado or not partida.jugando or partida.matando))
 	# respiración: al correr un rato, y cuando algo asusta
 	_t_corriendo = _t_corriendo + delta if corre else maxf(0.0, _t_corriendo - delta * 0.6)
 	_miedo = maxf(0.0, _miedo - delta * 0.12)

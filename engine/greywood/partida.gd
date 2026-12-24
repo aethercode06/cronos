@@ -278,7 +278,7 @@ func _revisar() -> void:
 		return
 
 # ================================================================================================== golpes y salud
-var _ya_cayo := false
+var _t_cayo := -400.0
 func danar(k: float, causa: String) -> void:
 	if acertijos:
 		acertijos.cerrar()
@@ -299,10 +299,10 @@ func danar(k: float, causa: String) -> void:
 			juego.evan.mano.golpeada()
 	ZarekSonido.en(juego, "carne", juego.player.camera.global_position, 0.0, 10.0, 0.9)
 	# un golpe de los buenos y la linterna vuela: la primera vez siempre, luego una de cada dos
-	if k >= 15.0 and salud > 0.0 and causa == "damian" and (not _ya_cayo or randf() < 0.5):
-		_ya_cayo = true
+	if k >= 15.0 and salud > 0.0 and causa == "damian" and dif > 0 and tiempo - _t_cayo > 420.0 and randf() < 0.5:
+		_t_cayo = tiempo
 		var cb: Basis = juego.player.camera.global_basis
-		linterna.cae(cb.x * randf_range(-2.2, -0.8) + Vector3(0, 1.4, 0) - cb.z * randf_range(0.4, 1.8))
+		linterna.cae(cb.x * randf_range(-1.1, -0.4) + Vector3(0, 1.0, 0) - cb.z * randf_range(0.3, 0.9))
 	if k >= 15.0 and not sangrando:
 		sangrando = true
 		consejo("sangre", "Estás sangrando: cojeas y él puede seguir las gotas. Véndate en cuanto puedas (las vendas están en los botiquines de los baños y en los cajones).")
@@ -510,7 +510,7 @@ func _despertar_taller() -> void:
 	if juego.evan:
 		juego.evan.mano.atar()
 	var txt := "Un golpe. Oscuridad. Te despiertas en su taller, atado a una silla."
-	if capturas >= 2 or sin_linterna:
+	if capturas >= 3 or sin_linterna:
 		sin_linterna = true
 		juego.flash.visible = false
 		_linterna_en_mesa(true)
@@ -963,7 +963,10 @@ func _oido_tick(delta: float) -> void:
 var _pulso := 0.0
 var _pulso_d := Vector2.ZERO
 ## Un temblor del suelo que se ve en el borde de la pantalla, hacia donde está lo que anda (para quien juega sordo).
-func pulso(de: Vector3, k: float) -> void:
+## Blanquecino, sus pasos; ámbar, se está fijando en ti; rojo, viene.
+var _pulso_c := Color(0.62, 0.64, 0.66)
+func pulso(de: Vector3, k: float, c := Color(0.62, 0.64, 0.66)) -> void:
+	_pulso_c = c
 	var cam: Camera3D = juego.player.camera
 	var v := cam.global_transform.basis.inverse() * (de - cam.global_position)
 	_pulso_d = Vector2(v.x, v.z).normalized()
@@ -1350,6 +1353,8 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("pausa") and not prueba:
 		pausa()
 	_acciones(delta)
+	_empuje_tick(delta)
+	_marca_linterna(delta)
 	# el objetivo sale al cambiar y vuelve de vez en cuando
 	_t_obj -= delta
 	if _t_obj < -100.0:
@@ -1396,6 +1401,80 @@ func _acciones(delta: float) -> void:
 		elif ops.size() > 1 and Input.is_action_just_pressed("cambiar"):
 			inventos.otra()
 	_guia_tick(delta)
+
+# ================================================================================================== quitárselo de encima
+var _t_empuje := 0.0
+const EMPUJE := [35.0, 60.0, 100.0, 160.0]      # lo que tarda Evan en volver a tener fuerzas
+## Con Damian encima, un empujón: trastabilla unos segundos. Es para correr, no para ganar: no se puede repetir hasta pasado un rato.
+func _empuje_tick(delta: float) -> void:
+	_t_empuje = maxf(0.0, _t_empuje - delta)
+	var dm: GwDamian = juego.damian
+	var si := _puede_empujar(dm)
+	juego.touch.set_visible_button("empujar", si)
+	if si:
+		juego.touch.set_visible_button("usar", false)
+		consejo("empujar", "EMPUJAR te lo quita de encima unos segundos. Corre y escóndete: Evan tarda en recuperar las fuerzas.")
+		if Input.is_action_just_pressed("empujar"):
+			empujar()
+
+func _puede_empujar(dm: GwDamian) -> bool:
+	return _t_empuje <= 0.0 and dm != null and dm.visible and not dm.escena and jugando and not preso and not matando and not aguanta.activo and juego.historia.escondido.is_empty() and not relato.ocupado() \
+		and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE] and dm.global_position.distance_to(juego.player.global_position) < 2.5 and absf(dm.global_position.y - juego.player.global_position.y) < 1.3
+
+func empujar() -> void:
+	var dm: GwDamian = juego.damian
+	if not _puede_empujar(dm):
+		return
+	_t_empuje = EMPUJE[dif]
+	var t: float = juego.evan.mano.empellon() if juego.evan else 0.0
+	var pl: AetherPlayerFP = juego.player
+	# se gira hacia él lo que haga falta
+	var v := dm.global_position + Vector3(0, 1.4, 0) - pl.camera.global_position
+	pl.set_look(lerp_angle(pl._yaw, atan2(-v.x, -v.z), 0.85), lerpf(pl._pitch, 0.0, 0.7))
+	_inv = maxf(_inv, 0.9)
+	get_tree().create_timer(maxf(0.05, t), false).timeout.connect(func():
+		if not is_instance_valid(dm) or dm.global_position.distance_to(pl.global_position) > 3.0:
+			return
+		dm.empujado(pl.global_position, [4.2, 3.3, 2.5, 1.9][dif])
+		ZarekSonido.en(juego, "impacto_mueble", dm.global_position + Vector3(0, 1.3, 0), 0.0, 14.0, 0.75)
+		vibrar(140, 1.0)
+		pl.shake(1.6)
+		pl.adrenalina = 3.5
+		juego.evan.asustar(1.0))
+
+# ================================================================================================== la linterna perdida
+var _mk_lint: Label
+var _t_lint := 0.0
+## Si se le ha caído y no la encuentra, a los pocos segundos una marca pequeña dice hacia dónde está.
+func _marca_linterna(delta: float) -> void:
+	var p := Vector3.INF
+	if linterna.en_suelo():
+		p = linterna.cuerpo.global_position
+	elif sin_linterna and _linterna_mesa and _linterna_mesa.visible and not preso:
+		p = _linterna_mesa.global_position
+	_t_lint = _t_lint + delta if p != Vector3.INF and jugando else 0.0
+	if _mk_lint == null:
+		_mk_lint = _etiqueta(17, Color(1.0, 0.86, 0.55))
+		_mk_lint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_mk_lint.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_mk_lint.custom_minimum_size = Vector2(200, 0)
+		capa.add_child(_mk_lint)
+	var cam: Camera3D = juego.player.camera
+	var d := cam.global_position.distance_to(p) if p != Vector3.INF else 0.0
+	var ver := _t_lint > 3.0 and d > 1.8 and d < 40.0 and cam.current
+	_mk_lint.visible = ver
+	if not ver:
+		return
+	var t := capa.get_viewport().get_visible_rect().size
+	var q := cam.unproject_position(p + Vector3(0, 0.25, 0))
+	var loc := cam.global_transform.affine_inverse() * p
+	var m := Vector2(110, 90)
+	if loc.z > -0.1:                 # detrás: abajo, hacia el lado por el que hay que girar
+		q = Vector2(t.x - m.x if loc.x > 0.0 else m.x, t.y * 0.62)
+	q = q.clamp(m, t - m)
+	_mk_lint.text = "●\nlinterna · %d m" % maxi(1, int(round(d)))
+	_mk_lint.modulate.a = clampf(_t_lint - 3.0, 0.0, 1.0) * (0.55 + 0.25 * sin(tiempo * 3.0))
+	_mk_lint.position = q - Vector2(100, 20)
 
 ## El texto del botón, partido por la mitad.
 static func _dos_lineas(t: String) -> String:
@@ -1462,6 +1541,7 @@ func _velo_tick(delta: float) -> void:
 	_mat_velo.set_shader_parameter("ojos", juego.madre.ojos if juego.madre and jugando and not matando else 0.0)
 	_mat_velo.set_shader_parameter("pulso", _pulso)
 	_mat_velo.set_shader_parameter("pdir", _pulso_d)
+	_mat_velo.set_shader_parameter("pcol", Vector3(_pulso_c.r, _pulso_c.g, _pulso_c.b))
 	_barra.queue_redraw()
 
 # ================================================================================================== interfaz
@@ -1481,6 +1561,7 @@ uniform float ahogo = 0.0;
 uniform float ojos = 0.0;
 uniform float pulso = 0.0;
 uniform vec2 pdir = vec2(0.0, 1.0);
+uniform vec3 pcol = vec3(0.6);
 void fragment() {
 	vec2 c = (UV - 0.5) * vec2(1.0, 0.86);
 	float r = length(c) * 1.55;
@@ -1490,7 +1571,8 @@ void fragment() {
 	// sosteniéndole la mirada, todo lo demás se va
 	b = max(b, smoothstep(0.98 - 0.68 * ojos, 1.12 - 0.42 * ojos, r + s * 0.6) * smoothstep(0.05, 0.4, ojos));
 	float lado = smoothstep(0.35, 0.95, dot(normalize(c + 0.0001), pdir)) * smoothstep(0.42, 0.95, r) * pulso;
-	COLOR = vec4(mix(vec3(0.0), vec3(0.32, 0.01, 0.01), a / max(0.001, a + b + lado)), clamp(a * 0.9 + b * 0.95 + lado * 0.85, 0.0, 0.97));
+	lado *= 0.42;
+	COLOR = vec4((vec3(0.32, 0.01, 0.01) * a + pcol * lado) / max(0.001, a + b + lado), clamp(a * 0.9 + b * 0.95 + lado * 0.85, 0.0, 0.97));
 }"""
 	_mat_velo.shader = sh
 	_velo.material = _mat_velo

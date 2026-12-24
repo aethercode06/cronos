@@ -60,6 +60,7 @@ var lleno: GwLleno
 var bichos: GwBichos
 var registro: GwRegistro
 var post_mat: ShaderMaterial
+var telas: GwTelas          # lo que cuelga y se mueve al pasar
 var falla_linterna := 0.0   # s que le quedan a la linterna fallando (GwTerror)
 var _t_ruido := 0.0
 var flash_halo: SpotLight3D
@@ -127,6 +128,10 @@ func _ready() -> void:
 			lleno = GwLleno.new()
 			lleno.name = "Lleno"
 			add_child(lleno)
+			telas = GwTelas.new()
+			telas.name = "Telas"
+			add_child(telas)
+			telas.construir(self)
 			await lleno.construir(self, cosas)
 			_t("lleno")
 		_t("interior")
@@ -1888,7 +1893,7 @@ func _miedo_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- jugador, linterna y controles
 func _inputs() -> void:
-	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R], "aliento": [KEY_SPACE], "curar": [KEY_H], "flash": [KEY_V], "extra": [KEY_X], "poner": [KEY_T], "cambiar": [KEY_1], "campanilla": [KEY_G], "cerilla": [KEY_B], "proteger": [KEY_B], "foto": [KEY_N]}
+	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R], "aliento": [KEY_SPACE], "curar": [KEY_H], "flash": [KEY_V], "extra": [KEY_X], "poner": [KEY_T], "cambiar": [KEY_1], "campanilla": [KEY_G], "cerilla": [KEY_B], "proteger": [KEY_B], "foto": [KEY_N], "empujar": [KEY_Z]}
 	for a in map:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
@@ -1953,12 +1958,12 @@ func _jugador() -> void:
 		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0], ["aliento", "AGUANTAR", Vector2(-320, -300), 74.0],
 		["curar", "VENDAR", Vector2(-250, -420), 46.0], ["flash", "FLASH", Vector2(-120, -455), 46.0], 
 		["extra", "BLOQUEAR", Vector2(-320, -300), 60.0], ["poner", "PONER", Vector2(-470, -290), 54.0], ["cambiar", "OTRA", Vector2(-370, -430), 44.0],
-		["campanilla", "CAMPANILLA", Vector2(-250, -540), 46.0], ["cerilla", "CERILLA", Vector2(-120, -585), 46.0], ["proteger", "PROTEGER", Vector2(-485, -160), 68.0], ["foto", "FOTO", Vector2(-380, -560), 40.0]]
+		["campanilla", "CAMPANILLA", Vector2(-250, -540), 46.0], ["cerilla", "CERILLA", Vector2(-120, -585), 46.0], ["proteger", "PROTEGER", Vector2(-485, -160), 68.0], ["foto", "FOTO", Vector2(-380, -560), 40.0], ["empujar", "EMPUJAR", Vector2(-330, -160), 84.0]]
 	add_child(touch)
 	touch.set_visible_button("usar", false)
 	touch.set_visible_button("lanzar", false)
 	touch.set_visible_button("examinar", false)
-	for b in ["aliento", "curar", "flash", "extra", "poner", "cambiar", "campanilla", "cerilla", "proteger", "foto"]:
+	for b in ["aliento", "curar", "flash", "extra", "poner", "cambiar", "campanilla", "cerilla", "proteger", "foto", "empujar"]:
 		touch.set_visible_button(b, false)
 
 func _ui() -> void:

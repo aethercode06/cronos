@@ -80,6 +80,11 @@ func construir(j: Node3D, d: Dictionary) -> void:
 		var tam := maxf(ab.x, maxf(ab.y, ab.z))
 		var clase := 0 if tam < 0.4 else 1
 		var sal := String(c[7])
+		if String(nombres[int(c[0])]) in GwTelas.MUEVE and juego.get("telas") != null:      # lo que cuelga va suelto: se mueve al pasar
+			juego.telas.pon(String(nombres[int(c[0])]), malla, tr, mat, juego.interior.plantas[String(c[6])])
+			_sitios.append([p, maxf(ab.x, ab.z) * 0.5])
+			n_cosas += 1
+			continue
 		for s in malla.get_surface_count():
 			var clave := "%s|%s|%d|%d|%d" % [String(c[6]), sal, floori(p.x / CELDA), floori(p.z / CELDA), clase]
 			if not grupos.has(clave):

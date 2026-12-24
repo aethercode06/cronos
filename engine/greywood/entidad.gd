@@ -579,8 +579,10 @@ func _pomo(cam: Camera3D) -> bool:
 	var c: Vector3 = juego.puertas.centro(d)
 	var tw := create_tween()
 	for i in 3:
-		tw.tween_callback(func(): ZarekSonido.en(self, "pomo_cerrado" if i > 0 else "pomo", c, -1.0, 16.0))
-		tw.tween_interval(_rng.randf_range(0.5, 0.9))
+		tw.tween_callback(func():
+			ZarekSonido.en(self, "pomo_cerrado" if i > 0 else "pomo", c, -1.0, 16.0)
+			juego.puertas.pomo(d, "prueba" if i > 0 else "lento"))
+		tw.tween_interval(_rng.randf_range(0.8, 1.2) if i > 0 else 3.1)
 	tw.tween_interval(1.1)
 	for i in 3:
 		tw.tween_callback(func():
@@ -592,15 +594,7 @@ func _pomo(cam: Camera3D) -> bool:
 	return true
 
 func _temblar_puerta(d: Dictionary) -> void:
-	for h in d["nodos"]:
-		var piv: Node3D = h["piv"]
-		var base := piv.basis
-		if h.has("tw") and (h["tw"] as Tween).is_valid():
-			return
-		var tw := create_tween()
-		for a in [0.035, -0.02, 0.012, 0.0]:
-			tw.tween_method(func(x: float): piv.basis = Basis(Vector3.UP, x) * base, float(a), float(a) * 0.4, 0.05)
-		tw.tween_callback(func(): piv.basis = base)
+	juego.puertas.tiembla(d, 1.0)
 
 ## Una puerta sin llave se abre sola, muy despacio.
 func _puerta(cam: Camera3D) -> bool:
@@ -609,6 +603,7 @@ func _puerta(cam: Camera3D) -> bool:
 		return false
 	var c: Vector3 = juego.puertas.centro(d)
 	ZarekSonido.en(self, "pomo", c, -2.0, 14.0, 0.9)
+	juego.puertas.pomo(d, "lento", 1.9)
 	get_tree().create_timer(1.2).timeout.connect(func():
 		if not bool(d["abierta"]):
 			juego.puertas.abrir(d, true, cam.global_position)

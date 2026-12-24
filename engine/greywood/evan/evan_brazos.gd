@@ -36,7 +36,10 @@ var _desde := {}                       # lado -> [transform del mundo al cogerla
 var _soga: MeshInstance3D
 var _cristal0 := Vector3.ZERO           # dónde está el cristal de la linterna en reposo (en la cámara)
 var guardada := false
+var oculta_izq := false                # escondido con la mano en la boca: la izquierda, abajo
+var libres := false                    # sin linterna en la mano: las dos delante, tanteando
 var _guarda := 0.0
+var _a_oscuras := 0.0
 var _recoge := 0.0                     # cuánto se recoge la linterna porque hay algo delante
 
 ## Lo último que se le hace al esqueleto cada fotograma: llevar una mano al sitio de verdad de lo que toca y el vaivén de la que sostiene algo.
@@ -45,6 +48,9 @@ class Ajuste extends SkeletonModifier3D:
 	var fija := {}                       # lado -> [punto (ejes del esqueleto), peso, dónde va la cosa en su hueso]: la mano va a ese punto exacto
 	var _huesos := {}
 	var _ult := {}                       # lado -> lo último que se vio de cada hueso
+	var palma := {}                      # lado -> [punto, normal de la pared, peso, palma, hacia dónde mira la palma]: la mano plana en una pared
+	var tiembla := 0.0                   # el miedo en las manos: 0 nada, 1 no puede tenerlas quietas
+	var t := 0.0
 	var _de := {}                        # lado -> [cómo estaba al cambiar de animación, segundos que lleva, lo que dura]
 	## Pasar de una animación a otra. La mezcla de Godot suma los giros respecto a la postura de reposo y con estos brazos daba la vuelta por fuera
 	## de la pantalla (la mano desaparecía y entraba de golpe): aquí cada hueso va por el camino corto desde donde estaba.
@@ -81,14 +87,31 @@ class Ajuste extends SkeletonModifier3D:
 			_ult[l] = ahora
 		for l in mueve:
 			var v: Vector3 = mueve[l]
+			var q := Quaternion.IDENTITY
+			if palma.has(l):
+				var pa: Array = palma[l]
+				var m0 := sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHand" % l)).origin + v
+				q = Quaternion(pa[4] as Vector3, -(pa[1] as Vector3))
+				q = Quaternion.IDENTITY.slerp(q, minf(1.0, 0.70 / maxf(0.01, q.get_angle())) * float(pa[2]))
+				var rel: Vector3 = (pa[3] as Vector3) + v - m0
+				v += ((pa[0] as Vector3) - (m0 + q * rel)) * float(pa[2])
+			if tiembla > 0.01:
+				# el temblor de una mano: 8-11 sacudidas por segundo que crecen y menguan, cada mano a lo suyo
+				var o := 0.0 if l == "Left" else 1.7
+				var k := tiembla * (0.55 + 0.45 * sin(t * 1.3 + o * 3.0) * sin(t * 0.47 + o)) * (1.0 if l == "Left" else 1.25)
+				q = q * Quaternion.from_euler(Vector3(sin(t * 56.0 + o) + 0.5 * sin(t * 71.0 + o * 2.0), 0.6 * sin(t * 63.0 + o * 5.0), 0.8 * sin(t * 51.0 + o * 4.0)) * 0.0125 * k)
+				v += Vector3(sin(t * 53.0 + o * 7.0), sin(t * 61.0 + o * 3.0), 0.0) * 0.0008 * k
 			if fija.has(l):
 				var h := sk.get_bone_global_pose(sk.find_bone("objeto_" + l)) * (fija[l][2] as Vector3)
 				v = v * (1.0 - float(fija[l][1])) + ((fija[l][0] as Vector3) - h) * float(fija[l][1])
-			if v.length_squared() < 1e-9:
-				continue
-			var b := sk.find_bone("mixamorig_%sArm" % l)
-			var t := sk.get_bone_global_pose(b)
-			sk.set_bone_global_pose(b, Transform3D(t.basis, t.origin + v))
+			if v.length_squared() > 1e-9:
+				var b := sk.find_bone("mixamorig_%sArm" % l)
+				var g := sk.get_bone_global_pose(b)
+				sk.set_bone_global_pose(b, Transform3D(g.basis, g.origin + v))
+			if not q.is_equal_approx(Quaternion.IDENTITY):
+				var hm := sk.find_bone("mixamorig_%sHand" % l)
+				var gm := sk.get_bone_global_pose(hm)
+				sk.set_bone_global_pose(hm, Transform3D(Basis(q) * gm.basis, gm.origin))
 
 func _ready() -> void:
 	datos = JSON.parse_string(FileAccess.get_file_as_string(RUTA + "piezas.json"))
@@ -100,7 +123,11 @@ func _ready() -> void:
 	esqueleto = g.find_children("*", "Skeleton3D", true, false)[0]
 	anim = g.find_children("*", "AnimationPlayer", true, false)[0]
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
-		m.set_surface_override_material(0, _material("mano" if m.name.begins_with("brazo") else "manga"))
+		var es_mano: bool = m.name.begins_with("brazo")
+		var ma := _material("mano" if es_mano else "manga")
+		m.set_surface_override_material(0, ma)
+		if es_mano:
+			piel["Left" if m.name.contains("izq") else "Right"] = ma
 	for l in ["Left", "Right"]:
 		var b := BoneAttachment3D.new()
 		esqueleto.add_child(b)
@@ -136,7 +163,16 @@ func _capa(n: Node) -> void:
 		g.ignore_occlusion_culling = true      # pegada a una puerta, la llave la tapaba el muro
 		g.lod_bias = 128.0        # nunca simplificado: en el teléfono la llave desaparecía
 
+var piel := {}                         # lado -> su piel (la sangre, el agua)
 func _material(f: String) -> Material:
+	if f == "mano":
+		var p := ShaderMaterial.new()
+		p.shader = load(RUTA + "mano.gdshader")
+		p.set_shader_parameter("t_color", load(RUTA + "mano.webp"))
+		p.set_shader_parameter("t_normal", load(RUTA + "mano_n.webp"))
+		p.set_shader_parameter("t_rug", load(RUTA + "mano_r.webp"))
+		p.set_shader_parameter("t_sangre", load(RUTA + "mano_sangre.webp"))
+		return p
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load(RUTA + f + ".webp")
 	m.normal_enabled = true
@@ -209,6 +245,16 @@ func a_punto(l: String, p: Vector3, peso: float) -> void:
 	var cam: Node3D = get_parent()
 	p = cam.global_position + (p - cam.global_position).limit_length(0.68)      # no más allá de lo que da el brazo
 	ajuste.fija[l] = [esqueleto.global_transform.affine_inverse() * p, peso, (_hueco[l] as Node3D).position]
+
+## Apoyar la palma en una pared: el punto y la normal en el mundo, y cuánto (0 en el aire, 1 plana en ella). La animación es «apoya».
+func en_pared(l: String, p: Vector3, n: Vector3, peso: float) -> void:
+	if peso <= 0.0:
+		ajuste.palma.erase(l)
+		return
+	var d: Dictionary = datos.animaciones["apoya"]["palma"]
+	var inv := esqueleto.global_transform.affine_inverse()
+	var mio := (global_transform.affine_inverse() * esqueleto.global_transform).affine_inverse() * _base.affine_inverse()      # de la cámara al esqueleto
+	ajuste.palma[l] = [inv * (p + n * 0.002), (inv.basis * n).normalized(), peso, mio * Vector3(d.p[0], d.p[1], d.p[2]), (mio.basis * Vector3(d.n[0], d.n[1], d.n[2])).normalized()]
 
 ## Dejar algo: coger al revés. La mano lo saca, llega al sitio, abre los dedos y vuelve. Devuelve el segundo en que lo suelta.
 func deja(nodo: Node3D, mundo: Vector3, vel := 1.5) -> float:
@@ -292,29 +338,35 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 	# un ciclo de «anda» y «corre» son dos zancadas en dos segundos; una zancada es una vuelta de _bob (la cabeza baja con cada pie)
 	var fase := fposmod(pl._bob / TAU, 2.0)
 	ajuste.pasa(delta)
+	ajuste.t += delta
 	_eventos()
 	var era := postura
 	postura = quiere
 	_cansado = move_toward(_cansado, 1.0 if quiere == "corre" else 0.0, delta * (0.25 if quiere == "corre" else 0.10))
+	# al guardarse la linterna (o si no la tiene) el brazo baja con ella y sube vacío; al sacarla, al revés
+	if guardada != libres and ancla == null and not gesto.has("Left") and not sosten.has("Left") and _guarda >= 1.0:
+		libres = guardada
+		_lleva("Left", "" if libres else "linterna")
 	for l in _hueco:
 		if gesto.has(l):
 			continue
 		var a := anim if l == "Left" else anim_d
-		var q0: String = sosten.get(l, quiere)
+		var q0: String = sosten.get(l, ("t_" + quiere) if libres and ancla == null else quiere)
 		if a.current_animation != q0:
 			ajuste.mezcla(l, 0.0 if era == "" else (0.45 if quiere == "quieto" else 0.32))
 			a.play(q0, 0.0)
 			_lleva(l, String(datos.animaciones.get(q0, {}).get("lleva", datos.posturas.get(q0, {})).get(l, "")))
-			if q0 == quiere and quiere != "quieto":
+			if q0 in [quiere, "t_" + quiere] and quiere != "quieto":
 				a.seek(fase, false)
-		if quiere == "quieto" or q0 != quiere:
+		if quiere == "quieto" or not q0 in [quiere, "t_" + quiere]:
 			a.speed_scale = lerpf(1.0, 2.6, _cansado)
 		else:
 			var falta := wrapf(fase - a.current_animation_position, -1.0, 1.0)
 			a.speed_scale = clampf((1.9 if pl.running else 1.35) + falta * 5.0, 0.2, 4.0)
+	_a_oscuras = move_toward(_a_oscuras, 1.0 if libres else 0.0, delta * 1.5)
 	# la vista se acostumbra a la oscuridad (sube la exposición): su luz baja a la vez para que las manos no se quemen
 	for i in luces.size():
-		luces[i].light_energy = [0.50, 0.11][i] * pow(1.35 / maxf(0.4, exposicion), 0.9)
+		luces[i].light_energy = [0.50, 0.11][i] * pow(1.35 / maxf(0.4, exposicion), 0.9) * lerpf(1.0, 0.62, minf(1.0, _a_oscuras))
 	for l in _desde.keys():
 		_desde[l][1] += delta
 		var w := smoothstep(0.0, 0.22, float(_desde[l][1]))
@@ -352,7 +404,7 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 		var atras := cam.global_basis * Vector3(-0.08, -0.62, 0.72) * _recoge
 		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * atras
 	# apagada, se la guarda: el brazo baja y la linterna se queda en el bolsillo hasta que la vuelve a encender
-	_guarda = move_toward(_guarda, 1.0 if guardada and not gesto.has("Left") and not sosten.has("Left") and ancla == null else 0.0, delta * 3.2)
+	_guarda = move_toward(_guarda, 1.0 if (guardada != libres or oculta_izq) and not gesto.has("Left") and not sosten.has("Left") and ancla == null else 0.0, delta * 3.2)
 	if _guarda > 0.001:
 		var gk := smoothstep(0.0, 1.0, _guarda)
 		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * (cam.global_basis * Vector3(-0.06, -0.44, 0.10)) * gk

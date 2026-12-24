@@ -41,6 +41,9 @@ var crouching := false
 var altura_fija := false
 ## Metros que baja la cabeza para llegar a algo con la mano (GwManos).
 var inclina := 0.0
+## Tropezar: metros que cae la cabeza y radianes que se va la vista hacia el suelo (los mueve el juego).
+var caida := 0.0
+var caida_giro := 0.0
 var _shape: CollisionShape3D
 var _roll := 0.0
 var _yaw_prev := 0.0
@@ -241,8 +244,8 @@ func _physics_process(delta: float) -> void:
 	if not crouching and _shape and (_shape.shape as CapsuleShape3D).height < 1.6 and _techo_bajo():
 		crouching = true
 	if not frozen and not altura_fija:
-		var ojo := (crouch_eye if crouching else eye_height) - inclina
-		head.position.y = lerpf(head.position.y, ojo, minf(1.0, delta * 9.0))
+		var ojo := (crouch_eye if crouching else eye_height) - inclina - caida
+		head.position.y = lerpf(head.position.y, ojo, minf(1.0, delta * (9.0 if caida <= 0.0 else 16.0)))
 		if _shape:
 			var cap := _shape.shape as CapsuleShape3D
 			var alto_obj := 1.15 if crouching else 1.75
@@ -266,7 +269,7 @@ func _physics_process(delta: float) -> void:
 	camera.rotation.z = sin(_bob * 0.5) * (0.012 if running else 0.006) * balanceo + _roll
 	if balanceo > 1.0:
 		# la cabeza cae un poco con cada pie
-		camera.rotation.x = -absf(cos(_bob)) * 0.0035 * balanceo * clampf(moving, 0.0, 1.0)
+		camera.rotation.x = -absf(cos(_bob)) * 0.0035 * balanceo * clampf(moving, 0.0, 1.0) - caida_giro
 
 
 ## ¿Hay algo encima de la cabeza a menos de 1,8 m (no cabe de pie)?

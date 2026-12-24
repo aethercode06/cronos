@@ -32,6 +32,8 @@ const TONO_HOJAS := {"pino": [Color(0.5, 0.56, 0.5), 0.55], "roble": [Color(0.5,
 const TONO_CORTEZA := [Color(0.46, 0.46, 0.45), 0.4]
 
 func construir(datos_bosque: Dictionary, cuerpo_padre: Node3D) -> void:
+	if not "evan_pos" in RenderingServer.global_shader_parameter_get_list():      # la maleza se aparta de sus piernas
+		RenderingServer.global_shader_parameter_add("evan_pos", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, -99, 0, 0.7))
 	movil = OS.get_name() == "Android" or OS.get_environment("ZAREK_MOVIL") == "1"
 	_shader = load("res://greywood/vegetacion.gdshader")
 	var t0 := Time.get_ticks_msec()
@@ -121,6 +123,20 @@ func _grupo(nombre: String, lista: Array, dens: float, xf_parte := Transform3D.I
 	_grupos[nombre] = g
 	return g
 
+## ¿Hay maleza alta (hasta la cintura o más) a menos de r de p?
+func maleza(p: Vector3, r: float) -> bool:
+	var k := Vector2i(floori(p.x / CELDA), floori(p.z / CELDA))
+	for n in ["shrub_02_0", "arbusto_1_0", "arbusto_2_0", "arbusto_3_0"]:
+		if not _grupos.has(n):
+			continue
+		var g: Dictionary = _grupos[n]
+		if not (g.celdas as Dictionary).has(k):
+			continue
+		for i in g.celdas[k]:
+			if (g.pos[i] as Vector2).distance_to(Vector2(p.x, p.z)) < r:
+				return true
+	return false
+
 func _capa(g: Dictionary, malla: Mesh, desde: float, hasta: float, sombra: bool) -> Dictionary:
 	var c := {"g": g, "malla": malla, "desde": desde, "hasta": hasta, "mmi": []}
 	for q in 4:
@@ -142,6 +158,7 @@ var _cola: Array = []
 var _centro := Vector2.ZERO
 func actualizar(p: Vector3, delta: float, de_golpe := false) -> void:
 	_t -= delta
+	RenderingServer.global_shader_parameter_set("evan_pos", Vector4(p.x, p.y, p.z, 0.75))
 	var d := Vector2(p.x - _ult.x, p.z - _ult.z).length()
 	if d >= 2.5 and (de_golpe or (_cola.is_empty() and _t <= 0.0)):
 		_t = 0.25

@@ -22,14 +22,14 @@ const TELEFONO := Vector3(2.62, 0.8, 6.3)
 const GANCHO := Vector3(8.9, -2.6, -3.55)
 const MESA_SEG := Vector3(8.5, -1.72, -2.35)
 const GASOLINA := Vector3(-6.45, 0.8, 1.35)
-const PAPEL := "«Evan:\n\nNo hagas ruido. Hay un hombre en la casa.\n\nNos han echado algo en la comida. Tú eres el que más comió y no consigo despertarte.\n\nVoy por los demás y vuelvo por ti. No salgas hasta que vuelva.\n\nInés.»"
+const PAPEL := "«Evan:\n\nNo hagas ruido. Hay un hombre en la casa.\n\nNos han echado algo en la comida. Tú eres el que más comió y no consigo despertarte.\n\nVoy por los demás y vuelvo por ti. No salgas hasta que vuelva.\n\nTe dejo la linterna. Enciéndela lo justo: él ve la luz.\n\nInés.»"
 
 ## [frase, por qué, primera pista, segunda pista, planta, sala]
 const PASOS := {
 	F.ARMARIO: ["No hagas ruido", "Hay alguien ahí fuera.", "", "", "0", "Vestíbulo y escalera principal"],
 	F.SALIR: ["Lee el papel que tienes en la mano", "Es la letra de Inés.", "", "", "0", "Vestíbulo y escalera principal"],
-	F.MESA: ["Inés no ha vuelto. Encuéntrala", "Dijo que volvía. No ha vuelto.", "«Lo último que recuerdo es la mesa. Mi mochila tiene que seguir allí, con la linterna».", "«El comedor: la puerta del este del vestíbulo, y luego a la derecha. Quedan velas encendidas».", "0", "Comedor"],
-	F.RADIO: ["Coge tu mochila", "La linterna y la radio están dentro.", "«Estaba al lado de mi silla».", "«Al otro lado de la mesa, junto al ventanal».", "0", "Comedor"],
+	F.MESA: ["Inés no ha vuelto. Encuéntrala", "Dijo que volvía. No ha vuelto.", "«Lo último que recuerdo es la mesa. Mi mochila tiene que seguir allí, con mi radio».", "«El comedor: la puerta del este del vestíbulo, y luego a la derecha. Quedan velas encendidas».", "0", "Comedor"],
+	F.RADIO: ["Coge tu mochila", "Mi radio está dentro. Cada uno llevaba la suya.", "«Estaba al lado de mi silla».", "«Al otro lado de la mesa, junto al ventanal».", "0", "Comedor"],
 	F.PUERTA: ["Inés está cerca: su radio suena. Mira si la puerta principal se abre", "Cuando la encuentre, tenemos que poder salir de aquí.", "«La puerta por la que entramos. En el vestíbulo».", "«Al sur del vestíbulo, la puerta doble».", "0", "Vestíbulo y escalera principal"],
 	F.LLAVE: ["Quítale al hombre la llave de su taller", "Tomás estaba cortando la cadena. La cizalla se la ha llevado ese hombre, arrastrándola con algo más.", "«La puerta del taller está en el sótano. Las llaves las lleva colgadas del cinto».", "«Siempre hace lo mismo: el taller, la cocina, el comedor, el pasillo de arriba. Cuando se pare a cortar en la cocina, me acerco por detrás, agachado».", "0", "Cocina"],
 	F.TALLER: ["Entra en el taller y busca la cizalla", "Sin ella no hay forma de abrir la puerta.", "«En el sótano, al final del pasillo, a la derecha».", "«Cuando él esté arriba. La mesa del fondo».", "-1", "Taller de Damian"],
@@ -290,7 +290,7 @@ static func donde(f: Variant) -> String:
 ## Lo ya hecho, para la página de la misión.
 func hecho_ya() -> Array:
 	var r := []
-	for x in [["mesa", "Mi linterna y mi radio"], ["tomas", "He encontrado a Tomás"], ["rota", "Dos eslabones, y la cizalla rota"], ["nora", "He encontrado a Nora"], ["hoja", "Tengo el perno que llevaba"], ["abel", "He encontrado a Abel"], ["golpe", "He visto sus fotos: Inés bajó al sótano"], ["es_el", "La radio la tenía él"], ["verdad", "Sé lo que había en la olla"], ["apartada", "He encontrado a mi hermana"]]:
+	for x in [["mesa", "Mi radio"], ["tomas", "He encontrado a Tomás"], ["rota", "Dos eslabones, y la cizalla rota"], ["nora", "He encontrado a Nora"], ["hoja", "Tengo el perno que llevaba"], ["abel", "He encontrado a Abel"], ["golpe", "He visto sus fotos: Inés bajó al sótano"], ["es_el", "La radio la tenía él"], ["verdad", "Sé lo que había en la olla"], ["apartada", "He encontrado a mi hermana"]]:
 		if hechos.has(x[0]):
 			r.append(x[1])
 	return r
@@ -349,6 +349,8 @@ func aplicar(s: Dictionary) -> void:
 	_sub = 0
 	if fase <= F.SALIR:
 		fase = F.MESA
+	if fase <= F.RADIO:              # partidas de antes, cuando la linterna estaba en la mochila
+		partida.sin_linterna = false
 	if fase <= F.POZO and hechos.has("cuerda_pozo") and partida.lugares.mundo:
 		partida.lugares.mundo.cuerda.visible = true
 		partida.lugares.mundo.ata(1.0)
@@ -549,6 +551,7 @@ func tick(delta: float) -> void:
 	_nora_tick(delta)
 	_radio_tick(delta)
 	_pilas_tick(delta)
+	_primera_luz()
 	var pl: AetherPlayerFP = juego.player
 	var p := pl.global_position
 	var sala: String = juego.lbl_sala.text.get_slice(" · ", 0)
@@ -578,6 +581,13 @@ func _radio_tick(delta: float) -> void:
 	_t_radio = _rng.randf_range(95.0, 150.0)
 	tocar_radio()
 
+## Sale del armario: la enciende sola la primera vez (a oscuras no se sabía ni por dónde empezar).
+func _primera_luz() -> void:
+	if fase == F.MESA and not hechos.has("luz1") and juego.historia.escondido.is_empty() and not partida.sin_linterna:
+		hechos["luz1"] = true
+		juego.flash.visible = true
+		ZarekSonido.en(juego, "interruptor", juego.player.camera.global_position, -14.0, 4.0, 1.6)
+
 ## La linterna gasta: unos catorce minutos encendida. Con poca, amarillea y falla; del todo no se apaga nunca.
 var _t_falla := 20.0
 func _pilas_tick(delta: float) -> void:
@@ -590,7 +600,7 @@ func _pilas_tick(delta: float) -> void:
 	_t_falla -= delta
 	if _t_falla <= 0.0 and juego.flash.visible:
 		_t_falla = lerpf(6.0, 26.0, bateria / 25.0) * _rng.randf_range(0.7, 1.3)
-		juego.falla_linterna = maxf(juego.falla_linterna, 0.9)
+		juego.falla_linterna = maxf(juego.falla_linterna, 1.6)
 		partida.consejo("pilas", "A la linterna le quedan pocas pilas. Apágala donde no haga falta.")
 
 func luz_pilas() -> float:
@@ -711,6 +721,9 @@ func usar(o: Dictionary) -> void:
 	match String(o["id"]):
 		"papel":
 			juego.historia.nota_extra("papel de Inés", "La letra de Inés", PAPEL)
+			partida.sin_linterna = false          # se la ha dejado ella, en el regazo: a oscuras no se encontraba nada
+			juego.flash.visible = false
+			partida.consejo("linterna_ines", "Inés te ha dejado la linterna. LUZ la enciende y la guarda. Damian ve la luz: apágala si oyes sus pasos.")
 			_a(F.MESA)
 		"mochila":
 			if juego.evan:
@@ -720,7 +733,7 @@ func usar(o: Dictionary) -> void:
 			juego.flash.visible = true
 			tiene_radio = true
 			hechos["mesa"] = true
-			juego.aviso("La linterna. Y mi radio: cada uno llevaba la suya.")
+			juego.aviso("Mi radio. Cada uno llevaba la suya.")
 			get_tree().create_timer(4.5, false).timeout.connect(func():
 				tocar_radio()
 				get_tree().create_timer(2.4, false).timeout.connect(func():

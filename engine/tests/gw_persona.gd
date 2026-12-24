@@ -97,6 +97,9 @@ func _process(delta: float) -> void:
 		_m("persecuciones", 1)
 		print("PE   le persigue %.0f s, paso %d, a %.1f m, %s" % [pa.tiempo, re.fase, dm.global_position.distance_to(pl.global_position), gw.lbl_sala.text])
 	_persig = pe
+	if pa._puede_empujar(dm) and dm.global_position.distance_to(pl.global_position) < 1.9:
+		pa.empujar()
+		_m("empujones", 1)
 	if dm.visible and dm.global_position.distance_to(pl.global_position) < 12.0:
 		_m("cerca", delta)
 	if pa.capturas > _cap:

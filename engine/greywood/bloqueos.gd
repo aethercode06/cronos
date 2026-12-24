@@ -408,7 +408,7 @@ func porrazo(d: Dictionary, fuerza := 1) -> void:
 		quitar(d, true)
 		d["libre"] = true
 		var dm: GwDamian = juego.damian
-		juego.puertas.abrir(d, true, dm.global_position if dm and fuerza == 1 else c - (bl["hacia"] as Vector3))
+		juego.puertas.abrir(d, true, dm.global_position if dm and fuerza == 1 else c - (bl["hacia"] as Vector3), 0.0, true)
 		ZarekSonido.en(juego, "portazo", c, 8.0, 50.0, 0.7)
 		return
 	# el mueble recula un palmo y vuelve

@@ -6,6 +6,7 @@ shader_type spatial;
 // viento (global): xy = dirección en el suelo, z = fuerza (0..1.5), w = racha (0..1).
 render_mode cull_disabled;
 global uniform vec4 viento;
+global uniform vec4 evan_pos;        // xyz sus pies, w hasta dónde aparta las plantas
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rough_tex : hint_roughness_r, filter_linear_mipmap, repeat_enable;
@@ -36,6 +37,15 @@ void vertex() {
 	float d = h * h * flex * altura * cimbreo;
 	VERTEX += dir_local * d;
 	VERTEX.y -= d * d / max(altura, 0.01) * 0.5;
+	// las matas ceden al pasar: se abren hacia los lados y se agachan un poco (los troncos y los árboles no)
+	if (altura < 3.2 && flex > 0.05) {
+		vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec2 s = w.xz - evan_pos.xz;
+		float l = max(length(s), 0.02);
+		float k = smoothstep(evan_pos.w, 0.1, l) * smoothstep(0.03, 0.5, w.y - evan_pos.y) * step(abs(w.y - evan_pos.y - 0.9), 1.6);
+		vec3 m = vec3(s.x / l * 0.42, -0.16, s.y / l * 0.42) * k;
+		VERTEX += inverse(mat3(MODEL_MATRIX)) * m;
+	}
 	if (temblor > 0.0) {
 		float t = sin(TIME * 9.0 + dot(VERTEX, vec3(5.1, 4.3, 3.7)) + fase) * temblor * (0.4 + f) * h;
 		VERTEX += NORMAL * t;

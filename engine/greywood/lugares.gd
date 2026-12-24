@@ -70,6 +70,8 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	vecinos.name = "Vecinos"
 	add_child(vecinos)
 	vecinos.construir(juego, partida, mundo)
+	if juego.telas:
+		juego.telas.telaranas(mundo.estrechos)
 	for s in salas:
 		(salas[s] as Node3D).visible = false
 
