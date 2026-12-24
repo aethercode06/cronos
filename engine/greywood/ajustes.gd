@@ -4,7 +4,7 @@ extends Node
 ## (volumen, música, subtítulos de lo que se oye) y letra. Se abren desde la portada y desde la pausa, y se guardan en «gw_aj».
 ## Aquí viven también los subtítulos de sonidos y la calidad gráfica.
 const CLAVE := "gw_aj"
-const BASE := {"sens": 1.0, "invertir": false, "zurdo": false, "botones": 1.0, "vibra": true, "brillo": 1.0, "calidad": 0, "destellos": true, "fps": false,
+const BASE := {"sens": 1.0, "invertir": false, "zurdo": false, "botones": 1.0, "vibra": true, "brillo": 1.0, "calidad": 0, "destellos": true, "fps": true,
 	"vol": 1.0, "musica": 1.0, "subt": false, "letra": 1.0, "mantener": false}
 const CALIDAD := ["AUTOMÁTICA", "BAJA", "MEDIA", "ALTA"]
 

@@ -107,7 +107,21 @@ func vivir(d: Array, i := 0) -> void:
 			q = Vector3(ru[0].x, y, ru[0].y)
 	global_position = q
 	_poner(C.VAGA)
-	t_proxima = 0.0
+	# después de tocarte hay un rato sin que salga a por ti (calmar): esto lo borraba y te esperaba otra vez a los veinte segundos
+	t_proxima = maxf(t_proxima, 0.0)
+	_t_cita = maxf(_t_cita, t_proxima + 45.0)
+
+## Dónde empieza al volver: el sitio de su recorrido más lejos de Evan (otra planta cuenta como lejos).
+func lejos_de(d: Array, p: Vector3) -> int:
+	var mejor := 0
+	var md := -1.0
+	for i in d.size():
+		var q := Vector3((d[i][1] as Vector2).x, float(juego.datos["niveles"][String(d[i][0])]["y"]), (d[i][1] as Vector2).y)
+		var l := Vector2(q.x - p.x, q.z - p.z).length() + (14.0 if absf(q.y - p.y) > 1.5 else 0.0)
+		if l > md:
+			md = l
+			mejor = i
+	return mejor
 
 ## Otros sitios (se suelta, baja al sótano): va andando desde donde esté.
 func cambia_dominio(d: Array) -> void:

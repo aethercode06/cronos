@@ -231,7 +231,8 @@ func _parte1() -> void:
 	await foto("comedor")
 	dice(await usa("mochila", Vector3(9.3, 0.85, 8.4)), "abre la mochila")
 	dice(gw.flash.visible and re.tiene_radio, "tiene linterna y radio")
-	pa.salud = 40.0
+	if not has_method("_ella"):      # la partida andando no se hiere a propósito
+		pa.salud = 40.0
 	await usa("olla", Vector3(7.0, 0.85, -7.3))
 	await usa("olla", Vector3(7.0, 0.85, -7.3))
 	dice(pa.salud > 80.0 and re.comido == 1, "come de la olla y se cura (%.0f)" % pa.salud)

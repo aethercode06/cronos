@@ -260,8 +260,6 @@ func _revisar() -> void:
 		var o2 := objetivo()
 		if o2 != _obj:
 			_obj = o2
-			if paso() != _apuro_paso and paso() != "preso":
-				_apuro = 0
 			_lbl_obj.text = o2
 			_t_obj = 11.0
 		return
@@ -482,7 +480,7 @@ func _despertar_taller() -> void:
 	pl.head.position.y = 1.17
 	pl.set_look(0.5, -0.45)     # lo primero que se ve son las manos atadas; de cara a la puerta por la que vuelve
 	pl.frozen = false
-	salud = [58.0, 46.0, 38.0][mini(capturas - 1, 2)]
+	salud = ([74.0, 64.0, 56.0] if dif <= 1 else [58.0, 46.0, 38.0])[mini(capturas - 1, 2)]
 	sangrando = true
 	_inv = 2.0
 	bloqueos.dejar_de_mirar()
@@ -1239,10 +1237,11 @@ func _process(delta: float) -> void:
 			if _curando >= 0.0:
 				m = 0.35
 			elif salud < 30.0:
-				m = 0.8
+				m = 0.8 if dif >= 2 else 0.88      # herido y sin aire no había manera de dejarle atrás: un golpe traía los otros tres
 			elif sangrando:
-				m = 0.88
+				m = 0.88 if dif >= 2 else 0.94
 			pl.speed_mult = m
+	pl.stamina_max = [13.0, 10.5, 8.0, 6.5][dif]
 	pl.balanceo = 1.7 + (1.3 if sangrando or salud < 35.0 else 0.0)
 	if sin_linterna and juego.flash.visible:
 		juego.flash.visible = false

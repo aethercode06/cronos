@@ -754,6 +754,14 @@ func _physics_process(delta: float) -> void:
 				_dado = true
 				if not juego.historia.escondido.is_empty():
 					juego.historia.salir()
+				# al tirar de ti sales justo donde está él: se echa atrás, al lado donde quepa entero (antes quedaban uno dentro del otro)
+				var hs := Vector3(global_position.x - pl.global_position.x, 0, global_position.z - pl.global_position.z)
+				if hs.length() < 0.9:
+					hs = _frente_libre(pl.global_position, hs.normalized() if hs.length() > 0.06 else Vector3(sin(rotation.y), 0, cos(rotation.y)))
+					var qs := pl.global_position + hs * 1.02
+					qs.y = global_position.y
+					create_tween().tween_property(self, "global_position", qs, 0.16)
+					rotation.y = atan2(-hs.x, -hs.z) + PI
 				if pl.global_position.distance_to(global_position) < 3.0:
 					_dar()
 			elif not _dado:
@@ -764,7 +772,7 @@ func _physics_process(delta: float) -> void:
 					_dar()
 				else:
 					ZarekSonido.en(self, "impacto_madera", global_position + Vector3(0, 0.4, 0) + frente, -2.0, 24.0, 0.8)
-			elif t_estado > 1.55:
+			elif t_estado > ([2.3, 1.95, 1.6, 1.45][partida.dif] if partida and prisa <= 1.0 else 1.55):      # lo que tarda en levantar otra vez el arma: tu ventaja
 				if partida and partida.preso:
 					# atado ya no hace falta más: se va y vuelve luego
 					partida.t_vuelve = 22.0
@@ -1033,8 +1041,10 @@ func _descubre(era: int) -> void:
 ## No se mete dentro de Evan: si está pegado, se echa atrás lo justo para dar el golpe.
 func _no_encima(pj: Vector3, delta: float) -> void:
 	var v := Vector3(global_position.x - pj.x, 0, global_position.z - pj.z)
-	if v.length() > 0.95 or v.length() < 0.02 or not _esc.is_empty():
+	if v.length() > 0.95 or not _esc.is_empty():
 		return
+	if v.length() < 0.02:
+		v = Vector3(sin(rotation.y), 0, cos(rotation.y)) * 0.02
 	var q := global_position + v.normalized() * minf(0.95 - v.length(), delta * 1.6)
 	if camino == null or not camino.hay or camino.recto(planta, Vector2(global_position.x, global_position.z), Vector2(q.x, q.z)):
 		global_position = q

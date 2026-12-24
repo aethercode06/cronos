@@ -87,6 +87,10 @@ func _process(delta: float) -> void:
 		get_tree().quit()
 	_m("t", delta)
 	_atraviesa(delta)
+	if OS.get_environment("PE_TRAZA") != "" and Engine.get_process_frames() % 30 == 0 and dm.estado != GwDamian.S.PATRULLA and dm.global_position.distance_to(pl.global_position) < 14.0:
+		print("TR %.1f · %s · %.1f m · salud %.0f · ve %s sosp %.2f sv %.1f · esc %s · v %.1f · aire %.1f · %s" % [pa.tiempo, GwDamian.S.keys()[dm.estado], dm.global_position.distance_to(pl.global_position), pa.salud, dm.le_ve, dm._sosp, dm.t_sin_ver, not gw.historia.escondido.is_empty(), Vector2(pl.velocity.x, pl.velocity.z).length(), pl.stamina, pl.global_position.snapped(Vector3.ONE * 0.1)])
+	if OS.get_environment("PE_HASTA") != "" and pa.tiempo > float(OS.get_environment("PE_HASTA")):
+		get_tree().quit()
 	var pe: bool = dm.estado == GwDamian.S.PERSIGUE
 	if pe and not _persig:
 		_m("persecuciones", 1)
@@ -102,8 +106,9 @@ func _process(delta: float) -> void:
 		_m("muertes", pa.muertes_ella - _mue)
 		print("PE   ELLA lo mata %.0f s, paso %d, %s" % [pa.tiempo, re.fase, gw.lbl_sala.text])
 	_mue = pa.muertes_ella
-	if pa.salud < _sal - 8.0:
+	if pa.salud < _sal - 5.0:
 		_m("golpes", 1)
+		print("PE   daño %.0f → %.0f · %.0f s · paso %d · %s · Damian a %.1f m (%s) · en %s · cepo %s" % [_sal, pa.salud, pa.tiempo, re.fase, gw.lbl_sala.text, dm.global_position.distance_to(pl.global_position), GwDamian.S.keys()[dm.estado], pl.global_position.snapped(Vector3.ONE * 0.1), not re.caza.cogido.is_empty()])
 	_sal = pa.salud
 	if pa.vendas > 0 and pa.salud < 60.0 and dm.estado != GwDamian.S.PERSIGUE:
 		pa.curar()
@@ -169,6 +174,7 @@ func _si_cae() -> bool:
 var _malos := {}
 func _huye() -> void:
 	var dm: GwDamian = gw.damian
+	await get_tree().physics_frame
 	if _ella():
 		# la mira de frente; a cinco metros, el flash. Si no queda, al escondite
 		var t2 := 0.0
@@ -194,6 +200,11 @@ func _huye() -> void:
 		var s := d - 0.9 * minf(12.0, q.distance_to(dm.global_position))
 		if _malos.has(e["t"] + str(q)):
 			s += 14.0
+		if dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]:      # no por delante de él
+			for z in dm.camino.ruta(lv, pl.global_position, q):
+				if (z as Vector2).distance_to(Vector2(dm.global_position.x, dm.global_position.z)) < 1.5:
+					s += 20.0
+					break
 		if s < bd and d < 22.0:
 			bd = s
 			mejor = e
@@ -283,6 +294,7 @@ func _sube(k: int, hacia: String) -> void:
 	var l := float(dm.tramo(k)["l"])
 	var s := 0.0 if String(e["b"]) == hacia else l
 	var d := 1.0 if s == 0.0 else -1.0
+	var vuelta := false
 	while s >= 0.0 and s <= l and not pa.preso and pa.jugando:
 		pl.global_position = dm.punto(k, s) + Vector3(0, 0.03, 0)
 		pl.velocity = Vector3.ZERO
@@ -290,7 +302,11 @@ func _sube(k: int, hacia: String) -> void:
 		if q.length() > 0.05:
 			pl.set_look(atan2(-q.x, -q.z), 0.0)
 		await get_tree().physics_frame
-		s += d * 1.9 / 60.0
+		# él viene por la misma escalera: media vuelta, y corriendo
+		if not vuelta and dm.visible and dm.global_position.distance_to(pl.global_position) < 7.0 and (not dm._esc.is_empty() and int(dm._esc["k"]) == k or dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]) and (dm.global_position - pl.global_position).dot(q) > 0.0:
+			d = -d
+			vuelta = true
+		s += d * (3.6 if vuelta else 1.9) / 60.0
 
 func pon(p: Vector3) -> void:
 	if re.fase <= GwRelato.F.SALIR or _dentro_pon:

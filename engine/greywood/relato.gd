@@ -367,7 +367,11 @@ func aplicar(s: Dictionary) -> void:
 
 ## Al cargar o al volver tras una muerte: los dos, lejos y a lo suyo.
 func recolocar() -> void:
-	juego.madre.vivir((GwMadre.ABAJO if fase in [F.JUEGA, F.HUYE, F.ZAPATO] else GwMadre.ARRIBA) if partida.recuerda else GwMadre.CUARTO_E)
+	if partida.recuerda:
+		var dom: Array = GwMadre.ABAJO if fase in [F.JUEGA, F.HUYE, F.ZAPATO] else GwMadre.ARRIBA
+		juego.madre.vivir(dom, juego.madre.lejos_de(dom, juego.player.global_position))
+	else:
+		juego.madre.vivir(GwMadre.CUARTO_E)
 	juego.madre.mansa = not partida.recuerda
 	var y: float = juego.player.global_position.y
 	juego.damian.vivir((5 if y < 4.0 else 0) % juego.damian.dia.size())
