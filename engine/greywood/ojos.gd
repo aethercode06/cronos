@@ -8,9 +8,9 @@ const LEJOS := 4.4
 const TARDA := 3.6
 ## ojos en cada pintura (UV: izquierdo y derecho), tamaño del iris
 const CARAS := {
-	"gw_retrato_adela": [Vector4(0.43, 0.36, 0.57, 0.36), Vector2(0.024, 0.013)],
-	"gw_retrato_padre": [Vector4(0.43, 0.36, 0.57, 0.36), Vector2(0.024, 0.013)],
-	"gw_retrato_abuela": [Vector4(0.43, 0.36, 0.57, 0.36), Vector2(0.024, 0.013)],
+	"gw_retrato_adela": [Vector4(0.3836, 0.3486, 0.574, 0.3431), Vector2(0.034, 0.0175)],
+	"gw_retrato_padre": [Vector4(0.4221, 0.3403, 0.6231, 0.35), Vector2(0.036, 0.0185)],
+	"gw_retrato_abuela": [Vector4(0.3836, 0.3486, 0.574, 0.3431), Vector2(0.034, 0.0175)],
 }
 var juego: Node3D
 var partida: GwPartida

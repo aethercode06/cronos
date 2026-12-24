@@ -84,7 +84,7 @@ static func huecos() -> Array:
 	while z < BZ1 - 0.01:
 		var c := b_centro(z + 1.0)
 		var w := b_medio(z + 1.0)
-		if b_hondo(z + 1.0) > 0.12:
+		if b_hondo(z + 1.0) > 0.015:
 			r.append([c - w, z, c + w, z + 2.0])
 		z += 2.0
 	return r

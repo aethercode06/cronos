@@ -33,8 +33,14 @@ func _ready() -> void:
 		await _ver(OS.get_environment("RE_VER"))
 		get_tree().quit()
 		return
-	await _parte1()
-	await _parte2()
+	var desde := int(OS.get_environment("RE_DESDE"))
+	var hasta := int(OS.get_environment("RE_HASTA")) if OS.get_environment("RE_HASTA") != "" else 99
+	if desde > 0:
+		await _prepara()
+	for k in range(maxi(1, desde), hasta + 1):
+		if not has_method("_parte%d" % k):
+			break
+		await call("_parte%d" % k)
 	print("RELATO %s" % ("OK" if mal == 0 else "MAL %d" % mal))
 	get_tree().quit()
 
@@ -89,6 +95,80 @@ func usa(id: String, desde: Vector3) -> bool:
 	for i in 6:
 		await get_tree().process_frame
 	return true
+
+## Empezar en una parte: como si se cargara una partida.
+func _prepara() -> void:
+	for i in 30:
+		await get_tree().process_frame
+	gw.historia.escondido = {}
+	gw.historia._rendija.visible = false
+	pl.altura_fija = false
+	pl.frozen = false
+	pl._shape.disabled = false
+	gw.damian.escena = false
+	gw.damian.set_meta("no_ve", true)
+	pa._negro.color.a = 0.0
+	pa.sin_linterna = false
+	gw.flash.visible = true
+
+func carga(fase: int, hechos := {}) -> void:
+	var h := {"olla": true, "mesa": true, "tomas": true, "ojos": true, "titulo1": true, "telefono": true}
+	h.merge(hechos)
+	re.aplicar({"fase": fase, "radio": true, "bateria": 100.0, "hechos": h, "corte": {"i": 2, "hecho": [1.0, 1.0, 0.62], "nueva": hechos.has("hoja")}})
+	pa.salud = 100.0
+	pa.sangrando = false
+
+## Anda con el joystick por una lista de puntos (y = la que haya). Falso si se queda clavado.
+func anda(pts: Array, agachado := false) -> bool:
+	pl.crouching = agachado
+	for q in pts:
+		var t := 0.0
+		var quieto := 0.0
+		var a := pl.global_position
+		while Vector2(pl.global_position.x - q.x, pl.global_position.z - q.z).length() > 0.35:
+			var v: Vector3 = q - pl.global_position
+			pl.set_look(atan2(-v.x, -v.z), 0.0)
+			pl.move_override = Vector2(0, -0.98)
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			if pl.global_position.distance_to(a) > 0.3:
+				a = pl.global_position
+				quieto = 0.0
+			quieto += 1.0 / 60.0
+			if quieto > 2.5 or t > 60.0:
+				pl.move_override = Vector2.ZERO
+				var w := pl.get_world_3d().direct_space_state
+				var d := v.normalized()
+				for y in [0.15, 0.5, 1.0, 1.5]:
+					var r := w.intersect_ray(PhysicsRayQueryParameters3D.create(pl.global_position + Vector3(0, y, 0), pl.global_position + Vector3(0, y, 0) + d, 1, [pl.get_rid()]))
+					if not r.is_empty():
+						print("RE   choca a %.2f con %s en %s" % [y, r["collider"].name, (r["position"] as Vector3).snapped(Vector3.ONE * 0.01)])
+				print("RE   ATASCO en %s yendo a %s" % [pl.global_position.snapped(Vector3.ONE * 0.01), q])
+				return false
+	pl.move_override = Vector2.ZERO
+	pl.crouching = false
+	return true
+
+## Hace el gesto que esté abierto hasta acabarlo (o `seg` segundos).
+func gesto(seg := 30.0) -> bool:
+	var g: GwGesto = re.gesto
+	var t := 0.0
+	while g.abierto and t < seg:
+		g.apoya = true
+		match String(g._g["tipo"]):
+			"tira":
+				g.mover((g._g.get("dir", Vector2.RIGHT) as Vector2).normalized() * 0.012)
+			"frota":
+				g.mover(Vector2(sin(t * 9.0) * 0.03, 0))
+			"gira":
+				g._pos = get_viewport().get_visible_rect().size * 0.5 + Vector2.from_angle(t * 5.0) * 100.0
+				g.mover(Vector2(0.01, 0))
+			"golpes":
+				if fmod(t, 0.3) < 0.02:
+					g.golpe()
+		await get_tree().process_frame
+		t += 1.0 / 60.0
+	return not g.abierto
 
 func _parte1() -> void:
 	var dm: GwDamian = gw.damian
@@ -176,6 +256,125 @@ func _parte2() -> void:
 	dice(re.fase == GwRelato.F.ROTA, "la hoja se parte")
 	await foto("rota")
 
+
+func _parte3() -> void:
+	var dm: GwDamian = gw.damian
+	var m: GwMundo = pa.lugares.mundo
+	if re.fase != GwRelato.F.ROTA:
+		carga(GwRelato.F.ROTA, {"rota": true})
+	dm.set_meta("no_ve", true)
+	dice(await usa("ventana", Vector3(7.3, 0.85, -12.0)), "abre paso por la ventana del lavadero")
+	dice(await espera(func(): return re.fase == GwRelato.F.BOSQUE and not re.paso.yendo, 8.0), "sale al bosque")
+	await foto("bosque")
+	dice(pl.global_position.y < 0.3 and pl.is_on_floor(), "de pie en el suelo (y %.2f)" % pl.global_position.y)
+	for t in re.caza.trampas:
+		if t["id"] == "cepo0":
+			t["armada"] = false
+	dice(await anda([Vector3(3.4, 0, -13.5), Vector3(1.0, 0, -22.0), Vector3(8.0, 0, -31.0)]), "sigue las primeras cintas")
+	# las trampas, una por una
+	var ca: GwCaza = re.caza
+	for t in ca.trampas:
+		t["armada"] = true
+	for t in ca.trampas.duplicate():
+		if t["k"] == "cepo" and t["id"] != "cepo0" or t["k"] == "alambre":
+			continue
+		dm.global_position = Vector3(9.0, -2.57, -7.6)
+		dm.planta = "-1"
+		pa.salud = 100.0
+		var q: Vector3 = t["p"]
+		var u := Basis(Vector3.UP, float(t["yaw"])) * Vector3.RIGHT
+		var n := Vector3(-u.z, 0, u.x)
+		pl.global_position = q + n * 1.6 + Vector3(0, 0.1, 0)
+		for i in 20:
+			await get_tree().physics_frame
+		await anda([q + n * (0.0 if t["k"] in ["cepo", "lazo", "red", "hoyo"] else -0.6)])
+		for i in 25:
+			await get_tree().physics_frame
+		if t["k"] == "ariete":
+			await espera(func(): return false, 1.2)
+		dice(not t["armada"], "pisa: %s" % t["k"])
+		await foto(t["k"])
+		if t["k"] == "hoyo":
+			await espera(func(): return pl.global_position.y < -1.8, 3.0)
+			dice(pl.global_position.y < -1.8, "cae al hoyo (y %.2f)" % pl.global_position.y)
+			await foto("dentro_hoyo")
+			ca.usar({"c": {"k": "trepar"}})
+			await gesto()
+			await espera(func(): return not re.paso.yendo, 6.0)
+			dice(pl.global_position.y > -0.2, "sale trepando (y %.2f)" % pl.global_position.y)
+		elif not ca.cogido.is_empty():
+			await espera(func(): return re.gesto.abierto, 2.0)
+			await foto(t["k"] + "_cogido")
+			dice(await gesto() and ca.cogido.is_empty() and not pl.pies_quietos and not pl.altura_fija, "se suelta: %s" % t["k"])
+		for i in 30:
+			await get_tree().physics_frame
+	pa.salud = 100.0
+	# la torre, el árbol caído y la cabaña
+	pl.global_position = Vector3(23.0, 0.1, -42.0)
+	for i in 10:
+		await get_tree().physics_frame
+	dice(await usa("torre", Vector3(23.0, 0.1, -42.0)), "sube al puesto de caza")
+	await espera(func(): return not re.paso.yendo, 12.0)
+	dice(pl.global_position.y > 5.0 and pl.is_on_floor() or pl.global_position.y > 5.0, "está arriba (y %.2f)" % pl.global_position.y)
+	await foto("torre")
+	await usa("torre_b", pl.global_position)
+	await espera(func(): return not re.paso.yendo, 12.0)
+	dice(pl.global_position.y < 0.4, "baja")
+	await espera(func(): return false, 1.0)
+	pl.global_position = Vector3(38.5, 0.1, -40.2)
+	dice(await anda([Vector3(40.4, 0, -40.0), Vector3(51.0, 0, -40.0)]) and pl.global_position.y > -0.3, "cruza el barranco por el árbol")
+	pl.global_position = Vector3(45.6, -3.0, -50.0)
+	dice(await anda([Vector3(GwMundo.b_centro(-40), 0, -40), Vector3(GwMundo.b_centro(-30), 0, -30), Vector3(GwMundo.b_centro(-20), 0, -20), Vector3(GwMundo.b_centro(-13), 0, -13), Vector3(45.4, 0, -9)]) and pl.global_position.y > -0.3, "si cae, sale andando por el sur")
+	var fr := Basis(Vector3.UP, GwMundo.CABANA_R)
+	pl.global_position = GwMundo.CABANA + fr * Vector3(1.0, 0.1, 4.4)
+	m.abre_puerta(m.puertas.filter(func(d): return d["id"] == "cabana")[0], true)
+	await espera(func(): return false, 1.4)
+	dice(await anda([GwMundo.CABANA + fr * Vector3(1.0, 0, 1.6), GwMundo.CABANA + fr * Vector3(0.4, 0, -0.6)]), "entra en la cabaña")
+	await foto("cabana")
+	dice(await usa("cuerda_cab", pl.global_position), "coge la cuerda")
+	# Nora
+	await espera(func(): return false, 2.2)
+	pl.global_position = re.nora_p + re.nora_d * 4.6 + Vector3(0, 0.1, 0)
+	for i in 10:
+		await get_tree().physics_frame
+	mira(re.nora_p + Vector3(0, 0.6, 0))
+	print("RE nora en %s dir %s · Evan %s · luz %s fase %d" % [re.nora_p, re.nora_d, pl.global_position, gw.flash.visible, re.fase])
+	dice(await espera(func(): mira(re.nora_p + Vector3(0, 0.6, 0)); return re.hechos.has("nora"), 6.0), "encuentra a Nora")
+	await foto("nora")
+	dice(await usa("moch_nora", re.nora_p + re.nora_d * 1.8 + Vector3(0, 0.1, 0)), "coge la mochila y la hoja")
+	dice(re.fase == GwRelato.F.VUELTA and re.corte.nueva and pa.inventos.huecos() > 6, "tiene hoja nueva y más sitio")
+	# Damian sale por su túnel
+	dice(await espera(func(): return dm.dia == GwRelato.DIA_BOSQUE, 30.0), "clava la ventana")
+	pa.foto.pasar()
+	pa.foto.pasar()
+	dm.planta = "-1"
+	dm.global_position = Vector3(9.0, -2.57, -4.0)
+	dm.estado = GwDamian.S.PATRULLA
+	dm._esc = {}
+	dm.tarea = {}
+	pl.global_position = Vector3(-19.0, 0.1, -24.0)
+	var y0 := 99.0
+	dice(await espera(func(): y0 = minf(y0, dm.global_position.y); return dm.planta == "ext" and dm.global_position.x < 23.5, 90.0), "Damian sale al bosque por su túnel (%s · %s)" % [dm.planta, dm.global_position.snapped(Vector3.ONE * 0.1)])
+	dice(await espera(func(): return dm.global_position.distance_to(Vector3(20.0, 0, -25.0)) < 14.0, 60.0), "y anda entre los árboles (%s)" % dm.global_position.snapped(Vector3.ONE * 0.1))
+	# la ventana, clavada, y el pozo
+	dice(await usa("clavada", Vector3(4.2, 0.1, -12.0)), "la ventana está clavada")
+	await foto("clavada")
+	dice(await usa("atar", GwMundo.POZO + Vector3(1.9, 0.1, 0.6)), "ata la cuerda al pozo")
+	await gesto()
+	dice(re.hechos.has("cuerda_pozo"), "atada")
+	dice(await usa("bajar", GwMundo.POZO + Vector3(1.9, 0.1, 0.6)), "baja por el pozo")
+	await espera(func(): return not re.paso.yendo, 25.0)
+	dice(re.fase == GwRelato.F.AGUA and pl.global_position.y < -8.0, "está abajo (y %.2f)" % pl.global_position.y)
+	await foto("pozo")
+	dice(await anda([Vector3(-36.4, 0, -25.4), Vector3(-33.0, 0, -27.2)]), "entra en la galería")
+	await foto("galeria")
+	dice(await anda([Vector3(-29.4, 0, -28.4), Vector3(-26.0, 0, -27.2), Vector3(-23.6, 0, -25.6), Vector3(-20.4, 0, -25.2), Vector3(-16.6, 0, -26.6), Vector3(-13.6, 0, -27.9), Vector3(-11.0, 0, -28.1), Vector3(-8.4, 0, -27.8), Vector3(-5.0, 0, -26.0), Vector3(-0.5, 0, -26.0)], true), "llega a las cámaras")
+	dice(await anda([Vector3(-0.5, 0, -19.0), Vector3(-0.5, 0, -11.6), Vector3(-0.5, 0, -10.0)]), "sube la escalera antigua (y %.2f)" % pl.global_position.y)
+	var ds: Dictionary = gw.puertas.por_id("-1:-0.5:-9")
+	gw.puertas.usar({"d": ds}, pl.global_position)
+	await espera(func(): return false, 1.6)
+	dice(ds["abierta"], "la estantería se abre desde dentro")
+	dice(await anda([Vector3(-0.5, 0, -8.2), Vector3(0.6, 0, -7.0)]) and re.fase == GwRelato.F.CASA, "está dentro de la casa")
 
 ## RE_VER="nombre|fase|x,y,z|mx,my,mz[|codigo];…": fotos sueltas en un momento de la historia (la linterna encendida). El
 ## código es una expresión con `re`, `pa`, `gw`, `pl` (p. ej. re.ojos.lista[0].k = …).
