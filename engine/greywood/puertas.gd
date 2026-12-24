@@ -20,16 +20,15 @@ const GROSOR := 0.065
 ##   llave: lo que hace falta llevar · desde: solo se abre desde esa sala · marca: hace falta haber hecho algo
 ##   texto: lo que se dice al intentarlo sin poder
 const CERROJOS := {
-	"0:-10:2": {"llave": "llave del padre", "texto": "Cerrada con llave. En la placa pone «Despacho»."},
+	"0:-10:2": {"forzar": true, "texto": "Cerrada con llave. En la placa pone «Despacho»."},
 	"0:-10:-3": {"desde": "Oficina del padre", "texto": "Una estantería llena de libros. No se mueve desde este lado."},
-	"1:-4:-5.5": {"llave": "llave del candado", "candado": true, "texto": "Un candado nuevo en una puerta vieja. Alguien no quiere que se entre."},
-	"2:-8.5:2": {"llave": "llave de la torre", "texto": "La puerta de la torre. Cerrada con llave."},
-	"2:8:4": {"llave": "llave oxidada", "texto": "Cerrada con llave. Por debajo de la puerta sale un olor agrio."},
-	"-1:4.5:1": {"llave": "llave de la contención", "memoria": true, "texto": "Una puerta de hierro remachada. Desde dentro llega un roce de cadenas."},
-	"1:8:2": {"llave": "llave del cuarto", "candado": true, "texto": "La puerta está reforzada con chapa y cerrada con candado. Por la rendija de abajo sale luz de vela. Dentro no se oye nada."},
+	"1:-4:-5.5": {"forzar": true, "candado": true, "texto": "Un candado nuevo en una puerta vieja. Alguien no quiere que se entre."},
+	"2:8:4": {"forzar": true, "texto": "Cerrada con llave. Por debajo de la puerta sale un olor agrio."},
+	"-1:4.5:1": {"marca": "corriente", "texto": "Una puerta de hierro remachada, con un cerrojo eléctrico. Sin corriente no abre."},
+	"1:8:2": {"forzar": true, "candado": true, "texto": "Reforzada con chapa y cerrada con candado. Por la rendija sale luz de vela."},
 	"-1:-13:-6": {"desde": "Almacén", "texto": "Una trampilla de madera cerrada por dentro."},
-	"-1:-0.5:-9": {"marca": "registros", "desde": "Pasillo del sótano", "texto": "Una estantería pesada. Detrás corre el aire, pero no sé cómo moverla."},
-	"-2:-0.5:-30": {"marca": "elementos", "texto": "Una losa de hierro con dos huecos vacíos. Hace falta saber cómo la cerraron."},
+	"-1:-0.5:-9": {"desde": "Pasadizo oculto", "texto": "Una estantería pesada. Detrás corre el aire, pero no sé cómo moverla."},
+	"-2:-0.5:-30": {"marca": "sello", "texto": "Una losa de hierro. Está echada por dentro."},
 }
 
 var juego: Node
@@ -266,10 +265,16 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 		if quien != Vector3.INF:
 			juego.aviso("La cadena no da más que una rendija.")
 		return
-	if d.get("suya", false) and not d["abierta"] and not d.get("libre", false) and sala_jugador(d, quien) != "Taller de Damian":
-		ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)
-		juego.aviso("Cerrada con llave. El hombre lleva un manojo colgado del cinto.")
-		return
+	if d.get("suya", false) and not d["abierta"] and not d.get("libre", false) and not sala_jugador(d, quien) in ["Taller de Damian", "Habitación cerrada de la torre"]:
+		if d.has("llave_de") and juego.historia.tiene(String(d["llave_de"])):
+			d["libre"] = true
+			ZarekSonido.en(self, "llaves", centro(d), -6.0, 10.0)
+		else:
+			ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)
+			juego.aviso(String(d.get("por", "Cerrada con llave. El hombre lleva un manojo colgado del cinto.")))
+			if juego.get("partida") != null:
+				juego.partida.relato.puerta_cerrada(String(d["id"]))
+			return
 	if d.get("atrancada", false):
 		ZarekSonido.en(self, "pomo_cerrado", centro(d), -2.0, 12.0, 0.7)
 		juego.aviso(String(d.get("por", "No cede. Algo la sujeta desde el otro lado.")))
@@ -288,6 +293,10 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 			if c.has("llave") and not juego.historia.tiene(String(c["llave"])):
 				ok = false
 			if c.has("marca") and not juego.historia.marcado(String(c["marca"])):
+				ok = false
+			if c.has("forzar") and quien != Vector3.INF:
+				if juego.partida.relato.forzar(d, quien):
+					return
 				ok = false
 			if not ok:
 				ZarekSonido.en(self, "pomo_cerrado", centro(d), -6.0, 10.0)

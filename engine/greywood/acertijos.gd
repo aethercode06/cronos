@@ -1,8 +1,8 @@
 extends CanvasLayer
 class_name GwAcertijos
-## Los acertijos que se hacen con el dedo: la caja fuerte del padre, los fusibles, el laboratorio de fotos de Damian,
-## sus máscaras y la nana en el piano. Las respuestas están siempre en la casa y son siempre las mismas. Mientras se
-## hace uno, la casa sigue: si algo te golpea, se cierra solo.
+## Los acertijos que se hacen con el dedo: la caja fuerte del padre, los fusibles y el laboratorio de fotos. Las
+## respuestas están siempre en la casa y son siempre las mismas. Mientras se hace uno, la casa sigue: si algo te golpea, se
+## cierra solo. Cuándo se pueden tocar y qué dan lo dice abel.gd.
 ## Imágenes hechas en Blender (tools/greywood/acertijos_blender.py), en un lienzo de 1400 × 646.
 
 const L := Vector2(1400, 646)
@@ -10,19 +10,11 @@ const IMG := "res://greywood/acertijos/"
 const CAJA := [14, 7, 24]
 const AMPERIOS := [5, 10, 15]                                  # torre, tercera planta, sótano
 const BANDEJAS := ["VINAGRE", "SAL", "METOL"]
-const ORDEN_MASCARAS := ["espanta", "demonio", "ciervo", "tela"]
-const NOMBRE_MASCARA := {"espanta": "De saco, cosida con puntadas de niño.", "demonio": "Roja. Huele a pintura y a hierro.", "ciervo": "Una calavera de ciervo con una correa detrás.", "tela": "De cuero, con una barba hecha de tiras."}
-const NANA := [2, 4, 5, 4, 2, 3, 1, 0]                         # mi sol la sol · mi fa re do
-const TECLAS := ["do", "re", "mi", "fa", "sol", "la", "si", "do2", "re2", "mi2"]
-const TITULO := {"caja": "La caja del padre", "fusibles": "El cuadro de fusibles", "revelado": "El laboratorio", "mascaras": "Las máscaras", "nana": "El piano de la madre"}
-## Qué marca suelta cada objeto guardado.
-const GUARDA := {"llave de la torre": "caja", "llave del cuarto": "reloj_abierto", "llave del candado": "mascaras", "registros del sello": "archivo"}
 
 var juego: Node3D
 var partida: GwPartida
 var activo := ""
 var sitios := {}                # id -> Vector3
-var relojes: Array = []         # {p, bueno, hecho}
 var fusibles: Array = []        # {a, nodo, p}
 var _luz_roja: OmniLight3D
 var _t_roja := 0.0
@@ -50,13 +42,6 @@ var _rev := 0.0
 var _parado := false
 var _negro := 0.0
 var _fin := 0.0
-# máscaras
-var _orden := ["demonio", "tela", "espanta", "ciervo"]
-var _de := -1
-# piano
-var _toc: Array = []
-var _tecla := -1
-var _t_tecla := 0.0
 var _cierre := -1.0             # cuenta atrás para cerrar tras resolver
 
 func construir(j: Node3D, p: GwPartida) -> void:
@@ -106,27 +91,12 @@ func _pieza(modelo: String, sala: String) -> Node3D:
 func _sitios() -> void:
 	var h: GwHistoria = juego.historia
 	for x in [["caja", "vict_antique_iron_safe", "Oficina del padre"], ["cuna", "t_cuna_madera", "Habitación de los padres"], ["fusibles", "e_cuadro_vintage", "Instalaciones"],
-			["revelado", "round_wooden_table_02", "Habitación cerrada de la torre"], ["cuaderno", "treasure_chest", "Habitación cerrada de la torre"], ["mascaras", "g_mascara_demonio", "Taller de Damian"],
-			["nana", "pian_old_wooden_grand_piano", "Salón"], ["archivo", "drawer_cabinet", "Archivo"]]:
+			["revelado", "round_wooden_table_02", "Habitación cerrada de la torre"], ["cuaderno", "treasure_chest", "Habitación cerrada de la torre"]]:
 		var n := _pieza(x[1], x[2])
 		if n:
 			sitios[x[0]] = GwHistoria._centro(n)
 		else:
 			print("GW acertijos: falta ", x[1], " en ", x[2])
-	if sitios.has("archivo"):
-		sitios["archivo"] = Vector3(-1.9, 8.9, 8.45)     # el del medio
-	if sitios.has("nana"):
-		sitios["nana"] = (sitios["nana"] as Vector3) + Vector3(0, 0.1, 0.35)
-	sitios["pared"] = Vector3(12.8, 5.85, 8.0)
-	for par in juego.interior.piezas_nodos:
-		var n: Node3D = par[0]
-		if is_instance_valid(n) and "grandfather_clock" in String(par[1]["m"]) and String(par[1].get("t", "")) != "reloj":
-			relojes.append({"p": GwHistoria._centro(n), "bueno": String(par[1].get("sala", "")) == "Comedor", "hecho": false, "sala": String(par[1].get("sala", ""))})
-	# las cosas guardadas no se ven ni se cogen hasta resolver lo suyo
-	for ob in h.objetos:
-		if GUARDA.has(ob["id"]):
-			ob["cerrado"] = GUARDA[ob["id"]]
-			(ob["nodo"] as Node3D).visible = false
 	# el laboratorio: las tres bandejas y el farol de cristal rojo, sobre la mesa de la torre
 	if sitios.has("revelado"):
 		var c: Vector3 = sitios["revelado"]
@@ -160,14 +130,7 @@ func _sitios() -> void:
 		n.scale = Vector3.ONE * (0.1 / maxf(cn.size.x, maxf(cn.size.y, cn.size.z)))
 		n.global_position = p + Vector3(0, 0.02, 0)
 		fusibles.append({"a": x[0], "nodo": n, "p": p + Vector3(0, 0.05, 0)})
-	var cu := partida.armas.sitio("Almacén")
-	if cu != Vector3.INF:
-		var n: Node3D = (load("res://zarek/objetos/obj_old_book_4.glb") as PackedScene).instantiate()
-		add_child_3d(n)
-		n.global_position = cu + Vector3(0, 0.005, 0)
-		n.rotation.y = 0.6
-		sitios["bocetos2"] = cu + Vector3(0, 0.06, 0)
-	print("GW acertijos: %d sitios · %d relojes · %d fusibles por encontrar" % [sitios.size(), relojes.size(), fusibles.size()])
+	print("GW acertijos: %d sitios · %d fusibles por encontrar" % [sitios.size(), fusibles.size()])
 
 func add_child_3d(n: Node3D) -> void:
 	juego.add_child(n)
@@ -184,35 +147,15 @@ func marca(k: String) -> void:
 # ================================================================================================== en la casa
 func puntos() -> Array:
 	var r := []
-	if activo != "":
+	if activo != "" or not partida.relato.activa:
 		return r
-	if sitios.has("caja"):
-		if not m("caja"):
-			r.append({"k": "acertijo", "id": "caja", "p": sitios["caja"], "txt": "ABRIR LA CAJA FUERTE", "r": 2.1, "peso": 0.6})
-	if sitios.has("cuna"):
-		r.append({"k": "acertijo", "id": "cuna", "p": sitios["cuna"], "txt": "MIRAR LA CUNA", "r": 2.0})
-	if sitios.has("fusibles") and not m("fusibles"):
-		r.append({"k": "acertijo", "id": "fusibles", "p": sitios["fusibles"], "txt": "ABRIR EL CUADRO", "r": 2.0, "peso": 0.7})
-	if sitios.has("revelado"):
-		r.append({"k": "acertijo", "id": "revelado", "p": sitios["revelado"], "txt": "MIRAR LA FOTO" if m("revelado") else "REVELAR", "r": 2.0, "peso": 0.6})
-	if sitios.has("cuaderno"):
-		r.append({"k": "acertijo", "id": "cuaderno", "p": sitios["cuaderno"], "txt": "LEER LAS INSTRUCCIONES", "r": 2.0, "peso": 0.7})
-	if sitios.has("bocetos2"):
-		r.append({"k": "acertijo", "id": "bocetos2", "p": sitios["bocetos2"], "txt": "LEER EL CUADERNO", "r": 1.9, "peso": 0.4})
-	if sitios.has("mascaras") and not m("mascaras"):
-		r.append({"k": "acertijo", "id": "mascaras", "p": sitios["mascaras"], "txt": "MIRAR LAS MÁSCARAS", "r": 2.1, "peso": 0.6})
-	if sitios.has("nana"):
-		r.append({"k": "acertijo", "id": "nana", "p": sitios["nana"], "txt": "TOCAR EL PIANO", "r": 2.0, "peso": 0.7})
-	if partida.recuerda or "nana2" in juego.historia.leidas:
-		r.append({"k": "acertijo", "id": "pared", "p": sitios["pared"], "txt": "LEER LA PARED", "r": 2.2, "peso": 0.7})
-	if sitios.has("archivo") and not m("archivo"):
-		r.append({"k": "acertijo", "id": "archivo", "p": sitios["archivo"], "txt": "ABRIR EL CAJÓN", "r": 2.0, "peso": 0.5})
-	for f in fusibles:
-		r.append({"k": "acertijo", "id": "fusible", "f": f, "p": f["p"], "txt": "COGER EL FUSIBLE", "r": 1.9, "peso": 0.4})
-	if m("revelado") and not m("reloj_abierto"):
-		for x in relojes:
-			if not x["hecho"]:
-				r.append({"k": "acertijo", "id": "reloj", "x": x, "p": x["p"], "txt": "ABRIR LA CAJA DEL RELOJ", "r": 2.0, "peso": 0.7})
+	var ab: GwAbel = partida.relato.abel
+	for q in [["caja", "ABRIR LA CAJA FUERTE", 2.1, 0.6], ["cuna", "MIRAR LA CUNA", 2.0, 0.6], ["fusibles", "ABRIR EL CUADRO", 2.0, 0.4], ["revelado", "REVELAR", 2.0, 0.6], ["cuaderno", "LEER LAS INSTRUCCIONES", 2.0, 0.7]]:
+		if sitios.has(q[0]) and ab.vale(q[0]):
+			r.append({"k": "acertijo", "id": q[0], "p": sitios[q[0]], "txt": q[1], "r": q[2], "peso": q[3]})
+	if ab.vale("fusible"):
+		for f in fusibles:
+			r.append({"k": "acertijo", "id": "fusible", "f": f, "p": f["p"], "txt": "COGER EL FUSIBLE", "r": 1.9, "peso": 0.4})
 	return r
 
 func usar(o: Dictionary) -> void:
@@ -220,76 +163,27 @@ func usar(o: Dictionary) -> void:
 	match String(o["id"]):
 		"cuna":
 			h.leer("cuna")
+			partida.relato.abel.visto("cuna")
 		"cuaderno":
 			h.leer("laboratorio")
-		"bocetos2":
-			h.leer("mascaras")
-		"pared":
-			h.leer("nana2")
 		"fusible":
 			var f: Dictionary = o["f"]
 			fusibles.erase(f)
+			if juego.evan:
+				juego.evan.mano.coger(f["nodo"])
 			(f["nodo"] as Node3D).queue_free()
 			h._dar("fusible de %d" % int(f["a"]))
 			ZarekSonido.en(juego, "gw_clic", f["p"], -4.0, 6.0)
 			juego.aviso("Un fusible de cerámica. En la banda pone %d." % int(f["a"]))
 			partida.guardar()
-		"reloj":
-			_reloj(o["x"])
-		"archivo":
-			if h.tiene("llave del archivo"):
-				marca("archivo")
-				h.llevo.erase("llave del archivo")
-				ZarekSonido.en(juego, "cajon_abrir", sitios["archivo"], -2.0, 10.0)
-				_sacar("registros del sello")
-			else:
-				marca("archivo_visto")
-				ZarekSonido.en(juego, "pomo_cerrado", sitios["archivo"], -4.0, 8.0)
-				juego.aviso("Cerrado. Junto a la cerradura alguien grabó una clave de sol. «Archivo de la casa: que ella no lo lea».")
-		"fusibles", "caja", "mascaras", "nana":
+		"fusibles", "caja":
 			abrir(o["id"])
+			partida.relato.abel.visto(String(o["id"]))
 		"revelado":
-			if m("revelado"):
-				abrir("revelado")
-			elif not m("fusibles"):
-				marca("torre_vista")
-				juego.aviso("Tres bandejas, papel de fotos y un farol rojo que no enciende. Sin esa luz el papel se vela. Por la pared baja un cable: «línea de la torre».")
-				partida.guardar()
+			if not m("fusibles"):
+				juego.aviso("El farol rojo no enciende. Sin esa luz el papel se vela. Por la pared baja un cable: «línea de la torre».")
 			else:
 				abrir("revelado")
-
-func _sacar(id: String) -> void:
-	for ob in juego.historia.objetos.duplicate():
-		if String(ob["id"]) == id:
-			juego.historia._coger(ob)
-			return
-
-func _reloj(x: Dictionary) -> void:
-	x["hecho"] = true
-	ZarekSonido.en(juego, "armario", x["p"], -4.0, 10.0, 1.2)
-	if x["bueno"]:
-		marca("reloj_abierto")
-		_sacar("llave del cuarto")
-		# y él lo ha oído
-		await get_tree().create_timer(2.6).timeout
-		ZarekSonido.en(juego, "campana", x["p"], 2.0, 40.0, 0.8)
-		if juego.damian and not partida.preso:
-			juego.aviso("El reloj ha dado la hora, solo. Lo ha oído toda la casa.")
-			_traer_a_damian(x["p"])
-		return
-	juego.historia.marcas["reloj_" + String(x["sala"])] = true
-	if juego.evan:
-		juego.evan.asustar(0.5)
-	juego.aviso(["Pesas, polvo y una polilla. Aquí no es.", "Nada. El péndulo se mueve al abrir, como si respirara.", "Vacío. No es el reloj de la foto."][relojes.find(x) % 3])
-
-func _traer_a_damian(p: Vector3) -> void:
-	var dm: GwDamian = juego.damian
-	if dm == null or partida.prueba:
-		return
-	if dm.estado == GwDamian.S.DORMIDO:
-		dm.descansar(0.0)
-		dm.aparecer(dm._planta_de(p.y))
-	dm.atraer(p)
 
 # ================================================================================================== abrir y cerrar
 func abrir(id: String) -> void:
@@ -316,14 +210,6 @@ func abrir(id: String) -> void:
 			_reset_papel()
 			_txt = "" if m("revelado") else "Arrastra el papel a las bandejas."
 			_fin = 1.0 if m("revelado") else 0.0
-		"mascaras":
-			marca("mascaras_vistas")
-			_txt = "Cuatro ganchos numerados y, debajo, una trampilla cerrada. Arrastra una máscara sobre otra para cambiarlas."
-		"nana":
-			_toc = []
-			if not "nana1" in h.leidas:
-				h.leidas.append("nana1")
-			_txt = "En el atril, media partitura. La otra mitad está arrancada." if not "nana2" in h.leidas else ""
 	juego.player.frozen = true
 	juego.touch.visible = false
 	partida.capa.visible = false
@@ -381,47 +267,13 @@ func resolver(id: String) -> void:
 		"revelado":
 			_txt = ""
 			_cierre = -1.0
-			if not "foto" in juego.historia.leidas:
-				juego.historia.leidas.append("foto")
-		"mascaras":
-			_txt = "Los cuatro ganchos bajan a la vez."
-			_son("gw_clac", 2.0, 0.6)
-			_cierre = 1.8
-		"nana":
-			_txt = "La casa entera se queda callada."
-			_cierre = 2.4
 
 func _premio(id: String) -> void:
-	var h: GwHistoria = juego.historia
-	match id:
-		"caja":
-			_sacar("llave de la torre")
-			ZarekSonido.en(juego, "gemido" if ZarekSonido.hay("gemido") else "madre_gime", juego.player.global_position + Vector3(0, -3.0, 0), -2.0, 20.0, 0.7)
-		"fusibles":
-			for a in [10, 15]:
-				h.llevo.erase("fusible de %d" % a)
-			h._actualizar_llevo()
-			juego.aviso("La torre ya tiene luz. Y abajo, en el pasillo, alguien ha dejado de andar.")
-			if juego.interior:
-				juego.interior.parpadear("Instalaciones", 1.6)
-			partida.guardar()
-			await get_tree().create_timer(3.5).timeout
-			_traer_a_damian(sitios["fusibles"])
-		"mascaras":
-			_sacar("llave del candado")
-			if juego.interior:
-				juego.interior.parpadear("Taller de Damian", 3.0)
-			await get_tree().create_timer(1.8).timeout
-			if not partida.preso:
-				ZarekSonido.en(juego, "damian_risa", juego.player.global_position + juego.player.global_transform.basis.z * 2.5 + Vector3(0, 1.6, 0), 0.0, 20.0)
-				if juego.evan:
-					juego.evan.asustar(1.0)
-		"nana":
-			h._dar("llave del archivo")
-			juego.aviso("Algo cae dentro del piano. Entre las cuerdas hay una llave pequeña, con una clave de sol en la cabeza.")
-			if juego.madre:
-				juego.madre.escuchar(sitios["nana"])
-			partida.guardar()
+	if id == "fusibles":
+		for a in [10, 15]:
+			juego.historia.llevo.erase("fusible de %d" % a)
+		juego.historia._actualizar_llevo()
+	partida.relato.abel.premio(id)
 
 # ================================================================================================== cada fotograma
 func _process(delta: float) -> void:
@@ -437,7 +289,7 @@ func _process(delta: float) -> void:
 		return
 	_tiron = maxf(0.0, _tiron - delta * 2.5)
 	_chispa = maxf(0.0, _chispa - delta * 2.0)
-	_t_tecla = maxf(0.0, _t_tecla - delta)
+
 	if _cierre >= 0.0:
 		_cierre -= delta
 		if _cierre < 0.0:
@@ -518,8 +370,6 @@ static func repuesto(i: int) -> Vector2:
 	return Vector2(1030 + i * 120, 245)
 static func bandeja(i: int) -> Vector2:
 	return Vector2(260 + i * 440, 378)
-static func gancho(i: int) -> Vector2:
-	return Vector2(235 + i * 310, 335)
 
 func pulsar(p: Vector2) -> void:
 	if _cierre >= 0.0:
@@ -561,6 +411,7 @@ func pulsar(p: Vector2) -> void:
 			if m("revelado"):
 				if _fin >= 0.9:
 					cerrar()
+					_premio("revelado")
 				return
 			if _negro >= 1.0:
 				_reset_papel()
@@ -571,15 +422,6 @@ func pulsar(p: Vector2) -> void:
 				_agarra = "papel"
 				_en = -1
 				_son("paso_agua" if _papel.y > 200.0 else "pagina", -16.0, 1.6)
-		"mascaras":
-			for i in 4:
-				if absf(p.x - gancho(i).x) < 150.0 and absf(p.y - gancho(i).y) < 190.0:
-					_de = i
-					_agarra = _orden[i]
-					_txt = NOMBRE_MASCARA[_orden[i]]
-					_son("impacto_tela", -12.0)
-		"nana":
-			_tocar(p)
 
 func mover(p: Vector2) -> void:
 	if activo == "caja" and _agarra == "dial":
@@ -624,20 +466,6 @@ func soltar(p: Vector2) -> void:
 					_papel = bandeja(i)
 					_son("paso_agua", -12.0, 1.3)
 					_txt = ""
-		"mascaras":
-			if que == "":
-				return
-			var a := clampi(roundi((p.x - 235.0) / 310.0), 0, 3)
-			if a != _de:
-				_orden[_de] = _orden[a]
-				_orden[a] = que
-				_son("gw_clac", -6.0, 0.9)
-				_ruido(3.0)
-			_de = -1
-			if _orden == ORDEN_MASCARAS:
-				resolver("mascaras")
-			elif a != -1:
-				_txt = "Nada. Algo tira por detrás de los ganchos, pero no cede." if randf() < 0.5 else NOMBRE_MASCARA[que]
 
 func _probar_fusibles() -> void:
 	for i in 3:
@@ -652,32 +480,6 @@ func _probar_fusibles() -> void:
 				juego.evan.asustar(0.6)
 			return
 	resolver("fusibles")
-
-func _tocar(p: Vector2) -> void:
-	if p.y < 138.0 or p.y > 632.0:
-		return
-	var negra := -1
-	if p.y < 418.0:
-		for i in [0, 1, 3, 4, 5, 7, 8]:
-			if absf(p.x - (88.0 + 136.0 * (i + 0.5))) < 40.0:
-				negra = i
-	var k := clampi(int((p.x - 20.0) / 136.0), 0, 9)
-	_tecla = k if negra < 0 else 100 + negra
-	_t_tecla = 0.28
-	if negra < 0:
-		_son("gw_tecla_" + TECLAS[k], 1.0)
-		_toc.append(k)
-	else:
-		_son("gw_tecla_" + TECLAS[negra], 1.0, pow(2.0, 1.0 / 12.0))
-		_toc.append(-1)
-	_ruido(8.0)
-	partida.vibrar(14, 0.3)
-	while _toc.size() > NANA.size():
-		_toc.pop_front()
-	if _toc == NANA:
-		resolver("nana")
-	elif not m("nana") and _toc.size() >= 4 and _toc.slice(-4) == NANA.slice(0, 4):
-		_txt = "Eso es. Así empieza."
 
 # ================================================================================================== dibujar
 func _letra(p: Vector2, t: String, tam: int, col: Color, ancho := 600.0) -> void:
@@ -730,9 +532,9 @@ func _dibujar() -> void:
 				_lienzo.draw_rect(Rect2(-600, -300, 2600, 1300), Color(0.8, 0.9, 1.0, _chispa * _chispa * 0.8))
 		"revelado":
 			if m("revelado"):
-				_pon(_img("foto_reloj.jpg"), Vector2(700, 300), Vector2(940, 862) * 0.67, Color(_fin, _fin, _fin))
+				_pon(_img("foto_revelada.jpg"), Vector2(700, 300), Vector2(940, 862) * 0.67, Color(_fin, _fin, _fin))
 				if _fin >= 0.9:
-					_letra(Vector2(700, 634), "La llave está dentro de ese reloj. En la casa hay varios iguales.", 25, Color(0.88, 0.83, 0.7), 1300)
+					_letra(Vector2(700, 634), "Inés. Y hay más fotos en la tira.", 25, Color(0.88, 0.83, 0.7), 1300)
 			else:
 				_lienzo.draw_texture_rect(_img("laboratorio.jpg"), Rect2(Vector2.ZERO, L), false)
 				for i in 3:
@@ -742,71 +544,23 @@ func _dibujar() -> void:
 				_lienzo.draw_rect(Rect2(r.position + Vector2(8, 10), tam), Color(0, 0, 0, 0.45))
 				_lienzo.draw_rect(r, Color(0.86, 0.2, 0.09))
 				if _rev > 0.0:
-					_lienzo.draw_texture_rect(_img("foto_reloj.jpg"), r, false, Color(0.95, 0.2, 0.09, _rev))
+					_lienzo.draw_texture_rect(_img("foto_revelada.jpg"), r, false, Color(0.95, 0.2, 0.09, _rev))
 				if _negro > 0.0:
 					_lienzo.draw_rect(r, Color(0.05, 0.0, 0.0, _negro * 0.94))
 				if _en >= 0 and _agarra == "":
 					_lienzo.draw_rect(Rect2(bandeja(_en) - Vector2(180, 140), Vector2(360, 280)), Color(0.35, 0.03, 0.01, 0.16 + 0.05 * sin(_t * 3.0)))
-		"mascaras":
-			_lienzo.draw_texture_rect(_img("percha.jpg"), Rect2(Vector2.ZERO, L), false)
-			var baja := 0.0 if _cierre < 0.0 else (1.8 - _cierre) * 30.0
-			for i in 4:
-				if i == _de:
-					continue
-				var c := gancho(i) + Vector2(0, baja)
-				_pon(_img("mascara_%s.png" % _orden[i]), c + Vector2(9, 12), Vector2(440, 300), Color(0, 0, 0, 0.5))
-				_pon(_img("mascara_%s.png" % _orden[i]), c, Vector2(440, 300))
-			if _agarra != "":
-				_pon(_img("mascara_%s.png" % _agarra), _pos, Vector2(484, 330))
-		"nana":
-			_lienzo.draw_texture_rect(_img("piano.jpg"), Rect2(Vector2.ZERO, L), false)
-			var leidas: Array = juego.historia.leidas
-			for i in 10:
-				_letra(Vector2(88 + 136 * i, 612), ["DO", "RE", "MI", "FA", "SOL", "LA", "SI", "DO", "RE", "MI"][i], 24, Color(0.25, 0.2, 0.14, 0.75), 130)
-			if _t_tecla > 0.0:
-				if _tecla < 100:
-					_lienzo.draw_rect(Rect2(22 + 136 * _tecla, 420, 132, 208), Color(0.2, 0.12, 0.05, minf(0.42, _t_tecla * 1.5)))
-				else:
-					_lienzo.draw_rect(Rect2(88 + 136 * (_tecla - 99.5) - 36, 146, 72, 270), Color(0.6, 0.5, 0.4, minf(0.2, _t_tecla * 0.6)))
-			# las dos mitades de la partitura, en el atril
-			for q in [[470, "nana1", "MI  SOL  LA  SOL"], [930, "nana2", "MI  FA  RE  DO"]]:
-				var hay2: bool = q[1] in leidas
-				_lienzo.draw_rect(Rect2(float(q[0]) - 215, 14, 430, 92), Color(0.74, 0.68, 0.54) if hay2 else Color(0.12, 0.09, 0.07, 0.8))
-				if hay2:
-					for k in 5:
-						_lienzo.draw_line(Vector2(float(q[0]) - 200, 28 + k * 9), Vector2(float(q[0]) + 200, 28 + k * 9), Color(0.2, 0.15, 0.1, 0.35), 1.0)
-				_letra(Vector2(float(q[0]), 96 if hay2 else 72), q[2] if hay2 else "falta la otra mitad", 27, tinta if hay2 else Color(0.6, 0.52, 0.42), 420)
 	if _txt != "":
-		var y := 636.0 if activo != "nana" else 130.0
-		if activo == "nana":
-			_lienzo.draw_rect(Rect2(200, 108, 1000, 30), Color(0, 0, 0, 0.6))
-		else:
-			_lienzo.draw_rect(Rect2(0, 608, 1400, 38), Color(0, 0, 0, 0.62))
-		_letra(Vector2(700, y if activo == "nana" else 635.0), _txt, 23, Color(0.9, 0.85, 0.73), 1380)
+		_lienzo.draw_rect(Rect2(0, 608, 1400, 38), Color(0, 0, 0, 0.62))
+		_letra(Vector2(700, 635.0), _txt, 23, Color(0.9, 0.85, 0.73), 1380)
 
 # ================================================================================================== guardar
 func estado() -> Dictionary:
-	return {"nums": _nums, "orden": _orden}
+	return {"nums": _nums}
 
 func aplicar(s: Dictionary) -> void:
 	if s.has("nums"):
 		_nums = Array(s["nums"]).map(func(x): return int(x))
-	if s.has("orden"):
-		_orden = Array(s["orden"])
-	var h: GwHistoria = juego.historia
-	# partidas de antes de los acertijos: lo que ya se cogió, resuelto está
-	var quedan := h.objetos.map(func(o): return String(o["id"]))
-	for id in GUARDA:
-		if not id in quedan:
-			marca(GUARDA[id])
-	if m("reloj_abierto"):
-		for k in ["fusibles", "revelado"]:
-			marca(k)
-	if m("archivo"):
-		marca("nana")
 	for f in fusibles.duplicate():
-		if m("fusibles") or h.tiene("fusible de %d" % int(f["a"])):
+		if m("fusibles") or juego.historia.tiene("fusible de %d" % int(f["a"])):
 			(f["nodo"] as Node3D).queue_free()
 			fusibles.erase(f)
-	for x in relojes:
-		x["hecho"] = m("reloj_" + String(x["sala"]))

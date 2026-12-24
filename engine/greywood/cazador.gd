@@ -443,6 +443,13 @@ func _tarea_tick(delta: float) -> void:
 			tarea["golpe"] = _rng.randf_range(1.6, 2.6) if int(tarea["n"]) % 4 != 0 else 4.5
 			_animar("buscar" if int(tarea["n"]) % 4 != 0 else "idle")
 			ZarekSonido.en(self, "gw_loza", o, -6.0, 22.0, _rng.randf_range(0.9, 1.1))
+		elif tarea["que"] == "olla":
+			# saca trozos de un papel y los echa, uno a uno
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			tarea["golpe"] = _rng.randf_range(2.2, 3.2)
+			_animar("buscar")
+			ZarekSonido.en(self, "carne", GwRelato.OLLA + Vector3(0, 0.2, 0), 2.0, 22.0, 0.95)
+			ZarekSonido.en(self, "chapoteo", GwRelato.OLLA + Vector3(0, 0.2, 0), -8.0, 18.0, 1.2)
 		elif tarea["que"] == "mirar":
 			# se para, levanta la cabeza y olfatea
 			tarea["n"] = int(tarea.get("n", 0)) + 1

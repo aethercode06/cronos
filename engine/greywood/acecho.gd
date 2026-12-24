@@ -207,8 +207,8 @@ func _llevarse() -> void:
 	elif not LIBRETA[0] in h.leidas:
 		h.nota_extra(LIBRETA[0], LIBRETA[1], LIBRETA[2])
 	elif robos % 2 == 0:
-		partida.bombillas = mini(8, partida.bombillas + 2)
-		juego.aviso("Dos bombillas de flash. Eran de Abel.")
+		partida.bombillas = mini(GwCamara.MAX, partida.bombillas + 3)
+		juego.aviso("Un cartucho de fotos a medias. Era de Abel.")
 	else:
 		partida.inventos.llevo["cerillas"] = mini(6, int(partida.inventos.llevo["cerillas"]) + 3)
 		partida._dar_venda("Cerillas y una venda. Las llevaba para él.")

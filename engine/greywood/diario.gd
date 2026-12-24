@@ -15,7 +15,7 @@ const CORTO := {"Vestíbulo y escalera principal": "Vestíbulo", "Pasillo de la 
 	"Zona de contención": "Contención", "Taller de Damian": "Taller", "Acceso al sótano": "Bajada", "Baño de los padres": "Baño", "Pasillo del sótano": "Pasillo", "Escalera antigua": "Escalera", "Pasadizo oculto": "Pasadizo"}
 
 ## Los pasos, con su porqué y sus pistas, los lleva relato.gd (PASOS).
-const PARA_QUE := {"fusible de 10": "para el cuadro del sótano", "fusible de 15": "para el cuadro del sótano", "llave del archivo": "abre el cajón del archivo, tercera planta", "cámara de Abel": "el flash ciega a Damian, echa a la madre y enseña lo que no se ve", "colgante de la madre": "lo llevaba ella: sirve de ofrenda", "llave del cobertizo": "abre el cobertizo de Damian, al este de la casa", "llave del padre": "abre su despacho, junto al salón",
+const PARA_QUE := {"fusible de 10": "para el cuadro del sótano", "fusible de 15": "para el cuadro del sótano", "llave del archivo": "abre el cajón del archivo, tercera planta", "cámara de Abel": "guarda pruebas; el flash ciega a Damian y echa a la madre", "colgante de la madre": "lo llevaba ella: sirve de ofrenda", "llave del cobertizo": "abre el cobertizo de Damian, al este de la casa", "llave del padre": "abre su despacho, junto al salón",
 	"llave de la torre": "abre la torre, en la tercera planta", "llave del cuarto": "abre su puerta, segunda planta, pasillo este", "llave del candado": "abre el cuarto de Damian, segunda planta",
 	"llave oxidada": "abre una habitación cerrada de la tercera planta", "llave de la contención": "abre la puerta de hierro del sótano"}
 
@@ -340,7 +340,7 @@ func _cosas() -> void:
 			bd.pressed.connect(func(): inv.dejar(String(k)); mostrar("cosas"))
 			fi.add_child(bd)
 	if h.tiene("cámara de Abel"):
-		_txt(v, "Bombillas de flash: %d." % partida.bombillas, 20)
+		_txt(v, "Fotos en el cartucho: %d." % partida.bombillas, 20)
 	if v.get_child_count() == 0:
 		_txt(v, "Nada en los bolsillos.", 20)
 	_txt(v, "", 6)

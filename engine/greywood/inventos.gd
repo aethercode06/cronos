@@ -194,6 +194,8 @@ func _clavos(raiz: Node3D, c: AABB) -> void:
 
 func _repartir(k: String, sala: String) -> bool:
 	var p: Vector3 = partida.armas.suelo(sala) if k == "clavos" else partida.armas.sitio(sala)
+	if k == "clavos":
+		partida.armas._usados.append(p)
 	if p == Vector3.INF:
 		return false
 	var n := _modelo(k)

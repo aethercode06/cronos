@@ -6,7 +6,8 @@ class_name GwGesto
 ##
 ## abrir({tipo, ojo, mira, meta, al, fin, …}):
 ##   tipo: "tira" (hacia `dir`, en pantalla) · "frota" (en cualquier sentido) · "gira" (en redondo) · "quieto" (dedo
-##         puesto sin moverlo, `meta` segundos) · "golpes" (`meta` toques)
+##         puesto sin moverlo, `meta` segundos) · "golpes" (`meta` toques) · "ganzua" (`meta` dientes: se mueve a los
+##         lados hasta donde más vibra y suena, y ahí se aguanta; `ang`: Callable(-1..1) mueve la horquilla)
 ##   meta: alturas de pantalla que hay que recorrer (o segundos, o toques) · al: Callable(k 0..1) cada fotograma
 ##   fin: Callable() al acabar · deja: Callable() si se suelta a medias · vuelve: cuánto retrocede por segundo al soltar
 ##   snd / cada: sonido y cada cuánto recorrido · oye: metros a los que se oye a toda prisa (0 = nada) · txt: qué hacer
@@ -60,6 +61,7 @@ func abrir(g: Dictionary) -> void:
 	if abierto:
 		return
 	_g = g
+	_gz = {}
 	abierto = true
 	visible = true
 	k = clampf(float(g.get("k", 0.0)), 0.0, 1.0)
@@ -210,6 +212,8 @@ func tick(delta: float) -> void:
 			d = delta if firme else -delta * 2.0
 			if apoya and not firme and _pide.length() > delta * 1.1:
 				_llama("tiembla")
+		"ganzua":
+			_ganzua(delta)
 	_pide = Vector2.ZERO
 	var tope := float(_g.get("tope", 1.6)) * delta
 	if tipo in ["tira", "frota", "gira"]:
@@ -243,6 +247,40 @@ func tick(delta: float) -> void:
 	_dedo.queue_redraw()
 	if k >= 1.0:
 		cerrar(true)
+
+var _gz := {}
+func _ganzua(delta: float) -> void:
+	if _gz.is_empty():
+		_gz = {"n": 0, "a": 0.0, "bien": randf_range(0.25, 0.8) * (1.0 if randf() < 0.5 else -1.0), "t": 0.0, "v": 0.0}
+	var dx := _pide.x
+	_gz["a"] = clampf(float(_gz["a"]) + dx * 1.7, -1.0, 1.0)
+	var lejos := absf(float(_gz["a"]) - float(_gz["bien"]))
+	var cerca := clampf(1.0 - lejos / 0.45, 0.0, 1.0)
+	var p: Vector3 = _g["mira"]
+	_gz["v"] = float(_gz["v"]) - delta
+	if apoya and cerca > 0.04 and float(_gz["v"]) <= 0.0:
+		_gz["v"] = lerpf(0.34, 0.055, cerca)
+		partida.vibrar(9, 0.15 + cerca * 0.6)
+		ZarekSonido.en(juego, "gw_clic", p, lerpf(-26.0, -11.0, cerca), 6.0, lerpf(1.1, 1.9, cerca))
+	if apoya and lejos < 0.1 and absf(dx) < delta * 0.35:
+		_gz["t"] = float(_gz["t"]) + delta
+	else:
+		_gz["t"] = maxf(0.0, float(_gz["t"]) - delta * 1.5)
+	# a lo bruto, se escapa y suena
+	if absf(dx) > delta * 2.6 and _t_oye <= 0.0:
+		_t_oye = 0.5
+		ZarekSonido.en(juego, "pomo_cerrado", p, -8.0, 14.0, 1.4)
+		juego.damian.oir(p, float(_g.get("oye", 8.0)))
+		_gz["t"] = 0.0
+	if float(_gz["t"]) > 0.75:
+		_gz["n"] = int(_gz["n"]) + 1
+		_gz["t"] = 0.0
+		_gz["bien"] = clampf(-signf(float(_gz["bien"])) * randf_range(0.2, 0.85), -0.85, 0.85)
+		_pulso = 1.0
+		ZarekSonido.en(juego, "gw_clac", p, -8.0, 10.0, 1.3)
+		partida.vibrar(45, 0.8)
+	_hecho = float(_gz["n"]) + float(_gz["t"]) / 0.75 * 0.98
+	_llama("ang", float(_gz["a"]) + sin(_t * 70.0) * 0.02 * cerca)
 
 func _ruido(f: float, toque: bool) -> void:
 	var p: Vector3 = _g["mira"]
@@ -279,6 +317,16 @@ func _dibuja() -> void:
 		"quieto":
 			_dedo.draw_arc(c, 34.0, -PI / 2, -PI / 2 + TAU * k, 40, Color(col, 0.5), 4.0, true)
 			_punta(c, col)
+		"ganzua":
+			_dedo.draw_line(c - Vector2(e * 1.4, 0), c + Vector2(e * 1.4, 0), Color(col, al * 0.4), 3.0, true)
+			_punta(c + Vector2(float(_gz.get("a", 0.0)) * e * 1.4, 0), Color(col, 0.5))
+			var me := int(_g["meta"])
+			for i in me:
+				var q := c + Vector2((i - (me - 1) * 0.5) * 30.0, 46.0)
+				if i < int(_gz.get("n", 0)):
+					_dedo.draw_circle(q, 7.0, Color(TINTA, 0.85), true, -1.0, true)
+				else:
+					_dedo.draw_arc(q, 7.0, 0, TAU, 20, Color(TINTA, 0.6), 2.0, true)
 		"golpes":
 			_punta(c, Color(col, al * (1.0 if f < 0.4 else 0.35)))
 

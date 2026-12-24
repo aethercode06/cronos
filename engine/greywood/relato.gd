@@ -9,7 +9,7 @@ class_name GwRelato
 ## en la cadena, de corte.gd; los retratos que miran, de ojos.gd. Damian y la madre están siempre en la casa (`vivir`).
 ## Con `activa`, la historia de antes no existe: ni sus objetos, ni sus notas, ni sus sistemas.
 
-enum F { NO, ARMARIO, SALIR, MESA, RADIO, PUERTA, LLAVE, TALLER, CORTAR, ROTA, BOSQUE, VUELTA, POZO, AGUA, CASA }
+enum F { NO, ARMARIO, SALIR, MESA, RADIO, PUERTA, LLAVE, TALLER, CORTAR, ROTA, BOSQUE, VUELTA, POZO, AGUA, CASA, FLASH, CAJA, CUNA, ABRIR, TORRE, LUZ, REVELAR, INES }
 const ARMARIO := {"t": "Armario bajo la escalera", "s": "", "pos": Vector3(-3.1, 0.8, -3.6), "tipo": "armario", "ext": false}
 const SALIDA := Vector3(-1.75, 0.82, -3.35)
 const PUERTA := "0:-0.5:9"
@@ -39,8 +39,15 @@ const PASOS := {
 	F.POZO: ["Entra por el pozo", "Han clavado la ventana. En el mapa de Nora hay un pozo, y una flecha que va a la casa.", "«Está al oeste de la casa, entre los árboles; ella dejó cintas. Hace falta una cuerda».", "«Cuerda: el lazo del camino, o la cabaña del otro lado del barranco, donde vi la luz».", "ext", "El bosque"],
 	F.AGUA: ["Encuentra el paso hacia la casa", "El agua viene de algún sitio. Y el aire también.", "«Por la galería, siempre hacia donde sube».", "«Las salas de piedra, la escalera antigua, y arriba un mueble que se mueve».", "-2", "Cámara de las ofrendas"],
 	F.CASA: ["Corta el último eslabón", "La hoja de Nora. Uno solo.", "«La puerta principal».", "«En el vestíbulo, al sur».", "0", "Vestíbulo y escalera principal"],
+	F.FLASH: ["Sube a buscar a Abel", "Un flash, en lo alto de la casa. Si Abel está despierto, sabe dónde está Inés. El eslabón puede esperar.", "«Venía de arriba del todo. Alguien está bajando: primero, que pase».", "«La torre. Se entra por la buhardilla, en la tercera planta».", "2", "Buhardilla"],
+	F.CAJA: ["Abre la caja fuerte del despacho", "La torre está cerrada, y dentro no contesta nadie. La otra llave está en la caja.", "«El despacho está en la planta baja, entre el salón y la biblioteca. Cerrado: tengo las horquillas de Nora».", "«Mover la horquilla despacio, y donde más tiemble, aguantar».", "0", "Oficina del padre"],
+	F.CUNA: ["Lee la fecha de la cuna, en el cuarto de la madre", "«Día, mes y año del niño». Sin eso la caja no se abre.", "«La segunda planta, la puerta del oeste. Es de donde salen los pasos: hay alguien dentro».", "«Agachado, a oscuras y por detrás de ella. La cuna está al fondo».", "1", "Habitación de los padres"],
+	F.ABRIR: ["Vuelve a la caja fuerte: 14 · 7 · 24", "La llave de la torre está dentro.", "«Tres números, uno en cada ventanilla. Y la manija».", "«14, 7 y 24».", "0", "Oficina del padre"],
+	F.TORRE: ["Entra en la torre", "Abel. Contéstame.", "«Por la buhardilla».", "«Tercera planta, al oeste, y la puerta del sur».", "2", "Habitación cerrada de la torre"],
+	F.LUZ: ["Lleva corriente a la torre", "En el carrete de Abel está toda la noche. Con el farol rojo encendido puedo revelarlo.", "«El cuadro de fusibles está en el sótano, en Instalaciones. Le faltan dos».", "«En la tapa lo pone: uno en la cocina y otro en el almacén del sótano. Cada línea, con el que aguante lo que gasta».", "-1", "Instalaciones"],
+	F.REVELAR: ["Revela el carrete en la torre", "Si Abel la vio, estará en las fotos.", "«La hoja del baúl dice el orden de las bandejas».", "«Metol hasta que salgan las caras, vinagre y sal».", "2", "Habitación cerrada de la torre"],
 }
-const PARTES := {F.ARMARIO: ["UNO", "EL ARMARIO"], F.LLAVE: ["DOS", "TOMÁS"], F.ROTA: ["TRES", "NORA"]}
+const PARTES := {F.ARMARIO: ["UNO", "EL ARMARIO"], F.LLAVE: ["DOS", "TOMÁS"], F.ROTA: ["TRES", "NORA"], F.FLASH: ["CUATRO", "ABEL"], F.INES: ["CINCO", "INÉS"]}
 
 var juego: Node3D
 var partida: GwPartida
@@ -56,6 +63,7 @@ var corte: GwCorte
 var ojos: GwOjos
 var gesto: GwGesto
 var caza: GwCaza
+var abel: GwAbel
 var paso: GwPaso
 var no_guarda := false       # en medio de algo que no se puede continuar a medias
 var _sub := 0
@@ -84,10 +92,10 @@ func montar() -> void:
 	activa = true
 	partida.actor = "EVAN"
 	var h: GwHistoria = juego.historia
-	for ob in h.objetos:
-		(ob["nodo"] as Node3D).visible = false
-	h.objetos.clear()
-	h.puntos.clear()
+	for ob in h.objetos.duplicate():
+		if String(ob["id"]) == "llave de la torre":          # está en la caja fuerte
+			(ob["nodo"] as Node3D).queue_free()
+			h.objetos.erase(ob)
 	h.escondites.append({"t": "Detrás de los bidones", "s": "", "pos": Vector3(6.55, -2.6, -1.9), "tipo": "agachado", "ext": false})
 	h.escondites.append({"t": "Bajo la mesa", "s": "", "pos": Vector3(8.4, 0.8, 5.6), "tipo": "cama", "ext": false})
 	if juego.get("_figura") != null and juego._figura:
@@ -121,6 +129,10 @@ func montar() -> void:
 	add_child(ojos)
 	ojos.construir(juego, partida, self)
 	_poner_cosas()
+	abel = GwAbel.new()
+	abel.name = "Abel"
+	add_child(abel)
+	abel.construir(juego, partida, self)
 	# la casa, a oscuras salvo las velas del comedor
 	for cid in juego.elec.circuitos:
 		juego.elec.circuitos[cid]["on"] = false
@@ -221,7 +233,7 @@ func ocupado() -> bool:
 func motivo() -> String:
 	return "Encontrar a mi hermana y salir vivos de aquí"
 
-const NOMBRE_PARTE := {1: "El armario", 5: "Tomás", 10: "Nora"}
+const NOMBRE_PARTE := {1: "El armario", 5: "Tomás", 9: "Nora", 15: "Abel", 22: "Inés"}
 static func donde(f: Variant) -> String:
 	var n := "El armario"
 	for k in NOMBRE_PARTE:
@@ -232,7 +244,7 @@ static func donde(f: Variant) -> String:
 ## Lo ya hecho, para la página de la misión.
 func hecho_ya() -> Array:
 	var r := []
-	for x in [["mesa", "Mi linterna y mi radio"], ["tomas", "He encontrado a Tomás"], ["rota", "Dos eslabones, y medio"], ["nora", "He encontrado a Nora"], ["hoja", "Tengo la hoja que llevaba"]]:
+	for x in [["mesa", "Mi linterna y mi radio"], ["tomas", "He encontrado a Tomás"], ["rota", "Dos eslabones, y medio"], ["nora", "He encontrado a Nora"], ["hoja", "Tengo la hoja que llevaba"], ["abel", "He encontrado a Abel"], ["golpe", "He visto sus fotos: Inés bajó al sótano"]]:
 		if hechos.has(x[0]):
 			r.append(x[1])
 	return r
@@ -244,7 +256,7 @@ func los_cinco() -> Array:
 		["Inés", "Mi hermana. Tiene su radio. Me llama." if tiene_radio else "Mi hermana. Dijo que volvía por mí.", gris],
 		["Tomás", "En el taller del sótano. No llegó a abrir la puerta." if hechos.has("tomas") else "Estaba con la cadena de la puerta.", rojo if hechos.has("tomas") else gris],
 		["Nora", "En el bosque. Iba dejando el camino marcado." if hechos.has("nora") else ("Salió a por ayuda." if fase >= F.ROTA else "No sé dónde está."), rojo if hechos.has("nora") else gris],
-		["Abel", "No sé dónde está.", gris],
+		["Abel", "En la torre. Llevaba horas muerto." if hechos.has("abel") else ("Arriba. Ha saltado su flash." if fase >= F.FLASH else "No sé dónde está."), rojo if hechos.has("abel") else gris],
 		["Yo", "Me duele la cabeza. Tengo hambre.", gris]]
 
 func sabe_de(sitio: String) -> bool:
@@ -299,12 +311,13 @@ func aplicar(s: Dictionary) -> void:
 		_gasolina.visible = false
 	if fase >= F.TALLER:
 		juego.puertas.por_id(P_TALLER)["libre"] = true
+	abel.montar_fase()
 	recolocar()
 
 ## Al cargar o al volver tras una muerte: los dos, lejos y a lo suyo.
 func recolocar() -> void:
-	juego.madre.vivir(GwMadre.CUARTO_E)
-	juego.madre.mansa = true
+	juego.madre.vivir(GwMadre.ARRIBA if partida.recuerda else GwMadre.CUARTO_E)
+	juego.madre.mansa = not partida.recuerda
 	var y: float = juego.player.global_position.y
 	juego.damian.vivir(5 if y < 4.0 else 0)
 	juego.damian._t_sordo = 4.0
@@ -475,6 +488,7 @@ func tick(delta: float) -> void:
 	gesto.tick(delta)
 	ojos.tick(delta)
 	caza.tick(delta)
+	abel.tick(delta)
 	_nora_tick(delta)
 	_radio_tick(delta)
 	_pilas_tick(delta)
@@ -591,15 +605,16 @@ func puntos() -> Array:
 		r.append(_pt("olla", OLLA + Vector3(0, 0.15, 0), "COMER DE LA OLLA" if hechos.has("olla") else "MIRAR LA OLLA", 2.0, 0.45))
 	if fase == F.PUERTA:
 		r.append(_pt("cadena", CADENA, "MIRAR LA CADENA", 2.5, 0.3))
-	elif fase in [F.CORTAR, F.CASA] and aceite == 0 and int(partida.inventos.llevo["aceite"]) > 0:
+	elif fase in [F.CORTAR] and aceite == 0 and int(partida.inventos.llevo["aceite"]) > 0:
 		r.append(_pt("aceitar", CADENA, "ACEITAR LA HOJA", 2.3, 0.2))
-	elif fase in [F.CORTAR, F.CASA]:
+	elif fase in [F.CORTAR]:
 		r.append(_pt("cortar", CADENA, "CORTAR LA CADENA", 2.3, 0.25))
 	if fase == F.TALLER and _segueta and _segueta.visible:
 		r.append(_pt("segueta", MESA_SEG, "COGER LA SEGUETA", 2.1, 0.3))
 	if not hechos.has("gas_tomas") and _gasolina and _gasolina.visible and fase >= F.PUERTA:
 		r.append(_pt("gasolina", GASOLINA + Vector3(0, 0.2, 0), "COGER LA GASOLINA", 2.0, 0.6))
 	r += _puntos_nora()
+	r += abel.puntos()
 	r += ojos.puntos()
 	return r
 
@@ -675,8 +690,67 @@ func usar(o: Dictionary) -> void:
 			juego.aviso("Gasolina, detrás de los abrigos. La escondió Tomás: es su manera de tapar las cosas. La guardo.")
 			partida.guardar()
 		_:
-			if not _usar_nora(o):
+			if not _usar_nora(o) and not abel.usar(o):
 				ojos.usar(o)
+
+## Una puerta con llave que no se puede abrir (puertas.gd).
+func puerta_cerrada(id: String) -> void:
+	if activa:
+		abel.puerta_cerrada(id)
+
+## Cerraduras: con las horquillas de Nora y el dedo.
+func forzar(d: Dictionary, quien: Vector3) -> bool:
+	if not activa or not hechos.has("hoja"):
+		return false
+	var n := Vector3(float(d["n"][0]), 0.0, float(d["n"][1]))
+	var c: Vector3 = juego.puertas.centro(d)
+	if (quien - c).dot(n) < 0.0:
+		n = -n
+	var q := c
+	if d.has("candado_n") and is_instance_valid(d["candado_n"]):
+		q = GwHistoria._centro(d["candado_n"])
+	elif d.has("pomos"):
+		var a: Vector3 = (d["pomos"][0][1] as Node3D).global_position
+		var b: Vector3 = (d["pomos"][1][1] as Node3D).global_position
+		q = a if a.distance_to(quien) < b.distance_to(quien) else b
+	var h := _pon("greywood/hogar/horquilla", q, 0.0)
+	var base := Basis(Vector3.UP.cross(n).normalized(), Vector3.UP, n) * Basis(Vector3.UP, PI / 2)
+	h.global_basis = base
+	h.global_position = q + n * 0.05
+	gesto.abrir({"id": "ganzua", "tipo": "ganzua", "meta": 3.0, "ojo": q + n * 0.42 + Vector3(0, 0.07, 0), "mira": q, "oye": 9.0,
+		"txt": "Mueve la horquilla despacio. Donde más tiemble, aguanta",
+		"ang": func(a: float): h.global_basis = Basis(n, a * 1.1) * base,
+		"fin": func():
+			h.queue_free()
+			d["libre"] = true
+			ZarekSonido.en(juego, "llaves", q, -8.0, 10.0)
+			if d.has("candado_n"):
+				juego.puertas._quitar_candado(d)
+			juego.aviso("Cede.")
+			hechos["forzada_" + String(d["id"])] = true
+			partida.guardar(),
+		"deja": func(): h.queue_free()})
+	return true
+
+## Lo que se puede reconocer en una foto (camara.gd).
+func sujetos() -> Array:
+	var r := []
+	if not activa:
+		return r
+	r.append(["tomas", GANCHO + Vector3(0, 1.3, 0)])
+	r.append(["nora", nora_p + Vector3(0, 0.6, 0)])
+	r.append(["abel", abel.abel_p + Vector3(0, 0.6, 0)])
+	r.append(["olla", OLLA + Vector3(0, 0.15, 0)])
+	r.append(["cadena", CADENA])
+	r.append(["taller", MESA_SEG + Vector3(0, 0.3, 0)])
+	if partida.acertijos.sitios.has("cuna"):
+		r.append(["cuna", partida.acertijos.sitios["cuna"]])
+	for tr in caza.trampas:
+		r.append(["cepo", (tr["p"] as Vector3) + Vector3(0, 0.2, 0)])
+	return r
+
+func fotografiado(id: String) -> void:
+	hechos["foto_" + id] = true
 
 ## El cinto de Damian (acecho.gd): la primera vez, la llave del taller.
 func roba() -> bool:
@@ -828,6 +902,9 @@ func _poner_nora() -> void:
 	for i in 9:
 		# por dónde se arrastró hasta el árbol
 		_charco(nora_p + b * Vector3(0.35 + sin(i * 1.3) * 0.2, 0.012, 2.2 + i * 0.55), 0.42, "sangre_salpicadura_%d" % (1 + i % 3))
+
+func _charco3(p: Vector3, t: float, tex: String) -> MeshInstance3D:
+	return _charco(p, t, tex)
 
 func _charco(p: Vector3, t: float, tex: String) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -982,7 +1059,7 @@ func _abre_mochila_nora() -> void:
 	hechos["hoja"] = true
 	corte.hoja_nueva()
 	_moch_n.visible = false
-	juego.aviso("Una hoja de sierra. Tomás le dio la de repuesto, por la verja.")
+	juego.aviso("Una hoja de sierra, la de repuesto de Tomás. Y dos horquillas: con eso se abren cerraduras.")
 	get_tree().create_timer(4.6, false).timeout.connect(func():
 		juego.aviso("Me llevo su mochila. Perdóname, Nora.")
 		partida.consejo("mochila", "Con la mochila de Nora caben más cosas."))
@@ -1080,3 +1157,4 @@ func _nora_tick(delta: float) -> void:
 	if fase == F.AGUA and p.y > -3.2 and p.y < -1.0 and p.z > -9.0:
 		_a(F.CASA)
 		juego.aviso("El sótano. Estoy dentro otra vez.")
+		abel.al_volver()

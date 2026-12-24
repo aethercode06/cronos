@@ -50,6 +50,7 @@ var _ahogo := false
 var vibracion := true
 var rastro: Array = []       # gotas de sangre: {p, t, lv}
 var foto: GwFoto
+var camara: GwCamara
 var relato: GwRelato       # la historia del juego (relato.gd)
 var actor := "EVAN"
 var muertes_ella := 0
@@ -71,7 +72,7 @@ var inventos: GwInventos
 var lugares: GwLugares
 var acecho: GwAcecho
 var refugio: GwRefugio
-var bombillas := 4            # las del flash de la cámara: se gastan
+var bombillas := 6            # las fotos que quedan en el cartucho
 var _t_bombilla := 0.0
 var bloqueos: GwBloqueos
 var acertijos: GwAcertijos
@@ -159,6 +160,10 @@ func construir(j: Node3D) -> void:
 	foto.name = "Foto"
 	juego.add_child(foto)
 	foto.construir(juego, self)
+	camara = GwCamara.new()
+	camara.name = "Camara"
+	juego.add_child(camara)
+	camara.construir(juego, self)
 	relato = GwRelato.new()
 	relato.name = "Relato"
 	juego.add_child(relato)
@@ -286,10 +291,10 @@ func botin() -> bool:
 		_dar_venda("Un rollo de vendas, todavía en su papel. Lo guardas.")
 		return true
 	var q := _rng.randf()
-	if q < (0.12 if dif < 2 else 0.07) and juego.historia.tiene("cámara de Abel") and bombillas < 8:
+	if q < (0.12 if dif < 2 else 0.07) and camara.tengo() and bombillas < GwCamara.MAX:
 		bombillas += 1
 		ZarekSonido.en(juego, "tintineo", juego.player.camera.global_position, -8.0, 5.0)
-		juego.aviso("Una bombilla de flash, envuelta en papel de seda.")
+		juego.aviso("Una foto suelta de un cartucho de Abel. Sin usar.")
 		return true
 	if q > 0.86 and int(inventos.llevo["cerillas"]) < 4:
 		inventos.llevo["cerillas"] += 2
@@ -870,7 +875,7 @@ func estado_partida() -> Dictionary:
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
 		"corriente": juego.elec.corriente if juego.elec else true,
-		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "bombillas": bombillas, "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado(), "ella": juego.madre.estado() if juego.madre else {}}
+		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "bombillas": bombillas, "camara": camara.estado(), "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado(), "ella": juego.madre.estado() if juego.madre else {}}
 
 ## Los nombres de antes de esta historia.
 const CAMBIOS := {"cámara de Maya": "cámara de Abel", "llave de Maya": "llave del cuarto", "nota de Maya": "nota de Abel", "borrador de Maya": "carta de Nora"}
@@ -935,6 +940,7 @@ func aplicar(s: Dictionary) -> void:
 	trampas.aplicar(s.get("trampas", {}))
 	inventos.aplicar(s.get("inventos", {}))
 	bombillas = int(s.get("bombillas", 4))
+	camara.aplicar(s.get("camara", {}))
 	lugares.aplicar(s.get("lugares", {}))
 	acecho.aplicar(s.get("acecho", {}))
 	acertijos.aplicar(s.get("acertijos", {}))
@@ -966,36 +972,32 @@ func _aliento_tick(delta: float) -> void:
 	else:
 		aire = minf(1.0, aire + delta / 5.0)
 
+## El botón FLASH: un disparo a ciegas, para defenderse.
 func flash() -> void:
-	if _t_flash > 0.0 or not juego.historia.tiene("cámara de Abel") or preso:
+	if _t_flash > 0.0 or not camara.tengo() or preso or bombillas <= 0:
 		return
-	if bombillas <= 0:
+	if camara.abierta:
+		camara.dispara()
 		return
-	if not prueba:
-		bombillas -= 1
-		consejo("bombillas", "La cámara gasta una bombilla cada vez. Guárdalas para cuando no quede otra.")
-	_t_flash = 6.0
+	consejo("bombillas", "Cada disparo gasta una foto del cartucho.")
 	var tarda: float = juego.evan.mano.camara() if juego.evan else 0.0
 	if tarda > 0.0:
+		_t_flash = 0.0
 		await get_tree().create_timer(tarda, false).timeout
 		if preso or matando or fin != "":
 			return
+	camara.dispara(true)
+
+## Lo que hace la luz: ciega a Damian, echa a la madre y se ve desde lejos.
+func destello() -> void:
 	juego.flash_camara()
-	foto.instantanea()
-	acude(juego.player.global_position)
 	var cam: Camera3D = juego.player.camera
-	ZarekSonido.en(juego, "camara", cam.global_position, -2.0, 14.0)
-	vibrar(40, 0.4)
+	acude(juego.player.global_position)
 	var dm = juego.damian
 	if dm and dm.visible and _delante(dm.global_position + Vector3(0, 1.6, 0), 8.5):
 		dm.cegar(3.4)
-	if juego.madre:
-		if juego.madre.visible and _delante(juego.madre.global_position + Vector3(0, 1.4, 0), 9.0):
-			juego.madre.fogonazo()
-	# lo que solo se ve con el flash
-	for pt in juego.historia.puntos:
-		if String(pt["t"]) == "Símbolos ocultos" and (pt["pos"] as Vector3).distance_to(cam.global_position) < 5.0 and not juego.historia.marcas.get("simbolos", false):
-			juego.historia._mirar("Símbolos ocultos", pt["pos"])
+	if juego.madre and juego.madre.visible and _delante(juego.madre.global_position + Vector3(0, 1.4, 0), 9.0):
+		juego.madre.fogonazo()
 	if dm:
 		dm.oir(cam.global_position, 5.0)
 
@@ -1147,10 +1149,10 @@ func _process(delta: float) -> void:
 	var puede := vendas > 0 and (salud < 92.0 or sangrando) and _curando < 0.0 and not preso
 	juego.touch.set_visible_button("curar", puede)
 	juego.touch.set_label("curar", "VENDAR %d" % vendas)
-	juego.touch.set_visible_button("flash", juego.historia != null and juego.historia.tiene("cámara de Abel") and _t_flash <= 0.0 and not preso and bombillas > 0)
-	juego.touch.set_label("flash", "FLASH %d" % bombillas)
+	juego.touch.set_visible_button("flash", camara.tengo() and _t_flash <= 0.0 and not preso and bombillas > 0)
+	juego.touch.set_label("flash", "DISPARAR" if camara.abierta else "FLASH %d" % bombillas)
 	# sin ninguna, al cabo de un rato se le ocurre que una gastada aún puede dar un destello
-	if bombillas <= 0 and juego.historia != null and juego.historia.tiene("cámara de Abel"):
+	if bombillas <= 0 and camara.tengo():
 		_t_bombilla += delta
 		if _t_bombilla > 100.0:
 			_t_bombilla = 0.0
@@ -1159,9 +1161,11 @@ func _process(delta: float) -> void:
 		curar()
 	if Input.is_action_just_pressed("flash"):
 		flash()
-	juego.touch.set_visible_button("foto", foto.tiene_foto() and not preso)
-	if foto.tiene_foto() and Input.is_action_just_pressed("foto"):
-		foto.mirar_mano(not foto._mano.visible)
+	juego.touch.set_visible_button("foto", camara.tengo() and not preso and (camara.abierta or juego.historia.escondido.is_empty()))
+	juego.touch.set_label("foto", "BAJAR" if camara.abierta else "CÁMARA")
+	if Input.is_action_just_pressed("foto"):
+		camara.alterna()
+	camara.tick(delta)
 	if Input.is_action_just_pressed("pausa") and not prueba:
 		pausa()
 	_acciones(delta)

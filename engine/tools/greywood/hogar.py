@@ -681,6 +681,16 @@ def hoja_segueta():
         if i: a, b = 4 * i - 4, 4 * i; fs += [(a, b, b + 1, a + 1), (a + 1, b + 1, b + 2, a + 2), (a + 2, b + 2, b + 3, a + 3), (a + 3, b + 3, b, a)]
     me = bpy.data.meshes.new("hoja"); me.from_pydata(vs, [], fs); alta(me, manchada((0.4, 0.4, 0.39), (0.2, 0.12, 0.06), 30), "metal", False)
 @pieza
+def horquilla():
+    """Horquilla de pelo medio estirada: una pata recta (la ganzúa, hacia +X) y la otra doblada para el dedo."""
+    pt = [(0.0, 0, 0)] + [(0.004 + 0.056 * i / 8, 0.0006 * math.sin(i * 1.9), 0.0) for i in range(9)] + [(0.063, 0, 0.0025)]
+    tubo([(-0.014, 0, -0.02), (-0.012, 0, -0.008), (-0.006, 0, -0.001)] + pt, 0.0009, (0.05, 0.045, 0.04), "metal", 6)
+@pieza
+def carrete():
+    """Carrete de 35 mm, de pie, con la lengüeta de película asomando."""
+    torno([(0, 0), (0.0125, 0), (0.0125, 0.002), (0.0118, 0.003), (0.0118, 0.044), (0.0125, 0.045), (0.0125, 0.047), (0.006, 0.047), (0.006, 0.052), (0, 0.052)], manchada((0.4, 0.3, 0.06), (0.05, 0.05, 0.05), 40), "metal", 18)
+    caja((0.05, 0.0006, 0.035), (0.05, 0.03, 0.025), (0.034, -0.011, 0.0235), bis=0.0002, m="brillo")
+@pieza
 def radio_mano():
     """Radio de mano amarilla y negra, de excursión, gastada. De pie, el frente hacia −Y."""
     Y = manchada((0.42, 0.24, 0.02), (0.12, 0.07, 0.03), 22); caja((0.056, 0.03, 0.105), Y, (0, 0, 0.0525), bis=0.009); caja((0.058, 0.032, 0.02), NEGRO, (0, 0, 0.012), bis=0.006)

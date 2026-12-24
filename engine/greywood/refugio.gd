@@ -69,7 +69,10 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_lampara = lu._luz(BANCO + Vector3(-0.5, 1.55, -0.35), 2.2, 8.0, self)
 	_n["salida"] = Node3D.new()
 	add_child(_n["salida"])
-	var ta := lu._pon("zarek/kit/tarima", SALIDA + Vector3(0, 0.02, 0), 0.0, 0.0, _n["salida"], false, juego.material("madera"))
+	_tapa = Node3D.new()
+	(_n["salida"] as Node3D).add_child(_tapa)
+	_tapa.global_position = SALIDA + Vector3(0.45, 0.02, 0)
+	var ta := lu._pon("zarek/kit/tarima", SALIDA + Vector3(0, 0.02, 0), 0.0, 0.0, _tapa, false, juego.material("madera"))
 	if ta:
 		var c := GwPuertas._caja(ta)
 		ta.scale = Vector3(0.9 / maxf(0.1, c.size.x), 0.05 / maxf(0.01, c.size.y), 0.9 / maxf(0.1, c.size.z))
@@ -97,6 +100,8 @@ func _ver() -> void:
 			(_n[k] as Node3D).visible = bool(hecho.get(k, false))
 	(_n["cerrojo"] as Node3D).visible = echado
 	_lampara.visible = bool(hecho.get("luz", false))
+	if hecho.get("salida", false):
+		_abre_hueco()
 
 func dentro() -> bool:
 	var p: Vector3 = juego.player.global_position
@@ -134,8 +139,7 @@ func usar(o: Dictionary) -> void:
 		"dormir":
 			dormir()
 		"salida":
-			partida.lugares.ir(ABAJO, PI, "gw_cuerda", func():
-				ZarekSonido.en(juego, "impacto_mueble", ABAJO, -4.0, 14.0, 1.2))
+			_baja()
 		"echar":
 			var d: Dictionary = juego.puertas.por_id(PUERTA)
 			echado = true
@@ -146,12 +150,57 @@ func usar(o: Dictionary) -> void:
 			soltar_cerrojo()
 			ZarekSonido.en(juego, "tablon", o["p"], -6.0, 12.0, 1.4)
 
+## Por la trampilla al dormitorio de abajo: la tapa se levanta, la cuerda, y cae sola al soltarla.
+func _baja() -> void:
+	var a := SALIDA
+	var q := Vector3(SALIDA.x, ABAJO.y, SALIDA.z)
+	ZarekSonido.en(juego, "tablon", a, -4.0, 14.0, 0.8)
+	if _tapa:
+		create_tween().tween_property(_tapa, "rotation:z", 1.75, 0.8).set_trans(Tween.TRANS_SINE)
+	var yaw := PI / 2
+	var l := [
+		{"p": a + Vector3(-0.75, 0, 0), "yaw": -yaw, "pitch": -0.9, "ojo": 1.3, "t": 0.9, "suave": true},
+		{"p": a + Vector3(0, -0.7, 0), "yaw": -yaw, "pitch": -0.7, "ojo": 1.0, "t": 1.2, "suave": true, "fin": "gw_cuerda"},
+		{"p": q + Vector3(0, 0.5, 0), "yaw": 0.3, "pitch": -0.5, "ojo": 1.3, "t": 2.4, "son": "gw_cuerda", "cada": 0.7, "vol": -6.0},
+		{"p": q, "yaw": 0.0, "pitch": 0.0, "ojo": 1.62, "t": 0.4, "suave": true, "fin": "impacto_mueble"}]
+	partida.relato.paso.recorre(l, func():
+		if _tapa:
+			create_tween().tween_property(_tapa, "rotation:z", 0.0, 0.5).set_trans(Tween.TRANS_QUAD)
+		if juego.damian:
+			juego.damian.oir(ABAJO, 5.0))
+var _tapa: Node3D
+var _cortada := false
+
+## El agujero de la trampilla, en el suelo de arriba y en el techo del dormitorio.
+func _abre_hueco() -> void:
+	if _cortada:
+		return
+	_cortada = true
+	for k in ["casa", "muebles"]:
+		var c: Node = juego.get_node_or_null(k)
+		if c == null:
+			continue
+		for mi in c.find_children("*", "MeshInstance3D", true, false):
+			GwMundo.corta(mi, AABB(SALIDA + Vector3(-0.4, -0.75, -0.4), Vector3(0.8, 0.77, 0.8)))
+
 func soltar_cerrojo() -> void:
 	var d: Dictionary = juego.puertas.por_id(PUERTA)
 	if d.has("bloqueo") and String(d["bloqueo"]["m"]) == "cerrojo":
 		d.erase("bloqueo")
 	echado = false
 	_ver()
+
+## Lo han encontrado: todo por el suelo. Lo del arcón sigue ahí; lo demás se puede volver a arreglar.
+func destrozar() -> void:
+	soltar_cerrojo()
+	hecho = {}
+	sospecha = 0.0
+	roto_del_todo = true
+	_ver()
+	var c: Vector3 = Vector3(8.0, Y + 0.8, -5.0)
+	for i in 5:
+		get_tree().create_timer(i * 0.8, false).timeout.connect(func(): ZarekSonido.en(juego, ["golpe_madera", "gw_loza", "impacto_mueble", "impacto_metal", "golpe_madera"][i], c, 8.0, 40.0, 0.85))
+var roto_del_todo := false
 
 ## Lo han tirado a golpes: hay que volver a ponerlo (bloqueos.gd avisa).
 func roto() -> void:
@@ -171,7 +220,7 @@ func dormir() -> void:
 	var pl: AetherPlayerFP = juego.player
 	pl.pies_quietos = true
 	pl.frozen = true
-	var ne: ColorRect = partida.lugares._negro
+	var ne: ColorRect = partida._negro
 	ZarekSonido.en(juego, "impacto_tela", CAMA, -6.0, 8.0)
 	var tw := create_tween()
 	tw.tween_property(ne, "color:a", 1.0, 1.6)
@@ -428,6 +477,9 @@ func tick(delta: float) -> void:
 	var den := dentro()
 	if abierto and (partida.preso or not den or dm and dm.visible and dm.global_position.distance_to(juego.player.global_position) < 3.5):
 		cerrar()
+	if den and roto_del_todo:
+		roto_del_todo = false
+		juego.aviso("Lo ha encontrado. Está todo destrozado. El arcón, por lo menos, no lo ha abierto.")
 	if den and not sabido:
 		descubrir()
 		juego.aviso("Rayas en la pared, un jergón, un banco. Alguien aguantó aquí. Yo también podría.")
@@ -457,7 +509,13 @@ func tick(delta: float) -> void:
 	sospecha = minf(sospecha, 110.0)
 	_asalto_tick(delta, dm, den)
 
+var _viene_a_escuchar := false
 func _asalto_tick(delta: float, dm: GwDamian, den: bool) -> void:
+	if _viene_a_escuchar and dm.planta == "2" and dm.global_position.distance_to(Vector3(2.2, Y, -5.5)) < 1.6:
+		_viene_a_escuchar = false
+		ZarekSonido.en(juego, "damian_olfatea", dm.global_position + Vector3(0, 1.7, 0), 4.0, 16.0)
+		if den:
+			juego.aviso("Se ha parado al otro lado de la puerta.")
 	var d: Dictionary = juego.puertas.por_id(PUERTA)
 	if _asaltando:
 		_t_asalto += delta
@@ -479,12 +537,9 @@ func _asalto_tick(delta: float, dm: GwDamian, den: bool) -> void:
 	_t_escucha -= delta
 	if sospecha > 40.0 and sospecha < 100.0 and _t_escucha <= 0.0 and not d["abierta"]:
 		_t_escucha = randf_range(50.0, 90.0)
-		var c: Vector3 = juego.puertas.centro(d) - Vector3(0.6, 0.6, 0)
-		for i in 5:
-			get_tree().create_timer(0.7 * i, false).timeout.connect(func(): ZarekSonido.en(juego, "damian_paso", c + Vector3(-3.0 + 0.7 * i, -0.4, -1.0 + 0.2 * i), 0.0, 20.0))
-		get_tree().create_timer(4.4, false).timeout.connect(func():
-			ZarekSonido.en(juego, "damian_olfatea", c, 4.0, 16.0)
-			juego.aviso("Se ha parado al otro lado de la puerta."))
+		if dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE]:
+			_viene_a_escuchar = true
+			dm.llamar(Vector3(2.2, Y + 0.05, -5.5))
 		return
 	if sospecha >= 100.0 and not dm.estado in [GwDamian.S.FUERA, GwDamian.S.CIEGO, GwDamian.S.PERSIGUE]:
 		_asaltando = true
@@ -495,8 +550,6 @@ func _asalto_tick(delta: float, dm: GwDamian, den: bool) -> void:
 		if juego.evan:
 			juego.evan.asustar(1.0)
 		dm._t_descanso = 0.0
-		if dm.estado == GwDamian.S.DORMIDO or dm.planta != "2":
-			dm.aparecer("2")
 		dm.furia = true
 		dm.atraer(Vector3(8.0, Y + 0.05, -5.0))
 

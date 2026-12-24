@@ -376,6 +376,163 @@ func _parte3() -> void:
 	dice(ds["abierta"], "la estantería se abre desde dentro")
 	dice(await anda([Vector3(-0.5, 0, -8.2), Vector3(0.6, 0, -7.0)]) and re.fase == GwRelato.F.CASA, "está dentro de la casa")
 
+func pon(p: Vector3) -> void:
+	pl.global_position = p
+	pl.velocity = Vector3.ZERO
+	for i in 12:
+		await get_tree().physics_frame
+
+## Un acertijo (acertijos.gd): se pone delante y lo abre.
+func acertijo(id: String, desde: Vector3) -> bool:
+	await espera(func(): return false, 2.0)
+	await pon(desde)
+	var q: Array = pa.acertijos.puntos().filter(func(o): return o["id"] == id)
+	if q.is_empty():
+		return false
+	mira(q[0]["p"])
+	for i in 10:
+		await get_tree().process_frame
+	var o: Dictionary = pa.buscar(pl.camera)
+	if String(o.get("id", "")) != id:
+		print("RE en vez de %s sale %s · %s" % [id, o, q[0]["p"]])
+		return false
+	await foto(id)
+	pa.usar(o)
+	await get_tree().process_frame
+	return true
+
+## Fuerza una cerradura.
+func fuerza(id: String, desde: Vector3) -> bool:
+	await pon(desde)
+	var d: Dictionary = gw.puertas.por_id(id)
+	mira(gw.puertas.centro(d))
+	gw.puertas.usar({"d": d}, pl.global_position)
+	await espera(func(): return re.gesto.abierto, 1.0)
+	if not re.gesto.abierto:
+		return false
+	var g: GwGesto = re.gesto
+	await espera(func(): return false, 0.8)
+	await foto("ganzua")
+	var t := 0.0
+	while g.abierto and t < 60.0:
+		g.apoya = true
+		if not g._gz.is_empty():
+			var e: float = float(g._gz["bien"]) - float(g._gz["a"])
+			if absf(e) > 0.03:
+				g.mover(Vector2(clampf(e, -0.015, 0.015), 0))
+		await get_tree().process_frame
+		t += 1.0 / 60.0
+	print("RE   forzada en %.1f s" % t)
+	return bool(d.get("libre", false))
+
+func _parte4() -> void:
+	var dm: GwDamian = gw.damian
+	var ab: GwAbel = re.abel
+	if re.fase != GwRelato.F.CASA:
+		carga(GwRelato.F.CASA, {"rota": true, "nora": true, "hoja": true, "mochila_nora": true, "clavada": true, "cuerda_pozo": true})
+		ab.al_volver()
+	dm.set_meta("no_ve", true)
+	await pon(Vector3(-0.5, 0.82, 3.0))
+	mira(Vector3(-0.8, 6.0, -2.0))
+	dice(await espera(func(): return re.fase == GwRelato.F.FLASH, 12.0), "salta el flash y sube")
+	dice(dm.planta == "2" and dm.visible, "Damian estaba en la torre (%s %s)" % [dm.planta, dm.global_position.snapped(Vector3.ONE * 0.1)])
+	dice(await espera(func(): return dm.planta != "2", 60.0), "y baja andando (%s · %s)" % [dm.planta, dm.global_position.snapped(Vector3.ONE * 0.1)])
+	# la puerta de la torre
+	await pon(Vector3(-8.5, 7.92, 0.8))
+	mira(Vector3(-8.5, 9.4, 2.0))
+	await foto("placa")
+	gw.puertas.usar({"d": gw.puertas.por_id("2:-8.5:2")}, pl.global_position)
+	dice(re.fase == GwRelato.F.CAJA, "la torre está cerrada: a por la caja")
+	dice(await fuerza("0:-10:2", Vector3(-10.0, 0.82, 3.1)), "fuerza la puerta del despacho")
+	var ca: Vector3 = pa.acertijos.sitios["caja"]
+	dice(await acertijo("caja", Vector3(ca.x - 1.1, 0.82, ca.z - 0.1)), "abre la caja")
+	dice(re.fase == GwRelato.F.CUNA, "pide la fecha de la cuna")
+	pa.acertijos.cerrar()
+	# el cuarto, con ella dentro
+	var cu: Vector3 = pa.acertijos.sitios["cuna"]
+	dice(not gw.puertas.por_id("1:-4:5.5").get("atrancada", false), "la puerta de la madre ya no está atrancada")
+	gw.flash.visible = false
+	await pon(Vector3(-4.6, 4.42, 5.5))
+	pl.crouching = true
+	await espera(func(): return false, 1.0)
+	await foto("cuarto")
+	dice(await acertijo("cuna", Vector3(cu.x + 1.1, 4.42, cu.z)), "lee la cuna")
+	gw.historia.cerrar_nota()
+	dice(re.fase == GwRelato.F.ABRIR, "14 · 7 · 24")
+	pl.crouching = false
+	gw.flash.visible = true
+	dice(await acertijo("caja", Vector3(ca.x - 1.1, 0.82, ca.z - 0.1)), "vuelve a la caja")
+	pa.acertijos._nums = [14, 7, 24]
+	pa.acertijos.pulsar(Vector2(1000, 480))
+	dice(await espera(func(): return re.fase == GwRelato.F.TORRE, 3.0), "la caja se abre")
+	gw.historia.cerrar_nota()
+	await pon(Vector3(-8.5, 7.92, 0.9))
+	gw.puertas.usar({"d": gw.puertas.por_id("2:-8.5:2")}, pl.global_position)
+	await espera(func(): return false, 2.0)
+	dice(gw.puertas.por_id("2:-8.5:2")["abierta"], "entra en la torre")
+	print("RE abel en %s" % ab.abel_p)
+	await pon(ab.abel_p + (GwAbel.TORRE_Q - ab.abel_p).normalized() * 2.0 + Vector3(0, 0.05, 0))
+	dice(await espera(func(): mira(ab.abel_p + Vector3(0, 0.55, 0)); return re.hechos.has("abel"), 6.0), "encuentra a Abel")
+	await foto("abel")
+	dice(await usa("camara", ab.abel_p + (GwAbel.TORRE_Q - ab.abel_p).normalized() * 1.5 + Vector3(0, 0.05, 0)), "coge la cámara")
+	dice(pa.camara.tengo() and re.fase == GwRelato.F.LUZ, "tiene la cámara; falta la luz")
+	# la cámara
+	pa.camara.sube()
+	await espera(func(): mira(ab.abel_p + Vector3(0, 0.6, 0)); return false, 0.5)
+	for i in 60:
+		if pa.camara.nitida():
+			break
+		pa.camara.gira_foco(0.02 if pa.camara._foco < pa.camara._real else -0.02)
+	await foto("visor")
+	await pa.camara.dispara()
+	dice(pa.camara.album.size() == 1 and pa.camara.album[0]["id"] == "abel", "hace una foto y reconoce a Abel (%s)" % str(pa.camara.album))
+	await espera(func(): return false, 3.0)
+	await foto("papel")
+	pa.camara.baja()
+	# los fusibles, y la olla
+	dice(await espera(func(): return ab._echa, 60.0) or true, "")
+	await pon(Vector3(4.4, 0.82, 0.5))
+	await espera(func(): return ab._echa, 20.0)
+	await pon(Vector3(9.0, 0.82, -3.4))
+	dice(await espera(func(): mira(GwRelato.OLLA + Vector3(0, 0.6, 0)); return re.hechos.has("carne"), 90.0), "ve a Damian echar carne en la olla")
+	await foto("olla")
+	for f in pa.acertijos.fusibles.duplicate():
+		var q: Vector3 = f["p"]
+		var ok := false
+		for k in 8:
+			var s := q + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 8.0) * 1.1
+			s.y = 0.82 if q.y > 0.0 else -2.58
+			if await acertijo("fusible", s):
+				ok = true
+				break
+		dice(ok, "coge el fusible de %d (%s)" % [f["a"], q])
+	var fu: Vector3 = pa.acertijos.sitios["fusibles"]
+	var puesto := false
+	for k in 8:
+		if await acertijo("fusibles", Vector3(fu.x, -2.58, fu.z) + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 8.0) * 1.2):
+			puesto = true
+			break
+	dice(puesto, "abre el cuadro")
+	pa.acertijos._puestos = ["5", "10", "15"]
+	pa.acertijos._probar_fusibles()
+	dice(await espera(func(): return re.fase == GwRelato.F.REVELAR, 4.0), "la torre tiene luz")
+	var rv: Vector3 = pa.acertijos.sitios["revelado"]
+	dice(await acertijo("revelado", Vector3(rv.x + 1.2, 7.92, rv.z)), "va al laboratorio")
+	for b in [2, 0, 1]:
+		pa.acertijos._agarra = "papel"
+		pa.acertijos.soltar(GwAcertijos.bandeja(b))
+		await espera(func(): return false, 5.0 if b == 2 else 2.4)
+	await espera(func(): return pa.acertijos._fin >= 0.9, 4.0)
+	await foto("revelada")
+	pa.acertijos.pulsar(Vector2(700, 300))
+	for i in 8:
+		await get_tree().process_frame
+		await foto("foto%d" % i)
+		pa.foto.pasar_una()
+	dice(await espera(func(): return re.fase == GwRelato.F.INES, 20.0), "las fotos, el apagón y la radio")
+	dice(pa.recuerda and not gw.madre.mansa and not gw.elec.corriente, "la madre anda suelta, sin luz en la casa")
+	dice(gw.puertas.por_id("1:-4:5.5")["abierta"], "su puerta está abierta")
+
 ## RE_VER="nombre|fase|x,y,z|mx,my,mz[|codigo];…": fotos sueltas en un momento de la historia (la linterna encendida). El
 ## código es una expresión con `re`, `pa`, `gw`, `pl` (p. ej. re.ojos.lista[0].k = …).
 func _ver(que: String) -> void:

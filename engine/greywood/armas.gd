@@ -69,7 +69,13 @@ func sitio(sala: String) -> Vector3:
 			_usados.append(p)
 			return p
 	print("GW sitio: nada bueno en ", sala)
-	return suelo(sala)
+	var u := Vector3.INF
+	for k in 30:
+		u = suelo(sala)
+		if u == Vector3.INF or _usados.all(func(q): return u.distance_to(q) > 0.8):
+			break
+	_usados.append(u)
+	return u
 
 var _usados: Array = []
 ## ¿Se puede coger lo que haya en p? Hace falta un hueco de pie a menos de 1,2 m, al que se llegue andando desde una
