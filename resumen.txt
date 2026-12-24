@@ -1,0 +1,59 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    1.8 cortar: segundo 0.40 de «corta» en (9.3, 0.83, -4.22)
+RE bien    2.0 cortar: segundo 0.64 de «corta» en (9.3, 0.83, -4.22)
+RE bien    4.6 cortar: segundo 3.20 de «corta» en (9.3, 0.83, -4.22)
+RE bien    5.6 cortar: acaba y se aparta ((9.3, 0.83, -3.66), arma «hacha» posada false, carga )
+RE bien    6.2 cortar: el arma vuelve a la mano
+RE bien    9.5 olla: segundo 0.55 de «llena» en (6.92, 0.83, -7.78)
+RE bien   11.2 olla: segundo 2.20 de «llena» en (6.92, 0.83, -7.78)
+RE bien   13.8 olla: acaba y se aparta ((7.66, 0.83, -7.7), arma «hacha» posada false, carga plato_guiso)
+RE bien   14.4 olla: el arma vuelve a la mano
+RE bien   17.4 friega: segundo 1.00 de «friega» en (7.43, 0.83, -2.24)
+RE bien   20.4 friega: segundo 3.90 de «friega» en (7.43, 0.83, -2.24)
+RE bien   22.5 friega: acaba y se aparta ((7.49, 0.83, -2.58), arma «hacha» posada false, carga )
+RE bien   23.1 friega: el arma vuelve a la mano
+RE bien   25.1 cadena: segundo 0.72 de «jala» en (-0.55, 0.83, 8.309999)
+RE bien   26.3 cadena: acaba y se aparta ((-0.5, 0.83, 7.59), arma «hacha» posada false, carga )
+RE bien   26.9 cadena: el arma vuelve a la mano
+RE bien   29.5 recoge: segundo 1.90 de «recoge» en (-3.1, 4.43, 5.1)
+RE bien   30.8 recoge: segundo 3.20 de «recoge» en (-3.1, 4.43, 5.1)
+RE bien   31.4 recoge: acaba y se aparta ((-2.8, 4.43, 5.1), arma «hacha» posada false, carga plato_comido)
+RE bien   32.0 recoge: el arma vuelve a la mano
+RE bien   32.0 va al interruptor de 0|Lavadero
+RE bien   33.4 luz: la mano en el interruptor ((8.15, 0.8, -9.61); interruptor (8.2, 2.05, -9.15); mano (8.21, 2.03, -9.2))
+RE bien   34.9 luz: cambia
+RE bien   34.9 luz: sigue con lo que iba a hacer (servir)
+RE bien   37.8 cierra (cierra) 0:-0.5:-9
+RE bien   41.5 queda cerrada
+RE bien   44.3 cierra (abre) 0:-0.5:-9
+RE bien   46.9 queda cerrada
+RE bien   50.0 madre: abre 1.9 · anim mete · plato (-3.83, 4.41, 5.38) · mano (-3.98, 4.6, 5.31)
+RE bien   51.2 madre: abre 3.1 · anim mete · plato (-4.25, 4.41, 5.13) · mano (-4.28, 4.52, 5.11)
+RE bien   53.9 madre: abre 5.8 · anim mete · plato (-4.2, 5.59, 5.14) · mano (-4.34, 5.59, 5.14)
+RE bien   55.3 madre: lleva 1.0 · anim lleva · plato (-4.92, 5.57, 5.81) · mano (-5.0, 5.56, 5.71)
+RE bien   61.6 madre: come 1.4 · anim come_pone · plato (-6.2, 4.49, 5.72) · mano (-6.27, 4.49, 5.83)
+RE bien   65.2 madre: come 1.0 · anim come_pone · plato (-6.16, 4.89, 5.72)
+RE bien   71.8 madre: saca 0.8 · anim saca · plato (-4.14, 5.24, 5.21)
+RE bien   72.9 madre: saca 1.9 · anim saca · plato (-4.28, 4.41, 5.12)
+RE bien   74.9 madre: saca 3.9 · anim saca · plato (-3.95, 4.41, 5.24)
+RE bien   77.2 el plato vacío queda fuera ((-3.72, 4.41, 5.2))
+RE bien   78.6 golpea el suelo (él: olla)
+RE bien   84.0 se levanta (quieta)
+RE bien   86.2 friega con el arma apoyada
+RE bien   87.2 le interrumpen: arma en la mano, plato fuera
+RELATO OK
+RE bien   78.6 golpea el suelo (él: olla)
+RE bien   84.0 se levanta (quieta)
+RE bien   86.2 friega con el arma apoyada
+RE bien   87.2 le interrumpen: arma en la mano, plato fuera
+RELATO OK
