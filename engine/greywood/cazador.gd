@@ -544,6 +544,9 @@ func _poner(e: S) -> void:
 		e = S.ESCALERA
 	if e == S.ROMPE:
 		_persiguiendo = estado == S.PERSIGUE
+	if e != estado and OS.get_environment("GW_VER_DAMIAN") != "":
+		var pi := get_stack()
+		print("DM %.1f %s → %s en %s por %s" % [Time.get_ticks_msec() / 1000.0, S.keys()[estado], S.keys()[e], global_position.snapped(Vector3.ONE * 0.1), pi.slice(1, 4).map(func(x): return "%s:%d" % [x["function"], x["line"]])])
 	var era := estado
 	estado = e
 	t_estado = 0.0

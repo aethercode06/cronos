@@ -86,12 +86,13 @@ static func hacer(padre: Node3D, p: Vector3, con_lena := true) -> Dictionary:
 	le.scale = Vector3.ONE * (1.15 / maxf(0.1, maxf(cl.size.x, cl.size.z)))
 	le.position = -cl.get_center() * le.scale.x
 	le.position.y = -0.04
+	le.scale *= Vector3(0.82, 0.42, 0.82)      # un lecho de carbón, no una bola
 	var brasa := StandardMaterial3D.new()
 	brasa.albedo_color = Color(0.035, 0.03, 0.028)
 	brasa.roughness = 1.0
 	brasa.emission_enabled = true
 	brasa.emission = Color(0.9, 0.2, 0.03)
-	brasa.emission_energy_multiplier = 0.12
+	brasa.emission_energy_multiplier = 0.018
 	for mi in le.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).material_override = brasa
 	return {"n": n, "p": p, "luz": _luz_fuego(n)}

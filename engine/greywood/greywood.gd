@@ -2253,7 +2253,7 @@ func _interactuar() -> void:
 		fisica.soltar(true)
 		return
 	lbl_usar.text = "" if t == "" else (t + ("" if touch.enabled() else "  [E]"))
-	var corto := t.get_slice(" ", 0) if t.begins_with("MOVER") == false else "MOVER"
+	var corto := t.get_slice(" ", 0) if not t.begins_with("¡") else GwPartida._dos_lineas(t)
 	touch.set_visible_button("usar", t != "")
 	touch.set_label("usar", corto if t != "" else "USAR")
 	if t != "" and Input.is_action_just_pressed("usar"):

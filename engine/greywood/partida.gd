@@ -186,8 +186,27 @@ func construir(j: Node3D) -> void:
 	if prueba:
 		jugando = true
 
+## La dificultad. Si en el mismo paso ya te han cogido varias veces, en FÁCIL y NORMAL afloja un poco (y no lo dice).
+var _apuro := 0
+var _apuro_paso := ""
+var _dif_k := {}
 func d() -> Dictionary:
-	return DIF[dif]
+	if _apuro <= 0 or dif >= 2:
+		return DIF[dif]
+	if int(_dif_k.get("k", -1)) != _apuro * 10 + dif:
+		var k := float(mini(_apuro, 3))
+		_dif_k = DIF[dif].duplicate()
+		_dif_k["k"] = _apuro * 10 + dif
+		for c in ["ve", "olvida", "revisa", "madre", "dano"]:
+			_dif_k[c] = float(DIF[dif][c]) * (1.0 - 0.1 * k)
+	return _dif_k
+
+func _cuesta() -> void:
+	var p := paso() if not preso else _apuro_paso
+	if p != _apuro_paso:
+		_apuro_paso = p
+		_apuro = 0
+	_apuro += 1
 
 ## ¿Se mueve el mundo? (Damian, la madre y los sustos no andan con un menú abierto)
 func aparte() -> bool:
@@ -237,6 +256,8 @@ func _revisar() -> void:
 		var o2 := objetivo()
 		if o2 != _obj:
 			_obj = o2
+			if paso() != _apuro_paso and paso() != "preso":
+				_apuro = 0
 			_lbl_obj.text = o2
 			_t_obj = 11.0
 		return
@@ -382,15 +403,19 @@ func _mat_gota(i: int) -> StandardMaterial3D:
 	return _mats_gota[i]
 
 ## La gota más nueva a la que se llega siguiendo el rastro desde p (hasta 4 gotas más adelante). Vector3.INF si no hay.
+## Cada gota la huele una sola vez: si no, al llegar a la última daba vueltas sobre ella para siempre.
+var _olido := -1.0
 func olfatear(p: Vector3) -> Vector3:
 	for i in range(rastro.size() - 1, -1, -1):
 		var g: Dictionary = rastro[i]
 		if tiempo - float(g["t"]) > 80.0:
 			break
 		if (g["p"] as Vector3).distance_to(p) < 4.5:
-			if i == rastro.size() - 1:
-				return Vector3.INF if (g["p"] as Vector3).distance_to(p) < 1.0 else g["p"]
-			return rastro[mini(i + 4, rastro.size() - 1)]["p"]
+			var r: Dictionary = rastro[mini(i + 4, rastro.size() - 1)]
+			if float(r["t"]) <= _olido:
+				return Vector3.INF
+			_olido = float(r["t"])
+			return Vector3.INF if (r["p"] as Vector3).distance_to(p) < 1.0 else r["p"]
 	return Vector3.INF
 
 # ================================================================================================== captura
@@ -398,6 +423,7 @@ func olfatear(p: Vector3) -> Vector3:
 const TALLER := Vector3(9.916, -2.6, -1.315)     # en el sitio de antes hay una bolsa
 func capturar() -> void:
 	acertijos.cerrar()
+	_cuesta()
 	capturas += 1
 	preso = true
 	cuerda = 0.0
@@ -571,6 +597,7 @@ func _preso_tick(delta: float) -> void:
 func la_toca() -> void:
 	if fin != "" or preso or explorar or not jugando:
 		return
+	_cuesta()
 	muertes_ella += 1
 	if prueba:
 		print("GW la toca (%d) en %s" % [muertes_ella, juego.player.global_position.snapped(Vector3.ONE * 0.1)])
@@ -917,7 +944,7 @@ func estado_partida() -> Dictionary:
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
 		"corriente": juego.elec.corriente if juego.elec else true,
-		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "bombillas": bombillas, "camara": camara.estado(), "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado(), "ella": juego.madre.estado() if juego.madre else {}}
+		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "refugio": refugio.estado(), "bombillas": bombillas, "camara": camara.estado(), "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado(), "ella": juego.madre.estado() if juego.madre else {}}
 
 ## Los nombres de antes de esta historia.
 const CAMBIOS := {"cámara de Maya": "cámara de Abel", "llave de Maya": "llave del cuarto", "nota de Maya": "nota de Abel", "borrador de Maya": "carta de Nora"}
@@ -939,6 +966,7 @@ func aplicar(s: Dictionary) -> void:
 	sangrando = bool(s.get("sangrando", false))
 	capturas = int(s.get("capturas", 0))
 	tiempo = float(s.get("tiempo", 0.0))
+	_olido = -1.0
 	usos = s.get("usos", {})
 	recuerda = bool(s.get("recuerda", false))
 	_entro = bool(s.get("entro", false))
@@ -985,6 +1013,7 @@ func aplicar(s: Dictionary) -> void:
 	camara.aplicar(s.get("camara", {}))
 	lugares.aplicar(s.get("lugares", {}))
 	acecho.aplicar(s.get("acecho", {}))
+	refugio.aplicar(s.get("refugio", {}))
 	acertijos.aplicar(s.get("acertijos", {}))
 	diario.aplicar(s.get("diario", {}))
 	if juego.madre:
@@ -1284,6 +1313,9 @@ const GUIA := ["Arrastra el dedo por la derecha para mirar", "Pon el dedo en la 
 func _guia_tick(delta: float) -> void:
 	if _guia < 0:
 		return
+	if _guia > 0 and not juego.historia.escondido.is_empty():      # en el armario solo se puede mirar
+		_lbl_guia.modulate.a = 0.0
+		return
 	var pl: AetherPlayerFP = juego.player
 	if _gv.is_empty():
 		_gv = {"yaw": pl.rotation.y, "p": pl.global_position, "luz": juego.flash.visible, "t": 0.0, "corre": 0.0, "h": -1.0}
@@ -1365,7 +1397,7 @@ void fragment() {
 	capa.add_child(_lbl_obj)
 	_lbl_guardado = _etiqueta(16, Color(0.8, 0.8, 0.75))
 	_lbl_guardado.text = "Guardado"
-	_lbl_guardado.position = Vector2(20, 150)
+	_lbl_guardado.position = Vector2(20, 176)
 	_lbl_guardado.modulate.a = 0.0
 	capa.add_child(_lbl_guardado)
 	var caja := Control.new()
@@ -1568,6 +1600,7 @@ func portada() -> void:
 	var v := finales_vistos().size()
 	if _aviso_primero():
 		return
+	var ac: ZarekActualiza = ZarekActualiza.empieza(get_tree()) if not prueba else null
 	_menu_nuevo("GREYWOOD", "LA CENA", "" if v == 0 else ("Finales encontrados: %d de %d" % [v, FINALES.size()]), 0.16)
 	if hay:
 		var s: Dictionary = Aether.save.get_value(CLAVE, {})
@@ -1577,6 +1610,19 @@ func portada() -> void:
 	_boton("EXPLORAR LA CASA", _explorar, "Sin enemigos y con todo abierto")
 	_boton("AJUSTES", func(): ajustes.abrir(portada))
 	_boton("SALIR", _al_titulo)
+	if ac:
+		# la actualización se baja mientras juegas: aquí se ve cuánto lleva
+		var l := _etiqueta(15, Color(0.62, 0.6, 0.54))
+		l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		l.offset_top = -40
+		l.offset_bottom = -12
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.text = ac.texto
+		menu.add_child(l)
+		var w: WeakRef = weakref(l)
+		ac.cambia.connect(func(t: String):
+			if w.get_ref():
+				w.get_ref().text = t)
 
 func _elegir_dif() -> void:
 	_menu_nuevo("DIFICULTAD", "Tu hermana y tú habéis heredado una casa en el bosque. Habéis venido a verla con tres amigos. Anoche cenasteis aquí.", "", 0.72)

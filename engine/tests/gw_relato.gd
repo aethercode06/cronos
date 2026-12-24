@@ -44,6 +44,27 @@ func _ready() -> void:
 	print("RELATO %s" % ("OK" if mal == 0 else "MAL %d" % mal))
 	get_tree().quit()
 
+## RE_ESTADOS=carpeta: guarda la partida cada vez que cambia el paso, cuando el juego la guardaría (la prueba gw_guardado la carga).
+var _est_f := -1
+var _est_t := 0.0
+func _process(delta: float) -> void:
+	var de := OS.get_environment("RE_ESTADOS")
+	if de == "" or re == null or not pa.jugando or not re.activa:
+		return
+	if int(re.fase) != _est_f:
+		_est_f = int(re.fase)
+		_est_t = 0.0
+	if _est_t < 0.0:
+		return
+	_est_t += delta
+	if _est_t < 0.8 or pa.preso or pa.foto.escena or re.ocupado() or not re.caza.cogido.is_empty() or re.no_guarda or not gw.historia.escondido.is_empty() or not pl.is_on_floor():
+		return
+	_est_t = -1.0
+	DirAccess.make_dir_recursive_absolute(de)
+	var f := FileAccess.open("%s/%02d.txt" % [de, _est_f], FileAccess.WRITE)
+	f.store_string(var_to_str({"s": pa.estado_partida(), "ids": re.puntos().map(func(o): return o["id"]), "obj": pa.objetivo()}))
+	f.close()
+
 func dice(bien: bool, txt: String) -> void:
 	if not bien:
 		mal += 1
