@@ -340,7 +340,7 @@ func _meta_de_evan() -> Vector3:
 func _parte_lejos() -> int:
 	var me := 0
 	var md := -1.0
-	var ps := [presa().global_position]
+	var ps: Array[Vector3] = [presa().global_position]
 	var meta := _meta_de_evan()
 	if meta != Vector3.INF:
 		ps.append(meta)
@@ -352,10 +352,13 @@ func _parte_lejos() -> int:
 			d = minf(d, Vector2(q.x - z.x, q.y - z.z).length() + (16.0 if absf(y_de(l) - z.y) > 2.0 else 0.0))
 		if l == planta:
 			d += 4.0
+		# las plantas por las que Evan tiene que pasar para llegar, tampoco: se lo encontraba en la escalera
+		if meta != Vector3.INF and absf(meta.y - ps[0].y) > 2.0 and y_de(l) > minf(meta.y, ps[0].y) + 1.0 and y_de(l) < maxf(meta.y, ps[0].y) + 1.0:
+			d -= 9.0
 		if String(dia[i][3]) == "mirar":       # plantado en un pasillo cinco minutos, no: donde trabaja
-			d -= 7.0
+			d -= 14.0
 		elif String(dia[i][3]) == "mama":
-			d -= 3.0
+			d -= 9.0
 		if d > md:
 			md = d
 			me = i
