@@ -77,6 +77,8 @@ func _process(delta: float) -> void:
 		return
 	var dm: GwDamian = gw.damian
 	gw.madre.libre_en_prueba = true
+	if gw.madre.has_meta("foto"):
+		gw.madre.remove_meta("foto")
 	if dm.has_meta("no_ve"):
 		dm.remove_meta("no_ve")
 	if OS.get_environment("PE_DIF") != "":
@@ -121,8 +123,14 @@ func _exit_tree() -> void:
 	for k in ks:
 		print("ANI %-20s sale %5.0f s · se ve %5.1f s" % [k, anims[k][0], anims[k][1]])
 
+func _ella() -> bool:
+	var ma: GwMadre = gw.madre
+	return ma.visible and not ma.mansa and ma.caza in [GwMadre.C.VIENE, GwMadre.C.ATACA, GwMadre.C.TECHO, GwMadre.C.CAMA, GwMadre.C.ESPALDA] and ma.global_position.distance_to(pl.global_position) < 10.0 and re.fase < GwRelato.F.ESLABON
+
 func _peligro() -> bool:
 	var dm: GwDamian = gw.damian
+	if _ella():
+		return true
 	if not dm.visible or dm.escena or re.fase <= GwRelato.F.SALIR:
 		return false
 	var d := dm.global_position.distance_to(pl.global_position)
@@ -158,8 +166,23 @@ func _si_cae() -> bool:
 	return false
 
 ## Huye: al escondite más a mano que Damian no esté viendo; y dentro, sin respirar mientras lo tenga cerca.
+var _malos := {}
 func _huye() -> void:
 	var dm: GwDamian = gw.damian
+	if _ella():
+		# la mira de frente; a cinco metros, el flash. Si no queda, al escondite
+		var t2 := 0.0
+		while _ella() and t2 < 14.0 and not pa.preso and pa.jugando:
+			var ma: GwMadre = gw.madre
+			mira(ma.global_position + Vector3(0, 1.4 if ma.caza != GwMadre.C.TECHO else 2.0, 0))
+			if ma.global_position.distance_to(pl.global_position) < 4.6 and ma.caza in [GwMadre.C.VIENE, GwMadre.C.ATACA]:
+				if pa.bombillas <= 0:
+					break
+				pa.flash()
+			await get_tree().process_frame
+			t2 += 1.0 / 60.0
+		if not _ella():
+			return
 	var lv := dm.planta_p(pl.global_position)
 	var mejor := {}
 	var bd := 1e9
@@ -169,6 +192,8 @@ func _huye() -> void:
 			continue
 		var d := q.distance_to(pl.global_position)
 		var s := d - 0.9 * minf(12.0, q.distance_to(dm.global_position))
+		if _malos.has(e["t"] + str(q)):
+			s += 14.0
 		if s < bd and d < 22.0:
 			bd = s
 			mejor = e
@@ -179,6 +204,11 @@ func _huye() -> void:
 		pl.run_override = false
 		if pa.preso or not pa.jugando:
 			return
+		if (ok or pl.global_position.distance_to(mejor["pos"]) < 1.7) and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE] and dm.t_sin_ver < 0.7 and dm.global_position.distance_to(pl.global_position) < 9.0 and _malos.size() < 5:
+			# le está viendo: aquí no; sigue hasta otro
+			_malos[mejor["t"] + str(mejor["pos"])] = true
+			return
+		_malos = {}
 		if ok or pl.global_position.distance_to(mejor["pos"]) < 1.7:
 			gw.historia.esconderse(mejor)
 			_m("escondites", 1)
@@ -404,6 +434,9 @@ func _tras(f: int) -> void:
 	await _si_cae()
 	if re.fase < f:
 		print("PE   se queda en el paso %d; sigue desde el %d" % [re.fase, f])
+		if f >= GwRelato.F.INES:
+			pa.recuerda = true
+			gw.madre.suelta = true
 		carga(f, re.hechos.duplicate())
 		for i in 60:
 			await get_tree().process_frame

@@ -1140,11 +1140,17 @@ func buscar(cam: Camera3D) -> Dictionary:
 		if s > 50.0:
 			continue
 		s *= float(pt.get("peso", 0.8))
-		if s < bs:
+		if s < bs and _a_mano(o, pt["p"]):
 			bs = s
 			mejor = pt
 			mejor["s"] = s
 	return mejor
+
+## Nada se coge a través de una pared, del suelo o de una puerta cerrada (solo cuentan muros, suelos y hojas; los muebles no).
+func _a_mano(o: Vector3, p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(o, p, GwOido.CAPA)
+	var r := juego.get_world_3d().direct_space_state.intersect_ray(q)
+	return r.is_empty() or (r["position"] as Vector3).distance_to(p) < 0.45
 
 func texto(o: Dictionary) -> String:
 	return "TIRAR DE LA CUERDA" if o.get("k", "") == "tirar" else String(o.get("txt", ""))

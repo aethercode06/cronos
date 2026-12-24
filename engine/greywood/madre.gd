@@ -219,7 +219,7 @@ func _cita_tick(delta: float, esc: bool) -> bool:
 	if juego.damian.visible and (juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE, GwDamian.S.REVISA] or juego.damian.planta == lv and juego.damian.global_position.distance_to(pl.global_position) < 11.0):
 		_t_cita = 6.0
 		return false
-	_t_cita = _rng.randf_range(55.0, 85.0) / float(partida.d()["madre"])
+	_t_cita = _rng.randf_range(100.0, 160.0) / float(partida.d()["madre"])
 	# la primera vez, solo la cara en el marco de una puerta
 	if int(_cuenta.get("asoma", 0)) == 0 and forzado == "":
 		suelta = true

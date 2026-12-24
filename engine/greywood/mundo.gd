@@ -229,6 +229,7 @@ func _val(p: Vector3, s: float) -> float:
 
 ## Galería por una lista de puntos {p: suelo, w: ancho, h: alto, k: "" | "recta" | "zanja"}. Sección de 16 puntos: suelo (5),
 ## pared derecha (3), bóveda (5), pared izquierda (3).
+var _bocas: Array = []
 func tubo(nombre: String, lv: String, nodos: Array, m_pared := "roca", m_suelo := "suelo_tunel", ruido := 0.12) -> void:
 	var an: Array = []           # anillos: {c, t, w, h, k}
 	for i in nodos.size() - 1:
@@ -258,6 +259,13 @@ func tubo(nombre: String, lv: String, nodos: Array, m_pared := "roca", m_suelo :
 			d = Vector3(signf(d.x), 0, 0) if absf(d.x) > absf(d.z) else Vector3(0, 0, signf(d.z))
 		var der := d.cross(Vector3.UP)
 		ar.append(_anillo(a, der, ruido))
+	# donde acaba un túnel y empieza otro, el mismo anillo: cada uno hacía el suyo, girado a su manera, y quedaba una raja negra alrededor de la boca
+	for e in [0, ar.size() - 1]:
+		for bo in _bocas:
+			if (bo["c"] as Vector3).distance_to(an[e]["c"]) < 0.03 and absf(bo["w"] - an[e]["w"]) < 0.05 and absf(bo["h"] - an[e]["h"]) < 0.05 and (bo["a"][0] as Vector3).distance_to(ar[e][0]) < 0.6:
+				ar[e] = bo["a"]
+				break
+		_bocas.append({"c": an[e]["c"], "w": an[e]["w"], "h": an[e]["h"], "a": ar[e]})
 	var st := {}
 	for m in [m_pared, m_suelo]:
 		if not st.has(m):
@@ -496,6 +504,7 @@ func _galeria() -> void:
 	ca.ignore_occlusion_culling = true
 	add_child(ca)
 	ca.global_position = Vector3(POZO.x, 0, POZO.z)
+	_travesano()
 	# el agua del fondo
 	_agua(CIST + Vector3(0, 0.1, 0), Vector2(5.4, 4.6), salas[N])
 	var G := "Galería del agua"
@@ -519,8 +528,55 @@ func _galeria() -> void:
 	# la cuerda, cuando la pongan
 	cuerda = Node3D.new()
 	add_child(cuerda)
-	juego.partida.trampas._cable(cuerda, POZO + Vector3(0.1, 1.75, 0.1), CIST + Vector3(0.1, 0.35, 0.1), Color(0.5, 0.42, 0.3))
-	cuerda.visible = false
+	cuerda.global_position = POZO + Basis(Vector3.UP, POZO_R) * Vector3(0.1, 1.78, 0.0)
+	cuerda.rotation.y = POZO_R
+	for i in 3:
+		var t := MeshInstance3D.new()
+		var to := TorusMesh.new()
+		to.inner_radius = 0.093
+		to.outer_radius = 0.121
+		to.rings = 20
+		to.ring_segments = 8
+		t.mesh = to
+		t.material_override = mat("cuerda")
+		cuerda.add_child(t)
+		t.rotation = Vector3(0.0, 0.0, PI / 2 + 0.13)
+		t.scale = Vector3(1.12, 1.0, 0.92)
+		t.position = Vector3(-0.034 + i * 0.03, 0.0, 0.0)
+		_vueltas.append(t)
+	_cuelga = Node3D.new()
+	cuerda.add_child(_cuelga)
+	_cuelga.position = Vector3(0.045, 0.0, 0.098)
+	var q0 := _cuelga.global_position
+	var ca2: Node3D = juego.partida.trampas._cable(_cuelga, q0, Vector3(q0.x, CIST.y + 0.35, q0.z))
+	for mi in ca2.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_override = mat("cuerda")
+		(mi as MeshInstance3D).visibility_range_end = 26.0
+		(mi as MeshInstance3D).ignore_occlusion_culling = true
+	cuerda.visible = OS.get_environment("GW_VER_CUERDA") != ""
+
+## El travesaño del pozo: dos pies de madera y un palo cruzado, de donde colgaba la polea. Ahí se ata la cuerda.
+const POZO_R := 0.6
+var _cuelga: Node3D
+var _vueltas: Array = []
+func _travesano() -> void:
+	var b := Basis(Vector3.UP, POZO_R)
+	for sx in [-1.0, 1.0]:
+		var v := _pon("zarek/kit/vigueta", POZO)
+		if v:
+			# de pie: su largo hacia arriba y un poco abiertos por abajo
+			var arriba := (Vector3(-sx * 0.05, 1.0, 0.0)).normalized()
+			v.global_transform = Transform3D(b * Basis(arriba * 2.12, Vector3(1.0, sx * 0.05, 0.0).normalized() * 0.62, Vector3(0, 0, -1) * 0.95), POZO + b * Vector3(sx * 1.02 + 0.07, -0.15, 0.0))
+			juego._caja(POZO + b * Vector3(sx * 0.97, 1.0, 0.0), Vector3(0.17, 2.0, 0.17), b)
+	var t := _pon("zarek/kit/vigueta", POZO)
+	if t:
+		t.global_transform = Transform3D(b * Basis(Vector3(2.3, 0.02, 0), Vector3(0, 0.75, 0), Vector3(0, 0, 0.95)), POZO + b * Vector3(-1.15, 1.862, 0.0))
+
+## La cuerda, según se va atando: una vuelta detrás de otra, y luego lo que cae al pozo.
+func ata(k: float) -> void:
+	for i in _vueltas.size():
+		_vueltas[i].visible = k >= float(i) / 3.0 + 0.05
+	_cuelga.scale = Vector3(1, maxf(0.02, k), 1)
 var _luz_pozo: SpotLight3D
 var cuerda: Node3D
 
@@ -648,7 +704,7 @@ func _cabana() -> void:
 	var jn := _pon("zarek/kit/jergon", en.call(-1.75, 0.42, -1.4), CABANA_R + PI / 2, 0.0, s)
 	if jn:
 		jn.scale = Vector3(0.84, 1.0, 0.9)
-	_pon("zarek/muebles/wooden_table_02", en.call(0.6, 0.02, -1.85), CABANA_R, 0.78, s, true)
+	juego.partida.lugares._apagar(_pon("zarek/muebles/wooden_table_02", en.call(0.6, 0.02, -1.85), CABANA_R, 0.78, s, true), Color(0.42, 0.37, 0.33))
 	_pon("greywood/hogar/panel_herramientas", en.call(0.7, 1.35, -2.18), CABANA_R, 0.0, s)
 	_pon("zarek/objetos/s_estufa" if ResourceLoader.exists("res://zarek/objetos/s_estufa.glb") else "zarek/muebles/wooden_barrels_01", en.call(2.2, 0.02, -1.6), CABANA_R - PI / 2, 0.95, s, true)
 	_pon("greywood/hogar/lena", en.call(2.25, 0.02, -0.6), CABANA_R + 0.3, 0.0, s)

@@ -193,6 +193,7 @@ func _poner_cosas() -> void:
 	if olla:
 		olla.name = "OllaCena"
 	_mochila = _pon("greywood/objetos/o_mochila", MOCHILA, 2.4)
+	partida.lugares._apagar(_mochila, Color(0.4, 0.5, 0.62))
 	_pon("zarek/objetos/s_telefono", TELEFONO + Vector3(0, 0.0, 0), -PI / 2)
 	_segueta = _pon("greywood/objetos/cizalla", MESA_SEG + Vector3(0, 0.03, 0), 0.7)
 	if _segueta:                     # cerrada, sobre la mesa
@@ -348,6 +349,9 @@ func aplicar(s: Dictionary) -> void:
 	_sub = 0
 	if fase <= F.SALIR:
 		fase = F.MESA
+	if fase <= F.POZO and hechos.has("cuerda_pozo") and partida.lugares.mundo:
+		partida.lugares.mundo.cuerda.visible = true
+		partida.lugares.mundo.ata(1.0)
 	if fase >= F.PUERTA and _mochila:
 		_mochila.visible = false
 	if fase >= F.CORTAR and _segueta:
@@ -1002,6 +1006,7 @@ func _poner_nora() -> void:
 	var cq := GwMundo.CABANA + Basis(Vector3.UP, GwMundo.CABANA_R) * Vector3(0.2, 0.8, -1.8)
 	_cuerda_cab = _pon("greywood/hogar/cuerda_rollo", cq, 0.4)
 	_moch_n = _pon("greywood/objetos/o_mochila", nora_p + b * Vector3(-0.75, 0, 0.25), yaw + 2.1)
+	partida.lugares._apagar(_moch_n, Color(0.3, 0.42, 0.36))      # de noche, a la luz de la linterna, el rojo parecía un trozo de carne
 	for q in [[Vector3(0.28, 0.012, 0.85), 1.1, "sangre_charco_3"], [Vector3(0.1, 0.014, 0.35), 0.8, "sangre_charco_1"], [Vector3(0.35, 0.013, 1.7), 0.9, "sangre_salpicadura_2"]]:
 		_charco(nora_p + b * (q[0] as Vector3), float(q[1]), String(q[2]))
 	for i in 9:
@@ -1136,12 +1141,12 @@ func _usar_nora(o: Dictionary) -> bool:
 				return true
 			var m: GwMundo = partida.lugares.mundo
 			m.cuerda.visible = true
-			gesto.abrir({"id": "atar", "tipo": "gira", "meta": 3.0, "ojo": GwMundo.POZO + _hacia(GwMundo.POZO, 1.25) + Vector3(0, 1.75, 0), "mira": GwMundo.POZO + Vector3(0.1, 1.5, 0.1), "txt": "Da tres vueltas a la cuerda", "snd": "gw_cuerda", "cada": 0.6, "vol": -6.0,
-				"al": func(k: float): m.cuerda.scale = Vector3(1, maxf(0.02, k), 1),
+			gesto.abrir({"id": "atar", "tipo": "gira", "meta": 3.0, "ojo": GwMundo.POZO + _hacia(GwMundo.POZO, 1.25) + Vector3(0, 1.75, 0), "mira": GwMundo.POZO + Vector3(0.05, 1.72, 0.0), "txt": "Da tres vueltas a la cuerda", "snd": "gw_cuerda", "cada": 0.6, "vol": -6.0,
+				"al": m.ata,
 				"fin": func():
 					partida.inventos.llevo["cuerda"] -= 1
 					hechos["cuerda_pozo"] = true
-					m.cuerda.scale = Vector3.ONE
+					m.ata(1.0)
 					juego.aviso("Aguanta. Creo.")
 					partida.guardar(),
 				"deja": func(): m.cuerda.visible = false})

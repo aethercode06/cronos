@@ -101,6 +101,7 @@ const ESCALERAS := [
 var _tramos := {}            # escalera -> {p: [Vector3], l}
 var _esc := {}               # la que está subiendo o bajando: {k, s, dir, tras}
 var _t_cojo := 0.0
+var _tras_caza := false
 var _respiro := 0.0          # después de una persecución tarda más en volver a tu planta
 var _t_gota := 0.0
 
@@ -555,9 +556,13 @@ func _poner(e: S) -> void:
 	t_parado = 0.0
 	t_atasco = 0.0
 	_abre = {}
+	if e in [S.VUELVE, S.PATRULLA] and _tras_caza:
+		_tras_caza = false
+		_t_calma = [75.0, 50.0, 30.0, 15.0][partida.dif] if partida else 50.0
 	match e:
 		S.PERSIGUE:
 			_respiro = 35.0
+			_tras_caza = true
 			_descubre(era)
 			_musica_obj = -6.0
 			ZarekSonido.en(self, "damian_rugido", global_position + Vector3(0, 1.7, 0), 2.0, 30.0)
@@ -648,8 +653,11 @@ func _physics_process(delta: float) -> void:
 		_habitos(delta)
 	var escondido: bool = juego.historia != null and not juego.historia.escondido.is_empty()
 	_t_sordo = maxf(0.0, _t_sordo - delta)
-	le_ve = not escondido and _t_sordo <= 0.0 and not estado in [S.FUERA, S.RETIRA] and _ve_a_evan()
+	_t_calma = maxf(0.0, _t_calma - delta)
 	var pj := pl.global_position
+	le_ve = _nota(not escondido and _t_sordo <= 0.0 and not estado in [S.FUERA, S.RETIRA] and _ve_a_evan(), pj, delta)
+	if _sosp > 0.12 and _mirando_te and not le_ve:
+		return
 	match estado:
 		S.PATRULLA:
 			if le_ve:
@@ -1096,7 +1104,7 @@ func _ve_a_evan() -> bool:
 		return _ve_punto(_ojos(), ojo_e)
 	if _t_descanso > 0.0 and estado != S.PERSIGUE:
 		return false
-	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0)
+	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0) * (0.6 if _t_calma > 0.0 else 1.0)
 	if dist > alcance:
 		return false
 	# el cuerpo mira a su −Z (rotation.y = rumbo + PI)
@@ -1105,6 +1113,42 @@ func _ve_a_evan() -> bool:
 	if frente.dot(vh) < 0.34:
 		return false
 	return _ve_punto(_ojos(), ojo_e)
+
+## No te descubre en el mismo instante en que cruzas por delante: primero se para, gruñe y mira hacia ti. Ese segundo es para apagar la luz,
+## agacharte o quitarte de en medio. Cuanto más cerca, menos dura; a tres metros o persiguiéndote, nada.
+var _sosp := 0.0
+var _mirando_te := false
+var _t_calma := 0.0          # después de una persecución se fija menos un rato: que no te encuentre otra vez al minuto
+func _nota(ve: bool, pj: Vector3, delta: float) -> bool:
+	_mirando_te = false
+	if not ve or prisa > 1.0 or not estado in [S.PATRULLA, S.VUELVE, S.INVESTIGA]:
+		var antes := _sosp
+		_sosp = maxf(0.0, _sosp - delta * 0.45)
+		if not ve and antes > 0.45 and _sosp <= 0.45 and estado in [S.PATRULLA, S.VUELVE] and tarea.is_empty() and not vive and _esc.is_empty():
+			objetivo = _sosp_p          # algo ha visto: va a mirar
+			_revisado = false
+			_poner(S.INVESTIGA)
+			_t_invest = 7.0
+		return ve
+	var dist := pj.distance_to(global_position)
+	if dist < 3.0:
+		return true
+	_sosp_p = pj
+	if _sosp <= 0.0:
+		ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), 0.0, 22.0, 0.95)
+	var tope: float = [1.5, 1.05, 0.65, 0.4][partida.dif if partida else 1] * (0.55 + 0.75 * clampf(dist / 12.0, 0.0, 1.0)) * (1.5 if _t_calma > 0.0 else 1.0) * (0.6 if estado == S.INVESTIGA else 1.0)
+	_sosp += delta / tope
+	if _sosp >= 1.0:
+		_sosp = 0.0
+		return true
+	if tarea.is_empty() and _esc.is_empty():
+		_mirando_te = true
+		velocity = Vector3.ZERO
+		if _sosp > 0.12:
+			_animar("idle")
+			rotation.y = lerp_angle(rotation.y, atan2(pj.x - global_position.x, pj.z - global_position.z) + PI, minf(1.0, delta * 3.0))
+	return false
+var _sosp_p := Vector3.ZERO
 
 func _me_ve_evan() -> bool:
 	var cam: Camera3D = presa().camera
@@ -1125,7 +1169,7 @@ func oir(p: Vector3, fuerza: float) -> void:
 		return
 	if absf(p.y - global_position.y) > 3.0:
 		return
-	if p.distance_to(global_position) < fuerza:
+	if p.distance_to(global_position) < fuerza * (0.6 if _t_calma > 0.0 else 1.0):
 		objetivo = p
 		_revisado = false
 		_poner(S.INVESTIGA)
