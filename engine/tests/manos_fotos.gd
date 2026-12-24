@@ -75,7 +75,7 @@ func _parte1() -> void:
 		re.parte6.montar_fase()
 		await _pon2(Vector3(4.75, 0.85, -7.3), Vector3(4.75, 1.7, -5.5))
 		await _saca("despensa", [30])
-		await _pon2(Vector3(4.6, 0.85, -7.0), Vector3(3.42, 1.4, -7.0))
+		await _pon2(Vector3(4.5, 0.85, -7.1), Vector3(4.5, 1.35, -8.2))
 		await _saca("bandeja", [30])
 		carga(GwRelato.F.CASA, {"nora": true, "hoja": true})
 	if _toca("gancho"):
