@@ -50,7 +50,7 @@ func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 	juego.historia.marcas["sello"] = false
 
 const MESA := Vector3(4.75, 1.742, -5.55)      # la tapa de la mesa de la despensa
-const BANDEJA := Vector3(3.42, 0.8, -7.0)
+const BANDEJA := Vector3(4.5, 0.8, -8.18)
 ## Todavía humea: lo ha sacado hace nada.
 func _vapor(p: Vector3) -> void:
 	var v := CPUParticles3D.new()
@@ -93,7 +93,23 @@ func _vapor(p: Vector3) -> void:
 ## Lo de ellos, colgado y ordenado. Y la mesa.
 func _despensa() -> void:
 	var mu := "greywood/hogar/"
-	re._pon("zarek/kit/mesa_carnicero", Vector3(MESA.x, 0.8, MESA.z), 0.0)
+	# nada suelto donde van la mesa y la caja
+	var sitio := AABB(Vector3(MESA.x - 1.3, 0.7, MESA.z - 0.65), Vector3(2.6, 1.6, 1.3))
+	var sitio2 := AABB(Vector3(BANDEJA.x - 0.6, 0.7, BANDEJA.z - 0.5), Vector3(1.2, 1.4, 1.0))
+	if juego.fisica:
+		for rb in juego.fisica.cuerpos.duplicate():
+			if is_instance_valid(rb) and (sitio.has_point(rb.global_position) or sitio2.has_point(rb.global_position)):
+				juego.fisica.cuerpos.erase(rb)
+				(rb as Node).queue_free()
+	var me := re._pon("zarek/kit/mesa_carnicero", Vector3(MESA.x, 0.8, MESA.z), 0.0)
+	if me:
+		for mi in me.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = juego.material("mueble")
+	juego._caja(Vector3(MESA.x, 1.27, MESA.z), Vector3(2.3, 0.94, 0.94))
+	juego._caja(BANDEJA + Vector3(0, 0.28, 0), Vector3(0.62, 0.56, 0.5))
+	if juego.damian and juego.damian.camino:
+		juego.damian.camino.tapa("0", Rect2(MESA.x - 1.15, MESA.z - 0.47, 2.3, 0.94))
+		juego.damian.camino.tapa("0", Rect2(BANDEJA.x - 0.31, BANDEJA.z - 0.25, 0.62, 0.5))
 	# Tomás. Lo que no ha usado todavía, en la mesa; lo que ya está hecho, en la bandeja, encima de una caja
 	re._enfria(re._pon("greywood/amigos/tomas_mesa", MESA, 0.0))
 	var tajo := re._pon("zarek/objetos/obj_meat_cleaver", MESA + Vector3(0.18, 0.0, 0.36), 0.8)
@@ -286,6 +302,9 @@ func _abre_principal(anima: bool) -> void:
 	re.corte.quita()
 	if anima:
 		juego.puertas.abrir(d, true, Vector3(-0.5, 0.8, 7.0))
+	elif not d["abierta"]:
+		juego.puertas._poner(d, 1.5)
+		d["abierta"] = true
 	var s: Dictionary = juego.puertas.por_id(LOSA)
 	s["libre"] = true
 	if not s["abierta"]:
@@ -718,7 +737,7 @@ func _enciende_hoguera() -> void:
 		"deja": func(): chispa.queue_free()})
 
 func _arde_hoguera() -> void:
-	_hoguera = GwFuego.hacer(self, HOGAR + Vector3(0, 0.1, 0), true)
+	_hoguera = GwFuego.hacer(self, HOGAR + Vector3(0, 0.02, 0), true, 0.26)
 	var m: GwMundo = partida.lugares.mundo
 	ZarekSonido.en(juego, "gw_fuego", HOGAR, 6.0, 40.0)
 	partida.vibrar(200, 0.5)

@@ -1831,6 +1831,7 @@ func _miedo_tick(delta: float) -> void:
 			cielo_mat.set_shader_parameter("rayo", k)
 	else:
 		luna.light_energy = LUNA_E * (1.0 + 0.9 * alba)
+		luna.visible = player == null or player.global_position.y > -3.6      # en las cámaras no hay luna
 		env.ambient_light_energy = _amb
 		env.fog_light_color = niebla_c
 		if atmosfera:

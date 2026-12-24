@@ -94,7 +94,13 @@ func mira(p: Vector3) -> void:
 	pl.set_look(atan2(-v.x, -v.z), asin(clampf(v.normalized().y, -1.0, 1.0)))
 
 ## Pone a Evan cerca de algo, lo mira y pulsa USAR.
+## Si se le ha caído la linterna, la recoge antes de seguir (como haría cualquiera).
+func recoge_luz() -> void:
+	if pa.linterna.en_suelo() and not pa.preso and re.caza.cogido.is_empty():
+		pa.linterna.coge()
+
 func usa(id: String, desde: Vector3) -> bool:
+	recoge_luz()
 	for i in 110:
 		await get_tree().process_frame
 	await pon(desde)
@@ -138,6 +144,7 @@ func carga(fase: int, hechos := {}) -> void:
 
 ## Anda con el joystick por una lista de puntos (y = la que haya). Falso si se queda clavado.
 func anda(pts: Array, agachado := false) -> bool:
+	recoge_luz()
 	pl.crouching = agachado
 	for q in pts:
 		var t := 0.0

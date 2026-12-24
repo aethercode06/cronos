@@ -33,7 +33,7 @@ static func _cuadro(m: Material) -> QuadMesh:
 	q.material = m
 	return q
 
-static func hacer(padre: Node3D, p: Vector3, con_lena := true) -> Dictionary:
+static func hacer(padre: Node3D, p: Vector3, con_lena := true, ancho := 0.55) -> Dictionary:
 	var n := Node3D.new()
 	padre.add_child(n)
 	n.global_position = p
@@ -43,7 +43,7 @@ static func hacer(padre: Node3D, p: Vector3, con_lena := true) -> Dictionary:
 		c.lifetime = x[2]
 		c.preprocess = 1.0
 		c.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		c.emission_box_extents = Vector3(0.55, 0.05, 0.55)
+		c.emission_box_extents = Vector3(ancho, 0.05, ancho)
 		c.direction = Vector3.UP
 		c.spread = 12.0
 		c.initial_velocity_min = float(x[3]) * 0.6

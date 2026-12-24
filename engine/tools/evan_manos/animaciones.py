@@ -194,7 +194,7 @@ def todas(e, AG):
     m_puno = vive('m_puno', con('soga', (.07, -.10, -.46), (.10, 1., .10), f=(.30, .46, -.84), dorso=(-.55, .1, .8), tope=58), AG['soga'].x, 71)           # el puño de pie: el mango de la sierra, un tirador, una palanca
     m_tira = vive('m_tira', con('soga', (.07, -.10, -.46), (-1., .12, .0), f=(.26, .50, -.83), dorso=(-.1, .95, .3), tope=58), AG['soga'].x, 75)              # el puño tumbado: una cuerda, una anilla, un trapo que se baja
     m_palma = vive('m_palma', dcha((.07, -.10, -.42), (-.16, .22, -.96), (-.12, .96, .22), (-.24, .48, -.84)), pal_x, 79)                                  # la palma hacia abajo: tapar, sujetar, frotar
-    m_pinza = vive('m_pinza', con('llave', (.06, -.10, -.48), (-.12, .10, -1.), f=(.24, .62, -.75), dorso=(-.95, .3, .1), tope=58), AG['llave'].x, 83)        # dos dedos: la horquilla en la cerradura, una rueda pequeña
+    m_pinza = vive('m_pinza', con('llave', (.06, -.10, -.48), (-.42, .12, -.90), f=(.82, .42, -.38), dorso=(-.45, .85, .25), tope=58), AG['llave'].x, 83)        # dos dedos: la horquilla en la cerradura, una rueda pequeña
     m_sierra = vive('m_sierra', con('soga', (.07, -.10, -.46), (.02, .82, .57), f=(.78, .22, -.58), dorso=(-.55, .25, -.80), tope=58), AG['puño'].x*.85+AG['soga'].x*.15, 87)      # el mango de pistola de la segueta
     def m_ciz():      # los dos puños en los mangos de la cizalla, que vienen hacia él y un poco hacia abajo
         n = 90; L = e.reposo(n); xs = AG['puño'].x*.8+AG['soga'].x*.2
@@ -226,7 +226,7 @@ def todas(e, AG):
         for l, F0, x0 in (('Left', FI, xl), ('Right', FU, fl)):
             k = [(0, LI, xl), (.34, FI, xl), (.38, FI, cu)] if l == 'Left' else [(0, FU, fl), (.38, FU, cu)]; f_ = [(2.60, FI, cu), (2.64, FI, xl), (3.0, LI, xl)] if l == 'Left' else [(2.60, FU, cu), (3.0, FU, fl)]
             camino(e, L, l, k+[(.80, cuenco(l, a), cu), (1.35, cuenco(l, (a[0], a[1]-.005, a[2])), cu*1.08), (1.78, cuenco(l, b, .10), cu*1.08), (2.08, cuenco(l, (b[0], b[1]+.014, b[2]+.010), .35), cu*1.08)]+f_, n)
-        return L, [], dict(manos=['Left', 'Right'], alcance=[0, -.130, -.45, .80, 1.35], eventos=[[.36, 'Left', 'suelta'], [.85, '', 'agua'], [1.95, '', 'traga'], [2.62, 'Left', 'lleva:linterna']])
+        return L, [], dict(manos=['Left', 'Right'], alcance=[0, -.130, -.45, .80, 1.35], tope=.10, eventos=[[.36, 'Left', 'suelta'], [.85, '', 'agua'], [1.95, '', 'traga'], [2.62, 'Left', 'lleva:linterna']])
     def lanza():     # atrás por encima del hombro, adelante, y la mano se abre
         n = 36; L = e.reposo(n); x = AG['botella'].x; xb = ab*.8; f1 = (-.22, .62, -.75)
         a = manoz('Right', (.215, .000, -.30), (-.10, .80, .55), (.30, -.45, .84), (.05, .92, -.38)); b = manoz('Right', (.095, .015, -.50), (-.12, .62, -.78), (.12, .76, .62), (-.22, .50, -.84)); c = manoz('Right', (.030, -.115, -.50), (-.35, -.55, -.76), (.10, .82, -.56), (-.32, .26, -.91))

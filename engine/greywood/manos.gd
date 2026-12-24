@@ -284,7 +284,7 @@ func beber(p: Vector3) -> float:
 		return 0.0
 	for l in ["Left", "Right"]:
 		ev.gesto.erase(l)
-	ev.haz("bebe", 0.15, 1.1, p)
+	ev.haz("bebe", 0.15, 1.1, p + Vector3(0, -0.10, 0))
 	_ve_a("bebe", p, 1.1)
 	return 1.95 / 1.1
 

@@ -81,7 +81,7 @@ func _parte1() -> void:
 	if _toca("gancho"):
 		re.aplicar({"fase": GwRelato.F.TALLER, "radio": true, "bateria": 100.0, "hechos": {"mesa": true}})
 		pa._negro.color.a = 0.0
-		await _pon2(GwRelato.GANCHO + Vector3(-1.9, 0.0, 1.2), GwRelato.GANCHO + Vector3(0, 1.3, 0))
+		await _pon2(Vector3(7.6, -2.55, -6.2), GwRelato.GANCHO + Vector3(0, 1.3, 0))
 		await _saca("gancho", [6, 130])
 		pa.linterna.coge()
 		carga(GwRelato.F.CASA, {"nora": true, "hoja": true})

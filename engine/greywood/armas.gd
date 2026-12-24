@@ -68,6 +68,12 @@ func sitio(sala: String) -> Vector3:
 		if p != Vector3.INF and alcanzable(p, sala):
 			_usados.append(p)
 			return p
+	# en mitad del suelo, en un sitio por el que se anda
+	for k in 90:
+		var p := _suelo_libre(sala)
+		if p != Vector3.INF and alcanzable(p, sala):
+			_usados.append(p)
+			return p
 	print("GW sitio: nada bueno en ", sala)
 	# lo más lejos posible de lo ya puesto: dos cosas en el mismo punto no se pueden coger bien
 	var u := Vector3.INF
@@ -132,6 +138,28 @@ func alcanzable(p: Vector3, sala: String) -> bool:
 					continue
 			return true
 	return false
+
+func _suelo_libre(sala: String) -> Vector3:
+	for x in juego.datos.get("suelos", []):
+		if String(x["n"]) != sala:
+			continue
+		var pol := PackedVector2Array()
+		for q in x["p"]:
+			pol.append(Vector2(q[0], q[1]))
+		var a := pol[0]
+		var b := pol[0]
+		for q in pol:
+			a = a.min(q)
+			b = b.max(q)
+		var c := Vector2(_rng.randf_range(a.x + 0.3, b.x - 0.3), _rng.randf_range(a.y + 0.3, b.y - 0.3))
+		if not Geometry2D.is_point_in_polygon(c, pol):
+			return Vector3.INF
+		var y := float(x["y"])
+		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(c.x, y + 1.2, c.y), Vector3(c.x, y - 0.3, c.y), 1 | 8))
+		if r.is_empty() or absf((r["position"] as Vector3).y - y) > 0.06:
+			return Vector3.INF
+		return Vector3(c.x, y + 0.02, c.y)
+	return Vector3.INF
 
 func suelo(sala: String) -> Vector3:
 	var s := {}

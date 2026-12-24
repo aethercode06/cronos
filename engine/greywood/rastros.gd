@@ -493,8 +493,8 @@ func _mat(tex: String, tono: Color) -> StandardMaterial3D:
 	m.albedo_color = tono
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	# lo fresco brilla; lo seco, casi nada
-	m.roughness = 0.22 if tono.r > 0.6 and tono.g < 0.5 else (0.55 if tex.begins_with("sangre") else 0.95)
-	m.metallic_specular = 0.5 if tex.begins_with("sangre") else 0.15
+	m.roughness = 0.42 if tono.r > 0.6 and tono.g < 0.5 else (0.55 if tex.begins_with("sangre") else 0.95)
+	m.metallic_specular = 0.28 if tex.begins_with("sangre") else 0.15
 	m.render_priority = -1
 	_mats[k] = m
 	return m

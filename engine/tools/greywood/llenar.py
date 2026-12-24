@@ -286,7 +286,7 @@ if __name__ == "__main__":
         a = suelo(lv, sala, g, ng); apila(lv, sala, 3); b = suelo(lv, sala, m, nm, junto=False); ce = 0 if sala.startswith(("Vest", "Come", "Coci", "Sal", "Guar", "Acce", "Ofi", "Desp", "Ropero")) else centro(lv, sala, [v for q in zip(g, m * 9) for v in q if v not in ("lena", "bicicleta")], int(Polygon(C.salas[(lv, sala)]).area / 9)); c = sum(muro(lv, sala, [n], k, h) for n, k, h in col if k); print("%-34s %2d/%2d grandes %2d/%2d menudas %d centro %d colgadas · total %d" % (sala, a, ng, b, nm, ce, c, HECHO.get(sala, 0)))
     # el techo de la cocina y la despensa: ramas secas
     pass
-    nom = sorted({c[0] for c in COSAS}); json.dump({"hogar": nom, "cosas": [[nom.index(c[0])] + c[1:] for c in COSAS], "choques": CHOQ, "modelos": MOD, "quitar": sorted(QUITAR), "arriba": ARRIBA}, open(E + "/greywood/lleno.json", "w"), separators=(",", ":"), ensure_ascii=False)
+    nom = sorted({c[0] for c in COSAS}); json.dump({"hogar": nom, "cosas": [[nom.index(c[0])] + c[1:] for c in COSAS], "choques": CHOQ, "modelos": MOD, "quitar": sorted(QUITAR | {914}), "arriba": ARRIBA}, open(E + "/greywood/lleno.json", "w"), separators=(",", ":"), ensure_ascii=False)
     print("COSAS", len(COSAS), "choques", len(CHOQ), "modelos", len(MOD), "quitados", len(QUITAR), "KB", os.path.getsize(E + "/greywood/lleno.json") // 1024)
     f = next((a[8:] for a in sys.argv if a.startswith("--plano=")), None)
     if f:

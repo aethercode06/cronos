@@ -122,6 +122,18 @@ func cargar(juego: Node3D) -> void:
 			_puertas.append({"p": p, "g": g, "c": cs, "cerrada": false})
 	hay = not _rejas.is_empty()
 
+## Algo que se pone durante la partida y por donde no se pasa.
+func tapa(lv: String, r: Rect2) -> void:
+	if not _rejas.has(lv):
+		return
+	var g: AStarGrid2D = _rejas[lv]
+	var a := _casilla(g, r.position - Vector2.ONE * RADIO)
+	var b := _casilla(g, r.end + Vector2.ONE * RADIO)
+	for i in range(a.x, b.x + 1):
+		for k in range(a.y, b.y + 1):
+			if g.region.has_point(Vector2i(i, k)):
+				g.set_point_solid(Vector2i(i, k), true)
+
 func _casilla(g: AStarGrid2D, q: Vector2) -> Vector2i:
 	return Vector2i(((q - g.offset) / PASO).round())
 

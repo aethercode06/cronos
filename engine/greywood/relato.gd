@@ -204,6 +204,10 @@ func _poner_cosas() -> void:
 		ra._pared("0", "manos_sangre", 0.0, 7.5, Vector2(0, 1), 1.2, 0.8, 0.8, GwRastros.FRESCA, 1.35)
 		ra._cerrar_grupos()
 
+func _mat_kit(nom: String) -> Material:
+	var m: Material = juego.interior._mat_kit(nom)
+	return m if m else juego.material("mueble")
+
 func _pon(m: String, p: Vector3, yaw: float, gira := Vector3.ZERO, padre: Node3D = self) -> Node3D:
 	var ruta := "res://%s.glb" % m
 	if not ResourceLoader.exists(ruta):
@@ -226,7 +230,7 @@ func _pon(m: String, p: Vector3, yaw: float, gira := Vector3.ZERO, padre: Node3D
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
 			for i in (mi as MeshInstance3D).mesh.get_surface_count():
 				var mm := (mi as MeshInstance3D).mesh.surface_get_material(i)
-				(mi as MeshInstance3D).set_surface_override_material(i, juego.interior._mat_kit(mm.resource_name if mm else ""))
+				(mi as MeshInstance3D).set_surface_override_material(i, _mat_kit(mm.resource_name if mm else ""))
 	else:
 		ZarekMateriales.arreglar(n)
 	return n

@@ -422,7 +422,7 @@ func _alcance(l: String) -> Vector3:
 	if _meta[l][0] is Node3D and not is_instance_valid(_meta[l][0]):
 		return Vector3.ZERO
 	var falta: Vector3 = (_meta[l][0].global_position if _meta[l][0] is Node3D else _meta[l][0] as Vector3) - cam.to_global(Vector3(a[0], a[1], a[2]))
-	falta = falta.limit_length(0.30)      # más allá no llega un brazo: el resto lo pone el cuerpo (GwManos)
+	falta = falta.limit_length(float(datos.animaciones[_meta[l][1]].get("tope", 0.30)))      # más allá no llega un brazo: el resto lo pone el cuerpo (GwManos)
 	return esqueleto.global_basis.inverse() * falta * k
 
 ## La cuerda de mano a mano: tres cordones retorcidos que cuelgan si las manos están cerca y se tensan al separarlas.
