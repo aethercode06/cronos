@@ -84,6 +84,7 @@ func _process(delta: float) -> void:
 		return
 	var dm: GwDamian = gw.damian
 	gw.madre.libre_en_prueba = true
+	dm.mente.en_partida = true
 	pa.aguanta.auto = 1.0          # sujeta la puerta como haría cualquiera
 	if gw.madre.has_meta("foto"):
 		gw.madre.remove_meta("foto")
@@ -133,6 +134,7 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	if re:
 		print("PE miedo %s · momentos y sustos %s · sierra %s · vistas %d · cazas %d · se suelta %d" % [re.miedo.cuenta, re.miedo.hechos.keys(), re.sierra.hechos.keys(), gw.madre.avistadas, gw.madre.cazas, pa.libradas])
+	print("PE mente ", gw.damian.mente.hechos, " · huidas ", gw.damian.mente.huidas.size(), " · escondidas ", gw.damian.mente.escondidas)
 	print("PERSONA salud %.0f · capturas %d · muertes por ella %d · tiempo %.0f min" % [pa.salud, pa.capturas, pa.muertes_ella, pa.tiempo / 60.0])
 	var tot := {}
 	for f in medidas:

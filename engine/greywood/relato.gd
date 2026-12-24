@@ -348,7 +348,7 @@ func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])
 
 func estado() -> Dictionary:
-	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "miedo": miedo.estado() if miedo else {}, "sierra": sierra.estado() if sierra else {}, "rutina": rutina.estado() if rutina else {}}
+	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "miedo": miedo.estado() if miedo else {}, "sierra": sierra.estado() if sierra else {}, "rutina": rutina.estado() if rutina else {}, "mente": juego.damian.mente.estado() if juego.damian and juego.damian.mente else {}}
 
 func aplicar(s: Dictionary) -> void:
 	montar()
@@ -364,6 +364,8 @@ func aplicar(s: Dictionary) -> void:
 	miedo.aplicar(s.get("miedo", {}))
 	sierra.aplicar(s.get("sierra", {}))
 	rutina.aplicar(s.get("rutina", {}))
+	if juego.damian and juego.damian.mente:
+		juego.damian.mente.aplicar(s.get("mente", {}))
 	_ventana(hechos.get("clavada", false))
 	t = 0.0
 	_sub = 0
@@ -722,6 +724,7 @@ func puntos() -> Array:
 	r += parte5.puntos()
 	r += parte6.puntos()
 	r += ojos.puntos()
+	r += rutina.puntos()
 	return r
 
 ## Agua de los grifos: quita poca cosa (hasta la mitad de la salud), pero no es carne. Hace ruido, y cada uno tarda en volver a servir.
@@ -743,6 +746,9 @@ func _beber(i: int) -> void:
 func usar(o: Dictionary) -> void:
 	if String(o["id"]).begins_with("grifo_"):
 		_beber(int(String(o["id"]).trim_prefix("grifo_")))
+		return
+	if String(o["id"]).begins_with("rut_"):
+		rutina.usar(o)
 		return
 	match String(o["id"]):
 		"papel":
@@ -892,6 +898,7 @@ func roba(empujon := false) -> bool:
 	juego.puertas.por_id(P_TALLER)["libre"] = true
 	if empujon:
 		ZarekSonido.en(juego, "llaves", juego.player.camera.global_position, -4.0, 8.0)
+	juego.damian.mente.siente("robo")
 	juego.aviso("¡Las llaves! Se me han quedado en la mano al empujarle. ¡Corre!" if empujon else "La llave, todavía tibia de su cuerpo. Es la del taller.")
 	_a(F.TALLER)
 	return true

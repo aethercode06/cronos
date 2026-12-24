@@ -172,6 +172,25 @@ func ruta(lv: String, a: Vector3, b: Vector3) -> PackedVector2Array:
 		return PackedVector2Array()
 	return g.get_point_path(ia, ib, true)
 
+## Lo mismo, pero dando un rodeo para no pasar por un sitio.
+func ruta_sin(lv: String, a: Vector3, b: Vector3, evita: Vector3, r: float) -> PackedVector2Array:
+	if not _rejas.has(lv):
+		return PackedVector2Array()
+	var g: AStarGrid2D = _rejas[lv]
+	var antes := {}
+	var c0 := _casilla(g, Vector2(evita.x - r, evita.z - r))
+	var c1 := _casilla(g, Vector2(evita.x + r, evita.z + r))
+	for i in range(c0.x, c1.x + 1):
+		for k in range(c0.y, c1.y + 1):
+			var id := Vector2i(i, k)
+			if g.region.has_point(id) and not g.is_point_solid(id):
+				antes[id] = g.get_point_weight_scale(id)
+				g.set_point_weight_scale(id, 40.0)
+	var ru := ruta(lv, a, b)
+	for id in antes:
+		g.set_point_weight_scale(id, antes[id])
+	return ru
+
 ## ¿Se puede ir recto de a a b? (para no andar en zigzag de casilla en casilla)
 func recto(lv: String, a: Vector2, b: Vector2) -> bool:
 	var g: AStarGrid2D = _rejas[lv]

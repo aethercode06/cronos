@@ -254,6 +254,7 @@ func _cita_tick(delta: float, esc: bool) -> bool:
 	# antes de cazarte, se la ve: cruza al fondo, está parada a tu espalda o saca la cara por una puerta. Las dos primeras veces, solo eso;
 	# después, una vez se la ve y a la siguiente viene
 	var ritmo := (0.62 if re.fase >= GwRelato.F.DESPENSA else (0.85 if re.fase >= GwRelato.F.INES else 1.0)) / float(partida.d()["madre"])
+	ritmo *= 1.0 - 0.16 * re.rutina.enfado          # le quitaste la comida: te busca antes
 	if forzado in VISTAS or forzado == "" and (avistadas < 2 or _toca_ver):
 		if _avistar():
 			avistadas += 1

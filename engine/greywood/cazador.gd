@@ -8,7 +8,7 @@ class_name GwDamian
 ## lleva partida.gd. En los escondites no le ve, salvo si le vio meterse; pero aprende: los que Evan repite los revisa,
 ## y delante de uno escucha (hay que contener la respiración). También sigue las gotas de sangre.
 
-enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE, GOLPE, CIEGO, REVISA, FUERA, ROMPE, RETIRA, ESCALERA }
+enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE, GOLPE, CIEGO, REVISA, FUERA, ROMPE, RETIRA, ESCALERA, ACECHA }
 
 const ANDA := 1.3
 const INVESTIGA_V := 2.3
@@ -170,6 +170,10 @@ func construir(datos: Dictionary, j: Node) -> void:
 	_negro.color = Color(0, 0, 0, 0)
 	_negro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa.add_child(_negro)
+	mente = GwMente.new()
+	mente.name = "Mente"
+	add_child(mente)
+	mente.construir(self, juego)
 	_dormir()
 	# para fotos: GW_DAMIAN_EN="x,y,z,giro" (quieto, de guardia)
 	var en := OS.get_environment("GW_DAMIAN_EN")
@@ -341,6 +345,8 @@ const DIA_LLAVE := [
 var dia: Array = DIA
 ## Trabajando, con el ruido del cuchillo y la cabeza baja, no se entera de lo que pasa a su espalda.
 func distraido() -> bool:
+	if mente and mente.atras > 0.0 and mente.atras < 2.3:
+		return false
 	return trabaja() or estado == S.PATRULLA and carga != ""      # con el plato en la mano mira el plato: así se le puede seguir
 func trabaja() -> bool:
 	return estado == S.PATRULLA and not tarea.is_empty() and String(tarea["que"]) in ["cortar", "servir", "serrar", "olla", "friega", "cena"]
@@ -356,11 +362,15 @@ var _rondando := 0.0
 var _t_aparta := 0.0
 var _sin_nada := 0.0          # segundos seguidos sin tenerte cerca (para medir)
 func _da_tregua(k := 1.0) -> void:
+	var antes := _cita if String(_cita.get("que", "")) == "rabia" else {}
 	if not vive or prisa > 1.0 or _me_buscan():
 		return
 	tregua = maxf(tregua, [390.0, 300.0, 185.0, 95.0][partida.dif if partida else 1] * k)
 	_rondando = 0.0
 	manda(_parte_lejos(), minf(tregua, 70.0) if dia.size() > 4 else -1.0)
+	if not antes.is_empty():          # primero los puñetazos; luego, a lo suyo
+		_vuelta = {"cita": _cita}
+		_cita = antes
 
 ## Cuando la historia pide encontrarle (la llave de su cinto), sigue su día sin esquivar a nadie.
 func _me_buscan() -> bool:
@@ -409,6 +419,17 @@ func _parte_lejos() -> int:
 
 ## Lo siguiente de su día. En el respiro no sigue: se busca otro sitio donde no estorbe y se queda.
 func _siguiente() -> void:
+	if _tras_falta:
+		_tras_falta = false
+		_vuelta = {}
+		manda(0)
+		mente.siente("comida")
+		if _rabia():
+			var r := _cita
+			manda(0)
+			_vuelta = {"cita": _cita}
+			_cita = r
+		return
 	if _vuelta.has("cita"):          # había vuelto a por algo: sigue con lo de antes
 		_cita = _vuelta["cita"]
 		_vuelta = {}
@@ -421,6 +442,8 @@ func _siguiente() -> void:
 			manda(_parte_lejos(), minf(tregua, 60.0))
 			return
 	var que := String(dia[i_dia][3])
+	if que == "mama" and dia == DIA and _rut() and not _rut().cena_juntos() and String(dia[sig][3]) == "cena":
+		sig = (sig + 1) % dia.size()
 	i_dia = sig
 	_cita = _cita_de(dia[i_dia])
 	_t_cita = 0.0
@@ -513,11 +536,30 @@ func oye_a_su_madre(p: Vector3) -> void:
 	_percance = ""
 	manda(4)
 
+var mente: GwMente
+var _t_rabia := false        # le han engañado: en cuanto vuelva a lo suyo, la paga con la pared
+var _tras_falta := false     # la carne no está donde la dejó
+## Se para, mira hacia p y piensa: olfatea, se rasca, busca con la mirada.
+func piensa(p: Vector3, como: String, t: float) -> void:
+	_pausa = t
+	_pausa_a = como
+	_pausa_m = p
+	_cur = ""
+	if como == "rasca" and mente:
+		mente._rasca.call_deferred()
+func _cita_corta() -> void:
+	tarea = {}
+	_t_escucha = 0.0
+	if estado in [S.INVESTIGA, S.ACECHA]:
+		_poner(S.PATRULLA)
+
 ## Ha visto que alguien ha tocado algo (una puerta abierta que él deja cerrada, una luz).
 func le_extrana(p: Vector3, hace: float) -> void:
 	_pausa = 1.9
 	_pausa_a = "idle"
 	_pausa_m = p
+	if mente:
+		mente.siente("pista")
 	ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.7, 0), -4.0, 18.0)
 	if hace > 100.0 or tregua > 0.0 or _me_buscan() or carga != "" or partida == null or _rng.randf() > [0.1, 0.3, 0.5, 0.7][partida.dif]:
 		return
@@ -681,6 +723,12 @@ func _vida_tick(delta: float) -> void:
 		_desde = _cita["p"]
 		_desde_m = _cita["m"]
 		tarea = {"i": -1, "que": _cita["que"], "t": float(_cita["t"]), "golpe": 0.4, "m": _cita["m"]}
+		if String(_cita["que"]) == "olla" and _rut() and _rut().robada:
+			_rut().robada = false
+			tarea["que"] = "falta"
+			tarea["t"] = 8.4
+			_tras_falta = true
+			return
 		_banco_empieza()
 		if _banco.is_empty() and _rut():
 			_rut().empieza(String(_cita["que"]))
@@ -1023,6 +1071,8 @@ func _tarea_tick(delta: float) -> void:
 	tarea["t"] = float(tarea["t"]) - delta
 	tarea["golpe"] = float(tarea["golpe"]) - delta
 	velocity = Vector3.ZERO
+	if mente and mente.se_vuelve(delta):
+		return
 	if not _banco.is_empty():
 		tarea["golpe"] = 0.4
 		if String(_banco["fase"]) != "hace":
@@ -1098,6 +1148,14 @@ func _tarea_tick(delta: float) -> void:
 			elif que != "idle":
 				tarea["golpe"] = maxf(float(tarea["golpe"]), 4.7 if que == "olfatea" else 0.0)
 				ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.7, 0), -4.0, 20.0)
+		elif tarea["que"] == "falta":
+			# la mesa vacía: mira, no lo entiende, se rasca la cabeza… y lo entiende
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			tarea["golpe"] = 3.4 if int(tarea["n"]) == 1 else 9.0
+			_animar("buscar" if int(tarea["n"]) == 1 else "rasca")
+			ZarekSonido.en(self, "damian_olfatea" if int(tarea["n"]) == 1 else "damian_gruñe", global_position + Vector3(0, 1.7, 0), 0.0, 26.0, 0.85)
+			if partida and int(tarea["n"]) == 2:
+				partida.consejo("sin_carne", "La carne que cortó no está. Tiene que bajar a por más, y su madre seguirá sin comer.")
 		elif tarea["que"] == "rabia":
 			tarea["golpe"] = 99.0
 			model.otra_vez("rabia", 0.3)
@@ -1266,7 +1324,7 @@ var t_parado := 0.0
 
 func _poner(e: S) -> void:
 	# a media escalera no puede andar por el mapa de una planta: primero la termina
-	if not _esc.is_empty() and e in [S.PATRULLA, S.VUELVE, S.INVESTIGA, S.PERSIGUE, S.RETIRA]:
+	if not _esc.is_empty() and e in [S.PATRULLA, S.VUELVE, S.INVESTIGA, S.PERSIGUE, S.RETIRA, S.ACECHA]:
 		if e == S.PERSIGUE and estado != S.GOLPE and _esc["tras"] != S.PERSIGUE:
 			ZarekSonido.en(self, "damian_rugido", global_position + Vector3(0, 1.7, 0), 2.0, 30.0)
 		_esc["tras"] = e
@@ -1401,6 +1459,8 @@ func _physics_process(delta: float) -> void:
 	_t_calma = maxf(0.0, _t_calma - delta)
 	var pj := pl.global_position
 	le_ve = _nota(not escondido and _t_sordo <= 0.0 and not estado in [S.FUERA, S.RETIRA] and _ve_a_evan(), pj, delta)
+	if mente:
+		mente.tick(delta, pj, escondido)
 	_tregua_tick(delta, pj)
 	_cabeza_tick(delta, pj)
 	if _sosp > 0.12 and _mirando_te and not le_ve:
@@ -1462,9 +1522,9 @@ func _physics_process(delta: float) -> void:
 				elif t_estado > 3.2 and _registra > 0 and _otro_sitio():
 					pass
 				elif t_estado > 5.0 and _llego(objetivo) or vive and t_parado > 5.0:
-					_poner(S.VUELVE)
+					_nada_ahi()
 				elif t_estado > _t_invest:
-					_poner(S.VUELVE)
+					_nada_ahi()
 		S.PERSIGUE:
 			if _t_desc > 0.0:
 				_t_desc -= delta
@@ -1504,8 +1564,12 @@ func _physics_process(delta: float) -> void:
 				_poner(S.GOLPE)
 			elif prisa <= 1.0 and not escondido and _tras_por_escalera(pj, delta):
 				pass
+			elif mente and not escondido and mente.corta():
+				pass
 			elif t_sin_ver > (float(partida.d()["olvida"]) if partida else 3.5):
 				_ult_caza = t_reloj
+				if mente:
+					mente.siente("perdido")
 				# una persecución es una, no seis seguidas: si le has dado esquinazo otra vez, gruñe y se va a lo suyo
 				if vive and partida and prisa <= 1.0 and _recazas >= [1, 2, 3, 5][partida.dif]:
 					_t_sordo = maxf(_t_sordo, [12.0, 9.0, 6.0, 3.0][partida.dif])
@@ -1592,6 +1656,12 @@ func _physics_process(delta: float) -> void:
 			_revisar_escondite(delta, escondido)
 		S.ESCALERA:
 			_escalera_tick(delta, pj, escondido)
+		S.ACECHA:
+			if le_ve:
+				visto = pj
+				_poner(S.PERSIGUE)
+			else:
+				mente.acecha(delta)
 		S.VUELVE:
 			if le_ve:
 				visto = pj
@@ -1616,10 +1686,26 @@ func _physics_process(delta: float) -> void:
 			partida.pulso(global_position, (0.9 if estado == S.PERSIGUE else 0.6) * (1.0 - lejos_e / 17.0), Color(0.55, 0.05, 0.03) if estado == S.PERSIGUE else Color(0.62, 0.64, 0.66))
 			partida.vibrar(12, 0.35 * (1.0 - lejos_e / 14.0))
 	t_gruñido -= delta
-	if t_gruñido <= 0.0:
+	if t_gruñido <= 0.0 and mente and mente.callado():
+		t_gruñido = 2.0
+	elif t_gruñido <= 0.0:
 		t_gruñido = _rng.randf_range(7.0, 15.0)
 		ZarekSonido.en(self, ["damian_resp", "damian_gruñe", "damian_olfatea", "damian_risa"][_rng.randi() % 4], global_position + Vector3(0, 1.7, 0), -6.0, 18.0)
 	farol.light_energy = 1.6 + sin(Time.get_ticks_msec() * 0.011) * 0.12
+
+## Ha mirado y no hay nadie. Puede que se le ocurra otra cosa.
+func _nada_ahi() -> void:
+	if mente and mente.nada():
+		return
+	_poner(S.VUELVE)
+	if _t_rabia:
+		_t_rabia = false
+		if vive and tarea.is_empty() and carga == "" and _rabia():
+			var r := _cita
+			_vuelta = {}
+			_cita = _cita_de(dia[i_dia])
+			_vuelta = {"cita": _cita}
+			_cita = r
 
 ## Anda hacia p por el mapa de caminos; true al llegar (o cuando no se puede llegar más cerca).
 var camino: GwCamino
@@ -1743,7 +1829,7 @@ func _abrir_puertas(dir: Vector3) -> void:
 				if estado == S.PERSIGUE:
 					ZarekSonido.en(self, "portazo", c, 0.0, 26.0)
 				return
-			_empieza_puerta(dd, "patada" if estado == S.PERSIGUE else "abre")
+			_empieza_puerta(dd, "patada" if estado == S.PERSIGUE or estado == S.INVESTIGA and mente and mente.ira > 0.6 else "abre")
 			return
 
 func _punto_ruta_cercano() -> int:
@@ -1800,6 +1886,10 @@ var _modo_i := -99
 var _t_arrastra := 0.0
 func _modo_anda() -> String:
 	var ahora := i_dia * 10 + (1 if tregua > 0.0 else 0)
+	var humor := mente.andar() if mente and mente.activa() else ""
+	if humor != "":
+		_modo_i = -99
+		return humor
 	if ahora != _modo_i:
 		_modo_i = ahora
 		var u := _rng.randf()
@@ -1895,7 +1985,7 @@ func _golpea(vel := 1.0) -> void:
 ## Te ha visto: se para en seco, levanta la cabeza y ruge. Es el segundo que tienes para correr.
 func _descubre(era: int) -> void:
 	_t_desc = 0.0
-	if prisa > 1.0 or not _esc.is_empty() or not era in [S.PATRULLA, S.VUELVE, S.INVESTIGA] or t_reloj - _ult_desc < 40.0:
+	if prisa > 1.0 or not _esc.is_empty() or not era in [S.PATRULLA, S.VUELVE, S.INVESTIGA, S.ACECHA] or t_reloj - _ult_desc < 40.0:
 		return
 	if global_position.distance_to(presa().global_position) < 4.0 or not juego.historia.escondido.is_empty():
 		return
@@ -1934,6 +2024,13 @@ func _empieza_puerta(d: Dictionary, modo: String) -> void:
 	var vel := 1.3 if modo == "abre" else 1.55
 	_abre = {"d": d, "t": 0.0, "modo": modo, "da": (0.62 if modo == "abre" else 0.50) / vel, "dura": (1.35 if modo == "abre" else 1.05) / vel, "p": q, "yaw": yaw, "hecho": false}
 	velocity = Vector3.ZERO
+	var oreja := mente.escucha_puerta(d) if mente and modo == "abre" else 0.0
+	if oreja > 0.0:
+		_abre["oreja"] = oreja
+		_cur = "escucha"
+		model.otra_vez("escucha", 0.35, model.dura("escucha") / (oreja + 1.6))
+		ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.6, 0), -2.0, 14.0, 0.9)
+		return
 	_cur = modo
 	model.otra_vez(modo, 0.18, vel)
 	if modo == "abre":
@@ -1943,7 +2040,16 @@ func _empieza_puerta(d: Dictionary, modo: String) -> void:
 func _abre_tick(delta: float) -> void:
 	velocity = Vector3.ZERO
 	var d: Dictionary = _abre["d"]
-	_abre["t"] = float(_abre["t"]) + delta
+	if _abre.has("oreja"):
+		_abre["oreja"] = float(_abre["oreja"]) - delta
+		if float(_abre["oreja"]) <= 0.0:
+			_abre.erase("oreja")
+			_cur = "abre"
+			model.otra_vez("abre", 0.25, 1.3)
+			ZarekSonido.en(self, "pomo", juego.puertas.centro(d), -6.0, 14.0)
+			juego.puertas.pomo(d, "gira", 0.8)
+	else:
+		_abre["t"] = float(_abre["t"]) + delta
 	var q: Vector3 = _abre["p"]
 	var k := 1.0 - exp(-delta * 9.0)
 	var ap := Vector3(lerpf(global_position.x, q.x, k) - global_position.x, 0, lerpf(global_position.z, q.z, k) - global_position.z)
@@ -2008,7 +2114,7 @@ var _mirando_te := false
 var _t_calma := 0.0          # después de una persecución se fija menos un rato: que no te encuentre otra vez al minuto
 func _nota(ve: bool, pj: Vector3, delta: float) -> bool:
 	_mirando_te = false
-	if not ve or prisa > 1.0 or not estado in [S.PATRULLA, S.VUELVE, S.INVESTIGA]:
+	if not ve or prisa > 1.0 or not estado in [S.PATRULLA, S.VUELVE, S.INVESTIGA, S.ACECHA]:
 		var antes := _sosp
 		_sosp = maxf(0.0, _sosp - delta * 0.45)
 		if not ve and antes > 0.45 and _sosp <= 0.45 and estado in [S.PATRULLA, S.VUELVE] and tarea.is_empty() and not vive and _esc.is_empty():
@@ -2078,6 +2184,8 @@ func oir(p: Vector3, fuerza: float) -> void:
 			return
 	_atento = 0.0
 	_t_escucha = 0.0
+	if mente and mente.ruido(p):
+		return
 	objetivo = p
 	_revisado = false
 	_poner(S.INVESTIGA)
@@ -2192,6 +2300,8 @@ func empujado(de: Vector3, t: float) -> void:
 	if not herir("golpe", t, 0.0):
 		return
 	_dado = true
+	if mente:
+		mente.siente("empujon")
 	visto = a if a != Vector3.ZERO else global_position
 	_no_sabe = true
 	_t_calma = maxf(_t_calma, 6.0)
@@ -2451,6 +2561,15 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 	if _t_revisa <= 0.0:
 		_t_revisa = _rng.randf_range(4.0, 5.4)
 		var como := "agacha" if String(e["tipo"]) == "cama" else "escucha"
+		if como == "escucha" and String(e["tipo"]) == "armario" and mente and mente.llama_al_armario(int(partida.usos.get("%s|%.0f" % [e["t"], p.x], 0))):
+			como = "llama"
+			_t_revisa = 5.2
+			for tt: float in [0.95, 1.35, 1.75]:
+				get_tree().create_timer(tt * _t_revisa / model.dura("llama"), false).timeout.connect(func():
+					if _cur == "llama":
+						ZarekSonido.en(self, "golpe_madera", p + Vector3(0, 1.35, 0), -2.0, 24.0, 1.4)
+						partida.vibrar(45, 0.8))
+			partida.consejo("nudillos", "Está llamando a la puerta del armario. Este escondite ya se lo sabe: no respires, y la próxima vez busca otro.")
 		_cur = como
 		model.otra_vez(como, 0.4, model.dura(como) / _t_revisa)
 		ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.6, 0), 2.0, 16.0, 0.9)
@@ -2459,7 +2578,7 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 	# delante de la puerta del armario (o del canto de la cama), de frente
 	var fu := Vector3((e["salida"] as Vector3).x - p.x, 0, (e["salida"] as Vector3).z - p.z)
 	if fu.length() > 0.05:
-		var qd := p + fu.normalized() * (1.25 if _cur == "escucha" else 1.38)
+		var qd := p + fu.normalized() * (1.25 if _cur in ["escucha", "llama"] else 1.38)
 		if camino == null or not camino.hay or camino.recto(planta, Vector2(global_position.x, global_position.z), Vector2(qd.x, qd.z)):
 			global_position = global_position.lerp(Vector3(qd.x, global_position.y, qd.z), minf(1.0, delta * 4.0))
 	rotation.y = lerp_angle(rotation.y, atan2(p.x - global_position.x, p.z - global_position.z) + PI, minf(1.0, delta * 5.0))
@@ -2480,7 +2599,7 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 			pass
 		else:
 			ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.6, 0), -2.0, 16.0, 0.9)
-			_poner(S.VUELVE)
+			_nada_ahi()
 
 ## Antes de abrir el armario, tira: si Evan la sujeta por dentro (GwAguanta), cree que está atrancado. oido = le ha oído respirar.
 var _tirones := 0
@@ -2498,7 +2617,7 @@ func _tira_de_la_puerta(oido: bool) -> bool:
 func se_cansa_de_tirar() -> void:
 	_t_revisa = 0.0
 	_cur = ""
-	_poner(S.VUELVE)
+	_nada_ahi()
 
 func _planta_de(y: float) -> String:
 	if y < -5.0:

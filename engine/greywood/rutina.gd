@@ -41,6 +41,13 @@ var _t_masca := 0.0
 var _miro := 0.0
 var _alzo := false
 var _k_noche := -1.0
+# lo que Evan le quita
+var robada := false           # la carne de la mesa: Damian todavía no lo sabe
+var enfado := 0               # veces que la ha dejado sin comer (0-3): te busca antes
+var cebo: RigidBody3D         # la carne o el plato, donde Evan lo haya dejado
+var _cebo_plato := false
+var _t_quieto := 0.0
+var _espera := 0.0            # esta vez no viene enseguida a por el plato
 
 func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 	juego = j
@@ -60,12 +67,14 @@ func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 	_sucia()
 
 func estado() -> Dictionary:
-	return {"ciclos": ciclos, "hambre": hambre, "sucios": n_sucios, "lleno": lleno.visible, "vacio": vacio.visible, "huellas": _huellas.slice(-120)}
+	return {"ciclos": ciclos, "hambre": hambre, "sucios": n_sucios, "lleno": lleno.visible, "vacio": vacio.visible, "enfado": enfado, "huellas": _huellas.slice(-120)}
 
 func aplicar(s: Dictionary) -> void:
 	ciclos = int(s.get("ciclos", 0))
 	hambre = float(s.get("hambre", 0.35))
 	n_sucios = int(s.get("sucios", 1))
+	enfado = int(s.get("enfado", 0))
+	robada = false
 	vacio.visible = bool(s.get("vacio", true)) or bool(s.get("lleno", false))
 	vacio.global_position = FUERA_VA
 	lleno.visible = false
@@ -89,6 +98,97 @@ func _sucia() -> void:
 	sucios.scale.y = lerpf(0.35, 1.25, clampf(n_sucios / 5.0, 0.0, 1.0))
 
 # ================================================================================================== él
+## La carne sobre la mesa mientras él pone la mesa del comedor, y el plato en el suelo mientras ella no sale a por él.
+func puntos() -> Array:
+	var r := []
+	if juego.fisica.llevado != null or partida.preso:
+		return r
+	var pj: Vector3 = juego.player.global_position
+	if carne.visible and absf(pj.y - 0.8) < 1.6:
+		r.append(re._pt("rut_carne", carne.global_position + Vector3(0, 0.08, 0), "COGER LA CARNE", 2.0, 0.35))
+	if lleno.visible and fase_m in ["", "va"] and absf(pj.y - 4.4) < 1.6 and juego.madre.global_position.distance_to(lleno.global_position) > 1.6:
+		r.append(re._pt("rut_plato", lleno.global_position + Vector3(0, 0.06, 0), "COGER EL PLATO", 2.2, 0.35))
+	return r
+
+const NOTA_PLATO := "Le sube la comida a su madre como quien cuida a un enfermo. La corta en la cocina, llena el plato y lo deja en la puerta de ella.\n\nSi le quito la carne o el plato, ella se queda sin comer: golpea el suelo y él lo deja todo para ir a por más. Eso me da tiempo.\n\nPero tiene un precio. Con hambre, si algún día sale de ahí, me buscará antes.\n\nY otra cosa: una vez suelta, va adonde huele a carne. Si la dejo en otra sala, irá a esa sala."
+func usar(o: Dictionary) -> void:
+	_cebo_plato = String(o["id"]) == "rut_plato"
+	var de: Node3D = lleno if _cebo_plato else carne
+	var n: Node3D = re._pon(MOD + "plato_guiso" if _cebo_plato else "zarek/objetos/x_carne_cote_de_boeuf", de.global_position, de.rotation.y)
+	de.visible = false
+	juego.fisica.hacer_suelto(n, "rotura_ceramica" if _cebo_plato else "impacto_tela", false, 1.3)
+	cebo = juego.fisica.cuerpos[-1]
+	juego.fisica.coger(cebo)
+	_t_quieto = 0.0
+	ZarekSonido.en(juego, "carne", o["p"], -6.0, 10.0, 0.9)
+	partida.vibrar(40, 0.5)
+	enfado = mini(3, enfado + 1)
+	if _cebo_plato:
+		_pasa("")
+		hambre = maxf(hambre, 1.0)
+		_t_golpes = 14.0
+	else:
+		robada = true
+		hambre = maxf(hambre, 0.8)
+	if not re.hechos.has("plato_robado"):
+		re.hechos["plato_robado"] = true
+		juego.aviso("La comida de ella. Sin esto, él tendrá que volver a empezar.")
+		get_tree().create_timer(4.5, false).timeout.connect(func():
+			juego.historia.extra_notas["la comida de su madre"] = ["La comida de su madre", NOTA_PLATO]
+			if not "la comida de su madre" in juego.historia.leidas:
+				juego.historia.leidas.append("la comida de su madre")
+			juego.aviso("Lo he apuntado en el diario: qué pasa si ella no come, y para qué me puede servir."))
+
+## Donde Evan ha dejado la carne, si ya está quieta en el suelo de la casa.
+func cebo_listo() -> bool:
+	return cebo != null and is_instance_valid(cebo) and juego.fisica.llevado != cebo and _t_quieto > 1.5
+
+func _cebo_tick(delta: float) -> void:
+	if cebo == null:
+		return
+	if not is_instance_valid(cebo):
+		cebo = null
+		return
+	_t_quieto = _t_quieto + delta if juego.fisica.llevado != cebo and cebo.linear_velocity.length() < 0.15 else 0.0
+
+## Suelta y con hambre, huele la carne y va. true = la lleva la rutina.
+func _al_cebo(delta: float, ma: GwMadre) -> bool:
+	if ma.mansa or not cebo_listo():
+		if fase_m == "cebo":
+			_pasa("")
+		return false
+	var p := cebo.global_position
+	var lv: String = juego.damian._planta_de(p.y + 0.1)
+	if fase_m == "":
+		if ma.caza != GwMadre.C.VAGA or ma.activa or hambre < 0.2 or not lv in ["0", "1", "2", "-1"] or String(juego._donde(p)).begins_with("Fuera") or not re.hechos.has("plato_robado"):
+			return false
+		_pasa("cebo")
+		ma._t_cita = maxf(ma._t_cita, 60.0)
+		partida.consejo("cebo", "La ha olido. Va a por la carne: mientras coma, no te busca. No te quedes cerca.")
+	if _t > 120.0:
+		_pasa("")
+		cebo = null
+		return false
+	if ma._planta != lv:
+		if ma._ci.get("que", "") != "quieta" or not ma._ci.has("cebo"):
+			ma._ci = {"lv": lv, "p": Vector3(p.x, juego.damian.y_de(lv), p.z), "m": Vector2(p.x, p.z), "que": "quieta", "t": 3.0, "prisa": true, "cebo": true}
+			ma._t_act = -1.0
+		return false
+	if _h == 0 and ma._d2(p) > 1.5:
+		_h = 1
+		var ru: PackedVector2Array = juego.damian.camino.ruta(lv, ma.global_position, p)
+		if ru.size() < 2 or ru[ru.size() - 1].distance_to(Vector2(p.x, p.z)) > 1.3:      # detrás de una puerta con llave
+			_pasa("")
+			cebo = null
+			return false
+	if ma._d2(p) < 0.62:
+		_pasa("come_cebo")
+		return true
+	var h := Vector3(p.x - ma.global_position.x, 0, p.z - ma.global_position.z).normalized()
+	ma._andar(p - h * 0.5, 1.5, delta)
+	ma._anda(1.5, delta)
+	return true
+
 ## (cazador.gd) Lo que lleva en la mano hacia lo siguiente de su día.
 const CARGA := {"cortar": ["zarek/objetos/x_carne_cote_de_boeuf", 0.3], "mama": ["greywood/hogar/plato_guiso", 0.24], "friega": ["greywood/hogar/plato_comido", 0.24]}
 
@@ -148,10 +248,15 @@ func plato_puesto(p: Vector3) -> void:
 	hambre = minf(hambre, 0.9)
 
 func ha_llamado() -> void:
+	# una de cada dos veces él no se queda a cenar con ella, y ella tarda en salir a por el plato
+	_espera = 0.0 if cena_juntos() else 46.0
 	if lleno.visible and fase_m == "":
 		fase_m = "va"
 		_t = 0.0
 		_h = 0
+
+func cena_juntos() -> bool:
+	return ciclos % 2 == 1
 
 ## Recoge el plato vacío de la vez anterior. true si lo había.
 func recoge() -> bool:
@@ -220,17 +325,25 @@ func lleva_madre(delta: float) -> bool:
 		return false
 	if _golpea_tick(delta, juego.madre):
 		return true
+	var ma: GwMadre = juego.madre
+	if fase_m == "" and not partida.preso and _al_cebo(delta, ma):
+		return true
 	if fase_m == "" or partida.preso and fase_m == "va":
 		return false
-	var ma: GwMadre = juego.madre
 	var d := _puerta()
 	var libre: bool = not ma.mansa
-	if ma._planta != "1" and fase_m != "va":
+	if ma._planta != "1" and not fase_m in ["va", "cebo", "come_cebo"]:
 		fase_m = ""
 		return false
 	_t += delta
 	match fase_m:
+		"cebo":
+			return _al_cebo(delta, ma)
 		"va":
+			if _espera > 0.0:
+				_espera -= delta
+				_t = 0.0
+				return false
 			if libre:
 				return _va_libre(delta, ma, d)
 			if d["abierta"]:
@@ -259,7 +372,7 @@ func lleva_madre(delta: float) -> bool:
 				_en_manos(ma, lleno)
 				ma._andar(COME_D, 0.75, delta)
 				ma.model.haz("lleva", 0.25, 0.75)
-		"come", "come_libre":
+		"come", "come_libre", "come_cebo":
 			return _come(delta, ma)
 		"saca":
 			if _h == 0:
@@ -348,8 +461,15 @@ func _rendija(delta: float, ma: GwMadre, d: Dictionary, entra: bool) -> void:
 const COMIENDO := {"neutra": 0.7, "gruñido": 0.5, "boca_abierta": 0.45, "ceno": 0.4}
 const DURA_COME := 74.0
 func _come(delta: float, ma: GwMadre) -> bool:
-	var libre := fase_m == "come_libre"
-	var hacia := lleno.global_position - ma.global_position
+	var de_cebo := fase_m == "come_cebo"
+	var libre := fase_m == "come_libre" or de_cebo
+	if de_cebo and _h < 3 and (cebo == null or not is_instance_valid(cebo) or juego.fisica.llevado == cebo):
+		# se la has quitado de las manos
+		_pasa("")
+		ma.t_proxima = 0.0
+		ma._poner(GwMadre.C.AVISO)
+		return true
+	var hacia := (cebo.global_position if de_cebo and _h < 3 else lleno.global_position) - ma.global_position
 	ma.rotation.y = lerp_angle(ma.rotation.y, atan2(hacia.x, hacia.z) if libre else PI * 0.5, minf(1.0, delta * 5.0))
 	match _h:
 		0:
@@ -372,9 +492,17 @@ func _come(delta: float, ma: GwMadre) -> bool:
 				_h = 3
 				_t = 0.0
 				hambre = 0.0
-				lleno.visible = false
-				vacio.visible = true
-				vacio.global_position = lleno.global_position
+				enfado = maxi(0, enfado - 1)
+				if de_cebo:
+					if _cebo_plato:
+						re._pon(MOD + "plato_comido", Vector3(cebo.global_position.x, juego.damian.y_de(ma._planta) + 0.005, cebo.global_position.z), 0.7)
+					_mancha(Vector3(cebo.global_position.x, juego.damian.y_de(ma._planta) + 0.012, cebo.global_position.z), 0.6)
+					cebo.queue_free()
+					cebo = null
+				else:
+					lleno.visible = false
+					vacio.visible = true
+					vacio.global_position = lleno.global_position
 				ma.anim.speed_scale = 1.0
 				ma.model.falda.empieza(0.3)
 				ma.anim.play("come_baja" if libre else "come_pone", 0.3, -1.0, true)
@@ -388,7 +516,8 @@ func _come(delta: float, ma: GwMadre) -> bool:
 				ma.t_proxima = maxf(ma.t_proxima, 60.0)       # llena: un rato sin buscar a nadie
 				ma._t_cita = maxf(ma._t_cita, 110.0)
 				if libre:
-					vacio.global_position = FUERA_VA
+					if not de_cebo:
+						vacio.global_position = FUERA_VA
 					_pasa("")
 					ma._ci = {}
 					ma._t_act = -1.0
@@ -400,6 +529,9 @@ func _come(delta: float, ma: GwMadre) -> bool:
 func _baja_plato(ma: GwMadre, pl: Node3D, t: float) -> void:
 	_en_manos(ma, pl)
 	pl.global_position = pl.global_position.lerp(_de_ella(ma, Vector2(0, 0.5)) + Vector3(0, 0.004, 0), smoothstep(1.35, 1.6, t))
+
+func de_cebo_() -> bool:
+	return fase_m == "come_cebo"
 
 ## Los tirones y el masticar, al compás de la animación.
 const TIRONES := [1.2, 1.48, 2.85, 3.1, 3.42, 5.0, 7.62]
@@ -433,9 +565,10 @@ func _la_miran(delta: float, ma: GwMadre, libre: bool) -> void:
 				_h = 3
 				_t = 1.9
 				hambre = 0.4
-				lleno.visible = false
-				vacio.visible = true
-				vacio.global_position = FUERA_VA
+				if not de_cebo_():
+					lleno.visible = false
+					vacio.visible = true
+					vacio.global_position = FUERA_VA
 				_pasa("")
 				ma.t_proxima = 0.0
 				ma._poner(GwMadre.C.AVISO)
@@ -489,7 +622,7 @@ func _hambre_tick(delta: float) -> void:
 	if hambre < 1.0:
 		return
 	_t_golpes -= delta
-	if _t_golpes > 0.0 or ma.caza != GwMadre.C.VAGA or ma.activa or dm.estado != GwDamian.S.PATRULLA or dm._me_buscan() or not dm._esc.is_empty() or String(dm._cita.get("que", "")) in ["mama", "olla"] or re.miedo.guion or re.sierra.con != "":
+	if _t_golpes > 0.0 or not ma._mo.is_empty() or ma.caza != GwMadre.C.VAGA or ma.activa or dm.estado != GwDamian.S.PATRULLA or dm._me_buscan() or not dm._esc.is_empty() or String(dm._cita.get("que", "")) in ["mama", "olla"] or re.miedo.guion or re.sierra.con != "":
 		return
 	_t_golpes = 80.0
 	var p := ma.global_position + Vector3(0, 0.1, 0)
@@ -641,13 +774,14 @@ func tick(delta: float) -> void:
 	_noche_tick()
 	if partida.prueba and not en_prueba and not juego.madre.libre_en_prueba:
 		return
+	_cebo_tick(delta)
 	_hambre_tick(delta)
 	_nota_tick(delta)
 	# ella se ha ido a otra cosa (la caza, el sótano) y dejó el plato a medias
 	if fase_m != "" and juego.madre.caza != GwMadre.C.VAGA and juego.madre.caza != GwMadre.C.ESCALERA:
 		if juego.madre.mansa:
 			juego.puertas._poner(_puerta(), 0.0)
-		if fase_m != "va":
+		if not fase_m in ["va", "cebo", "come_cebo"]:
 			lleno.visible = false
 			vacio.visible = true
 			vacio.global_position = FUERA_VA

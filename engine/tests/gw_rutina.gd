@@ -14,6 +14,7 @@ func _parte1() -> void:
 		pa.recuerda = true
 		ma.mansa = false
 	ru.en_prueba = true
+	ru.ciclos = 1          # la vez que cena con ella
 	ma.libre_en_prueba = true
 	dm.set_meta("no_ve", true)
 	dm.tregua = 0.0
