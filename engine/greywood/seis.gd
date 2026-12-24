@@ -272,14 +272,16 @@ func _despensa_tick(delta: float, p: Vector3) -> void:
 			ZarekSonido.en(juego, "aliento", juego.player.camera.global_position, 4.0, 10.0, 0.7)
 		else:
 			juego.aviso("No la toqué. No la toqué. Gracias a Dios, no la toqué.")
+	elif _hito == 3 and _t_ve > 12.8 and re.sierra.en_despensa() and re.sierra._puede() and re.sierra.puerta():
+		# no le da tiempo a pensarlo: la puerta se cierra
+		_hito = 0
+		_t_ve = 0.0
+		re._a(F.ESLABON)
 	elif _hito == 3 and _t_ve > 15.5:
 		_hito = 0
 		_t_ve = 0.0
 		juego.aviso("Aquí no hay nada de Inés. Está viva. Tiene que estar viva. Primero, la puerta: cuando la encuentre, correremos.")
 		re._a(F.ESLABON)
-		get_tree().create_timer(3.2, false).timeout.connect(func():
-			if juego.player.global_position.distance_to(DESP) < 3.6:
-				re.sierra.puerta())
 
 # ------------------------------------------------------------------------------------------ la puerta
 ## (relato.gd) El tercer eslabón.

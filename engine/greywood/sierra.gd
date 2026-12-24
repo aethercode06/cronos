@@ -86,6 +86,8 @@ func tick(delta: float) -> void:
 	var pj: Vector3 = juego.player.global_position
 	match con:
 		"":
+			if re.fase == F.ESLABON and _t_fase > 1.0 and not hechos.has("puerta") and Engine.get_process_frames() % 20 == 0 and en_despensa() and _puede():
+				puerta()
 			if not hechos.has("prueba") and re.fase in [F.LLAVE, F.TALLER] and _t_fase > 25.0 and pj.y > 0.4 and dm.planta == "-1" and dm.estado == GwDamian.S.PATRULLA and dm.global_position.distance_to(pj) > 8.0 and not re.miedo.guion and not partida.preso:
 				_prueba()
 			elif not hechos.has("busca") and re.hechos.has("golpe") and re.fase in [F.INES, F.GENERADOR] and _t_fase > 48.0 and _puede() and not re.miedo.guion and re.miedo._sube <= 0.0 and (dm.global_position.distance_to(pj) > 10.0 or absf(dm.global_position.y - pj.y) > 2.0) and pj.y > 0.4 and not String(juego._donde(pj)).begins_with("Fuera"):
@@ -167,7 +169,7 @@ func _busca() -> void:
 	_t = 0.0
 	_t_pista = 0.0
 	_callada = 0.0
-	_t_calla = _rng.randf_range(34.0, 46.0)
+	_t_calla = _rng.randf_range(24.0, 34.0)
 	var v := _vez
 	var dm: GwDamian = juego.damian
 	dm.model.toma("motosierra") if not _a_la_vista() else null
@@ -273,6 +275,11 @@ var _hoja: Node3D
 var _astillas: CPUParticles3D
 var _corte: MeshInstance3D
 var _motor_p: AudioStreamPlayer3D
+## ¿Está Evan dentro de la despensa?
+func en_despensa() -> bool:
+	var p: Vector3 = juego.player.global_position
+	return p.x > 3.35 and p.x < 5.8 and absf(p.y - 0.8) < 1.0 and p.distance_to(GwSeis.DESP) < 3.4
+
 func puerta() -> bool:
 	if hechos.has("puerta") or con != "" or partida.prueba and not en_prueba:
 		return false
@@ -431,9 +438,10 @@ func _mueve_hoja(c: Vector3, n: Vector3, k: float) -> void:
 	var o := c + Vector3(0, y, 0) + lado * 0.06 + tie
 	var s: Node3D = _hoja.get_node("s")
 	# el arma tiene el origen en el asa de atrás y la espada hacia +Y (armas.py); la punta, a unos 75 cm
-	var e := (n + Vector3(0, 0.10 + 0.08 * sin(k * 17.0), 0)).normalized()
+	# en diagonal, para que se vea la espada entera; el motor (los primeros 42 cm) se queda al otro lado
+	var e := (n + Vector3(0, 0.50 + 0.10 * sin(k * 17.0), 0) + lado * 0.45).normalized()
 	var x := Vector3.UP.cross(e).normalized()
-	s.global_transform = Transform3D(Basis(x, e, x.cross(e)), o - e * lerpf(0.86, 0.17, mete))
+	s.global_transform = Transform3D(Basis(x, e, x.cross(e)), o - e * lerpf(0.90, 0.46, mete))
 	_astillas.global_position = o + n * 0.05
 	var alto := maxf(0.02, ALTO_0 - y)
 	_corte.global_transform = Transform3D(Basis(n, Vector3.UP, -lado).scaled_local(Vector3(0.075, alto, 0.016)), c + Vector3(0, ALTO_0 - alto * 0.5, 0) + lado * 0.06)

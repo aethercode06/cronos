@@ -336,7 +336,7 @@ var _sin_nada := 0.0          # segundos seguidos sin tenerte cerca (para medir)
 func _da_tregua(k := 1.0) -> void:
 	if not vive or prisa > 1.0 or _me_buscan():
 		return
-	tregua = maxf(tregua, [330.0, 250.0, 170.0, 95.0][partida.dif if partida else 1] * k)
+	tregua = maxf(tregua, [360.0, 300.0, 180.0, 95.0][partida.dif if partida else 1] * k)
 	_rondando = 0.0
 	manda(_parte_lejos(), tregua if dia.size() > 4 else -1.0)
 
@@ -879,7 +879,7 @@ func _physics_process(delta: float) -> void:
 					vio_esconderse = true
 			if escondido and vio_esconderse:
 				# le vio meterse: va al escondite y le saca
-				if _ir(juego.historia.escondido["pos"], CORRE * prisa * (1.07 if ruge() else 1.0), delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
+				if _ir(juego.historia.escondido["pos"], CORRE * prisa * (float([0.97, 1.0, 1.06, 1.1][partida.dif if partida else 1]) if ruge() else 1.0), delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
 					_sacar()
 			elif not escondido and pj.distance_to(global_position) < 1.45 and absf(pj.y - global_position.y) < 1.2:
 				_poner(S.GOLPE)
@@ -900,7 +900,7 @@ func _physics_process(delta: float) -> void:
 					_t_calma = maxf(_t_calma, [14.0, 8.0, 3.0, 0.0][partida.dif] if partida else 8.0)
 					_poner(S.INVESTIGA)
 			else:
-				_ir(visto, CORRE * prisa * (1.07 if ruge() else 1.0), delta)
+				_ir(visto, CORRE * prisa * (float([0.97, 1.0, 1.06, 1.1][partida.dif if partida else 1]) if ruge() else 1.0), delta)
 		S.GOLPE:
 			velocity = Vector3.ZERO
 			var hacia := atan2(pj.x - global_position.x, pj.z - global_position.z) + PI
@@ -1661,7 +1661,7 @@ func descansar(t: float) -> void:
 		_t_sordo = [55.0, 42.0, 32.0, 24.0][partida.dif] if partida else 38.0
 		_abre = {}
 		_saca = false
-		tregua = maxf(tregua, [330.0, 250.0, 170.0, 95.0][partida.dif if partida else 1])
+		tregua = maxf(tregua, [360.0, 300.0, 180.0, 95.0][partida.dif if partida else 1])
 		_rondando = 0.0
 		manda(_parte_lejos(), tregua if dia.size() > 4 else clampf(t, 20.0, 60.0))
 		_poner(S.PATRULLA)

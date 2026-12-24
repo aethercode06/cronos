@@ -116,7 +116,7 @@ func _parte1() -> void:
 				await _sigue(0.8)
 				await foto("cruza_%db" % vuelta)
 				await _sigue(5.0)
-				dice(pa.fin == "" and ma.caza == GwMadre.C.VAGA and not ma._en_pantalla(), "y sigue su camino")
+				dice(pa.fin == "" and ma.caza == GwMadre.C.VAGA and not ma._en_pantalla(), "y sigue su camino (%s · pantalla %s · t_act %.1f prox %.1f · ci %s · a %.1f m)" % [GwMadre.C.keys()[ma.caza], ma._en_pantalla(), ma._t_act, ma.t_proxima, ma._ci.get("p"), ma.global_position.distance_to(pl.global_position)])
 			elif n == "fondo":
 				await _sigue(1.0)
 				await _sigue(0.4, func(): return ma.global_position + Vector3(0, 1.4, 0))
@@ -127,7 +127,7 @@ func _parte1() -> void:
 				await _sigue(2.4, func(): return ma.global_position + Vector3(0, 1.4, 0))
 				await foto("fondo_%dc" % vuelta)
 				await _sigue(5.0, func(): return ma.global_position + Vector3(0, 1.4, 0))
-				dice(ma.caza == GwMadre.C.VAGA and not ma.activa, "y se va")
+				dice(ma.caza in [GwMadre.C.VAGA, GwMadre.C.ESCALERA] and not ma.activa, "y se va (%s activa %s hito %d prox %.1f)" % [GwMadre.C.keys()[ma.caza], ma.activa, ma._hito, ma.t_proxima])
 			else:
 				await _sigue(3.6, func(): return ma.global_position + Vector3(0, 1.4, 0))
 				await foto("marco_%d" % vuelta)

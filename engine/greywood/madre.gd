@@ -228,13 +228,14 @@ var _busco := false          # el aviso es porque viene a buscarle, no porque le
 func _cita_tick(delta: float, esc: bool) -> bool:
 	if OS.get_environment("GW_VER_CITA") != "" and Engine.get_process_frames() % 300 == 0:
 		print("CITA %.0f · proxima %.0f · preso %s · fase %d · esc %s · nog %s · pant %s · D %s %d" % [_t_cita, t_proxima, partida.preso, partida.relato.fase, esc, partida.relato.no_guarda, _en_pantalla(), juego.damian.planta, juego.damian.estado])
-	if t_proxima > 0.0 or partida.preso or partida.prueba and forzado == "" and not libre_en_prueba:
+	if partida.preso or partida.prueba and forzado == "" and not libre_en_prueba:
 		return false
 	var re: GwRelato = partida.relato
 	if re.fase >= GwRelato.F.INES_S or re.fase == GwRelato.F.HUYE or re.no_guarda:
 		return false
 	_t_cita -= delta
-	if _t_cita > 0.0:
+	# dejarse ver puede en cualquier momento; ir a por él, solo cuando ha pasado el descanso
+	if _t_cita > 0.0 or t_proxima > 0.0 and not (forzado in VISTAS or forzado == "" and (avistadas < 2 or _toca_ver)):
 		return false
 	var pl: AetherPlayerFP = juego.player
 	var lv: String = juego.damian._planta_de(pl.global_position.y + 0.1)
@@ -310,7 +311,7 @@ func _avistar() -> bool:
 ## ¿Se ve algo de alguien de pie en p desde donde está Evan, mire adonde mire?
 func _a_tiro(p: Vector3) -> bool:
 	var ojo: Vector3 = juego.player.camera.global_position
-	return _libre(ojo, p + Vector3(0, 1.55, 0)) or _libre(ojo, p + Vector3(0, 0.8, 0))
+	return _libre(ojo, p + Vector3(0, 1.55, 0)) or _libre(ojo, p + Vector3(0, 1.3, 0)) or _libre(ojo, p + Vector3(0, 0.8, 0))
 
 ## Cruza por delante, al fondo, de un sitio que no se ve a otro que tampoco. No te mira.
 func _cruza() -> bool:
@@ -351,7 +352,7 @@ func _cruza() -> bool:
 		_endereza()
 		global_position = a
 		rotation.y = atan2(b.x - a.x, b.z - a.z)
-		_ci = {"lv": _planta, "p": b, "m": b + l, "que": "quieta", "t": 5.0, "paso": 1.05}
+		_ci = {"lv": _planta, "p": b, "m": b + l, "que": "quieta", "t": 1.2, "paso": 1.05}
 		_t_act = -1.0
 		_t_ci = 0.0
 		_camino = PackedVector2Array()
