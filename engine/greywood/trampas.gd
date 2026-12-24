@@ -67,7 +67,7 @@ func _modelo(k: String) -> Node3D:
 
 func _repartir(k: String, sala: String) -> bool:
 	var ar: GwArmas = partida.armas
-	var p := ar.suelo(sala) if k == "cepo" else ar.sitio(sala)
+	var p := ar.en_suelo(sala) if k == "cepo" else ar.sitio(sala)
 	if p == Vector3.INF:
 		return false
 	var n := _modelo(k)

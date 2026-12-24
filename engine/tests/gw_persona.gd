@@ -45,6 +45,11 @@ func _atraviesa(delta: float) -> void:
 			var c: Vector3 = q[1].global_position + Vector3(0, q[2], 0)
 			if pl.camera.current and pl.camera.is_position_in_frustum(c) and c.distance_to(pl.camera.global_position) < 18.0 and gw.terror._visible(c, pl.camera):
 				anims[k][1] += 0.1
+	if dm.visible and dm.model and not dm._esc.is_empty():
+		var qe: Vector3 = dm.punto(int(dm._esc["k"]), float(dm._esc["s"]))
+		var se := Vector2(qe.x - dm.global_position.x, qe.z - dm.global_position.z).length()
+		if se > 0.6:
+			print("PE   fuera de la escalera %d: %.1f m, en %s, estado %d" % [dm._esc["k"], se, dm.global_position, dm.estado])
 	if dm.visible and dm.model:
 		atr.mira("Damian", dm.model.esqueleto, fuera, "%s · e%d" % [dm.model.anim.current_animation, dm.estado], dm.model._nodo_arma, {"hacha": 0.55, "machete": 0.5, "motosierra": 0.5}.get(dm.model.arma, 0.4))
 	var ma: GwMadre = gw.madre

@@ -1803,7 +1803,7 @@ func _miedo_tick(delta: float) -> void:
 	_t_rayo -= delta
 	if _t_rayo <= 0.0:
 		_t_rayo = randf_range(14.0, 34.0)
-		if partida and partida.relato and partida.relato.corte.abierto:      # con la cizalla en la cadena se puede esperar al trueno
+		if partida and partida.relato and partida.relato.corte and partida.relato.corte.abierto:      # con la cizalla en la cadena se puede esperar al trueno
 			_t_rayo = randf_range(9.0, 15.0)
 		_rayo = 0.45
 		var cerca := randf() < 0.3

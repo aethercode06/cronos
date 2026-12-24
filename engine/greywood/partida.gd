@@ -1135,7 +1135,7 @@ func buscar(cam: Camera3D) -> Dictionary:
 		if not b["hecho"] and not explorar:
 			lista.append({"k": "botiquin", "p": b["p"], "b": b, "txt": "ABRIR EL BOTIQUÍN", "r": 1.9})
 	for pt in lista:
-		var s: float = juego.historia._puntua(o, f, pt["p"], float(pt.get("r", 2.0)), 0.72)
+		var s: float = juego.historia._puntua(o, f, pt["p"], float(pt.get("r", 2.0)) + (0.35 if (pt["p"] as Vector3).y < o.y - 1.2 else 0.0), 0.72)      # lo del suelo, sin tener que pisarlo
 		if s > 50.0:
 			continue
 		s *= float(pt.get("peso", 0.8))

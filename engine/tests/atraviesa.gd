@@ -27,15 +27,34 @@ static func nombre(c: Node) -> String:
 		n = n.get_parent()
 	return " < ".join(ns)
 
+## Los huesos tal como se dibujan: la postura final solo se puede leer al acabar los modificadores (la que devuelve el esqueleto en cualquier otro
+## momento es la de la animación, sin lo que apartan las manos y el cuerpo).
+var _final := {}
+func _guarda(sk: Skeleton3D) -> void:
+	var d := {}
+	for t in TRAMOS:
+		for k in 2:
+			var i := _hueso(sk, t[k])
+			if i >= 0:
+				d[i] = sk.global_transform * sk.get_bone_global_pose(i).origin
+	_final[sk] = d
+
 func mira(quien: String, sk: Skeleton3D, fuera: Array[RID], que_hace: String, arma: Node3D = null, largo := 0.0) -> void:
 	muestras[quien] = int(muestras.get(quien, 0)) + 1
+	if not _final.has(sk):
+		sk.skeleton_updated.connect(_guarda.bind(sk))
+		_final[sk] = {}
+		return
+	var fi: Dictionary = _final[sk]
+	if fi.is_empty():
+		return
 	var sp := sk.get_world_3d().direct_space_state
 	var tr := []
 	for t in TRAMOS:
 		var a := _hueso(sk, t[0])
 		var b := _hueso(sk, t[1])
 		if a >= 0 and b >= 0:
-			tr.append([sk.global_transform * sk.get_bone_global_pose(a).origin, sk.global_transform * sk.get_bone_global_pose(b).origin, t[2]])
+			tr.append([fi[a], fi[b], t[2]])
 	if arma and arma.is_visible_in_tree():
 		tr.append([arma.global_position, arma.global_position + arma.global_basis.y.normalized() * largo, "arma"])
 	for t in tr:

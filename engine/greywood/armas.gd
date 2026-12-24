@@ -139,6 +139,15 @@ func alcanzable(p: Vector3, sala: String) -> bool:
 			return true
 	return false
 
+## En el suelo, siempre, y sin nada más que se coja al lado (cepos, tablas).
+func en_suelo(sala: String) -> Vector3:
+	for k in 100:
+		var p := suelo(sala) if k < 24 else _suelo_libre(sala)
+		if p != Vector3.INF and alcanzable(p, sala):
+			_usados.append(p)
+			return p
+	return sitio(sala)
+
 func _suelo_libre(sala: String) -> Vector3:
 	for x in juego.datos.get("suelos", []):
 		if String(x["n"]) != sala:

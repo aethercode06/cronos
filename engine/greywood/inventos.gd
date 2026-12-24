@@ -193,13 +193,7 @@ func _clavos(raiz: Node3D, c: AABB) -> void:
 	raiz.add_child(mi)
 
 func _repartir(k: String, sala: String) -> bool:
-	var p: Vector3 = partida.armas.suelo(sala) if k == "clavos" else partida.armas.sitio(sala)
-	if k == "clavos":
-		for i in 24:      # que no caiga encima de otra cosa que se coja
-			if p != Vector3.INF and partida.armas.alcanzable(p, sala):
-				break
-			p = partida.armas.suelo(sala)
-		partida.armas._usados.append(p)
+	var p: Vector3 = partida.armas.en_suelo(sala) if k == "clavos" else partida.armas.sitio(sala)
 	if p == Vector3.INF:
 		return false
 	var n := _modelo(k)
@@ -1449,6 +1443,8 @@ func aplicar(s: Dictionary) -> void:
 	cosas.clear()
 	dibujos.clear()
 	partida.armas._usados = partida.acertijos.fusibles.map(func(f): return f["p"]) if partida.acertijos else []
+	if partida.trampas:
+		partida.armas._usados += partida.trampas.cosas.map(func(c): return c["p"])
 	for q in s.get("quedan", []):
 		if PIEZAS.has(q[0]) and not _repartir(String(q[0]), String(q[1])):
 			_repartir(String(q[0]), "Lavadero")

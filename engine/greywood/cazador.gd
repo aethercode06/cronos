@@ -137,6 +137,7 @@ func construir(datos: Dictionary, j: Node) -> void:
 	model = GwDamianModelo.new()
 	model.rotation.y = PI
 	add_child(model)
+	model.choque.excluye = [get_rid(), juego.player.get_rid()] as Array[RID]
 	model.toma("hacha")
 	# la motosierra se oye antes de verla: al ralentí andando y acelerada cuando corre
 	_motor = _reproductor_motor("gw_motosierra")
@@ -1835,6 +1836,23 @@ func puede_agarrar() -> bool:
 	return visible and _esc.is_empty() and model.arma != "motosierra" and global_position.distance_to(presa().global_position) < 3.2
 
 ## La captura, vista desde los ojos de Evan: te coge por la ropa, te mira de cerca y golpea. Acaba en negro. La vista es suya (cámara propia).
+## Hacia dónde, alrededor de Evan, cabe su cuerpo entero (lo más cerca de donde ya está): si no, se metía en el mueble de al lado.
+func _frente_libre(p: Vector3, hacia: Vector3) -> Vector3:
+	var esp := get_world_3d().direct_space_state
+	var ci := CylinderShape3D.new()
+	ci.radius = 0.36
+	ci.height = 1.35
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ci
+	q.collision_mask = 1
+	q.exclude = [get_rid(), juego.player.get_rid()]
+	for g in [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.1, -2.1, 2.7, -2.7, PI]:
+		var d := hacia.rotated(Vector3.UP, g)
+		q.transform = Transform3D(Basis(), p + d * 1.18 + Vector3(0, 0.98, 0))
+		if esp.intersect_shape(q, 1).is_empty() and esp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.2, 0), p + d * 1.18 + Vector3(0, 1.2, 0), 1, q.exclude)).is_empty():
+			return d
+	return hacia
+
 func agarra(pl: AetherPlayerFP) -> void:
 	escena = true
 	velocity = Vector3.ZERO
@@ -1843,6 +1861,7 @@ func agarra(pl: AetherPlayerFP) -> void:
 	_saca = false
 	var hacia := Vector3(global_position.x - pl.global_position.x, 0, global_position.z - pl.global_position.z)
 	hacia = hacia.normalized() if hacia.length() > 0.1 else -pl.global_transform.basis.z
+	hacia = _frente_libre(pl.global_position, hacia)
 	var sitio := pl.global_position + hacia * 1.18
 	sitio.y = global_position.y
 	var de := global_position

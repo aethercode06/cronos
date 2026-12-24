@@ -23,6 +23,8 @@ var _mano: BoneAttachment3D
 var _nodo_arma: Node3D
 var _cr: Curve
 var mezcla_: Mezcla
+var choque: GwDamianChoque
+const LARGO := {"hacha": 0.55, "machete": 0.5, "motosierra": 0.5}
 const NATURAL_MAX := 1.75          # más deprisa que esto, andar se ve a cámara rápida: pasa a trote
 
 ## Pasar de una animación a otra: cada hueso gira por el camino corto desde como estaba. (La mezcla de Godot suma los giros respecto a la postura
@@ -73,6 +75,9 @@ func _ready() -> void:
 			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	mezcla_ = Mezcla.new()
 	esqueleto.add_child(mezcla_)
+	choque = GwDamianChoque.new()
+	choque.name = "choque"
+	esqueleto.add_child(choque)
 	_mano = BoneAttachment3D.new()
 	esqueleto.add_child(_mano)
 	_mano.bone_name = "arma_Right"
@@ -86,6 +91,8 @@ func toma(n: String) -> void:
 	if arma == n:
 		return
 	arma = n
+	choque.largo = float(LARGO.get(n, 0.0))
+	choque.dos_manos = n == "motosierra"
 	if _nodo_arma:
 		_nodo_arma.queue_free()
 		_nodo_arma = null
@@ -295,6 +302,8 @@ func _esfera(h: String, r: float, p: Vector3) -> void:
 
 func _process(d: float) -> void:
 	mezcla_.pasa(d)
+	choque.que = String(anim.current_animation)
+	choque.piernas = not choque.que in ["sube", "sube_corre", "baja", "cae", "levanta", "cepo"]
 	if _llano and is_instance_valid(_cosa):
 		_cosa.global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), _izq.global_position + Vector3(0, 0.035, 0))
 	muelles.external_force = viento
