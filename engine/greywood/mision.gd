@@ -71,9 +71,11 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(v)
 	_t = _letra(27, CREMA, v)
-	_t.custom_minimum_size.x = 400
+	_t.custom_minimum_size.x = 470
 	_t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_d = _letra(21, ORO, v)
+	_d.custom_minimum_size.x = 470
+	_d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tarjeta.visible = false
 	_cartel = _panel(0.78, 0)
 	_cartel.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -123,7 +125,7 @@ func _letra(tam: int, col: Color, en: Control) -> Label:
 	return l
 
 func letras() -> Array:
-	return [_t, _d, _ct, _cd]
+	return [_d, _ct, _cd]
 
 # ================================================================================================== qué hay que hacer
 func _m(t: String, d: String, p := Vector3.INF) -> Dictionary:
@@ -403,13 +405,13 @@ func _process(delta: float) -> void:
 	if _t_meta <= 0.0:
 		_t_meta = 0.25
 		_mira()
-	var hay := libre and not actual.is_empty() and partida._negro.color.a < 0.4
+	var hay := libre and not oculta and not actual.is_empty() and partida._negro.color.a < 0.4
 	_tarjeta.visible = hay and _t_cartel < 0.0
 	_marca.visible = hay
 	_brillo = maxf(0.0, _brillo - delta)
 	_tarjeta.modulate = Color(1, 1, 1, 0.94).lerp(Color(1.5, 1.4, 1.2, 1.0), clampf(_brillo, 0.0, 1.0))
 	# el cartel grande
-	if not _cola.is_empty() and libre and partida._negro.color.a < 0.4 and partida._lbl_cap.get_parent().modulate.a < 0.05:
+	if not _cola.is_empty() and libre and not oculta and partida._negro.color.a < 0.4 and partida._lbl_cap.get_parent().modulate.a < 0.05:
 		_ct.text = _cola["t"]
 		_cd.text = _cola["d"]
 		_cd.visible = _cd.text != ""
@@ -420,7 +422,7 @@ func _process(delta: float) -> void:
 	if _t_cartel >= 0.0:
 		_t_cartel += delta
 		var dura := 5.2
-		_cartel.modulate.a = (clampf(_t_cartel / 0.35, 0.0, 1.0) * clampf((dura - _t_cartel) / 0.5, 0.0, 1.0)) if libre else 0.0
+		_cartel.modulate.a = (clampf(_t_cartel / 0.35, 0.0, 1.0) * clampf((dura - _t_cartel) / 0.5, 0.0, 1.0)) if libre and not oculta else 0.0
 		if _t_cartel > dura:
 			_t_cartel = -1.0
 			_brillo = 1.6
@@ -463,6 +465,7 @@ func _process(delta: float) -> void:
 
 ## Algo que hacer YA, por encima de la misión (lo pide una escena). Con "" se quita.
 var _urg := {}
+var oculta := false          # en plena escena no se lee nada
 var _t_urg := 0.0
 func urgente(t: String, d: String, p: Vector3, dura: float) -> void:
 	_urg = {} if t == "" else {"t": t, "d": d, "p": p, "urge": true}
@@ -503,6 +506,7 @@ func _pon_mision(m: Dictionary) -> void:
 		return
 	_t.text = m["t"]
 	_t.add_theme_color_override("font_color", ROJO if m.has("urge") else CREMA)
+	_t.add_theme_font_size_override("font_size", int((38.0 if m.has("urge") else 27.0) * float(partida.ajustes.v.get("letra", 1.0))))
 	_tarjeta.reset_size()
 	if m.has("urge"):
 		_t_cartel = -1.0

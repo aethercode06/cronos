@@ -298,7 +298,15 @@ func _coger(ob: Dictionary) -> void:
 		juego.partida.guardar()
 
 # ------------------------------------------------------------------------------------------------- escondites
+## Cuánto se ve por debajo de la cama o de la mesa (parte del alto de la pantalla).
+var rendija_k := 0.3:
+	set(v):
+		rendija_k = v
+		if _rendija:
+			_rendija.queue_redraw()
+
 func esconderse(e: Dictionary) -> void:
+	rendija_k = 0.3
 	var pl: AetherPlayerFP = juego.player
 	escondido = e.duplicate()
 	escondido["salida"] = pl.global_position
@@ -478,15 +486,23 @@ func _ui() -> void:
 		var tipo := String(_rendija.get_meta("tipo", "armario"))
 		var negro := Color(0, 0, 0, 0.94)
 		if tipo == "cama" or tipo == "baul":
-			var alto := r.size.y * (0.16 if tipo == "cama" else 0.1)
-			var y0 := r.size.y * 0.5 - alto * 0.5
+			var alto := r.size.y * (rendija_k if tipo == "cama" else 0.12)
+			var y0 := r.size.y * (0.56 if tipo == "cama" else 0.5) - alto * (0.62 if tipo == "cama" else 0.5)
 			_rendija.draw_rect(Rect2(0, 0, r.size.x, y0), negro)
 			_rendija.draw_rect(Rect2(0, y0 + alto, r.size.x, r.size.y - y0 - alto), negro)
+			for i in 6:      # el borde, en penumbra
+				var g := Color(0, 0, 0, 0.55 - i * 0.09)
+				_rendija.draw_rect(Rect2(0, y0 + i * 6, r.size.x, 6), g)
+				_rendija.draw_rect(Rect2(0, y0 + alto - (i + 1) * 6, r.size.x, 6), g)
 		else:
-			var ancho := r.size.x * (0.09 if tipo == "armario" else 0.2)
+			var ancho := r.size.x * (0.15 if tipo == "armario" else 0.2)
 			var x0 := r.size.x * 0.5 - ancho * 0.5
 			_rendija.draw_rect(Rect2(0, 0, x0, r.size.y), negro)
-			_rendija.draw_rect(Rect2(x0 + ancho, 0, r.size.x - x0 - ancho, r.size.y), negro))
+			_rendija.draw_rect(Rect2(x0 + ancho, 0, r.size.x - x0 - ancho, r.size.y), negro)
+			for i in 6:
+				var g := Color(0, 0, 0, 0.55 - i * 0.09)
+				_rendija.draw_rect(Rect2(x0 + i * 6, 0, 6, r.size.y), g)
+				_rendija.draw_rect(Rect2(x0 + ancho - (i + 1) * 6, 0, 6, r.size.y), g))
 	capa.add_child(_rendija)
 	_actualizar_llevo()
 

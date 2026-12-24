@@ -370,6 +370,16 @@ func mesa() -> void:
 	partida.vibrar(60, 0.7)
 	await _seg(0.7)
 	dm.model.otra_vez("agacha", 0.35, dm.model.dura("agacha") / 6.0)
+	# se le ve bajar: primero las rodillas, la mano… y la cara. El farol del cinto se la alumbra desde abajo
+	create_tween().tween_property(h, "rendija_k", 0.66, 2.2).set_trans(Tween.TRANS_SINE)
+	var li := OmniLight3D.new()
+	li.light_color = Color(1.0, 0.62, 0.32)
+	li.omni_range = 2.6
+	li.light_energy = 0.0
+	add_child(li)
+	li.global_position = (e["pos"] as Vector3) + fu * 0.85 + Vector3(0, 0.16, 0)
+	create_tween().tween_property(li, "light_energy", 0.9, 1.6)
+	create_tween().tween_method(func(k: float): pl.set_look(lerp_angle(pl.rotation.y, atan2(-fu.x, -fu.z), k * 0.12), lerpf(pl.head.rotation.x, 0.12, k * 0.12)), 0.0, 1.0, 1.8)
 	ZarekSonido.en(juego, "crujido", dm.global_position, 4.0, 14.0, 0.7)
 	await _seg(1.7)
 	var oye := false
@@ -377,7 +387,11 @@ func mesa() -> void:
 	ZarekSonido.en(juego, "damian_resp", e["pos"] + fu * 0.8 + Vector3(0, 0.35, 0), 12.0, 14.0, 0.75)
 	_susto(1.5)
 	pl.shake(0.7)
-	while u < 2.4:
+	var ti := create_tween()
+	ti.tween_interval(3.0)
+	ti.tween_property(li, "light_energy", 0.0, 0.8)
+	ti.tween_callback(li.queue_free)
+	while u < 2.6:
 		await get_tree().process_frame
 		u += get_process_delta_time()
 		if u > 1.0 and not partida.conteniendo:
@@ -431,16 +445,26 @@ func escalera() -> void:
 	var cam: Camera3D = pl.camera
 	var tr: Dictionary = dm.tramo(0)
 	var s := -1.0
+	var s2 := -1.0
 	var esp: PhysicsDirectSpaceState3D = juego.get_world_3d().direct_space_state
 	for k in 24:            # lo más arriba de la escalera que se vea entero desde donde está Evan
 		var sk := float(tr["l"]) * lerpf(0.55, 0.12, k / 23.0)
 		var libre := true
 		for al: float in [0.4, 0.8, 1.2, 1.5, 1.75]:
-			if not esp.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, dm.punto(0, sk) + Vector3(0, al, 0), GwOido.CAPA)).is_empty():
+			var ry := PhysicsRayQueryParameters3D.create(cam.global_position, dm.punto(0, sk) + Vector3(0, al, 0), GwOido.CAPA)
+			ry.exclude = [pl.get_rid(), dm.get_rid()]
+			if not esp.intersect_ray(ry).is_empty():
 				libre = false
-		if libre:
+		# que no le tape la lámpara del poste de abajo
+		var q0 := dm.punto(0, sk)
+		var li := Geometry2D.get_closest_point_to_segment(GwEscaleras.EP_POSTE0, Vector2(cam.global_position.x, cam.global_position.z), Vector2(q0.x, q0.z)).distance_to(GwEscaleras.EP_POSTE0)
+		if libre and li > 0.55:
 			s = sk
 			break
+		if libre and s2 < 0.0:
+			s2 = sk
+	if s < 0.0:
+		s = s2
 	if s < 0.0:
 		return
 	s = maxf(0.6, s - 1.3)      # con margen: que no le tape el canto del piso al moverse un poco
@@ -463,6 +487,7 @@ func escalera() -> void:
 	dm.model.otra_vez("quieto", 0.0)
 	dm.model.mira.mira(cam.global_position)
 	juego.ambiente.callar(14.0)
+	partida.mision.oculta = true
 	await _seg(1.8)
 	var u := 0.0
 	var t_cruje := 0.0
@@ -477,11 +502,16 @@ func escalera() -> void:
 			ZarekSonido.en(juego, "gw_crujido_casa", p + Vector3(0, 0.2, 0), 10.0, 40.0, 0.7)
 			ZarekSonido.en(juego, "paso_madera", p, 8.0, 40.0, 0.66)
 			partida.vibrar(40, 0.5)
-		if partida.foto._visible_en_camara(p + Vector3(0, 1.5, 0), 40.0):
+		if partida.foto._visible_en_camara(p + Vector3(0, 1.5, 0), 40.0) and (-cam.global_basis.z).dot((p + Vector3(0, 1.3, 0) - cam.global_position).normalized()) > 0.82:
 			visto = true
 			break
 	if visto:
-		await _seg(0.3)
+		juego.aviso(" ")
+		# la vista se le va hacia él; el dedo manda
+		create_tween().tween_method(func(_k: float):
+			var q := dm.global_position + Vector3(0, 1.35, 0) - cam.global_position
+			pl.set_look(lerp_angle(pl.rotation.y, atan2(-q.x, -q.z), 0.07), lerp_angle(pl.head.rotation.x, asin(clampf(q.normalized().y, -1.0, 1.0)), 0.07)), 0.0, 1.0, 3.0)
+		await _seg(0.45)
 		juego._t_rayo = 0.0
 		var l := OmniLight3D.new()
 		l.light_color = Color(0.74, 0.84, 1.0)
@@ -499,7 +529,7 @@ func escalera() -> void:
 		_susto(1.8)
 		pl.shake(1.2)
 		partida.vibrar(420, 1.0)
-		create_tween().tween_property(pl, "base_fov", GwCuerpo.FOV * 0.68, 0.5).set_trans(Tween.TRANS_SINE)
+		create_tween().tween_property(pl, "base_fov", GwCuerpo.FOV * 0.45, 0.55).set_trans(Tween.TRANS_SINE)
 		await _seg(2.1)
 		dm.model.mira.mira(cam.global_position)
 		await _seg(0.9)
@@ -526,6 +556,7 @@ func escalera() -> void:
 	dm._poner(GwDamian.S.VUELVE)
 	dm.manda(_arriba(dm), 45.0)
 	guion = false
+	partida.mision.oculta = false
 	if visto:
 		juego.aviso("Me ha visto. Me ha mirado… y se ha ido. ¿Por qué no ha bajado?")
 

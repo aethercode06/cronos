@@ -425,6 +425,30 @@ var _mat_soga: StandardMaterial3D
 var _via: Array = []
 var _iv := 0
 
+## Sobre el negro, antes de ver nada: quién eres y qué quieres. Dos frases; tocando la pantalla se pasan.
+const INICIO := 8.6
+const PROLOGO := ["Cinco amigos.  Una casa en el bosque.  Una cena.", "Despiertas solo, a oscuras.\nEncuentra a tu hermana Inés y salid vivos de aquí."]
+var _pro: Label
+func _texto_inicio() -> void:
+	if _pro == null and t < INICIO:
+		_pro = partida._etiqueta(40, Color(0.93, 0.88, 0.78))
+		_pro.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_pro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_pro.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		partida.capa.add_child(_pro)
+	if _pro == null:
+		return
+	if Input.is_action_just_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and t > 1.0 and fmod(t, INICIO / 2.0) > 0.8:
+		t = INICIO / 2.0 + 0.01 if t < INICIO / 2.0 else INICIO
+	if t >= INICIO:
+		_pro.queue_free()
+		_pro = null
+		return
+	var i := 0 if t < INICIO / 2.0 else 1
+	var u := t - i * INICIO / 2.0
+	_pro.text = PROLOGO[i]
+	_pro.modulate.a = clampf(u / 0.7, 0.0, 1.0) * clampf((INICIO / 2.0 - u) / 0.6, 0.0, 1.0)
+
 func _escena_tick(delta: float) -> void:
 	var dm: GwDamian = juego.damian
 	# la vista se va sola detrás de él, despacio; el dedo manda
@@ -438,11 +462,12 @@ func _escena_tick(delta: float) -> void:
 				ZarekSonido.en(juego, "latido", juego.player.camera.global_position, -6.0, 6.0)
 				_via = [Vector3(-0.5, 0.82, 2.0), Vector3(-0.75, 0.82, -1.2), Vector3(-0.9, 0.82, -2.75)]
 				_iv = 0
-			partida._negro.color.a = clampf(1.0 - (t - 2.6) / 3.2, 0.0, 1.0)
-			if t > 5.0 and not hechos.has("d1"):
+			_texto_inicio()
+			partida._negro.color.a = clampf(1.0 - (t - INICIO + 0.4) / 3.2, 0.0, 1.0)
+			if t > INICIO + 2.0 and not hechos.has("d1"):
 				hechos["d1"] = true
 				juego.aviso("La cabeza me da vueltas. Estoy… dentro de un armario.")
-			if t > 3.0 and _anda_escena(delta, 0.72):
+			if t > INICIO and _anda_escena(delta, 0.72):
 				_sub = 1
 				_t2 = 0.0
 				dm.model.haz("escucha", 0.4) if dm.model.anim.has_animation("escucha") else dm._animar("idle")
