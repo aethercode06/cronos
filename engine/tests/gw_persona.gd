@@ -77,6 +77,7 @@ func _process(delta: float) -> void:
 		return
 	var dm: GwDamian = gw.damian
 	gw.madre.libre_en_prueba = true
+	pa.aguanta.auto = 1.0          # sujeta la puerta como haría cualquiera
 	if gw.madre.has_meta("foto"):
 		gw.madre.remove_meta("foto")
 	if dm.has_meta("no_ve"):
