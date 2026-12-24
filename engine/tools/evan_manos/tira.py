@@ -11,7 +11,7 @@ for k, R, t in obs:
 def mano(l, f): h = e.b(l+'Hand'); T = np.eye(4); T[:3, :3] = G0[f, h]; T[:3, 3] = X0[f, h]+(e.hombro[l][min(f, len(e.hombro[l])-1)]); return T
 im = []; mano_ob = {}
 for q in ev:      # lo que coge a mitad: fijo a la mano desde ese momento (con el agarre de ese objeto)
-    if q[2] != 'suelta' and (q[2][6:], q[1]) not in mano_ob: k = q[2][6:]; mano_ob[k, q[1]] = (ag.pieza(k, bpy) or ag.provisional(k, bpy), q[1], (lambda RT: (lambda T: (T.__setitem__((slice(0, 3), slice(0, 3)), RT[0]), T.__setitem__((slice(0, 3), 3), RT[1]), T)[2])(np.eye(4)))(e.objeto_en_mano(AG[k], q[1])))
+    if q[2] not in ('suelta', 'lleva:') and (q[2][6:], q[1]) not in mano_ob: k = q[2][6:]; mano_ob[k, q[1]] = (ag.pieza(k, bpy) or ag.provisional(k, bpy), q[1], (lambda RT: (lambda T: (T.__setitem__((slice(0, 3), slice(0, 3)), RT[0]), T.__setitem__((slice(0, 3), 3), RT[1]), T)[2])(np.eye(4)))(e.objeto_en_mano(AG[k], q[1])))
 def reposo_mano(l): h = e.b(l+'Hand'); T = np.eye(4); T[:3, 3] = e.H[h]; T[:3, :3] = e.R0[h]; return T
 for f in fs:
     e.al_blender(L, f % n)

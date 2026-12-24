@@ -235,7 +235,19 @@ def todas(e, AG):
         a = manoz('Right', (.215, .000, -.30), (-.10, .80, .55), (.30, -.45, .84), (.05, .92, -.38)); b = manoz('Right', (.095, .015, -.50), (-.12, .62, -.78), (.12, .76, .62), (-.22, .50, -.84)); c = manoz('Right', (.030, -.115, -.50), (-.35, -.55, -.76), (.10, .82, -.56), (-.32, .26, -.91))
         camino(e, L, 'Right', [(0, FU, x), (.18, corre_(a, (.01, -.09, -.06)), x), (.32, a, x), (.46, b, x), (.52, corre_(b, (-.015, -.015, -.03)), xb), (.68, c, xb), (1.15, FU, fl), (1.2, FU, fl)], n)
         return L, [], dict(manos=['Right'], eventos=[[.46, '', 'sale']])
-    T_ = dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta, m_puno=m_puno, m_tira=m_tira, m_palma=m_palma, m_pinza=m_pinza, m_sierra=m_sierra, m_ciz=m_ciz, venda=venda, come=come, bebe=bebe, lanza=lanza)
+    def protege():      # la izquierda hecha cuenco detrás de la llama de la cerilla: la tapa del aire (y de lo que hay delante)
+        n = 120; L = e.reposo(n); q = [onda(n, [(1, .6), (2, .4), (5, .2), (9, .12), (17, .06)], k) for k in (91, 92, 93)]; r = .5-.5*np.cos(TAU*np.arange(n)/n)
+        cu = ang(dict(Index=(18, 13, 22, 13), Middle=(20, 3, 24, 15), Ring=(23, -10, 26, 15), Pinky=(26, -23, 27, 16), Thumb=(6, 2, 6, 14, 16)))
+        mueve(e, L, 'Left', manoz('Left', (-.038, -.086, -.488), (-.84, .42, -.34), (.40, .10, -.91), (-.52, .42, -.74)), n, d=(.0012*q[0], .005*r+.001*q[1], -.0015*r), g=(.6*r+.4*q[1], .4*q[0], .4*q[2]), muñeca=(.6*q[2], .5*q[1], .6*q[0]))
+        xx = np.tile(cu, (n, 1))+.9*np.stack([np.roll(q[0], j*3) for j in range(len(cu))], 1); e.dedos(L, 'Left', xx); return L, [], dict(lazo=1, manos=['Left'], lleva={'Left': ''})
+    def sujeta():       # los dos puños en una barra tumbada (la de colgar corbatas, por dentro de la puerta del armario), tirando hacia el pecho
+        n = 90; L = e.reposo(n); x = AG['soga'].x
+        for l, s_ in (('Left', -1.), ('Right', 1.)):
+            q = [onda(n, [(1, .5), (2, .4), (7, .35), (13, .25)], 95+j+(4 if s_ > 0 else 0)) for j in range(4)]
+            b = con('soga', (.085*s_, -.105, -.43), (-s_, .02, .0), lado=l, f=(.28, .50, -.82), dorso=(-.1, .95, .3), tope=58)
+            mueve(e, L, l, b, n, d=(.0007*q[0], .0009*q[1], .0009*q[2]), g=(.5*q[3], .3*q[0], .3*q[1]), muñeca=(.6*q[2], .4*q[0], .5*q[3])); e.dedos(L, l, np.tile(x, (n, 1))*(1.02+.02*q[2])[:, None])
+        return L, [], dict(lazo=1, manos=['Left', 'Right'])
+    T_ = dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta, m_puno=m_puno, m_tira=m_tira, m_palma=m_palma, m_pinza=m_pinza, m_sierra=m_sierra, m_ciz=m_ciz, venda=venda, come=come, bebe=bebe, lanza=lanza, protege=protege, sujeta=sujeta)
     def con_nombre(k, f):
         def g():
             AHORA[0] = k; q = f(); AHORA[0] = None; return q

@@ -209,6 +209,8 @@ func _dar(cosa: String) -> void:
 # ------------------------------------------------------------------------------------------------- buscar / usar
 func buscar(cam: Camera3D) -> Dictionary:
 	if not escondido.is_empty():
+		if juego.get("partida") != null and juego.partida.aguanta.activo:
+			return {}
 		if juego.get("partida") != null and juego.partida.relato.activa:
 			var r: Variant = juego.partida.relato.en_escondite()
 			if r != null:

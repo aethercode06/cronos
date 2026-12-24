@@ -1502,6 +1502,9 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 	if not escondido:
 		_poner(S.PERSIGUE if le_ve else S.VUELVE)
 		return
+	if partida.aguanta.activo:       # tirando de la puerta: lo lleva GwAguanta
+		velocity = Vector3.ZERO
+		return
 	var e: Dictionary = juego.historia.escondido
 	var p: Vector3 = e["pos"]
 	var lejos := Vector2(p.x - global_position.x, p.z - global_position.z).length()
@@ -1528,16 +1531,37 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 	# le deja un instante para reaccionar; después, cualquier aliento le delata
 	if antes < 2.9 and not partida.conteniendo:
 		_t_revisa = 0.0
-		_sacar()
+		if not _tira_de_la_puerta(true):
+			_sacar()
 		return
 	if _t_revisa <= 0.0:
 		var n := int(partida.usos.get("%s|%.0f" % [e["t"], p.x], 0))
 		_t_revisa = 0.0
 		if n >= (7 if partida.dif <= 1 else 4):
 			_sacar()     # este ya se lo sabe
+		elif _tira_de_la_puerta(false):
+			pass
 		else:
 			ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.6, 0), -2.0, 16.0, 0.9)
 			_poner(S.VUELVE)
+
+## Antes de abrir el armario, tira: si Evan la sujeta por dentro (GwAguanta), cree que está atrancado. oido = le ha oído respirar.
+var _tirones := 0
+func _tira_de_la_puerta(oido: bool) -> bool:
+	if String(juego.historia.escondido.get("tipo", "")) != "armario" or vio_esconderse or prisa > 1.0 or partida.prueba and not has_meta("tira"):
+		return false
+	var prob: float = [1.0, 0.9, 0.65, 0.45][partida.dif] if oido else ([0.25, 0.32, 0.4, 0.5][partida.dif] if _tirones > 0 else 0.7)
+	if _rng.randf() > prob and not has_meta("tira"):
+		return false
+	_tirones += 1
+	partida.consejo("puerta", "Está tirando de la puerta. Mantén el dedo puesto para sujetarla hasta que se canse; entre tirones puedes aflojar. Si te ha visto entrar, no servirá.")
+	partida.aguanta.empieza()
+	return true
+
+func se_cansa_de_tirar() -> void:
+	_t_revisa = 0.0
+	_cur = ""
+	_poner(S.VUELVE)
 
 func _planta_de(y: float) -> String:
 	if y < -5.0:

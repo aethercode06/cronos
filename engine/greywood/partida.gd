@@ -65,6 +65,14 @@ var _seguro := {}
 var _t_seguro := 0.0
 var _velas: Array = []       # {p, n, luz}
 var _t_cerilla := 0.0
+var protege := false          # la otra mano delante de la llama
+var viento_llama := 0.0       # lo que la tumba el aire (0-1)
+var _cer_suelta := false      # ya ha soltado el botón con el que la encendió
+var _t_soplo := 3.0
+var _soplo := -1.0
+var _sin_mano := 0.0
+var _corre_llama := 0.0
+var con_la_mano := false      # las pruebas ponen la mano sin pulsar nada
 var _cerilla: Node3D
 var _db := 0.0
 var armas: GwArmas
@@ -76,6 +84,7 @@ var refugio: GwRefugio
 var bombillas := 6            # las fotos que quedan en el cartucho
 var _t_bombilla := 0.0
 var bloqueos: GwBloqueos
+var aguanta: GwAguanta
 var acertijos: GwAcertijos
 var diario: GwDiario
 
@@ -140,6 +149,10 @@ func construir(j: Node3D) -> void:
 	bloqueos.name = "Bloqueos"
 	juego.add_child(bloqueos)
 	bloqueos.construir(juego, self)
+	aguanta = GwAguanta.new()
+	aguanta.name = "Aguanta"
+	add_child(aguanta)
+	aguanta.construir(juego, self)
 	juego.bloqueos = bloqueos
 	acertijos = GwAcertijos.new()
 	add_child(acertijos)
@@ -792,8 +805,9 @@ func _ella_tick(delta: float) -> void:
 			var p := pl.global_position
 			_seguro = {"p": [p.x, p.y, p.z], "yaw": pl.rotation.y}
 	# la cerilla
+	_llama_tick(delta)
 	if _t_cerilla > 0.0:
-		_t_cerilla -= delta
+		_t_cerilla -= delta * (0.6 if protege else 1.0)
 		if _cerilla:
 			var f := clampf(_t_cerilla * 2.0, 0.0, 1.0)
 			var l: OmniLight3D = _cerilla.get_node("luz")
@@ -806,6 +820,7 @@ func _ella_tick(delta: float) -> void:
 			vibrar(30, 0.3)
 	var puede: bool = int(inventos.llevo["cerillas"]) > 0 and _t_cerilla <= 0.0 and not preso and juego.historia.escondido.is_empty() and (_cerca > 0.3 or not juego.flash.visible)
 	juego.touch.set_visible_button("cerilla", puede and not explorar)
+	juego.touch.set_visible_button("proteger", _t_cerilla > 0.0 and not explorar)
 	juego.touch.set_label("cerilla", "CERILLA %d" % int(inventos.llevo["cerillas"]))
 	if puede and Input.is_action_just_pressed("cerilla"):
 		encender_cerilla()
@@ -823,9 +838,63 @@ func _ella_tick(delta: float) -> void:
 			elif dd < 7.5 and dm.estado != GwDamian.S.INVESTIGA and dm._ve_punto(dm._ojos(), (v["p"] as Vector3) + Vector3(0, 0.4, 0)):
 				dm.oir(v["p"], 8.0)
 
+## La llama en la mano: el aire viene a rachas (fuera, más; con ella cerca, sin que haya aire). Primero se tumba y se oye, y es el
+## aviso; si la otra mano no está delante, se apaga. Corriendo dura lo que tarda en apagarla la carrera.
+func _llama_tick(delta: float) -> void:
+	if _t_cerilla <= 0.0:
+		protege = false
+		viento_llama = move_toward(viento_llama, 0.0, delta * 3.0)
+		return
+	if not Input.is_action_pressed("proteger"):
+		_cer_suelta = true
+	var pl: AetherPlayerFP = juego.player
+	var libre: bool = juego.evan == null or not juego.evan.mano.ev.gesto.has("Left") and not juego.evan.mano.gesticula
+	protege = (_cer_suelta and Input.is_action_pressed("proteger") or con_la_mano) and libre and not preso and juego.historia.escondido.is_empty()
+	var meta := 0.0
+	if _soplo < 0.0:
+		_t_soplo -= delta
+		if _t_soplo <= 0.0:
+			_soplo = 0.0
+			_sin_mano = 0.0
+			if _cerca > 0.55:
+				ZarekSonido.en(juego, "aliento", pl.camera.global_position - pl.camera.global_basis.z * 0.7, -2.0, 6.0, 0.8)
+			else:
+				ZarekSonido.en(juego, "gw_racha", pl.camera.global_position + pl.camera.global_basis.x * 1.2, -13.0, 9.0, 1.25)
+	else:
+		_soplo += delta
+		meta = smoothstep(0.0, 0.7, _soplo) * (1.0 - smoothstep(1.35, 1.8, _soplo))
+		if _soplo > 0.75 and _soplo < 1.4 and not protege:
+			_sin_mano += delta
+			if _sin_mano > 0.2:
+				_apaga_llama()
+				return
+		if _soplo > 1.8:
+			_soplo = -1.0
+			_t_soplo = _rng.randf_range(2.6, 4.6) * float([1.5, 1.15, 0.9, 0.75][dif]) * (0.6 if _cerca > 0.55 else (0.65 if not juego._dentro else 1.0))
+	var v := Vector2(pl.velocity.x, pl.velocity.z).length()
+	_corre_llama = maxf(0.0, _corre_llama + (delta if v > 3.4 and not protege else -delta * 2.0))
+	meta = maxf(meta, _corre_llama)
+	if _corre_llama > 1.0:
+		_apaga_llama()
+		return
+	viento_llama = lerpf(viento_llama, meta * (0.3 if protege else 1.0), minf(1.0, delta * 9.0))
+
+func _apaga_llama() -> void:
+	_t_cerilla = 0.0001        # se acaba en este mismo fotograma, como si se hubiera consumido
+	_soplo = -1.0
+	_corre_llama = 0.0
+	protege = false
+	vibrar(60, 0.6)
+	ZarekSonido.en(juego, "aliento", juego.player.camera.global_position + Vector3(0, -0.2, 0), -9.0, 5.0, 1.9)
+
 func encender_cerilla() -> void:
 	inventos.llevo["cerillas"] = int(inventos.llevo["cerillas"]) - 1
-	_t_cerilla = 9.0
+	_t_cerilla = 12.0
+	_cer_suelta = false
+	_soplo = -1.0
+	_corre_llama = 0.0
+	_t_soplo = _rng.randf_range(2.4, 3.6)
+	consejo("llama", "El aire apaga la cerilla, y ella también. Cuando la llama se tumbe, mantén PROTEGER: la tapas con la mano. Así dura más, pero andas despacio y alumbra poco.")
 	if juego.evan:
 		return          # la enciende con las manos, y la llama va en la punta (GwManos)
 	ZarekSonido.en(juego, "cerilla", juego.player.camera.global_position + Vector3(0, -0.3, 0), -2.0, 8.0)
@@ -1044,6 +1113,11 @@ func aplicar(s: Dictionary) -> void:
 func _aliento_tick(delta: float) -> void:
 	var esc: bool = not juego.historia.escondido.is_empty()
 	juego.touch.set_visible_button("aliento", esc)
+	juego.touch.set_label("aliento", "SUJETAR" if aguanta.activo else "AGUANTAR")
+	if aguanta.activo:              # con las manos en la puerta ese botón la sujeta, y él ya hace bastante ruido para oírle
+		conteniendo = false
+		aire = minf(1.0, aire + delta / 5.0)
+		return
 	var quiere := esc and Input.is_action_pressed("aliento")
 	if _ahogo and not Input.is_action_pressed("aliento") and aire > 0.3:
 		_ahogo = false
@@ -1231,6 +1305,7 @@ func _process(delta: float) -> void:
 	_curar_tick(delta)
 	_ella_tick(delta)
 	relato.tick(delta)
+	aguanta.tick(delta)
 	linterna.tick(delta)
 	if juego.historia:
 		_aliento_tick(delta)
@@ -1243,6 +1318,9 @@ func _process(delta: float) -> void:
 				m = 0.8 if dif >= 2 else 0.88      # herido y sin aire no había manera de dejarle atrás: un golpe traía los otros tres
 			elif sangrando:
 				m = 0.88 if dif >= 2 else 0.94
+			if protege:
+				m *= 0.62
+				pl.run_override = false
 			pl.speed_mult = m
 	pl.stamina_max = [13.0, 10.5, 8.0, 6.5][dif]
 	pl.balanceo = 1.7 + (1.3 if sangrando or salud < 35.0 else 0.0)
@@ -1381,6 +1459,7 @@ func _velo_tick(delta: float) -> void:
 	_mat_velo.set_shader_parameter("rojo", clampf(_rojo * 0.85 + bajo * (0.75 + 0.2 * lat), 0.0, 1.0))
 	_mat_velo.set_shader_parameter("ahogo", clampf(1.0 - aire, 0.0, 1.0) if jugando else 0.0)
 	_pulso = maxf(0.0, _pulso - delta * 2.2)
+	_mat_velo.set_shader_parameter("ojos", juego.madre.ojos if juego.madre and jugando and not matando else 0.0)
 	_mat_velo.set_shader_parameter("pulso", _pulso)
 	_mat_velo.set_shader_parameter("pdir", _pulso_d)
 	_barra.queue_redraw()
@@ -1399,6 +1478,7 @@ func _ui() -> void:
 	sh.code = """shader_type canvas_item;
 uniform float rojo = 0.0;
 uniform float ahogo = 0.0;
+uniform float ojos = 0.0;
 uniform float pulso = 0.0;
 uniform vec2 pdir = vec2(0.0, 1.0);
 void fragment() {
@@ -1407,6 +1487,8 @@ void fragment() {
 	float s = sin(atan(c.y, c.x) * 7.0 + 1.3) * 0.035 + sin(atan(c.y, c.x) * 17.0) * 0.018;
 	float a = smoothstep(0.52 - 0.2 * rojo, 1.0, r + s) * rojo;
 	float b = smoothstep(0.95 - 0.75 * ahogo, 1.05 - 0.45 * ahogo, r) * ahogo;
+	// sosteniéndole la mirada, todo lo demás se va
+	b = max(b, smoothstep(0.98 - 0.68 * ojos, 1.12 - 0.42 * ojos, r + s * 0.6) * smoothstep(0.05, 0.4, ojos));
 	float lado = smoothstep(0.35, 0.95, dot(normalize(c + 0.0001), pdir)) * smoothstep(0.42, 0.95, r) * pulso;
 	COLOR = vec4(mix(vec3(0.0), vec3(0.32, 0.01, 0.01), a / max(0.001, a + b + lado)), clamp(a * 0.9 + b * 0.95 + lado * 0.85, 0.0, 0.97));
 }"""

@@ -15,6 +15,7 @@ var _copia: Node3D                   # la cosa que está cogiendo, en su sitio h
 var _acerca := {}                    # {p, alc, t, hasta}
 var _cer := 0                        # la cerilla: 0 nada, 1 en la mano, 2 apagándose
 var _t_llama := -1.0
+var _tapa := 0.0
 var _llamita: MeshInstance3D
 var _luz: OmniLight3D
 var _luz_mano: OmniLight3D
@@ -536,9 +537,20 @@ func _cerilla_tick(delta: float) -> void:
 	var pico := 1.0 + 1.6 * exp(-_t_llama * 5.0) if _t_llama >= 0.0 else 0.0      # al prender da un fogonazo y se calma
 	var tiem := 1.0 + 0.10 * sin(_t_llama * 23.0) * sin(_t_llama * 7.3) + 0.05 * sin(_t_llama * 41.0)
 	var queda := clampf(pa._t_cerilla * 1.5, 0.25, 1.0) if quiere else 1.0
-	_luz.light_energy = 1.7 * k * pico * tiem * queda
+	# la otra mano, hecha cuenco detrás de la llama
+	var tapa: bool = quiere and pa.protege and _cer == 1 and _t_llama >= 0.0
+	if tapa:
+		ev.sosten["Left"] = "protege"
+	elif ev.sosten.get("Left", "") == "protege":
+		ev.sosten.erase("Left")
+	_tapa = move_toward(_tapa, 1.0 if tapa else 0.0, delta * 4.0)
+	if pa != null:
+		var soplo: float = pa.viento_llama
+		tiem *= 1.0 - 0.45 * soplo * (0.6 + 0.4 * sin(_t * 37.0))
+	_luz.omni_range = lerpf(6.5, 4.0, _tapa)
+	_luz.light_energy = 1.7 * k * pico * tiem * queda * (1.0 - 0.35 * _tapa)
 	_luz.visible = k > 0.0
-	_luz_mano.light_energy = 0.30 * k * pico * tiem * queda
+	_luz_mano.light_energy = (0.30 + 0.16 * _tapa) * k * pico * tiem * queda
 	_luz_mano.visible = k > 0.0 and raiz.visible
 	_esc = k * (0.8 + 0.35 * pico * 0.5) * tiem * (0.45 + 0.55 * queda)
 	_llamita.visible = k > 0.0 and raiz.visible and ev._que.get("Right", "") == "cerilla"
@@ -552,7 +564,7 @@ func _pon_llama() -> void:
 	var punta: Vector3 = ev._hueco["Right"].to_global(Vector3(0.0015, -0.001, 0.031))
 	var x: Vector3 = pl.camera.global_basis.x
 	# el aire la tumba al andar; cuando ella está cerca, se inclina sin que haya aire
-	var tumba: float = pa._cerca if pa != null else 0.0
+	var tumba: float = maxf(pa._cerca * (0.35 if pa.protege else 1.0), pa.viento_llama * 1.5) if pa != null else 0.0
 	var arriba := (Vector3.UP - Vector3(pl.velocity.x, 0, pl.velocity.z) * 0.10 + x * 0.9 * tumba).normalized()
 	_llamita.global_basis = Basis(x, arriba, x.cross(arriba)).orthonormalized().scaled(Vector3.ONE * maxf(0.01, _esc))
 	_llamita.global_position = punta + arriba * 0.0150 * _esc

@@ -616,6 +616,7 @@ var _sala_ant := ""
 
 ## Lo llama greywood cada fotograma.
 func tick(delta: float, sala: String) -> void:
+	_mirada_tick(delta)
 	if has_meta("foto"):
 		return
 	if suelta:
@@ -649,6 +650,82 @@ func tick(delta: float, sala: String) -> void:
 		t_espera = _rng.randf_range(110.0, 180.0)
 	else:
 		t_espera = 6.0
+
+# ---------------------------------------------------------------- los ojos
+## Sostenerle la mirada la provoca. De cerca y de cara, lo de alrededor se oscurece y se la oye (es el aviso: hay que bajar la vista);
+## si no, se fija en ti y corre. Bajo la vista se la oye andar. No cuenta escondido, en sus momentos (la rendija, la ventana), ni en el sello.
+var ojos := 0.0               # 0-1, para la pantalla
+var mira_fijo := 0.0          # 1 mientras se la está mirando a la cara
+var _t_fija := 0.0            # segundos que sigue fija en ti
+var _t_ojos := 0.0            # descanso
+var _aviso_ojos := false
+const SOSTIENE := [2.7, 2.1, 1.6, 1.25]
+
+func cara() -> Vector3:
+	var sk: Skeleton3D = model.esqueleto
+	var b := maxi(sk.find_bone("mixamorig:Head"), sk.find_bone("mixamorig_Head"))
+	return sk.global_transform * (sk.get_bone_global_pose(b) * Vector3(0, 0.09, 0.07)) if b >= 0 else global_position + Vector3(0, 1.6, 0)
+
+func _cuenta_mirada() -> bool:
+	if not visible or model == null or partida == null or not partida.jugando or partida.preso or partida.matando or final_ or paso_lento:
+		return false
+	if mansa and not _mo.is_empty() or _t_ojos > 0.0 or not juego.historia.escondido.is_empty() or partida.relato.ocupado() or not juego.player.camera.current and not partida.camara.abierta:
+		return false
+	if partida.prueba and not has_meta("mirada"):
+		return false
+	return caza in [C.VAGA, C.AVISO, C.VIENE, C.TECHO] and (caza != C.VAGA or mansa or t_proxima <= 0.0)
+
+func _mirada_tick(delta: float) -> void:
+	_t_fija = maxf(0.0, _t_fija - delta)
+	_t_ojos = maxf(0.0, _t_ojos - delta)
+	mira_fijo = 0.0
+	var sube := -0.7
+	if _cuenta_mirada():
+		var c := get_viewport().get_camera_3d()
+		var q := cara()
+		var v := q - c.global_position
+		var l := v.length()
+		if l < 9.0 and absf(v.y) < 3.0:
+			var ang := (-c.global_basis.z).angle_to(v)
+			# más cerca, la cara ocupa más: hay que apartar más la vista
+			if ang < clampf(atan(0.2 / l) + 0.12, 0.13, 0.34) and (global_basis.z.dot(-v / l) > 0.3 or caza == C.TECHO) and _libre(c.global_position, q):
+				mira_fijo = 1.0
+				sube = lerpf(1.25, 0.75, l / 9.0) / float(SOSTIENE[partida.dif])
+	ojos = clampf(ojos + sube * delta, 0.0, 1.0)
+	juego.player.base_fov = GwCuerpo.FOV - 9.0 * smoothstep(0.1, 1.0, ojos) if ojos > 0.001 and not partida.camara.abierta else juego.player.base_fov
+	if ojos > 0.0 and ojos < 0.02 and not partida.camara.abierta:
+		juego.player.base_fov = GwCuerpo.FOV
+	if ojos > 0.22 and not _aviso_ojos:
+		_aviso_ojos = true
+		model.gesto("ojos_abiertos", 6)
+		ZarekSonido.en(self, "gw_tension" if ZarekSonido.hay("gw_tension") else "aliento", cara(), 0.0, 20.0, 0.9)
+		partida.vibrar(120, 0.5)
+		partida.consejo("ojos", "No la mires a los ojos. Baja la vista y guíate por sus pasos: si le sostienes la mirada, corre hacia ti.")
+	elif ojos < 0.05:
+		_aviso_ojos = false
+	if ojos >= 1.0:
+		ojos = 0.35
+		_se_fija()
+
+func _se_fija() -> void:
+	_t_ojos = 9.0
+	if juego.evan:
+		juego.evan.asustar(1.4)
+	partida.vibrar(300, 1.0)
+	model.gesto("grito", 14)
+	ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), 6.0, 32.0, 1.3)
+	# encerrada en su cuarto no puede ir: de eso se encarga la campanilla (abel.gd)
+	if mansa or juego.damian and juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]:
+		return
+	_t_fija = [3.0, 4.0, 5.5, 7.0][partida.dif]
+	if caza == C.TECHO:
+		return
+	if caza != C.VIENE:
+		cazas += 1
+		_poner(C.VIENE)
+	_corre = true
+	_t_corre = 0.0
+	_t_arranca = -1.0
 
 func _aparicion_tick(delta: float, sala: String) -> void:
 	t += delta
@@ -1213,6 +1290,9 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 func _ritmo(delta: float, vel: float, lejos: float, ve: bool, dif: float) -> float:
 	var pl: AetherPlayerFP = juego.player
 	var jv := Vector2(pl.velocity.x, pl.velocity.z).length()
+	if _t_fija > 0.0:                # le has sostenido la mirada
+		_corre = true
+		return (3.35 + (vel / maxf(0.1, dif) - 2.15) * 0.8) * dif
 	if _t_arranca >= 0.0:
 		_t_arranca -= delta
 		if _t_arranca < 0.0:

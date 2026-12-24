@@ -352,7 +352,7 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 		var atras := cam.global_basis * Vector3(-0.08, -0.62, 0.72) * _recoge
 		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * atras
 	# apagada, se la guarda: el brazo baja y la linterna se queda en el bolsillo hasta que la vuelve a encender
-	_guarda = move_toward(_guarda, 1.0 if guardada and not gesto.has("Left") and ancla == null else 0.0, delta * 3.2)
+	_guarda = move_toward(_guarda, 1.0 if guardada and not gesto.has("Left") and not sosten.has("Left") and ancla == null else 0.0, delta * 3.2)
 	if _guarda > 0.001:
 		var gk := smoothstep(0.0, 1.0, _guarda)
 		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * (cam.global_basis * Vector3(-0.06, -0.44, 0.10)) * gk
