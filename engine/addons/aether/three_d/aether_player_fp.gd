@@ -50,6 +50,7 @@ var base_fov := 72.0
 var balanceo := 1.0
 ## Multiplicador de sensibilidad elegido por el jugador (opciones).
 var sens_mult := 1.0
+var invertir_y := false
 ## Tuerce el rumbo al andar (radianes): el cuerpo no va a donde se le manda.
 var input_giro := 0.0
 ## Adrenalina (segundos): al verte el enemigo corres más y sin cansarte un momento.
@@ -99,7 +100,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if frozen:
 		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_turn(e.relative * mouse_sens)
+		_turn(e.relative * mouse_sens * Vector2(1.0, -1.0 if invertir_y else 1.0))
 
 func _turn(d: Vector2) -> void:
 	_yaw -= d.x
@@ -178,7 +179,7 @@ func _physics_process(delta: float) -> void:
 	var acel := 1.0 + clampf(ld.length() / maxf(delta, 0.001) / 2600.0, 0.0, 0.8)
 	_look_suave = _look_suave.lerp(ld * acel, minf(1.0, delta * 30.0)) if ld != Vector2.ZERO else _look_suave * maxf(0.0, 1.0 - delta * 25.0)
 	if _look_suave.length() > 0.01 and not frozen:
-		_turn(_look_suave * touch_sens * sens_mult)
+		_turn(_look_suave * touch_sens * sens_mult * Vector2(1.0, -1.0 if invertir_y else 1.0))
 	var inp := move_override
 	if inp == Vector2.ZERO:
 		inp = Vector2(Input.get_axis("left", "right"), Input.get_axis("up", "down"))

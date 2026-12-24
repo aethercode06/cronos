@@ -4,7 +4,7 @@ extends Node3D
 ## Se hace con tools/damian_gw (hacer.sh). Mira a +Z.
 
 const RUTA := "res://greywood/damian/"
-const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo"]
+const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "sirve", "afila", "abrazado"]
 ## Metros por segundo al natural de las que avanzan (los imprime animar.py)
 const PASO := {"anda": 0.98, "corre": 3.23, "cojo": 0.417, "sierra_anda": 0.98, "sierra_corre": 3.23}
 ## Escaleras: metros por segundo en horizontal y en vertical (peldaños de 28 × 18 cm) y, al empezar el ciclo, dónde está el canto del peldaño
@@ -76,6 +76,9 @@ func _ready() -> void:
 	_mano = BoneAttachment3D.new()
 	esqueleto.add_child(_mano)
 	_mano.bone_name = "arma_Right"
+	_izq = BoneAttachment3D.new()
+	esqueleto.add_child(_izq)
+	_izq.bone_name = "arma_Left"
 	_fisica()
 
 ## Le pone en la mano «hacha», «machete» o «motosierra» ("" = las manos vacías).
@@ -90,6 +93,80 @@ func toma(n: String) -> void:
 		return
 	_nodo_arma = (load(RUTA + "arma_%s.glb" % n) as PackedScene).instantiate()
 	_mano.add_child(_nodo_arma)
+
+## Algo en la mano izquierda (la radio, un plato, la piedra de afilar). llano = siempre derecho, como quien lleva un plato.
+var _izq: BoneAttachment3D
+var _cosa: Node3D
+var _llano := false
+func lleva(ruta: String, tam := 0.2, llano := false, desp := Vector3.ZERO) -> void:
+	suelta_izq()
+	if ruta == "":
+		return
+	_cosa = Node3D.new()
+	var n: Node3D = (load("res://" + ruta + ".glb") as PackedScene).instantiate()
+	_cosa.add_child(n)
+	_izq.add_child(_cosa)
+	var c := GwPuertas._caja(n)
+	n.scale = Vector3.ONE * (tam / maxf(0.001, maxf(c.size.x, maxf(c.size.y, c.size.z))))
+	n.position = -c.get_center() * n.scale.x + desp
+	_llano = llano
+	_cosa.top_level = llano
+
+func suelta_izq() -> Node3D:
+	var c := _cosa
+	_cosa = null
+	_llano = false
+	if c and is_instance_valid(c):
+		c.queue_free()
+	return null
+
+## La máscara fuera: lo que queda es su cara (forma «cara» y piel de debajo) y la máscara, aparte, en la mano izquierda.
+var mascara: Node3D
+func quitar_mascara() -> void:
+	if mascara:
+		return
+	for m: MeshInstance3D in esqueleto.find_children("*", "MeshInstance3D", true, false):
+		var b := m.find_blend_shape_by_name("cara")
+		if b < 0:
+			continue
+		m.set_blend_shape_value(b, 1.0)
+		for i in m.mesh.get_surface_count():
+			if str(m.mesh.surface_get_material(i).resource_name) == "damian_piel":
+				var mt: StandardMaterial3D = _material("damian_piel")
+				mt.albedo_texture = load(RUTA + "cabeza_cara.webp")
+				mt.normal_texture = load(RUTA + "cabeza_cara_n.webp")
+				mt.albedo_color = Color(0.72, 0.72, 0.72)
+				m.set_surface_override_material(i, mt)
+	mascara = (load(RUTA + "mascara.glb") as PackedScene).instantiate()
+	for m: MeshInstance3D in mascara.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var nm := str(m.mesh.surface_get_material(i).resource_name)
+			if nm == "mascara_reves":
+				var r := StandardMaterial3D.new()
+				r.albedo_color = Color(0.13, 0.085, 0.06)
+				r.roughness = 0.9
+				r.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.set_surface_override_material(i, r)
+			else:
+				m.set_surface_override_material(i, _material(nm))
+	# estaba en la cara (tools/damian_gw/cara_viva.py: centro en z 1,752 y 0,118 por delante): desde ahí se la lleva la mano
+	_izq.add_child(mascara)
+	var hb := _hueso("mixamorig:Head")
+	var en_cabeza := esqueleto.get_bone_global_rest(hb).affine_inverse() * Transform3D(Basis(), Vector3(0, 1.752, 0.118))
+	mascara.global_transform = esqueleto.global_transform * esqueleto.get_bone_global_pose(hb) * en_cabeza
+
+## La deja caer donde esté.
+func suelta_mascara(suelo: float) -> void:
+	if mascara == null or mascara.get_parent() != _izq:
+		return
+	var g := mascara.global_transform
+	_izq.remove_child(mascara)
+	get_tree().current_scene.add_child(mascara)
+	mascara.global_transform = g
+	var fin := Transform3D(Basis(Vector3.UP, rotation.y + 0.7) * Basis(Vector3.RIGHT, -1.45), Vector3(g.origin.x, suelo + 0.045, g.origin.z))
+	var tw := mascara.create_tween()
+	tw.tween_property(mascara, "global_position:y", fin.origin.y, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(mascara, "global_basis", fin.basis.scaled_local(g.basis.get_scale()), 0.42)
 
 ## Pone una animación; con la motosierra cambia sola a la de dos manos. v = metros por segundo a los que se mueve.
 func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
@@ -218,6 +295,8 @@ func _esfera(h: String, r: float, p: Vector3) -> void:
 
 func _process(d: float) -> void:
 	mezcla_.pasa(d)
+	if _llano and is_instance_valid(_cosa):
+		_cosa.global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), _izq.global_position + Vector3(0, 0.035, 0))
 	muelles.external_force = viento
 
 ## Dónde tiene una mano («Left» o «Right»), en el mundo.

@@ -1444,7 +1444,7 @@ func aplicar(s: Dictionary) -> void:
 		(c["nodo"] as Node3D).queue_free()
 	cosas.clear()
 	dibujos.clear()
-	partida.armas._usados.clear()
+	partida.armas._usados = partida.acertijos.fusibles.map(func(f): return f["p"]) if partida.acertijos else []
 	for q in s.get("quedan", []):
 		if PIEZAS.has(q[0]) and not _repartir(String(q[0]), String(q[1])):
 			_repartir(String(q[0]), "Lavadero")

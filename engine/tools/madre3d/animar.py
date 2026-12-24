@@ -441,12 +441,22 @@ def vacia():
         c.mano(l, V([0, -.1, -1.])*(1-K)+V([z*.75, .45, -.35])*K, V([-z*.55, .8, 0])*(1-K)+V([-z*.1, -.95, .3])*K, giro=(-90, 90)); garra(c, l, .28*(1-k)+.02*k+np.abs(tb)*.07, 7+k*12, .02, 5)
         a = sua((t-3.22)/.2); pu = np.degrees(k*.30); q = pil([np.full(n, PIE[l][0]), PIE[l][1]+(.03 if l == 'Left' else -.04)+0*t, ZP+k*.055]); c.ik(l, 'pie', q, 1., polo=[z*.25, -1., 0], orienta=rot([1, 0, 0], np.radians(k*24))@p.R0[p.b(l+'Foot')])
     return c
+def _abrazada(c, k, r):
+    """Damian la rodea (está a 40 cm, de cara): una mano en su nuca, otra en su espalda, y la cabeza sobre él"""
+    n = len(c); K = k[:, None]; c.h[:, 1] += -k*.03; c.h[:, 2] -= k*.006; c.gira('Hips', 'x', k*3); c.gira('Spine', 'x', 1+k*3); c.gira('Spine1', 'x', 3+k*3+r*.7); c.gira('Spine2', 'x', 4+k*2+r*.9); c.gira('Spine1', 'y', k*5)
+    for s in SG: c.gira(s+'Shoulder', 'z', -SG[s]*(4+k*7)); c.gira(s+'Shoulder', 'y', -SG[s]*k*(9 if s == 'Right' else 2))
+    cabeza(c, 14+k*10+r*.6, 5+k*13, 5-k*24, .95); q0 = V([0, -.235, 1.0]); ca = pil([0*r, -r*.003, r*.003])
+    for l, o, q, d, pa, po in (('Right', (-.055, 0, 0), (-.135, -.165, 1.485), (.50, -.72, -.42), (.12, .50, -.86), (-1., -.1, -.15)), ('Left', (.055, -.035, .02), (.125, -.435, 1.19), (-.93, -.10, .25), (-.05, .99, .05), (1., -.1, -.5))):
+        z = SG[l]; ar = np.sin(np.clip(k, 0, 1)*np.pi)[:, None]*V([z*.20, .02, .02]); c.ik(l, 'mano', (q0+V(o))*(1-K)+V(q)*K+ar+ca, 1., polo=V([z, .25, -.6])*(1-K)+V(po)*K); d0, p0 = (V([.80, -.35, -.35]), V([0, .9, -.3])) if l == 'Right' else (V([-.80, -.3, -.4]), V([0, .9, -.25])); c.mano(l, d0*(1-K)+V(d)*K, p0*(1-K)+V(pa)*K); c.dedos(l, .30*(1-k)+.20*k+(r*.02 if l == 'Right' else 0), 1+k*4)
+    return pies(c, dx=-.02)
+def abraza(): n = 66; t = np.arange(n)/30.; return _abrazada(p.quieto(n), C(n, (0, 0.), (.45, 0.), (2.0, 1.), (2.2, 1.)), np.sin(t*TAU/3.)*C(n, (0, 0.), (1.8, 0.), (2.2, 0.)))
+def abrazada(): n = 180; t = np.arange(n)/30.; return _abrazada(p.quieto(n), np.ones(n), np.sin(t*TAU/3.))
 def presenta():
     """la de enseñar el cuerpo: quieta, sonríe y ladea la cabeza, tic, y se echa encima"""
     return quieta().une(ataca(), 6)
 REVES = ['aterriza']      # la tela se calcula desde el final (de pie, bien puesta) hacia atrás
 def del_reves(c): return Clip(p, c.L[::-1].copy(), c.h[::-1].copy())
-ANIMS = dict(quieta=quieta, anda=anda, corre=corre, gira_cabeza=gira_cabeza, techo=techo, se_tapa=se_tapa, tapada=tapada, alcanza=alcanza, ataca=ataca, arde=arde, cae=cae, calma=calma, mece=mece, viene=viene, sube=sube, techo_quieta=techo_quieta, trepa=trepa, aterriza=aterriza, atrapa=atrapa, borde_luz=borde_luz, golpe=golpe, clavada=clavada, busca=busca, asoma=asoma, baja=baja, voltea=voltea, sale=sale, quieta2=quieta2, derriba=derriba, retrocede=retrocede, vacia=vacia); LAZO = 'baja quieta2 quieta anda viene corre sube techo techo_quieta trepa tapada borde_luz clavada arde calma mece'.split(); G_ = {k: (0, 7., -4.5) for k in ('techo', 'techo_quieta', 'trepa')}; G_['baja'] = (0, 6., -6.5); SU_ = {'baja': -9.}; solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]
+ANIMS = dict(abraza=abraza, abrazada=abrazada, quieta=quieta, anda=anda, corre=corre, gira_cabeza=gira_cabeza, techo=techo, se_tapa=se_tapa, tapada=tapada, alcanza=alcanza, ataca=ataca, arde=arde, cae=cae, calma=calma, mece=mece, viene=viene, sube=sube, techo_quieta=techo_quieta, trepa=trepa, aterriza=aterriza, atrapa=atrapa, borde_luz=borde_luz, golpe=golpe, clavada=clavada, busca=busca, asoma=asoma, baja=baja, voltea=voltea, sale=sale, quieta2=quieta2, derriba=derriba, retrocede=retrocede, vacia=vacia); LAZO = 'abrazada baja quieta2 quieta anda viene corre sube techo techo_quieta trepa tapada borde_luz clavada arde calma mece'.split(); G_ = {k: (0, 7., -4.5) for k in ('techo', 'techo_quieta', 'trepa')}; G_['baja'] = (0, 6., -6.5); SU_ = {'baja': -9.}; solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]
 for a in list(bpy.data.actions): bpy.data.actions.remove(a)
 def tela_(n):
     c = ANIMS[n](); g = G_.get(n, (0, 0, -9.8))

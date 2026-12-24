@@ -15,9 +15,8 @@ const CORTO := {"Vestíbulo y escalera principal": "Vestíbulo", "Pasillo de la 
 	"Zona de contención": "Contención", "Taller de Damian": "Taller", "Acceso al sótano": "Bajada", "Baño de los padres": "Baño", "Pasillo del sótano": "Pasillo", "Escalera antigua": "Escalera", "Pasadizo oculto": "Pasadizo"}
 
 ## Los pasos, con su porqué y sus pistas, los lleva relato.gd (PASOS).
-const PARA_QUE := {"fusible de 10": "para el cuadro del sótano", "fusible de 15": "para el cuadro del sótano", "llave del archivo": "abre el cajón del archivo, tercera planta", "cámara de Abel": "guarda pruebas; el flash ciega a Damian y echa a la madre", "colgante de la madre": "lo llevaba ella: sirve de ofrenda", "llave del cobertizo": "abre el cobertizo de Damian, al este de la casa", "llave del padre": "abre su despacho, junto al salón",
-	"llave de la torre": "abre la torre, en la tercera planta", "llave del cuarto": "abre su puerta, segunda planta, pasillo este", "llave del candado": "abre el cuarto de Damian, segunda planta",
-	"llave oxidada": "abre una habitación cerrada de la tercera planta", "llave de la contención": "abre la puerta de hierro del sótano"}
+const PARA_QUE := {"fusible de 10": "para el cuadro del sótano", "fusible de 15": "para el cuadro del sótano", "cámara de Abel": "guarda pruebas; el flash ciega a Damian y echa a la madre",
+	"llave del cobertizo": "abre el cobertizo de Damian, al este de la casa", "llave de la torre": "abre la torre, en la tercera planta", "zapato de Inés": "es suyo. Se lo voy a devolver"}
 
 var juego: Node3D
 var partida: GwPartida
@@ -173,9 +172,9 @@ func mostrar(p: String) -> void:
 	fila.offset_bottom = 68
 	fila.add_theme_constant_override("separation", 8)
 	_raiz.add_child(fila)
-	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["notas", "NOTAS"], ["trampas", "TRAMPAS"], ["ellos", "ELLOS"], ["cosas", "COSAS"]]:
+	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["notas", "NOTAS"], ["trampas", "TRAMPAS"], ["fotos", "FOTOS"], ["ellos", "ELLOS"], ["cosas", "COSAS"]]:
 		var b := _pest(q[1], q[0] == p)
-		b.pressed.connect(func(): nota = ""; trampa = ""; mostrar(q[0]))
+		b.pressed.connect(func(): nota = ""; trampa = ""; foto = null; mostrar(q[0]))
 		fila.add_child(b)
 	var hueco := Control.new()
 	hueco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -200,6 +199,8 @@ func mostrar(p: String) -> void:
 			_notas()
 		"trampas":
 			_trampas()
+		"fotos":
+			_fotos()
 		"ellos":
 			_ellos()
 		"cosas":
@@ -209,7 +210,7 @@ func _pest(t: String, activa: bool, tam := 24) -> Button:
 	var b := Button.new()
 	b.text = t
 	b.add_theme_font_size_override("font_size", tam)
-	b.custom_minimum_size = Vector2(136, 54)
+	b.custom_minimum_size = Vector2(124, 54)
 	var st := StyleBoxFlat.new()
 	st.bg_color = PAPEL if activa else Color(0.2, 0.17, 0.13)
 	st.set_content_margin_all(8)
@@ -415,6 +416,66 @@ func _trampas() -> void:
 			h.add_child(l)
 	if inv.sabe.size() < GwInventos.ORDEN.size():
 		_txt(v, "Alguien probó más cosas aquí antes que tú. Quedan sus dibujos, y lo que dejaron por el suelo.", 15, Color(0.4, 0.3, 0.2))
+
+## Las fotos que ha hecho Evan (camara.gd) y las que reveló del carrete de Abel. Una se toca y se ve entera.
+var foto: Texture2D
+var foto_txt := ""
+func _fotos() -> void:
+	var v := _lista()
+	var ca: GwCamara = partida.camara
+	if foto:
+		var b := _pest("‹ TODAS", false, 17)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.pressed.connect(func(): foto = null; mostrar("fotos"))
+		v.add_child(b)
+		var g := TextureRect.new()
+		g.texture = foto
+		g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		g.custom_minimum_size = Vector2(0, maxf(300.0, _cuerpo.get_viewport_rect().size.y - 330.0))
+		g.mouse_filter = Control.MOUSE_FILTER_PASS
+		v.add_child(g)
+		_txt(v, foto_txt, 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		return
+	if not juego.historia.tiene("cámara de Abel") and ca.album.is_empty():
+		_txt(v, "Todavía no tengo con qué hacer fotos.", 19)
+		return
+	_txt(v, "Lo que podré enseñar: %d de %d. Sin fotos, nadie me va a creer." % [ca.pruebas(), GwCamara.SUJETOS.size()], 17, Color(0.4, 0.3, 0.2))
+	var l := []
+	for i in range(ca.album.size() - 1, -1, -1):
+		var f: Dictionary = ca.album[i]
+		var t := ca.textura(int(f["n"]))
+		if t:
+			l.append([t, String(f["que"]) if String(f["que"]) != "" else String(f["sala"]), String(f["que"]) != ""])
+	_rejilla(v, l)
+	if partida.relato.hechos.has("golpe"):
+		_txt(v, "Del carrete de Abel", 17, Color(0.4, 0.3, 0.2))
+		var a := []
+		for i in 6:
+			a.append([load("res://greywood/fotos/abel_%d.jpg" % (i + 1)), String(GwAbel.TEXTOS[i][0]), false])
+		_rejilla(v, a)
+
+func _rejilla(v: Control, l: Array) -> void:
+	var g := GridContainer.new()
+	g.columns = 5
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 10)
+	v.add_child(g)
+	for q in l:
+		var c := VBoxContainer.new()
+		c.custom_minimum_size = Vector2(252, 0)
+		g.add_child(c)
+		var t := TextureButton.new()
+		t.texture_normal = q[0]
+		t.ignore_texture_size = true
+		t.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(252, 212)
+		t.mouse_filter = Control.MOUSE_FILTER_PASS
+		t.pressed.connect(func(): foto = q[0]; foto_txt = String(q[1]); mostrar("fotos"))
+		c.add_child(t)
+		var x := _txt(c, String(q[1]), 12, ROJO if q[2] else TINTA)
+		x.max_lines_visible = 2
+		x.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 ## Los que estuvieron antes, el refugio y lo que sabes de Damian. Todo esto se puede seguir o no.
 func _ellos() -> void:

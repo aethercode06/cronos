@@ -103,6 +103,8 @@ var _rng := RandomNumberGenerator.new()
 
 # interfaz
 var capa: CanvasLayer
+var ajustes: GwAjustes
+var logros: GwLogros
 var menu: Control
 var _lbl_obj: Label
 var _lbl_cap: Label
@@ -117,6 +119,7 @@ var _btn_pausa: Button
 func construir(j: Node3D) -> void:
 	juego = j
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().quit_on_go_back = false      # el botón de atrás pausa
 	_rng.randomize()
 	prueba = juego.autotest
 	juego.player.sens_mult = float(Aether.save.get_value("zarek_sens", 1.0))
@@ -172,6 +175,14 @@ func construir(j: Node3D) -> void:
 	diario.name = "Diario"
 	add_child(diario)
 	diario.construir(juego, self)
+	logros = GwLogros.new()
+	logros.name = "Logros"
+	add_child(logros)
+	logros.construir(juego, self)
+	ajustes = GwAjustes.new()
+	ajustes.name = "Ajustes"
+	add_child(ajustes)
+	ajustes.construir(juego, self)
 	if prueba:
 		jugando = true
 
@@ -533,7 +544,13 @@ func soltarse() -> void:
 		juego.damian.descansar(maxf(6.0, minf(t_vuelve, 16.0)))
 	_guardar_pend = true
 
+var _t_tira := 0.0
 func _preso_tick(delta: float) -> void:
+	# «mantener pulsado» en vez de tocar deprisa (ajustes)
+	_t_tira -= delta
+	if ajustes and bool(ajustes.v["mantener"]) and _t_tira <= 0.0 and Input.is_action_pressed("usar"):
+		_t_tira = 0.2
+		tirar()
 	cuerda = maxf(0.0, cuerda - delta * 0.1)
 	t_vuelve -= delta
 	var dm = juego.damian
@@ -680,6 +697,9 @@ func final(id: String) -> void:
 	if not id in vistos and not prueba:
 		vistos.append(id)
 		Aether.save.set_value(CLAVE_FINALES, vistos)
+	logros.al_final(id)
+	if juego.musica:
+		juego.musica.pide("alba" if id in ["amanecer", "cena"] else "menu")
 	if not prueba:
 		Aether.save.set_value(CLAVE, {})     # partida terminada
 	var tw := create_tween()
@@ -844,6 +864,7 @@ func _exit_tree() -> void:
 	AudioServer.set_bus_volume_db(m, 0.0)
 
 func _al_titulo() -> void:
+	get_tree().quit_on_go_back = true
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://zarek/zarek.tscn")
 
@@ -857,10 +878,21 @@ func guardar() -> void:
 		return
 	_guardar_pend = false
 	Aether.save.set_value(CLAVE, estado_partida())
-	var tw := create_tween()
-	tw.tween_property(_lbl_guardado, "modulate:a", 0.8, 0.4)
-	tw.tween_interval(1.4)
-	tw.tween_property(_lbl_guardado, "modulate:a", 0.0, 0.8)
+	if _t_renglon < Time.get_ticks_msec():
+		renglon("Guardado", 1.4)
+
+## Un renglón pequeño a la izquierda: «Guardado», un logro.
+var _t_renglon := 0
+var _tw_renglon: Tween
+func renglon(t: String, dura := 3.2) -> void:
+	_lbl_guardado.text = t
+	_t_renglon = Time.get_ticks_msec() + int(dura * 1000.0)
+	if _tw_renglon:
+		_tw_renglon.kill()
+	_tw_renglon = create_tween()
+	_tw_renglon.tween_property(_lbl_guardado, "modulate:a", 0.8, 0.4)
+	_tw_renglon.tween_interval(dura)
+	_tw_renglon.tween_property(_lbl_guardado, "modulate:a", 0.0, 0.8)
 
 func estado_partida() -> Dictionary:
 	var h: GwHistoria = juego.historia
@@ -1492,6 +1524,25 @@ func _cerrar_menu() -> void:
 	_btn_pausa.visible = not prueba
 
 ## El menú de entrada, con la casa detrás.
+## La primera vez, antes de nada: qué clase de juego es y cómo jugarlo a gusto.
+func _aviso_primero() -> bool:
+	if prueba or bool(Aether.save.get_value("gw_aviso", false)) or OS.get_environment("GW_FOTOS") != "":
+		return false
+	_menu_nuevo("ANTES DE EMPEZAR", "GREYWOOD es un juego de terror para adultos. Hay sangre, cadáveres, canibalismo, persecuciones y sustos. También hay luces que parpadean y destellos: en AJUSTES se pueden suavizar.\n\nSe juega mejor a oscuras y con auriculares. Guarda solo.", "", 0.86)
+	_boton("ENTENDIDO", func(): Aether.save.set_value("gw_aviso", true); portada())
+	_boton("AJUSTES", func(): ajustes.abrir(func(): _cerrar_menu(); portada()))
+	return true
+
+## Si suena el teléfono o se cambia de aplicación, el juego se para solo.
+func _notification(q: int) -> void:
+	if q in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and is_inside_tree() and OS.has_feature("mobile"):
+		pausa()
+	elif q == NOTIFICATION_WM_GO_BACK_REQUEST and is_inside_tree():
+		if diario and diario.abierto:
+			diario.cerrar()
+		elif menu == null:
+			pausa()
+
 func portada() -> void:
 	jugando = false
 	var pl: AetherPlayerFP = juego.player
@@ -1515,6 +1566,8 @@ func portada() -> void:
 		juego.evan.mano.raiz.visible = false
 	var hay := not (Aether.save.get_value(CLAVE, {}) as Dictionary).is_empty()
 	var v := finales_vistos().size()
+	if _aviso_primero():
+		return
 	_menu_nuevo("GREYWOOD", "LA CENA", "" if v == 0 else ("Finales encontrados: %d de %d" % [v, FINALES.size()]), 0.16)
 	if hay:
 		var s: Dictionary = Aether.save.get_value(CLAVE, {})
@@ -1522,6 +1575,7 @@ func portada() -> void:
 		_boton("CONTINUAR", _continuar, "%s · %s" % [don, String(DIF[int(s.get("dif", 1))]["n"]).capitalize()])
 	_boton("NUEVA PARTIDA", _elegir_dif)
 	_boton("EXPLORAR LA CASA", _explorar, "Sin enemigos y con todo abierto")
+	_boton("AJUSTES", func(): ajustes.abrir(portada))
 	_boton("SALIR", _al_titulo)
 
 func _elegir_dif() -> void:
@@ -1580,16 +1634,7 @@ func pausa() -> void:
 		lleva += ("\n" if lleva != "" else "") + "Vendas: %d" % vendas
 	_menu_nuevo("PAUSA", objetivo(), lleva, 0.72)
 	_boton("SEGUIR", _seguir)
-	_boton("CÁMARA: %d %%" % int(round(juego.player.sens_mult * 100.0)), func():
-		var s: float = juego.player.sens_mult + 0.2
-		juego.player.sens_mult = 0.6 if s > 2.01 else s
-		Aether.save.set_value("zarek_sens", juego.player.sens_mult)
-		_repausa())
-	_boton("VIBRACIÓN: %s" % ("SÍ" if vibracion else "NO"), func():
-		vibracion = not vibracion
-		Aether.save.set_value("gw_vibra", vibracion)
-		vibrar(80, 0.8)
-		_repausa())
+	_boton("AJUSTES", func(): ajustes.abrir(_repausa))
 	_boton("SALIR AL MENÚ", func(): get_tree().paused = false; get_tree().reload_current_scene(), "" if explorar else "Se vuelve al último «Guardado»")
 
 func _repausa() -> void:

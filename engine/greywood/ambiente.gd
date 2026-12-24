@@ -545,7 +545,9 @@ func _moviles(delta: float, p: Vector3, cam: Camera3D, sala: String) -> void:
 		_t_arriba -= delta
 		if _t_arriba <= 0.0:
 			_t_arriba = _rng.randf_range(55.0, 120.0)
-			arrastre_arriba(p)
+			# en la historia, si arriba no hay nadie, no se oye a nadie
+			if not (juego.terror and juego.terror.en_historia()):
+				arrastre_arriba(p)
 	# ramas que caen en el tejado (arriba del todo)
 	if zona == "atico":
 		_t_tejado -= delta

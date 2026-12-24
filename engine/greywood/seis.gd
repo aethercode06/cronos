@@ -571,11 +571,19 @@ func _fuego_tick(delta: float) -> void:
 				juego.aviso("Deja el hacha en el suelo. Con las dos manos, se desata la máscara.")
 				dm.quita_mascara()
 		E.SUELTA:
-			if tf > 5.2 and _anda(C + Vector3(0, 0.02, 0.6), 0.75, delta):
+			if tf > 6.0 and _anda(C + Vector3(0, 0.02, 0.4), 0.75, delta):
 				esc = E.ABRAZO
 				tf = 0.0
 				_hito = 0
+				var tw := create_tween().set_parallel()
+				tw.tween_property(dm, "global_position", Vector3(ma.global_position.x, dm.global_position.y, ma.global_position.z + 0.4), 0.5).set_trans(Tween.TRANS_SINE)
+				tw.tween_property(dm, "rotation:y", dm.rotation.y + wrapf(-dm.rotation.y, -PI, PI), 0.5)
 				dm.abraza()
+				if juego.musica:
+					juego.musica.pide("final")
+				ma.model.haz("abraza", 0.4)
+				get_tree().create_timer(2.15, false).timeout.connect(func(): ma.model.haz("abrazada", 0.15))
+				ma.model.gesto({"neutra": 1.0, "pena": 0.7}, 1.0)
 				ZarekSonido.en(juego, "damian_resp", C + Vector3(0, 1.4, 0), 0.0, 20.0, 0.8)
 				juego.aviso("La abraza. Ella le pone la mano en la nuca.")
 		E.ABRAZO:
@@ -600,6 +608,8 @@ func _fuego_tick(delta: float) -> void:
 				_fuegos.clear()
 				_ceniza()
 				re._a(F.HOGUERA)
+				if juego.musica:
+					juego.musica.pide("")
 				_temblor = 1.0
 				juego.player.shake(3.0)
 				partida.vibrar(600, 1.0)
@@ -675,6 +685,8 @@ func _cueva_tick(p: Vector3) -> void:
 		return
 	_salio = true
 	juego.aviso("Es de día.")
+	if juego.musica:
+		juego.musica.pide("alba")
 	get_tree().create_timer(7.0, false).timeout.connect(func(): partida.final("cena" if re.comido > 0 else "amanecer"))
 
 # ================================================================================================== cada fotograma

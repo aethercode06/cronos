@@ -73,6 +73,9 @@ elif q == "ines":
         cierra(l, 21)
     dirige("LeftUpLeg", (.1, -.05, -1)); dirige("LeftLeg", (.07, .05, -1)); dirige("RightUpLeg", (-.28, -.16, -1)); dirige("RightLeg", (.16, .13, -1)); gira("LeftFoot", X, 32); gira("RightFoot", X, 28); gira("LeftFoot", Z, 28); gira("RightFoot", Z, -34)
     giro = Matrix.Rotation(math.radians(-90), 4, "X"); origen = Vector((0, .12, .95)); BANO = 0.
+if q == "ines":        # perdió el zapato izquierdo cuando la arrastraron: ese pie, descalzo (el zapato suelto, en zapato.py)
+    hu = bpy.data.objects["Human"]; g = hu.vertex_groups["Delete.shoes05"]; g.remove([v.index for v in hu.data.vertices if v.co.x > 0])
+    za = bpy.data.objects["Human.shoes05"]; me_ = za.data; import bmesh; bm_ = bmesh.new(); bm_.from_mesh(me_); bmesh.ops.delete(bm_, geom=[v for v in bm_.verts if v.co.x > 0], context="VERTS"); bm_.to_mesh(me_); bm_.free()
 # ------------------------------------------------------------------------------------------------- mallas quietas
 dg = bpy.context.evaluated_depsgraph_get(); objs = []
 for o in list(bpy.data.objects):

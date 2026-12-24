@@ -1819,7 +1819,7 @@ func _miedo_tick(delta: float) -> void:
 		_rayo -= delta
 		var k := 0.0
 		if _rayo > 0.37 or (_rayo > 0.22 and _rayo < 0.27) or _rayo_fijo:
-			k = 1.0
+			k = destellos()
 		luna.light_energy = lerpf(LUNA_E, 4.5, k)
 		env.ambient_light_energy = lerpf(_amb, _amb * (1.5 if cubierto else 3.0), k)
 		if atmosfera:
@@ -2017,7 +2017,7 @@ func _rendimiento(delta: float) -> void:
 	var vp := get_viewport()
 	if float(_fps[3]) == 0.0:
 		var t := DisplayServer.screen_get_size()
-		_fps[3] = clampf(800.0 / maxf(1.0, float(mini(t.x, t.y))), 0.45, 0.8)
+		_fps[3] = clampf([800.0, 600.0, 760.0, 1000.0][calidad] / maxf(1.0, float(mini(t.x, t.y))), 0.38, 0.95)
 		vp.scaling_3d_scale = _fps[3]
 	_fps[0] = float(_fps[0]) + delta
 	_fps[1] = int(_fps[1]) + 1
@@ -2042,6 +2042,8 @@ func _rendimiento(delta: float) -> void:
 			_fps[2] = 0.0
 
 var partida: GwPartida
+var musica: GwMusica
+var calidad := 0           # ajustes: 0 automática, 1 baja, 2 media, 3 alta
 var bloqueos: GwBloqueos
 var prueba_viva := false    # en la prueba de la partida, Damian y la madre se mueven solos
 var _t_hud := 4.5
@@ -2115,7 +2117,7 @@ func _process(delta: float) -> void:
 		bichos.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if rastros and player:
 		rastros.tick(delta, lbl_sala.text.get_slice(" · ", 0))
-	if entidad and player and not primera and not autotest and viva and not (partida and partida.explorar) and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_ENTIDAD") != ""):
+	if entidad and player and not primera and not autotest and viva and not (partida and partida.explorar) and not (terror and terror.en_historia()) and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_ENTIDAD") != ""):
 		entidad.tick(delta, _dentro, lbl_sala.text.get_slice(" · ", 0))
 	if clima and player:
 		clima.tick(delta, _dentro, player.global_position)
@@ -2286,11 +2288,15 @@ func aviso(t: String) -> void:
 	else:
 		print("AVISO ", t)
 
+## Con los destellos fuertes quitados en los ajustes, rayos y flash van a un tercio.
+func destellos() -> float:
+	return 1.0 if partida == null or partida.ajustes == null or bool(partida.ajustes.v["destellos"]) else 0.35
+
 ## El flash de la cámara de Abel: un destello blanco un instante.
 func flash_camara() -> void:
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.9, 0.95, 1.0)
-	l.light_energy = 14.0
+	l.light_energy = 14.0 * destellos()
 	l.omni_range = 9.0
 	l.light_cull_mask = 0xFFFFF & ~(1 << 19)      # las manos, a un palmo, se quemaban de blanco
 	player.camera.add_child(l)
@@ -2467,6 +2473,10 @@ func _fotos(dir: String) -> void:
 
 ## El juego: menú, capítulos, salud, guardado, Maya, el ritual y los finales (partida.gd).
 func _crear_partida() -> void:
+	musica = GwMusica.new()
+	musica.name = "Musica"
+	add_child(musica)
+	musica.construir(self)
 	partida = GwPartida.new()
 	partida.name = "Partida"
 	add_child(partida)

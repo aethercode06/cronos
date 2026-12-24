@@ -11,3 +11,6 @@ def iguala(k):
     return a
 for k in 'AB': w('ropa_'+k, iguala(k)); w(f'ropa_{k}_n', cv2.imread(t+f'ropa_{k}_n.png'), 92); w(f'ropa_{k}_r', cv2.imread(t+f'ropa_{k}_r.png'), 85, 1024)
 w('cabeza', cv2.imread(t+'cabeza.png'), 92); w('cabeza_n', cv2.imread(t+'cabeza_n.png'), 92); w('cabeza_r', cv2.imread(t+'cabeza_r.png'), 85, 1024); w('pelo', cv2.imread(t+'pelo.png', -1)); w('ojos', cv2.imread(t+'ojos.png'), 90, 512); print('TEXTURAS OK')
+for n in ('cabeza_cara', 'cabeza_cara_n'):
+    a = cv2.imread(t+n+'.png')
+    if a is not None: w(n, a, 92)      # la cara sin la máscara (cara_viva.py)

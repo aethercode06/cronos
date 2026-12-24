@@ -23,6 +23,9 @@ var _labels := {}
 ## Zona muerta del joystick (el dedo nunca está quieto) y correr solo si se mantiene al borde un instante.
 @export var dead_zone := 0.14
 @export var run_hold := 0.22
+## Tamaño de los botones y mandos cambiados de lado para zurdos.
+var escala := 1.0
+var zurdo := false
 var _t_borde := 0.0
 var _v_joy := Vector2.ZERO
 
@@ -39,7 +42,7 @@ func _ready() -> void:
 	add_child(_base)
 	add_child(_dot)
 	build_buttons()
-	get_viewport().size_changed.connect(build_buttons)
+	get_viewport().size_changed.connect(rehacer)
 
 func enabled() -> bool:
 	return _base != null
@@ -55,14 +58,15 @@ func build_buttons() -> void:
 	for b in buttons:
 		var btn := TouchScreenButton.new()
 		btn.action = b[0]
-		var r: float = b[3]
+		var r: float = b[3] * escala
 		var shape := CircleShape2D.new()
 		shape.radius = r
 		btn.shape = shape
 		btn.texture_normal = _circle_tex(r, Color(0.9, 0.85, 0.75, 0.13))
 		btn.texture_pressed = _circle_tex(r, Color(1, 0.8, 0.5, 0.35))
 		var off: Vector2 = b[2]
-		btn.position = Vector2(vs.x + off.x - r, vs.y + off.y - r)
+		off *= escala
+		btn.position = Vector2((-off.x if zurdo else vs.x + off.x) - r, vs.y + off.y - r)
 		var l := Label.new()
 		l.text = b[1]
 		l.size = Vector2(r * 2, r * 2)
@@ -74,6 +78,16 @@ func build_buttons() -> void:
 		_labels[b[0]] = l
 		add_child(btn)
 		_btns.append(btn)
+
+## Otra vez los botones (cambió el tamaño o el lado), cada uno como estaba.
+func rehacer() -> void:
+	var antes := {}
+	for b in _btns:
+		antes[b.action] = [b.visible, (_labels[b.action] as Label).text]
+	build_buttons()
+	for a in antes:
+		set_visible_button(a, antes[a][0])
+		set_label(a, antes[a][1])
 
 ## Cambia el texto de un botón (por ejemplo USAR → SALIR).
 func set_label(action: String, text: String) -> void:
@@ -102,7 +116,7 @@ func _input(e: InputEvent) -> void:
 		if e.pressed:
 			if _on_button(e.position):
 				return
-			if e.position.x < vs.x * 0.45 and _move_id == -1:
+			if (e.position.x > vs.x * 0.55 if zurdo else e.position.x < vs.x * 0.45) and _move_id == -1:
 				_move_id = e.index
 				_center = e.position
 				_base.visible = true

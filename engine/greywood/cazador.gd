@@ -440,24 +440,31 @@ func _tarea_tick(delta: float) -> void:
 		elif tarea["que"] == "servir":
 			# pone la mesa: platos, cubiertos, y una pausa larga mirando la silla vacía
 			tarea["n"] = int(tarea.get("n", 0)) + 1
-			tarea["golpe"] = _rng.randf_range(1.6, 2.6) if int(tarea["n"]) % 4 != 0 else 4.5
-			_animar("buscar" if int(tarea["n"]) % 4 != 0 else "idle")
-			ZarekSonido.en(self, "gw_loza", o, -6.0, 22.0, _rng.randf_range(0.9, 1.1))
+			tarea["golpe"] = 2.6 if int(tarea["n"]) % 4 != 0 else 4.5
+			_animar("sirve" if int(tarea["n"]) % 4 != 0 else "idle")
+			if int(tarea["n"]) % 4 != 0:
+				var tono := _rng.randf_range(0.9, 1.1)
+				get_tree().create_timer(1.15, false).timeout.connect(func(): ZarekSonido.en(self, "gw_loza", o, -6.0, 22.0, tono))
 		elif tarea["que"] == "jugar":
 			# sentado en el suelo, con la radio: aprieta, escucha, vuelve a apretar
 			_t_sordo = 9.0
-			tarea["golpe"] = _rng.randf_range(7.0, 12.0)
-			_animar("sentado" if model.anim.has_animation("sentado") else "rodillas")
+			tarea["golpe"] = 8.0
+			if not tarea.has("radio"):
+				tarea["radio"] = true
+				model.lleva("greywood/hogar/radio_mano", 0.22, false, Vector3(0, 0.055, 0.012))
+			model.otra_vez("sentado", 0.5)
+			_cur = "sentado"
 			if juego.partida.relato.fase != GwRelato.F.JUEGA or global_position.distance_to(presa().global_position) > 5.0:
 				for i in 3:
 					get_tree().create_timer(i * 0.45, false).timeout.connect(func(): ZarekSonido.en(self, "gw_clic", o, 2.0, 14.0, 1.3))
 		elif tarea["que"] == "olla":
 			# saca trozos de un papel y los echa, uno a uno
 			tarea["n"] = int(tarea.get("n", 0)) + 1
-			tarea["golpe"] = _rng.randf_range(2.2, 3.2)
-			_animar("buscar")
-			ZarekSonido.en(self, "carne", GwRelato.OLLA + Vector3(0, 0.2, 0), 2.0, 22.0, 0.95)
-			ZarekSonido.en(self, "chapoteo", GwRelato.OLLA + Vector3(0, 0.2, 0), -8.0, 18.0, 1.2)
+			tarea["golpe"] = 2.6
+			_animar("sirve")
+			get_tree().create_timer(1.2, false).timeout.connect(func():
+				ZarekSonido.en(self, "carne", GwRelato.OLLA + Vector3(0, 0.2, 0), 2.0, 22.0, 0.95)
+				ZarekSonido.en(self, "chapoteo", GwRelato.OLLA + Vector3(0, 0.2, 0), -8.0, 18.0, 1.2))
 		elif tarea["que"] == "mirar":
 			# se para, levanta la cabeza y olfatea
 			tarea["n"] = int(tarea.get("n", 0)) + 1
@@ -469,18 +476,39 @@ func _tarea_tick(delta: float) -> void:
 			# le deja la cena a su madre delante de la puerta y espera, sin moverse, a que le diga algo
 			tarea["n"] = int(tarea.get("n", 0)) + 1
 			tarea["golpe"] = 5.0
-			_animar("idle")
 			if int(tarea["n"]) == 1:
-				ZarekSonido.en(self, "gw_loza", o + Vector3(0, -0.8, 0), -4.0, 20.0, 0.85)
+				_animar("deja")
+				model.lleva("greywood/hogar/plato_guiso", 0.24, true)
+				get_tree().create_timer(1.95, false).timeout.connect(_deja_plato)
 			else:
+				_animar("idle")
 				ZarekSonido.en(self, "damian_resp", global_position + Vector3(0, 1.7, 0), -4.0, 16.0, 0.8)
 		else:
-			tarea["golpe"] = _rng.randf_range(0.75, 0.95)
-			_animar("buscar")
-			ZarekSonido.en(self, "gw_arrastre", o, -3.0, 24.0, 1.7)
+			# repasa el filo: la piedra va y viene
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			if int(tarea["n"]) % 6 == 1:
+				model.otra_vez("afila", 0.35)
+				_cur = "afila"
+			tarea["golpe"] = 0.9
+			if int(tarea["n"]) % 6 != 5:
+				ZarekSonido.en(self, "gw_arrastre", o, -3.0, 24.0, 1.7)
 	if float(tarea["t"]) <= 0.0:
 		tarea = {}
 		_cur = ""
+
+## El plato se queda en el suelo, delante de la puerta de su madre (solo hay uno: el de la última vez).
+var _plato: Node3D
+func _deja_plato() -> void:
+	if tarea.is_empty() or String(tarea["que"]) != "mama" or model._cosa == null:
+		model.suelta_izq()
+		return
+	var p := model._cosa.global_position
+	model.suelta_izq()
+	if _plato == null or not is_instance_valid(_plato):
+		_plato = (load("res://greywood/hogar/plato_guiso.glb") as PackedScene).instantiate()
+		get_parent().add_child(_plato)
+	_plato.global_position = Vector3(p.x, y_de(_planta_de(global_position.y)) + 0.005, p.z)
+	ZarekSonido.en(self, "gw_loza", _plato.global_position, -4.0, 20.0, 0.85)
 
 ## Anda por su casa: apaga la luz de las salas que deja (también la que diste tú) y a veces enciende otra.
 func _habitos(delta: float) -> void:
@@ -528,9 +556,6 @@ func _poner(e: S) -> void:
 			_respiro = 35.0
 			_descubre(era)
 			_musica_obj = -6.0
-			if not musica.playing:
-				musica.stream = ZarekSonido.uno("persecucion")
-				musica.play()
 			ZarekSonido.en(self, "damian_rugido", global_position + Vector3(0, 1.7, 0), 2.0, 30.0)
 		S.GOLPE:
 			_dado = false
@@ -565,6 +590,8 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 			var lv := _planta_de(presa().global_position.y) if planta_fija == "" else planta_fija
 			aparecer(lv if rutas.has(lv) else "0")
 		return
+	if tarea.is_empty() and model._cosa:
+		model.suelta_izq()
 	if vive:
 		return
 	# cambia de planta (sin que se le vea) si Evan lleva un rato en otra con ruta
@@ -1761,11 +1788,16 @@ func _cojo_tick(delta: float) -> void:
 ## El arma en la mano o no (en el último rato la deja en el suelo; a la mesa no se sienta con ella).
 ## (seis.gd) Las dos últimas cosas que hace.
 func quita_mascara() -> void:
-	_animar("mascara" if model.anim.has_animation("mascara") else "buscar")
-	_t_mascara = 0.0
-var _t_mascara := -1.0
+	model.otra_vez("mascara", 0.4)
+	_cur = "mascara"
+	get_tree().create_timer(2.45, false).timeout.connect(model.quitar_mascara)
 func abraza() -> void:
-	_animar("abraza" if model.anim.has_animation("abraza") else "rodillas")
+	model.suelta_mascara(global_position.y)
+	model.otra_vez("abraza", 0.35)
+	_cur = "abraza"
+	get_tree().create_timer(model.dura("abraza") - 0.05, false).timeout.connect(func():
+		model.otra_vez("abrazado", 0.2)
+		_cur = "abrazado")
 
 func con_hacha(si: bool) -> void:
 	_con_arma = si

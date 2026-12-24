@@ -36,7 +36,11 @@ static func uno(nombre: String) -> AudioStream:
 	return lista[k]
 
 ## Reproduce un sonido una vez en un punto (crea un reproductor que se borra solo al terminar).
+## Quién quiere enterarse de lo que suena (los subtítulos de Greywood).
+static var oyente := Callable()
 static func en(padre: Node, nombre: String, pos: Vector3, db := 0.0, alcance := 30.0, tono := 1.0) -> AudioStreamPlayer3D:
+	if oyente.is_valid():
+		oyente.call(nombre, pos, db, alcance)
 	var p := AudioStreamPlayer3D.new()
 	p.stream = uno(nombre)
 	p.volume_db = db

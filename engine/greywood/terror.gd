@@ -355,6 +355,20 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 	_t_ev -= delta
 	if _t_ev > 0.0:
 		return
+	if en_historia():
+		# en la historia lo que asusta son ellos dos, que están de verdad en algún sitio: la casa sola hace pocas cosas, una vez
+		# cada una y nunca imita sus pasos ni su figura
+		if _calmo():
+			_t_ev = 20.0
+			return
+		var li: Array = ["triciclo", "mecedora", "pelota", "silla", "cajones", "platos", "cuadros", "bicicleta", "silla_ruedas", "grifo", "caer", "huellas"].filter(func(x): return not hechos.has(x))
+		var va := li.slice(0, 4)
+		va.shuffle()
+		for s in va:
+			if hacer(s):
+				break
+		_t_ev = _rng.randf_range(210.0, 330.0)
+		return
 	if fase >= 3:
 		hacer("climax")
 		return
@@ -385,6 +399,9 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 		if hacer(s):
 			break
 	_t_ev = [_rng.randf_range(70.0, 110.0), _rng.randf_range(80.0, 130.0), _rng.randf_range(65.0, 110.0)][mini(fase, 2)]
+
+func en_historia() -> bool:
+	return juego.partida != null and juego.partida.jugando and juego.partida.relato != null and juego.partida.relato.activa and not juego.autotest
 
 var _toca_solo := false
 var _callando := false

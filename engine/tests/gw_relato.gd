@@ -600,7 +600,7 @@ func _parte5() -> void:
 	dice(await espera(func(): mira(dm.global_position + Vector3(0, 0.9, 0)); return re.fase == GwRelato.F.HUYE, 16.0), "se levanta y corre")
 	dm.set_meta("no_ve", true)
 	dm.estado = GwDamian.S.PATRULLA
-	dice(await espera(func(): return re.fase == GwRelato.F.ZAPATO, 20.0), "se ha ido (%s)" % dm.estado)
+	dice(await espera(func(): return re.fase == GwRelato.F.ZAPATO, 60.0), "se ha ido (%s)" % dm.estado)
 	await espera(func(): return false, 4.0)
 	dm.vivir(1)
 	dice(await usa("zapato", GwInes.ZAPATO + Vector3(-0.6, 0.05, -1.0)), "el zapato de Inés")

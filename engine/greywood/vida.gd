@@ -539,6 +539,11 @@ func _sonidos_tick(pos: Vector3, dentro: bool, delta: float) -> void:
 	_t_sonido = rng.randf_range(8.0, 19.0)
 	var lv := interior.planta_de(pos.y)
 	var opciones := ["golpes", "puerta", "viento", "tuberia"]
+	# en la historia no se oye a nadie que no esté ahí: los pasos de arriba son siempre los suyos
+	var jg0 = get_parent()
+	if jg0 and jg0.get("terror") != null and jg0.terror.en_historia():
+		_sonido(["puerta", "viento", "tuberia"][rng.randi() % 3], pos, false)
+		return
 	if lv in ["-1", "0", "1"]:
 		opciones.append("pasos_arriba")
 	if lv in ["0", "-1"]:
@@ -571,7 +576,7 @@ func _sonido(que: String, pos: Vector3, fuerte: bool) -> void:
 		"sotano":
 			ZarekSonido.en(self, "madre_gime", pos + Vector3(0, -3.5, 0) + lado * 4.0, -12.0 if fuerte else -20.0, 22.0, rng.randf_range(0.8, 0.95))
 		"lejos":
-			ZarekSonido.en(self, ["portazo", "caja_musica", "risa"][rng.randi() % 3], pos + lado * rng.randf_range(14.0, 20.0), -16.0, 30.0, rng.randf_range(0.85, 1.0))
+			ZarekSonido.en(self, ["portazo", "golpes"][rng.randi() % 2], pos + lado * rng.randf_range(14.0, 20.0), -16.0, 30.0, rng.randf_range(0.85, 1.0))
 
 func _pasos(desde: Vector3, dir: Vector3, n: int, db: float) -> void:
 	for k in n:

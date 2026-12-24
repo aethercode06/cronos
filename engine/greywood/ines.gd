@@ -411,6 +411,9 @@ func _levanta() -> void:
 	juego.aviso("Ha dejado de apretar.")
 	partida.vibrar(150, 0.7)
 	re.no_guarda = true
+	dm.tarea["golpe"] = 99.0
+	dm.model.otra_vez("levanta", 0.55, 1.45, 1.95)
+	dm._cur = "levanta"
 	get_tree().create_timer(2.2, false).timeout.connect(func():
 		dm.tarea = {}
 		dm.dia = DIA_SEIS
