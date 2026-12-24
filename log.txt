@@ -1,0 +1,653 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GW bosque: 3545 árboles, 11367 plantas, 199 capas, 796 nodos en 205 ms
+GW física: 136 objetos con física (sin apoyo 3, metidos 80, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 134 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 7 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW orden: 3844 cosas miradas · 12 que se cruzaban, fuera
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #0, invalid UID: 'uid://og42pb2bi4gt' - using text path instead: 'res://greywood/amigos/tomas_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:941)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #1, invalid UID: 'uid://dnetj28weyv7q' - using text path instead: 'res://greywood/amigos/tomas_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:941)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #2, invalid UID: 'uid://b50a3enuouh1k' - using text path instead: 'res://greywood/amigos/tomas_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:941)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #14, invalid UID: 'uid://cahguorakjexl' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:941)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #15, invalid UID: 'uid://cdcbu34yfbhqh' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:941)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #9, invalid UID: 'uid://f67pqwvgr6gu' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_nora (res://greywood/relato.gd:1060)
+         [2] _poner_cosas (res://greywood/relato.gd:219)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #10, invalid UID: 'uid://bwla4jh04q3ab' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_nora (res://greywood/relato.gd:1060)
+         [2] _poner_cosas (res://greywood/relato.gd:219)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #7, invalid UID: 'uid://dep0bwi4q50qu' - using text path instead: 'res://greywood/amigos/abel__abel_Human_male_casualsuit05_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #9, invalid UID: 'uid://ddcpdbjyn27r1' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #10, invalid UID: 'uid://bbkamj8yulvw0' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/objetos/zapato_ines.glb': In external resource #0, invalid UID: 'uid://cxbigwaydd6cq' - using text path instead: 'res://greywood/objetos/zapato_ines__ines_Human_shoes05_c.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/ines.gd:84)
+         [2] montar (res://greywood/relato.gd:173)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1909)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #11, invalid UID: 'uid://iedbfektw2q6' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:177)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1909)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #12, invalid UID: 'uid://wiqjrcftjp2m' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:177)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1909)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #0, invalid UID: 'uid://bi14gdic28wqr' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #1, invalid UID: 'uid://cg3rn8r11kp3n' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #11, invalid UID: 'uid://c23xwajttaogx' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #12, invalid UID: 'uid://cjs1dqvi1m0t4' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #13, invalid UID: 'uid://bi8u1nultcuue' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #3, invalid UID: 'uid://boilfl45haip5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #4, invalid UID: 'uid://ci0t3i5u0dhgx' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #5, invalid UID: 'uid://d10cc2sjqklb5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+RE empieza
+RE bien    6.5 empieza dentro del armario
+RE bien   14.9 Damian se para delante (a 2.4 m)
+RE bien   14.9 y se le ve por la rendija
+RE bien   33.4 se va arrastrando el bulto
+RE bien   33.4 tiene el papel en la mano
+RE bien   33.4 se lee
+RE bien   34.0 sale del armario
+RE bien   34.4 llega al comedor
+RE bien   87.0 abre la mochila
+RE bien   87.0 tiene linterna y radio
+GW terror: grifo (Vestíbulo y escalera principal, miedo 0)
+RE en vez de olla sale  · Evan en (6.495433, 0.801042, -7.331703) · (7.0, 1.89, -8.42)
+RE en vez de olla sale  · Evan en (6.594997, 0.801042, -7.330222) · (7.0, 1.89, -8.42)
+RE FALLO 145.0 come de la olla y se cura (100)
+MENTE 116 oreja · ira 0.00 sospecha 0.45 rencor 0.00 · engaños 0.0 · en (9.2, 0.8, -0.5)
+MENTE 132 duda · ira 0.00 sospecha 0.37 rencor 0.00 · engaños 0.0 · en (9.8, 0.8, -0.3)
+RE bien  171.2 prueba el teléfono
+RE bien  174.6 mira la cadena
+RE bien  174.6 empieza la parte de Tomás
+RE bien  174.6 el taller está cerrado con llave
+RE bien  192.7 Damian va a la cocina a cortar
+RE bien  193.9 se ofrece quitarle algo del cinto (QUITARLE LA LLAVE)
+RE bien  194.6 le quita la llave
+PE   le persigue 195 s, paso 7, a 1.0 m, Cocina · primera planta
+RE bien  195.8 abre el taller
+RE bien  198.1 encuentra a Tomás
+MENTE 169 echa_en_falta · ira 0.87 sospecha 0.80 rencor 0.97 · engaños 0.0 · en (8.6, 0.8, -4.0)
+MENTE 177 duda · ira 0.84 sospecha 0.76 rencor 0.94 · engaños 0.0 · en (7.5, 0.8, -6.7)
+MENTE 193 vigila · ira 0.78 sospecha 0.66 rencor 0.89 · engaños 0.0 · en (5.0, 0.8, -7.0)
+MENTE 298 oreja · ira 0.39 sospecha 0.00 rencor 0.52 · engaños 0.0 · en (8.7, 0.8, 0.8)
+PE   le persigue 335 s, paso 7, a 1.3 m, Antecocina · primera planta
+PE   le persigue 349 s, paso 7, a 0.9 m, Cocina · primera planta
+PE   le persigue 351 s, paso 7, a 6.9 m, Cocina · primera planta
+PE   le persigue 354 s, paso 7, a 3.4 m, Despensa · primera planta
+PE   le persigue 356 s, paso 7, a 6.9 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 361 s, paso 7, a 0.9 m, Salón · primera planta
+PE   daño 100 → 71 · 362 s · paso 7 · Salón · primera planta · Damian a 0.5 m (GOLPE) · en (-6.6, 0.8, 4.1) · cepo false
+PE   le persigue 363 s, paso 7, a 3.5 m, Vestíbulo y escalera principal · primera planta
+PE   daño 70 → 41 · 369 s · paso 7 · Biblioteca · primera planta · Damian a 1.1 m (GOLPE) · en (-5.6, 0.8, -5.6) · cepo false
+PE   le persigue 370 s, paso 7, a 2.7 m, Biblioteca · primera planta
+PE   daño 40 → 11 · 372 s · paso 7 · Biblioteca · primera planta · Damian a 0.9 m (GOLPE) · en (-10.7, 0.8, -4.9) · cepo false
+PE   le persigue 373 s, paso 7, a 6.1 m, Biblioteca · primera planta
+PE   le persigue 376 s, paso 7, a 6.1 m, Pasillo trasero · primera planta
+PE   ¡COGIDO! 378 s, paso 7, Pasillo trasero · primera planta
+PE   daño 11 → 0 · 378 s · paso 7 · Pasillo trasero · primera planta · Damian a 1.3 m (GOLPE) · en (0.1, 0.8, -5.6) · cepo false
+RE bien  390.5 coge la cizalla
+MENTE 376 echa_en_falta · ira 0.50 sospecha 0.40 rencor 0.74 · engaños 0.0 · en (7.5, -2.6, -7.6)
+MENTE 400 vigila · ira 0.41 sospecha 0.26 rencor 0.65 · engaños 0.0 · en (0.9, 0.8, -5.8)
+PE   daño 53 → 28 · 492 s · paso 8 · Comedor · primera planta · Damian a 0.1 m (GOLPE) · en (8.3, 0.8, 6.9) · cepo false
+PE   le persigue 521 s, paso 8, a 3.4 m, Porche · primera planta
+PE   ¡COGIDO! 522 s, paso 8, Porche · primera planta
+PE   daño 22 → 0 · 522 s · paso 8 · Porche · primera planta · Damian a 0.0 m (GOLPE) · en (13.9, 0.8, 5.9) · cepo false
+RE bien  554.6 se pone a cortar (1)
+RE bien  559.1 eslabón 1 en 4 s
+RE bien  564.4 se pone a cortar (2)
+RE bien  568.9 eslabón 2 en 4 s
+PE   le persigue 590 s, paso 8, a 2.3 m, Guardarropa · primera planta
+PE   daño 52 → 26 · 592 s · paso 8 · Guardarropa · primera planta · Damian a 0.9 m (GOLPE) · en (-5.5, 0.8, 1.3) · cepo false
+RE bien  617.6 se pone a cortar (3)
+RE bien  621.5 eslabón 3 en 4 s
+RE bien  624.5 el perno se parte
+MENTE 629 nudillos · ira 0.33 sospecha 0.00 rencor 0.73 · engaños 0.0 · en (-1.4, 0.8, -3.4)
+MENTE 650 nudillos · ira 0.25 sospecha 0.00 rencor 0.65 · engaños 0.0 · en (-1.4, 0.8, -3.4)
+MENTE 657 nudillos · ira 0.23 sospecha 0.00 rencor 0.63 · engaños 0.0 · en (-1.4, 0.8, -3.4)
+PE   ¡COGIDO! 698 s, paso 9, Vestíbulo y escalera principal · primera planta
+PE   daño 18 → 0 · 698 s · paso 9 · Vestíbulo y escalera principal · primera planta · Damian a 0.4 m (GOLPE) · en (-1.4, 0.8, -3.4) · cepo false
+RE bien  751.3 abre paso por la ventana del lavadero
+RE bien  754.9 sale al bosque
+RE bien  754.9 de pie en el suelo (y -0.00)
+RE bien  765.4 sigue las primeras cintas
+PE   daño 100 → 90 · 766 s · paso 10 · Fuera · el bosque de Greywood · Damian a 19.3 m (INVESTIGA) · en (5.0, 0.0, -26.3) · cepo true
+RE bien  766.6 pisa: cepo
+RE bien  769.1 se suelta: cepo
+RE bien  770.9 pisa: lazo
+RE bien  773.9 se suelta: lazo
+PE   daño 99 → 93 · 774 s · paso 10 · Fuera · el bosque de Greywood · Damian a 45.3 m (ESCALERA) · en (28.4, 0.0, -44.3) · cepo false
+PE   daño 100 → 76 · 775 s · paso 10 · Fuera · el bosque de Greywood · Damian a 54.8 m (INVESTIGA) · en (54.3, -2.3, -38.4) · cepo false
+RE bien  775.6 pisa: hoyo
+RE bien  775.6 cae al hoyo (y -2.31)
+RE bien  781.8 sale trepando (y 0.00)
+MENTE 741 se_vuelve · ira 0.00 sospecha 0.00 rencor 0.05 · engaños 0.0 · en (9.0, -2.6, -7.6)
+RE bien  783.8 pisa: campanas
+PE   daño 100 → 70 · 786 s · paso 10 · Fuera · el bosque de Greywood · Damian a 56.0 m (INVESTIGA) · en (60.5, 0.0, -29.6) · cepo false
+RE bien  787.1 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  790.9 pisa: red
+RE bien  799.0 se suelta: red
+PE   daño 98 → 89 · 799 s · paso 10 · Fuera · el bosque de Greywood · Damian a 55.6 m (ESCALERA) · en (57.5, 0.0, -49.7) · cepo false
+RE bien  802.0 sube al puesto de caza
+RE bien  809.3 está arriba (y 5.20)
+RE bien  817.5 baja
+RE bien  824.3 cruza el barranco por el árbol
+RE bien  845.5 si cae, sale andando por el sur
+RE bien  849.2 entra en la cabaña
+RE bien  851.5 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz false fase 10
+RE FALLO 859.8 encuentra a Nora
+RE FALLO 862.9 coge la mochila y la hoja
+RE FALLO 862.9 tiene hoja nueva y más sitio
+RE FALLO 892.9 clava la ventana
+RE FALLO 982.9 Damian sale al bosque por su túnel (1 · (2.4, 4.4, 1.4))
+RE FALLO 1042.9 y anda entre los árboles ((7.4, 0.8, -2.2))
+RE FALLO 1057.4 la ventana está clavada
+RE FALLO 1080.7 ata la cuerda al pozo
+RE FALLO 1080.7 atada
+RE FALLO 1082.7 baja por el pozo
+RE FALLO 1082.7 está abajo (y 0.00)
+RE bien  1084.9 entra en la galería
+RE bien  1110.5 llega a las cámaras
+RE bien  1118.5 sube la escalera antigua (y 0.80)
+RE bien  1120.1 la estantería se abre desde dentro
+RE FALLO 1121.6 está dentro de la casa
+PE   se queda en el paso 10; sigue desde el 14
+PE   le persigue 1144 s, paso 15, a 4.3 m, Pasillo de la segunda planta · segunda planta
+RE bien  1203.0 salta el flash y sube
+RE FALLO 1203.0 Damian estaba en la torre (-1 (8.7, -2.6, -7.6))
+RE bien  1203.0 y baja andando (-1 · (8.7, -2.6, -7.6))
+PE   le persigue 1221 s, paso 15, a 2.2 m, Pasillo del sótano · sótano
+MENTE 1188 finge · ira 0.37 sospecha 0.00 rencor 0.97 · engaños 0.0 · en (6.9, -2.6, -7.4)
+RE bien  1317.3 la torre está cerrada: a por la caja
+MENTE 1296 se_vuelve · ira 0.00 sospecha 0.00 rencor 0.30 · engaños 0.0 · en (8.7, -2.6, -7.6)
+GW terror: cuadros (Comedor, miedo 14)
+RE FALLO 1372.9 fuerza la puerta del despacho
+RE en vez de caja sale {  } · (-7.3566, 1.2675, 1.5)
+RE FALLO 1375.4 abre la caja
+RE FALLO 1375.4 pide la fecha de la cuna
+RE FALLO 1375.4 la puerta de la madre ya no está atrancada
+RE bien  1396.6 lee la cuna
+RE bien  1396.6 14 · 7 · 24
+PE   daño 100 → 90 · 1408 s · paso 18 · Habitación de los padres · segunda planta · Damian a 2.5 m (INVESTIGA) · en (-4.5, 4.4, 4.8) · cepo false
+PE   le persigue 1410 s, paso 18, a 1.5 m, Habitación de los padres · segunda planta
+RE en vez de caja sale {  } · (-7.3566, 1.2675, 1.5)
+RE FALLO 1518.8 vuelve a la caja
+RE FALLO 1521.8 la caja se abre
+RE FALLO 1524.9 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE FALLO 1535.2 encuentra a Abel
+RE FALLO 1537.2 coge la cámara
+RE FALLO 1537.2 tiene la cámara; falta la luz
+RE FALLO 1537.7 hace una foto y reconoce a Abel ([])
+GW terror: triciclo (Habitación cerrada de la torre, miedo 18)
+RE bien  1600.7 
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:550)
+MENTE 1568 se_vuelve · ira 0.00 sospecha 0.00 rencor 0.01 · engaños 0.0 · en (9.3, 0.8, -4.2)
+PE   le persigue 1629 s, paso 18, a 5.0 m, Antecocina · primera planta
+PE   le persigue 1634 s, paso 18, a 2.3 m, Antecocina · primera planta
+PE   daño 90 → 65 · 1635 s · paso 18 · Antecocina · primera planta · Damian a 1.1 m (GOLPE) · en (4.4, 0.8, 0.5) · cepo false
+PE   le persigue 1636 s, paso 18, a 1.1 m, Antecocina · primera planta
+PE   daño 64 → 39 · 1637 s · paso 18 · Antecocina · primera planta · Damian a 1.1 m (GOLPE) · en (4.4, 0.8, 0.5) · cepo false
+PE   le persigue 1638 s, paso 18, a 1.1 m, Antecocina · primera planta
+PE   daño 39 → 13 · 1638 s · paso 18 · Antecocina · primera planta · Damian a 1.1 m (GOLPE) · en (4.4, 0.8, 0.5) · cepo false
+PE   le persigue 1640 s, paso 18, a 1.1 m, Antecocina · primera planta
+MENTE 1626 nudillos · ira 0.26 sospecha 0.00 rencor 0.87 · engaños 0.0 · en (-5.4, 0.8, 1.8)
+PE   le persigue 1673 s, paso 18, a 4.4 m, Guardarropa · primera planta
+PE   daño 65 → 40 · 1674 s · paso 18 · Guardarropa · primera planta · Damian a 0.4 m (GOLPE) · en (-5.5, 0.8, 1.3) · cepo false
+PE   le persigue 1675 s, paso 18, a 0.9 m, Salón · primera planta
+PE   daño 39 → 14 · 1676 s · paso 18 · Salón · primera planta · Damian a 1.2 m (GOLPE) · en (-4.7, 0.8, 4.4) · cepo false
+PE   le persigue 1677 s, paso 18, a 1.5 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 1679 s, paso 18, a 7.1 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 1683 s, paso 18, a 3.7 m, Despensa · primera planta
+PE   daño 59 → 34 · 1684 s · paso 18 · Despensa · primera planta · Damian a 1.1 m (GOLPE) · en (5.6, 0.8, -7.1) · cepo false
+PE   le persigue 1685 s, paso 18, a 6.6 m, Cocina · primera planta
+MENTE 1670 finge · ira 0.31 sospecha 0.04 rencor 0.71 · engaños 0.0 · en (13.9, 0.8, 5.8)
+PE   daño 28 → 3 · 1711 s · paso 18 · Porche · primera planta · Damian a 0.1 m (GOLPE) · en (13.9, 0.8, 5.9) · cepo false
+PE   le persigue 1712 s, paso 18, a 5.6 m, Porche · primera planta
+PE   ¡COGIDO! 1717 s, paso 18, Comedor · primera planta
+PE   le persigue 1769 s, paso 18, a 2.3 m, Cocina · primera planta
+PE   le persigue 1773 s, paso 18, a 2.2 m, Cocina · primera planta
+PE   daño 55 → 29 · 1773 s · paso 18 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (9.0, 0.8, -3.4) · cepo false
+PE   le persigue 1774 s, paso 18, a 1.1 m, Cocina · primera planta
+PE   daño 29 → 4 · 1775 s · paso 18 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (9.0, 0.8, -3.4) · cepo false
+PE   le persigue 1776 s, paso 18, a 1.1 m, Cocina · primera planta
+PE   ¡COGIDO! 1777 s, paso 18, Cocina · primera planta
+RE FALLO 1789.1 ve a Damian echar carne en la olla
+PE   le persigue 1835 s, paso 18, a 0.5 m, Biblioteca · primera planta
+PE   daño 47 → 26 · 1835 s · paso 18 · Biblioteca · primera planta · Damian a 1.2 m (GOLPE) · en (-5.4, 0.8, -6.4) · cepo false
+PE   le persigue 1836 s, paso 18, a 1.9 m, Biblioteca · primera planta
+PE   daño 25 → 3 · 1837 s · paso 18 · Biblioteca · primera planta · Damian a 1.1 m (GOLPE) · en (-5.6, 0.8, -5.6) · cepo false
+PE   le persigue 1838 s, paso 18, a 4.9 m, Biblioteca · primera planta
+RE FALLO 1874.8 coge el fusible de 10 ((9.5, 0.85, -8.530001))
+MENTE 1874 duda · ira 0.00 sospecha 0.47 rencor 0.48 · engaños 0.0 · en (9.0, 0.8, 0.0)
+GW entidad: puerta (Almacén)
+RE FALLO 1933.8 coge el fusible de 15 ((-9.587941, -2.55, -5.884368))
+MENTE 1911 se_vuelve · ira 0.00 sospecha 0.50 rencor 0.07 · engaños 0.0 · en (8.7, -2.6, -7.6)
+RE FALLO 1969.6 abre el cuadro
+RE FALLO 1973.6 la torre tiene luz
+RE FALLO 2012.1 va al laboratorio
+RE FALLO 2046.1 las fotos, el apagón y la radio
+RE FALLO 2046.1 la madre anda suelta, sin luz en la casa
+RE FALLO 2046.1 su puerta está abierta
+PE   se queda en el paso 18; sigue desde el 22
+PE   daño 100 → 91 · 2062 s · paso 22 · Pasillo de la segunda planta · segunda planta · Damian a 16.6 m (PATRULLA) · en (2.5, 4.4, -7.3) · cepo false
+RE bien  2127.2 la puerta de hierro no abre
+RE bien  2127.2 sigue cerrada
+GW terror: golpes_siguen (Habitación de los padres, miedo 30)
+RE bien  2213.3 mira el generador
+RE bien  2213.3 falta la batería
+RE FALLO 2291.4 arranca las tablas
+RE bien  2291.4 tablas fuera
+RE FALLO 2293.4 sale por la ventana
+RE FALLO 2293.4 está fuera
+RE batería en (26.73591, 0.62, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  2297.2 saca la batería del coche
+RE bien  2302.3 afloja los bornes
+RE bien  2302.3 la lleva
+RE bien  2304.6 la pone
+RE bien  2304.6 falta gasolina
+RE bien  2384.8 echa la gasolina
+RE bien  2388.2 lleno
+GW terror: platos (Antecocina, miedo 34)
+RE bien  2437.1 tirón 1
+RE bien  2440.4 tirón 2
+RE bien  2443.8 tirón 3
+RE bien  2444.9 arranca: luz solo abajo
+RE bien  2444.9 Damian está sentado en la contención ((8.7, -2.6, 6.0) · { "i": -1, "que": "jugar", "t": 99985.2500000032, "golpe": 2.68333333333335, "m": (12.0, 7.4), "radio": true })
+RE bien  2502.5 la puerta de hierro abre
+RE bien  2508.2 ve que es él
+RE bien  2516.0 se levanta y corre
+PE   le persigue 2518 s, paso 28, a 5.2 m, Zona de contención · sótano
+PE   le persigue 2523 s, paso 28, a 2.4 m, Zona de contención · sótano
+PE   daño 91 → 70 · 2523 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2524 s, paso 28, a 1.2 m, Zona de contención · sótano
+PE   daño 69 → 47 · 2525 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2526 s, paso 28, a 1.1 m, Zona de contención · sótano
+PE   daño 47 → 25 · 2527 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2528 s, paso 28, a 1.1 m, Zona de contención · sótano
+PE   daño 25 → 3 · 2528 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2530 s, paso 28, a 1.1 m, Zona de contención · sótano
+PE   ¡COGIDO! 2530 s, paso 28, Zona de contención · sótano
+MENTE 2489 echa_en_falta · ira 0.35 sospecha 0.40 rencor 0.96 · engaños 0.0 · en (5.2, -2.6, 3.5)
+MENTE 2499 duda · ira 0.32 sospecha 0.34 rencor 0.92 · engaños 0.0 · en (3.7, -2.6, -6.9)
+RE bien  2541.6 se ha ido (1)
+PE   daño 61 → 52 · 2556 s · paso 29 · Taller de Damian · sótano · Damian a 3.5 m (PATRULLA) · en (6.6, -2.6, -7.1) · cepo false
+MENTE 2554 se_vuelve · ira 0.10 sospecha 0.02 rencor 0.44 · engaños 0.0 · en (6.9, 0.8, -7.8)
+RE bien  2611.5 el zapato de Inés
+RE bien  2611.5 sube
+GW entidad: ojos (Pasillo del sótano)
+PE   daño 97 → 91 · 2641 s · paso 30 · Vestíbulo y escalera principal · primera planta · Damian a 6.7 m (PATRULLA) · en (-1.4, 0.8, -3.7) · cepo false
+RE bien  2643.6 hay luz en la despensa
+RE bien  2645.2 entra
+RE bien  2660.1 lo entiende
+RE bien  2669.7 a por el último eslabón
+RE FALLO 2672.1 la puerta se abre (2 s)
+MENTE 2643 echa_en_falta · ira 0.00 sospecha 0.40 rencor 0.13 · engaños 0.0 · en (-0.1, 0.8, 7.3)
+MENTE 2651 vigila · ira 0.00 sospecha 0.35 rencor 0.10 · engaños 0.0 · en (0.2, 0.8, 3.5)
+RE   choca a 0.15 con Choques en (-0.57, 0.8, 8.83)
+RE   choca a 0.50 con @AnimatableBody3D@5543 en (-0.56, 1.03, 8.97)
+RE   choca a 1.00 con @AnimatableBody3D@5543 en (-0.56, 1.53, 8.97)
+RE   choca a 1.50 con @AnimatableBody3D@5543 en (-0.56, 2.03, 8.97)
+RE   ATASCO en (-0.59, 0.8, 8.65) yendo a (-0.5, 0.0, 9.6)
+RE FALLO 2729.3 se puede salir por delante
+PE   ELLA lo mata 2760 s, paso 9, Pasillo del sótano · sótano
+RE FALLO 2786.0 coge el medio bidón
+RE bien  2804.4 baja a las cámaras (y -8.00)
+RE FALLO 2804.4 sigue la radio hacia abajo
+RE   ATASCO en (-0.5, -8.0, -29.63) yendo a (-0.5, 0.0, -31.6)
+RE FALLO 2807.5 cruza la losa
+RE FALLO 2815.5 encuentra a Inés
+RE FALLO 2817.7 le coge la mano
+RE bien  2817.7 no la suelta
+RE FALLO 2831.7 lo entiende todo
+RE FALLO 2834.3 la saca de la piedra
+RE FALLO 2834.3 está a salvo
+RE FALLO 2836.8 empapa 1
+RE FALLO 2842.1 empapa 2
+RE FALLO 2845.8 empapa 3
+RE FALLO 2845.8 todo listo
+RE FALLO 2853.0 la llama
+RE FALLO 2894.5 la clava con el flash ((-7.8, 4.4, 4.1))
+RE FALLO 2894.5 ¡la cerilla! ({  })
+RE FALLO 2897.6 arde
+RE FALLO 2979.7 se apaga; falta la hoguera
+RE FALLO 2981.8 enciende la hoguera
+RE FALLO 2981.8 arde
+RE   choca a 0.15 con Choques en (0.0, -7.18, -49.1)
+RE   choca a 0.50 con Choques en (0.0, -6.83, -49.1)
+RE   choca a 1.00 con Choques en (0.0, -6.33, -49.1)
+RE   choca a 1.50 con Choques en (0.0, -5.83, -49.1)
+RE   ATASCO en (-0.07, -8.0, -48.78) yendo a (0.8, 0.0, -52.6)
+RE FALLO 2995.1 sale por la cueva ((-0.1, -8.0, -48.8))
+RE FALLO 3007.1 final: 
+RELATO MAL 60
+PE miedo 10 · momentos y sustos ["golpes_siguen", "platos", "ojos", "m5", "goteo"] · sierra ["huye"] · vistas 2 · cazas 4 · se suelta 3
+PE ratas avisan 15
+PE mente { "echa_en_falta": 2, "duda": 1, "se_vuelve": 1, "vigila": 1 } · huidas 0 · escondidas 0
+PERSONA salud 91 · capturas 2 · muertes por ella 1 · tiempo 50 min
+PE paso 01  t 33 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 33 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 33
+PE paso 03  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 1 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 04  t 52 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 40 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 20
+PE paso 05  t 88 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 53 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 41
+PE paso 06  t 20 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 1 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 07  t 196 · persecuciones 11 · capturas 1 · golpes 4 · escondites 3 · cerca 135 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 2 · junto 118
+PE paso 08  t 231 · persecuciones 2 · capturas 1 · golpes 3 · escondites 8 · cerca 206 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 2 · junto 175
+PE paso 09  t 468 · persecuciones 0 · capturas 1 · golpes 1 · escondites 4 · cerca 218 · tele 3 · muertes 1 · hundido 0 · empujones 0 · encuentros 0 · junto 131
+PE paso 10  t 367 · persecuciones 0 · capturas 0 · golpes 5 · escondites 0 · cerca 23 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 11
+PE paso 14  t 20 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 18 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 15  t 176 · persecuciones 2 · capturas 0 · golpes 0 · escondites 2 · cerca 148 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 2 · junto 73
+PE paso 16  t 79 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 31 · tele 2 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 3
+PE paso 18  t 649 · persecuciones 20 · capturas 2 · golpes 12 · escondites 11 · cerca 356 · tele 6 · muertes 0 · hundido 0 · empujones 3 · encuentros 2 · junto 257
+PE paso 22  t 80 · persecuciones 0 · capturas 0 · golpes 1 · escondites 0 · cerca 31 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 23  t 87 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 33 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 18
+PE paso 24  t 91 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 17 · tele 2 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 25  t 84 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 18 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 26  t 57 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 28 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 5
+PE paso 27  t 71 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 29 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 19
+PE paso 28  t 20 · persecuciones 6 · capturas 1 · golpes 4 · escondites 0 · cerca 20 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 20
+PE paso 29  t 75 · persecuciones 0 · capturas 0 · golpes 1 · escondites 0 · cerca 57 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 23
+PE paso 30  t 49 · persecuciones 0 · capturas 0 · golpes 1 · escondites 1 · cerca 47 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 38
+PE paso 31  t 12 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 7 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 7
+PE total  { "t": 3007.06666666643, "persecuciones": 41.0, "capturas": 6.0, "golpes": 32.0, "escondites": 30.0, "cerca": 1552.30000000013, "tele": 13.0, "muertes": 1.0, "hundido": 0.0, "empujones": 9.0, "encuentros": 9.0, "junto": 1000.36666666678 }
+ATR muestras { "Damian": 20871, "Madre": 20337, "Evan": 24919 }
+ATR 3243 veces · 44 cm · Madre|rodilla|Choques < Greywood < P · (3.49, 3.97, 0.53) · anda · e9
+ATR  795 veces · 24 cm · Madre|mano|ChoquesInterior < Interior < Greywood · (-6.29, 4.70, 5.62) · come · e12
+ATR 1247 veces · 10 cm · Evan|ojos|ChoquesInterior < Interior < Greywood · (8.35, 1.04, 5.60) · de pie
+ATR  163 veces · 42 cm · Madre|pie|Choques < Greywood < P · (-4.22, 4.48, 4.79) · mete · e12
+ATR  104 veces · 43 cm · Damian|arma|ChoquesInterior < Interior < Greywood · (2.52, 1.44, -4.74) · apaga · e12
+ATR  106 veces · 24 cm · Madre|codo|Choques < Greywood < P · (-4.08, 5.18, 4.76) · saca · e12
+ATR   41 veces · 54 cm · Damian|arma|Choques < Greywood < P · (-4.92, 1.44, 1.59) · saca · e5
+ATR   38 veces · 54 cm · Damian|arma|Puertas < Greywood < P · (-4.16, 4.46, 5.74) · arrastra · e1
+ATR  223 veces ·  8 cm · Madre|codo|ChoquesInterior < Interior < Greywood · (-6.35, 4.92, 5.42) · come · e12
+ATR   28 veces · 55 cm · Damian|rodilla|Puertas < Greywood < P · (6.18, 1.35, -7.20) · anda · e1
+ATR   54 veces · 23 cm · Madre|mano|Choques < Greywood < P · (-4.02, 4.74, 5.04) · mete · e12
+ATR   37 veces · 30 cm · Damian|codo|Puertas < Greywood < P · (8.42, 1.96, -9.17) · anda · e12
+ATR   39 veces · 28 cm · Damian|mano|Puertas < Greywood < P · (9.11, 1.67, 0.15) · pasea · e1
+ATR   22 veces · 43 cm · Damian|pie|Puertas < Greywood < P · (5.80, 0.92, -6.91) · anda · e1
+ATR   41 veces · 23 cm · Damian|codo|Choques < Greywood < P · (-4.87, 1.83, 2.04) · dolor · e8
+ATR   32 veces · 28 cm · Damian|mano|ChoquesInterior < Interior < Greywood · (10.36, 1.71, -0.74) · quieto · e1
+ATR   15 veces · 28 cm · Damian|pie|ChoquesInterior < Interior < Greywood · (6.72, -2.49, -8.77) · apaga · e12
+ATR   17 veces · 24 cm · Madre|mano|Puertas < Greywood < P · (-8.24, -1.32, 1.13) · pared · e12
+ATR   35 veces · 10 cm · Evan|ojos|Choques < Greywood < P · (6.09, 2.43, -11.95) · de pie
+ATR   21 veces · 13 cm · Madre|codo|Puertas < Greywood < P · (-4.48, 9.15, -2.98) · pared · e12
+ATR   11 veces · 21 cm · Damian|mano|Choques < Greywood < P · (3.03, 1.97, -6.66) · pasea · e1
+ATR   21 veces · 10 cm · Damian|pie|Choques < Greywood < P · (8.42, -2.68, 5.81) · furia · e2
+ATR   10 veces · 16 cm · Madre|hombro|Puertas < Greywood < P · (-4.07, 5.12, 5.03) · mete · e12
+ATR    6 veces · 15 cm · Damian|cabeza|Puertas < Greywood < P · (5.94, 2.38, -6.88) · furia · e2
+ATR    4 veces · 19 cm · Damian|hombro|Puertas < Greywood < P · (9.14, 2.23, 0.04) · pasea · e1
+ATR    4 veces · 18 cm · Madre|cabeza|Puertas < Greywood < P · (-4.12, 5.16, 5.26) · mete · e12
+ATR    4 veces · 18 cm · Damian|rodilla|ChoquesInterior < Interior < Greywood · (8.02, 1.38, 6.20) · golpe_2 · e5
+ATR    2 veces · 28 cm · Madre|torso|Choques < Greywood < P · (3.39, 4.49, 0.47) · anda · e9
+ATR    3 veces · 11 cm · Damian|rodilla|Choques < Greywood < P · (6.07, -2.06, -8.27) · anda · e12
+ATR    6 veces ·  5 cm · Madre|pie|ChoquesEscaleras < Escaleras < Greywood · (-2.80, 7.85, -8.04) · sube · e9
+ATR    1 veces · 21 cm · Madre|pie|Puertas < Greywood < P · (3.98, 0.84, 0.17) · techo · e9
+ATR    1 veces · 17 cm · Damian|torso|Puertas < Greywood < P · (6.00, 2.12, -7.14) · pasea · e1
+ATR    1 veces · 16 cm · Madre|cabeza|Choques < Greywood < P · (3.50, 4.38, 0.33) · anda · e9
+ATR    1 veces ·  6 cm · Damian|codo|ChoquesInterior < Interior < Greywood · (10.36, 1.97, -0.64) · pasea · e1
+ATR    1 veces ·  5 cm · Madre|rodilla|ChoquesInterior < Interior < Greywood · (1.71, -2.03, 4.08) · anda · e12
+ANI D                    sale    31 s · se ve   5.9 s
+ANI D abre               sale    21 s · se ve   1.4 s
+ANI D afila              sale   206 s · se ve   0.2 s
+ANI D anda               sale   246 s · se ve  23.5 s
+ANI D anda_lleva         sale   114 s · se ve   0.1 s
+ANI D apaga              sale    18 s · se ve   2.5 s
+ANI D arrastra           sale    88 s · se ve   9.7 s
+ANI D atrapa             sale    12 s · se ve   0.0 s
+ANI D baja               sale   123 s · se ve   4.3 s
+ANI D baja_lleva         sale    28 s · se ve   0.0 s
+ANI D busca              sale    83 s · se ve  26.3 s
+ANI D cierra             sale     6 s · se ve   0.8 s
+ANI D corre              sale    30 s · se ve   2.9 s
+ANI D corta              sale    38 s · se ve   0.8 s
+ANI D deja               sale    11 s · se ve   0.0 s
+ANI D descubre           sale     2 s · se ve   0.9 s
+ANI D dolor              sale    20 s · se ve   5.3 s
+ANI D escucha            sale    14 s · se ve   8.7 s
+ANI D friega             sale    32 s · se ve   0.0 s
+ANI D furia              sale   197 s · se ve  18.9 s
+ANI D golpe              sale    12 s · se ve   2.7 s
+ANI D golpe_2            sale    14 s · se ve   3.4 s
+ANI D levanta            sale     1 s · se ve   1.2 s
+ANI D llama              sale    29 s · se ve  18.7 s
+ANI D llena              sale    99 s · se ve   0.0 s
+ANI D olfatea            sale    18 s · se ve   0.0 s
+ANI D pasea              sale   173 s · se ve  14.5 s
+ANI D patada             sale     1 s · se ve   0.0 s
+ANI D posa               sale    11 s · se ve   0.0 s
+ANI D quieto             sale   202 s · se ve   8.8 s
+ANI D rabia              sale     3 s · se ve   3.4 s
+ANI D rasca              sale    67 s · se ve   0.0 s
+ANI D recoge             sale    14 s · se ve   0.0 s
+ANI D saca               sale    21 s · se ve   2.5 s
+ANI D sentado            sale   384 s · se ve   8.1 s
+ANI D sierra_anda        sale    11 s · se ve   1.3 s
+ANI D sierra_corre       sale    12 s · se ve   1.5 s
+ANI D sierra_corta       sale     6 s · se ve   5.6 s
+ANI D sierra_quieto      sale     5 s · se ve   2.5 s
+ANI D sirve              sale    37 s · se ve   0.0 s
+ANI D sube               sale   109 s · se ve   0.0 s
+ANI D sube_corre         sale     0 s · se ve   0.0 s
+ANI D sube_lleva         sale    25 s · se ve   0.0 s
+ANI M                    sale    15 s · se ve   0.0 s
+ANI M alcanza            sale     8 s · se ve   7.7 s
+ANI M anda               sale   712 s · se ve   7.2 s
+ANI M ataca              sale     1 s · se ve   1.0 s
+ANI M atrapa             sale    15 s · se ve   0.0 s
+ANI M baja               sale    25 s · se ve   0.5 s
+ANI M come               sale   176 s · se ve   0.0 s
+ANI M come_pone          sale     8 s · se ve   0.0 s
+ANI M corre              sale     2 s · se ve   2.1 s
+ANI M gira_cabeza        sale    17 s · se ve   2.4 s
+ANI M golpe              sale     3 s · se ve   0.0 s
+ANI M golpea             sale    49 s · se ve   0.0 s
+ANI M golpea_alza        sale    15 s · se ve   0.0 s
+ANI M lleva              sale    23 s · se ve   0.0 s
+ANI M mece               sale   576 s · se ve  37.6 s
+ANI M mete               sale    16 s · se ve   0.0 s
+ANI M pared              sale    32 s · se ve   0.0 s
+ANI M quieta             sale   464 s · se ve   4.4 s
+ANI M quieta2            sale   280 s · se ve   0.0 s
+ANI M retrocede          sale     4 s · se ve   0.2 s
+ANI M saca               sale    11 s · se ve   0.0 s
+ANI M sube               sale    47 s · se ve   0.6 s
+ANI M techo              sale    12 s · se ve   0.4 s
+ANI M viene              sale    38 s · se ve   2.6 s
