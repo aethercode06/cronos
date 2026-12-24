@@ -340,6 +340,8 @@ const DIA_LLAVE := [
 ]
 var dia: Array = DIA
 ## Trabajando, con el ruido del cuchillo y la cabeza baja, no se entera de lo que pasa a su espalda.
+func distraido() -> bool:
+	return trabaja() or estado == S.PATRULLA and carga != ""      # con el plato en la mano mira el plato: así se le puede seguir
 func trabaja() -> bool:
 	return estado == S.PATRULLA and not tarea.is_empty() and String(tarea["que"]) in ["cortar", "servir", "serrar", "olla", "friega", "cena"]
 var i_dia := 0
@@ -1650,18 +1652,18 @@ func _ve_a_evan() -> bool:
 	var dist := v.length()
 	if dist < 2.2:
 		# pegado a su espalda, agachado y sin prisa, no se entera (acecho.gd)
-		if (pl.crouching or trabaja() and not pl.running) and estado in [S.PATRULLA, S.VUELVE] and Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI)).dot(Vector3(v.x, 0, v.z).normalized()) < -0.1:
+		if (pl.crouching or distraido() and not pl.running) and estado in [S.PATRULLA, S.VUELVE] and Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI)).dot(Vector3(v.x, 0, v.z).normalized()) < -0.1:
 			return false
 		return _ve_punto(_ojos(), ojo_e)
 	if _t_descanso > 0.0 and estado != S.PERSIGUE:
 		return false
-	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.7 if tregua > 0.0 else 1.0) * (0.65 if trabaja() else 1.0)
+	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.7 if tregua > 0.0 else 1.0) * (0.6 if distraido() else 1.0)
 	if dist > alcance:
 		return false
 	# el cuerpo mira a su −Z (rotation.y = rumbo + PI)
 	var frente := Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI))
 	var vh := Vector3(v.x, 0, v.z).normalized()
-	if frente.dot(vh) < (0.62 if trabaja() else 0.34):
+	if frente.dot(vh) < (0.62 if distraido() else 0.34):
 		return false
 	return _ve_punto(_ojos(), ojo_e)
 
@@ -1723,7 +1725,7 @@ func oir(p: Vector3, fuerza: float) -> void:
 		return
 	if absf(p.y - global_position.y) > 3.0:
 		return
-	var r := fuerza * (0.25 if ruge() else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.75 if tregua > 0.0 else 1.0) * (0.5 if trabaja() else 1.0)
+	var r := fuerza * (0.25 if ruge() else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.75 if tregua > 0.0 else 1.0) * (0.5 if distraido() else 1.0)
 	var d := p.distance_to(global_position)
 	if d >= r:
 		return

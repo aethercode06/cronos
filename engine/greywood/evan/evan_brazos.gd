@@ -394,12 +394,13 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 	var cam: Node3D = get_parent()
 	var falta := 0.0
 	if ancla == null and _que.get("Left", "") == "linterna":
-		var dir := cam.global_basis * _cristal0.normalized()
-		var largo := _cristal0.length()
-		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + dir * (largo + 0.4), 1, [pl.get_rid()]))
-		if not r.is_empty():
-			falta = clampf(largo + 0.07 - cam.global_position.distance_to(r["position"]), 0.0, 0.22)
-	_recoge = lerpf(_recoge, falta, 1.0 - exp(-delta * 6.0))
+		# al cristal, a su izquierda y al antebrazo: con uno solo, el marco de una puerta pasaba por en medio de la mano
+		for q: Vector3 in [_cristal0, _cristal0 + Vector3(-0.13, 0.0, 0.03), Vector3(-0.27, -0.26, -0.40)]:
+			var largo := q.length()
+			var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + cam.global_basis * q.normalized() * (largo + 0.2), 1 | GwOido.CAPA, [pl.get_rid()]))
+			if not r.is_empty():
+				falta = maxf(falta, clampf(largo + 0.07 - cam.global_position.distance_to(r["position"]), 0.0, 0.22))
+	_recoge = lerpf(_recoge, falta, 1.0 - exp(-delta * (11.0 if falta > _recoge else 4.0)))
 	if _recoge > 0.002:
 		var atras := cam.global_basis * Vector3(-0.08, -0.62, 0.72) * _recoge
 		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * atras
