@@ -1,0 +1,10 @@
+total 2525836
+drwxr-xr-x  2 runner runner       4096 Dec 24 05:57 .
+drwxr-xr-x 12 runner runner       4096 Dec 24 05:57 ..
+-rw-r--r--  1 runner runner 1282357244 Dec 24 05:56 GREYWOOD.apk
+-rw-r--r--  1 runner runner   10106291 Dec 24 05:56 GREYWOOD.apk.idsig
+-rw-r--r--  1 runner runner 1283713014 Dec 24 05:57 GW_x86_64.apk
+-rw-r--r--  1 runner runner   10118579 Dec 24 05:57 GW_x86_64.apk.idsig
+-rw-r--r--  1 runner runner         67 Dec 24 05:56 base.json
+-rw-r--r--  1 runner runner        191 Dec 24 05:52 parche.json
+-rw-r--r--  1 runner runner     124136 Dec 24 05:52 parche_1.pck
