@@ -1,0 +1,30 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    1.5 queda apuntado lo que falta en (8.5, -1.72, -2.35)
+RE bien    8.5 al pasar, lo echa en falta
+RE bien   16.5 decide ir a vigilar ((-4.536472, 0.8, 6.742355))
+RE bien   47.4 llega y espera a oscuras en (-4.5, 0.8, 6.3) (luz true, cebo true)
+RE bien   80.0 se cansa y se va
+RE bien   85.1 no encuentra nada y finge que se va, a (-4.937996, 0.8, 5.527806)
+RE bien   89.3 se para callado a 4.7 m (antes 0.0)
+RE bien   89.3 sin gruñir
+RE bien  100.3 se rasca la cabeza
+RE bien  104.9 y se va de verdad
+RE bien  104.9 le corta el paso: de (9.3, 0.8, -3.0) a (3.1, 0.9, 4.9) (41 puntos)
+RE FALLO 118.9 llega a la puerta antes (a 5.6 m)
+RE bien  125.5 no llega nadie: sale a buscar
+RELATO MAL 1
+MENTE 104 corta · ira 0.00 sospecha 0.00 rencor 0.00 · engaños 0.0 · en (9.3, 0.8, -3.0)
+RE bien  104.9 le corta el paso: de (9.3, 0.8, -3.0) a (3.1, 0.9, 4.9) (41 puntos)
+RE FALLO 118.9 llega a la puerta antes (a 5.6 m)
+RE bien  125.5 no llega nadie: sale a buscar
+RELATO MAL 1
