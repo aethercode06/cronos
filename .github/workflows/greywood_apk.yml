@@ -135,8 +135,8 @@ jobs:
           disable-animations: true
           script: |
             sleep 60; mkdir -p emu && adb install -r build/GW_x86_64.apk > emu/install.txt 2>&1; cat emu/install.txt
-            adb logcat -c; adb shell monkey -p com.aethercode.greywood -c android.intent.category.LAUNCHER 1
-            for i in 1 2 3 4 5 6 7 8 9 10; do sleep 18; adb exec-out screencap -p > emu/p$i.png; (adb shell pidof com.aethercode.greywood || echo MUERTO) >> emu/vivo.txt; done
+            adb shell settings put global hide_error_dialogs 1; adb logcat -c; adb shell monkey -p com.aethercode.greywood -c android.intent.category.LAUNCHER 1
+            for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do sleep 40; adb exec-out screencap -p > emu/p$i.png; (adb shell pidof com.aethercode.greywood || echo MUERTO) >> emu/vivo.txt; done
             adb logcat -d > emu/logcat.txt; adb shell dumpsys meminfo com.aethercode.greywood > emu/memoria.txt || true
       - name: Guardar en la rama gw-emu
         if: always()
