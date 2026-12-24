@@ -4,7 +4,7 @@ class_name GwRegistro
 ## USAR delante → REGISTRAR: se abre de verdad el cajón, la puerta o la tapa del modelo (ZarekRegistro.abrir, el
 ## mismo de Zarek: busca la pieza «drawer/door/lid», su bisagra y su frente) y, al rato, lo que hay dentro:
 ## - RECUERDOS de la familia (cartas, fotos, recortes, recetas, dibujos): cuentan la historia de la casa, de la
-##   madre, de Damian y de Maya; se guardan en NOTAS.
+##   madre y de Damian; se guardan en NOTAS.
 ## - cosas sin importancia que dicen mucho (dientes de leche, fotos con las caras raspadas, «no bajes» cien veces);
 ## - y a veces un susto (más cuanto más alto está el miedo).
 ## Cada mueble se registra una vez.
@@ -18,11 +18,11 @@ const RECUERDOS := {
 	"receta de la madre": ["Informe del médico (1931)", "«El niño presenta frialdad, falta de pulso y manchas en la espalda propias de…» La frase está tachada.\n\n«No tiene explicación. Camina y habla. Volveré el jueves con un compañero.»\n\nNo hay más informes. En el cajón está su maletín.", "Habitación de los padres"],
 	"recorte de 1994": ["Recorte de periódico (1994)", "«Tercera desaparición en el bosque de Greywood. La familia de la víctima asegura no conocerla de nada. “Aquí no vivía ninguna chica”, repite la madre.»\n\nAlguien ha rodeado con tinta roja la palabra «conocerla».", "Oficina del padre"],
 	"foto de 1981": ["Fotografía (1931)", "El pueblo entero delante de la iglesia, con nieve hasta las rodillas. Todos están en los huesos.\n\nEn el reverso: «El invierno en que Adela nos dio de comer a todos». Hay cuarenta y una personas. Alguien ha ido poniendo una cruz encima de cada una.", ""],
-	"carta de Nora": ["Una lista de Nora", "«Explicaciones posibles:\n1. Intoxicación. (Los cuatro. Vale.)\n2. Sonambulismo. (¿Los cuatro?)\n3. Tomás nos gasta una broma. (Ojalá.)\n4.»\n\nEl cuatro está vacío. Lo ha repasado tantas veces que el papel se ha roto.", ""],
-	"libreta de Damian": ["Libreta de Damian", "Listas con letra apretada:\n«lunes: carne. martes: nada. miércoles: velas no, a mamá no le gustan. jueves: lavarla.»\n\nEn la última página: «Han venido cinco. Mamá dice que solo hace falta una. Los otros vuelven solos.»", "Taller de Damian"],
+	"carta de Nora": ["Una lista de Nora", "«Cosas que mirar antes de vender la casa:\n1. Tejado.\n2. Humedades. (Todas.)\n3. ¿Quién riega las plantas del porche?\n4.»\n\nEl cuatro está vacío.", ""],
+	"libreta de Damian": ["Libreta de Damian", "Listas con letra apretada:\n«lunes: carne. martes: nada. miércoles: velas no, a mamá no le gustan. jueves: lavarla.»\n\nEn la última página: «Han venido cinco. Mamá dice que a los dos hermanos no los toque. Los otros son para la despensa.»", "Taller de Damian"],
 	"hoja del diario": ["Hoja arrancada", "Una hoja del diario de la madre, doblada muchas veces:\n\n«Hoy me he visto en el espejo del baño y estaba sonriendo. Yo no estaba sonriendo.»", ""],
-	"telegrama de 1902": ["Telegrama (1921)", "«HIJA STOP NO DEJES QUE CONSTRUYA AHÍ STOP SI YA HA CONSTRUIDO CANTA TODAS LAS NOCHES STOP NO SE LO CUENTES STOP TU MADRE».", "Biblioteca"],
-	"partitura": ["Partitura sin título", "Una nana escrita a mano. Encima de cada nota, con otra tinta, alguien ha escrito sílabas:\n\n«duer-me, duer-me, no-hay-na-die, no-hay-luz, no-hay-puer-ta».", ""],
+	"telegrama de 1902": ["Telegrama (1921)", "«HIJA STOP NO DEJES QUE CONSTRUYA AHÍ STOP SI YA HA CONSTRUIDO BAJA LA LEÑA TODAS LAS NOCHES STOP QUE NO SE APAGUE STOP NO SE LO CUENTES STOP TU MADRE».", "Biblioteca"],
+	"cuenta de la leña": ["La cuenta de la leña", "Un cuaderno de rayas. Cada noche, una raya. Empieza en 1921 y no falta ninguna.\n\nHasta el 11 de julio de 1924. A partir de ahí, la página está en blanco.", ""],
 	"nota del padre": ["Nota del padre a Damian", "«Hijo: la he encadenado abajo. No es tu madre. No le des la mano, no la mires, y sobre todo no la sueltes, aunque te lo pida llorando.\n\nY perdóname por lo del catorce de julio. Debí enterrarte.»\n\nLa última frase está rodeada muchas veces, con un signo de interrogación.", "Oficina del padre"],
 	"cinta de la madre": ["Una cuchara", "Una cuchara de plata, pequeña, de niño. Está mordida por el borde.\n\nEn el mango, grabado: «D. 1924». Y al otro lado, arañado con un clavo: «ya no me sabe a nada más».", ""],
 	"carta del banco": ["Aviso de embargo (1958)", "Un aviso de embargo a nombre de los Greywood. Nadie lo abrió nunca.\n\nEn el sobre, con lápiz: «Que vengan. Los invitamos a cenar.»", ""],

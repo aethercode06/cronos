@@ -48,9 +48,9 @@ const ALTOS := ["wardrobe", "armario_alto", "gothiccabinet", "grandfather", "vin
 ## Lo que lleva Damian encima, por orden.
 const BOLSILLOS := [
 	["bolsillo_foto", "Una foto doblada", "Una mujer joven con un bebé en brazos, en el porche de esta casa. El bebé tiene los ojos cerrados.\n\nDetrás, con letra de niño:\n\n«MAMÁ ANTES»."],
-	["bolsillo_lista", "Una lista", "Números, en columna, hasta el cien. Junto a cada uno, un nombre.\n\n«96 · LA QUE SE QUEDÓ»\n«97 · TOMÁS»\n«98 · NORA»\n«99 · ABEL»\n\nEl cien ya tiene el tuyo. La tinta está seca. Lo escribió la noche de la cena."],
+	["bolsillo_lista", "Una lista", "Dos columnas, con letra de niño.\n\n«DESPENSA: Tomás. Nora. Abel.»\n«PARA ABAJO: Inés. Evan.»\n\nHay cuatro nombres tachados. El último, no."],
 	["bolsillo_diente", "Un pañuelo atado", "Dentro hay un diente de leche y un papel:\n\n«Se le cayó el 3 de noviembre. Debajo no hay otro. A los muertos no les salen más dientes. — P. G.»"],
-	["bolsillo_nota", "Una nota a medio escribir", "«Mamá: hoy he puesto la mesa bien. He puesto tu silla.\n\nCuando acabe el cien dices que estaremos solos los dos y que ya no tendré que comer.\n\nMe porto bien. Dímelo»."],
+	["bolsillo_nota", "Una nota a medio escribir", "«Mamá: hoy he puesto la mesa bien. He puesto tu silla.\n\nCuando bajen los dos dices que estaremos solos y que ya no tendré que comer.\n\nMe porto bien. Dímelo»."],
 ]
 
 var juego: Node3D
@@ -648,7 +648,9 @@ func ocupa() -> int:
 	var n := 0
 	for k in llevo:
 		n += (1 if int(llevo[k]) > 0 else 0) if k == "cerillas" else int(llevo[k]) * (2 if k in ["gasolina", "cadena", "clavos"] else 1)
-	return n + int(partida.trampas.llevo["cepo"]) + int(partida.trampas.llevo["latas"])
+	return n + int(partida.trampas.llevo["cepo"]) + int(partida.trampas.llevo["latas"]) + (2 if partida.relato.hechos.has("bateria_c") else 0)
+func hueco_libre(k: int) -> bool:
+	return ocupa() + k <= huecos()
 func cabe(k: String) -> bool:
 	if not partida.relato.activa or k == "cerillas" and int(llevo[k]) > 0:
 		return true
@@ -1085,7 +1087,8 @@ func _registrar_bolsillo() -> void:
 	if not juego.historia.tiene("llave del cobertizo") and not partida.lugares.abierto_cob():
 		juego.historia._dar("llave del cobertizo")
 		juego.aviso("Y una llave pequeña, que huele a jabón.")
-	partida.bombillas = mini(8, partida.bombillas + 1)
+	if partida.camara.tengo():
+		partida.bombillas = mini(GwCamara.MAX, partida.bombillas + 1)
 	if bolsillo < BOLSILLOS.size():
 		var b: Array = BOLSILLOS[bolsillo]
 		bolsillo += 1

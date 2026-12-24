@@ -230,6 +230,15 @@ func tick(delta: float) -> void:
 		else:
 			_cortado()
 
+## La cadena ya no está.
+func quita() -> void:
+	for e in _eslabones:
+		if is_instance_valid(e):
+			(e as Node3D).visible = false
+	for n in get_children():
+		if n is Node3D:
+			(n as Node3D).visible = false
+
 ## La hoja que llevaba Nora: el último eslabón se puede acabar.
 var nueva := false
 func hoja_nueva() -> void:

@@ -270,9 +270,7 @@ func _ver_fotos(i: int) -> void:
 func _golpe() -> void:
 	re.hechos["golpe"] = true
 	var ma: GwMadre = juego.madre
-	juego.elec.corriente = false
-	juego.interior.corriente = false
-	juego.interior.aplicar_estado()
+	_corta()
 	ZarekSonido.en(juego, "interruptor", TORRE_Q, 4.0, 40.0, 0.5)
 	partida.vibrar(300, 1.0)
 	if juego.ambiente:
@@ -299,6 +297,13 @@ func _golpe() -> void:
 		re._a(F.INES)
 		_rompe_refugio()
 		partida.guardar())
+
+func _corta() -> void:
+	juego.elec.averia = true
+	juego.elec.corriente = false
+	juego.elec._poner_cuchillas(false)
+	juego.interior.corriente = false
+	juego.interior.aplicar_estado()
 
 func suelta_madre() -> void:
 	var ma: GwMadre = juego.madre

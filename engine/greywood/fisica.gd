@@ -240,7 +240,7 @@ const DETALLES := {
 	"standing_picture_frame_02": "Detrás del marco, a lápiz: «Para mamá, que ya no parpadea. Damian, 9 años».",
 	"t_mu_polly": "En la espalda de la muñeca hay una costura nueva. Dentro se nota algo duro… un diente.",
 	"obj_craft_teddy_bear_photogramme": "Tiene un nombre bordado en la pata: «DAMIAN». El relleno huele a quemado.",
-	"jugu_music_box_prop": "Debajo de la caja, grabado con una punta: «INÉS». La música es la misma que canta la casa, pero al revés.",
+	"jugu_music_box_prop": "Debajo de la caja, grabado con una punta: «A. VARNE, 1909». Era de ella, de niña. La cuerda está rota.",
 	"o_muneca": "La nuca de la muñeca está pintada con un ojo. Bajo el vestido, una etiqueta con letra de niño: «así mamá me ve aunque esté abajo».",
 	"o_foto_rota": "Detrás de la foto hay una fecha (1902) y una lista de nombres. El último está tachado con fuerza.",
 }

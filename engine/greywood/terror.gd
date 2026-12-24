@@ -397,7 +397,7 @@ func _calmo() -> bool:
 	return juego.partida != null and (juego.partida.preso or juego.partida.relato.ocupado())
 func _lista() -> Array:
 	# lo que hace dudar primero; lo que ya no tiene explicación, después
-	var l := ["pasos", "mecedora", "grifo", "puerta_detras", "nana"]
+	var l := ["pasos", "mecedora", "grifo", "puerta_detras"]
 	if fase >= 1:
 		l += ["huellas", "escritura", "telefono", "sombra", "caer"]
 	if fase >= 2:
@@ -741,7 +741,7 @@ func usar(_o: Dictionary) -> void:
 			if e:
 				e.stop()
 			ZarekSonido.en(self, "interruptor", p, -6.0, 6.0, 0.6))
-		juego.aviso("Al otro lado no hay nadie. Solo alguien que respira muy despacio… y, de fondo, una nana.")
+		juego.aviso("Al otro lado no hay nadie. Solo alguien que respira muy despacio.")
 		_susto(0.6)
 	else:
 		juego.aviso("Un teléfono de los años cincuenta. El cable está arrancado de la pared hace mucho.")

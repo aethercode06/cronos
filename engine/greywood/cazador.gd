@@ -443,6 +443,14 @@ func _tarea_tick(delta: float) -> void:
 			tarea["golpe"] = _rng.randf_range(1.6, 2.6) if int(tarea["n"]) % 4 != 0 else 4.5
 			_animar("buscar" if int(tarea["n"]) % 4 != 0 else "idle")
 			ZarekSonido.en(self, "gw_loza", o, -6.0, 22.0, _rng.randf_range(0.9, 1.1))
+		elif tarea["que"] == "jugar":
+			# sentado en el suelo, con la radio: aprieta, escucha, vuelve a apretar
+			_t_sordo = 9.0
+			tarea["golpe"] = _rng.randf_range(7.0, 12.0)
+			_animar("sentado" if model.anim.has_animation("sentado") else "rodillas")
+			if juego.partida.relato.fase != GwRelato.F.JUEGA or global_position.distance_to(presa().global_position) > 5.0:
+				for i in 3:
+					get_tree().create_timer(i * 0.45, false).timeout.connect(func(): ZarekSonido.en(self, "gw_clic", o, 2.0, 14.0, 1.3))
 		elif tarea["que"] == "olla":
 			# saca trozos de un papel y los echa, uno a uno
 			tarea["n"] = int(tarea.get("n", 0)) + 1
@@ -1751,6 +1759,14 @@ func _cojo_tick(delta: float) -> void:
 		ZarekSonido.en(self, "gw_arrastre", global_position, -8.0, 26.0, 1.5)
 
 ## El arma en la mano o no (en el último rato la deja en el suelo; a la mesa no se sienta con ella).
+## (seis.gd) Las dos últimas cosas que hace.
+func quita_mascara() -> void:
+	_animar("mascara" if model.anim.has_animation("mascara") else "buscar")
+	_t_mascara = 0.0
+var _t_mascara := -1.0
+func abraza() -> void:
+	_animar("abraza" if model.anim.has_animation("abraza") else "rodillas")
+
 func con_hacha(si: bool) -> void:
 	_con_arma = si
 	model.toma("hacha" if si else "")

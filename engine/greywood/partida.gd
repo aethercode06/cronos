@@ -611,6 +611,15 @@ func derrota(causa: String) -> void:
 	tw.tween_property(_negro, "color:a", 1.0, 0.7)
 	tw.tween_interval(0.9)
 	tw.tween_callback(func():
+		if relato.activa and (causa == "sello" or causa == "madre" and relato.fase >= GwRelato.F.PREPARA):
+			var vistos := finales_vistos()
+			if not "sello" in vistos and not prueba:
+				vistos.append("sello")
+				Aether.save.set_value(CLAVE_FINALES, vistos)
+			_menu_nuevo(String(FINALES["sello"][0]), String(FINALES["sello"][1]), "finales %d de %d" % [vistos.size(), FINALES.size()])
+			_boton("VOLVER AL ÚLTIMO PUNTO", _reintentar)
+			_boton("SALIR AL TÍTULO", _al_titulo)
+			return
 		var t := "Damian no te ha perdonado esta vez." if causa == "damian" else ("Una mano fría en la nuca. Nada más." if causa == "madre" else "El fuego no distingue." if causa == "fuego" else "La casa se queda contigo.")
 		_menu_nuevo("%s NO SALIÓ DE GREYWOOD" % actor, t)
 		_boton("VOLVER AL ÚLTIMO PUNTO", _reintentar)
@@ -640,6 +649,7 @@ func _reintentar() -> void:
 	if juego.damian:
 		juego.damian.descansar(35.0)
 	if relato.activa:
+		relato.parte6.reintenta()
 		relato.recolocar()
 	jugando = true
 	pl.frozen = false
@@ -991,6 +1001,8 @@ func flash() -> void:
 ## Lo que hace la luz: ciega a Damian, echa a la madre y se ve desde lejos.
 func destello() -> void:
 	juego.flash_camara()
+	if relato.activa and relato.parte6.flash():
+		return
 	var cam: Camera3D = juego.player.camera
 	acude(juego.player.global_position)
 	var dm = juego.damian

@@ -33,6 +33,7 @@ var mata: GwMadreMata
 var suelta := false
 var _oye := false          # está con la nana
 var final_ := false
+var paso_lento := false     # la primera vez que cruza hacia el sello, viene andando
 var rabia := 0
 var caza := C.FUERA
 var t_caza := 0.0
@@ -976,6 +977,8 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 9.0))
 			return
 	else:
+		if paso_lento:
+			vel = 1.35 if lejos > 4.0 else 1.9
 		model.gesto("gruñe", 3)
 	_andar(pj, vel, delta)
 	model.anda_a(vel, 0.22)

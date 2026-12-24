@@ -15,14 +15,14 @@ const NOMBRE_PIEZA := {"lateral": "PUERTA", "capo": "CAPÓ", "maletero": "MALETE
 # lo que hay dentro: [tipo, ...]; «objeto» da algo de la historia (si no lo llevas ya)
 const REGISTRO := {
 	"g_coche_evan2": {
-		"guantera": ["texto", "La guantera: los papeles del coche, un mechero y un mapa de carreteras. Alguien ha rodeado un claro del bosque, con una letra que no es la mía. Debajo pone: «no paréis aquí»."],
-		"asiento": ["texto", "Mi móvil, en el asiento. Sin cobertura. Cuatro llamadas perdidas de Abel, la noche pasada. Todas a las 4:00. Y un contacto que se llama «I.», con mil doscientos mensajes. No sé quién es."],
-		"maletero": ["texto", "Atrás llevo la rueda de repuesto, una manta y la caja de herramientas. Nada de esto sirve contra lo que hay en esa casa."],
+		"guantera": ["texto", "La carta de la herencia, con los papeles del coche. «Han heredado una casa. Vengan pronto a verla. Pueden traer amigos». Inés dijo que parecía escrita por un niño. Nos reímos."],
+		"asiento": ["texto", "Mi móvil, en el asiento. Sin cobertura desde el desvío. El último mensaje es de Inés, desde el asiento de al lado: «conduces como papá»."],
+		"maletero": ["texto", "La rueda de repuesto, la caja de herramientas de Tomás, un bidón vacío. Falta la olla: la metimos nosotros en la casa."],
 	},
 	"g_coche_maya2": {
-		"asiento": ["objeto", "cámara de Abel", "La mochila de Abel sigue en el asiento, abierta. Dentro está su cámara, con flash. La guardas. Hay cinco cinturones de seguridad, y los cinco están desabrochados."],
-		"guantera": ["texto", "En la guantera, un recibo de gasolinera de la noche de la tormenta: cinco cafés. Alguien ha hecho las cuentas detrás, a boli, y ha dividido entre cinco."],
-		"maletero": ["texto", "El trípode de Abel, la cuerda de Nora, la caja de Tomás. Y una maleta pequeña que no es de nadie. Dentro hay ropa de mujer, doblada, y un cepillo con pelo oscuro."],
+		"asiento": ["texto", "Una mochila de otra persona y una cámara rota. En la correa, un nombre: «M. Quiroga». El coche tiene polvo de meses."],
+		"guantera": ["texto", "Otra carta igual que la nuestra. «Ha heredado una casa». El mismo papel, las mismas faltas. No éramos los primeros."],
+		"maletero": ["texto", "Una maleta pequeña. Dentro hay ropa de mujer, doblada, y un cepillo con pelo oscuro. Nadie vino a buscarla."],
 	},
 	"g_ruina_plymouth": {
 		"dentro": ["texto", "Por la ventanilla rota: los asientos podridos, musgo en el volante y una matrícula de 1962 en el suelo. Lleva aquí más de sesenta años. En el asiento de atrás hay un plato de loza, limpio."],

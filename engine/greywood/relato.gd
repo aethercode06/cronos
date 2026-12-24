@@ -9,7 +9,8 @@ class_name GwRelato
 ## en la cadena, de corte.gd; los retratos que miran, de ojos.gd. Damian y la madre están siempre en la casa (`vivir`).
 ## Con `activa`, la historia de antes no existe: ni sus objetos, ni sus notas, ni sus sistemas.
 
-enum F { NO, ARMARIO, SALIR, MESA, RADIO, PUERTA, LLAVE, TALLER, CORTAR, ROTA, BOSQUE, VUELTA, POZO, AGUA, CASA, FLASH, CAJA, CUNA, ABRIR, TORRE, LUZ, REVELAR, INES }
+enum F { NO, ARMARIO, SALIR, MESA, RADIO, PUERTA, LLAVE, TALLER, CORTAR, ROTA, BOSQUE, VUELTA, POZO, AGUA, CASA, FLASH, CAJA, CUNA, ABRIR, TORRE, LUZ, REVELAR, INES,
+	GENERADOR, BATERIA, LLENAR, ARRANCA, JUEGA, HUYE, ZAPATO, DESPENSA, ESLABON, DECIDE, ABAJO, INES_S, PREPARA, ATRAE, ARDE_C, ARDE, HOGUERA, CUEVA }
 const ARMARIO := {"t": "Armario bajo la escalera", "s": "", "pos": Vector3(-3.1, 0.8, -3.6), "tipo": "armario", "ext": false}
 const SALIDA := Vector3(-1.75, 0.82, -3.35)
 const PUERTA := "0:-0.5:9"
@@ -46,8 +47,27 @@ const PASOS := {
 	F.TORRE: ["Entra en la torre", "Abel. Contéstame.", "«Por la buhardilla».", "«Tercera planta, al oeste, y la puerta del sur».", "2", "Habitación cerrada de la torre"],
 	F.LUZ: ["Lleva corriente a la torre", "En el carrete de Abel está toda la noche. Con el farol rojo encendido puedo revelarlo.", "«El cuadro de fusibles está en el sótano, en Instalaciones. Le faltan dos».", "«En la tapa lo pone: uno en la cocina y otro en el almacén del sótano. Cada línea, con el que aguante lo que gasta».", "-1", "Instalaciones"],
 	F.REVELAR: ["Revela el carrete en la torre", "Si Abel la vio, estará en las fotos.", "«La hoja del baúl dice el orden de las bandejas».", "«Metol hasta que salgan las caras, vinagre y sal».", "2", "Habitación cerrada de la torre"],
+	F.INES: ["Baja al sótano: Inés está abajo", "Las tres y diez. Bajó a por Tomás. Y su radio suena ahí abajo.", "«Escucho la radio: cuando suene fuerte, estaré cerca».", "«Al fondo del pasillo del sótano hay una puerta de hierro, al sur».", "-1", "Pasillo del sótano"],
+	F.GENERADOR: ["Dale corriente a la puerta de hierro", "Inés está al otro lado y no contesta. El cerrojo es eléctrico.", "«En la sala de la caldera había un generador».", "«Instalaciones, al oeste del sótano».", "-1", "Instalaciones"],
+	F.BATERIA: ["Consigue una batería y gasolina", "Sin ellas el generador no arranca, y sin corriente no hay Inés.", "«La batería, de un coche: los hay abandonados entre los árboles, al sureste. La ventana del lavadero solo tiene cuatro tablas».", "«El coche con el polvo encima es el único que no han abierto. Está bajo el capó».", "ext", "El bosque"],
+	F.LLENAR: ["Echa gasolina en el generador", "La batería ya está puesta.", "«Tomás escondió un bidón en el guardarropa, detrás de los abrigos».", "«Y si lo gasté, en el almacén, al lado».", "-1", "Instalaciones"],
+	F.ARRANCA: ["Tira del arranque", "Va a hacer ruido. Que lo haga.", "«Tres o cuatro tirones. Fuerte».", "«De golpe, hacia abajo».", "-1", "Instalaciones"],
+	F.JUEGA: ["Llega hasta la radio de Inés", "La puerta de hierro ya abre.", "«Sala a sala, encendiendo la luz al entrar. En lo oscuro está ella».", "«La zona de contención: la puerta de hierro, al sur del pasillo».", "-1", "Zona de contención"],
+	F.HUYE: ["¡Corre!", "No era ella. Era él.", "", "", "-1", "Pasillo del sótano"],
+	F.ZAPATO: ["Mira qué había en el suelo, donde estaba él", "Si la radio la tiene él, ¿dónde está ella?", "«Al otro lado de la puerta de hierro».", "«Donde estaba sentado».", "-1", "Zona de contención"],
+	F.DESPENSA: ["Sube. Mira en la despensa", "El zapato es suyo. Tiene que haber algo más.", "«La despensa siempre estaba cerrada, y ahora hay luz».", "«La planta baja, el pasillo trasero, al este».", "0", "Despensa"],
+	F.ESLABON: ["Corta el último eslabón", "Cuando la encuentre, correremos. La puerta tiene que estar abierta.", "«La puerta principal. Queda uno».", "«En el vestíbulo, al sur. Él anda por la casa: despacio».", "0", "Vestíbulo y escalera principal"],
+	F.DECIDE: ["La puerta está abierta. La radio suena debajo de la casa", "Puedo irme. O puedo bajar a por mi hermana.", "«Por la estantería del sótano se baja a las salas de piedra».", "«Medio bidón de gasolina se quedó junto al generador. Algo me dice que lo coja».", "-1", "Pasillo del sótano"],
+	F.ABAJO: ["Encuentra a Inés", "La radio viene de detrás de la losa.", "«La losa del fondo está abierta».", "«Siempre recto, hacia el norte».", "-2", "Cámara central del sello"],
+	F.INES_S: ["Inés", "", "", "", "-2", "Cámara central del sello"],
+	F.PREPARA: ["Prepara la piedra", "En la casa, el fuego solo la espanta. Aquí está medio fuera del cuerpo, buscándome. Aquí arde.", "«Primero, Inés. Ella no».", "«Gasolina, en tres sitios alrededor del círculo. Hay medio bidón junto al generador».", "-2", "Cámara central del sello"],
+	F.ATRAE: ["Ponte sobre la piedra y espera a que venga", "Me quiere a mí. Que cruce el círculo, y entonces el flash.", "«Yo a un lado, ella tiene que venir por el otro».", "«Cuando pise la piedra: flash, y la cerilla».", "-2", "Cámara central del sello"],
+	F.ARDE_C: ["¡La cerilla!", "Está clavada. No va a durar.", "", "", "-2", "Cámara central del sello"],
+	F.ARDE: ["Apártate del fuego", "", "", "", "-2", "Cámara central del sello"],
+	F.HOGUERA: ["Enciende la hoguera de las guardianas", "Mientras arda, duerme.", "«Al fondo de la sala, a la derecha: un círculo de piedras negras».", "«Está al noreste de la piedra grande».", "-2", "Cámara central del sello"],
+	F.CUEVA: ["Sal", "Por donde se va el humo.", "«El túnel del fondo».", "«Al norte. Hay aire».", "-2", "Túnel de las guardianas"],
 }
-const PARTES := {F.ARMARIO: ["UNO", "EL ARMARIO"], F.LLAVE: ["DOS", "TOMÁS"], F.ROTA: ["TRES", "NORA"], F.FLASH: ["CUATRO", "ABEL"], F.INES: ["CINCO", "INÉS"]}
+const PARTES := {F.ARMARIO: ["UNO", "EL ARMARIO"], F.LLAVE: ["DOS", "TOMÁS"], F.ROTA: ["TRES", "NORA"], F.FLASH: ["CUATRO", "ABEL"], F.INES: ["CINCO", "INÉS"], F.DESPENSA: ["SEIS", "LAS CUATRO"]}
 
 var juego: Node3D
 var partida: GwPartida
@@ -64,6 +84,8 @@ var ojos: GwOjos
 var gesto: GwGesto
 var caza: GwCaza
 var abel: GwAbel
+var parte5: GwInes
+var parte6: GwSeis
 var paso: GwPaso
 var no_guarda := false       # en medio de algo que no se puede continuar a medias
 var _sub := 0
@@ -133,6 +155,14 @@ func montar() -> void:
 	abel.name = "Abel"
 	add_child(abel)
 	abel.construir(juego, partida, self)
+	parte5 = GwInes.new()
+	parte5.name = "Ines"
+	add_child(parte5)
+	parte5.construir(juego, partida, self)
+	parte6 = GwSeis.new()
+	parte6.name = "Seis"
+	add_child(parte6)
+	parte6.construir(juego, partida, self)
 	# la casa, a oscuras salvo las velas del comedor
 	for cid in juego.elec.circuitos:
 		juego.elec.circuitos[cid]["on"] = false
@@ -233,7 +263,7 @@ func ocupado() -> bool:
 func motivo() -> String:
 	return "Encontrar a mi hermana y salir vivos de aquí"
 
-const NOMBRE_PARTE := {1: "El armario", 5: "Tomás", 9: "Nora", 15: "Abel", 22: "Inés"}
+const NOMBRE_PARTE := {1: "El armario", 5: "Tomás", 9: "Nora", 15: "Abel", 22: "Inés", 30: "Las cuatro"}
 static func donde(f: Variant) -> String:
 	var n := "El armario"
 	for k in NOMBRE_PARTE:
@@ -244,7 +274,7 @@ static func donde(f: Variant) -> String:
 ## Lo ya hecho, para la página de la misión.
 func hecho_ya() -> Array:
 	var r := []
-	for x in [["mesa", "Mi linterna y mi radio"], ["tomas", "He encontrado a Tomás"], ["rota", "Dos eslabones, y medio"], ["nora", "He encontrado a Nora"], ["hoja", "Tengo la hoja que llevaba"], ["abel", "He encontrado a Abel"], ["golpe", "He visto sus fotos: Inés bajó al sótano"]]:
+	for x in [["mesa", "Mi linterna y mi radio"], ["tomas", "He encontrado a Tomás"], ["rota", "Dos eslabones, y medio"], ["nora", "He encontrado a Nora"], ["hoja", "Tengo la hoja que llevaba"], ["abel", "He encontrado a Abel"], ["golpe", "He visto sus fotos: Inés bajó al sótano"], ["es_el", "La radio la tenía él"], ["verdad", "Sé lo que había en la olla"], ["apartada", "He encontrado a mi hermana"]]:
 		if hechos.has(x[0]):
 			r.append(x[1])
 	return r
@@ -253,7 +283,7 @@ func los_cinco() -> Array:
 	var gris := Color(0.4, 0.3, 0.2)
 	var rojo := Color(0.55, 0.1, 0.07)
 	return [
-		["Inés", "Mi hermana. Tiene su radio. Me llama." if tiene_radio else "Mi hermana. Dijo que volvía por mí.", gris],
+		["Inés", "Mi hermana. Murió antes de que yo despertara." if fase >= F.PREPARA else ("Mi hermana. La radio la tenía él. No sé dónde está." if hechos.has("es_el") else ("Mi hermana. Tiene su radio. Me llama." if tiene_radio else "Mi hermana. Dijo que volvía por mí.")), rojo if fase >= F.PREPARA else gris],
 		["Tomás", "En el taller del sótano. No llegó a abrir la puerta." if hechos.has("tomas") else "Estaba con la cadena de la puerta.", rojo if hechos.has("tomas") else gris],
 		["Nora", "En el bosque. Iba dejando el camino marcado." if hechos.has("nora") else ("Salió a por ayuda." if fase >= F.ROTA else "No sé dónde está."), rojo if hechos.has("nora") else gris],
 		["Abel", "En la torre. Llevaba horas muerto." if hechos.has("abel") else ("Arriba. Ha saltado su flash." if fase >= F.FLASH else "No sé dónde está."), rojo if hechos.has("abel") else gris],
@@ -279,7 +309,7 @@ func tras_ella() -> void:
 
 ## (madre.gd) Se ha soltado de donde la tenían.
 func se_suelta() -> void:
-	pass
+	parte6.se_suelta()
 
 func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])
@@ -312,14 +342,16 @@ func aplicar(s: Dictionary) -> void:
 	if fase >= F.TALLER:
 		juego.puertas.por_id(P_TALLER)["libre"] = true
 	abel.montar_fase()
+	parte5.montar_fase()
+	parte6.montar_fase()
 	recolocar()
 
 ## Al cargar o al volver tras una muerte: los dos, lejos y a lo suyo.
 func recolocar() -> void:
-	juego.madre.vivir(GwMadre.ARRIBA if partida.recuerda else GwMadre.CUARTO_E)
+	juego.madre.vivir((GwMadre.ABAJO if fase in [F.JUEGA, F.HUYE, F.ZAPATO] else GwMadre.ARRIBA) if partida.recuerda else GwMadre.CUARTO_E)
 	juego.madre.mansa = not partida.recuerda
 	var y: float = juego.player.global_position.y
-	juego.damian.vivir(5 if y < 4.0 else 0)
+	juego.damian.vivir((5 if y < 4.0 else 0) % juego.damian.dia.size())
 	juego.damian._t_sordo = 4.0
 
 # ================================================================================================== el principio
@@ -489,6 +521,8 @@ func tick(delta: float) -> void:
 	ojos.tick(delta)
 	caza.tick(delta)
 	abel.tick(delta)
+	parte5.tick(delta)
+	parte6.tick(delta)
 	_nora_tick(delta)
 	_radio_tick(delta)
 	_pilas_tick(delta)
@@ -562,6 +596,9 @@ func _madre_arriba(delta: float, p: Vector3) -> void:
 
 ## Un eslabón menos. Con el ruido, él sube a ver qué ha sido.
 func eslabon_cortado(n: int) -> void:
+	if n >= 3:
+		parte6.cadena_cortada()
+		return
 	juego.aviso(["", "Uno. Quedan dos.", "Dos. Queda uno. ¡Uno solo!"][mini(n, 2)])
 	var dm: GwDamian = juego.damian
 	if dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE]:
@@ -615,6 +652,8 @@ func puntos() -> Array:
 		r.append(_pt("gasolina", GASOLINA + Vector3(0, 0.2, 0), "COGER LA GASOLINA", 2.0, 0.6))
 	r += _puntos_nora()
 	r += abel.puntos()
+	r += parte5.puntos()
+	r += parte6.puntos()
 	r += ojos.puntos()
 	return r
 
@@ -690,7 +729,7 @@ func usar(o: Dictionary) -> void:
 			juego.aviso("Gasolina, detrás de los abrigos. La escondió Tomás: es su manera de tapar las cosas. La guardo.")
 			partida.guardar()
 		_:
-			if not _usar_nora(o) and not abel.usar(o):
+			if not _usar_nora(o) and not abel.usar(o) and not parte5.usar(o) and not parte6.usar(o):
 				ojos.usar(o)
 
 ## Una puerta con llave que no se puede abrir (puertas.gd).
@@ -739,6 +778,9 @@ func sujetos() -> Array:
 		return r
 	r.append(["tomas", GANCHO + Vector3(0, 1.3, 0)])
 	r.append(["nora", nora_p + Vector3(0, 0.6, 0)])
+	r.append(["ines", parte6.ines.global_position + Vector3(0, 0.3, 0)])
+	r.append(["sello", GwSeis.C + Vector3(0, 0.1, 0)])
+	r.append(["despensa", Vector3(4.75, 1.75, -5.55)])
 	r.append(["abel", abel.abel_p + Vector3(0, 0.6, 0)])
 	r.append(["olla", OLLA + Vector3(0, 0.15, 0)])
 	r.append(["cadena", CADENA])

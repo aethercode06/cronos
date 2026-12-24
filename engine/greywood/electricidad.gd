@@ -14,6 +14,7 @@ const KIT := "res://zarek/kit/"
 const ESCALA_INT := 1.35
 var interior: GwInterior
 var corriente := true
+var averia := false       # la línea de la calle está cortada: el general no hace nada
 var circuitos := {}       # id -> {on, lv, sala, lampara, p}
 var interruptores: Array = []   # {c, nodo, palanca, pos, normal}
 var cuadro := {}          # {nodo, palanca, pos, normal}
@@ -88,6 +89,27 @@ func _mats(raiz: Node) -> void:
 func sala_encendida(cid: String) -> bool:
 	return bool(circuitos.get(cid, {}).get("on", false))
 
+## (ines.gd) El generador del sótano: da luz solo abajo, y cada sala se enciende con su interruptor.
+func generador(si: bool) -> void:
+	averia = true
+	corriente = si
+	interior.corriente = si
+	interior.solo_lv = "-1"
+	interior.aplicar_estado()
+
+## Apaga una sala (la madre, al pasar).
+func apagar(cid: String) -> void:
+	if not sala_encendida(cid):
+		return
+	circuitos[cid]["on"] = false
+	interior.circ_on[cid] = false
+	for o in interruptores:
+		if o["c"] == cid:
+			_poner_palanca(o, true)
+			ZarekSonido.en(self, "interruptor", o["pos"], 0.0, 26.0, 0.9)
+			break
+	interior.aplicar_estado()
+
 func pulsar_interruptor(it: Dictionary) -> void:
 	var cid: String = it["c"]
 	var on := not sala_encendida(cid)
@@ -99,7 +121,9 @@ func pulsar_interruptor(it: Dictionary) -> void:
 	ZarekSonido.en(self, "interruptor", it["pos"], -6.0, 14.0, randf_range(0.95, 1.08))
 	interior.aplicar_estado()
 	if on:
-		if not corriente:
+		if averia and (not corriente or interior.solo_lv != "" and String(circuitos[cid]["lv"]) != interior.solo_lv):
+			aviso("Aquí no llega la corriente")
+		elif not corriente:
 			aviso("No hay corriente: el general del cuadro está bajado (sótano, Instalaciones)")
 		elif interior.todas_fundidas(cid):
 			aviso("No se enciende: la bombilla está fundida")
@@ -111,10 +135,15 @@ func pulsar_lampara(cid: String) -> void:
 	var p: Array = circuitos[cid]["p"]
 	ZarekSonido.en(self, "interruptor", Vector3(float(p[0]), float(p[1]), float(p[2])), -10.0, 10.0, 1.35)
 	interior.aplicar_estado()
-	if on and not corriente:
+	if on and not corriente and not averia:
 		aviso("No hay corriente: el general del cuadro está bajado (sótano, Instalaciones)")
 
 func pulsar_general() -> void:
+	if averia:
+		_poner_cuchillas(true)
+		ZarekSonido.en(self, "impacto_metal", cuadro["pos"], -2.0, 30.0, 0.7)
+		aviso("Sube y baja, y nada. No llega corriente de fuera: han cortado la línea")
+		return
 	corriente = not corriente
 	interior.corriente = corriente
 	_poner_cuchillas(true)

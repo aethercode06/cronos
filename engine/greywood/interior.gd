@@ -84,7 +84,7 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 	for p in datos.get("piezas", []):
 		idx += 1
 		var ps: PackedScene = escenas.get("res://%s.glb" % String(p["m"]))
-		if ps == null or p.has("quitar"):   # quitar: lo que cambia lleno.json (los lavabos y váteres de antes)
+		if ps == null or p.has("quitar") or "tumba" in String(p["m"]):   # nada de lápidas en ningún sitio · quitar: lo que cambia lleno.json (los lavabos y váteres de antes)
 			continue
 		# lo que quedaba en el pie, el hueco o el rellano de la escalera nueva de la tercera planta (un baúl tapaba
 		# la salida del rellano)
@@ -765,10 +765,11 @@ func _brillos(e: Dictionary, nodos: Array) -> void:
 	e["brillos"] = lista
 
 ## ¿Está encendida esta luz? (las velas y el fuego siempre; las eléctricas según su circuito y la corriente)
+var solo_lv := ""      # con el generador, solo hay corriente en el sótano
 func encendida(e: Dictionary) -> bool:
 	if not e["elec"]:
 		return true
-	return corriente and bool(circ_on.get(e["circ"], false)) and not e["fundida"]
+	return corriente and (solo_lv == "" or String(e["lv"]) == solo_lv) and bool(circ_on.get(e["circ"], false)) and not e["fundida"]
 
 ## Las luces de una sala fallan unos segundos (suceso de GwVida). Devuelve si había alguna encendida.
 func parpadear(sala: String, t: float) -> bool:
