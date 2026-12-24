@@ -216,7 +216,7 @@ func _busca_pared(pl: AetherPlayerFP) -> void:
 		var l := o.distance_to(r["position"])
 		var n: Vector3 = r["normal"]
 		# de frente a la palma y al alcance; si hay un mueble entre medias, no
-		if l < 0.43 or l > 0.68 or absf(n.y) > 0.2 or n.dot(-d) < 0.62:
+		if l < 0.43 or l > 0.68 or absf(n.y) > 0.2 or n.dot(-d) < 0.62 or n.dot(-f) < 0.78 or (o - (r["position"] as Vector3)).dot(n) < 0.39:
 			continue
 		var q := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, (r["position"] as Vector3) + n * 0.03, 1, [pl.get_rid()]))
 		if not q.is_empty():
