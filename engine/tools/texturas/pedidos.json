@@ -1,3 +1,4 @@
 {
- "greywood_2k": {"ids": ["PaintedPlaster014", "Rock064"], "res": "2K"}
+ "papel": {"q": "paper", "n": 8, "res": "1K"},
+ "carton": {"q": "cardboard", "n": 2, "res": "1K"}
 }
