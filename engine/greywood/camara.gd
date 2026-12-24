@@ -33,6 +33,7 @@ var _visor: Control
 var _borra: ColorRect
 var _mat: ShaderMaterial
 var _b_flash: Button
+var _b_baja: Button
 var _dedo := {}                # índice -> "zoom" | "foco"
 var _tomando := false
 var _tex := {}
@@ -63,10 +64,10 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_raiz.add_child(_visor)
 	_b_flash = Button.new()
 	_b_flash.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_b_flash.offset_left = 90
-	_b_flash.offset_right = 270
-	_b_flash.offset_top = 18
-	_b_flash.offset_bottom = 82
+	_b_flash.offset_left = 24
+	_b_flash.offset_right = 204
+	_b_flash.offset_top = 150
+	_b_flash.offset_bottom = 214
 	_b_flash.add_theme_font_size_override("font_size", 22)
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.1, 0.09, 0.07, 0.85)
@@ -77,6 +78,13 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_b_flash.focus_mode = Control.FOCUS_NONE
 	_b_flash.pressed.connect(cambia_flash)
 	_raiz.add_child(_b_flash)
+	var bb: Button = _b_flash.duplicate()
+	bb.text = "BAJAR"
+	bb.offset_top = 228
+	bb.offset_bottom = 292
+	bb.pressed.connect(baja)
+	_raiz.add_child(bb)
+	_b_baja = bb
 	cambia_flash()
 	cambia_flash()
 
@@ -94,7 +102,7 @@ func alterna() -> void:
 		sube()
 
 func sube() -> void:
-	if abierta or not tengo() or partida.preso or partida.matando or not juego.historia.escondido.is_empty() and false:
+	if abierta or not tengo() or partida.preso or partida.matando:
 		return
 	abierta = true
 	_raiz.visible = true
@@ -210,6 +218,7 @@ func _copia(id: String, ciegas: bool) -> void:
 	partida.diario.boton(false)
 	_visor.visible = false
 	_b_flash.visible = false
+	_b_baja.visible = false
 	_raiz.visible = true
 	var hdr: bool = RenderingServer.get_rendering_device() != null and juego.get_viewport().use_hdr_2d
 	_mat.set_shader_parameter("a_srgb", hdr)
@@ -223,6 +232,7 @@ func _copia(id: String, ciegas: bool) -> void:
 	_mat.set_shader_parameter("a_srgb", false)
 	_visor.visible = true
 	_b_flash.visible = true
+	_b_baja.visible = true
 	_raiz.visible = abierta
 	if not abierta:
 		cam.cull_mask |= 1 << 19
@@ -269,7 +279,7 @@ func _dibuja() -> void:
 	var s := _visor.size
 	var g := Color(0.0, 0.0, 0.0, 0.96)
 	var alto := s.y * 0.075
-	var ancho := maxf(60.0, (s.x - (s.y - alto * 2.0) * 1.5) * 0.5)
+	var ancho := maxf(60.0, (s.x - (s.y - alto * 2.0) * 1.38) * 0.5)
 	for r in [Rect2(0, 0, s.x, alto), Rect2(0, s.y - alto, s.x, alto), Rect2(0, 0, ancho, s.y), Rect2(s.x - ancho, 0, ancho, s.y)]:
 		_visor.draw_rect(r, g)
 	var v := Rect2(ancho, alto, s.x - ancho * 2.0, s.y - alto * 2.0)
@@ -289,7 +299,7 @@ func _dibuja() -> void:
 	_visor.draw_line(c + Vector2(-des, 0), c + Vector2(-des, 24), co, 3.0, true)
 	# la rueda del zoom, a la derecha, y el anillo del enfoque, abajo
 	_r_zoom = Rect2(v.end.x - 96, v.position.y + v.size.y * 0.1, 78, v.size.y * 0.42)
-	_r_foco = Rect2(v.position.x + v.size.x * 0.24, v.end.y - 84, v.size.x * 0.46, 66)
+	_r_foco = Rect2(v.position.x + v.size.x * 0.24, v.end.y - 178, v.size.x * 0.46, 62)
 	_rueda(_r_zoom, true, _zoom)
 	_rueda(_r_foco, false, _k_foco())
 	var f := ThemeDB.fallback_font

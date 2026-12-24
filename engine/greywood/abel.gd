@@ -15,11 +15,11 @@ const PUERTA_V := "1:-6:2"
 const FOTOS := "res://greywood/fotos/abel_%d.jpg"
 ## Lo que piensa Evan con cada una.
 const TEXTOS := [
-	["La llegada. Aún era de día. Abel puso el temporizador y vino corriendo.", "Hace unas horas. Estábamos bien."],
+	["La llegada. Abel puso el temporizador y vino corriendo.", "Hace unas horas. Estábamos bien."],
 	["La cena. Tomás contando algo.", "Detrás, en la puerta de la cocina. Eso no es una sombra."],
-	["Esta la hizo desde la despensa, por la rendija. La olla, sola. Y una mano.", "Pastillas. Nos las echó en la olla."],
+	["Después de cenar. Abel volvió a la cocina a por agua, y ya había alguien.", "Un frasco, junto a nuestra olla. Pastillas. Por eso me dormí."],
 	["Inés, en el vestíbulo. Está cerrando el armario. Yo estoy dentro.", "Se quedó atrás para esconderme."],
-	["Inés otra vez. Baja al sótano, con la radio en la mano.", "Es la penúltima. La hora está escrita al dorso: las tres y diez. ¡Está abajo!"],
+	["Inés otra vez. Baja al sótano, sola.", "Detrás, a lápiz: «3:10. Va por Tomás». ¡Está abajo!"],
 	["Esta no la hizo Abel.", "Le dio la vuelta a la cámara para ver qué era. Por eso saltaba el flash. No era Abel quien pedía ayuda."],
 ]
 
@@ -61,7 +61,7 @@ func _placa(d: Dictionary) -> void:
 	q.mesh = qm
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load("res://greywood/texturas/placa_torre.jpg")
-	m.albedo_color = Color(0.72, 0.7, 0.66)
+	m.albedo_color = Color(0.42, 0.41, 0.38)
 	m.roughness = 0.45
 	q.material_override = m
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -94,6 +94,13 @@ func _poner_abel() -> void:
 	re._enfria(_abel)
 	var b := Basis(Vector3.UP, yaw)
 	_cam_n = re._pon("zarek/objetos/s_polaroid", abel_p + b * Vector3(0.0, 0.42, 0.36), yaw)
+	for mi in _cam_n.find_children("*", "MeshInstance3D", true, false):
+		for i in (mi as MeshInstance3D).mesh.get_surface_count():
+			var m := (mi as MeshInstance3D).get_active_material(i)
+			if m is BaseMaterial3D:
+				m = m.duplicate()
+				(m as BaseMaterial3D).albedo_color = Color(0.3, 0.29, 0.27)
+				(mi as MeshInstance3D).set_surface_override_material(i, m)
 	_carrete = re._pon("greywood/hogar/carrete", abel_p + b * Vector3(0.62, 0.0, 0.5), yaw + 1.0)
 	re._charco3(abel_p + b * Vector3(0.05, 0.012, 0.45), 1.2, "sangre_charco_1")
 	re._charco3(abel_p + b * Vector3(-0.35, 0.013, 1.0), 0.8, "sangre_salpicadura_2")

@@ -1161,8 +1161,8 @@ func _process(delta: float) -> void:
 		curar()
 	if Input.is_action_just_pressed("flash"):
 		flash()
-	juego.touch.set_visible_button("foto", camara.tengo() and not preso and (camara.abierta or juego.historia.escondido.is_empty()))
-	juego.touch.set_label("foto", "BAJAR" if camara.abierta else "CÁMARA")
+	juego.touch.set_visible_button("foto", camara.tengo() and not preso and not camara.abierta)
+	juego.touch.set_label("foto", "CÁMARA")
 	if Input.is_action_just_pressed("foto"):
 		camara.alterna()
 	camara.tick(delta)

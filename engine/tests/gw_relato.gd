@@ -484,7 +484,9 @@ func _parte4() -> void:
 			break
 		pa.camara.gira_foco(0.02 if pa.camara._foco < pa.camara._real else -0.02)
 	await foto("visor")
+	RenderingServer.render_loop_enabled = true
 	await pa.camara.dispara()
+	RenderingServer.render_loop_enabled = dir == ""
 	dice(pa.camara.album.size() == 1 and pa.camara.album[0]["id"] == "abel", "hace una foto y reconoce a Abel (%s)" % str(pa.camara.album))
 	await espera(func(): return false, 3.0)
 	await foto("papel")

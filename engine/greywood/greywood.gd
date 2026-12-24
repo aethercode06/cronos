@@ -98,7 +98,7 @@ func _ready() -> void:
 	add_child(oido_cuerpo)
 	var sin := OS.get_environment("GW_SIN").split(",")   # para pruebas: partes que no se cargan
 	bosque_viejo = OS.get_environment("GW_BOSQUE_VIEJO") == "1"
-	_suelo_unico = not "bosque" in sin and ResourceLoader.exists(MASCARA_SUELO) and OS.get_environment("GW_SUELO_VIEJO") == ""
+	_suelo_unico = not "suelo" in sin and ResourceLoader.exists(MASCARA_SUELO) and OS.get_environment("GW_SUELO_VIEJO") == ""
 	con_interior = not "interior" in sin and FileAccess.file_exists(D + "amueblado.json")
 	con_escaleras = not "escaleras" in sin and not "casa" in sin
 	_t("entorno")
@@ -168,7 +168,7 @@ func _ready() -> void:
 			interior.aplicar_estado()
 	_t("vida")
 	await _paso("El bosque", 0.72)
-	if not "bosque" in sin:
+	if not "suelo" in sin:
 		_suelo_bosque()
 	if not "hiedra" in sin:
 		_hiedra()
