@@ -1,0 +1,45 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1301 superficies con 322 materiales
+GREYWOOD interior: 1048 piezas · 482 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 55 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    6.6 empieza dentro del armario
+RE bien   15.0 Damian se para delante (a 2.4 m)
+RE bien   15.0 y se le ve por la rendija
+RE bien   32.3 se va arrastrando el bulto
+RE bien   32.3 tiene el papel en la mano
+RE bien   32.3 se lee
+RE bien   33.0 sale del armario
+RE bien   33.2 llega al comedor
+RE bien   35.5 abre la mochila
+RE bien   35.5 tiene linterna y radio
+RE bien   40.2 come de la olla y se cura (88)
+RE bien   42.6 prueba el teléfono
+RE bien   44.9 mira la cadena
+RE bien   44.9 empieza la parte de Tomás
+RE bien   44.9 el taller está cerrado con llave
+RE bien   66.6 Damian va a la cocina a cortar
+RE bien   67.8 se ofrece quitarle algo del cinto (QUITARLE ALGO DEL CINTO)
+RE bien   68.8 le quita la llave
+RE bien   70.0 abre el taller
+RE bien   72.2 encuentra a Tomás
+RE bien   74.6 coge la cizalla
+RE bien   77.0 se pone a cortar (1)
+RE bien   83.3 eslabón 1 en 6 s
+RE bien   88.7 se pone a cortar (2)
+RE bien   95.0 eslabón 2 en 6 s
+RE bien  100.4 se pone a cortar (3)
+RE bien  105.9 eslabón 3 en 5 s
+RE bien  108.9 el perno se parte
+RELATO OK
+RE bien   95.0 eslabón 2 en 6 s
+RE bien  100.4 se pone a cortar (3)
+RE bien  105.9 eslabón 3 en 5 s
+RE bien  108.9 el perno se parte
+RELATO OK
