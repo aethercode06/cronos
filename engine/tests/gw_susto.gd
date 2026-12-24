@@ -208,8 +208,20 @@ func _parte1() -> void:
 		var arriba := func(): return GwMundo.POZO + Vector3(0.0, 1.2, 0.05)
 		await _sigue(5.6, arriba)
 		await foto("m3_a")
-		await _sigue(2.6, arriba)
+		await _sigue(2.0, arriba)
+		var sk: Skeleton3D = gw.damian.model.esqueleto
+		var hp: Vector3 = sk.global_transform * sk.get_bone_global_pose(gw.damian.model._hueso("mixamorig:Head")).origin
+		print("RE   pozo %s · Damian %s visible %s anim %s · cabeza %s (del centro %.2f) · Evan %s · en pantalla %s" % [GwMundo.POZO, gw.damian.global_position, gw.damian.is_visible_in_tree(), gw.damian.model.anim.current_animation, hp, Vector2(hp.x - GwMundo.POZO.x, hp.z - GwMundo.POZO.z).length(), pl.camera.global_position, pl.camera.unproject_position(hp)])
 		await foto("m3_b")
+		if dir != "":
+			var ca := Camera3D.new()
+			add_child(ca)
+			ca.global_position = GwMundo.POZO + Vector3(2.4, 1.9, 2.0)
+			ca.look_at(GwMundo.POZO + Vector3(0, 1.0, 0))
+			ca.make_current()
+			await foto("m3_lado")
+			pl.camera.make_current()
+			ca.queue_free()
 		dice(await espera(func(): mira(arriba.call()); return not mi.guion, 12.0), "tapa el pozo")
 		await foto("m3_c")
 		gw.flash.visible = true
@@ -418,7 +430,7 @@ func _parte1() -> void:
 		re.parte5._t_ve = 0.0
 		dm.set_physics_process(true)
 		await _pon2(Vector3(GwInes.SITIO.x - 2.6, -2.55, GwInes.SITIO.y - 1.6), dm.global_position + Vector3(0, 0.6, 0), 60)
-		dice(dm.model.arma == "" and si._suelo.visible, "la tiene al lado, en el suelo")
+		dice(dm.model.arma == "" and si._suelo.visible, "la tiene al lado, en el suelo (en la mano «%s», suelo %s, estado %s, tarea %s)" % [dm.model.arma, si._suelo != null and si._suelo.visible, GwDamian.S.keys()[dm.estado], dm.tarea.get("que", "")])
 		await foto("s3_a")
 		var ver := func(): return dm.global_position + Vector3(0, 0.9, 0)
 		dice(await espera(func(): mira(ver.call()); pl.velocity = Vector3.ZERO; return dm.model.arma == "motosierra", 20.0), "se levanta y la coge")
@@ -476,7 +488,7 @@ func _parte1() -> void:
 		dm.model.otra_vez("quieto", 0.0)
 		await _sigue(1.4)
 		await foto("d_mira")
-		var hb: int = dm.model.esqueleto.find_bone("mixamorig:Head")
+		pass
 		dice(dm.model.mira.llega() > 0.9 and dm.model.mira._gi.length() > 0.3, "la cabeza se vuelve (%s)" % dm.model.mira._gi)
 		dm.model.mira.deja()
 		dm.visible = false

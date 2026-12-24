@@ -75,7 +75,7 @@ const ARRIBA := [
 ]
 const ABAJO := [
 	["-1", Vector2(1.0, 4.6), Vector2(1.0, 8.0), "quieta", 7.0],
-	["-1", Vector2(8.0, 5.0), Vector2(11.0, 5.0), "mece", 14.0],
+	["-1", Vector2(8.4, -4.6), Vector2(11.0, -5.6), "mece", 14.0],      # nunca donde él juega con la radio
 	["-1", Vector2(1.0, -4.0), Vector2(1.0, -8.0), "quieta2", 7.0],
 	["-1", Vector2(-7.6, -4.4), Vector2(-11.0, -4.4), "quieta", 8.0],
 	["-1", Vector2(-7.6, 4.6), Vector2(-11.0, 6.0), "quieta2", 8.0],

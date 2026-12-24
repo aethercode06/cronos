@@ -392,6 +392,8 @@ func _cuarto_tick(delta: float, p: Vector3) -> void:
 		k += 0.5
 	k += 0.7 * ma.mira_fijo          # la nota, la mirada
 	k *= lerpf(1.3, 0.5, clampf(d / 6.0, 0.0, 1.0)) * float([0.7, 1.0, 1.25, 1.5][partida.dif])
+	if partida.tiempo - partida._t_tocado < 100.0:      # acaba de cogerte: esta vez le cuesta más darse cuenta
+		k *= 0.35
 	_oye_ella = clampf(_oye_ella + (k if k > 0.0 else -0.16) * delta, 0.0, 1.0)
 	partida.ella_cerca = maxf(partida.ella_cerca, _oye_ella * 0.8)
 	if _oye_ella > 0.5 and not _aviso_ella:

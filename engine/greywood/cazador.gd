@@ -268,6 +268,11 @@ func _motor_tick(delta: float) -> void:
 func _coge_arma(lv: String) -> void:
 	if not _con_arma:
 		return
+	if partida and partida.aparte() and partida.relato.sierra:      # en la historia, la que toca en cada parte
+		var con_radio := dia.size() == 1 and String(dia[0][3]) == "jugar"
+		model.toma("" if con_radio else partida.relato.sierra.arma())
+		partida.relato.sierra.al_lado(con_radio)
+		return
 	var n: String = ["hacha", "machete"][_rng.randi() % 2]
 	if furia:
 		n = "motosierra"

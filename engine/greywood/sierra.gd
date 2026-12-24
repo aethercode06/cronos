@@ -433,7 +433,7 @@ func _mueve_hoja(c: Vector3, n: Vector3, k: float) -> void:
 	# el arma tiene el origen en el asa de atrás y la espada hacia +Y (armas.py); la punta, a unos 75 cm
 	var e := (n + Vector3(0, 0.10 + 0.08 * sin(k * 17.0), 0)).normalized()
 	var x := Vector3.UP.cross(e).normalized()
-	s.global_transform = Transform3D(Basis(x, e, x.cross(e)), o - e * lerpf(0.86, 0.36, mete))
+	s.global_transform = Transform3D(Basis(x, e, x.cross(e)), o - e * lerpf(0.86, 0.17, mete))
 	_astillas.global_position = o + n * 0.05
 	var alto := maxf(0.02, ALTO_0 - y)
 	_corte.global_transform = Transform3D(Basis(n, Vector3.UP, -lado).scaled_local(Vector3(0.075, alto, 0.016)), c + Vector3(0, ALTO_0 - alto * 0.5, 0) + lado * 0.06)

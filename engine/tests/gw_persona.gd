@@ -72,7 +72,13 @@ func _atraviesa(delta: float) -> void:
 
 var _cap := 0
 var _mue := 0
+var _t_toque := 0.0
 func _process(delta: float) -> void:
+	if pa and pa.matando and gw.madre.mata._forcejea:      # se suelta como cualquiera: cinco o seis toques por segundo
+		_t_toque -= delta
+		if _t_toque <= 0.0 and gw.madre.mata._capa and gw.madre.mata._capa.visible:
+			_t_toque = 0.18
+			gw.madre.mata.toque()
 	super(delta)
 	if re == null or not pa.jugando:
 		return
@@ -125,6 +131,8 @@ func _process(delta: float) -> void:
 		pa.curar()
 
 func _exit_tree() -> void:
+	if re:
+		print("PE miedo %s · momentos y sustos %s · sierra %s · vistas %d · cazas %d · se suelta %d" % [re.miedo.cuenta, re.miedo.hechos.keys(), re.sierra.hechos.keys(), gw.madre.avistadas, gw.madre.cazas, pa.libradas])
 	print("PERSONA salud %.0f · capturas %d · muertes por ella %d · tiempo %.0f min" % [pa.salud, pa.capturas, pa.muertes_ella, pa.tiempo / 60.0])
 	var tot := {}
 	for f in medidas:

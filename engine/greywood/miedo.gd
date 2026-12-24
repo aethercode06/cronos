@@ -344,22 +344,29 @@ func pozo() -> void:
 	var lado := Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, GwMundo.POZO_R + 0.4)
 	dm.escena = true
 	dm.velocity = Vector3.ZERO
-	dm.global_position = b + lado * 1.12 + Vector3(0, 0.62, 0)
-	dm.rotation.y = atan2(-lado.x, -lado.z)
-	dm.model.otra_vez("agacha", 0.0, 0.5)
+	# de pie junto al brocal, echado hacia delante y con la cara vuelta hacia el fondo
+	dm.global_position = b + lado * 0.80 + Vector3(0, 0.02, 0)
+	dm.rotation.y = atan2(-lado.x, -lado.z) + PI
+	dm.model.otra_vez("quieto", 0.0)
+	dm.model.mira.encorva = 0.0
+	_sin_tapar(dm.model, true)          # el suelo del bosque lo daba por tapado
 	juego.ambiente.callar(12.0)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.66, 0.34)
 	l.omni_range = 11.0
 	l.light_energy = 0.0
 	add_child(l)
-	l.global_position = b + Vector3(0, 1.75, 0) + lado * 0.2
+	l.global_position = b + Vector3(0, 0.45, 0) - lado * 0.42      # el farol, colgado por dentro: le alumbra la cara desde abajo
 	await _seg(1.6)
 	for i in 3:
 		ZarekSonido.en(juego, "damian_paso", b + lado * (3.0 - i * 0.8), 6.0, 30.0, 0.9)
 		await _seg(0.55)
 	create_tween().tween_property(l, "light_energy", 3.2, 1.6)
+	dm.model.mira.encorva = 1.12
+	dm.model.mira.mira(juego.player.camera.global_position)
 	juego.aviso("Una luz. Ahí arriba.")
+	# los ojos se acostumbran a lo lejos: la boca del pozo está a ocho metros
+	create_tween().tween_property(juego.player, "base_fov", GwCuerpo.FOV * 0.52, 2.2).set_trans(Tween.TRANS_SINE)
 	await _seg(2.6)
 	ZarekSonido.en(juego, "damian_resp", b + Vector3(0, 1.2, 0), 10.0, 30.0, 0.8)
 	_susto(1.3)
@@ -370,12 +377,16 @@ func pozo() -> void:
 	ZarekSonido.en(juego, "gw_piedra", b + Vector3(0, 0.9, 0), 12.0, 40.0, 0.6)
 	var tw := create_tween()
 	tw.tween_property(l, "light_energy", 0.0, 0.9)
+	create_tween().tween_property(juego.player, "base_fov", GwCuerpo.FOV, 1.4).set_trans(Tween.TRANS_SINE)
 	await _seg(1.0)
 	ZarekSonido.en(juego, "impacto_mueble", b + Vector3(0, 0.9, 0), 12.0, 40.0, 0.5)
 	partida.vibrar(400, 1.0)
 	juego.player.shake(1.5)
 	juego.aviso("Lo ha tapado. Sabe por dónde voy a salir.")
 	l.queue_free()
+	dm.model.mira.encorva = 0.0
+	dm.model.mira.deja()
+	_sin_tapar(dm.model, false)
 	dm.global_position = Vector3(b.x + lado.x * 2.2, 0.05, b.z + lado.z * 2.2)
 	dm.escena = false
 	dm._cur = ""
@@ -610,3 +621,7 @@ func _polvo(p: Vector3) -> void:
 	h.global_position = p + Vector3(0, 2.9, 0)
 	h.emitting = true
 	get_tree().create_timer(3.0, false).timeout.connect(h.queue_free)
+
+func _sin_tapar(n: Node, si: bool) -> void:
+	for m in n.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).ignore_occlusion_culling = si
