@@ -1,0 +1,32 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    2.4 cadena: segundo 0.72 de «jala» en (-0.55, 0.83, 8.309999)
+RE bien    3.7 cadena: acaba y se aparta ((-0.5, 0.83, 7.59), arma «hacha» posada false, carga )
+RE bien    4.3 cadena: el arma vuelve a la mano
+RE bien    6.9 recoge: segundo 1.90 de «recoge» en (-3.1, 4.43, 5.1)
+RE bien    8.2 recoge: segundo 3.20 de «recoge» en (-3.1, 4.43, 5.1)
+RE bien    8.9 recoge: acaba y se aparta ((-2.8, 4.43, 5.1), arma «hacha» posada false, carga plato_comido)
+RE bien    9.5 recoge: el arma vuelve a la mano
+RE bien    9.5 va al interruptor de 0|Lavadero
+RE bien   10.9 luz: la mano en el interruptor ((8.15, 0.8, -9.61); interruptor (8.2, 2.05, -9.15); mano (8.21, 2.03, -9.2))
+RE bien   12.3 luz: cambia
+RE bien   12.3 luz: sigue con lo que iba a hacer (servir)
+RE bien   15.2 cierra (cierra) 0:-0.5:-9
+RE bien   19.0 queda cerrada
+RE bien   21.8 cierra (abre) 0:-0.5:-9
+RE bien   24.8 queda cerrada
+RELATO OK
+RE bien   15.2 cierra (cierra) 0:-0.5:-9
+RE bien   19.0 queda cerrada
+RE bien   21.8 cierra (abre) 0:-0.5:-9
+RE bien   24.8 queda cerrada
+RELATO OK
