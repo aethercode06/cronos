@@ -273,7 +273,7 @@ func empezar() -> void:
 	juego.madre.vivir(GwMadre.CUARTO_E)
 	juego.madre.mansa = true
 	juego.damian.vivir(0)
-	juego.damian.tregua = [330.0, 220.0, 110.0, 0.0][partida.dif]      # el principio es para conocer la casa y oírle lejos
+	juego.damian.tregua = [240.0, 130.0, 60.0, 0.0][partida.dif]      # el principio es para conocer la casa y oírle lejos
 	_escena_armario()
 	_a(F.ARMARIO)
 
@@ -458,7 +458,19 @@ func _escena_tick(delta: float) -> void:
 				hechos["d2"] = true
 				ZarekSonido.en(juego, "damian_resp", dm.global_position + Vector3(0, 1.7, 0), 2.0, 12.0, 0.85)
 				partida.vibrar(120, 0.7)
-			if _t2 > (6.0 if partida.conteniendo else 7.5):
+			# de golpe, el puño contra la puerta del armario
+			if _t2 > 4.6 and not hechos.has("d4"):
+				hechos["d4"] = true
+				var pu: Vector3 = juego.player.camera.global_position.lerp(dm.global_position + Vector3(0, 1.4, 0), 0.4)
+				ZarekSonido.en(juego, "golpe_madera", pu, 16.0, 20.0, 0.7)
+				ZarekSonido.en(juego, "impacto_mueble", pu, 12.0, 20.0, 0.75)
+				ZarekSonido.en(juego, "susto", pu, 4.0, 14.0, 0.75)
+				juego.player.shake(3.2)
+				partida.vibrar(380, 1.0)
+				if juego.evan:
+					juego.evan.asustar(1.6)
+				dm.model.haz("llama", 0.12) if dm.model.anim.has_animation("llama") else null
+			if _t2 > (7.6 if partida.conteniendo else 8.6):
 				_sub = 2
 				_t2 = 0.0
 				ZarekSonido.en(juego, "gw_campanilla_sola", Vector3(-7.0, 5.6, 5.5), 6.0, 60.0, 0.9)
@@ -766,9 +778,9 @@ func usar(o: Dictionary) -> void:
 			tiene_radio = true
 			hechos["mesa"] = true
 			juego.aviso("Mi radio. Cada uno llevaba la suya.")
-			get_tree().create_timer(4.5, false).timeout.connect(func():
+			get_tree().create_timer(2.2, false).timeout.connect(func():
 				tocar_radio()
-				get_tree().create_timer(2.4, false).timeout.connect(func():
+				get_tree().create_timer(2.0, false).timeout.connect(func():
 					tocar_radio()
 					juego.aviso("Tres toques. Tres toques. Es como llamaba Inés a mi puerta. ¡Es su radio!")
 					_t_radio = 60.0))

@@ -14,7 +14,7 @@ var partida: GwPartida
 var re: GwRelato
 var hechos := {}             # sustos y momentos ya vistos (va en la partida guardada)
 var _t := 0.0
-var _t_sig := 80.0
+var _t_sig := 40.0
 var _callando := -1.0        # segundos que faltan para que pase; < 0 = no toca
 var _nada := false           # esta vez, solo el silencio
 var _ult_nada := false
@@ -35,7 +35,7 @@ const PARTE_SUSTOS := {
 	6: ["levitar", "manos", "ojos", "portazo", "huellas"],
 }
 const DE_CASA := ["levitar", "cruces", "sillas", "manos", "pomo", "puerta", "ojos", "cucarachas"]      # entidad.gd
-const CADA := {1: [150.0, 200.0], 2: [120.0, 175.0], 3: [110.0, 165.0], 4: [110.0, 165.0], 5: [95.0, 145.0], 6: [90.0, 135.0]}
+const CADA := {1: [65.0, 95.0], 2: [80.0, 120.0], 3: [85.0, 125.0], 4: [80.0, 120.0], 5: [75.0, 110.0], 6: [70.0, 105.0]}      # quien se queda parado o perdido no puede estar tranquilo
 
 func construir(j: Node, p: GwPartida, r: GwRelato) -> void:
 	juego = j
@@ -130,7 +130,7 @@ func tick(delta: float) -> void:
 	if _t_sig > 0.0:
 		return
 	# silencio primero
-	_nada = not _ult_nada and hechos.size() > 1 and _rng.randf() < 0.27
+	_nada = not _ult_nada and hechos.size() > 1 and _rng.randf() < 0.2
 	_callando = _rng.randf_range(4.0, 7.0)
 	if juego.ambiente:
 		juego.ambiente.callar(_callando + 1.5)
@@ -152,7 +152,7 @@ func _espera_sig() -> void:
 func _ahora() -> void:
 	_ult_nada = _nada
 	if _nada:
-		_t_sig = _rng.randf_range(45.0, 75.0)
+		_t_sig = _rng.randf_range(30.0, 50.0)
 		if partida.prueba:
 			print("GW miedo: nada")
 		return
@@ -262,10 +262,272 @@ func _momentos(delta: float) -> void:
 		return
 	var F := GwRelato.F
 	var pj: Vector3 = juego.player.global_position
-	if not hechos.has("m1") and re.fase in [F.PUERTA, F.LLAVE] and _t_fase > 9.0 and pj.y > 0.4 and pj.y < 2.0 and not _sala().begins_with("Fuera") and _calmo():
+	if re.fase == F.PUERTA and not hechos.has("m0") and _t_fase > 6.6 and _sala() == "Comedor" and not guion and not juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]:
+		mesa()
+	elif re.fase == F.LLAVE and not hechos.has("mv") and _t_fase > 9.0 and _sala().begins_with("Vestíbulo") and pj.z > 3.5 and pj.y < 2.0 and _calmo():
+		escalera()
+	elif not hechos.has("m1") and re.fase == F.LLAVE and _t_fase > 55.0 and pj.y > 0.4 and pj.y < 2.0 and not _sala().begins_with("Fuera") and _calmo():
 		embiste()
 	elif not hechos.has("m2") and re.fase == F.CORTAR and _t_fase > 0.9 and re._tomas and pj.distance_to(re._tomas.global_position) < 6.5 and pj.y < -1.0 and not re.ocupado():
 		tomas_gira()
+
+## Parte 1, la primera vez que de verdad está encima. Damian ha oído la radio: sube, entra en el comedor y se para junto a la mesa.
+## Si Evan se ha metido debajo, le ve las botas, le oye oler… y él se agacha. Si no, es una persecución como las demás.
+const MESA_P := Vector3(8.4, 0.8, 5.6)
+func mesa() -> void:
+	hechos["m0"] = 1
+	guion = true
+	var dm: GwDamian = juego.damian
+	var h: GwHistoria = juego.historia
+	var pl: AetherPlayerFP = juego.player
+	juego.ambiente.callar(9.0)
+	ZarekSonido.en(dm, "damian_rugido", dm.global_position + Vector3(0, 1.6, 0), 12.0, 80.0, 0.8)
+	juego.interior.mecer_cerca(pl.global_position + Vector3(0, 2.4, 0), 9.0, 0.08)
+	_susto(0.9)
+	partida.vibrar(200, 0.8)
+	juego.aviso("Él también ha oído la radio. ¡Viene hacia aquí!")
+	partida.mision.urgente("¡ESCÓNDETE DEBAJO DE LA MESA!", "Acércate a la mesa del comedor y toca USAR", MESA_P, 60.0)
+	dm.tregua = 0.0
+	dm._t_sordo = 0.0
+	dm.carga = ""
+	dm.llamar(Vector3(8.0, 0.8, 3.4))
+	var t0 := 0.0
+	var dentro := false
+	var pisa := 0.0
+	while t0 < 50.0:
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		t0 += dt
+		if dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE, GwDamian.S.FUERA] or partida.preso or not partida.jugando:
+			break
+		if dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE] and dm._esc.is_empty():
+			dm.llamar(Vector3(8.0, 0.8, 3.4))          # que no se distraiga por el camino
+		var bajo: bool = not h.escondido.is_empty() and String(h.escondido["t"]) == "Bajo la mesa"
+		if bajo and dm._esc.is_empty() and absf(dm.global_position.y - 0.8) < 0.6 and Vector2(dm.global_position.x - 8.0, dm.global_position.z - 2.6).length() < 1.7:
+			dentro = true
+			break
+		# entra y Evan sigue ahí de pie
+		if h.escondido.is_empty() and _sala() == "Comedor" and dm._esc.is_empty() and absf(dm.global_position.y - 0.8) < 0.6 and Vector2(dm.global_position.x - 8.0, dm.global_position.z - 3.0).length() < 1.5:
+			dm.visto = pl.global_position
+			dm.t_sin_ver = 0.0
+			dm._poner(GwDamian.S.PERSIGUE)
+			break
+	if not dentro:
+		partida.mision.urgente("", "", Vector3.INF, 0.0)
+		guion = false
+		return
+	# ya no lo lleva él: lo lleva la escena
+	dm.escena = true
+	dm._abre = {}
+	dm.velocity = Vector3.ZERO
+	partida.mision.urgente("No respires", "Mantén pulsado AGUANTAR", Vector3.INF, 40.0)
+	var e: Dictionary = h.escondido
+	var fu: Vector3 = (e["salida"] as Vector3) - (e["pos"] as Vector3)
+	fu.y = 0.0
+	fu = fu.normalized() if fu.length() > 0.1 else Vector3(0, 0, -1)
+	var q: Vector3 = (e["pos"] as Vector3) + fu * 1.42
+	var via: PackedVector2Array = dm.camino.ruta("0", dm.global_position, q)
+	via.append(Vector2(q.x, q.z))
+	var i := 0
+	ZarekSonido.en(dm, "damian_resp", dm.global_position + Vector3(0, 1.6, 0), 6.0, 20.0, 0.85)
+	while i < via.size() and not h.escondido.is_empty():
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		var d := Vector3(via[i].x - dm.global_position.x, 0, via[i].y - dm.global_position.z)
+		if d.length() < 0.12:
+			i += 1
+			continue
+		dm.global_position += d.normalized() * minf(d.length(), 0.85 * dt)
+		dm.rotation.y = lerp_angle(dm.rotation.y, atan2(d.x, d.z) + PI, minf(1.0, dt * 4.0))
+		dm.model.haz("arrastra" if dm.model.arma == "hacha" else "anda", 0.3, 0.85)
+		pisa -= dt
+		if pisa <= 0.0:
+			pisa = 0.68
+			ZarekSonido.en(juego, "damian_paso", dm.global_position, 6.0, 26.0, 0.82)
+			partida.vibrar(45, 0.6)
+			juego.interior.mecer_cerca(dm.global_position + Vector3(0, 2.4, 0), 5.0, 0.03)
+	if h.escondido.is_empty():
+		_suelta_mesa(dm, true)
+		return
+	dm.model.haz("quieto", 0.35)
+	var gira := func(seg: float):
+		var u := 0.0
+		while u < seg:
+			await get_tree().process_frame
+			var dt := get_process_delta_time()
+			u += dt
+			var w: Vector3 = (e["pos"] as Vector3) - dm.global_position
+			dm.rotation.y = lerp_angle(dm.rotation.y, atan2(w.x, w.z) + PI, minf(1.0, dt * 2.0))
+	await gira.call(2.2)
+	ZarekSonido.en(juego, "damian_olfatea", dm.global_position + Vector3(0, 1.6, 0), 8.0, 16.0, 0.85)
+	partida.vibrar(90, 0.5)
+	await gira.call(2.0)
+	if h.escondido.is_empty():
+		_suelta_mesa(dm, true)
+		return
+	# la radio, en el bolsillo: un chasquido
+	ZarekSonido.en(juego, "estatica", pl.camera.global_position + Vector3(0, -0.5, 0), -8.0, 6.0, 1.2)
+	partida.vibrar(60, 0.7)
+	await _seg(0.7)
+	dm.model.otra_vez("agacha", 0.35, dm.model.dura("agacha") / 6.0)
+	ZarekSonido.en(juego, "crujido", dm.global_position, 4.0, 14.0, 0.7)
+	await _seg(1.7)
+	var oye := false
+	var u := 0.0
+	ZarekSonido.en(juego, "damian_resp", e["pos"] + fu * 0.8 + Vector3(0, 0.35, 0), 12.0, 14.0, 0.75)
+	_susto(1.5)
+	pl.shake(0.7)
+	while u < 2.4:
+		await get_tree().process_frame
+		u += get_process_delta_time()
+		if u > 1.0 and not partida.conteniendo:
+			oye = true
+	if h.escondido.is_empty() or oye and partida.dif >= 2 and not partida.prueba:
+		_suelta_mesa(dm, true)
+		return
+	if oye:
+		ZarekSonido.en(juego, "damian_risa", e["pos"] + fu * 0.9 + Vector3(0, 0.4, 0), 8.0, 14.0, 0.7)
+		pl.shake(1.2)
+		await _seg(1.0)
+	# arriba, la campanilla
+	ZarekSonido.en(juego, "gw_campanilla_sola", juego.madre.global_position + Vector3(0, 1, 0), 10.0, 80.0, 0.9)
+	await _seg(1.9)
+	ZarekSonido.en(juego, "damian_gruñe", dm.global_position + Vector3(0, 1.2, 0), 4.0, 20.0, 0.85)
+	dm.model.haz("quieto", 0.5)
+	await _seg(0.8)
+	_suelta_mesa(dm, false)
+	await _seg(6.0)
+	juego.aviso("Se ha ido arriba. Ella lo ha llamado. Ahora." if h.escondido.is_empty() else "Lo ha llamado ella, desde arriba. Se va. Sal cuando dejes de oírle.")
+
+## Vuelve a llevarse él: o te ha visto, o sube a donde le llaman.
+func _suelta_mesa(dm: GwDamian, te_ve: bool) -> void:
+	dm.escena = false
+	dm._cur = ""
+	partida.mision.urgente("", "", Vector3.INF, 0.0)
+	if te_ve:
+		dm.vio_esconderse = true
+		dm.visto = juego.player.global_position
+		dm.t_sin_ver = 0.0
+		dm._poner(GwDamian.S.PERSIGUE)
+	else:
+		dm._t_sordo = 25.0
+		dm.tregua = 70.0
+		dm._poner(GwDamian.S.VUELVE)
+		dm.manda(_arriba(dm), 40.0)
+	guion = false
+
+## La parte de su día que le lleva arriba, a la puerta de ella.
+func _arriba(dm: GwDamian) -> int:
+	for i in dm.dia.size():
+		if String(dm.dia[i][0]) == "1":
+			return i
+	return dm.i_dia
+
+## Parte 1, después de mirar la cadena. Cruje la escalera a la espalda; al volverse, un relámpago: está en mitad de la escalera, quieto, mirando.
+## No baja. Se va la luz un momento, se le oye subir, y ya no está.
+func escalera() -> void:
+	var dm: GwDamian = juego.damian
+	var pl: AetherPlayerFP = juego.player
+	var cam: Camera3D = pl.camera
+	var tr: Dictionary = dm.tramo(0)
+	var s := -1.0
+	var esp: PhysicsDirectSpaceState3D = juego.get_world_3d().direct_space_state
+	for k in 24:            # lo más arriba de la escalera que se vea entero desde donde está Evan
+		var sk := float(tr["l"]) * lerpf(0.55, 0.12, k / 23.0)
+		var libre := true
+		for al: float in [0.4, 0.8, 1.2, 1.5, 1.75]:
+			if not esp.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, dm.punto(0, sk) + Vector3(0, al, 0), GwOido.CAPA)).is_empty():
+				libre = false
+		if libre:
+			s = sk
+			break
+	if s < 0.0:
+		return
+	s = maxf(0.6, s - 1.3)      # con margen: que no le tape el canto del piso al moverse un poco
+	var p := dm.punto(0, s)
+	if partida.foto._visible_en_camara(dm.global_position + Vector3(0, 1.4, 0), 40.0) or partida.foto._visible_en_camara(p + Vector3(0, 1.4, 0), 40.0):
+		return          # que mire a otra parte primero
+	if absf(dm.global_position.y - pl.global_position.y) < 2.0 and dm.global_position.distance_to(pl.global_position) < 9.0 or dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE, GwDamian.S.FUERA, GwDamian.S.CIEGO]:
+		return
+	hechos["mv"] = 1
+	guion = true
+	dm.escena = true
+	dm._abre = {}
+	dm._banco = {}
+	dm.tarea = {}
+	dm._esc = {}
+	dm.velocity = Vector3.ZERO
+	dm.global_position = p
+	var w := pl.global_position - p
+	dm.rotation.y = atan2(w.x, w.z) + PI
+	dm.model.otra_vez("quieto", 0.0)
+	dm.model.mira.mira(cam.global_position)
+	juego.ambiente.callar(14.0)
+	await _seg(1.8)
+	var u := 0.0
+	var t_cruje := 0.0
+	var visto := false
+	while u < 14.0:
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		u += dt
+		t_cruje -= dt
+		if t_cruje <= 0.0:
+			t_cruje = 3.4
+			ZarekSonido.en(juego, "gw_crujido_casa", p + Vector3(0, 0.2, 0), 10.0, 40.0, 0.7)
+			ZarekSonido.en(juego, "paso_madera", p, 8.0, 40.0, 0.66)
+			partida.vibrar(40, 0.5)
+		if partida.foto._visible_en_camara(p + Vector3(0, 1.5, 0), 40.0):
+			visto = true
+			break
+	if visto:
+		await _seg(0.3)
+		juego._t_rayo = 0.0
+		var l := OmniLight3D.new()
+		l.light_color = Color(0.74, 0.84, 1.0)
+		l.omni_range = 7.5
+		l.light_energy = 0.0
+		add_child(l)
+		l.global_position = p + Vector3(0, 2.3, 0) + Vector3(w.x, 0, w.z).normalized() * 1.7
+		var tw := create_tween()
+		var k: float = juego.destellos()
+		tw.tween_property(l, "light_energy", 5.5 * k, 0.05)
+		tw.tween_property(l, "light_energy", 1.4 * k, 0.18)
+		tw.tween_property(l, "light_energy", 4.2 * k, 0.07)
+		tw.tween_property(l, "light_energy", 0.7 * k, 1.9)
+		ZarekSonido.en(juego, "susto", p + Vector3(0, 1.5, 0), 8.0, 40.0, 0.7)
+		_susto(1.8)
+		pl.shake(1.2)
+		partida.vibrar(420, 1.0)
+		create_tween().tween_property(pl, "base_fov", GwCuerpo.FOV * 0.68, 0.5).set_trans(Tween.TRANS_SINE)
+		await _seg(2.1)
+		dm.model.mira.mira(cam.global_position)
+		await _seg(0.9)
+		create_tween().tween_property(pl, "base_fov", GwCuerpo.FOV, 0.4)
+		l.queue_free()
+	# la luz se va; sube sin prisa
+	oscuro = 2.3 if visto else 0.0
+	var a := s
+	var l0 := float(tr["l"])
+	var n := 0
+	while a < l0:
+		await _seg(0.38 if visto else 0.05)
+		a = minf(l0, a + 0.9)
+		dm.global_position = dm.punto(0, a)
+		ZarekSonido.en(juego, "damian_paso", dm.global_position, 6.0, 40.0, 0.85)
+		n += 1
+	dm.model.mira.deja()
+	dm.escena = false
+	dm._cur = ""
+	dm.planta = "1"
+	dm.ruta = dm.rutas["1"]
+	dm._t_sordo = 20.0
+	dm.tregua = maxf(dm.tregua, 60.0)
+	dm._poner(GwDamian.S.VUELVE)
+	dm.manda(_arriba(dm), 45.0)
+	guion = false
+	if visto:
+		juego.aviso("Me ha visto. Me ha mirado… y se ha ido. ¿Por qué no ha bajado?")
 
 ## Parte 1. Arriba, en su cuarto: pasos descalzos que corren y tres embestidas contra la puerta con cadena. Damian sube a calmarla: pasa por la
 ## escalera, y Evan está en medio.

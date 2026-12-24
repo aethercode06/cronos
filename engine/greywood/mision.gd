@@ -399,6 +399,7 @@ func _process(delta: float) -> void:
 	var libre: bool = partida.jugando and partida.menu == null and not partida.foto.escena and partida.fin == "" and not partida.matando \
 		and not partida.diario.abierto and not juego.historia.panel.visible and not partida.relato.ocupado() and partida.acertijos.activo == "" and not partida.camara.abierta and not partida.refugio.abierto
 	_t_meta -= delta
+	_t_urg -= delta
 	if _t_meta <= 0.0:
 		_t_meta = 0.25
 		_mira()
@@ -460,8 +461,19 @@ func _process(delta: float) -> void:
 		_flecha.queue_redraw()
 	_marca.queue_redraw()
 
+## Algo que hacer YA, por encima de la misión (lo pide una escena). Con "" se quita.
+var _urg := {}
+var _t_urg := 0.0
+func urgente(t: String, d: String, p: Vector3, dura: float) -> void:
+	_urg = {} if t == "" else {"t": t, "d": d, "p": p, "urge": true}
+	_t_urg = dura
+	_t_meta = 0.0
+
 func _mira() -> void:
 	var m := meta()
+	if not _urg.is_empty() and _t_urg > 0.0 and not m.is_empty():
+		_pon_mision(_urg)
+		return
 	# las primeras persecuciones: lo único que importa es esconderse
 	var dm: GwDamian = juego.damian
 	var caza: bool = dm != null and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE] and partida.relato.fase != F.HUYE
@@ -476,6 +488,9 @@ func _mira() -> void:
 		elif not juego.historia.escondido.is_empty() and partida.relato.fase > F.SALIR:
 			m = _m("Quieto. No hagas ruido", "Si está cerca, mantén AGUANTAR. Sal cuando dejes de oír sus pasos")
 			m["urge"] = true
+	_pon_mision(m)
+
+func _pon_mision(m: Dictionary) -> void:
 	var id := "" if m.is_empty() else String(m["t"])
 	actual = m
 	if id == _id:
@@ -490,6 +505,11 @@ func _mira() -> void:
 	_t.add_theme_color_override("font_color", ROJO if m.has("urge") else CREMA)
 	_tarjeta.reset_size()
 	if m.has("urge"):
+		_t_cartel = -1.0
+		_cartel.modulate.a = 0.0
+		if not _cola.is_empty():
+			_cola = {}
+			_dicha = ""      # la misión que tapa volverá a salir en grande
 		_brillo = 1.0
 		_t_marca = 9.0
 	elif id != _dicha:
