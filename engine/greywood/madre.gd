@@ -167,6 +167,8 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 			juego.evan.asustar(0.7)
 		partida.vibrar(200, 0.5)
 		return
+	if _t_act >= 0.0 and not _ci.has("m"):
+		_t_act = -1.0
 	if _t_act >= 0.0:
 		_t_act -= delta
 		var m: Vector2 = _ci["m"] if _ci["m"] is Vector2 else Vector2(_ci["m"].x, _ci["m"].z)

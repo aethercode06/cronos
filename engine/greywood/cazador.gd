@@ -310,53 +310,81 @@ var _t_cita := 0.0
 # casa, y oye peor. Nunca se borra: si vas a donde está, está.
 var tregua := 0.0
 var _rondando := 0.0
+var _t_aparta := 0.0
 var _sin_nada := 0.0          # segundos seguidos sin tenerte cerca (para medir)
 func _da_tregua(k := 1.0) -> void:
 	if not vive or prisa > 1.0 or _me_buscan():
 		return
 	tregua = maxf(tregua, [330.0, 250.0, 170.0, 95.0][partida.dif if partida else 1] * k)
 	_rondando = 0.0
-	manda(_parte_lejos())
+	manda(_parte_lejos(), tregua if dia.size() > 4 else -1.0)
 
 ## Cuando la historia pide encontrarle (la llave de su cinto), sigue su día sin esquivar a nadie.
 func _me_buscan() -> bool:
 	return partida != null and partida.relato.activa and partida.relato.fase == GwRelato.F.LLAVE
 
-## La parte de su día que queda más lejos de Evan.
+## Dónde tiene Evan lo siguiente que hacer: durante el respiro, Damian tampoco se pone ahí.
+func _meta_de_evan() -> Vector3:
+	if partida == null or not partida.relato.activa or not GwRelato.PASOS.has(partida.relato.fase):
+		return Vector3.INF
+	var q: Array = GwRelato.PASOS[partida.relato.fase]
+	for x in juego.datos.get("salas", []):
+		if String(x["lv"]) == String(q[4]) and String(x["n"]) == String(q[5]):
+			var c := Vector2.ZERO
+			for z in x["p"]:
+				c += Vector2(float(z[0]), float(z[1])) / (x["p"] as Array).size()
+			return Vector3(c.x, y_de(String(q[4])), c.y)
+	return Vector3.INF
+
+## La parte de su día que queda más lejos de Evan y de adonde va Evan.
 func _parte_lejos() -> int:
 	var me := 0
 	var md := -1.0
-	var pj := presa().global_position
+	var ps := [presa().global_position]
+	var meta := _meta_de_evan()
+	if meta != Vector3.INF:
+		ps.append(meta)
 	for i in dia.size():
 		var l := String(dia[i][0])
 		var q: Vector2 = dia[i][1]
-		var d := Vector2(q.x - pj.x, q.y - pj.z).length() + (14.0 if absf(y_de(l) - pj.y) > 2.0 else 0.0)
+		var d := 1e9
+		for z: Vector3 in ps:
+			d = minf(d, Vector2(q.x - z.x, q.y - z.z).length() + (16.0 if absf(y_de(l) - z.y) > 2.0 else 0.0))
 		if l == planta:
 			d += 4.0
+		if String(dia[i][3]) == "mirar":       # plantado en un pasillo cinco minutos, no: donde trabaja
+			d -= 7.0
+		elif String(dia[i][3]) == "mama":
+			d -= 3.0
 		if d > md:
 			md = d
 			me = i
 	return me
 
-## Lo siguiente de su día. En la tregua se salta lo que pilla cerca de Evan, y se entretiene más en cada cosa.
+## Lo siguiente de su día. En el respiro no sigue: se busca otro sitio donde no estorbe y se queda.
 func _siguiente() -> void:
+	if tregua > 15.0 and dia.size() > 4 and not _me_buscan():
+		manda(_parte_lejos(), tregua)
+		return
 	i_dia = (i_dia + 1) % dia.size()
-	if tregua > 0.0 and not _me_buscan():
-		var pj := presa().global_position
-		for n in dia.size():
-			var l := String(dia[i_dia][0])
-			var q: Vector2 = dia[i_dia][1]
-			if absf(y_de(l) - pj.y) > 2.0 or Vector2(q.x - pj.x, q.y - pj.z).length() > 15.0:
-				break
-			i_dia = (i_dia + 1) % dia.size()
 	_cita = _cita_de(dia[i_dia])
-	if tregua > 0.0 and not _me_buscan() and float(_cita["t"]) > 10.0:
-		_cita["t"] = float(_cita["t"]) * 1.7
 	_t_cita = 0.0
 
 func _tregua_tick(delta: float, pj: Vector3) -> void:
 	tregua = maxf(0.0, tregua - delta)
 	var d := pj.distance_to(global_position)
+	# en el respiro, si Evan viene hacia donde trabaja o lo siguiente que tiene que hacer está ahí, se va a otra parte antes de cruzarse
+	_t_aparta -= delta
+	if tregua > 20.0 and dia.size() > 4 and _t_aparta <= 0.0 and estado == S.PATRULLA and _sosp <= 0.0 and _esc.is_empty() and not _me_buscan():
+		_t_aparta = 4.0
+		var meta := _meta_de_evan()
+		var cita: Vector3 = _cita.get("p", global_position)
+		var estorba := cita.distance_to(pj) < 11.0 and absf(cita.y - pj.y) < 2.2 or meta != Vector3.INF and cita.distance_to(meta) < 8.0 and absf(cita.y - meta.y) < 2.2
+		if estorba:
+			var k := _parte_lejos()
+			if k != i_dia:
+				_t_aparta = 25.0
+				manda(k, tregua)
 	_sin_nada = 0.0 if d < 14.0 and absf(pj.y - global_position.y) < 2.2 else _sin_nada + delta
 	if estado in [S.PATRULLA, S.VUELVE] and tarea.is_empty() and tregua <= 0.0 and d < 12.0 and absf(pj.y - global_position.y) < 2.2 and _sosp <= 0.0:
 		_rondando += delta
@@ -1196,7 +1224,7 @@ func _ve_a_evan() -> bool:
 		return _ve_punto(_ojos(), ojo_e)
 	if _t_descanso > 0.0 and estado != S.PERSIGUE:
 		return false
-	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0) * (0.6 if _t_calma > 0.0 else 1.0)
+	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.7 if tregua > 0.0 else 1.0)
 	if dist > alcance:
 		return false
 	# el cuerpo mira a su −Z (rotation.y = rumbo + PI)
@@ -1228,7 +1256,7 @@ func _nota(ve: bool, pj: Vector3, delta: float) -> bool:
 	_sosp_p = pj
 	if _sosp <= 0.0:
 		ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), 0.0, 22.0, 0.95)
-	var tope: float = [2.5, 1.75, 1.0, 0.55][partida.dif if partida else 1] * (0.55 + 0.75 * clampf(dist / 12.0, 0.0, 1.0)) * (1.5 if _t_calma > 0.0 else 1.0) * (0.6 if estado == S.INVESTIGA else 1.0)
+	var tope: float = [2.5, 1.75, 1.0, 0.55][partida.dif if partida else 1] * (0.55 + 0.75 * clampf(dist / 12.0, 0.0, 1.0)) * (1.5 if _t_calma > 0.0 else 1.0) * (1.6 if tregua > 0.0 else 1.0) * (0.6 if estado == S.INVESTIGA else 1.0)
 	_sosp += delta / tope
 	if partida and partida.ajustes and bool(partida.ajustes.v.get("pasos", true)):
 		partida.pulso(global_position, 0.45 + 0.55 * _sosp, Color(0.85, 0.5, 0.12).lerp(Color(0.7, 0.08, 0.04), _sosp))
@@ -1496,7 +1524,7 @@ func descansar(t: float) -> void:
 		_saca = false
 		tregua = maxf(tregua, [330.0, 250.0, 170.0, 95.0][partida.dif if partida else 1])
 		_rondando = 0.0
-		manda(_parte_lejos(), clampf(t, 20.0, 60.0))
+		manda(_parte_lejos(), tregua if dia.size() > 4 else clampf(t, 20.0, 60.0))
 		_poner(S.PATRULLA)
 		return
 	_dormir()
