@@ -1,0 +1,23 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    0.5 le corta el paso: de (9.3, 0.8, -3.0) a (3.1, 0.9, 4.9) (41 puntos)
+RE FALLO  14.5 llega a la puerta antes (a 8.9 m)
+RE FALLO  23.5 no llega nadie: sale a buscar
+RE bien   36.5 las ratas huyen con Damian a 8.7 m
+RE bien   39.6 se vuelve (2.9 rad)
+RE bien   41.0 y sigue cortando
+RELATO MAL 2
+RE bien   36.5 las ratas huyen con Damian a 8.7 m
+MENTE 37 se_vuelve · ira 0.39 sospecha 0.00 rencor 0.71 · engaños 0.0 · en (9.3, 0.8, -4.2)
+RE bien   39.6 se vuelve (2.9 rad)
+RE bien   41.0 y sigue cortando
+RELATO MAL 2
