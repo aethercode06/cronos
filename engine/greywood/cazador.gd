@@ -230,16 +230,32 @@ func _reproductor_motor(n: String) -> AudioStreamPlayer3D:
 		var st: AudioStreamOggVorbis = ZarekSonido.uno(n).duplicate()
 		st.loop = true
 		a.stream = st
-	a.unit_size = 5.0
-	a.max_distance = 55.0
+	a.unit_size = 7.0
+	a.max_distance = 80.0
 	a.volume_db = -60.0
 	a.position = Vector3(0, 1.1, -0.4)
 	add_child(a)
 	return a
 
+## (sierra.gd) El motor en marcha; apretando el gatillo.
+var motor := false
+var aprieta := false
+var _t_nota_motor := 0.0
+func ruge() -> bool:
+	return motor and model.arma == "motosierra"
+
 func _motor_tick(delta: float) -> void:
-	var si: bool = visible and model.arma == "motosierra"
-	var fuerte: bool = si and estado in [S.PERSIGUE, S.GOLPE, S.ROMPE] or si and estado == S.ESCALERA and int(_esc.get("tras", 0)) == S.PERSIGUE
+	var si: bool = visible and model.arma == "motosierra" and (motor or not vive)
+	if si and partida and delta > 0.0:
+		# de cerca se nota en las manos y en el suelo
+		var le := presa().global_position.distance_to(global_position)
+		_t_nota_motor -= delta
+		if le < 9.0 and _t_nota_motor <= 0.0:
+			_t_nota_motor = 0.16
+			var kk := 1.0 - le / 9.5
+			partida.vibrar(70, 0.25 + 0.75 * kk)
+			presa().shake(0.55 * kk * kk)
+	var fuerte: bool = si and aprieta or si and estado in [S.PERSIGUE, S.GOLPE, S.ROMPE] or si and estado == S.ESCALERA and int(_esc.get("tras", 0)) == S.PERSIGUE
 	for q in [[_motor, si and not fuerte, -3.0], [_motor_a, fuerte, 2.0]]:
 		var a: AudioStreamPlayer3D = q[0]
 		a.volume_db = move_toward(a.volume_db, q[2] if q[1] else -60.0, delta * (220.0 if q[1] else 110.0)) if delta > 0.0 else -60.0
@@ -566,9 +582,26 @@ func _tarea_tick(delta: float) -> void:
 			# se para, levanta la cabeza y olfatea
 			tarea["n"] = int(tarea.get("n", 0)) + 1
 			tarea["golpe"] = _rng.randf_range(2.6, 3.8)
-			_animar("buscar" if int(tarea["n"]) % 2 == 1 else "idle")
-			if int(tarea["n"]) % 2 == 1:
+			var que: String = ["buscar", "olfatea", "rasca"][_rng.randi() % 3] if int(tarea["n"]) % 2 == 1 else "idle"
+			_animar(que)
+			if que == "rasca":
+				tarea["golpe"] = 5.1
+				for i in 3:
+					get_tree().create_timer(1.2 + i * 0.75, false).timeout.connect(func(): ZarekSonido.en(self, "gw_rascar", global_position + Vector3(0, 1.75, 0), -4.0, 14.0, 1.3))
+			elif que != "idle":
+				tarea["golpe"] = maxf(float(tarea["golpe"]), 4.7 if que == "olfatea" else 0.0)
 				ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.7, 0), -4.0, 20.0)
+		elif tarea["que"] == "rabia":
+			tarea["golpe"] = 99.0
+			model.otra_vez("rabia", 0.3)
+			_cur = "rabia"
+			ZarekSonido.en(self, "damian_rugido", global_position + Vector3(0, 1.7, 0), 2.0, 34.0, 0.92)
+			for tt: float in [0.62, 1.16]:
+				get_tree().create_timer(tt, false).timeout.connect(func():
+					if _cur == "rabia":
+						ZarekSonido.en(self, "impacto_mueble", global_position - global_basis.z * 0.6 + Vector3(0, 1.4, 0), 6.0, 36.0, 0.75)
+						if partida and global_position.distance_to(presa().global_position) < 9.0:
+							partida.vibrar(70, 0.6))
 		elif tarea["que"] == "mama":
 			# le deja la cena a su madre delante de la puerta y espera, sin moverse, a que le diga algo
 			tarea["n"] = int(tarea.get("n", 0)) + 1
@@ -755,6 +788,7 @@ func _physics_process(delta: float) -> void:
 	var pj := pl.global_position
 	le_ve = _nota(not escondido and _t_sordo <= 0.0 and not estado in [S.FUERA, S.RETIRA] and _ve_a_evan(), pj, delta)
 	_tregua_tick(delta, pj)
+	_cabeza_tick(delta, pj)
 	if _sosp > 0.12 and _mirando_te and not le_ve:
 		return
 	_atento = maxf(0.0, _atento - delta / 26.0)
@@ -763,7 +797,9 @@ func _physics_process(delta: float) -> void:
 		if estado in [S.PATRULLA, S.VUELVE] and not le_ve and _esc.is_empty():
 			velocity = Vector3.ZERO
 			_animar("idle")
-			rotation.y = lerp_angle(rotation.y, atan2(_escucha_p.x - global_position.x, _escucha_p.z - global_position.z) + PI, minf(1.0, delta * 2.2))
+			# primero la cabeza; el cuerpo, medio segundo después
+			if _t_escucha < 1.75:
+				rotation.y = lerp_angle(rotation.y, atan2(_escucha_p.x - global_position.x, _escucha_p.z - global_position.z) + PI, minf(1.0, delta * 2.2))
 			return
 	match estado:
 		S.PATRULLA:
@@ -838,7 +874,7 @@ func _physics_process(delta: float) -> void:
 					vio_esconderse = true
 			if escondido and vio_esconderse:
 				# le vio meterse: va al escondite y le saca
-				if _ir(juego.historia.escondido["pos"], CORRE * prisa, delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
+				if _ir(juego.historia.escondido["pos"], CORRE * prisa * (1.07 if ruge() else 1.0), delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
 					_sacar()
 			elif not escondido and pj.distance_to(global_position) < 1.45 and absf(pj.y - global_position.y) < 1.2:
 				_poner(S.GOLPE)
@@ -852,13 +888,14 @@ func _physics_process(delta: float) -> void:
 					ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), 2.0, 24.0, 0.8)
 					partida.consejo("se_va", "Ha perdido tu rastro y se va. Tienes un rato tranquilo: aprovéchalo.")
 					_poner(S.VUELVE)
+					_rabia()
 				else:
 					objetivo = visto
 					_revisado = false
 					_t_calma = maxf(_t_calma, [14.0, 8.0, 3.0, 0.0][partida.dif] if partida else 8.0)
 					_poner(S.INVESTIGA)
 			else:
-				_ir(visto, CORRE * prisa, delta)
+				_ir(visto, CORRE * prisa * (1.07 if ruge() else 1.0), delta)
 		S.GOLPE:
 			velocity = Vector3.ZERO
 			var hacia := atan2(pj.x - global_position.x, pj.z - global_position.z) + PI
@@ -1114,14 +1151,92 @@ func _animar(n: String, vel := 1.0) -> void:
 ## Andar, trotar o cojear, según lo deprisa que vaya: cada animación a su paso para que los pies no patinen.
 func _andar(v: float) -> void:
 	var n := "corre" if v > 1.75 else ("cojo" if _t_cojo > 0.0 else "anda")
+	if estado == S.INVESTIGA and prisa <= 1.0 and _t_cojo <= 0.0 and v > 1.45 and v < 2.6:
+		n = "furia"          # ya no busca: va
+	elif n == "anda" and estado in [S.PATRULLA, S.VUELVE] and prisa <= 1.0 and model.arma != "":
+		n = _modo_anda()
 	if _cur != n:
 		_cur = n
 		model.haz(n, 0.3, maxf(v, 0.3))
 	else:
 		model.anim.speed_scale = maxf(v, 0.3) / float(GwDamianModelo.PASO[model.nombre(n)])
 
+## Cada vez que cambia de sitio, un andar: como siempre, con el arma al hombro o arrastrándola (el hacha araña el suelo y se le oye venir).
+var _modo := "anda"
+var _modo_i := -99
+var _t_arrastra := 0.0
+func _modo_anda() -> String:
+	var ahora := i_dia * 10 + (1 if tregua > 0.0 else 0)
+	if ahora != _modo_i:
+		_modo_i = ahora
+		var u := _rng.randf()
+		_modo = "arrastra" if u < 0.36 and model.arma == "hacha" and planta != "ext" else ("pasea" if u < 0.62 else "anda")
+	return _modo
+
+## Lo que hace con la cabeza y con el techo, haga lo que haga el cuerpo.
+var _t_dintel := 0.0
+func _cabeza_tick(delta: float, pj: Vector3) -> void:
+	var m: GwMira = model.mira
+	if escena or estado in [S.FUERA, S.CIEGO, S.GOLPE, S.REVISA, S.RETIRA] or not tarea.is_empty():
+		m.deja()
+	elif _t_escucha > 0.0 and estado in [S.PATRULLA, S.VUELVE]:
+		m.mira(_escucha_p + Vector3(0, 1.3, 0))
+	elif _sosp > 0.12 and _mirando_te:
+		m.mira(pj + Vector3(0, 1.4, 0))
+	elif estado == S.PERSIGUE and le_ve:
+		m.mira(pj + Vector3(0, 1.5, 0), 0.8)
+	else:
+		m.deja()
+	_t_dintel -= delta
+	if _t_dintel <= 0.0:
+		_t_dintel = 0.12
+		# un dintel, una viga, el techo de un túnel: agacha la cabeza
+		var f := -global_basis.z if velocity.length() < 0.2 else velocity.normalized()
+		var o := global_position + Vector3(0, 1.3, 0)
+		var sp := get_world_3d().direct_space_state
+		var baja := 9.0
+		for k in [0.05, 0.45, 0.8]:
+			var q: Vector3 = o + f * k
+			if k > 0.1 and not sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, q, 1, [get_rid()])).is_empty():
+				break
+			var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(q, q + Vector3(0, 1.1, 0), 1, [get_rid()]))
+			if not r.is_empty():
+				baja = minf(baja, float(r["position"].y) - global_position.y)
+		m.encorva = 0.0 if estado in [S.FUERA, S.CIEGO] or not _esc.is_empty() else 0.62 * clampf((2.13 - baja) / 0.22, 0.0, 1.0)
+	if _cur == "arrastra" and velocity.length() > 0.3:
+		_t_arrastra -= delta
+		if _t_arrastra <= 0.0:
+			_t_arrastra = _rng.randf_range(0.75, 0.95)
+			ZarekSonido.en(self, "segueta" if ZarekSonido.hay("segueta") else "gw_arrastre", global_position + global_basis.z * 0.55 + Vector3(0, 0.05, 0), 1.0, 26.0, _rng.randf_range(0.42, 0.5))
+
+## Te ha perdido: si hay una pared cerca, dos puñetazos.
+func _rabia() -> bool:
+	var sp := get_world_3d().direct_space_state
+	var o := global_position + Vector3(0, 1.42, 0)
+	for i in 12:
+		var a := rotation.y + i * TAU / 12.0
+		var d := Vector3(sin(a), 0, cos(a))
+		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * 2.6, 1, [get_rid()]))
+		if r.is_empty() or absf((r["normal"] as Vector3).y) > 0.1:
+			continue
+		var n: Vector3 = Vector3(r["normal"].x, 0, r["normal"].z).normalized()
+		var w: Vector3 = r["position"]
+		var liso := true
+		for q: Vector3 in [Vector3(0, 0.25, 0), Vector3(0, -0.8, 0), n.cross(Vector3.UP) * 0.3, n.cross(Vector3.UP) * -0.3]:
+			var r2 := sp.intersect_ray(PhysicsRayQueryParameters3D.create(w + n * 0.7 + q, w - n * 0.1 + q, 1, [get_rid()]))
+			liso = liso and not r2.is_empty() and absf((r2["position"] as Vector3).distance_to(w + n * 0.7 + q) - 0.7) < 0.06
+		if not liso:
+			continue
+		var p := w + n * 0.62
+		if camino and camino.hay and not camino.recto(planta, Vector2(global_position.x, global_position.z), Vector2(p.x, p.z)):
+			continue
+		_cita = {"lv": planta, "p": Vector3(p.x, global_position.y, p.z), "m": Vector2(w.x - n.x, w.z - n.z), "que": "rabia", "t": 4.3}
+		_t_cita = 0.0
+		return true
+	return false
+
 ## Los pies que pisan en cada animación (parte del ciclo en que apoya cada uno).
-const PISA := {"anda": [0.37, 0.86], "corre": [0.24, 0.72], "cojo": [0.14, 0.50], "sube": [0.02, 0.50], "baja": [0.02, 0.50], "sube_corre": [0.03, 0.52]}
+const PISA := {"anda": [0.37, 0.86], "pasea": [0.37, 0.86], "arrastra": [0.37, 0.86], "furia": [0.36, 0.86], "corre": [0.24, 0.72], "cojo": [0.14, 0.50], "sube": [0.02, 0.50], "baja": [0.02, 0.50], "sube_corre": [0.03, 0.52]}
 func _pisa() -> bool:
 	if not PISA.has(_cur):
 		return false
@@ -1311,7 +1426,7 @@ func oir(p: Vector3, fuerza: float) -> void:
 		return
 	if absf(p.y - global_position.y) > 3.0:
 		return
-	var r := fuerza * (0.6 if _t_calma > 0.0 else 1.0) * (0.75 if tregua > 0.0 else 1.0)
+	var r := fuerza * (0.25 if ruge() else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.75 if tregua > 0.0 else 1.0)
 	var d := p.distance_to(global_position)
 	if d >= r:
 		return
@@ -1526,7 +1641,7 @@ func _romper_puerta(delta: float) -> void:
 	var pu := _puerta
 	get_tree().create_timer(0.4, false).timeout.connect(func():
 		if estado == S.ROMPE and pu.has("bloqueo"):
-			juego.bloqueos.porrazo(pu))
+			juego.bloqueos.porrazo(pu, 3 if model.arma == "motosierra" else 1))
 var _persiguiendo := false
 
 ## Se queda sin aparecer un rato (te ha atado, o te ha dejado).
@@ -1656,6 +1771,8 @@ func _toca_revisar() -> bool:
 		return false
 	var e: Dictionary = juego.historia.escondido
 	var p: Vector3 = e["pos"]
+	if ruge():      # con la motosierra no escucha: abre lo que tenga cerca
+		return absf(p.y - global_position.y) < 1.5 and Vector2(p.x - global_position.x, p.z - global_position.z).length() < [3.5, 5.0, 6.5, 8.0][partida.dif]
 	if absf(p.y - global_position.y) > 1.5 or Vector2(p.x - global_position.x, p.z - global_position.z).length() > 7.5:
 		return false
 	var clave := "%s|%.0f" % [e["t"], p.x]

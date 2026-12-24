@@ -277,6 +277,9 @@ func _despensa_tick(delta: float, p: Vector3) -> void:
 		_t_ve = 0.0
 		juego.aviso("Aquí no hay nada de Inés. Está viva. Tiene que estar viva. Primero, la puerta: cuando la encuentre, correremos.")
 		re._a(F.ESLABON)
+		get_tree().create_timer(3.2, false).timeout.connect(func():
+			if juego.player.global_position.distance_to(DESP) < 3.6:
+				re.sierra.puerta())
 
 # ------------------------------------------------------------------------------------------ la puerta
 ## (relato.gd) El tercer eslabón.

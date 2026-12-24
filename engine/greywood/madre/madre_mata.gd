@@ -28,6 +28,8 @@ func _ready() -> void:
 	add_child(luz)
 	luz2 = luz.duplicate()      # relleno frío del otro lado: sin él, media cara quedaba a manchas
 	luz2.light_color = Color(0.62, 0.72, 0.85)
+	luz.layers = 0xFFFFF         # la cámara del armario solo ve la capa de ella: las luces también tienen que estar
+	luz2.layers = 0xFFFFF
 	luz2.light_specular = 0.0
 	add_child(luz2)
 
@@ -116,6 +118,7 @@ func hacer(md: GwMadre, pl: AetherPlayerFP, libra := false, dentro := false) -> 
 		cam.cull_mask = SOLO_ELLA
 		for mi in md.model.find_children("*", "MeshInstance3D", true, false):
 			(mi as MeshInstance3D).layers |= SOLO_ELLA
+			(mi as MeshInstance3D).ignore_occlusion_culling = true      # el oclusor del armario la tapaba
 	else:
 		cam.environment = null
 		cam.cull_mask = 0xFFFFF & ~(1 << 19)

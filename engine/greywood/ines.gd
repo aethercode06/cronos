@@ -113,6 +113,8 @@ func _a_jugar() -> void:
 	var dm: GwDamian = juego.damian
 	dm.dia = DIA_RADIO
 	dm.vivir(0)
+	dm.model.toma("")
+	re.sierra.al_lado(true)
 
 # ================================================================================================== lo que se toca
 func puntos() -> Array:
@@ -329,7 +331,7 @@ func tick(delta: float) -> void:
 	# tras el apagón él se encierra ahí con la radio (sin que Evan lo vea entrar)
 	if f <= F.JUEGA and juego.damian.dia != DIA_RADIO:
 		var dm: GwDamian = juego.damian
-		if dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE] and dm.global_position.distance_to(p) > 9.0 and not partida.foto._visible_en_camara(dm.global_position + Vector3(0, 1.4, 0), 40.0):
+		if re.sierra.con == "" and (re.sierra.hechos.has("busca") or partida.prueba or f > F.GENERADOR or _t > 150.0) and dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE] and dm.global_position.distance_to(p) > 9.0 and not partida.foto._visible_en_camara(dm.global_position + Vector3(0, 1.4, 0), 40.0):
 			_a_jugar()
 	if _luz_gen.visible:
 		_luz_gen.light_energy = 0.6 + sin(_t * 31.0) * 0.12
@@ -414,7 +416,12 @@ func _levanta() -> void:
 	dm.tarea["golpe"] = 99.0
 	dm.model.otra_vez("levanta", 0.55, 1.45, 1.95)
 	dm._cur = "levanta"
-	get_tree().create_timer(2.2, false).timeout.connect(func():
+	get_tree().create_timer(1.7, false).timeout.connect(func():
+		re.sierra.la_coge()
+		juego.aviso("No. No, no, no."))
+	get_tree().create_timer(1.9, false).timeout.connect(func(): re.sierra._arranca(1))
+	get_tree().create_timer(2.9, false).timeout.connect(func():
+		re.sierra.corre()
 		dm.tarea = {}
 		dm.dia = DIA_SEIS
 		dm.i_dia = 0

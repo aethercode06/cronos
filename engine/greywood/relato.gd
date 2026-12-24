@@ -87,6 +87,7 @@ var abel: GwAbel
 var parte5: GwInes
 var parte6: GwSeis
 var miedo: GwMiedo
+var sierra: GwSierra
 var mira_tomas := INF          # (miedo.gd) se queda vuelto hacia ahí
 var paso: GwPaso
 var no_guarda := false       # en medio de algo que no se puede continuar a medias
@@ -177,6 +178,10 @@ func montar() -> void:
 	miedo.name = "Miedo"
 	add_child(miedo)
 	miedo.construir(juego, partida, self)
+	sierra = GwSierra.new()
+	sierra.name = "Sierra"
+	add_child(sierra)
+	sierra.construir(juego, partida, self)
 	# la casa, a oscuras salvo las velas del comedor
 	for cid in juego.elec.circuitos:
 		juego.elec.circuitos[cid]["on"] = false
@@ -338,7 +343,7 @@ func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])
 
 func estado() -> Dictionary:
-	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "miedo": miedo.estado() if miedo else {}}
+	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "miedo": miedo.estado() if miedo else {}, "sierra": sierra.estado() if sierra else {}}
 
 func aplicar(s: Dictionary) -> void:
 	montar()
@@ -352,6 +357,7 @@ func aplicar(s: Dictionary) -> void:
 	ojos.aplicar(s.get("ojos", {}))
 	caza.aplicar(s.get("caza", {}))
 	miedo.aplicar(s.get("miedo", {}))
+	sierra.aplicar(s.get("sierra", {}))
 	_ventana(hechos.get("clavada", false))
 	t = 0.0
 	_sub = 0
@@ -377,6 +383,7 @@ func aplicar(s: Dictionary) -> void:
 
 ## Al cargar o al volver tras una muerte: los dos, lejos y a lo suyo.
 func recolocar() -> void:
+	sierra.para()
 	if partida.recuerda:
 		var dom: Array = GwMadre.ABAJO if fase in [F.JUEGA, F.HUYE, F.ZAPATO] else GwMadre.ARRIBA
 		juego.madre.vivir(dom, juego.madre.lejos_de(dom, juego.player.global_position))
@@ -557,6 +564,7 @@ func tick(delta: float) -> void:
 	parte5.tick(delta)
 	parte6.tick(delta)
 	miedo.tick(delta)
+	sierra.tick(delta)
 	_nora_tick(delta)
 	_radio_tick(delta)
 	_pilas_tick(delta)

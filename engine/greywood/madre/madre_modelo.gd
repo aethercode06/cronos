@@ -21,8 +21,8 @@ var anim: AnimationPlayer
 var cara: MeshInstance3D
 var muelles: SpringBoneSimulator3D
 ## Animaciones (tools/madre3d/animar.py) y metros por segundo al natural de las que avanzan
-const LAZO := ["abrazada", "baja", "quieta2", "quieta", "anda", "viene", "corre", "sube", "techo", "techo_quieta", "trepa", "tapada", "borde_luz", "clavada", "arde", "calma", "mece"]
-const PASO := {"anda": 0.60, "viene": 1.41, "corre": 3.82, "sube": 0.47, "techo": 0.59, "trepa": 0.65, "baja": 0.49}
+const LAZO := ["pared", "abrazada", "baja", "quieta2", "quieta", "anda", "viene", "corre", "sube", "techo", "techo_quieta", "trepa", "tapada", "borde_luz", "clavada", "arde", "calma", "mece"]
+const PASO := {"anda": 0.60, "pared": 0.60, "viene": 1.41, "corre": 3.82, "sube": 0.47, "techo": 0.59, "trepa": 0.65, "baja": 0.49}
 const PATAS := ["techo", "techo_quieta", "trepa", "baja", "sale"]      # manos y pies en la superficie
 ## «baja»: peldaños con los que se hizo (huella, alto) y a qué distancia de la raíz cae el centro de uno en el fotograma 0
 const BAJA_HU := 0.28
@@ -32,6 +32,7 @@ const BAJA_0 := 0.236
 const SALE := 0.85
 var viento := Vector3.ZERO
 var apoyo: GwMadreApoyo
+var mira: GwMira
 var falda: GwMadreFalda
 var _obj := {}
 var _val := {}
@@ -85,6 +86,8 @@ func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
 			falda.empieza(maxf(mezcla, 0.25))
 		anim.play(n, mezcla)
 	apoyo.patas = n in PATAS
+	if n in PATAS or n in ["atrapa", "derriba", "abraza", "abrazada", "sale", "aterriza"]:
+		mira.deja()
 	apoyo.peldanos = {}
 
 ## La que va mejor a esa velocidad (metros por segundo), de pie.
@@ -206,6 +209,11 @@ func _hueso(n: String) -> int:
 
 ## Pelo: cadenas de huesos con peso, inercia y choques contra la cabeza, el cuello, los hombros y el pecho
 func _fisica() -> void:
+	mira = GwMira.new()
+	mira.name = "mira"
+	mira.tope = 1.5
+	mira.rapidez = 3.0
+	esqueleto.add_child(mira)
 	apoyo = GwMadreApoyo.new()
 	apoyo.name = "apoyo"
 	esqueleto.add_child(apoyo)

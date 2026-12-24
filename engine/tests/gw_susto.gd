@@ -261,6 +261,16 @@ func _parte1() -> void:
 			dice(await espera(func(): return pa.matando or not mi.guion, 9.0) and pa.matando, "la cara (%s · escondido %s · caza %s)" % [mi.guion, not gw.historia.escondido.is_empty(), GwMadre.C.keys()[ma.caza]])
 			await _sigue(1.7)
 			await foto("m5")
+			if OS.get_environment("SU_DBG") != "":
+				var mm := ma.mata
+				var hb: int = ma.model._hueso("mixamorig:Head")
+				print("RE   m5 cam %s mira %s cabeza %s visible %s/%s luz %s %s luces %s maskluz %d" % [mm.cam.global_position, -mm.cam.global_basis.z, ma.model.esqueleto.global_transform * ma.model.esqueleto.get_bone_global_pose(hb).origin, ma.is_visible_in_tree(), ma.model.visible, mm.luz.is_visible_in_tree(), mm.luz.global_position, mm.luz.light_energy, mm.luz.light_cull_mask])
+				for qq in ma.model.find_children("*", "MeshInstance3D", true, false):
+					print("RE     %s capas %d" % [qq.name, qq.layers])
+				mm.cam.environment = null
+				await foto("m5_sin_env")
+				mm.cam.cull_mask = 0xFFFFF
+				await foto("m5_todo")
 			var t := 0.0
 			while pa.matando and t < 12.0:
 				if Engine.get_process_frames() % 9 == 0:
@@ -300,6 +310,7 @@ func _parte1() -> void:
 		dice(not mi.revienta(), "solo una vez")
 		carga(GwRelato.F.DESPENSA, {"nora": true, "hoja": true, "abel": true, "es_el": true})
 		_suelta(Vector3(-0.5, 0.82, 7.2))
+		ma._planta = "0"
 		mi.hechos = {}
 		await _pon2(Vector3(-0.5, 0.85, 4.4), Vector3(-0.5, 2.3, 7.4), 10)
 		gw.flash.visible = false
@@ -320,6 +331,7 @@ func _parte1() -> void:
 			t += 1.0 / 60.0
 		dice(mi.hechos.has("m6"), "se inclina hacia la cerilla (%.1f s, a %.1f m)" % [t, ma.global_position.distance_to(pl.global_position)])
 		await _sigue(0.7, que)
+		print("RE   ella en %s modelo %s · Evan %s cámara %s mira %s" % [ma.global_position, ma.model.position, pl.global_position, pl.camera.global_position, -pl.camera.global_basis.z])
 		await foto("m6_sopla")
 		dice(await espera(func(): mira(que.call()); return pa._t_cerilla <= 0.0, 3.0), "y la sopla")
 		await foto("m6_negro")
@@ -330,6 +342,156 @@ func _parte1() -> void:
 			await get_tree().process_frame
 		ma.forzado = ""
 		gw.flash.visible = true
+	var si: GwSierra = re.sierra
+	var dm: GwDamian = gw.damian
+	if _toca("armas"):
+		for par in [[GwRelato.F.PUERTA, "hacha"], [GwRelato.F.BOSQUE, "machete"], [GwRelato.F.CASA, "hacha"], [GwRelato.F.ESLABON, "machete"]]:
+			carga(par[0], {"nora": true, "hoja": true, "es_el": true})
+			dm.vivir(0)
+			dm.model.toma("hacha" if par[1] == "machete" else "machete")
+			await _pon2(Vector3(-0.5, 4.45, 0.5), Vector3(4.0, 5.8, 0.6), 30)
+			dice(await espera(func(): return dm.model.arma == par[1], 3.0), "fase %s: %s" % [GwRelato.F.keys()[par[0]], dm.model.arma])
+	if _toca("s1"):
+		carga(GwRelato.F.LLAVE)
+		mi.hechos = {"m1": 1}
+		si.hechos = {}
+		si.en_prueba = true
+		dm.dia = GwDamian.DIA
+		dm.vivir(0)
+		dm.set_physics_process(true)
+		await _pon2(Vector3(-0.5, 0.85, 4.0), Vector3(-0.5, 2.0, 8.0), 20)
+		si._t_fase = 40.0
+		dice(await espera(func(): return si.con == "prueba", 4.0), "la prueba, abajo (fase %d t %.0f planta %s estado %s a %.1f guion %s preso %s hechos %s)" % [re.fase, si._t_fase, dm.planta, GwDamian.S.keys()[dm.estado], dm.global_position.distance_to(pl.global_position), mi.guion, pa.preso, si.hechos])
+		dice(await espera(func(): return dm.ruge(), 8.0), "arranca")
+		dice(await espera(func(): return dm.aprieta and dm._motor_a.playing, 8.0), "acelera")
+		dice(await espera(func(): return si.con == "" and not dm.ruge(), 20.0), "y se apaga")
+		dice(await espera(func(): return dm.model.arma == "hacha", 6.0), "vuelve el hacha")
+	if _toca("s2"):
+		carga(GwRelato.F.INES, {"nora": true, "hoja": true, "abel": true, "golpe": true})
+		pa.recuerda = true
+		re.recolocar()
+		mi.hechos = {"m1": 1, "m2": 1, "m3": 1, "m4": 1, "m5": 1, "m6": 1}
+		si.hechos = {}
+		si.en_prueba = true
+		dm.dia = GwDamian.DIA
+		dm.vivir(5)
+		dm.set_physics_process(true)
+		ma.t_proxima = 60.0
+		await _pon2(Vector3(-9.0, 0.85, 5.0), Vector3(-9.0, 2.0, 0.0), 20)
+		si._t_fase = 60.0
+		dice(await espera(func(): return si.con == "busca", 6.0), "el apagón: empieza a buscarte")
+		dice(await espera(func(): return dm.ruge(), 12.0), "arranca (a %.1f m)" % dm.global_position.distance_to(pl.global_position))
+		var cerca := 99.0
+		var callo := false
+		var caza := false
+		var t := 0.0
+		var f0 := false
+		while t < 170.0 and si.con == "busca":
+			pa.salud = 100.0
+			cerca = minf(cerca, dm.global_position.distance_to(pl.global_position))
+			callo = callo or si._callada > 0.0
+			caza = caza or dm.estado == GwDamian.S.PERSIGUE
+			if dir != "":
+				mira(dm.global_position + Vector3(0, 1.3, 0))
+				if not f0 and dm.global_position.distance_to(pl.global_position) < 6.0 and pa.foto._visible_en_camara(dm.global_position + Vector3(0, 1.3, 0), 8.0):
+					f0 = true
+					await foto("s2")
+			await get_tree().process_frame
+			t += 1.0 / 60.0
+		dice(callo, "calla el motor alguna vez")
+		dice(cerca < 9.0, "se acerca (%.1f m, te vio %s, preso %s, %.0f s)" % [cerca, caza, pa.preso, t])
+		dice(si.con == "" and not dm.ruge(), "y se cansa")
+		if pa.preso:
+			pa.preso = false
+			pl.frozen = false
+		dm.set_meta("no_ve", true)
+	if _toca("s3"):
+		carga(GwRelato.F.JUEGA, {"nora": true, "hoja": true, "abel": true, "golpe": true})
+		pa.recuerda = true
+		pa.preso = false
+		pl.frozen = false
+		re.recolocar()
+		si.hechos = {"prueba": 1, "busca": 1}
+		si.en_prueba = true
+		re.parte5._a_jugar()
+		re.parte5._dicho = 0
+		re.parte5._t_ve = 0.0
+		dm.set_physics_process(true)
+		await _pon2(Vector3(GwInes.SITIO.x - 2.6, -2.55, GwInes.SITIO.y - 1.6), dm.global_position + Vector3(0, 0.6, 0), 60)
+		dice(dm.model.arma == "" and si._suelo.visible, "la tiene al lado, en el suelo")
+		await foto("s3_a")
+		var ver := func(): return dm.global_position + Vector3(0, 0.9, 0)
+		dice(await espera(func(): mira(ver.call()); pl.velocity = Vector3.ZERO; return dm.model.arma == "motosierra", 20.0), "se levanta y la coge")
+		await _sigue(0.5, ver)
+		await foto("s3_b")
+		dice(await espera(func(): mira(ver.call()); return dm.ruge() and dm.estado == GwDamian.S.PERSIGUE, 5.0), "y corre")
+		await foto("s3_c")
+		pa.preso = false
+		dm._poner(GwDamian.S.VUELVE)
+	if _toca("s4"):
+		carga(GwRelato.F.ESLABON, {"nora": true, "hoja": true, "abel": true, "es_el": true, "verdad": true})
+		pa.recuerda = true
+		pa.preso = false
+		pl.frozen = false
+		re.recolocar()
+		si.hechos = {"prueba": 1, "busca": 1, "huye": 1}
+		si.en_prueba = true
+		dm.vivir(3)
+		dm.global_position = Vector3(-0.5, 0.82, 6.0)
+		dm.set_physics_process(true)
+		re.parte6._abre_despensa()
+		var q := GwSeis.DESP + Vector3(0.6, 0.06, 1.2)
+		await _pon2(q, Vector3(3.0, 1.9, -7.0), 20)
+		var en := func(): return Vector3(3.0, 1.9, -7.0)
+		dice(si.puerta(), "te encierra")
+		dice(await espera(func(): mira(en.call()); return si._hito >= 3, 8.0), "la hoja atraviesa la puerta")
+		await _sigue(0.6, en)
+		await foto("s4_a")
+		await _sigue(2.6, en)
+		await foto("s4_b")
+		await _sigue(2.0, en)
+		await foto("s4_c")
+		var sal: Dictionary = gw.puertas.por_id("0:6:-7")
+		dice(not sal.get("atrancada", false), "la otra puerta se puede abrir")
+		dice(await espera(func(): mira(en.call()); return dm.estado == GwDamian.S.PERSIGUE, 6.0) and gw.puertas.por_id("0:3:-7")["abierta"], "tira la puerta y entra")
+		await _sigue(0.3, en)
+		await foto("s4_d")
+		pa.preso = false
+	if _toca("andares"):
+		carga(GwRelato.F.PUERTA)
+		dm.model.toma("hacha")
+		dm.set_physics_process(false)
+		dm.set_meta("foto", true)
+		for par in [["pasea", 0.5], ["arrastra", 0.5], ["furia", 0.3], ["rasca", 2.4], ["olfatea", 1.0], ["rabia", 1.16]]:
+			dm.global_position = Vector3(-0.5, 0.82, 1.2)
+			dm.rotation.y = PI - 0.7
+			dm.visible = true
+			await _pon2(Vector3(-0.5, 0.85, 4.4), Vector3(-0.5, 1.8, 1.2), 6)
+			dm.model.otra_vez(par[0], 0.0, 1.0, par[1])
+			await _sigue(0.5)
+			dm.model.anim.speed_scale = 0.0
+			await foto("d_" + par[0])
+		dm.model.mira.mira(pl.camera.global_position)
+		dm.rotation.y = PI - 1.6
+		dm.model.otra_vez("quieto", 0.0)
+		await _sigue(1.4)
+		await foto("d_mira")
+		var hb: int = dm.model.esqueleto.find_bone("mixamorig:Head")
+		dice(dm.model.mira.llega() > 0.9 and dm.model.mira._gi.length() > 0.3, "la cabeza se vuelve (%s)" % dm.model.mira._gi)
+		dm.model.mira.deja()
+		dm.visible = false
+		ma.set_meta("foto", true)
+		ma.visible = true
+		for par in [["pared", 0.6], ["huele", 2.4]]:
+			ma.global_position = Vector3(-0.5, 0.82, 1.6)
+			ma.rotation.y = 0.5
+			ma.model.haz(par[0], 0.0)
+			ma.anim.seek(par[1], true)
+			await _pon2(Vector3(-0.5, 0.85, 4.4), Vector3(-0.5, 1.8, 1.6), 6)
+			await foto("m_" + par[0])
+		ma.remove_meta("foto")
+		dm.remove_meta("foto")
+	si.en_prueba = false
 	mi.en_prueba = false
 	dice(true, "SUSTO acaba")
 	print("SUSTO OK" if mal == 0 else "SUSTO MAL %d" % mal)

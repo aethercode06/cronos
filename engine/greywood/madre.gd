@@ -216,7 +216,7 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 		model.gesto("pena" if _ci["que"] == "mece" else "seria", 2)
 		return
 	_andar(_ci["p"], v, delta)
-	model.anda_a(v)
+	_anda(v, delta)
 	model.gesto("seria", 2)
 
 # ---------------------------------------------------------------- momentos suyos, sin que nadie la haga aparecer
@@ -813,6 +813,8 @@ func tick(delta: float, sala: String) -> void:
 	_mirada_tick(delta)
 	if has_meta("foto"):
 		return
+	_t_huele = maxf(0.0, _t_huele - delta)
+	_cabeza_tick()
 	if suelta:
 		_cazar(delta, sala)
 		return
@@ -1493,7 +1495,7 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 			vel = 1.35 if lejos > 4.0 else 1.9
 		model.gesto("gruñe", 3)
 	_andar(pj, vel, delta)
-	model.anda_a(vel, 0.22)
+	_anda(vel, delta, 0.22)
 
 ## Lejos y a la vista, despacio; a media distancia, de frente y seguido; cerca, o si echas a correr, se para un instante,
 ## cambia la cara y corre. Lo que no ves lo hace deprisa.
@@ -1530,6 +1532,65 @@ func _ritmo(delta: float, vel: float, lejos: float, ve: bool, dif: float) -> flo
 		return 1.5 * dif
 	return vel
 var _t_corre := 0.0
+
+## Anda; si va despacio y tiene una pared a la izquierda, se arrima y lleva los dedos por ella (se la oye rascar).
+var _t_rasca := 0.0
+var _en_muro := 0.0
+func _anda(v: float, delta: float, mezcla := 0.3) -> void:
+	var muro := 9.0
+	if v < 1.25:
+		var iz := global_basis.x
+		var o := global_position + Vector3(0, 1.28, 0)
+		var sp := get_world_3d().direct_space_state
+		for k: float in [0.0, 0.45]:
+			var a := o + global_basis.z * k
+			var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(a, a + iz * 1.2, 1, _fuera()))
+			muro = maxf(muro if k > 0.0 else 0.0, 9.0 if r.is_empty() or (r["normal"] as Vector3).dot(-iz) < 0.85 else a.distance_to(r["position"]))
+	_en_muro = move_toward(_en_muro, 1.0 if muro < 1.15 else 0.0, delta * 3.0)
+	if muro < 1.15 and muro > 0.50:
+		var q := global_position + global_basis.x * minf(muro - 0.49, delta * 0.3)
+		if juego.damian.camino == null or juego.damian.camino.recto(_planta, Vector2(global_position.x, global_position.z), Vector2(q.x, q.z)):
+			global_position = q
+	if _en_muro > 0.6 and muro < 0.62:
+		model.haz("pared", 0.4, v)
+		_t_rasca -= delta
+		if _t_rasca <= 0.0:
+			_t_rasca = _rng.randf_range(0.5, 0.9)
+			ZarekSonido.en(self, "gw_rascar", global_position + global_basis.x * 0.5 + Vector3(0, 1.3, 0), 0.0, 20.0, _rng.randf_range(0.8, 1.05))
+	else:
+		model.anda_a(v, mezcla)
+
+## La cabeza sigue a Evan aunque el cuerpo no se mueva; y los tics, que nunca son iguales.
+func _cabeza_tick() -> void:
+	var m: GwMira = model.mira
+	var pj: Vector3 = juego.player.camera.global_position
+	var si := false
+	if activa:
+		si = _cual == "fondo" and _como == 2 and _hito >= 1 or _cual == "quieta" and t > 1.0
+	elif caza == C.VIENE:
+		si = anim.current_animation in ["quieta", "borde_luz", "viene", "pared", "alcanza"]
+	elif caza == C.AVISO:
+		si = visible and not _busco
+	elif caza == C.VAGA and not mansa:
+		# pasa de largo… pero la cara se queda contigo
+		si = visible and t_proxima > 0.0 and _ci.has("visto") and global_position.distance_to(pj) < 9.0
+	if si and _libre(global_position + Vector3(0, 1.5, 0), pj):
+		m.mira(pj)
+	else:
+		m.deja()
+	m.tics = 0.0 if final_ or model.apoyo.patas or caza in [C.SE_VA, C.HUYE, C.ATACA, C.CAMA, C.TECHO] or _ret >= 0.0 else (0.45 if mansa else (0.7 if caza == C.VAGA else 1.0))
+
+## Donde estuvo escondido: si anda cerca, va y lo huele. (historia.salir)
+var _t_huele := 0.0
+func huele(p: Vector3, hacia: Vector3) -> void:
+	if not vive or mansa or caza != C.VAGA or activa or _t_huele > 0.0 or _ci.has("paso") or absf(p.y - global_position.y) > 1.0 or global_position.distance_to(p) > 15.0:
+		return
+	_t_huele = 200.0
+	_ci = {"lv": _planta, "p": p, "m": hacia, "que": "huele", "t": 5.5, "prisa": true}
+	_t_act = -1.0
+	_t_ci = 0.0
+	t_proxima = maxf(t_proxima, 14.0)
+	partida.consejo("huele", "Va adonde estabas escondido. Lo está oliendo. No vuelvas a meterte ahí.")
 
 func _en_pantalla(p := Vector3.INF) -> bool:
 	var q := (global_position if p == Vector3.INF else p) + Vector3(0, 1.3, 0)
@@ -2077,7 +2138,7 @@ func _busca_tick(delta: float, esc: bool) -> void:
 				if _bu["cerca"]:
 					model.haz("busca", 0.35)
 				else:
-					model.haz("quieta2", 0.4)
+					model.haz("huele", 0.4)
 			elif t_caza > 9.0:
 				_poner(C.FUERA)
 				t_proxima = _descanso(float(partida.d()["madre"]), 2)

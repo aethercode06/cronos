@@ -451,12 +451,25 @@ def _abrazada(c, k, r):
     return pies(c, dx=-.02)
 def abraza(): n = 66; t = np.arange(n)/30.; return _abrazada(p.quieto(n), C(n, (0, 0.), (.45, 0.), (2.0, 1.), (2.2, 1.)), np.sin(t*TAU/3.)*C(n, (0, 0.), (1.8, 0.), (2.2, 0.)))
 def abrazada(): n = 180; t = np.arange(n)/30.; return _abrazada(p.quieto(n), np.ones(n), np.sin(t*TAU/3.))
+def pared():
+    """anda como siempre, pero con la mano izquierda por la pared: los dedos se quedan atrás, arañándola, y saltan a tirones"""
+    c = anda(); v = c.vel; n = len(c); G, X = c.fk(); H_ = X[:, p.b('LeftArm')]
+    q = pil([H_[:, 0]+.335, H_[:, 1]+.10+onda(n, 2, .5, .035), H_[:, 2]-.125+onda(n, 2, 1.4, .03)]); c.ik('Left', 'mano', q, 1., polo=[.35, .8, -.9]); c.mano('Left', (.25, .55, .80), (.98, .05, -.12), flex=(-78, 55)); s_ = onda(n, 4, .3, .10); c.dedos('Left', {'Index': .10+s_, 'Middle': .16+onda(n, 4, 1.2, .10), 'Ring': .20+onda(n, 4, 2.1, .10), 'Pinky': .14+onda(n, 4, 3., .10), 'Thumb': .2}, 13); c.vel = v; return c
+def huele():
+    """donde estuviste escondido: se dobla por la cadera con los brazos colgando y lo huele de arriba abajo; se queda abajo, vuelve a subir oliendo
+    y al final gira la cara de golpe, como si supiera adónde has ido"""
+    n = 168; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); k = C(n, (0, 0.), (.3, 0.), (.95, .30), (2.3, 1.), (2.9, 1.), (4.1, .25), (4.6, .12), (T_, 0.)); so = sum(np.exp(-((t-x)/.07)**2) for x in (.95, 1.2, 1.45, 1.95, 2.15, 2.55, 2.75, 2.95, 3.5, 3.75)); gi = brusco(n, (0, 0.), (4.75, 0.), (4.9, -58.), (T_, -58.), r=.10); lz = C(n, (0, 0.), (.9, 10.), (1.7, -16.), (2.5, 14.), (3.4, -12.), (4.3, 8.), (T_, 0.))
+    c.h[:, 1] += k*.16; c.h[:, 2] += -k*.03; c.gira('Hips', 'x', k*44); c.gira('Spine', 'x', k*17-3); c.gira('Spine1', 'x', k*13-3); c.gira('Spine2', 'x', k*9+1-so*3); c.gira('Spine1', 'y', lz*.35); c.gira('RightShoulder', 'y', 9)
+    cabeza(c, 14+k*34-so*5, lz, lz*.5+gi, .97, con=None)
+    for s in SG: c.ik(s, 'pie', V([PIE[s][0]+SG[s]*.01, PIE[s][1]+(-.05 if s == 'Left' else .06), ZP]), 1., polo=V([SG[s]*.25, -1., 0]), orienta=np.broadcast_to(p.R0[p.b(s+'Foot')], (n, 3, 3)))
+    for s in SG: cuelga_brazo(c, s, 0., .05, curva=(.24, 9), tiembla=.05, k=5)
+    return cuello(c, 72)
 def presenta():
     """la de enseñar el cuerpo: quieta, sonríe y ladea la cabeza, tic, y se echa encima"""
     return quieta().une(ataca(), 6)
 REVES = ['aterriza']      # la tela se calcula desde el final (de pie, bien puesta) hacia atrás
 def del_reves(c): return Clip(p, c.L[::-1].copy(), c.h[::-1].copy())
-ANIMS = dict(abraza=abraza, abrazada=abrazada, quieta=quieta, anda=anda, corre=corre, gira_cabeza=gira_cabeza, techo=techo, se_tapa=se_tapa, tapada=tapada, alcanza=alcanza, ataca=ataca, arde=arde, cae=cae, calma=calma, mece=mece, viene=viene, sube=sube, techo_quieta=techo_quieta, trepa=trepa, aterriza=aterriza, atrapa=atrapa, borde_luz=borde_luz, golpe=golpe, clavada=clavada, busca=busca, asoma=asoma, baja=baja, voltea=voltea, sale=sale, quieta2=quieta2, derriba=derriba, retrocede=retrocede, vacia=vacia); LAZO = 'abrazada baja quieta2 quieta anda viene corre sube techo techo_quieta trepa tapada borde_luz clavada arde calma mece'.split(); G_ = {k: (0, 7., -4.5) for k in ('techo', 'techo_quieta', 'trepa')}; G_['baja'] = (0, 6., -6.5); SU_ = {'baja': -9.}; solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]
+ANIMS = dict(pared=pared, huele=huele, abraza=abraza, abrazada=abrazada, quieta=quieta, anda=anda, corre=corre, gira_cabeza=gira_cabeza, techo=techo, se_tapa=se_tapa, tapada=tapada, alcanza=alcanza, ataca=ataca, arde=arde, cae=cae, calma=calma, mece=mece, viene=viene, sube=sube, techo_quieta=techo_quieta, trepa=trepa, aterriza=aterriza, atrapa=atrapa, borde_luz=borde_luz, golpe=golpe, clavada=clavada, busca=busca, asoma=asoma, baja=baja, voltea=voltea, sale=sale, quieta2=quieta2, derriba=derriba, retrocede=retrocede, vacia=vacia); LAZO = 'pared abrazada baja quieta2 quieta anda viene corre sube techo techo_quieta trepa tapada borde_luz clavada arde calma mece'.split(); G_ = {k: (0, 7., -4.5) for k in ('techo', 'techo_quieta', 'trepa')}; G_['baja'] = (0, 6., -6.5); SU_ = {'baja': -9.}; solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]
 for a in list(bpy.data.actions): bpy.data.actions.remove(a)
 def tela_(n):
     c = ANIMS[n](); g = G_.get(n, (0, 0, -9.8))

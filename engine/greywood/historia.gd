@@ -330,6 +330,8 @@ func salir() -> void:
 		print_stack()
 	var pl: AetherPlayerFP = juego.player
 	pl.global_position = escondido["salida"]
+	if juego.get("madre") != null and juego.madre:
+		juego.madre.huele(escondido["salida"], escondido["pos"])
 	pl.altura_fija = false
 	pl.head.position.y = pl.eye_height
 	pl.speed_mult = 1.0

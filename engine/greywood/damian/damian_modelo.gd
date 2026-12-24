@@ -4,15 +4,15 @@ extends Node3D
 ## Se hace con tools/damian_gw (hacer.sh). Mira a +Z.
 
 const RUTA := "res://greywood/damian/"
-const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "dormido", "sirve", "afila", "abrazado"]
+const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "dormido", "sirve", "afila", "abrazado", "pasea", "arrastra", "furia"]
 ## Metros por segundo al natural de las que avanzan (los imprime animar.py)
-const PASO := {"anda": 0.98, "corre": 3.23, "cojo": 0.417, "sierra_anda": 0.98, "sierra_corre": 3.23}
+const PASO := {"anda": 0.98, "corre": 3.23, "cojo": 0.417, "pasea": 0.98, "arrastra": 0.98, "furia": 1.87, "sierra_anda": 0.98, "sierra_corre": 3.23}
 ## Escaleras: metros por segundo en horizontal y en vertical (peldaños de 28 × 18 cm) y, al empezar el ciclo, dónde está el canto del peldaño
 ## que pisa el pie izquierdo (hacia atrás de Damian) y su altura
 const ESCALONES := {"sube": [0.3818, 0.2455, -0.222, 0.105], "sube_corre": [1.5273, 0.9818, -0.252, 0.150], "baja": [0.42, -0.27, -0.162, -0.075]}
 const ARMAS := ["hacha", "machete", "motosierra"]
 ## Con la motosierra, cada movimiento tiene su versión a dos manos
-const CON_SIERRA := {"quieto": "sierra_quieto", "anda": "sierra_anda", "corre": "sierra_corre", "golpe": "sierra_corta", "golpe_2": "sierra_corta"}
+const CON_SIERRA := {"quieto": "sierra_quieto", "anda": "sierra_anda", "corre": "sierra_corre", "pasea": "sierra_anda", "arrastra": "sierra_anda", "furia": "sierra_corre", "rasca": "sierra_quieto", "olfatea": "sierra_quieto", "rabia": "sierra_quieto", "golpe": "sierra_corta", "golpe_2": "sierra_corta"}
 
 var esqueleto: Skeleton3D
 var anim: AnimationPlayer
@@ -24,6 +24,7 @@ var _nodo_arma: Node3D
 var _cr: Curve
 var mezcla_: Mezcla
 var choque: GwDamianChoque
+var mira: GwMira
 const LARGO := {"hacha": 0.55, "machete": 0.5, "motosierra": 0.5}
 const NATURAL_MAX := 1.75          # más deprisa que esto, andar se ve a cámara rápida: pasa a trote
 
@@ -75,6 +76,9 @@ func _ready() -> void:
 			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	mezcla_ = Mezcla.new()
 	esqueleto.add_child(mezcla_)
+	mira = GwMira.new()
+	mira.name = "mira"
+	esqueleto.add_child(mira)
 	choque = GwDamianChoque.new()
 	choque.name = "choque"
 	esqueleto.add_child(choque)
@@ -303,6 +307,8 @@ func _esfera(h: String, r: float, p: Vector3) -> void:
 func _process(d: float) -> void:
 	mezcla_.pasa(d)
 	choque.que = String(anim.current_animation)
+	choque.largo = 0.0 if choque.que == "arrastra" else float(LARGO.get(arma, 0.0))
+	_corre_arma(d)
 	choque.piernas = not choque.que in ["sube", "sube_corre", "baja", "cae", "levanta", "cepo"]
 	if _llano and is_instance_valid(_cosa):
 		_cosa.global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), _izq.global_position + Vector3(0, 0.035, 0))
@@ -312,3 +318,9 @@ func _process(d: float) -> void:
 func mano_mundo(l: String) -> Vector3:
 	var b := esqueleto.find_bone(l + "Hand")
 	return esqueleto.global_transform * esqueleto.get_bone_global_pose(b).origin if b >= 0 else global_position + Vector3(0, 0.9, 0)
+
+## Arrastrando el hacha, la coge por el final del mango: el arma se corre por el puño (animar.py, «arrastra»).
+const CORRE_ARMA := 0.24
+func _corre_arma(delta: float) -> void:
+	if _nodo_arma and is_instance_valid(_nodo_arma):
+		_nodo_arma.position.y = move_toward(_nodo_arma.position.y, CORRE_ARMA if anim.current_animation == "arrastra" else 0.0, delta * 0.7)
