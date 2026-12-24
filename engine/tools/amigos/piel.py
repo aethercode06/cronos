@@ -62,3 +62,19 @@ def normal(H, pos, ii, fuerza=1.):
     """del relieve en metros a mapa de normales, con el tamaño real de cada punto de la textura"""
     P = np.where(ii[..., None], pos[..., :3], np.nan).astype(np.float32); du = np.linalg.norm(np.roll(P, -1, 1)-np.roll(P, 1, 1), axis=2)/2; dv = np.linalg.norm(np.roll(P, -1, 0)-np.roll(P, 1, 0), axis=2)/2; tam = np.nan_to_num(np.sqrt(du*dv), nan=.001); tam = np.clip(tam, .00012, .004)
     H = cv2.GaussianBlur(H, (0, 0), .6); gx = (np.roll(H, -1, 1)-np.roll(H, 1, 1))/2/tam; gy = (np.roll(H, -1, 0)-np.roll(H, 1, 0))/2/tam; ed = nd.binary_erosion(ii, iterations=2); gx, gy = gx*ed*fuerza, gy*ed*fuerza; n = np.dstack([-gx, -gy, np.ones_like(gx)]); s = np.hypot(gx, gy); n[..., :2] *= (np.minimum(s, .9)/np.maximum(s, 1e-6))[..., None]; return n/np.linalg.norm(n, axis=2, keepdims=True)
+
+def horno(me, V, T, so='/tmp/am/raster.so'):
+    """(T,T,6): sitio y normal de cada punto de la textura"""
+    R = ctypes.CDLL(so); fp = _f; R.raster.argtypes = [ctypes.c_int, fp, fp, ctypes.c_int, ctypes.c_int, ctypes.c_int, fp, np.ctypeslib.ndpointer(np.uint8, flags='C')]
+    me.calc_loop_triangles(); nt = len(me.loop_triangles); tl = np.empty(nt*3, np.int32); me.loop_triangles.foreach_get('loops', tl); tv = np.empty(nt*3, np.int32); me.loop_triangles.foreach_get('vertices', tv); uv = np.empty(len(me.loops)*2, np.float32); me.uv_layers.active.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)[tl]*T
+    no = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get('normal', no); no = no.reshape(-1, 3); a = np.concatenate([V[tv], no[tv]], 1).astype(np.float32); r = np.zeros((T, T, 6), np.float32); m = np.zeros((T, T), np.uint8); R.raster(nt, np.ascontiguousarray(uv.astype(np.float32)), np.ascontiguousarray(a), 6, T, T, r, m); return r, m > 0
+def empapa(p, cortes, largo=.15):
+    """la sangre de un corte: tapa la piel al lado, se corre en lenguas y se va perdiendo. → (espesa, manchada)"""
+    g, w = np.zeros(len(p), np.float32), np.zeros(len(p), np.float32)
+    for q, d, vale in cortes:
+        q, d = np.array(q, float), N_(d); h = (q-p)@d; ok = vale(p) & (h > -.02); u = N_(np.cross(d, [.3, .9, .2])); v = np.cross(d, u); s = p-q; ang = np.stack([s@u, s@v, h*.16], 1); le = fbm(ang, 34, 3, 5.); fi = fbm(p, 55, 3, 2.); L = .016+largo*np.clip((le-.36)*2.6, 0, 1)**1.4+.022*fi
+        a = ss(1.05, .72, h/L+(fbm(p, 130, 2, 8.)-.5)*.35)*ok; b = ss(1., .0, h/(largo*1.25))**1.6*(.45+.75*fbm(p, 24, 4, 1.))*ok; sal = ss(.80, .88, fbm(p, 210, 2, 3.))*ss(largo*1.7, .02, h)*ok; g = np.maximum(g, np.maximum(a, sal)); w = np.maximum(w, b)
+    return g, np.clip(w, 0, 1)
+def tiñe(c, g, w, p):
+    """color con sangre encima: el velo tiñe, la espesa tapa (casi negra donde hace coágulo)"""
+    c = c*(1-w[:, None]*np.array([.30, .80, .82])); co = fbm(p, 70, 3, 4.)[:, None]; cu = ss(.55, .75, fbm(p, 38, 3, 7.))[:, None]; s = np.array([.17, .008, .007])*(.45+1.0*co)*(1-cu*.62); return c*(1-g[:, None]*.96)+s*g[:, None]*.96

@@ -35,6 +35,8 @@ var _deja := {}                        # lado -> [la cosa de verdad, animación]
 var _desde := {}                       # lado -> [transform del mundo al cogerla, segundos]: de como estaba a como va en la mano
 var _soga: MeshInstance3D
 var _cristal0 := Vector3.ZERO           # dónde está el cristal de la linterna en reposo (en la cámara)
+var guardada := false
+var _guarda := 0.0
 var _recoge := 0.0                     # cuánto se recoge la linterna porque hay algo delante
 
 ## Lo último que se le hace al esqueleto cada fotograma: llevar una mano al sitio de verdad de lo que toca y el vaivén de la que sostiene algo.
@@ -349,6 +351,13 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 	if _recoge > 0.002:
 		var atras := cam.global_basis * Vector3(-0.08, -0.62, 0.72) * _recoge
 		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * atras
+	# apagada, se la guarda: el brazo baja y la linterna se queda en el bolsillo hasta que la vuelve a encender
+	_guarda = move_toward(_guarda, 1.0 if guardada and not gesto.has("Left") and ancla == null else 0.0, delta * 3.2)
+	if _guarda > 0.001:
+		var gk := smoothstep(0.0, 1.0, _guarda)
+		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * (cam.global_basis * Vector3(-0.06, -0.44, 0.10)) * gk
+	if _cosa.has("Left") and _que.get("Left", "") == "linterna":
+		_cosa["Left"].visible = _guarda < 0.9
 	# el peso de los brazos: un muelle que se queda atrás al girar, se pasa un poco y vuelve
 	var ahora := Vector2(pl._yaw, pl._pitch)
 	if _antes == Vector2.ZERO:

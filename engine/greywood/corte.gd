@@ -6,7 +6,7 @@ class_name GwCorte
 ## El control está aparte (`mover`): dedo, ratón o palanca dan lo mismo, metros de sierra.
 
 const LARGO := 13.0            # metros de sierra por eslabón
-const MANGO := Vector3(-0.188, -0.058, 0.0)      # el puño de la segueta
+const MANGO := Vector3(-0.186, -0.040, 0.0)      # el puño de la segueta
 const TRAMO := 0.23            # cuánto da de sí la hoja, de punta a punta
 var juego: Node3D
 var partida: GwPartida

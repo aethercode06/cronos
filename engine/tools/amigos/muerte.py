@@ -171,7 +171,7 @@ for nom, n in objs:
         k[ii] = sangre(p, no) * (.75 if pelo else 1)
         # mugre de suelo
         mu = np.zeros((T, T), np.float32); mu[ii] = ss(.5, .8, ruido(p, 12)) * (.35 if ropa else .2); f = f * (1 - mu[..., None] * .6)
-    kk = k[..., None]; hon = np.zeros((T, T), np.float32); hon[ii] = ruido(p, 60); sg_ = np.array([.13, .009, .008]) * (.55 + .8 * hon[..., None]); f = f * (1 - kk * .93) + sg_ * kk * .93; rg = rg * (1 - k) + (.36 + .3 * hon) * k
+    kk = k[..., None]; hon = np.zeros((T, T), np.float32); hon[ii] = ruido(p, 60); sg_ = np.array([.13, .009, .008]) * (.55 + .8 * hon[..., None]); f = f * (1 - kk * .93) + sg_ * kk * .93; rg = rg * (1 - k) + ((.36 + .3 * hon) if not ropa else (.60 + .30 * hon)) * k
     # rellenar por fuera de las islas
     fuera = ~ii; fi = cv2.GaussianBlur(np.where(ii[..., None], f, 0).astype(np.float32), (0, 0), 4); pe = cv2.GaussianBlur(ii.astype(np.float32), (0, 0), 4)[..., None]; f = np.where(fuera[..., None] & (pe > .01), fi / np.maximum(pe, .01), f)
     lin = lambda c: np.clip(c, 0, 1)

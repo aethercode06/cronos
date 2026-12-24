@@ -1,0 +1,51 @@
+name: GREYWOOD · banco de pruebas
+# Varias máquinas a la vez, cada una con una tarea (engine/tools/bots/gw.sh <tarea>). Cada una deja su registro y sus fotos en la rama gw-banco-<tarea>.
+# gh workflow run gw_banco.yml -f tareas='["partida 1 1","manos venda,come"]'
+on:
+  workflow_dispatch:
+    inputs:
+      tareas: { description: 'lista JSON de tareas', type: string, required: true }
+permissions:
+  contents: write
+env:
+  GODOT_VERSION: 4.7.2
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ${{ fromJSON(inputs.tareas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: engine/.godot, key: gw-godot-${{ github.sha }}, restore-keys: gw-godot- }
+      - name: Godot
+        run: |
+          V=$GODOT_VERSION; cd $RUNNER_TEMP
+          wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_linux.x86_64.zip
+          unzip -q Godot_v${V}-stable_linux.x86_64.zip && sudo mv Godot_v${V}-stable_linux.x86_64 /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+      - name: Importar
+        run: |
+          godot --headless --path engine --import > import.log 2>&1 || true
+          godot --headless --path engine --import > import2.log 2>&1 || true
+          ls engine/.godot/imported | wc -l
+      - uses: actions/cache/save@v4
+        if: strategy.job-index == 0
+        continue-on-error: true
+        with: { path: engine/.godot, key: gw-godot-${{ github.sha }} }
+      - name: Prueba
+        run: bash engine/tools/bots/gw.sh $RUNNER_TEMP/out ${{ matrix.t }} || true
+      - name: Guardar
+        if: always()
+        run: |
+          N=$(echo "${{ matrix.t }}" | tr -c 'a-zA-Z0-9\n' '-' | cut -c1-60)
+          mkdir -p $RUNNER_TEMP/out && cd $RUNNER_TEMP/out
+          for f in $(find . -type f -size +20M); do (head -c 3000000 "$f"; echo; echo "[…]"; tail -c 6000000 "$f") > "$f.tmp" && mv "$f.tmp" "$f"; done
+          echo "${{ matrix.t }} · ejecución ${{ github.run_number }} · ${{ github.sha }} · $(date -u)" > fecha.txt
+          git init -q && git checkout -q -b gw-banco-$N
+          git config user.name "aether-ci" && git config user.email "ci@aethercode.local"
+          git add -A && git commit -qm "$N · ${{ github.run_number }}" || true
+          for i in 1 2 3 4; do git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gw-banco-$N && break; sleep $((RANDOM % 20 + 5)); done

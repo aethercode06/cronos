@@ -344,7 +344,7 @@ func _abel_tick(delta: float, p: Vector3) -> void:
 	var c := abel_p + Vector3(0, 0.55, 0)
 	var v := c - pl.camera.global_position
 	if _t_abel <= 0.0:
-		if v.length() < 7.0 and juego.flash.visible and (-pl.camera.global_basis.z).dot(v.normalized()) > 0.88 and partida.foto._visible_en_camara(c, 7.0):
+		if v.length() < 7.0 and (juego.flash.visible or v.length() < 2.8) and (-pl.camera.global_basis.z).dot(v.normalized()) > 0.88 and partida.foto._visible_en_camara(c, 7.0):
 			_t_abel = 0.01
 			if juego.evan:
 				juego.evan.asustar(1.3)

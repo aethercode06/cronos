@@ -416,6 +416,7 @@ func tick(delta: float) -> void:
 	_acerca_tick(delta, pl)
 	_cerilla_tick(delta)
 	ev.exposicion = juego.env.tonemap_exposure if juego.env else 1.35
+	ev.guardada = not juego.flash.visible
 	ev.tick(delta, pl)
 	var q := 1.0 if ev._que.get("Left", "") == "linterna" else 0.0
 	linterna = move_toward(linterna, q, delta * 7.0)

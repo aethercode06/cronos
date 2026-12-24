@@ -49,16 +49,67 @@ func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 		re._cierra(id, {"atrancada": true, "por": "Cerrada con llave. Por debajo sale frío, y un olor dulce."})
 	juego.historia.marcas["sello"] = false
 
+const MESA := Vector3(4.75, 1.742, -5.55)      # la tapa de la mesa de la despensa
+const BANDEJA := Vector3(3.42, 0.8, -7.0)
+## Todavía humea: lo ha sacado hace nada.
+func _vapor(p: Vector3) -> void:
+	var v := CPUParticles3D.new()
+	v.amount = 9
+	v.lifetime = 2.6
+	v.direction = Vector3.UP
+	v.spread = 9.0
+	v.gravity = Vector3(0, 0.03, 0)
+	v.initial_velocity_min = 0.09
+	v.initial_velocity_max = 0.16
+	v.scale_amount_min = 0.7
+	v.scale_amount_max = 1.5
+	v.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	v.emission_box_extents = Vector3(0.08, 0.01, 0.16)
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(0.75, 0.72, 0.68, 0.0), Color(0.75, 0.72, 0.68, 0.10), Color(0.75, 0.72, 0.68, 0.0)])
+	g.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	v.color_ramp = g
+	var q := QuadMesh.new()
+	q.size = Vector2(0.14, 0.18)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.disable_fog = true
+	var t := GradientTexture2D.new()
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(0.5, 0.0)
+	var g2 := Gradient.new()
+	g2.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	t.gradient = g2
+	m.albedo_texture = t
+	q.material = m
+	v.mesh = q
+	add_child(v)
+	v.global_position = p
+
 ## Lo de ellos, colgado y ordenado. Y la mesa.
 func _despensa() -> void:
 	var mu := "greywood/hogar/"
-	re._pon("zarek/kit/mesa_carnicero", Vector3(4.75, 0.8, -5.55), 0.0)
-	for q in [["zarek/objetos/x_carne_eataly_steak_scanned_wit", Vector3(4.45, 1.69, -5.5), 0.4, 0.3], ["zarek/objetos/x_carne_cote_de_boeuf", Vector3(4.95, 1.69, -5.6), 2.1, 0.34], ["zarek/objetos/obj_meat_cleaver", Vector3(5.2, 1.7, -5.4), 0.8, 0.0], ["zarek/objetos/x_carne_meat", Vector3(4.7, 1.69, -5.75), 1.2, 0.26]]:
-		var n := re._pon(q[0], q[1], q[2])
-		if n and float(q[3]) > 0.0:
-			var c := GwPuertas._caja(n)
-			n.scale = Vector3.ONE * (float(q[3]) / maxf(0.02, maxf(c.size.x, c.size.z)))
-	for q in [["greywood/objetos/o_mochila", Vector3(3.45, 0.8, -5.5), 0.6], ["zarek/objetos/ropa_old_dirty_boots", Vector3(3.95, 0.8, -5.3), 2.9], ["zarek/objetos/ropa_worn_vagabond_women_leather_", Vector3(3.4, 0.8, -8.2), 1.5], ["greywood/objetos/o_cartera", Vector3(4.15, 1.69, -5.4), 0.3], ["greywood/objetos/o_movil", Vector3(4.2, 1.69, -5.72), 1.7]]:
+	re._pon("zarek/kit/mesa_carnicero", Vector3(MESA.x, 0.8, MESA.z), 0.0)
+	# Tomás. Lo que no ha usado todavía, en la mesa; lo que ya está hecho, en la bandeja, encima de una caja
+	re._enfria(re._pon("greywood/amigos/tomas_mesa", MESA, 0.0))
+	var tajo := re._pon("zarek/objetos/obj_meat_cleaver", MESA + Vector3(0.18, 0.0, 0.36), 0.8)
+	if tajo:
+		tajo.name = "Tajo"
+	var caja_ := re._pon("zarek/muebles/wooden_crate_01", BANDEJA - Vector3(0, 0.0, 0), 0.12)
+	var alto := BANDEJA.y
+	if caja_:
+		var cc := GwPuertas._caja(caja_)
+		caja_.scale = Vector3(0.66 / maxf(0.05, cc.size.x), 0.56 / maxf(0.05, cc.size.y), 0.52 / maxf(0.05, cc.size.z))
+		caja_.global_position.y -= (GwPuertas._caja(caja_).position.y - BANDEJA.y)
+		alto = BANDEJA.y + 0.56
+	re._pon("zarek/kit/bandeja", Vector3(BANDEJA.x, alto, BANDEJA.z), PI / 2)
+	re._pon("greywood/amigos/tomas_asado", Vector3(BANDEJA.x, alto + 0.012, BANDEJA.z), PI / 2 + 0.1)
+	_vapor(Vector3(BANDEJA.x, alto + 0.12, BANDEJA.z))
+	for q in [["greywood/objetos/o_mochila", Vector3(3.45, 0.8, -5.5), 0.6], ["zarek/objetos/ropa_old_dirty_boots", Vector3(3.95, 0.8, -5.3), 2.9], ["zarek/objetos/ropa_worn_vagabond_women_leather_", Vector3(3.4, 0.8, -8.2), 1.5], ["greywood/objetos/o_cartera", Vector3(5.62, 1.745, -5.25), 0.3], ["greywood/objetos/o_movil", Vector3(5.72, 1.745, -5.42), 1.7]]:
 		re._pon(q[0], q[1], q[2])
 	for q in [[mu + "abrigo", Vector3(3.12, 2.45, -8.0), PI / 2], [mu + "abrigo", Vector3(3.12, 2.45, -6.05), PI / 2]]:
 		re._pon(q[0], q[1], q[2])
@@ -186,10 +237,12 @@ func _despensa_tick(delta: float, p: Vector3) -> void:
 		_hito = 1
 		if juego.ambiente:
 			juego.ambiente.callar(14.0)
-		juego.aviso("El abrigo de Tomás. Las botas de Nora. La cartera de Abel. Todo colgado. Todo ordenado.")
+		juego.aviso("Tomás. Está… está a trozos. Sobre la mesa.")
+		if juego.evan:
+			juego.evan.asustar(1.6)
 	elif _hito == 1 and _t_ve > 5.6:
 		_hito = 2
-		juego.aviso("Y en la mesa, la carne. Cortada como la de la olla.")
+		juego.aviso("Y esto está asado. Es su pierna. Cortada en lonchas, como la carne de la olla.")
 		partida.vibrar(200, 0.7)
 	elif _hito == 2 and _t_ve > 10.4:
 		_hito = 3

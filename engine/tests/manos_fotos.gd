@@ -60,6 +60,30 @@ func _parte1() -> void:
 			await _saca("bebe%d" % i, [58, 100])
 			for k in 60:
 				await get_tree().process_frame
+	if _toca("suelo"):
+		await _pon2(Vector3(0.4, 0.85, 2.6), Vector3(0.4, 1.2, -4))
+		pa.linterna.cae(Vector3(0.6, 1.0, -1.6))
+		await _saca("cae", [14, 90])
+		pa.linterna.coge()
+		await _pon2(Vector3(0.4, 0.85, 2.6), Vector3(0.4, 0.6, 0))
+		pa.linterna.deja()
+		await _saca("deja", [40])
+		pa.linterna.coge()
+	if _toca("despensa"):
+		carga(GwRelato.F.DESPENSA, {"nora": true, "hoja": true, "abel": true})
+		re.parte6.montar_fase()
+		await _pon2(Vector3(4.75, 0.85, -7.3), Vector3(4.75, 1.7, -5.5))
+		await _saca("despensa", [30])
+		await _pon2(Vector3(4.6, 0.85, -7.0), Vector3(3.42, 1.4, -7.0))
+		await _saca("bandeja", [30])
+		carga(GwRelato.F.CASA, {"nora": true, "hoja": true})
+	if _toca("gancho"):
+		re.aplicar({"fase": GwRelato.F.TALLER, "radio": true, "bateria": 100.0, "hechos": {"mesa": true}})
+		pa._negro.color.a = 0.0
+		await _pon2(GwRelato.GANCHO + Vector3(-1.9, 0.0, 1.2), GwRelato.GANCHO + Vector3(0, 1.3, 0))
+		await _saca("gancho", [6, 130])
+		pa.linterna.coge()
+		carga(GwRelato.F.CASA, {"nora": true, "hoja": true})
 	if _toca("lanza"):
 		await _pon2(Vector3(0.4, 0.85, 0.6), Vector3(0.4, 1.9, -4))
 		gw.evan.mano.accion("lanzar")

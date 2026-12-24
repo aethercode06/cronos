@@ -463,6 +463,8 @@ func soltarse() -> void:
 					juego.aviso("Fuera. Sangra.")
 					_libera(true)})
 		"lazo":
+			if partida.linterna:      # colgado de un pie, la linterna se queda abajo, dando vueltas
+				partida.linterna.cae(Vector3(randf_range(-0.8, 0.8), 0.8, randf_range(-0.8, 0.8)))
 			var cam := func() -> Transform3D:
 				var a := sin(_t * 1.25) * 0.16
 				var o := p + Vector3(sin(_t * 1.25) * 0.34, 0.92, 0)

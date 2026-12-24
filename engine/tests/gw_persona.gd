@@ -27,6 +27,7 @@ func _m(k: String, v: float) -> void:
 
 var atr = preload("res://tests/atraviesa.gd").new()
 var _t_atr := 0.0
+var anims := {}
 ## ¿Se mete alguien en algo? Cada décima, los dos cuerpos, el arma y los ojos de Evan.
 func _atraviesa(delta: float) -> void:
 	_t_atr -= delta
@@ -35,6 +36,15 @@ func _atraviesa(delta: float) -> void:
 	_t_atr = 0.1
 	var dm: GwDamian = gw.damian
 	var fuera: Array[RID] = [pl.get_rid(), dm.get_rid()]
+	for q in [["D", dm, 1.2], ["M", gw.madre, 1.2]]:      # qué animaciones salen, y cuáles se ven de verdad en pantalla
+		if q[1].visible and q[1].model:
+			var k := "%s %s" % [q[0], q[1].model.anim.current_animation]
+			if not anims.has(k):
+				anims[k] = [0.0, 0.0]
+			anims[k][0] += 0.1
+			var c: Vector3 = q[1].global_position + Vector3(0, q[2], 0)
+			if pl.camera.current and pl.camera.is_position_in_frustum(c) and c.distance_to(pl.camera.global_position) < 18.0 and gw.terror._visible(c, pl.camera):
+				anims[k][1] += 0.1
 	if dm.visible and dm.model:
 		atr.mira("Damian", dm.model.esqueleto, fuera, "%s · e%d" % [dm.model.anim.current_animation, dm.estado], dm.model._nodo_arma, {"hacha": 0.55, "machete": 0.5, "motosierra": 0.5}.get(dm.model.arma, 0.4))
 	var ma: GwMadre = gw.madre
@@ -95,6 +105,10 @@ func _exit_tree() -> void:
 			tot[k] = float(tot.get(k, 0.0)) + float(m[k])
 	print("PE total  ", tot)
 	atr.dice()
+	var ks := anims.keys()
+	ks.sort()
+	for k in ks:
+		print("ANI %-20s sale %5.0f s · se ve %5.1f s" % [k, anims[k][0], anims[k][1]])
 
 func _peligro() -> bool:
 	var dm: GwDamian = gw.damian

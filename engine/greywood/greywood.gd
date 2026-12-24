@@ -2052,7 +2052,7 @@ func _process(delta: float) -> void:
 	if _t_listo == 0:
 		_t_listo = Time.get_ticks_msec()
 	_rendimiento(delta)
-	if Input.is_action_just_pressed("linterna") and not (partida and (partida.sin_linterna or not partida.jugando)):
+	if partida == null and Input.is_action_just_pressed("linterna"):      # en la partida lo lleva GwLinterna
 		flash.visible = not flash.visible
 		ZarekSonido.en(self, "interruptor", player.camera.global_position, -14.0, 4.0, 1.6)
 	if evan and player:

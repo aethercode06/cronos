@@ -800,7 +800,7 @@ func sujetos() -> Array:
 	var r := []
 	if not activa:
 		return r
-	r.append(["tomas", GANCHO + Vector3(0, 1.3, 0)])
+	r.append(["tomas", GANCHO + Vector3(0, 1.3, 0) if not _descolgado() else GwSeis.MESA + Vector3(-0.5, 0.35, 0)])
 	r.append(["nora", nora_p + Vector3(0, 0.6, 0)])
 	r.append(["ines", parte6.ines.global_position + Vector3(0, 0.3, 0)])
 	r.append(["sello", GwSeis.C + Vector3(0, 0.1, 0)])
@@ -852,6 +852,9 @@ func _poner_tomas() -> void:
 		techo = float(hi["position"].y)
 	var c := _pon("greywood/amigos/tomas", _tomas.global_position, 0.0, Vector3.ZERO, _tomas)
 	_enfria(c)
+	_tomas_c = c
+	if c:
+		c.visible = not _descolgado()
 	_pon("zarek/kit/gancho_s", _tomas.global_position + Vector3(0, 0.05, -0.02), PI / 2, Vector3.ZERO, _tomas)
 	# la cadena, eslabón a eslabón, hasta la viga
 	var y: float = _tomas.global_position.y + 0.17
@@ -884,7 +887,21 @@ func _enfria(n: Node3D) -> void:
 				m.albedo_color = Color(0.4, 0.385, 0.375) if "body" in m.resource_name or "piel" in m.resource_name else Color(0.52, 0.5, 0.48)
 				m.cull_mode = BaseMaterial3D.CULL_DISABLED if "hair" in m.resource_name or "long" in m.resource_name or "short" in m.resource_name or "pony" in m.resource_name else m.cull_mode
 
+## Al volver del bosque, en el gancho ya no hay nadie: Damian se lo ha llevado a la despensa (seis.gd).
+var _tomas_c: Node3D
+func _descolgado() -> bool:
+	return fase >= F.CASA
+
 func _tomas_vive(delta: float, p: Vector3) -> void:
+	if _tomas_c and _tomas_c.visible == _descolgado() and p.distance_to(GANCHO) > 6.0:
+		_tomas_c.visible = not _descolgado()
+	if _descolgado() and not hechos.has("gancho_vacio") and p.y < -0.6 and p.distance_to(GANCHO) < 5.0 and partida.foto._visible_en_camara(GANCHO + Vector3(0, 1.6, 0), 6.0):
+		hechos["gancho_vacio"] = true
+		if juego.ambiente:
+			juego.ambiente.callar(6.0)
+		if juego.evan:
+			juego.evan.asustar(0.8)
+		juego.aviso("El gancho está vacío. Todavía gotea. ¿Dónde se lo ha llevado?")
 	if _tomas == null or p.y > -0.6 or p.distance_to(GANCHO) > 14.0:
 		return
 	_t_giro += delta
@@ -903,10 +920,13 @@ func _tomas_tick(delta: float, p: Vector3) -> void:
 	var c := GANCHO + Vector3(0, 1.5, 0)
 	var cam: Camera3D = juego.player.camera
 	if _t_tomas < 0.0:
-		if p.distance_to(GANCHO) < 7.0 and juego.flash.visible and cam.is_position_in_frustum(c) and (-cam.global_basis.z).dot((c - cam.global_position).normalized()) > 0.9 and partida.foto._visible_en_camara(c, 7.0):
+		if p.distance_to(GANCHO) < 7.0 and (juego.flash.visible or p.distance_to(GANCHO) < 2.8) and cam.is_position_in_frustum(c) and (-cam.global_basis.z).dot((c - cam.global_position).normalized()) > 0.9 and partida.foto._visible_en_camara(c, 7.0):
 			_t_tomas = 0.0
 			if juego.evan:
 				juego.evan.asustar(1.6)
+			# del susto se le va de la mano: rueda y se queda alumbrándole los zapatos
+			if partida.linterna:
+				partida.linterna.cae(Vector3(0.0, 0.6, 0.0) + (GANCHO - p).slide(Vector3.UP).normalized() * 1.1, "La linterna. ¿Dónde…? Ahí.")
 			ZarekSonido.en(juego, "susto", c, 0.0, 16.0)
 			partida.vibrar(260, 0.9)
 			if juego.ambiente:
@@ -916,6 +936,7 @@ func _tomas_tick(delta: float, p: Vector3) -> void:
 	if _t_tomas > 2.2:
 		hechos["tomas"] = true
 		juego.aviso("Tomás. No. No, no, no…")
+		get_tree().create_timer(2.6, false).timeout.connect(func(): juego.aviso("Le falta una pierna. Se la ha… cortado."))
 		get_tree().create_timer(5.0, false).timeout.connect(func(): juego.aviso("La segueta está ahí, en la mesa, detrás de él."))
 
 
@@ -1205,7 +1226,7 @@ func _nora_tick(delta: float) -> void:
 	if fase == F.BOSQUE and not hechos.has("nora") and p.distance_to(nora_p) < 7.5:
 		var c := nora_p + Vector3(0, 0.6, 0) + nora_d * 0.2
 		var v := c - pl.camera.global_position
-		if _t_nora <= 0.0 and juego.flash.visible and (-pl.camera.global_basis.z).dot(v.normalized()) > 0.9 and v.length() < 7.0:
+		if _t_nora <= 0.0 and (juego.flash.visible or v.length() < 2.8) and (-pl.camera.global_basis.z).dot(v.normalized()) > 0.9 and v.length() < 7.0:
 			_t_nora = 0.01
 			if juego.evan:
 				juego.evan.asustar(1.2)

@@ -44,6 +44,7 @@ var preso := false
 var cuerda := 0.0
 var t_vuelve := 0.0
 var sin_linterna := false
+var linterna: GwLinterna      # la del suelo, cuando se cae o la dejas
 var conteniendo := false
 var aire := 1.0
 var _ahogo := false
@@ -167,6 +168,9 @@ func construir(j: Node3D) -> void:
 	camara.name = "Camara"
 	juego.add_child(camara)
 	camara.construir(juego, self)
+	linterna = GwLinterna.new()
+	add_child(linterna)
+	linterna.construir(juego, self)
 	relato = GwRelato.new()
 	relato.name = "Relato"
 	juego.add_child(relato)
@@ -263,6 +267,7 @@ func _revisar() -> void:
 		return
 
 # ================================================================================================== golpes y salud
+var _ya_cayo := false
 func danar(k: float, causa: String) -> void:
 	if acertijos:
 		acertijos.cerrar()
@@ -282,12 +287,18 @@ func danar(k: float, causa: String) -> void:
 		if juego.evan.mano:
 			juego.evan.mano.golpeada()
 	ZarekSonido.en(juego, "carne", juego.player.camera.global_position, 0.0, 10.0, 0.9)
+	# un golpe de los buenos y la linterna vuela: la primera vez siempre, luego una de cada dos
+	if k >= 15.0 and salud > 0.0 and causa == "damian" and (not _ya_cayo or randf() < 0.5):
+		_ya_cayo = true
+		var cb: Basis = juego.player.camera.global_basis
+		linterna.cae(cb.x * randf_range(-2.2, -0.8) + Vector3(0, 1.4, 0) - cb.z * randf_range(0.4, 1.8))
 	if k >= 15.0 and not sangrando:
 		sangrando = true
 		consejo("sangre", "Estás sangrando: cojeas y él puede seguir las gotas. Véndate en cuanto puedas (las vendas están en los botiquines de los baños y en los cajones).")
 	if salud > 0.0:
 		return
 	salud = 0.0
+	linterna.quita()
 	if causa == "damian" and not preso and capturas < int(d()["capturas"]) + 1:
 		capturar()
 	else:
@@ -488,7 +499,7 @@ func _despertar_taller() -> void:
 	if juego.evan:
 		juego.evan.mano.atar()
 	var txt := "Un golpe. Oscuridad. Te despiertas en su taller, atado a una silla."
-	if capturas >= 2:
+	if capturas >= 2 or sin_linterna:
 		sin_linterna = true
 		juego.flash.visible = false
 		_linterna_en_mesa(true)
@@ -682,6 +693,7 @@ func _reintentar() -> void:
 	capturas = mini(capturas, maxi(0, int(d()["capturas"]) - 1))
 	preso = false
 	sin_linterna = false
+	linterna.quita()
 	_linterna_en_mesa(false)
 	var pl: AetherPlayerFP = juego.player
 	if not juego.historia.escondido.is_empty():
@@ -941,7 +953,7 @@ func estado_partida() -> Dictionary:
 			if juego.registro.muebles[i]["hecho"]:
 				reg.append(i)
 	return {"v": 2, "relato": relato.estado() if relato.activa else {}, "noche": "relato", "muertes": muertes_ella, "dif": dif, "cap": cap, "salud": salud, "vendas": vendas, "sangrando": sangrando, "capturas": capturas, "tiempo": tiempo,
-		"usos": usos, "recuerda": recuerda, "sin_linterna": sin_linterna, "punto": _punto, "entro": _entro,
+		"usos": usos, "recuerda": recuerda, "sin_linterna": sin_linterna, "lint_suelo": linterna.estado(), "punto": _punto, "entro": _entro,
 		"cogidos": GwHistoria.OBJETOS.keys().filter(func(k): return not k in quedan), "llevo": h.llevo.duplicate(), "marcas": h.marcas.duplicate(),
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
@@ -969,6 +981,7 @@ func aplicar(s: Dictionary) -> void:
 	capturas = int(s.get("capturas", 0))
 	tiempo = float(s.get("tiempo", 0.0))
 	_olido = -1.0
+	linterna.aplicar(s.get("lint_suelo", {}))
 	usos = s.get("usos", {})
 	recuerda = bool(s.get("recuerda", false))
 	_entro = bool(s.get("entro", false))
@@ -1114,7 +1127,9 @@ func buscar(cam: Camera3D) -> Dictionary:
 	var lista: Array = acertijos.puntos() + lugares.puntos()
 	if relato.activa:
 		lista += relato.puntos() + relato.caza.puntos() + armas.puntos() + trampas.puntos() + inventos.puntos() + acecho.puntos() + refugio.puntos()
-	if sin_linterna and _linterna_mesa:
+	if linterna.en_suelo():
+		lista.append(linterna.punto())
+	elif sin_linterna and _linterna_mesa:
 		lista.append({"k": "linterna", "p": _linterna_mesa.global_position, "txt": "COGER LA LINTERNA", "r": 2.4})
 	for b in _botiquines:
 		if not b["hecho"] and not explorar:
@@ -1137,6 +1152,8 @@ func usar(o: Dictionary) -> void:
 	match String(o.get("k", "")):
 		"tirar":
 			tirar()
+		"linterna_suelo":
+			linterna.coge()
 		"linterna":
 			if juego.evan:
 				juego.evan.mano.toca(o["p"], 1.8)
@@ -1206,6 +1223,7 @@ func _process(delta: float) -> void:
 	_curar_tick(delta)
 	_ella_tick(delta)
 	relato.tick(delta)
+	linterna.tick(delta)
 	if juego.historia:
 		_aliento_tick(delta)
 		if juego.historia.escondido.is_empty() and not preso:
