@@ -8,7 +8,7 @@ case $T in
   robot) RE_DESDE=${1:-0} RE_HASTA=${2:-99} timeout 5000 godot --headless --path . --fixed-fps 60 res://tests/gw_relato.tscn > "$L" 2>&1;;
   parte) RE_DESDE=$1 RE_HASTA=$1 RE_FOTOS="$O" GW_SIN="$2" bash -c "$VE res://tests/gw_relato.tscn" > "$L" 2>&1;;
   manos) MF_SOLO=$1 RE_HASTA=1 RE_FOTOS="$O" GW_SIN=bosque,veg bash -c "$VE res://tests/manos_fotos.tscn" > "$L" 2>&1;;
-  guion) shift 0; E=$1; shift; env "$@" bash -c "$VE res://tests/$E.tscn" > "$L" 2>&1;;
+  guion) E=$1; shift; env "$@" RE_FOTOS="$O" bash -c "$VE res://tests/$E.tscn" > "$L" 2>&1;;
   seco) E=$1; shift; env "$@" timeout 6000 godot --headless --path . --fixed-fps 60 res://$E.tscn > "$L" 2>&1;;
 esac
 grep -E "^PE|^RE |PERSONA|RELATO|^ATR|^ANI|SCRIPT ERROR|Parse Error|GREYWOOD|Killed" "$L" > "$O/resumen.txt"; tail -5 "$L" >> "$O/resumen.txt"
