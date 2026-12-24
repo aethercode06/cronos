@@ -907,7 +907,8 @@ func _exit_tree() -> void:
 func _al_titulo() -> void:
 	get_tree().quit_on_go_back = true
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://zarek/zarek.tscn")
+	# en su propia aplicación, la portada es la suya; dentro de la otra, se vuelve al título de aquella
+	get_tree().change_scene_to_file("res://greywood/greywood.tscn" if OS.has_feature("greywood") else "res://zarek/zarek.tscn")
 
 # ================================================================================================== guardado
 func guardar() -> void:
@@ -1630,7 +1631,7 @@ func portada() -> void:
 	_boton("NUEVA PARTIDA", _elegir_dif)
 	_boton("EXPLORAR LA CASA", _explorar, "Sin enemigos y con todo abierto")
 	_boton("AJUSTES", func(): ajustes.abrir(portada))
-	_boton("SALIR", _al_titulo)
+	_boton("SALIR", func(): get_tree().quit() if OS.has_feature("greywood") else _al_titulo())
 	if ac:
 		# la actualización se baja mientras juegas: aquí se ve cuánto lleva
 		var l := _etiqueta(15, Color(0.62, 0.6, 0.54))

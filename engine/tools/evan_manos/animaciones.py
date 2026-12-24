@@ -31,6 +31,9 @@ def camino(e, L, lado, claves, n, dedos_antes=.02, vivo=1.):
         a = np.linalg.norm(w[i]); alt = w[i]*(1-TAU/a) if a > 1e-6 else w[i]; w[i] = alt if np.linalg.norm(alt-w[i-1]) < np.linalg.norm(w[i]-w[i-1]) else w[i]
     p = PC(T, P)(t); Rm = (med*Rt.from_rotvec(PC(T, w)(np.clip(t-.02, T[0], T[-1])))).as_matrix(); f = N(PC(T, F)(np.clip(t+.02, T[0], T[-1]))); x = PC(T, X)(np.clip(t+dedos_antes, T[0], T[-1]))
     s = [onda(n, [(max(1, n//40), .6), (max(2, n//22), .4), (max(3, n//9), .2)], k)*vivo for k in range(6)]; p = p+np.stack(s[:3], 1)*.0011; p = p+APARTA[AHORA[0]] if lado == 'Right' and AHORA[0] in APARTA and len(APARTA[AHORA[0]]) == n else p; Rm = rv(np.stack(s[3:], 1)*.007)@Rm; e.brazo(L, lado, Rm, p, f); e.dedos(L, lado, x); return Rm, p
+# corte.gd: cuánto han cerrado los mangos (rad), dónde queda la mano derecha y hacia dónde sigue el mango (cámara), y el antebrazo (para la izquierda)
+CIERRA_ = .67
+MANGOS = [(0, (0.296, -0.083, -0.603), (0.677, -0.595, 0.432), (0.66, 0.62, -0.43)), (0.2, (0.234, -0.126, -0.572), (0.518, -0.694, 0.501), (0.70, 0.62, -0.36)), (0.4, (0.162, -0.159, -0.550), (0.337, -0.764, 0.550), (0.75, 0.61, -0.26)), (0.67, (0.057, -0.183, -0.533), (0.074, -0.810, 0.581), (0.80, 0.58, -0.16))]
 def todas(e, AG):
     lin = lambda p=(-.20, -.115, -.47), d=(.17, .12, -1.), f=(.22, .60, -.78): e.comodo(AG['linterna'], 'Left', p, d, f=f, dorso=(-.75, -.65, 0), tope=44, wd=70, ver=False)
     def suelta(p, y, z, f):      # una mano sin nada: dónde está la muñeca, hacia dónde van los dedos y el dorso
@@ -196,12 +199,12 @@ def todas(e, AG):
     m_palma = vive('m_palma', dcha((.07, -.10, -.42), (-.16, .22, -.96), (-.12, .96, .22), (-.24, .48, -.84)), pal_x, 79)                                  # la palma hacia abajo: tapar, sujetar, frotar
     m_pinza = vive('m_pinza', con('llave', (.06, -.10, -.48), (-.42, .12, -.90), f=(.82, .42, -.38), dorso=(-.45, .85, .25), tope=58), AG['llave'].x, 83)        # dos dedos: la horquilla en la cerradura, una rueda pequeña
     m_sierra = vive('m_sierra', con('soga', (.07, -.10, -.46), (.02, .82, .57), f=(.78, .22, -.58), dorso=(-.55, .25, -.80), tope=58), AG['puño'].x*.85+AG['soga'].x*.15, 87)      # el mango de pistola de la segueta
-    def m_ciz():      # los dos puños en los mangos de la cizalla, que vienen hacia él y un poco hacia abajo
-        n = 90; L = e.reposo(n); xs = AG['puño'].x*.8+AG['soga'].x*.2
-        for j, (l, s_) in enumerate((('Left', -1.), ('Right', 1.))):
-            q = [onda(n, [(1, .6), (2, .4), (5, .2), (9, .12)], 91+7*j+k) for k in range(6)]; b = con('soga', (.12*s_, -.12, -.46), (-.22*s_, .55, -.80), lado=l, f=(.80, .55, -.20), dorso=(-.40, .60, .70), tope=58)
-            mueve(e, L, l, b, n, d=(.0008*q[0], .0010*q[1], .0006*q[2]), g=(.4*q[3], .3*q[4], .3*q[5]), muñeca=(.5*q[4], .4*q[5], .5*q[3])); e.dedos(L, l, np.tile(xs, (n, 1)))
-        return L, [], dict(lazo=1, manos=['Left', 'Right'])
+    def m_ciz():      # los dos puños en los mangos de la cizalla. No es un movimiento con su tiempo: el segundo 0 es abierta del todo y el 3, cerrada (corte.gd la lleva)
+        n = 91; L = e.reposo(n)
+        for l, s_ in (('Left', -1.), ('Right', 1.)):
+            K_ = [(3*g/CIERRA_, con('mango', V(p)*V([s_, 1, 1]), -V(d)*V([s_, 1, 1]), lado=l, f=f, dorso=(-.80-.1*g, .42-.25*g, .42-.1*g), tope=42, wd=110), AG['mango'].x) for g, p, d, f in MANGOS]
+            camino(e, L, l, K_, n, vivo=0.)
+        return L, [], dict(lazo=1, manos=['Left', 'Right'], **({'lleva': dict(Left='mango', Right='mango')} if os.environ.get('VER') else {}))
     # ================================================================= vendarse, comer, beber y lanzar
     def manoz(l, p, y, z, f):      # muñeca en p, dedos hacia y, dorso hacia z, antebrazo hacia f (todo en la cámara, para la derecha; la izquierda, su espejo)
         m = V([1. if l == 'Right' else -1., 1, 1]); w = e.ojo(V(p)*m); Rm = e.mira(l, V(y)*m, V(z)*m); return np.eye(3), w, Rm, w, N(e.dir(V(f)*m))
@@ -226,7 +229,7 @@ def todas(e, AG):
         for l, F0, x0 in (('Left', FI, xl), ('Right', FU, fl)):
             k = [(0, LI, xl), (.34, FI, xl), (.38, FI, cu)] if l == 'Left' else [(0, FU, fl), (.38, FU, cu)]; f_ = [(2.60, FI, cu), (2.64, FI, xl), (3.0, LI, xl)] if l == 'Left' else [(2.60, FU, cu), (3.0, FU, fl)]
             camino(e, L, l, k+[(.80, cuenco(l, a), cu), (1.35, cuenco(l, (a[0], a[1]-.005, a[2])), cu*1.08), (1.78, cuenco(l, b, .10), cu*1.08), (2.08, cuenco(l, (b[0], b[1]+.014, b[2]+.010), .35), cu*1.08)]+f_, n)
-        return L, [], dict(manos=['Left', 'Right'], alcance=[0, -.130, -.45, .80, 1.35], tope=.10, eventos=[[.36, 'Left', 'suelta'], [.85, '', 'agua'], [1.95, '', 'traga'], [2.62, 'Left', 'lleva:linterna']])
+        return L, [], dict(manos=['Left', 'Right'], alcance=[0, -.130, -.45, .80, 1.35], tope=.20, eventos=[[.36, 'Left', 'suelta'], [.85, '', 'agua'], [1.95, '', 'traga'], [2.62, 'Left', 'lleva:linterna']])
     def lanza():     # atrás por encima del hombro, adelante, y la mano se abre
         n = 36; L = e.reposo(n); x = AG['botella'].x; xb = ab*.8; f1 = (-.22, .62, -.75)
         a = manoz('Right', (.215, .000, -.30), (-.10, .80, .55), (.30, -.45, .84), (.05, .92, -.38)); b = manoz('Right', (.095, .015, -.50), (-.12, .62, -.78), (.12, .76, .62), (-.22, .50, -.84)); c = manoz('Right', (.030, -.115, -.50), (-.35, -.55, -.76), (.10, .82, -.56), (-.32, .26, -.91))

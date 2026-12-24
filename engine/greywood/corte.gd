@@ -7,8 +7,8 @@ class_name GwCorte
 
 const ESFUERZO := 2.3          # alturas de pantalla que hay que apretar por eslabón
 const TOPE := 0.42             # hasta aquí se cierra sin esfuerzo: la boca llega al hierro
-const ABIERTA := 0.20          # rad que ya están cerrados los mangos al empezar (la abertura de los brazos de Evan)
-const CIERRA := 0.47           # rad que cierran hasta que muerde
+const ABIERTA := 0.0           # rad que ya están cerrados los mangos al empezar
+const CIERRA := 0.67           # rad que cierran hasta que se juntan (tools/evan_manos/animaciones.py, MANGOS)
 var juego: Node3D
 var partida: GwPartida
 var relato: GwRelato
@@ -137,7 +137,7 @@ func abrir() -> void:
 		partida.linterna.posa(Vector3(c.x - 0.34, GwRelato.CADENA.y - 1.12, c.z - 0.92), c)
 		_puso_luz = true
 	if juego.evan and juego.evan.mano:
-		juego.evan.mano.al_gesto(_cam, "m_ciz", "", true)
+		juego.evan.mano.al_gesto(_cam, "m_ciz", "mango", true)
 	GwGesto.suelta_mando(juego)
 	partida.consejo("cizalla", "Arrastra hacia abajo para cerrar los mangos, y no sueltes. Cuando el eslabón ceda se oirá en toda la planta… menos si truena.")
 
@@ -265,8 +265,8 @@ func _fin_corte() -> void:
 func _coloca(c: Vector3, delta: float) -> void:
 	var k := smoothstep(0.0, 0.6, _t)
 	var tiembla := _fuerza * (1.0 if _clac < 0.0 else 0.0)
-	var ojo := c + Vector3(-0.02, 0.40, -0.90)
-	var mira := Transform3D(Basis(), ojo + Vector3(sin(_t * 1.3) * 0.004 + sin(_t * 41.0) * 0.0012 * tiembla, sin(_t * 1.9) * 0.003 + sin(_t * 37.0) * 0.0010 * tiembla - _salto * 0.012, 0)).looking_at(c + Vector3(0, -0.10, -0.16), Vector3.UP)
+	var ojo := c + Vector3(-0.02, 0.36, -0.86)
+	var mira := Transform3D(Basis(), ojo + Vector3(sin(_t * 1.3) * 0.004 + sin(_t * 41.0) * 0.0012 * tiembla, sin(_t * 1.9) * 0.003 + sin(_t * 37.0) * 0.0010 * tiembla - _salto * 0.012, 0)).looking_at(c + Vector3(0, -0.21, -0.22), Vector3.UP)
 	_cam.global_transform = _de.interpolate_with(mira, k)
 	# el eje de la cizalla: +Z del modelo hacia Evan
 	var z := Vector3(0.0, -0.22, -0.975).normalized()
@@ -281,8 +281,8 @@ func _coloca(c: Vector3, delta: float) -> void:
 	if _clac >= 0.0:
 		g = lerpf(g, ABIERTA + CIERRA, minf(1.0, _clac / 0.05))
 	var boca := lerpf(-0.10, 0.055, (g - ABIERTA) / CIERRA)
-	(_partes["mango_a"] as Node3D).rotation.y = g
-	(_partes["mango_b"] as Node3D).rotation.y = -g
+	(_partes["mango_a"] as Node3D).rotation.y = -g
+	(_partes["mango_b"] as Node3D).rotation.y = g
 	(_partes["boca_a"] as Node3D).rotation.y = boca
 	(_partes["boca_b"] as Node3D).rotation.y = -boca
 	if juego.evan and juego.evan.mano:
@@ -293,9 +293,9 @@ func _coloca(c: Vector3, delta: float) -> void:
 			var q := a
 			a = e
 			e = q
-		juego.evan.mano.gesto_en(a, delta, e)
+		juego.evan.mano.gesto_en(a, delta, e, 3.0 * g / CIERRA)
 
-const PUÑO := Vector3(0.2812, 0.0, 0.25)      # dónde se agarra el mango_a (tools/greywood/cizalla.py)
+const PUÑO := Vector3(0.3034, 0.0, 0.2736)      # dónde se agarra el mango_a (tools/greywood/cizalla.py)
 ## La cadena ya no está.
 func quita() -> void:
 	for e in _eslabones:

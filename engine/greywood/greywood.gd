@@ -2009,7 +2009,7 @@ func _ui() -> void:
 	b.modulate.a = 0.45
 	b.pressed.connect(func(): get_tree().change_scene_to_file("res://zarek/zarek.tscn"))
 	ui.add_child(b)
-	b.visible = historia == null    # con partida, se sale desde la pausa
+	b.visible = historia == null and not OS.has_feature("greywood")    # con partida, se sale desde la pausa
 
 ## En el teléfono: si los fotogramas bajan de 48 por segundo, menos resolución 3D (la interfaz sigue entera) y, si ni así,
 ## menos focos con sombra; cuando sobra, vuelve.

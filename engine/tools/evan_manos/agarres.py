@@ -34,6 +34,8 @@ def todos(e, solo=None):
     def en_puño(R_, **q):
         a = e.puño(**q); A, o = e.marco('Left'); p = lambda k: e.mano(a.x, e.yema[k]).mean(0); a.t = A.T@(np.mean([(p((d, 3))+p((d, 2))+p((d, 1)))/3 for d in ('Middle', 'Ring')], 0)-o); a.R = V(R_, float); return a
     if ok('soga'): R['soga'] = en_puño([[0, 0, -1.], [0, 1, 0], [1, 0, 0]])
+    # el mango de una cizalla (2 cm de radio): cruza la palma a lo largo de los nudillos, los cuatro dedos lo rodean y el pulgar cierra encima. Z hacia el índice
+    if ok('mango'): R['mango'] = e.agarra(cilindro(.0200, -.20, .20), (rv(V([0, 0, 1.])*g2(-14))@V([[0, 0, -1.], [0, 1, 0], [1, 0, 0]]), (.002, -.004, -.037)), F3+[('Index', 2), ('Middle', 2), ('Ring', 2), ('Pinky', 2), ('Index', 1), ('Middle', 1), ('Ring', 1), 'palma', ('Thumb', 3)], dict(Index=(52, 0, 66, 36), Middle=(56, 0, 68, 38), Ring=(60, 0, 68, 38), Pinky=(64, 0, 64, 36), Thumb=(30, 6, 0, 16, 30)), ver='mango')
     if ok('bidon'): R['bidon'] = en_puño(np.stack([V([-1., 0, 0]), np.cross([0, 0, 1.], [-1., 0, 0]), V([0, 0, 1.])], 1)      # la palma encima del asa, el tapón hacia el índice
             , dedos=dict(Index=(58, 2, 86, 46), Middle=(62, 0, 88, 48), Ring=(65, -1, 86, 48), Pinky=(70, -4, 80, 46)))
     # el puño cerrado sin nada (correr): los dedos alrededor de un hueco pequeño y el pulgar cruzado por delante
@@ -55,6 +57,7 @@ def pieza(k, bpy, H='/home/claude/cronos/engine/'):
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ms]; bpy.context.view_layer.objects.active = ms[0]; bpy.ops.object.join(); return ms[0]
 
 def provisional(k, bpy):      # la forma sola, para ver el agarre
-    if k == 'soga': bpy.ops.mesh.primitive_cylinder_add(radius=.0055, depth=.24)
+    if k == 'mango': bpy.ops.mesh.primitive_cylinder_add(radius=.0205, depth=.36)
+    elif k == 'soga': bpy.ops.mesh.primitive_cylinder_add(radius=.0055, depth=.24)
     else: bpy.ops.mesh.primitive_cube_add(size=1, scale=(.2, .22, .026), location=(.10, 0, 0)); bpy.ops.object.transform_apply(location=True, scale=True)
     return bpy.context.object

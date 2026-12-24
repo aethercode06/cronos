@@ -207,7 +207,7 @@ func haz(n: String, mezcla := 0.16, vel := 1.0, mundo = Vector3.INF, cosa: Node3
 ## Llevar una mano a un punto del mundo y dejarla ahí (la sierra, lo que se hace con el dedo): peso 0..1. Lo llama cada fotograma quien la usa.
 func a_punto(l: String, p: Vector3, peso: float) -> void:
 	var cam: Node3D = get_parent()
-	p = cam.global_position + (p - cam.global_position).limit_length(0.64)      # no más allá de lo que da el brazo
+	p = cam.global_position + (p - cam.global_position).limit_length(0.68)      # no más allá de lo que da el brazo
 	ajuste.fija[l] = [esqueleto.global_transform.affine_inverse() * p, peso, (_hueco[l] as Node3D).position]
 
 ## Dejar algo: coger al revés. La mano lo saca, llega al sitio, abre los dedos y vuelve. Devuelve el segundo en que lo suelta.

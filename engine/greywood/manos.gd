@@ -82,7 +82,8 @@ func _muda(cam: Camera3D) -> void:
 		(l as Node3D).reparent(cam, false)
 
 ## Cada fotograma del gesto: el punto del mundo donde está la mano.
-func gesto_en(p: Vector3, delta: float, izq := Vector3.INF) -> void:
+## seg ≥ 0: la postura no corre sola, va a ese segundo (los mangos de la cizalla, según lo cerrados que estén).
+func gesto_en(p: Vector3, delta: float, izq := Vector3.INF, seg := -1.0) -> void:
 	if not gesticula:
 		return
 	_ge["t"] = float(_ge["t"]) + delta
@@ -91,12 +92,22 @@ func gesto_en(p: Vector3, delta: float, izq := Vector3.INF) -> void:
 		ev.a_punto("Left", izq, smoothstep(0.12, 0.55, float(_ge["t"])))
 	if _ge["lleva"] != "" and ev._que.get("Right", "") != _ge["lleva"] and float(_ge["t"]) > 0.05:
 		ev._lleva("Right", _ge["lleva"])
+		if _ge["dos"]:
+			ev._lleva("Left", _ge["lleva"])
+	if seg >= 0.0:
+		for a: AnimationPlayer in [ev.anim, ev.anim_d]:
+			if a.current_animation == String(_ge["p"]):
+				a.speed_scale = 0.0
+				a.seek(minf(seg, a.current_animation_length - 0.03), true)
 
 func fin_gesto() -> void:
 	if not gesticula:
 		return
 	gesticula = false
+	ev.anim.speed_scale = 1.0
+	ev.anim_d.speed_scale = 1.0
 	if _ge.get("dos", false):
+		ev._lleva("Left", "")
 		ev.sosten.erase("Left")
 		ev.postura = "suelta"
 	_ge = {}
@@ -284,7 +295,7 @@ func beber(p: Vector3) -> float:
 		return 0.0
 	for l in ["Left", "Right"]:
 		ev.gesto.erase(l)
-	ev.haz("bebe", 0.15, 1.1, p + Vector3(0, -0.10, 0))
+	ev.haz("bebe", 0.15, 1.1, p + Vector3(0, 0.04, 0))
 	_ve_a("bebe", p, 1.1)
 	return 1.95 / 1.1
 

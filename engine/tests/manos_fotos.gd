@@ -36,7 +36,7 @@ func _parte1() -> void:
 		re.corte.hecho = [1.0, 1.0, 0.0]
 		await _pon2(Vector3(-0.5, 0.85, 7.6), GwRelato.CADENA)
 		re.corte.abrir()
-		await _saca("corte", [44, 90, 150])
+		await _saca("corte", [30, 65, 106, 190])
 		re.corte.cerrar()
 	carga(GwRelato.F.CASA, {"nora": true, "hoja": true})
 	pa._negro.color.a = 0.0

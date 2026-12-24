@@ -188,7 +188,7 @@ func _poner_cosas() -> void:
 	_pon("zarek/objetos/s_telefono", TELEFONO + Vector3(0, 0.0, 0), -PI / 2)
 	_segueta = _pon("greywood/objetos/cizalla", MESA_SEG + Vector3(0, 0.03, 0), 0.7)
 	if _segueta:                     # cerrada, sobre la mesa
-		for q in [["mango_a", 0.6], ["mango_b", -0.6], ["boca_a", 0.03], ["boca_b", -0.03]]:
+		for q in [["mango_a", -0.6], ["mango_b", 0.6], ["boca_a", 0.03], ["boca_b", -0.03]]:
 			(_segueta.find_child(q[0], true, false) as Node3D).rotation.y = q[1]
 	_poner_tomas()
 	_poner_nora()
