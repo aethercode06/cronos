@@ -1,0 +1,1 @@
+guion gw_sitios RE_HASTA=1 RE_FOTOS=1 SI_FASE=6 SI_PUNTOS=taller,8.6,-2.6,-3.6,8.5,-1.6,-2.2;pasillo,2.2,4.4,-1.2,0.6,1.0,-1.6;vest,2.0,0.8,1.2,2.7,1.6,2.6;desp,3.6,0.8,-7.4,5.0,1.6,-5.6 · ejecución 23 · ee37f07799de467f7e9d9e26004ef51060db6c2b · Thu Dec 24 18:43:06 UTC 2026
