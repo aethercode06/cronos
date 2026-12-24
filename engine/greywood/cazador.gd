@@ -316,7 +316,7 @@ func vivir(parte := 0) -> void:
 	tarea = {}
 	_abre = {}
 	_cur = ""
-	global_position = Vector3((c[1] as Vector2).x, float(juego.datos["niveles"][planta]["y"]) + 0.03, (c[1] as Vector2).y)
+	global_position = Vector3((c[1] as Vector2).x, y_de(planta) + 0.03, (c[1] as Vector2).y)
 	i_ruta = _punto_ruta_cercano()
 	_cam = PackedVector2Array()
 	_cam_p = Vector3.INF
@@ -326,8 +326,12 @@ func vivir(parte := 0) -> void:
 	estado = S.PATRULLA
 	_cita = _cita_de(c)
 
+## La altura del suelo de cada planta (fuera, la del claro).
+func y_de(lv: String) -> float:
+	return 0.0 if lv == "ext" else float(juego.datos["niveles"][lv]["y"])
+
 func _cita_de(c: Array) -> Dictionary:
-	var y := float(juego.datos["niveles"][c[0]]["y"])
+	var y := y_de(String(c[0]))
 	return {"lv": String(c[0]), "p": Vector3((c[1] as Vector2).x, y, (c[1] as Vector2).y), "m": c[2], "que": String(c[3]), "t": float(c[4])}
 
 ## Deja lo que hacía y se va a otra parte de su día (andando). `t`: cuánto se queda allí.
@@ -1214,7 +1218,7 @@ func _romper_puerta(delta: float) -> void:
 		# en la puerta de la escalera: se da la vuelta por donde vino
 		if not _esc.is_empty():
 			_esc = {}
-			global_position.y = float(juego.datos["niveles"][planta]["y"]) + 0.02 if absf(global_position.y - float(juego.datos["niveles"][planta]["y"])) < 0.5 else global_position.y
+			global_position.y = y_de(planta) + 0.02 if absf(global_position.y - y_de(planta)) < 0.5 else global_position.y
 		_poner(S.VUELVE)
 		dir_ruta = -dir_ruta
 		return
@@ -1523,7 +1527,7 @@ func _hacia_escalera(k: int, v: float, delta: float, tras: S) -> void:
 
 ## Evan huye por una escalera: detrás.
 func _tras_por_escalera(pj: Vector3, delta: float) -> bool:
-	var suelo := float(juego.datos["niveles"][planta]["y"]) if juego.datos["niveles"].has(planta) else 0.0
+	var suelo := y_de(planta) if juego.datos["niveles"].has(planta) else 0.0
 	if planta == planta_p(pj) and absf(pj.y - suelo) < (0.55 if planta != "ext" else 1.0):
 		_t_esc = 0.0
 		return false
