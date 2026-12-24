@@ -12,10 +12,11 @@ class_name GwRutina
 const F := GwRelato.F
 const PUERTA := "1:-4:5.5"
 const FUERA_LL := Vector3(-3.74, 4.405, 5.5)       # donde él deja el plato lleno
-const FUERA_VA := Vector3(-3.42, 4.405, 4.85)      # donde ella saca el vacío
+const FUERA_VA := Vector3(-3.72, 4.405, 5.2)      # donde ella saca el vacío
 const SITIO := Vector3(-4.42, 4.4, 4.76)           # ella, al lado de la puerta
 const COME_D := Vector3(-6.6, 4.4, 5.5)            # y donde come, de cara a la puerta
 const FREGADERO := Vector3(7.43, 1.72, -1.52)
+const PLATO_COCINA := Vector3(6.70, 1.706, -8.25)      # donde está el plato que va a llenar, junto a la olla
 const MESA_C := Vector3(9.05, 1.62, -4.75)
 const MOD := "greywood/hogar/"
 
@@ -25,6 +26,7 @@ var re: GwRelato
 var lleno: Node3D
 var vacio: Node3D
 var carne: Node3D
+var limpio: Node3D            # el plato que espera junto a la olla
 var sucios: Node3D
 var ciclos := 0
 var n_sucios := 1
@@ -51,6 +53,7 @@ func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 	lleno.visible = false
 	var y := _alto(FREGADERO + Vector3(-0.42, 0.9, 0.05), 1.7)
 	sucios = re._pon(MOD + "platos_sucios", Vector3(FREGADERO.x - 0.42, y, FREGADERO.z + 0.05), 0.7)
+	limpio = re._pon(MOD + "plato_comido", PLATO_COCINA, 0.3)
 	carne = re._pon("zarek/objetos/x_carne_cote_de_boeuf", Vector3(MESA_C.x, _alto(MESA_C + Vector3(0, 0.9, 0), 1.6), MESA_C.z), 0.9)
 	if carne:
 		carne.visible = false
@@ -101,20 +104,40 @@ func acaba(que: String, sig: String) -> void:
 			n_sucios = maxi(1, n_sucios - 1)
 			_sucia()
 			ciclos += 1
+			limpio.visible = true
 	if sig == "cortar" and que == "serrar" or sig == "mama" and que == "olla":
 		dm.coge_carga(CARGA[sig][0], CARGA[sig][1])
+		if sig == "mama":
+			dm.model.desde(dm.model._cosa, PLATO_COCINA, 0.4)
 
 func empieza(que: String) -> void:
 	var dm: GwDamian = juego.damian
-	if que == "cortar" and dm.carga:
+	var de: Vector3 = dm.model._cosa.global_position if dm.model._cosa else Vector3.INF
+	if que == "olla":
+		limpio.visible = false
+	elif que == "cortar" and dm.carga:
 		dm.deja_carga()
 		carne.visible = true
+		if de != Vector3.INF:
+			var a := carne.global_position
+			carne.global_position = de
+			create_tween().tween_property(carne, "global_position", a, 0.35)
 		ZarekSonido.en(juego, "carne", carne.global_position, -2.0, 16.0, 0.7)
 	elif que == "friega" and dm.carga:
 		dm.deja_carga()
 		n_sucios += 1
 		_sucia()
 		ZarekSonido.en(juego, "gw_loza", sucios.global_position, -6.0, 18.0, 0.9)
+
+## Suelta lo que tenía entre manos en su sitio de trabajo.
+func deja(que: String) -> void:
+	if que == "olla":
+		limpio.visible = false
+	elif que == "friega":
+		limpio.visible = true
+
+func hay_vacio() -> bool:
+	return vacio.visible and vacio.global_position.distance_to(FUERA_VA) <= 0.3
 
 ## Ha dejado el plato lleno en el suelo.
 func plato_puesto(p: Vector3) -> void:
@@ -132,7 +155,7 @@ func ha_llamado() -> void:
 
 ## Recoge el plato vacío de la vez anterior. true si lo había.
 func recoge() -> bool:
-	if not vacio.visible or vacio.global_position.distance_to(FUERA_VA) > 0.3:
+	if not hay_vacio():
 		return false
 	vacio.visible = false
 	return true
@@ -170,10 +193,33 @@ func _mancha(p: Vector3, tam: float) -> void:
 func _puerta() -> Dictionary:
 	return juego.puertas.por_id(PUERTA)
 
+## De rodillas, golpeando el suelo (animaciones golpea y golpea_alza).
+var _golpea := 0.0
+func _golpea_tick(delta: float, ma: GwMadre) -> bool:
+	if _golpea <= 0.0:
+		return false
+	if ma.caza != GwMadre.C.VAGA or fase_m != "":
+		_golpea = 0.0
+		return false
+	if _golpea < 0.02:
+		ma.model.haz("golpea", 0.3)
+		ma.model.gesto("gruñido", 3)
+	var antes := _golpea
+	_golpea += delta
+	if antes < 5.25 and _golpea >= 5.25:
+		ma.model.haz("golpea_alza", 0.1)
+		ma.model.gesto("seria", 2)
+	if _golpea > 6.8:
+		_golpea = 0.0
+		ma.model.haz("quieta", 0.3)
+	return true
+
 ## (madre.gd) ¿La lleva el plato? Con la puerta cerrada, desde dentro; suelta, sale al umbral.
 func lleva_madre(delta: float) -> bool:
 	if partida.prueba and not en_prueba and not juego.madre.libre_en_prueba:
 		return false
+	if _golpea_tick(delta, juego.madre):
+		return true
 	if fase_m == "" or partida.preso and fase_m == "va":
 		return false
 	var ma: GwMadre = juego.madre
@@ -201,13 +247,18 @@ func lleva_madre(delta: float) -> bool:
 		"abre":
 			_rendija(delta, ma, d, true)
 		"lleva":
-			if ma._d2(COME_D) < 0.3 or _t > 14.0:
-				lleno.global_position = COME_D + Vector3(0.5, 0.008, 0)
-				lleno.visible = true
-				_pasa("come")
+			if _h == 1 or ma._d2(COME_D) < 0.3 or _t > 20.0:
+				# se da la vuelta: come de cara a la puerta
+				_h = 1
+				_en_manos(ma, lleno)
+				ma.model.haz("lleva", 0.25, 0.45)
+				ma.rotation.y = rotate_toward(ma.rotation.y, PI * 0.5, delta * 1.7)
+				if absf(wrapf(ma.rotation.y - PI * 0.5, -PI, PI)) < 0.03:
+					_pasa("come")
 			else:
-				ma._andar(COME_D, 1.0, delta)
-				ma.model.anda_a(1.0)
+				_en_manos(ma, lleno)
+				ma._andar(COME_D, 0.75, delta)
+				ma.model.haz("lleva", 0.25, 0.75)
 		"come", "come_libre":
 			return _come(delta, ma)
 		"saca":
@@ -215,10 +266,10 @@ func lleva_madre(delta: float) -> bool:
 				if ma._d2(SITIO) < 0.35 or _t > 20.0:
 					_h = 1
 					_t = 0.0
-					ma.model.haz("quieta", 0.3)
 				else:
-					ma._andar(SITIO, 1.0, delta)
-					ma.model.anda_a(1.0)
+					_en_manos(ma, vacio)
+					ma._andar(SITIO, 0.75, delta)
+					ma.model.haz("lleva", 0.25, 0.75)
 			else:
 				_rendija(delta, ma, d, false)
 	return true
@@ -228,7 +279,25 @@ func _pasa(f: String) -> void:
 	_t = 0.0
 	_h = 0
 
-## La puerta se abre un palmo, el plato entra (o sale) arrastrado, y se cierra.
+## El plato va entre sus dos manos.
+func _en_manos(ma: GwMadre, pl: Node3D) -> void:
+	var a := ma.model.mano("Left")
+	var b := ma.model.mano("Right")
+	pl.visible = true
+	pl.global_position = (a + b) * 0.5 + ma.global_basis.z.normalized() * 0.07 + Vector3(0, 0.012, 0)
+	pl.rotation = Vector3(0, ma.rotation.y, 0)
+
+## Dentro de su cuarto y por la rendija, respecto a ella (animar.py, _puerta: a su izquierda y delante)
+const P_DENTRO := Vector2(-0.06, 0.38)
+const P_RENDIJA := Vector2(0.164, 0.648)
+const DUR_MANO := 6.3
+func _de_ella(ma: GwMadre, q: Vector2) -> Vector3:
+	var f := Vector3(sin(ma.rotation.y), 0, cos(ma.rotation.y))
+	var i := Vector3(cos(ma.rotation.y), 0, -sin(ma.rotation.y))
+	return Vector3(ma.global_position.x, 4.405, ma.global_position.z) + i * q.x + f * q.y
+
+## La puerta se abre un palmo, el plato entra (o sale) arrastrado con su mano, y se cierra. La animación de sacarlo es la de meterlo al revés:
+## u es el mismo reloj para las dos.
 func _rendija(delta: float, ma: GwMadre, d: Dictionary, entra: bool) -> void:
 	if d["abierta"]:
 		_pasa("")
@@ -236,31 +305,43 @@ func _rendija(delta: float, ma: GwMadre, d: Dictionary, entra: bool) -> void:
 	ma.global_position = ma.global_position.lerp(SITIO, minf(1.0, delta * 5.0))
 	ma.rotation.y = lerp_angle(ma.rotation.y, atan2(0.5, 0.86), minf(1.0, delta * 4.0))
 	var c: Vector3 = juego.puertas.centro(d)
-	if _t < delta * 1.5:
+	var antes := _t - delta
+	if _h < 5:
+		_h = 5
+		_t = 0.0
+		antes = -1.0
+		ma.model.haz("mete" if entra else "saca", 0.25)
+	var u := _t if entra else DUR_MANO - _t
+	var u0 := antes if entra else DUR_MANO - antes
+	if u >= 0.2 and u0 < 0.2 or u <= 4.3 and u0 > 4.3:
 		ZarekSonido.en(juego, "cadenas", c, -10.0, 16.0, 1.2)
 		ZarekSonido.en(juego, "puerta_crujido", c, -6.0, 18.0, 0.7)
-		if not entra:
-			vacio.global_position = Vector3(-4.75, 4.405, 5.2)
-			vacio.visible = true
-	var ab := smoothstep(0.1, 1.2, _t) * (1.0 - smoothstep(3.6, 4.3, _t))
+	var ab := smoothstep(0.1, 1.2, u) * (1.0 - smoothstep(3.6, 4.3, u))
 	juego.puertas._poner(d, 0.62 * ab * ma._dentro_ang(d))
-	var k := smoothstep(1.5, 3.3, _t)
 	var pl: Node3D = lleno if entra else vacio
-	var a: Vector3 = FUERA_LL if entra else Vector3(-4.75, 4.405, 5.2)
-	var m := Vector3(-3.95, 4.405, 5.24)
-	var b: Vector3 = Vector3(-4.75, 4.405, 5.2) if entra else FUERA_VA
-	pl.global_position = a.lerp(m, minf(1.0, k * 2.0)) if k < 0.5 else m.lerp(b, k * 2.0 - 1.0)
-	if _t - delta < 1.5 and _t >= 1.5:
+	var a: Vector3 = FUERA_LL if entra else FUERA_VA
+	if u < 4.85:
+		var q := a
+		if u > 2.4:
+			q = _de_ella(ma, P_RENDIJA.lerp(P_DENTRO, smoothstep(2.4, 3.3, u)))
+		elif u > 1.5:
+			q = a.lerp(_de_ella(ma, P_RENDIJA), smoothstep(1.5, 2.4, u))
+		pl.global_position = q
+	else:
+		_en_manos(ma, pl)
+		pl.global_position = _de_ella(ma, P_DENTRO).lerp(pl.global_position, smoothstep(4.85, 5.2, u))
+	if absf(u - 2.4) <= 0.9 and absf(u0 - 2.4) > 0.9:
 		ZarekSonido.en(juego, "gw_arrastre", pl.global_position, -4.0, 18.0, 1.5)
 		ZarekSonido.en(juego, "gw_loza", pl.global_position, -12.0, 14.0, 0.8)
-	if _t - delta < 4.2 and _t >= 4.2:
+	if u >= 4.2 and u0 < 4.2 or u <= 0.25 and u0 > 0.25:
 		ZarekSonido.en(juego, "puerta_cerrar", c, -6.0, 22.0, 0.85)
-	if _t > 4.6:
+	if _t > DUR_MANO - 0.08:
 		juego.puertas._poner(d, 0.0)
 		if entra:
-			lleno.visible = false
 			_pasa("lleva")
 		else:
+			vacio.global_position = FUERA_VA
+			ma.model.haz("quieta", 0.35)
 			_pasa("")
 			ma._ci = {}
 
@@ -269,17 +350,19 @@ const DURA_COME := 74.0
 func _come(delta: float, ma: GwMadre) -> bool:
 	var libre := fase_m == "come_libre"
 	var hacia := lleno.global_position - ma.global_position
-	ma.rotation.y = lerp_angle(ma.rotation.y, atan2(hacia.x, hacia.z), minf(1.0, delta * 5.0))
+	ma.rotation.y = lerp_angle(ma.rotation.y, atan2(hacia.x, hacia.z) if libre else PI * 0.5, minf(1.0, delta * 5.0))
 	match _h:
 		0:
 			_h = 1
 			_miro = 0.0
 			_alzo = false
-			ma.model.haz("come_baja", 0.3)
+			ma.model.haz("come_baja" if libre else "come_pone", 0.25)
 			ma.model.gesto(COMIENDO, 3)
 			ZarekSonido.en(juego, "aliento", ma.global_position + Vector3(0, 0.8, 0), 0.0, 14.0, 0.6)
 		1:
-			if _t > 1.75:
+			if not libre:
+				_baja_plato(ma, lleno, _t)
+			if _t > (1.75 if libre else 1.95):
 				_h = 2
 				ma.model.haz("come", 0.25)
 		2:
@@ -294,11 +377,14 @@ func _come(delta: float, ma: GwMadre) -> bool:
 				vacio.global_position = lleno.global_position
 				ma.anim.speed_scale = 1.0
 				ma.model.falda.empieza(0.3)
-				ma.anim.play("come_baja", 0.3, -1.0, true)
+				ma.anim.play("come_baja" if libre else "come_pone", 0.3, -1.0, true)
 				ma.model.gesto("seria", 2)
 		3:
-			if _t > 1.8:
-				ma.model.haz("quieta", 0.3)
+			if not libre:
+				_baja_plato(ma, vacio, 2.0 - _t)
+			if _t > (1.8 if libre else 1.95):
+				if libre:
+					ma.model.haz("quieta", 0.3)
 				ma.t_proxima = maxf(ma.t_proxima, 60.0)       # llena: un rato sin buscar a nadie
 				ma._t_cita = maxf(ma._t_cita, 110.0)
 				if libre:
@@ -307,9 +393,13 @@ func _come(delta: float, ma: GwMadre) -> bool:
 					ma._ci = {}
 					ma._t_act = -1.0
 				else:
-					vacio.visible = false
 					_pasa("saca")
 	return true
+
+## De las manos al suelo mientras se arrodilla (t: segundos de «come_pone»; al levantarse va hacia atrás).
+func _baja_plato(ma: GwMadre, pl: Node3D, t: float) -> void:
+	_en_manos(ma, pl)
+	pl.global_position = pl.global_position.lerp(_de_ella(ma, Vector2(0, 0.5)) + Vector3(0, 0.004, 0), smoothstep(1.35, 1.6, t))
 
 ## Los tirones y el masticar, al compás de la animación.
 const TIRONES := [1.2, 1.48, 2.85, 3.1, 3.42, 5.0, 7.62]
@@ -403,8 +493,11 @@ func _hambre_tick(delta: float) -> void:
 		return
 	_t_golpes = 80.0
 	var p := ma.global_position + Vector3(0, 0.1, 0)
+	_golpea = 0.01
 	for i in 4:
-		get_tree().create_timer(i * 0.72, false).timeout.connect(func():
+		get_tree().create_timer(1.62 + i * 0.72, false).timeout.connect(func():
+			if _golpea <= 0.0:
+				return
 			ZarekSonido.en(juego, "golpe_madera", p, 12.0, 60.0, 0.45)
 			if juego.player.global_position.distance_to(p) < 9.0:
 				partida.vibrar(70, 0.7))
@@ -434,8 +527,16 @@ func _nota_tick(delta: float) -> void:
 		var l := Vector2(c.x - dm.global_position.x, c.z - dm.global_position.z).length()
 		var antes := float(d.get("dm_l", 99.0))
 		d["dm_l"] = l
-		if l < 3.2 and l > 0.95 and l > antes + 0.02 or l < 3.2 and l > 1.3 and not dm.tarea.is_empty():
+		if l < 3.2 and l > 0.95 and l > antes + 0.02:
+			if not dm.tarea.is_empty() or dm.carga != "":
+				continue
 			var hace := dm.t_reloj - float(d["evan"])
+			if dm.va_a_cerrar(d, hace):
+				d.erase("evan")
+				d.erase("dm_l")
+				return
+			if juego.player.global_position.distance_to(c) < 9.0:      # a la vista de Evan no se cierra sola
+				continue
 			d.erase("evan")
 			d.erase("dm_l")
 			if juego.player.global_position.distance_to(c) > 1.1:

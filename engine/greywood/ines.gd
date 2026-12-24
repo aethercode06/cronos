@@ -14,12 +14,12 @@ const ZAPATO := Vector3(8.35, -2.6, 6.9)
 const DIA_RADIO := [["-1", SITIO, Vector2(12.0, 7.4), "jugar", 99999.0]]
 ## Después: sube con lo de Inés a la despensa y vuelve a bajar a las cámaras.
 const DIA_SEIS := [
-	["0", Vector2(4.5, -7.2), Vector2(4.5, -8.9), "cortar", 30.0],
-	["0", Vector2(7.7, -7.7), Vector2(7.0, -8.4), "olla", 18.0],
+	["0", Vector2(4.75, -6.95), Vector2(4.75, -5.5), "cortar", 30.0],
+	["0", Vector2(7.7, -7.7), Vector2(7.0, -8.4), "olla", 13.2],
 	["1", Vector2(-3.12, 5.5), Vector2(-6.0, 5.5), "mama", 9.4],
 	["0", Vector2(-0.5, 2.0), Vector2(-0.5, 9.0), "mirar", 8.0],
 	["-1", Vector2(1.0, -5.0), Vector2(-0.5, -9.0), "mirar", 10.0],
-	["1", Vector2(-2.83, 4.85), Vector2(-4.0, 4.85), "recoge", 4.6],
+	["1", Vector2(-2.75, 5.1), Vector2(-4.0, 5.1), "recoge", 4.3],
 	["0", Vector2(7.5, -2.62), Vector2(7.43, -1.5), "friega", 17.0],
 ]
 

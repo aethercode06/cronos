@@ -453,7 +453,7 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 
 ## `espera`: segundos hasta que la mano la mueve.
 ## `golpe`: de una patada: va de golpe, da en el tope y rebota.
-func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0, golpe := false) -> void:
+func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0, golpe := false, dura := 0.0) -> void:
 	var ang := 0.0
 	if si:
 		# hacia el lado contrario de quien abre
@@ -502,7 +502,7 @@ func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0, golpe :
 			tw.tween_method(pon, hasta + 0.10 * s2, hasta - 0.30 * s2, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			tw.tween_method(pon, hasta - 0.30 * s2, hasta, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			continue
-		tw.tween_method(pon, desde, hasta, 1.3 if secreta else (0.9 if blind else 0.6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_method(pon, desde, hasta, dura if dura > 0.0 else 1.3 if secreta else (0.9 if blind else 0.6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 	if golpe and si:
 		_polvo(d, 1.3)

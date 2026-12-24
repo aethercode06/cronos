@@ -4,7 +4,7 @@ extends Node3D
 ## Se hace con tools/damian_gw (hacer.sh). Mira a +Z.
 
 const RUTA := "res://greywood/damian/"
-const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "dormido", "sirve", "afila", "abrazado", "pasea", "arrastra", "furia"]
+const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "dormido", "sirve", "afila", "abrazado", "pasea", "arrastra", "furia", "anda_lleva", "sube_lleva", "baja_lleva", "cena", "corta", "friega", "llena"]
 ## Metros por segundo al natural de las que avanzan (los imprime animar.py)
 const PASO := {"anda": 0.98, "anda_lleva": 0.98, "corre": 3.23, "cojo": 0.417, "pasea": 0.98, "arrastra": 0.98, "furia": 1.87, "sierra_anda": 0.98, "sierra_corre": 3.23}
 ## Escaleras: metros por segundo en horizontal y en vertical (peldaños de 28 × 18 cm) y, al empezar el ciclo, dónde está el canto del peldaño
@@ -97,6 +97,8 @@ func toma(n: String) -> void:
 	arma = n
 	choque.largo = float(LARGO.get(n, 0.0))
 	choque.dos_manos = n == "motosierra"
+	posada = false
+	_coge = []
 	if _nodo_arma:
 		_nodo_arma.queue_free()
 		_nodo_arma = null
@@ -122,6 +124,87 @@ func lleva(ruta: String, tam := 0.2, llano := false, desp := Vector3.ZERO) -> vo
 	n.position = -c.get_center() * n.scale.x + desp
 	_llano = llano
 	_cosa.top_level = llano
+
+## Lo que coge no aparece en la mano: sale de donde estaba (p, en el mundo) y llega a ella en `dura` segundos.
+var _vuelos := {}
+func desde(n: Node3D, p: Vector3, dura := 0.35) -> void:
+	if n:
+		_vuelos[n] = [p, 0.0, dura]
+func _vuela(delta: float) -> void:
+	for n in _vuelos.keys():
+		if not is_instance_valid(n) or not (n as Node3D).is_inside_tree():
+			_vuelos.erase(n)
+			continue
+		var v: Array = _vuelos[n]
+		v[1] = float(v[1]) + delta
+		var k := smoothstep(0.0, 1.0, float(v[1]) / float(v[2]))
+		var casa: Vector3 = (n as Node3D).global_position if (n as Node3D).top_level else ((n as Node3D).get_parent() as Node3D).global_position
+		(n as Node3D).global_position = (v[0] as Vector3).lerp(casa, k)
+		if k >= 1.0:
+			_vuelos.erase(n)
+			if not (n as Node3D).top_level:
+				(n as Node3D).position = Vector3.ZERO
+
+## Algo en la mano derecha en vez del arma (el cucharón). El largo del modelo va por donde iría el mango; la punta, donde la hoja.
+var _der: Node3D
+func lleva_der(ruta: String, tam := 0.32) -> void:
+	suelta_der()
+	_der = Node3D.new()
+	var n: Node3D = (load("res://" + ruta + ".glb") as PackedScene).instantiate()
+	_der.add_child(n)
+	_mano.add_child(_der)
+	var c := GwPuertas._caja(n)
+	var s := tam / maxf(0.001, c.size.z)
+	n.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * s), Vector3.ZERO)
+	n.position = -(n.basis * c.get_center()) + Vector3(0, tam * 0.36, 0)
+func suelta_der() -> void:
+	if _der and is_instance_valid(_der):
+		_der.queue_free()
+	_der = null
+
+## Deja el arma apoyada en el mueble que tiene delante (la cabeza en el suelo, el mango contra el canto) y la vuelve a coger.
+var posada := false
+var _coge := []
+func posa_arma(suelo: float) -> void:
+	if _nodo_arma == null or posada:
+		return
+	posada = true
+	_coge = []
+	var g := _nodo_arma.global_transform
+	_nodo_arma.top_level = true
+	_nodo_arma.global_transform = g
+	var f := -global_basis.z if global_basis.z.dot(esqueleto.global_basis.z) < 0.0 else global_basis.z
+	f = Vector3(f.x, 0, f.z).normalized()
+	var punta := g.origin + g.basis.y.normalized() * (0.60 if arma == "hacha" else 0.555)
+	var fin := g
+	if arma == "hacha":
+		fin.origin.y -= maxf(0.0, punta.y - suelo - 0.03)
+	else:      # corto: más tumbado, para que el mango llegue al mueble
+		var pie := Vector3(punta.x, suelo + 0.012, punta.z)
+		var eje := (-(f * 0.42 + Vector3(0, 0.9, 0))).normalized()
+		var x := eje.cross(g.basis.z).normalized()
+		fin = Transform3D(Basis(x, eje, x.cross(eje)), pie - eje * 0.555)
+	var tw := create_tween()
+	tw.tween_method(func(k: float):
+		if posada and is_instance_valid(_nodo_arma):
+			_nodo_arma.global_transform = g.interpolate_with(fin, k), 0.0, 1.0, 0.16)
+func recoge_arma(dura := 0.16) -> void:
+	if not posada:
+		return
+	posada = false
+	if _nodo_arma and is_instance_valid(_nodo_arma):
+		_coge = [_nodo_arma.global_transform, 0.0, dura]
+func _coge_tick(delta: float) -> void:
+	if _coge.is_empty() or _nodo_arma == null or not is_instance_valid(_nodo_arma):
+		return
+	_coge[1] = float(_coge[1]) + delta
+	var k := smoothstep(0.0, 1.0, float(_coge[1]) / float(_coge[2]))
+	var m := _mano.global_transform.orthonormalized()
+	_nodo_arma.global_transform = (_coge[0] as Transform3D).interpolate_with(m, k)
+	if k >= 1.0:
+		_coge = []
+		_nodo_arma.top_level = false
+		_nodo_arma.transform = Transform3D.IDENTITY
 
 func suelta_izq() -> Node3D:
 	var c := _cosa
@@ -202,6 +285,14 @@ func otra_vez(n: String, mezcla := 0.2, vel := 1.0, t := 0.0) -> void:
 	anim.play(n, 0.0)
 	anim.seek(t, true)
 	anim.speed_scale = vel
+
+## La misma, hacia atrás desde el final.
+func al_reves(n: String, mezcla := 0.3) -> void:
+	mezcla_.empieza(mezcla)
+	anim.stop(true)
+	anim.play(n, 0.0)
+	anim.seek(anim.get_animation(n).length, true)
+	anim.play(n, 0.0, -1.0)
 
 func dura(n: String) -> float:
 	n = nombre(n)
@@ -307,20 +398,22 @@ func _esfera(h: String, r: float, p: Vector3) -> void:
 func _process(d: float) -> void:
 	mezcla_.pasa(d)
 	choque.que = String(anim.current_animation)
-	choque.largo = 0.0 if choque.que == "arrastra" else float(LARGO.get(arma, 0.0))
+	choque.largo = 0.0 if choque.que == "arrastra" else 0.0 if posada else float(LARGO.get(arma, 0.0))
 	_corre_arma(d)
+	_coge_tick(d)
 	choque.piernas = not choque.que in ["sube", "sube_corre", "baja", "cae", "levanta", "cepo"]
 	if _llano and is_instance_valid(_cosa):
 		_cosa.global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), _izq.global_position + Vector3(0, 0.035, 0))
+	_vuela(d)
 	muelles.external_force = viento
 
 ## Dónde tiene una mano («Left» o «Right»), en el mundo.
 func mano_mundo(l: String) -> Vector3:
-	var b := esqueleto.find_bone(l + "Hand")
+	var b := _hueso("mixamorig:%sHand" % l)
 	return esqueleto.global_transform * esqueleto.get_bone_global_pose(b).origin if b >= 0 else global_position + Vector3(0, 0.9, 0)
 
 ## Arrastrando el hacha, la coge por el final del mango: el arma se corre por el puño (animar.py, «arrastra»).
 const CORRE_ARMA := 0.24
 func _corre_arma(delta: float) -> void:
-	if _nodo_arma and is_instance_valid(_nodo_arma):
+	if _nodo_arma and is_instance_valid(_nodo_arma) and not _nodo_arma.top_level:
 		_nodo_arma.position.y = move_toward(_nodo_arma.position.y, CORRE_ARMA if anim.current_animation == "arrastra" else 0.0, delta * 0.7)

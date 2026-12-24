@@ -21,8 +21,8 @@ var anim: AnimationPlayer
 var cara: MeshInstance3D
 var muelles: SpringBoneSimulator3D
 ## Animaciones (tools/madre3d/animar.py) y metros por segundo al natural de las que avanzan
-const LAZO := ["come", "pared", "abrazada", "baja", "quieta2", "quieta", "anda", "viene", "corre", "sube", "techo", "techo_quieta", "trepa", "tapada", "borde_luz", "clavada", "arde", "calma", "mece"]
-const PASO := {"anda": 0.60, "pared": 0.60, "viene": 1.41, "corre": 3.82, "sube": 0.47, "techo": 0.59, "trepa": 0.65, "baja": 0.49}
+const LAZO := ["lleva", "come", "pared", "abrazada", "baja", "quieta2", "quieta", "anda", "viene", "corre", "sube", "techo", "techo_quieta", "trepa", "tapada", "borde_luz", "clavada", "arde", "calma", "mece"]
+const PASO := {"anda": 0.60, "lleva": 0.60, "pared": 0.60, "viene": 1.41, "corre": 3.82, "sube": 0.47, "techo": 0.59, "trepa": 0.65, "baja": 0.49}
 const PATAS := ["techo", "techo_quieta", "trepa", "baja", "sale"]      # manos y pies en la superficie
 ## «baja»: peldaños con los que se hizo (huella, alto) y a qué distancia de la raíz cae el centro de uno en el fotograma 0
 const BAJA_HU := 0.28
@@ -202,6 +202,11 @@ func _oscuro(n: String) -> Material:
 		b.metallic_specular = 0.1
 		b.roughness = 0.95
 	return m
+
+## Dónde tiene una mano (los nudillos), en el mundo.
+func mano(l: String) -> Vector3:
+	var b := _hueso("mixamorig:%sHandMiddle1" % l)
+	return esqueleto.global_transform * esqueleto.get_bone_global_pose(b).origin if b >= 0 else global_position + Vector3(0, 0.9, 0)
 
 func _hueso(n: String) -> int:
 	var i := esqueleto.find_bone(n)

@@ -322,10 +322,10 @@ const DIA := [
 	["0", Vector2(9.3, -3.62), Vector2(9.3, -5.2), "cortar", 38.0],      # de espaldas a la puerta: antes la miraba de frente y no había quien se acercase
 	["0", Vector2(9.3, 3.3), Vector2(9.3, 5.4), "servir", 24.0],
 	["0", Vector2(-0.5, 7.55), Vector2(-0.5, 9.0), "cadena", 7.0],         # ¿sigue cerrada?
-	["0", Vector2(7.7, -7.7), Vector2(7.0, -8.4), "olla", 21.0],           # llena el plato
+	["0", Vector2(7.7, -7.7), Vector2(7.0, -8.4), "olla", 13.2],           # llena el plato
 	["1", Vector2(-3.12, 5.5), Vector2(-6.0, 5.5), "mama", 9.4],           # lo deja, llama, espera
 	["1", Vector2(-2.45, 5.35), Vector2(-6.0, 5.5), "cena", 62.0],         # cena con ella, cada uno a un lado de la puerta, y se duerme
-	["1", Vector2(-2.83, 4.85), Vector2(-4.0, 4.85), "recoge", 4.6],       # el plato vacío de la otra vez
+	["1", Vector2(-2.75, 5.1), Vector2(-4.0, 5.1), "recoge", 4.3],       # el plato vacío de la otra vez
 	["0", Vector2(7.5, -2.62), Vector2(7.43, -1.5), "friega", 17.0],
 	["0", Vector2(-0.5, -6.8), Vector2(-0.5, -9.0), "mirar", 6.0],
 ]
@@ -593,6 +593,10 @@ func vivir(parte := 0) -> void:
 	_pausa = 0.0
 	_vuelta = {}
 	_percance = ""
+	_banco = {}
+	_sale_a = Vector3.INF
+	model.suelta_der()
+	model.recoge_arma(0.01)
 	if carga != "":
 		deja_carga()
 	if dia == DIA and String(c[3]) == "mama" and _rut():
@@ -638,12 +642,21 @@ func _vida_tick(delta: float) -> void:
 	if not tarea.is_empty():
 		_tarea_tick(delta)
 		if tarea.is_empty():
-			_siguiente()
+			if _banco.is_empty():
+				_siguiente()
+			else:
+				_banco["sig"] = true
+		return
+	if not _banco.is_empty():
+		_banco_sale(delta)
 		return
 	if _cita.is_empty():
 		_cita = _cita_de(dia[i_dia])
 		_t_cita = 0.0
 	_t_cita += delta
+	if _cita.has("lim") and _t_cita > float(_cita["lim"]):
+		_siguiente()
+		return
 	if _t_cita > 95.0:          # algo le corta el paso: lo deja para luego
 		i_dia = (i_dia + 1) % dia.size()
 		_cita = {}
@@ -667,9 +680,308 @@ func _vida_tick(delta: float) -> void:
 		_percance = ""
 		_desde = _cita["p"]
 		_desde_m = _cita["m"]
-		if _rut():
-			_rut().empieza(String(_cita["que"]))
 		tarea = {"i": -1, "que": _cita["que"], "t": float(_cita["t"]), "golpe": 0.4, "m": _cita["m"]}
+		_banco_empieza()
+		if _banco.is_empty() and _rut():
+			_rut().empieza(String(_cita["que"]))
+
+# ================================================================================================== el sitio exacto donde trabaja
+## Se arrima a la mesa, a la olla o al fregadero hasta que las manos llegan; si le hacen falta las dos, apoya el arma en el mueble y al acabar la
+## coge. [qué, planta, dónde pone los pies, hacia dónde mira, si suelta el arma]
+const BANCOS := [
+	["cortar", "0", Vector2(9.3, -4.22), Vector2(9.3, -6.0), false],
+	["cortar", "0", Vector2(4.75, -6.37), Vector2(4.75, -5.0), false],
+	["olla", "0", Vector2(6.92, -7.78), Vector2(6.92, -9.0), true],
+	["friega", "0", Vector2(7.43, -2.24), Vector2(7.43, -1.0), true],
+	["cadena", "0", Vector2(-0.55, 8.32), Vector2(-0.55, 10.0), false],
+	["recoge", "1", Vector2(-3.10, 5.1), Vector2(-4.5, 5.1), false],
+]
+const CORTA_T := [0.62, 1.50, 2.38]
+const POSA_T := 0.92
+var _banco := {}
+var _sale_a := Vector3.INF
+var _t_sale := 0.0
+func _banco_empieza() -> void:
+	var que := String(tarea["que"])
+	if model.arma == "motosierra" or que == "cortar" and model.arma == "":
+		return
+	var x: Array = []
+	if _cita.has("banco"):
+		x = _cita["banco"]
+		for k in ["it", "puerta", "anim"]:
+			if _cita.has(k):
+				tarea[k] = _cita[k]
+	else:
+		for z in BANCOS:
+			if z[0] == que and z[1] == planta and (z[2] as Vector2).distance_to(Vector2(global_position.x, global_position.z)) < 1.7:
+				x = z
+	if x.is_empty():
+		return
+	tarea["m"] = x[3]
+	_banco = {"p": x[2], "m": x[3], "libre": x[4], "base": Vector2(global_position.x, global_position.z), "fase": "va", "t": 0.0, "que": que}
+
+## Unos pasos cortos hasta un punto; true cuando está y mira a donde debe.
+func _arrima(p: Vector2, m: Vector2, delta: float) -> bool:
+	var a := Vector2(global_position.x, global_position.z)
+	var d := p - a
+	var hacia := m - p if d.length() < 0.22 else d
+	var yaw := atan2(hacia.x, hacia.y) + PI
+	rotation.y = lerp_angle(rotation.y, yaw, minf(1.0, delta * 5.0))
+	var falta := absf(wrapf(yaw - rotation.y, -PI, PI))
+	velocity = Vector3.ZERO
+	if d.length() > 0.012:
+		var q := a + d.limit_length(delta * 0.75 * lerpf(1.0, 0.25, clampf((falta - 0.5) / 1.5, 0.0, 1.0)))
+		global_position = Vector3(q.x, global_position.y, q.y)
+		_andar(0.75)
+		return false
+	_animar("idle")
+	return falta < 0.10 and d.length() <= 0.012
+
+func _banco_fase(f: String) -> void:
+	_banco["fase"] = f
+	_banco["t"] = 0.0
+	_banco["hecho"] = false
+
+func _banco_tick(delta: float) -> void:
+	_banco["t"] = float(_banco["t"]) + delta
+	var t := float(_banco["t"])
+	velocity = Vector3.ZERO
+	match String(_banco["fase"]):
+		"va":
+			if _arrima(_banco["p"], _banco["m"], delta) or t > 5.0:
+				if _rut():
+					_rut().empieza(String(_banco["que"]))
+				if _banco["libre"] and model.arma != "":
+					_banco_fase("posa")
+					model.otra_vez("posa", 0.3)
+					_cur = "posa"
+				else:
+					_banco_fase("hace")
+		"posa":
+			if not _banco["hecho"] and t >= POSA_T:
+				_banco["hecho"] = true
+				model.posa_arma(y_de(planta))
+				ZarekSonido.en(self, "golpe_madera", global_position + global_basis.x * 0.4 + Vector3(0, 0.3, 0), -12.0, 14.0, 1.2)
+			if t > model.dura("posa") - 0.15:
+				_banco_fase("hace")
+		"coge":
+			if not _banco["hecho"] and t >= model.dura("posa") - POSA_T:
+				_banco["hecho"] = true
+				model.recoge_arma()
+				ZarekSonido.en(self, "gw_arrastre", global_position + Vector3(0, 0.3, 0), -14.0, 12.0, 1.4)
+			if t > model.dura("posa") - 0.1:
+				model.recoge_arma(0.1)
+				_banco_fase("vuelve")
+		"vuelve":
+			if _arrima(_banco["base"], _banco["base"] * 2.0 - (_banco["p"] as Vector2), delta) or t > 4.0 or Vector2(global_position.x, global_position.z).distance_to(_banco["base"]) < 0.05:
+				_banco = {}
+
+## Ha acabado: deja lo que tenía en las manos, coge el arma y se aparta.
+func _banco_acaba() -> void:
+	if _rut():
+		_rut().deja(String(_banco["que"]))
+	model.suelta_der()
+	if carga == "":
+		model.suelta_izq()
+	if model.posada:
+		_banco_fase("coge")
+		model.al_reves("posa", 0.3)
+		_cur = "posa_r"
+	else:
+		_banco_fase("vuelve")
+
+func _banco_sale(delta: float) -> void:
+	if Vector2(global_position.x, global_position.z).distance_to(_banco["p"]) > 2.0:       # algo se lo ha llevado de ahí
+		_banco_corta()
+		return
+	if String(_banco["fase"]) in ["va", "posa", "hace"]:
+		_banco_acaba()
+	if String(_banco.get("fase", "")) == "vuelve" and _banco.get("sig", false):
+		_banco["sig"] = false
+		_siguiente()
+	_banco_tick(delta)
+
+## Lo interrumpen (te ha oído, algo le cae encima): el arma otra vez en la mano y un paso atrás.
+func _banco_corta() -> void:
+	if _banco.is_empty():
+		return
+	if Vector2(global_position.x, global_position.z).distance_to(_banco["p"]) < 2.0:
+		_sale_a = Vector3(_banco["base"].x, 0, _banco["base"].y)
+		_t_sale = 0.7
+		if _rut():
+			_rut().deja(String(_banco["que"]))
+	_banco = {}
+	model.suelta_der()
+	if carga == "":
+		model.suelta_izq()
+	model.recoge_arma(0.28)
+
+## ¿Acaba de pasar por el segundo x de la animación n?
+var _an_n := ""
+var _an_a := 0.0
+var _an_b := 0.0
+func _reloj(n: String) -> void:
+	var a := model.anim.current_animation_position if model.anim.current_animation == n else 0.0
+	_an_a = _an_b if _an_n == n else 0.0
+	_an_b = a
+	_an_n = n
+func _pasa(x: float) -> bool:
+	return _an_a < x and _an_b >= x if _an_b >= _an_a else x > _an_a or x <= _an_b
+
+func _banco_hace(delta: float) -> void:
+	var que := String(tarea["que"])
+	var o := global_position + Vector3(0, 1.0, 0)
+	var f := -global_basis.z
+	match que:
+		"cortar":
+			_animar("corta")
+			_reloj("corta")
+			for x: float in CORTA_T:
+				if _pasa(x):
+					ZarekSonido.en(self, "golpe_madera", o + f * 0.45, 3.0, 34.0, _rng.randf_range(0.68, 0.76))
+					ZarekSonido.en(self, "carne", o + f * 0.45, 0.0, 22.0, _rng.randf_range(0.85, 0.98))
+			if _pasa(3.4):
+				ZarekSonido.en(self, "carne", o + f * 0.45, -9.0, 14.0, 0.7)
+		"olla":
+			if not tarea.has("cosas"):
+				tarea["cosas"] = true
+				model.lleva("greywood/hogar/plato_comido", 0.24, true)
+				model.lleva_der("zarek/objetos/coci_old_spoon", 0.36)
+				model.desde(model._der, GwRelato.OLLA + Vector3(0.08, 0.16, 0.05), 0.4)
+				if _rut():
+					model.desde(model._cosa, _rut().PLATO_COCINA, 0.4)
+			_animar("llena")
+			_reloj("llena")
+			if _pasa(0.52):
+				ZarekSonido.en(self, "chapoteo", GwRelato.OLLA + Vector3(0, 0.2, 0), -5.0, 18.0, _rng.randf_range(1.0, 1.2))
+			if _pasa(2.2):
+				ZarekSonido.en(self, "carne", GwRelato.OLLA + Vector3(0, 0.2, 0), -2.0, 20.0, _rng.randf_range(0.9, 1.05))
+				if not tarea.has("lleno"):
+					tarea["lleno"] = true
+					model.lleva("greywood/hogar/plato_guiso", 0.24, true)
+		"friega":
+			if not tarea.has("cosas"):
+				tarea["cosas"] = true
+				model.lleva("greywood/hogar/plato_comido", 0.24, true)
+				if _rut():
+					model.desde(model._cosa, _rut().sucios.global_position + Vector3(0, 0.08, 0), 0.45)
+				ZarekSonido.en(self, "grifo", GwRutina.FREGADERO, -4.0, 26.0, 1.0)
+			_animar("friega")
+			_reloj("friega")
+			for x: float in [0.35, 1.05, 1.75, 2.45, 5.2]:
+				if _pasa(x):
+					ZarekSonido.en(self, "gw_rascar", o + f * 0.5, -14.0, 12.0, _rng.randf_range(1.2, 1.4))
+			if _pasa(3.7):
+				ZarekSonido.en(self, "chapoteo", GwRutina.FREGADERO, -7.0, 18.0, _rng.randf_range(1.0, 1.3))
+			if _pasa(4.7):
+				ZarekSonido.en(self, "gw_loza", GwRutina.FREGADERO, -10.0, 18.0, 1.1)
+		"cadena":
+			if not tarea.has("cosas"):
+				tarea["cosas"] = true
+				model.otra_vez("jala", 0.3)
+				_cur = "jala"
+			if _cur == "jala":
+				_reloj("jala")
+				for x: float in [0.72, 1.32]:
+					if _pasa(x):
+						ZarekSonido.en(self, "cadenas", GwRelato.CADENA, 0.0, 34.0, _rng.randf_range(0.9, 1.05))
+						juego.puertas.tiembla(juego.puertas.por_id("0:-0.5:9"), 0.7)
+				if _an_b >= model.dura("jala") - 0.05:
+					_animar("olfatea")
+					ZarekSonido.en(self, "damian_olfatea", o + Vector3(0, 0.7, 0), -4.0, 20.0)
+		"recoge":
+			if not tarea.has("cosas"):
+				tarea["cosas"] = true
+				if _rut() == null or not _rut().hay_vacio():
+					tarea["t"] = 0.0
+					return
+				model.otra_vez("recoge", 0.3)
+				_cur = "recoge"
+			_reloj("recoge")
+			if _pasa(1.95) and _rut() and _rut().hay_vacio():
+				var pv: Vector3 = _rut().vacio.global_position
+				_rut().recoge()
+				carga = GwRutina.CARGA["friega"][0]
+				model.lleva(carga, GwRutina.CARGA["friega"][1], true)
+				model.desde(model._cosa, pv, 0.22)
+				ZarekSonido.en(self, "gw_loza", pv, -8.0, 16.0, 0.95)
+			if _an_b >= model.dura("recoge") - 0.05:
+				tarea["t"] = 0.0
+		"luz":
+			if not tarea.has("cosas"):
+				tarea["cosas"] = true
+				model.otra_vez("apaga", 0.25)
+				_cur = "apaga"
+			_reloj("apaga")
+			if _pasa(0.62):
+				_pulsa_luz(tarea["it"])
+			if _an_b >= model.dura("apaga") - 0.05:
+				tarea["t"] = 0.0
+		"cierra":
+			var an := String(tarea.get("anim", "cierra"))
+			var d: Dictionary = tarea["puerta"]
+			if not tarea.has("cosas"):
+				tarea["cosas"] = true
+				model.otra_vez(an, 0.25)
+				_cur = an
+			_reloj(an)
+			if _pasa(0.50):
+				if juego.player.global_position.distance_to(juego.puertas.centro(d)) > 0.9 and d["abierta"]:
+					juego.puertas.abrir(d, false, Vector3.INF, 0.0, false, 0.75)
+			if _an_b >= minf(model.dura(an), 2.2) - 0.05:
+				var hace := float(tarea.get("hace", 0.0))
+				tarea["t"] = 0.0
+				le_extrana(juego.puertas.centro(d), hace)
+
+func _pulsa_luz(it: Dictionary) -> void:
+	var cid: String = it["c"]
+	var suya: float = juego.elec.circuitos[cid].get("evan", -999.0)
+	juego.elec.pulsar_interruptor(it)
+	if suya > 0.0:
+		juego.elec.circuitos[cid].erase("evan")
+		le_extrana(it["pos"], t_reloj - suya)
+
+## Va hasta el interruptor (o hasta la puerta) andando y lo hace con la mano. false = desde aquí no llega derecho.
+func _va_a(que: String, pies: Vector3, mira: Vector3, extra: Dictionary) -> bool:
+	if not vive or carga != "" or not _vuelta.is_empty() or not _banco.is_empty() or not tarea.is_empty() or _cita.is_empty() or not _esc.is_empty() or _pausa > 0.0 or model.arma == "motosierra" or camino == null:
+		return false
+	var h := Vector2(mira.x - pies.x, mira.z - pies.z).normalized()
+	var p := Vector2(pies.x, pies.z)
+	var a := Vector2(global_position.x, global_position.z)
+	var ante := p
+	var vale := false
+	for k: float in [0.0, 0.15, 0.3, 0.45]:
+		ante = p - h * k
+		if camino.recto(planta, a, ante):
+			vale = true
+			break
+	if not vale:
+		return false
+	_vuelta = {"cita": _cita}
+	_percance = ""
+	_cita = {"lv": planta, "p": Vector3(ante.x, global_position.y, ante.y), "m": Vector2(mira.x, mira.z), "que": que, "t": 9.0, "lim": 7.0, "banco": [que, planta, p, p + h * 2.0, false]}
+	_cita.merge(extra)
+	_t_cita = 0.0
+	return true
+
+## Cierra una puerta que él no dejó abierta. Se pone del lado de la cerradura, fuera de lo que barre la hoja.
+func va_a_cerrar(d: Dictionary, hace: float) -> bool:
+	if d["nodos"].size() != 1 or String(d["k"]) in ["secreta", "blindada"]:
+		return false
+	var c: Vector3 = juego.puertas.centro(d)
+	var n := Vector3(float(d["n"][0]), 0, float(d["n"][1])).normalized()
+	if (global_position - c).dot(n) < 0.0:
+		n = -n
+	var h: Dictionary = d["nodos"][0]
+	var dir: Vector3 = h["dir"]
+	var piv: Node3D = h["piv"]
+	var canto: Vector3 = piv.global_position + dir * float(h["ancho"])
+	var de_mi_lado := (Basis(Vector3.UP, float(h["ang"])) * dir).dot(n) > 0.0
+	var izq := Vector3.UP.cross(-n)
+	var corre := 0.13 if dir.dot(izq) < 0.0 else (-0.15 if de_mi_lado else 0.13)
+	var pies := canto + n * 0.62 - izq * corre
+	pies.y = global_position.y
+	return _va_a("cierra", pies, pies - n, {"puerta": d, "anim": "cierra" if de_mi_lado else "abre", "hace": hace})
 
 ## La siguiente escalera para ir de una planta a otra, aunque haya varias por medio.
 const PLANTAS := ["ext", "-1", "0", "1", "2"]
@@ -711,11 +1023,19 @@ func _tarea_tick(delta: float) -> void:
 	tarea["t"] = float(tarea["t"]) - delta
 	tarea["golpe"] = float(tarea["golpe"]) - delta
 	velocity = Vector3.ZERO
+	if not _banco.is_empty():
+		tarea["golpe"] = 0.4
+		if String(_banco["fase"]) != "hace":
+			tarea["t"] = float(tarea["t"]) + delta
+			_banco_tick(delta)
+			return
 	var m: Vector2 = tarea["m"] if tarea.has("m") else TAREAS[int(tarea["i"])][2]
 	if mira_a != Vector3.INF:
 		m = Vector2(mira_a.x, mira_a.z)
 	rotation.y = lerp_angle(rotation.y, atan2(m.x - global_position.x, m.y - global_position.z) + PI, minf(1.0, delta * 5.0))
-	if float(tarea["golpe"]) <= 0.0:
+	if not _banco.is_empty():
+		_banco_hace(delta)
+	elif float(tarea["golpe"]) <= 0.0:
 		var o := global_position + Vector3(0, 1.0, 0)
 		if tarea["que"] == "cortar":
 			# tres o cuatro golpes seguidos y una pausa
@@ -886,7 +1206,7 @@ func _tarea_tick(delta: float) -> void:
 			tarea["golpe"] = 0.9
 			if int(tarea["n"]) % 6 != 5:
 				ZarekSonido.en(self, "gw_arrastre", o, -3.0, 24.0, 1.7)
-	if float(tarea["t"]) <= 0.0:
+	if not tarea.is_empty() and float(tarea["t"]) <= 0.0:
 		tarea = {}
 		_cur = ""
 
@@ -923,18 +1243,24 @@ func _habitos(delta: float) -> void:
 		var cid: String = it["c"]
 		if t_reloj - float(_luz_t.get(cid, -99.0)) < 35.0:
 			continue
+		if vive and (carga != "" or not _vuelta.is_empty() or not tarea.is_empty() or not _banco.is_empty() or _cita.is_empty() or not _esc.is_empty() or estado != S.PATRULLA):
+			continue
 		_luz_t[cid] = t_reloj
 		var sala := cid.get_slice("|", 1)
 		var on: bool = juego.elec.sala_encendida(cid)
 		if on and (sala != sala_e or _rng.randf() < 0.35) and _rng.randf() < 0.75:
-			var suya: float = juego.elec.circuitos[cid].get("evan", -999.0)
-			juego.elec.pulsar_interruptor(it)
-			if suya > 0.0:
-				juego.elec.circuitos[cid].erase("evan")
-				le_extrana(it["pos"], t_reloj - suya)
+			_a_la_luz(it)
 		elif not on and _rng.randf() < 0.3 and juego.elec.corriente and not juego.interior.todas_fundidas(cid):
-			juego.elec.pulsar_interruptor(it)
+			_a_la_luz(it)
 		return
+func _a_la_luz(it: Dictionary) -> void:
+	if not vive:
+		_pulsa_luz(it)
+		return
+	var n: Vector3 = it["normal"]
+	var pies: Vector3 = it["pos"] + n * 0.46 - Vector3.UP.cross(-n) * 0.055
+	pies.y = global_position.y
+	_va_a("luz", pies, pies - n, {"it": it})
 var t_reloj := 0.0
 var t_parado := 0.0
 
@@ -1060,6 +1386,14 @@ func _physics_process(delta: float) -> void:
 	if estado != S.PATRULLA and not tarea.is_empty():
 		tarea = {}
 		_cur = ""
+	if estado != S.PATRULLA and not _banco.is_empty():
+		_banco_corta()
+	if _sale_a != Vector3.INF:
+		_t_sale -= delta
+		var pa := Vector3(_sale_a.x, global_position.y, _sale_a.z)
+		global_position = global_position.move_toward(pa, delta * 1.5)
+		if _t_sale <= 0.0 or global_position.distance_to(pa) < 0.02 or estado == S.FUERA:
+			_sale_a = Vector3.INF
 	if estado in [S.PATRULLA, S.VUELVE]:
 		_habitos(delta)
 	var escondido: bool = juego.historia != null and not juego.historia.escondido.is_empty()

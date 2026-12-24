@@ -4,7 +4,7 @@ extends GwMadreApoyo
 ## entran en algo, encoge el brazo, gira la muñeca para que el arma resbale por la pared y recoge la pierna.
 
 ## aquí el propio movimiento es meterse debajo o dentro de algo
-const LIBRES := ["agacha", "saca", "abrazado", "sentado", "dormido"]
+const LIBRES := ["agacha", "saca", "abrazado", "sentado", "dormido", "corta", "posa", "friega", "llena", "recoge", "apaga", "cierra", "jala"]
 
 var largo := 0.0               # lo que mide el arma desde el puño (0 = sin arma)
 var dos_manos := false
