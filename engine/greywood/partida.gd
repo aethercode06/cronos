@@ -1560,7 +1560,7 @@ const GUIA := ["Arrastra el dedo por la derecha para mirar", "Pon el dedo en la 
 func _guia_tick(delta: float) -> void:
 	if _guia < 0:
 		return
-	if mision._t_cartel >= 0.0 or mision.actual.has("urge") or _guia > 0 and not juego.historia.escondido.is_empty():      # en el armario solo se puede mirar
+	if preso or mision._t_cartel >= 0.0 or mision.actual.has("urge") or _guia > 0 and not juego.historia.escondido.is_empty():      # en el armario solo se puede mirar
 		_lbl_guia.modulate.a = 0.0
 		return
 	var pl: AetherPlayerFP = juego.player

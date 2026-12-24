@@ -325,7 +325,7 @@ func mesa() -> void:
 	dm.escena = true
 	dm._abre = {}
 	dm.velocity = Vector3.ZERO
-	partida.mision.urgente("No respires", "Mantén pulsado AGUANTAR", Vector3.INF, 40.0)
+	partida.mision.urgente("Quieto. No salgas", "Está dentro. Prepárate para AGUANTAR la respiración", Vector3.INF, 60.0)
 	var e: Dictionary = h.escondido
 	var fu: Vector3 = (e["salida"] as Vector3) - (e["pos"] as Vector3)
 	fu.y = 0.0
@@ -371,11 +371,13 @@ func mesa() -> void:
 		_suelta_mesa(dm, true)
 		return
 	# la radio, en el bolsillo: un chasquido
+	partida.aire = 1.0
+	partida._ahogo = false
+	partida.mision.urgente("¡NO RESPIRES!", "Mantén pulsado AGUANTAR", Vector3.INF, 30.0)
 	ZarekSonido.en(juego, "estatica", pl.camera.global_position + Vector3(0, -0.5, 0), -8.0, 6.0, 1.2)
 	partida.vibrar(60, 0.7)
 	await _seg(0.7)
 	sin_salir = true
-	partida.mision.oculta = true
 	dm.model.otra_vez("agacha", 0.35, dm.model.dura("agacha") / 6.0)
 	# se le ve bajar: primero las rodillas, la mano… y la cara. El farol del cinto se la alumbra desde abajo
 	create_tween().tween_property(h, "rendija_k", 0.66, 2.2).set_trans(Tween.TRANS_SINE)
@@ -389,6 +391,7 @@ func mesa() -> void:
 	create_tween().tween_method(func(k: float): pl.set_look(lerp_angle(pl.rotation.y, atan2(-fu.x, -fu.z), k * 0.12), lerpf(pl.head.rotation.x, 0.12, k * 0.12)), 0.0, 1.0, 1.8)
 	ZarekSonido.en(juego, "crujido", dm.global_position, 4.0, 14.0, 0.7)
 	await _seg(1.7)
+	partida.mision.oculta = true
 	var oye := false
 	var u := 0.0
 	ZarekSonido.en(juego, "damian_resp", e["pos"] + fu * 0.8 + Vector3(0, 0.35, 0), 12.0, 14.0, 0.75)
@@ -437,7 +440,7 @@ func _suelta_mesa(dm: GwDamian, te_ve: bool) -> void:
 		dm._t_sordo = 25.0
 		dm.tregua = 70.0
 		dm._poner(GwDamian.S.VUELVE)
-		dm.manda(_arriba(dm), 40.0)
+		dm.llamar(Vector3(-2.4, 4.43, 5.5))      # a la puerta de ella
 	guion = false
 
 ## La parte de su día que le lleva arriba, a la puerta de ella.

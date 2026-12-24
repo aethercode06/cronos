@@ -2470,6 +2470,8 @@ func cegar(t: float) -> void:
 func oir_escondido() -> void:
 	if estado == S.DORMIDO or juego.historia.escondido.is_empty():
 		return
+	if escena or partida and partida.relato and partida.relato.miedo.guion and partida.dif < 2:      # (miedo.mesa) la primera vez, una tos no te mata
+		return
 	if global_position.distance_to(presa().global_position) < 7.0 and absf(global_position.y - presa().global_position.y) < 2.0:
 		vio_esconderse = true
 		visto = presa().global_position
