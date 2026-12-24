@@ -2169,6 +2169,9 @@ func oir(p: Vector3, fuerza: float) -> void:
 	var d := p.distance_to(global_position)
 	if d >= r:
 		return
+	# a mitad de una jugada (cortarte el paso, esperarte a oscuras) no la deja por un ruido lejano
+	if estado == S.ACECHA and d > 3.5:
+		return
 	# un ruido suelto (una puerta, un interruptor) no le trae: se queda quieto escuchando. El segundo, o uno fuerte o pegado a él, sí
 	if fuerza < 11.0 and d > 2.6 and estado in [S.PATRULLA, S.VUELVE] and prisa <= 1.0:
 		if t_reloj - _ult_ruido < 1.2:

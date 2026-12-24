@@ -322,6 +322,9 @@ func _en_marcha(suena: bool) -> void:
 	if not _son.playing:
 		_son.play()
 
+func sitio_coche() -> Vector3:
+	return (_coche["nodo"] as Node3D).global_position if _coche.has("nodo") else Vector3(20.0, 0.0, 30.0)
+
 # ================================================================================================== cada fotograma
 func tick(delta: float) -> void:
 	_t += delta

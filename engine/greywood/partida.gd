@@ -117,6 +117,7 @@ var ajustes: GwAjustes
 var logros: GwLogros
 var menu: Control
 var _lbl_obj: Label
+var mision: GwMision
 var _lbl_cap: Label
 var _lbl_cap2: Label
 var _lbl_guardado: Label
@@ -192,6 +193,10 @@ func construir(j: Node3D) -> void:
 	diario.name = "Diario"
 	add_child(diario)
 	diario.construir(juego, self)
+	mision = GwMision.new()
+	mision.name = "Mision"
+	add_child(mision)
+	mision.construir(juego, self)
 	logros = GwLogros.new()
 	logros.name = "Logros"
 	add_child(logros)
@@ -262,7 +267,7 @@ func paso() -> String:
 func objetivo() -> String:
 	if sin_nombres:
 		return ""
-	return diario.frase(paso())
+	return String(mision.meta().get("t", "")) if mision else ""
 
 func _revisar() -> void:
 	var h: GwHistoria = juego.historia
@@ -270,11 +275,6 @@ func _revisar() -> void:
 		return
 	if true:
 		diario.revisar(paso(), 0.3)
-		var o2 := objetivo()
-		if o2 != _obj:
-			_obj = o2
-			_lbl_obj.text = o2
-			_t_obj = 11.0
 		return
 
 # ================================================================================================== golpes y salud
@@ -1419,11 +1419,6 @@ func _process(delta: float) -> void:
 	_acciones(delta)
 	_empuje_tick(delta)
 	_marca_linterna(delta)
-	# el objetivo sale al cambiar y vuelve de vez en cuando
-	_t_obj -= delta
-	if _t_obj < -100.0:
-		_t_obj = 7.0
-	_lbl_obj.modulate.a = clampf(_t_obj, 0.0, 1.0) * 0.95
 
 ## Preparar trampas, bloquear puertas y mirar por la cerradura.
 func _acciones(delta: float) -> void:
@@ -1565,7 +1560,7 @@ const GUIA := ["Arrastra el dedo por la derecha para mirar", "Pon el dedo en la 
 func _guia_tick(delta: float) -> void:
 	if _guia < 0:
 		return
-	if _guia > 0 and not juego.historia.escondido.is_empty():      # en el armario solo se puede mirar
+	if mision._t_cartel >= 0.0 or mision.actual.has("urge") or _guia > 0 and not juego.historia.escondido.is_empty():      # en el armario solo se puede mirar
 		_lbl_guia.modulate.a = 0.0
 		return
 	var pl: AetherPlayerFP = juego.player
@@ -1675,12 +1670,18 @@ void fragment() {
 		l.offset_bottom = l.offset_top + float(par[2])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caja.add_child(l)
-	_lbl_guia = _etiqueta(27, TINTA)
+	_lbl_guia = _etiqueta(34, Color(1.0, 0.96, 0.86))
 	_lbl_guia.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_lbl_guia.offset_left = -430
 	_lbl_guia.offset_right = 430
-	_lbl_guia.offset_top = 150
-	_lbl_guia.offset_bottom = 230
+	_lbl_guia.offset_top = 172
+	_lbl_guia.offset_bottom = 270
+	var fg := StyleBoxFlat.new()
+	fg.bg_color = Color(0.02, 0.02, 0.025, 0.66)
+	fg.set_corner_radius_all(8)
+	fg.set_content_margin_all(12)
+	_lbl_guia.add_theme_stylebox_override("normal", fg)
+	_lbl_guia.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_lbl_guia.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_lbl_guia.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl_guia.modulate.a = 0.0

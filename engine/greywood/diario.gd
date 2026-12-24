@@ -47,13 +47,13 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	add_child(_raiz)
 	_boton = Button.new()
 	_boton.text = "DIARIO"
-	_boton.add_theme_font_size_override("font_size", 19)
+	_boton.add_theme_font_size_override("font_size", 23)
 	_boton.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_boton.offset_left = -206
+	_boton.offset_left = -222
 	_boton.offset_right = -96
 	_boton.offset_top = 14
 	_boton.offset_bottom = 66
-	_boton.modulate.a = 0.6
+	_boton.modulate.a = 0.85
 	_boton.visible = false
 	_boton.pressed.connect(abrir)
 	add_child(_boton)
@@ -76,7 +76,7 @@ func revisar(id: String, dt: float) -> void:
 	t_paso += dt
 	var n := int(pistas.get(id, 0))
 	var k: float = [0.75, 1.0, 1.4, 1.8][partida.dif]
-	if n == 0 and t_paso > 150.0 * k or n == 1 and t_paso > 330.0 * k:
+	if n == 0 and t_paso > 80.0 * k or n == 1 and t_paso > 190.0 * k:
 		dar_pista(id)
 
 func dar_pista(id: String) -> void:
@@ -248,7 +248,10 @@ func _mision() -> void:
 	_txt(v, partida.relato.motivo(), 21, ROJO)
 	_txt(v, "", 6)
 	if hay(paso):
-		_txt(v, String(datos(paso)[0]), 27)
+		var me: Dictionary = partida.mision.meta()
+		_txt(v, String(me.get("t", datos(paso)[0])), 30)
+		if String(me.get("d", "")) != "":
+			_txt(v, "Dónde: " + String(me["d"]), 22, ROJO)
 		_txt(v, String(datos(paso)[1]), 19, Color(0.25, 0.19, 0.13))
 		var n := int(pistas.get(paso, 0))
 		for i in n:

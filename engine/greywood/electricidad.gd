@@ -241,6 +241,11 @@ func aviso(t: String) -> void:
 	if lbl:
 		lbl.text = t
 		lbl.modulate.a = 1.0
+		# el fondo, a la medida de lo que dice
+		var an := minf(780.0, lbl.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, lbl.get_theme_font_size("font_size")).x + 46.0)
+		lbl.offset_left = -an / 2.0
+		lbl.offset_right = an / 2.0
+		lbl.offset_top = lbl.offset_bottom - 10.0
 	_t_aviso = clampf(2.0 + t.length() / 18.0, 3.5, 12.0)
 
 func tick(delta: float) -> void:

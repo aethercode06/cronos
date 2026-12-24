@@ -5,7 +5,7 @@ extends Node
 ## Aquí viven también los subtítulos de sonidos y la calidad gráfica.
 const CLAVE := "gw_aj"
 const BASE := {"pasos": true, "sens": 1.0, "invertir": false, "zurdo": false, "botones": 1.0, "vibra": true, "brillo": 1.0, "calidad": 0, "destellos": true, "fps": true,
-	"vol": 1.0, "musica": 1.0, "subt": false, "letra": 1.0, "mantener": false}
+	"vol": 1.0, "musica": 1.0, "subt": false, "letra": 1.0, "mantener": false, "guia": 1}
 const CALIDAD := ["AUTOMÁTICA", "BAJA", "MEDIA", "ALTA"]
 
 var juego: Node3D
@@ -31,6 +31,8 @@ func aplicar() -> void:
 	juego.player.sens_mult = float(v["sens"])
 	juego.player.invertir_y = bool(v["invertir"])
 	partida.vibracion = bool(v["vibra"])
+	if partida.mision:
+		partida.mision.guia = int(v["guia"])
 	if juego.post_mat:
 		juego.post_mat.set_shader_parameter("brillo", 1.06 * float(v["brillo"]))
 	juego.lbl_fps.visible = bool(v["fps"])
@@ -42,7 +44,7 @@ func aplicar() -> void:
 		to.zurdo = bool(v["zurdo"])
 		to.escala = float(v["botones"])
 		to.rehacer()
-	for l in [juego.elec.lbl if juego.elec else null, juego.lbl_usar, juego.lbl_sala, partida._lbl_obj, partida._lbl_guia, juego.historia._lbl_texto if juego.historia else null, _sub]:
+	for l in [juego.elec.lbl if juego.elec else null, juego.lbl_usar, juego.lbl_sala, partida._lbl_obj, partida._lbl_guia, juego.historia._lbl_texto if juego.historia else null, _sub] + (partida.mision.letras() if partida.mision else []):
 		if l:
 			if not l.has_meta("letra"):
 				l.set_meta("letra", l.get_theme_font_size("font_size"))
@@ -141,6 +143,7 @@ func _controles() -> void:
 		["PARA ZURDOS: %s" % _si("zurdo"), _no.bind("zurdo")],
 		["VIBRACIÓN: %s" % _si("vibra"), _no.bind("vibra")],
 		["PASOS EN EL BORDE: %s" % _si("pasos"), _no.bind("pasos")],
+		["MARCA DEL CAMINO: %s" % ["SIEMPRE", "SI ME PIERDO", "NUNCA"][int(v["guia"])], func(): v["guia"] = (int(v["guia"]) + 1) % 3],
 		["SOLTARSE: %s" % ("MANTENER PULSADO" if v["mantener"] else "TOCAR DEPRISA"), _no.bind("mantener")],
 	])
 

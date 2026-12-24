@@ -1991,19 +1991,24 @@ func _ui() -> void:
 	lbl_info.add_theme_color_override("font_color", Color(0.86, 0.86, 0.82))
 	ui.add_child(lbl_info)
 	lbl_sala = Label.new()
-	lbl_sala.position = Vector2(20, 46)
-	lbl_sala.add_theme_font_size_override("font_size", 18)
+	lbl_sala.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	lbl_sala.offset_top = 20
+	lbl_sala.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_sala.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl_sala.add_theme_font_size_override("font_size", 25)
+	lbl_sala.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	lbl_sala.add_theme_constant_override("outline_size", 6)
 	lbl_sala.add_theme_color_override("font_color", Color(0.75, 0.8, 0.85))
 	ui.add_child(lbl_sala)
 	# lo que se puede tocar (interruptor, lámpara, el general) y los avisos («la bombilla está fundida»)
 	lbl_usar = Label.new()
 	lbl_usar.set_anchors_preset(Control.PRESET_CENTER)
-	lbl_usar.offset_left = -260
-	lbl_usar.offset_right = 260
+	lbl_usar.offset_left = -380
+	lbl_usar.offset_right = 380
 	lbl_usar.offset_top = 26
-	lbl_usar.offset_bottom = 60
+	lbl_usar.offset_bottom = 70
 	lbl_usar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_usar.add_theme_font_size_override("font_size", 21)
+	lbl_usar.add_theme_font_size_override("font_size", 30)
 	lbl_usar.add_theme_color_override("font_color", Color(0.95, 0.88, 0.7))
 	lbl_usar.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	lbl_usar.add_theme_constant_override("outline_size", 6)
@@ -2011,15 +2016,25 @@ func _ui() -> void:
 	if elec:
 		var av := Label.new()
 		av.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-		av.offset_left = -420
-		av.offset_right = 420
-		av.offset_top = -230
-		av.offset_bottom = -100
+		av.offset_left = -390
+		av.offset_right = 390
+		av.offset_top = -110
+		av.offset_bottom = -52
+		av.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		av.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fo := StyleBoxFlat.new()
+		fo.bg_color = Color(0.02, 0.02, 0.025, 0.66)
+		fo.set_corner_radius_all(8)
+		fo.content_margin_left = 20
+		fo.content_margin_right = 20
+		fo.content_margin_top = 8
+		fo.content_margin_bottom = 10
+		av.add_theme_stylebox_override("normal", fo)
 		av.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		av.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		av.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		av.add_theme_font_size_override("font_size", 20)
-		av.add_theme_color_override("font_color", Color(0.9, 0.86, 0.78))
+		av.add_theme_font_size_override("font_size", 28)
+		av.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
 		av.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		av.add_theme_constant_override("outline_size", 6)
 		av.modulate.a = 0.0
