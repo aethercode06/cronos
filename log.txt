@@ -1,0 +1,1833 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GW bosque: 3545 árboles, 11367 plantas, 199 capas, 796 nodos en 195 ms
+GW física: 136 objetos con física (sin apoyo 3, metidos 80, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 136 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 7 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW orden: 3846 cosas miradas · 11 que se cruzaban, fuera
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #0, invalid UID: 'uid://og42pb2bi4gt' - using text path instead: 'res://greywood/amigos/tomas_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:969)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #1, invalid UID: 'uid://dnetj28weyv7q' - using text path instead: 'res://greywood/amigos/tomas_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:969)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #2, invalid UID: 'uid://b50a3enuouh1k' - using text path instead: 'res://greywood/amigos/tomas_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:969)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #14, invalid UID: 'uid://cahguorakjexl' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:969)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #15, invalid UID: 'uid://cdcbu34yfbhqh' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:969)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #9, invalid UID: 'uid://f67pqwvgr6gu' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_nora (res://greywood/relato.gd:1088)
+         [2] _poner_cosas (res://greywood/relato.gd:219)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #10, invalid UID: 'uid://bwla4jh04q3ab' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_nora (res://greywood/relato.gd:1088)
+         [2] _poner_cosas (res://greywood/relato.gd:219)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #7, invalid UID: 'uid://dep0bwi4q50qu' - using text path instead: 'res://greywood/amigos/abel__abel_Human_male_casualsuit05_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #9, invalid UID: 'uid://ddcpdbjyn27r1' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #10, invalid UID: 'uid://bbkamj8yulvw0' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/objetos/zapato_ines.glb': In external resource #0, invalid UID: 'uid://cxbigwaydd6cq' - using text path instead: 'res://greywood/objetos/zapato_ines__ines_Human_shoes05_c.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/ines.gd:84)
+         [2] montar (res://greywood/relato.gd:173)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1909)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #11, invalid UID: 'uid://iedbfektw2q6' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:177)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1909)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #12, invalid UID: 'uid://wiqjrcftjp2m' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:177)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1909)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #0, invalid UID: 'uid://bi14gdic28wqr' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #1, invalid UID: 'uid://cg3rn8r11kp3n' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #11, invalid UID: 'uid://c23xwajttaogx' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #12, invalid UID: 'uid://cjs1dqvi1m0t4' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #13, invalid UID: 'uid://bi8u1nultcuue' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #3, invalid UID: 'uid://boilfl45haip5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #4, invalid UID: 'uid://ci0t3i5u0dhgx' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #5, invalid UID: 'uid://d10cc2sjqklb5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1909)
+         [6] _ready (res://tests/gw_relato.gd:30)
+RE empieza
+RE bien    6.5 empieza dentro del armario
+RE bien   20.5 Damian se para delante (a 2.4 m)
+RE bien   20.5 y se le ve por la rendija
+RE bien   38.9 se va arrastrando el bulto
+RE bien   38.9 tiene el papel en la mano
+RE bien   38.9 se lee
+RE bien   39.6 sale del armario
+RE bien   39.8 llega al comedor
+GW terror: mecedora (Comedor, miedo 0)
+RE bien  106.6 abre la mochila
+RE bien  106.6 tiene linterna y radio
+PE   le persigue 160 s, paso 5, a 2.1 m, Comedor · primera planta
+MENTE 109 echa_en_falta · ira 0.00 sospecha 0.40 rencor 0.00 · engaños 0.0 · en (8.6, 0.8, 7.4)
+PE   le persigue 177 s, paso 5, a 1.8 m, Comedor · primera planta
+PE   daño 100 → 82 · 178 s · paso 5 · Comedor · primera planta · Damian a 0.0 m (GOLPE) · en (8.3, 0.8, 6.9) · cepo false
+MENTE 123 vigila · ira 0.36 sospecha 0.32 rencor 0.96 · engaños 0.0 · en (8.3, 0.8, 6.9)
+RE en vez de olla sale  · Evan en (6.700791, 0.801042, -7.322561) · (7.0, 1.89, -8.42)
+RE FALLO 234.4 come de la olla y se cura (74)
+MENTE 181 se_vuelve · ira 0.14 sospecha 0.00 rencor 0.48 · engaños 0.0 · en (8.7, -2.6, -7.6)
+RE bien  247.2 prueba el teléfono
+RE bien  250.6 mira la cadena
+RE bien  250.6 empieza la parte de Tomás
+RE bien  250.6 el taller está cerrado con llave
+MENTE 206 echa_en_falta · ira 0.05 sospecha 0.40 rencor 0.39 · engaños 0.0 · en (1.2, 0.8, 6.6)
+PE   le persigue 276 s, paso 6, a 2.9 m, Salón · primera planta
+PE   le persigue 282 s, paso 7, a 2.3 m, Salón · primera planta
+PE   daño 67 → 49 · 283 s · paso 7 · Salón · primera planta · Damian a 1.1 m (GOLPE) · en (-5.1, 0.8, 2.4) · cepo false
+PE   le persigue 285 s, paso 7, a 1.1 m, Salón · primera planta
+PE   daño 49 → 31 · 285 s · paso 7 · Salón · primera planta · Damian a 1.1 m (GOLPE) · en (-5.1, 0.8, 2.4) · cepo false
+PE   le persigue 287 s, paso 7, a 1.1 m, Salón · primera planta
+PE   daño 31 → 13 · 287 s · paso 7 · Salón · primera planta · Damian a 1.1 m (GOLPE) · en (-5.1, 0.8, 2.4) · cepo false
+PE   le persigue 289 s, paso 7, a 1.1 m, Salón · primera planta
+PE   ¡COGIDO! 290 s, paso 7, Salón · primera planta
+PE   daño 13 → 0 · 290 s · paso 7 · Salón · primera planta · Damian a 1.1 m (GOLPE) · en (-5.1, 0.8, 2.4) · cepo false
+MENTE 226 echa_en_falta · ira 0.87 sospecha 0.68 rencor 0.95 · engaños 0.0 · en (-4.7, 0.8, 3.5)
+MENTE 231 duda · ira 0.85 sospecha 0.65 rencor 0.93 · engaños 0.0 · en (0.3, 0.8, 4.8)
+RE FALLO 300.5 Damian va a la cocina a cortar
+RE bien  301.7 se ofrece quitarle algo del cinto (QUITARLE ALGO DEL CINTO)
+RE bien  301.7 le quita la llave
+RE bien  302.9 abre el taller
+RE bien  302.9 encuentra a Tomás
+MENTE 250 vigila · ira 0.78 sospecha 0.79 rencor 0.86 · engaños 0.0 · en (9.0, 0.8, 3.2)
+PE   le persigue 369 s, paso 7, a 1.8 m, Pasillo del sótano · sótano
+PE   le persigue 391 s, paso 7, a 3.7 m, Taller de Damian · sótano
+PE   daño 62 → 46 · 392 s · paso 7 · Taller de Damian · sótano · Damian a 0.2 m (GOLPE) · en (7.6, -2.6, -1.0) · cepo false
+PE   le persigue 394 s, paso 7, a 7.0 m, Taller de Damian · sótano
+PE   le persigue 430 s, paso 7, a 3.5 m, Almacén · sótano
+PE   daño 42 → 26 · 431 s · paso 7 · Almacén · sótano · Damian a 0.4 m (GOLPE) · en (-8.1, -2.6, -5.0) · cepo false
+RE bien  452.7 coge la cizalla
+MENTE 394 echa_en_falta · ira 0.88 sospecha 0.41 rencor 0.89 · engaños 0.0 · en (9.3, -2.6, -4.5)
+MENTE 400 vigila · ira 0.86 sospecha 0.38 rencor 0.87 · engaños 0.0 · en (8.900001, -2.6, -6.1)
+PE   le persigue 496 s, paso 8, a 1.9 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 504 s, paso 8, a 1.9 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 513 s, paso 8, a 1.8 m, Pasillo de la segunda planta · segunda planta
+PE   daño 18 → 2 · 513 s · paso 8 · Pasillo de la segunda planta · segunda planta · Damian a 0.7 m (GOLPE) · en (2.4, 4.4, -4.6) · cepo false
+PE   le persigue 515 s, paso 8, a 5.4 m, Dormitorio · segunda planta
+MENTE 475 duda · ira 0.90 sospecha 0.34 rencor 0.83 · engaños 0.0 · en (7.3, 4.4, -6.8)
+PE   le persigue 546 s, paso 8, a 4.4 m, Dormitorio · segunda planta
+PE   ¡COGIDO! 547 s, paso 8, Dormitorio · segunda planta
+MENTE 516 duda · ira 0.74 sospecha 0.60 rencor 0.69 · engaños 0.0 · en (1.0, 0.8, -4.4)
+RE bien  603.3 se pone a cortar (1)
+RE bien  607.8 eslabón 1 en 4 s
+RE bien  613.1 se pone a cortar (2)
+MENTE 546 duda · ira 0.63 sospecha 0.67 rencor 0.58 · engaños 0.0 · en (8.2, -2.6, -7.5)
+RE bien  617.6 eslabón 2 en 4 s
+RE bien  622.9 se pone a cortar (3)
+RE bien  626.8 eslabón 3 en 4 s
+RE bien  629.8 el perno se parte
+MENTE 580 echa_en_falta · ira 0.50 sospecha 1.00 rencor 0.46 · engaños 0.0 · en (-4.9, 0.8, 3.5)
+PE   le persigue 652 s, paso 9, a 3.1 m, Guardarropa · primera planta
+PE   daño 52 → 36 · 653 s · paso 9 · Guardarropa · primera planta · Damian a 0.4 m (GOLPE) · en (-5.4, 0.8, 1.3) · cepo false
+MENTE 596 vigila · ira 0.84 sospecha 0.91 rencor 0.95 · engaños 0.0 · en (-1.5, 0.8, -3.4)
+GW entidad: cruces (Habitación de los padres)
+MENTE 681 se_vuelve · ira 0.51 sospecha 0.06 rencor 0.37 · engaños 0.0 · en (8.7, -2.6, -7.6)
+RE bien  764.8 abre paso por la ventana del lavadero
+RE bien  768.5 sale al bosque
+RE bien  768.5 de pie en el suelo (y -0.00)
+RE bien  779.6 sigue las primeras cintas
+PE   daño 100 → 94 · 780 s · paso 10 · Fuera · el bosque de Greywood · Damian a 19.4 m (INVESTIGA) · en (5.0, 0.0, -26.3) · cepo true
+RE bien  780.8 pisa: cepo
+RE bien  783.4 se suelta: cepo
+RE bien  785.1 pisa: lazo
+RE bien  788.2 se suelta: lazo
+PE   daño 100 → 85 · 790 s · paso 10 · Fuera · el bosque de Greywood · Damian a 54.8 m (INVESTIGA) · en (54.3, -2.3, -38.4) · cepo false
+RE bien  789.9 pisa: hoyo
+RE bien  789.9 cae al hoyo (y -2.31)
+RE bien  796.0 sale trepando (y 0.00)
+RE bien  798.1 pisa: campanas
+PE   daño 100 → 81 · 800 s · paso 10 · Fuera · el bosque de Greywood · Damian a 56.0 m (INVESTIGA) · en (60.5, 0.0, -29.6) · cepo false
+RE bien  801.3 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  805.1 pisa: red
+RE bien  813.3 se suelta: red
+PE   daño 99 → 93 · 813 s · paso 10 · Fuera · el bosque de Greywood · Damian a 55.6 m (ESCALERA) · en (57.5, 0.0, -49.7) · cepo false
+RE bien  816.3 sube al puesto de caza
+RE bien  823.6 está arriba (y 5.20)
+RE bien  831.7 baja
+RE bien  838.6 cruza el barranco por el árbol
+RE bien  859.8 si cae, sale andando por el sur
+RE bien  863.4 entra en la cabaña
+RE bien  865.7 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz true fase 10
+RE bien  870.5 encuentra a Nora
+RE bien  873.8 coge la mochila y la hoja
+RE bien  873.8 tiene hoja nueva y más sitio
+RE bien  893.7 clava la ventana
+RE bien  920.3 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  922.8 y anda entre los árboles ((22.4, 0.0, -11.2))
+RE bien  937.5 la ventana está clavada
+RE bien  961.2 ata la cuerda al pozo
+RE bien  965.0 atada
+RE bien  967.3 baja por el pozo
+RE bien  981.1 está abajo (y -8.51)
+RE bien  983.6 entra en la galería
+RE bien  1010.0 llega a las cámaras
+RE bien  1015.2 sube la escalera antigua (y -2.60)
+RE bien  1016.8 la estantería se abre desde dentro
+RE bien  1018.5 está dentro de la casa
+GW entidad: puerta (Acceso al sótano)
+PE   le persigue 1082 s, paso 15, a 1.6 m, Salón · primera planta
+MENTE 1005 echa_en_falta · ira 0.34 sospecha 0.40 rencor 0.94 · engaños 0.0 · en (-5.4, 0.8, 1.3)
+PE   daño 61 → 45 · 1100 s · paso 15 · Guardarropa · primera planta · Damian a 0.4 m (GOLPE) · en (-5.5, 0.8, 1.3) · cepo false
+PE   le persigue 1102 s, paso 15, a 3.5 m, Vestíbulo y escalera principal · primera planta
+MENTE 1018 duda · ira 0.51 sospecha 0.47 rencor 0.90 · engaños 0.0 · en (0.9, 0.8, -0.1)
+RE bien  1119.3 salta el flash y sube
+RE FALLO 1119.3 Damian estaba en la torre (0 (4.5, 0.2, -2.1))
+RE bien  1119.3 y baja andando (0 · (4.5, 0.2, -2.1))
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+MENTE 1034 vigila · ira 0.44 sospecha 0.38 rencor 0.84 · engaños 0.0 · en (4.2, -2.6, -7.8)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+PE   le persigue 1233 s, paso 15, a 6.2 m, Pasillo de la segunda planta · segunda planta
+PE   daño 21 → 5 · 1298 s · paso 15 · Vestidor · segunda planta · Damian a 0.4 m (GOLPE) · en (-6.3, 4.4, 1.1) · cepo false
+PE   le persigue 1333 s, paso 15, a 0.8 m, Pasillo este · segunda planta
+PE   ¡COGIDO! 1334 s, paso 15, Pasillo este · segunda planta
+PE   daño 5 → 0 · 1334 s · paso 15 · Pasillo este · segunda planta · Damian a 0.1 m (GOLPE) · en (3.5, 4.4, 0.4) · cepo false
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+MENTE 1286 se_vuelve · ira 0.10 sospecha 0.00 rencor 0.43 · engaños 0.0 · en (6.9, 0.8, -7.8)
+RE bien  1384.4 la torre está cerrada: a por la caja
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+RE bien  1480.3 fuerza la puerta del despacho
+RE bien  1483.9 abre la caja
+RE bien  1483.9 pide la fecha de la cuna
+RE bien  1483.9 la puerta de la madre ya no está atrancada
+PE   le persigue 1548 s, paso 17, a 3.6 m, Comedor · primera planta
+PE   daño 30 → 15 · 1550 s · paso 17 · Comedor · primera planta · Damian a 0.0 m (GOLPE) · en (8.3, 0.8, 6.9) · cepo false
+PE   le persigue 1582 s, paso 17, a 3.6 m, Porche · primera planta
+PE   ¡COGIDO! 1583 s, paso 17, Porche · primera planta
+PE   daño 15 → 0 · 1583 s · paso 17 · Porche · primera planta · Damian a 0.1 m (GOLPE) · en (13.9, 0.8, 5.9) · cepo false
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+RE bien  1630.7 lee la cuna
+RE bien  1630.7 14 · 7 · 24
+RE bien  1712.7 vuelve a la caja
+RE bien  1714.0 la caja se abre
+PE   le persigue 1762 s, paso 19, a 1.9 m, Pasillo del sótano · sótano
+MENTE 1681 finge · ira 0.33 sospecha 0.00 rencor 0.94 · engaños 0.0 · en (-1.3, 0.8, 3.5)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+RE bien  1852.2 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  1857.9 encuentra a Abel
+RE bien  1860.2 coge la cámara
+RE bien  1860.2 tiene la cámara; falta la luz
+RE bien  1860.7 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 1860 }])
+GW terror: caer (Habitación cerrada de la torre, miedo 40)
+MENTE 1785 se_vuelve · ira 0.00 sospecha 0.17 rencor 0.28 · engaños 0.0 · en (6.9, 0.8, -7.8)
+RE bien  1923.8 
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+PE   le persigue 1975 s, paso 20, a 0.7 m, Dormitorio · segunda planta
+PE   daño 18 → 2 · 1996 s · paso 20 · Dormitorio · segunda planta · Damian a 0.2 m (GOLPE) · en (10.1, 4.4, -7.8) · cepo false
+PE   le persigue 1998 s, paso 20, a 6.7 m, Baño principal · segunda planta
+MENTE 1932 oreja · ira 0.40 sospecha 0.29 rencor 0.80 · engaños 0.0 · en (-6.8, 4.4, 1.0)
+MENTE 2004 nudillos · ira 0.15 sospecha 0.00 rencor 0.56 · engaños 0.0 · en (-1.4, 0.8, -3.4)
+PE   le persigue 2113 s, paso 20, a 3.7 m, Vestíbulo y escalera principal · primera planta
+RE FALLO 2116.3 ve a Damian echar carne en la olla
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+MENTE 2049 se_vuelve · ira 0.00 sospecha 0.00 rencor 0.12 · engaños 0.0 · en (9.0, -2.6, -7.6)
+RE bien  2148.8 coge el fusible de 10 ((12.4448, 1.854574, -6.336401))
+RE bien  2167.8 coge el fusible de 15 ((-9.587941, -2.55, -5.884368))
+RE bien  2179.5 abre el cuadro
+RE bien  2180.8 la torre tiene luz
+PE   le persigue 2218 s, paso 21, a 1.9 m, Pasillo del sótano · sótano
+MENTE 2157 oreja · ira 0.26 sospecha 0.11 rencor 0.87 · engaños 0.0 · en (10.0, 0.8, -1.7)
+PE   le persigue 2259 s, paso 21, a 1.8 m, Antecocina · primera planta
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+RE bien  2311.2 va al laboratorio
+MENTE 2231 oreja · ira 0.39 sospecha 0.20 rencor 0.76 · engaños 0.0 · en (8.6, 0.8, 0.0)
+RE bien  2333.9 las fotos, el apagón y la radio
+RE bien  2333.9 la madre anda suelta, sin luz en la casa
+RE bien  2333.9 su puerta está abierta
+ERROR: Condition "p.d == 0" is true. Returning: Point2()
+   at: unproject_position (scene/3d/camera_3d.cpp:495)
+   GDScript backtrace (most recent call first):
+       [0] _dibuja_marca (res://greywood/mision.gd:608)
+PE   daño 65 → 59 · 2347 s · paso 22 · Pasillo de la segunda planta · segunda planta · Damian a 16.6 m (PATRULLA) · en (2.5, 4.4, -7.3) · cepo false
+RE bien  2403.7 la puerta de hierro no abre
+RE bien  2403.7 sigue cerrada
+RE bien  2470.7 mira el generador
+RE bien  2470.7 falta la batería
+RE bien  2538.9 arranca las tablas
+RE bien  2542.5 tablas fuera
+RE bien  2544.8 sale por la ventana
+RE bien  2548.5 está fuera
+RE batería en (26.73591, 0.62, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  2572.5 saca la batería del coche
+RE bien  2577.5 afloja los bornes
+RE bien  2577.5 la lleva
+RE bien  2579.8 la pone
+RE bien  2579.8 falta gasolina
+RE bien  2656.8 echa la gasolina
+RE bien  2660.2 lleno
+RE bien  2742.0 tirón 1
+RE bien  2745.4 tirón 2
+RE bien  2748.7 tirón 3
+RE bien  2749.8 arranca: luz solo abajo
+RE bien  2749.8 Damian está sentado en la contención ((8.7, -2.6, 6.0) · { "i": -1, "que": "jugar", "t": 99940.8166666802, "golpe": 6.35000000000001, "m": (12.0, 7.4), "radio": true })
+RE bien  2818.3 la puerta de hierro abre
+RE bien  2824.0 ve que es él
+RE bien  2831.7 se levanta y corre
+PE   le persigue 2834 s, paso 28, a 5.1 m, Zona de contención · sótano
+PE   le persigue 2841 s, paso 28, a 2.3 m, Zona de contención · sótano
+PE   daño 100 → 84 · 2841 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2843 s, paso 28, a 1.1 m, Zona de contención · sótano
+PE   daño 84 → 68 · 2844 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2845 s, paso 28, a 1.1 m, Zona de contención · sótano
+PE   daño 68 → 52 · 2846 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2848 s, paso 28, a 1.1 m, Zona de contención · sótano
+PE   daño 52 → 36 · 2848 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2850 s, paso 28, a 1.1 m, Zona de contención · sótano
+PE   daño 36 → 20 · 2850 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2852 s, paso 28, a 1.1 m, Zona de contención · sótano
+PE   daño 19 → 4 · 2853 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2854 s, paso 28, a 1.1 m, Zona de contención · sótano
+PE   ¡COGIDO! 2855 s, paso 28, Zona de contención · sótano
+MENTE 2760 echa_en_falta · ira 0.32 sospecha 0.40 rencor 0.92 · engaños 0.0 · en (5.3, -2.6, 3.5)
+MENTE 2762 duda · ira 0.31 sospecha 0.38 rencor 0.91 · engaños 0.0 · en (4.4, -2.6, 0.7)
+RE bien  2866.3 se ha ido (1)
+RE bien  2896.9 el zapato de Inés
+RE bien  2896.9 sube
+RE bien  2924.3 hay luz en la despensa
+RE bien  2926.1 entra
+RE bien  2931.9 lo entiende
+RE bien  2941.9 a por el último eslabón
+RE bien  2946.4 la puerta se abre (4 s)
+RE bien  2951.3 se puede salir por delante
+RE bien  2953.6 coge el medio bidón
+MENTE 2870 echa_en_falta · ira 0.00 sospecha 0.40 rencor 0.53 · engaños 0.0 · en (-0.5, 0.8, 7.0)
+MENTE 2876 duda · ira 0.00 sospecha 0.36 rencor 0.51 · engaños 0.0 · en (1.4, 0.8, 5.9)
+RE bien  2974.7 baja a las cámaras (y -8.00)
+RE bien  2974.7 sigue la radio hacia abajo
+RE bien  2976.1 cruza la losa
+RE bien  2978.4 encuentra a Inés
+RE bien  2982.3 le coge la mano
+RE bien  2988.3 no la suelta
+MENTE 2900 se_vuelve · ira 0.00 sospecha 0.23 rencor 0.15 · engaños 0.0 · en (6.9, 0.8, -7.8)
+RE bien  2999.3 lo entiende todo
+RE bien  3002.2 la saca de la piedra
+RE bien  3007.2 está a salvo
+RE bien  3010.5 empapa 1
+RE bien  3018.4 empapa 2
+RE bien  3024.8 empapa 3
+RE bien  3027.0 todo listo
+RE bien  3030.6 la llama
+RE bien  3035.3 la clava con el flash ((-0.9, -8.0, -35.3))
+RE bien  3035.3 ¡la cerilla! (¡LA CERILLA!)
+RE bien  3036.6 arde
+RE bien  3078.3 se apaga; falta la hoguera
+RE bien  3080.7 enciende la hoguera
+RE bien  3086.0 arde
+RE bien  3118.5 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  3125.2 final: amanecer
+RELATO MAL 4
+PE miedo 4 · momentos y sustos ["mecedora", "m0", "m2", "cruces", "m3", "puerta", "caer", "m4"] · sierra ["prueba", "huye"] · vistas 0 · cazas 1 · se suelta 1
+PE ratas avisan 11
+PE mente { "echa_en_falta": 8, "vigila": 5, "se_vuelve": 6, "duda": 7, "finge": 1, "oreja": 3, "nudillos": 1 } · huidas 17 · escondidas 22
+PERSONA salud 24 · capturas 3 · muertes por ella 0 · tiempo 52 min
+PE paso 01  t 39 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 39 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 39
+PE paso 03  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 1 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 04  t 67 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 42 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 27
+PE paso 05  t 144 · persecuciones 2 · capturas 0 · golpes 1 · escondites 2 · cerca 96 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 62
+PE paso 06  t 26 · persecuciones 1 · capturas 0 · golpes 0 · escondites 0 · cerca 18 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 18
+PE paso 07  t 176 · persecuciones 8 · capturas 1 · golpes 6 · escondites 4 · cerca 126 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 1 · junto 94
+PE paso 08  t 174 · persecuciones 5 · capturas 1 · golpes 1 · escondites 3 · cerca 129 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 86
+PE paso 09  t 142 · persecuciones 1 · capturas 0 · golpes 1 · escondites 2 · cerca 82 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 49
+PE paso 10  t 105 · persecuciones 0 · capturas 0 · golpes 4 · escondites 0 · cerca 9 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 11  t 64 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 12  t 44 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 13  t 36 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 4 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 14  t 13 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 3 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 15  t 354 · persecuciones 4 · capturas 1 · golpes 3 · escondites 8 · cerca 310 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 3 · junto 192
+PE paso 16  t 99 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 36 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 17  t 147 · persecuciones 2 · capturas 1 · golpes 2 · escondites 3 · cerca 122 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 80
+PE paso 18  t 83 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 61 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 14
+PE paso 19  t 146 · persecuciones 1 · capturas 0 · golpes 0 · escondites 2 · cerca 109 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 89
+PE paso 20  t 321 · persecuciones 3 · capturas 0 · golpes 1 · escondites 5 · cerca 212 · tele 1 · muertes 0 · hundido 0 · empujones 1 · encuentros 2 · junto 149
+PE paso 21  t 153 · persecuciones 2 · capturas 0 · golpes 0 · escondites 5 · cerca 82 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 1 · junto 63
+PE paso 22  t 69 · persecuciones 0 · capturas 0 · golpes 1 · escondites 0 · cerca 8 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 23  t 68 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 22 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 7
+PE paso 24  t 109 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 8 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 25  t 80 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 30 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 26  t 90 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 18 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 27  t 82 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 43 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 19
+PE paso 28  t 30 · persecuciones 8 · capturas 1 · golpes 6 · escondites 0 · cerca 30 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 30
+PE paso 29  t 35 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 24 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 9
+PE paso 30  t 35 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 29 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 8
+PE paso 31  t 14 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 11 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 32  t 22 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 10 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 33  t 10 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 34  t 21 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 35  t 28 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 36  t 8 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 37  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 38  t 42 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 32 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 32
+PE paso 39  t 8 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 40  t 39 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE total  { "t": 3125.18333333344, "persecuciones": 37.0, "capturas": 5.0, "golpes": 26.0, "escondites": 36.0, "cerca": 1748.6833333334, "tele": 3.0, "muertes": 0.0, "hundido": 0.1, "empujones": 14.0, "encuentros": 14.0, "junto": 1077.6166666667 }
+ATR muestras { "Damian": 24045, "Madre": 23613, "Evan": 24811 }
+ATR 1092 veces · 22 cm · Madre|rodilla|Choques < Greywood < P · (-0.23, 5.85, -8.18) · anda · e12
+ATR 2052 veces · 10 cm · Evan|ojos|ChoquesInterior < Interior < Greywood · (8.43, 1.03, 5.60) · de pie
+ATR  151 veces · 53 cm · Damian|arma|ChoquesInterior < Interior < Greywood · (7.76, 1.07, -8.40) · arrastra · e1
+ATR  367 veces · 10 cm · Evan|ojos|Choques < Greywood < P · (6.09, 2.43, -12.00) · de pie
+ATR   92 veces · 28 cm · Damian|codo|Puertas < Greywood < P · (-6.39, 5.57, 2.16) · furia · e2
+ATR   45 veces · 51 cm · Damian|arma|Puertas < Greywood < P · (-4.45, 5.00, 5.69) · abre · e1
+ATR   35 veces · 54 cm · Damian|arma|Choques < Greywood < P · (12.70, 1.60, 6.49) · atrapa · e5
+ATR   59 veces · 28 cm · Damian|mano|Puertas < Greywood < P · (4.15, 5.26, -0.01) · furia · e2
+ATR   32 veces · 29 cm · Damian|codo|Choques < Greywood < P · (-4.72, 2.19, 1.92) ·  · e5
+ATR   17 veces · 44 cm · Damian|pie|Puertas < Greywood < P · (-5.85, 0.93, 1.78) · dolor · e8
+ATR   22 veces · 27 cm · Madre|pie|Choques < Greywood < P · (-0.18, 5.81, -8.44) · anda · e12
+ATR   21 veces · 21 cm · Damian|rodilla|Puertas < Greywood < P · (-6.02, 1.35, 1.81) · dolor · e8
+ATR   12 veces · 28 cm · Damian|pie|ChoquesInterior < Interior < Greywood · (6.72, -2.49, -8.77) · apaga · e12
+ATR   25 veces · 13 cm · Damian|pie|Choques < Greywood < P · (8.25, -2.72, 6.15) · furia · e2
+ATR   11 veces · 28 cm · Damian|mano|ChoquesInterior < Interior < Greywood · (10.36, 1.71, -0.74) · quieto · e1
+ATR   16 veces · 19 cm · Damian|mano|Choques < Greywood < P · (-6.15, 1.90, 1.93) · dolor · e8
+ATR    8 veces · 29 cm · Damian|rodilla|Choques < Greywood < P · (-4.88, 1.34, 1.95) · saca · e5
+ATR    5 veces · 13 cm · Damian|hombro|Choques < Greywood < P · (-4.90, 2.21, 1.99) · saca · e5
+ATR    3 veces · 19 cm · Damian|rodilla|ChoquesInterior < Interior < Greywood · (8.01, 1.35, 6.20) · golpe_2 · e5
+ATR    3 veces · 18 cm · Damian|hombro|Puertas < Greywood < P · (6.27, -1.23, -8.31) · anda · e12
+ATR    2 veces · 24 cm · Madre|mano|ChoquesEscaleras < Escaleras < Greywood · (-3.25, 5.66, -7.68) · pared · e12
+ATR    2 veces · 22 cm · Damian|cabeza|Puertas < Greywood < P · (6.41, -1.04, -8.19) · anda · e12
+ATR    3 veces ·  8 cm · Madre|codo|ChoquesEscaleras < Escaleras < Greywood · (-3.33, 5.76, -7.46) · pared · e12
+ATR    1 veces · 12 cm · Damian|arma|ChoquesEscaleras < Escaleras < Greywood · (-2.06, 1.24, -0.61) · arrastra · e1
+ATR    1 veces ·  7 cm · Madre|mano|Choques < Greywood < P · (-0.09, 5.93, -8.39) · anda · e12
+ANI D                    sale    35 s · se ve  13.3 s
+ANI D abraza             sale     2 s · se ve   1.8 s
+ANI D abrazado           sale     9 s · se ve   8.9 s
+ANI D abre               sale    30 s · se ve   4.0 s
+ANI D afila              sale   165 s · se ve   0.0 s
+ANI D agacha             sale     9 s · se ve   9.1 s
+ANI D anda               sale   325 s · se ve  40.6 s
+ANI D anda_lleva         sale    63 s · se ve   0.0 s
+ANI D apaga              sale    10 s · se ve   0.0 s
+ANI D arrastra           sale   179 s · se ve  32.2 s
+ANI D atrapa             sale    10 s · se ve   0.1 s
+ANI D baja               sale   150 s · se ve  10.6 s
+ANI D busca              sale    78 s · se ve  48.3 s
+ANI D cierra             sale     9 s · se ve   0.0 s
+ANI D corre              sale    13 s · se ve   3.0 s
+ANI D corta              sale     2 s · se ve   0.0 s
+ANI D deja               sale     7 s · se ve   0.0 s
+ANI D descubre           sale     1 s · se ve   0.1 s
+ANI D dolor              sale    31 s · se ve   9.2 s
+ANI D escucha            sale    19 s · se ve  14.8 s
+ANI D furia              sale   236 s · se ve  34.8 s
+ANI D golpe              sale     4 s · se ve   2.5 s
+ANI D golpe_2            sale     6 s · se ve   2.7 s
+ANI D levanta            sale     1 s · se ve   1.2 s
+ANI D llama              sale    15 s · se ve   8.5 s
+ANI D llena              sale   172 s · se ve   0.0 s
+ANI D mascara            sale     5 s · se ve   4.7 s
+ANI D olfatea            sale    12 s · se ve   0.2 s
+ANI D pasea              sale   127 s · se ve   0.5 s
+ANI D patada             sale     1 s · se ve   0.0 s
+ANI D posa               sale     8 s · se ve   0.0 s
+ANI D quieto             sale   235 s · se ve  34.8 s
+ANI D rabia              sale    13 s · se ve   3.3 s
+ANI D rasca              sale    64 s · se ve   4.2 s
+ANI D recoge             sale     4 s · se ve   0.0 s
+ANI D saca               sale     5 s · se ve   2.3 s
+ANI D sentado            sale   398 s · se ve   8.2 s
+ANI D sierra_anda        sale    13 s · se ve   1.7 s
+ANI D sierra_corre       sale    10 s · se ve   2.1 s
+ANI D sierra_corta       sale     8 s · se ve   7.9 s
+ANI D sierra_quieto      sale    12 s · se ve   4.5 s
+ANI D sirve              sale     2 s · se ve   0.0 s
+ANI D sube               sale   104 s · se ve   3.8 s
+ANI D sube_corre         sale     2 s · se ve   0.2 s
+ANI D sube_lleva         sale    26 s · se ve   0.0 s
+ANI M                    sale    22 s · se ve   6.8 s
+ANI M abraza             sale     2 s · se ve   1.8 s
+ANI M abrazada           sale     9 s · se ve   8.9 s
+ANI M anda               sale   998 s · se ve   3.5 s
+ANI M arde               sale     5 s · se ve   3.8 s
+ANI M ataca              sale     0 s · se ve   0.0 s
+ANI M atrapa             sale     2 s · se ve   0.0 s
+ANI M cae                sale     6 s · se ve   5.6 s
+ANI M calma              sale     4 s · se ve   3.9 s
+ANI M clavada            sale     1 s · se ve   0.4 s
+ANI M golpe              sale     2 s · se ve   0.0 s
+ANI M golpea             sale    85 s · se ve   0.6 s
+ANI M golpea_alza        sale    25 s · se ve   0.0 s
+ANI M mece               sale   555 s · se ve   0.6 s
+ANI M pared              sale     4 s · se ve   0.0 s
+ANI M quieta             sale   591 s · se ve   3.2 s
+ANI M quieta2            sale   305 s · se ve   0.7 s
+ANI M sube               sale     2 s · se ve   0.5 s
+ANI M vacia              sale     4 s · se ve   4.0 s
+ANI M viene              sale    19 s · se ve   0.0 s
