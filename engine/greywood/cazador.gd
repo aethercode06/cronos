@@ -358,7 +358,7 @@ var _sin_nada := 0.0          # segundos seguidos sin tenerte cerca (para medir)
 func _da_tregua(k := 1.0) -> void:
 	if not vive or prisa > 1.0 or _me_buscan():
 		return
-	tregua = maxf(tregua, [330.0, 240.0, 150.0, 85.0][partida.dif if partida else 1] * k)
+	tregua = maxf(tregua, [390.0, 300.0, 185.0, 95.0][partida.dif if partida else 1] * k)
 	_rondando = 0.0
 	manda(_parte_lejos(), minf(tregua, 70.0) if dia.size() > 4 else -1.0)
 
@@ -2310,7 +2310,7 @@ func descansar(t: float) -> void:
 		_t_sordo = [55.0, 42.0, 32.0, 24.0][partida.dif] if partida else 38.0
 		_abre = {}
 		_saca = false
-		tregua = maxf(tregua, [330.0, 240.0, 150.0, 85.0][partida.dif if partida else 1])
+		tregua = maxf(tregua, [390.0, 300.0, 185.0, 95.0][partida.dif if partida else 1])
 		_rondando = 0.0
 		manda(_parte_lejos(), tregua if dia.size() > 4 else clampf(t, 20.0, 60.0))
 		_poner(S.PATRULLA)
