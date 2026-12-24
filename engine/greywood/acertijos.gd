@@ -72,12 +72,12 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	b.offset_right = -26
 	b.offset_top = 18
 	b.offset_bottom = 78
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.12, 0.1, 0.08, 0.9)
-	st.set_corner_radius_all(4)
+	var st := GwArte.papelito("etiqueta", Vector2(16, 8), 0.8)
 	for e in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(e, st)
-	b.add_theme_color_override("font_color", Color(0.85, 0.8, 0.68))
+	b.add_theme_color_override("font_color", GwArte.TINTA)
+	for e in ["font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(e, GwArte.TINTA_ROJA)
 	b.pressed.connect(cerrar)
 	_raiz.add_child(b)
 	_sitios()
@@ -483,7 +483,8 @@ func _probar_fusibles() -> void:
 
 # ================================================================================================== dibujar
 func _letra(p: Vector2, t: String, tam: int, col: Color, ancho := 600.0) -> void:
-	var f := ThemeDB.fallback_font
+	# los números sueltos, con la de siempre: en la letra vieja un 00 parece «oo»
+	var f: Font = GwArte._antes if t.is_valid_int() and GwArte._antes else ThemeDB.fallback_font
 	_lienzo.draw_string(f, p - Vector2(ancho * 0.5, 0), t, HORIZONTAL_ALIGNMENT_CENTER, ancho, tam, col)
 
 func _pon(t: Texture2D, c: Vector2, tam: Vector2, col := Color.WHITE) -> void:
@@ -513,7 +514,7 @@ func _dibujar() -> void:
 			for i in 3:
 				var c := portafusible(i)
 				_letra(Vector2(c.x, 464), ["TORRE", "TERCERA PLANTA", "SÓTANO"][i], 22, tinta, 226)
-				_letra(Vector2(c.x, 491), ["1 bombilla, 1 ampliadora", "5 bombillas", "2 bombillas, la caldera"][i], 17, tinta, 228)
+				_letra(Vector2(c.x, 491), ["1 bombilla, 1 ampliadora", "5 bombillas", "2 bombillas, la caldera"][i], 20, tinta, 228)
 				if _puestos[i] != "":
 					_pon(_img("fusible_%s.png" % _puestos[i]), c, Vector2(110, 280))
 			var hay := _tengo()
@@ -551,7 +552,7 @@ func _dibujar() -> void:
 					_lienzo.draw_rect(Rect2(bandeja(_en) - Vector2(180, 140), Vector2(360, 280)), Color(0.35, 0.03, 0.01, 0.16 + 0.05 * sin(_t * 3.0)))
 	if _txt != "":
 		_lienzo.draw_rect(Rect2(0, 608, 1400, 38), Color(0, 0, 0, 0.62))
-		_letra(Vector2(700, 635.0), _txt, 23, Color(0.9, 0.85, 0.73), 1380)
+		_letra(Vector2(700, 633.0), _txt, 30, Color(0.95, 0.9, 0.8), 1380)
 
 # ================================================================================================== guardar
 func estado() -> Dictionary:

@@ -26,6 +26,9 @@ var _labels := {}
 ## Tamaño de los botones y mandos cambiados de lado para zurdos.
 var escala := 1.0
 var zurdo := false
+## Aspecto propio del juego (si no, círculos lisos): func(radio, número, tocado) -> Texture2D, y la letra de los botones.
+var pinta := Callable()
+var letra: Font
 var _t_borde := 0.0
 var _v_joy := Vector2.ZERO
 
@@ -62,8 +65,12 @@ func build_buttons() -> void:
 		var shape := CircleShape2D.new()
 		shape.radius = r
 		btn.shape = shape
-		btn.texture_normal = _circle_tex(r, Color(0.9, 0.85, 0.75, 0.13))
-		btn.texture_pressed = _circle_tex(r, Color(1, 0.8, 0.5, 0.35))
+		if pinta.is_valid():
+			btn.texture_normal = pinta.call(r, _btns.size(), false)
+			btn.texture_pressed = pinta.call(r, _btns.size(), true)
+		else:
+			btn.texture_normal = _circle_tex(r, Color(0.9, 0.85, 0.75, 0.13))
+			btn.texture_pressed = _circle_tex(r, Color(1, 0.8, 0.5, 0.35))
 		var off: Vector2 = b[2]
 		off *= escala
 		btn.position = Vector2((-off.x if zurdo else vs.x + off.x) - r, vs.y + off.y - r)
@@ -72,8 +79,15 @@ func build_buttons() -> void:
 		l.size = Vector2(r * 2, r * 2)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", int(r * 0.34))
-		l.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8, 0.75))
+		l.add_theme_font_size_override("font_size", int(r * (0.38 if letra else 0.34)))
+		if letra:
+			l.add_theme_font_override("font", letra)
+			l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+			l.add_theme_constant_override("outline_size", 4)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD
+			l.add_theme_constant_override("line_spacing", -6)
+			_encaja(l)
+		l.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8, 0.95 if letra else 0.75))
 		btn.add_child(l)
 		_labels[b[0]] = l
 		add_child(btn)
@@ -92,7 +106,18 @@ func rehacer() -> void:
 ## Cambia el texto de un botón (por ejemplo USAR → SALIR).
 func set_label(action: String, text: String) -> void:
 	if _labels.has(action):
-		_labels[action].text = text
+		if _labels[action].text != text:
+			_labels[action].text = text
+			if letra:
+				_encaja(_labels[action])
+
+## La palabra más larga cabe dentro del aro.
+func _encaja(l: Label) -> void:
+	var t := int(l.size.x * 0.19)
+	for w in l.text.split(" "):
+		while t > 15 and letra.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > l.size.x * 0.86:
+			t -= 1
+	l.add_theme_font_size_override("font_size", t)
 
 func set_visible_button(action: String, v: bool) -> void:
 	for b in _btns:
@@ -171,7 +196,7 @@ func _place(c: Control, p: Vector2, r: float) -> void:
 
 func _circle_ctrl(r: float, col: Color) -> Control:
 	var t := TextureRect.new()
-	t.texture = _circle_tex(r, col)
+	t.texture = pinta.call(r, 2, false) if pinta.is_valid() else _circle_tex(r, col)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t
 

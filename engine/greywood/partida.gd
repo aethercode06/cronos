@@ -1429,7 +1429,7 @@ func _acciones(delta: float) -> void:
 	lugares.tick(delta)
 	refugio.tick(delta)
 	bloqueos.tick(delta)
-	diario.boton(menu == null and not foto.escena)
+	diario.boton(menu == null and not foto.escena and acertijos.activo == "" and not refugio.abierto and not juego.historia.panel.visible)
 	var libre: bool = not preso and not relato.ocupado() and juego.historia.escondido.is_empty() and not foto.escena
 	var lleva: bool = juego.fisica != null and juego.fisica.llevado != null
 	var to: AetherTouchFP = juego.touch
@@ -1649,7 +1649,8 @@ void fragment() {
 	_lbl_obj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl_obj.modulate.a = 0.0
 	capa.add_child(_lbl_obj)
-	_lbl_guardado = _etiqueta(16, Color(0.8, 0.8, 0.75))
+	_lbl_guardado = _etiqueta(27, GwArte.HUESO)
+	_lbl_guardado.add_theme_font_override("font", GwArte.mano())
 	_lbl_guardado.text = "Guardado"
 	_lbl_guardado.position = Vector2(20, 176)
 	_lbl_guardado.modulate.a = 0.0
@@ -1659,9 +1660,22 @@ void fragment() {
 	caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caja.modulate.a = 0.0
 	capa.add_child(caja)
-	_lbl_cap = _etiqueta(22, Color(0.72, 0.68, 0.58))
-	_lbl_cap2 = _etiqueta(54, TINTA)
-	for par in [[_lbl_cap, -70.0, 30.0], [_lbl_cap2, -36.0, 76.0]]:
+	var ag := GwArte.pinta("mancha", Color(0.01, 0.01, 0.014, 0.62), caja)
+	ag.set_anchors_preset(Control.PRESET_CENTER)
+	ag.offset_left = -430
+	ag.offset_right = 430
+	ag.offset_top = -150
+	ag.offset_bottom = 88
+	var tz := GwArte.pinta("trazo_1", Color(0.66, 0.09, 0.06), caja)
+	tz.set_anchors_preset(Control.PRESET_CENTER)
+	tz.offset_left = -190
+	tz.offset_right = 190
+	tz.offset_top = 22
+	tz.offset_bottom = 50
+	_lbl_cap = _etiqueta(38, Color(0.86, 0.80, 0.68))
+	_lbl_cap.add_theme_font_override("font", GwArte.mano())
+	_lbl_cap2 = _etiqueta(78, GwArte.HUESO)
+	for par in [[_lbl_cap, -92.0, 44.0], [_lbl_cap2, -46.0, 96.0]]:
 		var l: Label = par[0]
 		l.set_anchors_preset(Control.PRESET_CENTER)
 		l.offset_left = -500
@@ -1676,11 +1690,7 @@ void fragment() {
 	_lbl_guia.offset_right = 430
 	_lbl_guia.offset_top = 172
 	_lbl_guia.offset_bottom = 270
-	var fg := StyleBoxFlat.new()
-	fg.bg_color = Color(0.02, 0.02, 0.025, 0.66)
-	fg.set_corner_radius_all(8)
-	fg.set_content_margin_all(12)
-	_lbl_guia.add_theme_stylebox_override("normal", fg)
+	_lbl_guia.add_theme_stylebox_override("normal", GwArte.mancha(Vector2(60, 14)))
 	_lbl_guia.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_lbl_guia.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_lbl_guia.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1693,13 +1703,16 @@ void fragment() {
 	capa.add_child(_negro)
 	_btn_pausa = Button.new()
 	_btn_pausa.text = "II"
-	_btn_pausa.add_theme_font_size_override("font_size", 24)
+	_btn_pausa.add_theme_font_size_override("font_size", 27)
+	for e in ["normal", "hover", "pressed", "focus"]:
+		var sb := GwArte._caja("aro_1", Vector2(4, 4), Color(0.93, 0.88, 0.77, 0.8))
+		_btn_pausa.add_theme_stylebox_override(e, sb)
 	_btn_pausa.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_btn_pausa.offset_left = -84
+	_btn_pausa.offset_left = -80
 	_btn_pausa.offset_right = -18
-	_btn_pausa.offset_top = 14
-	_btn_pausa.offset_bottom = 66
-	_btn_pausa.modulate.a = 0.55
+	_btn_pausa.offset_top = 12
+	_btn_pausa.offset_bottom = 74
+	_btn_pausa.modulate.a = 0.8
 	_btn_pausa.pressed.connect(pausa)
 	_btn_pausa.visible = false
 	capa.add_child(_btn_pausa)
@@ -1744,59 +1757,97 @@ func _menu_nuevo(titulo: String, txt := "", pie := "", fondo := 0.8) -> void:
 	capa.add_child(menu)
 	var f := ColorRect.new()
 	f.set_anchors_preset(Control.PRESET_FULL_RECT)
-	f.color = Color(0.01, 0.012, 0.015, fondo)
+	f.color = Color(0.01, 0.012, 0.015, fondo * 0.72)
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.add_child(f)
+	# la aguada negra que entra por la izquierda: ahí va lo que se lee; a la derecha se sigue viendo la casa
+	var la := GwArte.pinta("lado", Color(0.008, 0.008, 0.012, 0.93), menu)
+	la.set_anchors_preset(Control.PRESET_FULL_RECT)
+	la.anchor_right = 1.12 if titulo == "GREYWOOD" else 1.5
 	_col = VBoxContainer.new()
-	_col.set_anchors_preset(Control.PRESET_CENTER)
-	_col.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_col.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	_col.offset_left = 92
+	_col.offset_right = 92 + 760
 	_col.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_col.custom_minimum_size = Vector2(760, 0)
 	_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	_col.add_theme_constant_override("separation", 10)
+	_col.add_theme_constant_override("separation", 5)
 	menu.add_child(_col)
-	var t := _etiqueta(44, TINTA)
-	t.text = titulo
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_col.add_child(t)
-	if txt != "":
-		_texto_menu(txt, 20, Color(0.8, 0.78, 0.72))
+	if titulo == "GREYWOOD":
+		var ti := GwArte.pinta("titulo", Color(0.90, 0.85, 0.74), _col)
+		ti.custom_minimum_size = Vector2(604, 227)
+		ti.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		if txt != "":
+			var lc := _etiqueta(46, Color(0.72, 0.13, 0.09))
+			lc.add_theme_font_override("font", GwArte.mano())
+			lc.text = txt.to_lower().capitalize().replace("Cena", "cena")
+			lc.rotation = -0.045
+			lc.position = Vector2(388, 176)
+			ti.add_child(lc)
+			lc.modulate = Color(1.0 / 0.90, 1.0 / 0.85, 1.0 / 0.74)
+	else:
+		var t := _etiqueta(58, GwArte.HUESO)
+		t.text = titulo.substr(0, 1) + titulo.substr(1).to_lower() if titulo.length() < 22 else titulo
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.custom_minimum_size = Vector2(760, 0)
+		_col.add_child(t)
+		var ra := GwArte.pinta("trazo_2", Color(0.62, 0.09, 0.06), _col)
+		ra.custom_minimum_size = Vector2(minf(560.0, GwArte.letra().get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 58).x + 90.0), 22)
+		ra.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		if txt.length() > 260:
+			# lo largo (los finales): el texto a la izquierda, entero, y los botones a su derecha (si no, se salían por abajo)
+			_col.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			_col.grow_vertical = Control.GROW_DIRECTION_END
+			_col.offset_left = 92
+			_col.offset_top = 40
+			var l := _etiqueta(31, Color(0.84, 0.80, 0.71))
+			l.text = txt
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			var hu := Vector2(740, get_viewport().get_visible_rect().size.y - 190.0)
+			l.custom_minimum_size = hu
+			_col.add_child(l)
+			GwArte.ajusta(l, 31, 19, hu)
+			_col = VBoxContainer.new()
+			_col.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+			_col.offset_left = 900
+			_col.offset_right = 1240
+			_col.offset_bottom = -64
+			_col.grow_vertical = Control.GROW_DIRECTION_BEGIN
+			_col.custom_minimum_size = Vector2(340, 0)
+			_col.add_theme_constant_override("separation", 5)
+			menu.add_child(_col)
+			la.anchor_right = 2.6
+		elif txt != "":
+			_texto_menu(txt, 28, Color(0.84, 0.80, 0.71))
 	if pie != "":
-		_texto_menu(pie, 16, Color(0.62, 0.6, 0.54))
+		_texto_menu(pie, 26, GwArte.APAGADO, true)
 	var sep := Control.new()
 	sep.custom_minimum_size = Vector2(0, 8)
 	_col.add_child(sep)
+	if _tw_renglon:
+		_tw_renglon.kill()
+	_lbl_guardado.modulate.a = 0.0
 	juego.touch.visible = false
 	juego.ui.visible = false
 	_btn_pausa.visible = false
 	diario.boton(false)
 	bloqueos.dejar_de_mirar()
 
-func _texto_menu(txt: String, tam: int, col: Color) -> void:
+func _texto_menu(txt: String, tam: int, col: Color, a_mano := false) -> void:
 	var l := _etiqueta(tam, col)
+	if a_mano:
+		l.add_theme_font_override("font", GwArte.mano())
 	l.text = txt
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(760, 0)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size = Vector2(_col.custom_minimum_size.x, 0)
 	_col.add_child(l)
 
 func _boton(txt: String, fn: Callable, sub := "") -> Button:
 	var b := Button.new()
-	b.text = txt + ("\n" + sub if sub != "" else "")
-	b.add_theme_font_size_override("font_size", 22 if sub == "" else 19)
-	b.custom_minimum_size = Vector2(430, 54 if sub == "" else 66)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.1, 0.1, 0.1, 0.72)
-	st.border_color = Color(0.5, 0.45, 0.34, 0.5)
-	st.set_border_width_all(1)
-	st.set_content_margin_all(8)
-	b.add_theme_stylebox_override("normal", st)
-	var st2: StyleBoxFlat = st.duplicate()
-	st2.bg_color = Color(0.28, 0.2, 0.13, 0.85)
-	for e in ["hover", "pressed", "focus"]:
-		b.add_theme_stylebox_override(e, st2)
-	b.add_theme_color_override("font_color", TINTA)
+	b.text = txt.substr(0, 1) + txt.substr(1).to_lower() if ":" not in txt else txt.substr(0, 1) + txt.get_slice(":", 0).substr(1).to_lower() + ":  " + txt.substr(txt.find(":") + 1).strip_edges().to_lower()
+	b.custom_minimum_size = Vector2(minf(430.0, _col.custom_minimum_size.x), 54 if sub == "" else 76)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	GwArte.boton(b, sub, 38 if ":" not in txt else 30)
 	b.pressed.connect(func():
 		# el mismo toque no puede pulsar el botón que aparece debajo en el menú siguiente
 		if Time.get_ticks_msec() - _t_toque < 220:
@@ -1840,7 +1891,7 @@ func portada() -> void:
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = true
 	pl.global_position = Vector3(-2.2, 0.4, 28.5)
-	pl.set_look(-0.09, 0.13)
+	pl.set_look(0.17, 0.12)      # la casa, a la derecha del título
 	juego.flash.visible = false
 	if _luz_menu == null:
 		# un claro de luna para que la casa se vea detrás del menú
@@ -1872,7 +1923,7 @@ func portada() -> void:
 	_boton("SALIR", func(): get_tree().quit() if OS.has_feature("greywood") else _al_titulo())
 	if ac:
 		# la actualización se baja mientras juegas: aquí se ve cuánto lleva
-		var l := _etiqueta(15, Color(0.62, 0.6, 0.54))
+		var l := _etiqueta(20, Color(0.62, 0.6, 0.54))
 		l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		l.offset_top = -40
 		l.offset_bottom = -12

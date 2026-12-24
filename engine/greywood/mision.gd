@@ -60,10 +60,10 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_marca.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marca.draw.connect(_dibuja_marca)
 	add_child(_marca)
-	_tarjeta = _panel(0.74, 34)
-	var es: StyleBoxFlat = _tarjeta.get_theme_stylebox("panel")
-	es.content_margin_left = BUR * 0.5 + 16.0
-	es.content_margin_right = 30
+	_tarjeta = _panel(0.80, 34)
+	var es: StyleBoxTexture = _tarjeta.get_theme_stylebox("panel")
+	es.content_margin_left = BUR * 0.5 + 20.0
+	es.content_margin_right = 34
 	_tarjeta.position = BUR_P + Vector2(BUR * 0.5, 0)
 	_tarjeta.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tarjeta.gui_input.connect(_toca)
@@ -74,10 +74,10 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tarjeta.add_child(v)
 	_tarjeta.custom_minimum_size.y = BUR
-	_t = _letra(27, CREMA, v)
+	_t = _letra(34, CREMA, v)
 	_t.custom_minimum_size.x = 470
 	_t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_d = _letra(21, ORO, v)
+	_d = _letra(26, ORO, v)
 	_d.custom_minimum_size.x = 470
 	_d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# la burbuja, por encima de la tarjeta que sale de ella
@@ -90,7 +90,7 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_flecha.draw.connect(_dibuja_flecha)
 	add_child(_flecha)
 	_tarjeta.visible = false
-	_cartel = _panel(0.78, 30)
+	_cartel = _panel(0.90, 30)
 	_cartel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_cartel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_cartel.offset_top = 128
@@ -101,38 +101,29 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	w.add_theme_constant_override("separation", 4)
 	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cartel.add_child(w)
-	var c := _letra(20, ROJO, w)
-	c.text = "NUEVA MISIÓN"
+	var c := _letra(26, ROJO, w)
+	c.text = "nueva misión"
 	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ct = _letra(44, CREMA, w)
+	_ct = _letra(56, CREMA, w)
 	_ct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ct.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ct.custom_minimum_size.x = 760
-	_cd = _letra(28, ORO, w)
+	_cd = _letra(33, ORO, w)
 	_cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_cd.custom_minimum_size.x = 760
 
 func _panel(a: float, radio: int) -> PanelContainer:
 	var n := PanelContainer.new()
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.02, 0.02, 0.025, a)
-	s.set_corner_radius_all(radio)
-	s.border_color = Color(0.85, 0.78, 0.62, 0.28)
-	s.set_border_width_all(2)
-	s.content_margin_left = 16
-	s.content_margin_right = 20
-	s.content_margin_top = 9
-	s.content_margin_bottom = 11
-	n.add_theme_stylebox_override("panel", s)
+	n.add_theme_stylebox_override("panel", GwArte.papelito("nota", Vector2(52, 34) if radio < 32 else Vector2(32, 25), a))
 	return n
 
 func _letra(tam: int, col: Color, en: Control) -> Label:
 	var l := Label.new()
+	l.add_theme_font_override("font", GwArte.mano())
 	l.add_theme_font_size_override("font_size", tam)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_color", {CREMA: GwArte.TINTA, ORO: Color(0.21, 0.135, 0.08), ROJO: GwArte.TINTA_ROJA}[col])
+	l.add_theme_constant_override("line_spacing", -4)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	en.add_child(l)
 	return l
@@ -460,7 +451,7 @@ func _process(delta: float) -> void:
 		_cartel.pivot_offset = _cartel.size * 0.5
 		_cartel.scale = Vector2.ONE * lerpf(1.0, BUR / maxf(1.0, _cartel.size.x), e)
 		_cartel.position = _p_cartel.lerp(BUR_P + Vector2(BUR, BUR) * 0.5 - _cartel.size * 0.5, e)
-		_cartel.modulate.a = (clampf(_t_cartel / 0.35, 0.0, 1.0) * clampf((1.0 - k) * 2.5, 0.0, 1.0)) if libre and not oculta else 0.0
+		_cartel.modulate.a = (clampf(_t_cartel / 0.35, 0.0, 1.0) * clampf((1.0 - k) * 2.5, 0.0, 1.0)) if libre and not oculta and partida._lbl_cap.get_parent().modulate.a < 0.05 else 0.0
 		if k >= 1.0:
 			_t_cartel = -1.0
 			_brillo = 2.2
@@ -543,8 +534,8 @@ func _pon_mision(m: Dictionary) -> void:
 	if m.is_empty():
 		return
 	_t.text = m["t"]
-	_t.add_theme_color_override("font_color", ROJO if m.has("urge") else CREMA)
-	_t.add_theme_font_size_override("font_size", int((38.0 if m.has("urge") else 27.0) * float(partida.ajustes.v.get("letra", 1.0))))
+	_t.add_theme_color_override("font_color", GwArte.TINTA_ROJA if m.has("urge") else GwArte.TINTA)
+	_t.add_theme_font_size_override("font_size", int((46.0 if m.has("urge") else 34.0) * float(partida.ajustes.v.get("letra", 1.0))))
 	_tarjeta.reset_size()
 	if m.has("urge"):
 		_t_cartel = -1.0
@@ -582,19 +573,14 @@ func marca_visible() -> bool:
 func _dibuja_flecha() -> void:
 	var c := Vector2(BUR, BUR) * 0.5
 	var col: Color = ROJO if actual.has("urge") else ORO
-	var r := BUR * 0.5 - 2.0
-	_flecha.draw_circle(c, r, Color(0.02, 0.02, 0.025, 0.78))
-	# el brillo de una burbuja: un filo claro y una media luna arriba
-	_flecha.draw_arc(c, r - 1.0, 0.0, TAU, 56, Color(col, 0.55), 2.0, true)
-	_flecha.draw_arc(c, r - 7.0, -2.5, -1.35, 18, Color(1, 1, 1, 0.28), 3.0, true)
-	if guia == 2 or actual.is_empty() or actual["p"] == Vector3.INF:
-		_flecha.draw_line(c + Vector2(0, -15), c + Vector2(0, 5), col, 6.0, true)
-		_flecha.draw_circle(c + Vector2(0, 15), 3.8, col)
-		return
-	var pts := PackedVector2Array()
-	for q in [Vector2(0, -20), Vector2(13, 14), Vector2(0, 6), Vector2(-13, 14)]:
-		pts.append(c + (q as Vector2).rotated(_yaw))
-	_flecha.draw_colored_polygon(pts, col)
+	var todo := Rect2(Vector2.ZERO, Vector2(BUR, BUR))
+	_flecha.draw_texture_rect(GwArte.tex("aguada"), todo.grow(-1.0), false, Color(0.02, 0.02, 0.025, 0.86))
+	_flecha.draw_texture_rect(GwArte.tex("aro_0"), todo, false, Color(col, 0.95))
+	var quieta: bool = guia == 2 or actual.is_empty() or actual["p"] == Vector3.INF
+	_flecha.draw_set_transform(c, 0.0 if quieta else _yaw)
+	var q := BUR * (0.62 if quieta else 0.66)
+	_flecha.draw_texture_rect(GwArte.tex("aviso" if quieta else "flecha"), Rect2(Vector2(-q, -q) * 0.5, Vector2(q, q)), false, col)
+	_flecha.draw_set_transform(Vector2.ZERO)
 
 ## Una marca pequeña sobre la puerta, la escalera o el sitio; en el borde si queda a la espalda.
 func _dibuja_marca() -> void:
@@ -617,15 +603,13 @@ func _dibuja_marca() -> void:
 		s = Vector2(clampf(s.x, m.x, tam.x - m.x), clampf(s.y, tam.y * 0.35, tam.y * 0.6))
 	var col: Color = ROJO if actual.has("urge") else ORO
 	var u := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.005)
-	var r := 11.0
-	var rombo := PackedVector2Array([s + Vector2(0, -r), s + Vector2(r, 0), s + Vector2(0, r), s + Vector2(-r, 0)])
-	var gr := PackedVector2Array()
-	for p in rombo:
-		gr.append(s + (p - s) * 1.45)
-	_marca.draw_colored_polygon(gr, Color(0, 0, 0, 0.55))
-	_marca.draw_colored_polygon(rombo, Color(col, u))
-	var f := ThemeDB.fallback_font
+	var q2 := 46.0
+	_marca.draw_set_transform(s + Vector2(0, -4.0 - 5.0 * u), PI)
+	_marca.draw_texture_rect(GwArte.tex("flecha"), Rect2(Vector2(-q2, -q2) * 0.5 + Vector2(1.5, -1.5), Vector2(q2, q2)), false, Color(0, 0, 0, 0.8))
+	_marca.draw_texture_rect(GwArte.tex("flecha"), Rect2(Vector2(-q2, -q2) * 0.5, Vector2(q2, q2)), false, Color(col, u))
+	_marca.draw_set_transform(Vector2.ZERO)
+	var f := GwArte.mano()
 	var txt := hito_txt if hito_txt != "" else "%d m" % maxi(1, int(round(juego.player.global_position.distance_to(hito))))
-	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	_marca.draw_string_outline(f, s + Vector2(-w / 2, 40), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(0, 0, 0, 0.9))
-	_marca.draw_string(f, s + Vector2(-w / 2, 40), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(col, 0.95))
+	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	_marca.draw_string_outline(f, s + Vector2(-w / 2, 46), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 7, Color(0, 0, 0, 0.9))
+	_marca.draw_string(f, s + Vector2(-w / 2, 46), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(col, 0.95))

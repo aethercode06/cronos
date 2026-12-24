@@ -360,7 +360,7 @@ func _pintar() -> void:
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(f)
 	var papel := TextureRect.new()
-	papel.texture = load("res://greywood/texturas/papel_diario.jpg")
+	papel.texture = GwArte.tex("cuaderno")
 	papel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	papel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	papel.offset_left = 50
@@ -378,20 +378,21 @@ func _pintar() -> void:
 	x.pressed.connect(cerrar)
 	_raiz.add_child(x)
 	var ti := Label.new()
-	ti.text = "TU REFUGIO"
-	ti.position = Vector2(54, 18)
-	ti.add_theme_font_size_override("font_size", 30)
+	ti.text = "Tu refugio"
+	ti.position = Vector2(56, 10)
+	ti.add_theme_font_size_override("font_size", 40)
 	ti.add_theme_color_override("font_color", Color(0.82, 0.77, 0.66))
 	_raiz.add_child(ti)
 	var so := Label.new()
 	so.text = frase_sospecha()
-	so.position = Vector2(290, 26)
-	so.add_theme_font_size_override("font_size", 21)
+	so.position = Vector2(300, 24)
+	so.add_theme_font_override("font", GwArte.mano())
+	so.add_theme_font_size_override("font_size", 30)
 	so.add_theme_color_override("font_color", Color(0.75, 0.35, 0.28) if sospecha > 55.0 else Color(0.62, 0.57, 0.48))
 	_raiz.add_child(so)
 	var cols := HBoxContainer.new()
 	cols.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cols.offset_left = 24
+	cols.offset_left = 74
 	cols.offset_right = -24
 	cols.offset_top = 16
 	cols.offset_bottom = -12
@@ -409,7 +410,7 @@ func _pintar() -> void:
 		b.add_theme_constant_override("separation", 7)
 		sc.add_child(b)
 		v.append(b)
-	var pardo := Color(0.4, 0.3, 0.2)
+	var pardo := GwArte.TINTA_ROJA
 	di._txt(v[0], "Arreglar", 17, pardo)
 	for k in MEJORAS:
 		var m: Array = MEJORAS[k]
@@ -444,16 +445,20 @@ func _pintar() -> void:
 
 func _opcion(v: Control, nombre: String, coste: String, puede: bool, que: Callable) -> void:
 	var di: GwDiario = partida.diario
-	var b := di._pest("%s\n%s" % [nombre, coste], puede, 17)
+	var b := di._pest("%s\n%s" % [nombre, coste], puede, 24)
+	b.add_theme_font_override("font", GwArte.mano())
+	b.add_theme_constant_override("line_spacing", -4)
 	b.custom_minimum_size = Vector2(0, 62)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.disabled = not puede
 	if not puede:       # se lee igual, pero no parece un botón: dice qué falta
 		var st := StyleBoxFlat.new()
-		st.bg_color = Color(0.45, 0.38, 0.28, 0.18)
+		st.bg_color = Color(0, 0, 0, 0)
+		st.border_color = Color(0.2, 0.13, 0.08, 0.28)
+		st.border_width_bottom = 1
 		st.set_content_margin_all(8)
 		b.add_theme_stylebox_override("disabled", st)
-	b.add_theme_color_override("font_disabled_color", Color(0.38, 0.3, 0.22))
+	b.add_theme_color_override("font_disabled_color", Color(0.3, 0.22, 0.15))
 	b.pressed.connect(func(): que.call(); _pintar())
 	v.add_child(b)
 

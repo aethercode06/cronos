@@ -358,6 +358,7 @@ func nota_extra(id: String, titulo: String, texto: String) -> void:
 	extra_notas[id] = [titulo, texto]
 	leer(id)
 
+const HUECO_PAPEL := Vector2(930, 446)
 func leer(id: String) -> void:
 	var nota: Array = NOTAS[id] if NOTAS.has(id) else extra_notas.get(id, [])
 	if nota.is_empty():
@@ -367,6 +368,17 @@ func leer(id: String) -> void:
 	btn_notas.visible = juego.get("partida") == null     # con partida, las notas están en el DIARIO
 	_lbl_titulo.text = String(nota[0])
 	_lbl_texto.text = String(nota[1])
+	# cada papel, con la letra de quien lo escribió
+	var de := (id + " " + String(nota[0])).to_lower()
+	var impreso := false
+	for q in ["document", "registro", "placa", "instrucc", "laborator", "cuna", "recorte", "periódico"]:
+		impreso = impreso or q in de
+	var fu: Font = GwArte.ines() if "inés" in de else (GwArte.letra() if impreso else GwArte.mano())
+	_lbl_texto.add_theme_font_override("font", fu)
+	# la de Inés es de trazo fino: se repasa con su misma tinta para que se lea
+	_lbl_texto.add_theme_constant_override("outline_size", 2 if fu == GwArte.ines() else 0)
+	_lbl_texto.add_theme_color_override("font_outline_color", Color(0.12, 0.09, 0.07))
+	GwArte.ajusta(_lbl_texto, int((32 if fu == GwArte.ines() else 34) * (float(juego.partida.ajustes.v.get("letra", 1.0)) if juego.get("partida") != null and juego.partida.ajustes else 1.0)), 17, HUECO_PAPEL)
 	panel.visible = true
 	_rendija.visible = false
 	_t_abierta = Time.get_ticks_msec()
@@ -443,34 +455,37 @@ func _ui() -> void:
 	fondo.color = Color(0.0, 0.0, 0.0, 0.78)
 	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(fondo)
-	var papel := ColorRect.new()
+	var papel := TextureRect.new()
+	papel.texture = GwArte.tex("hoja")
+	papel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	papel.modulate = Color(0.93, 0.93, 0.93)
+	papel.rotation = -0.008
 	papel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	papel.set_anchors_preset(Control.PRESET_CENTER)
-	papel.offset_left = -430
-	papel.offset_right = 430
-	papel.offset_top = -235
-	papel.offset_bottom = 235
-	papel.color = Color(0.82, 0.77, 0.66)
+	papel.offset_left = -545
+	papel.offset_right = 545
+	papel.offset_top = -318
+	papel.offset_bottom = 318
 	panel.add_child(papel)
 	_lbl_titulo = Label.new()
-	_lbl_titulo.position = Vector2(34, 22)
-	_lbl_titulo.size = Vector2(792, 40)
-	_lbl_titulo.add_theme_font_size_override("font_size", 26)
+	_lbl_titulo.position = Vector2(78, 38)
+	_lbl_titulo.size = Vector2(930, 52)
+	_lbl_titulo.add_theme_font_size_override("font_size", 38)
 	_lbl_titulo.add_theme_color_override("font_color", Color(0.18, 0.12, 0.08))
 	papel.add_child(_lbl_titulo)
 	_lbl_texto = Label.new()
-	_lbl_texto.position = Vector2(34, 70)
-	_lbl_texto.size = Vector2(792, 350)
+	_lbl_texto.position = Vector2(78, 100)
+	_lbl_texto.size = Vector2(930, 446)
 	_lbl_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl_texto.add_theme_font_size_override("font_size", 19)
 	_lbl_texto.add_theme_color_override("font_color", Color(0.12, 0.09, 0.07))
 	papel.add_child(_lbl_texto)
 	var pie := Label.new()
-	pie.position = Vector2(34, 428)
-	pie.size = Vector2(792, 30)
-	pie.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pie.position = Vector2(78, 562)
+	pie.size = Vector2(700, 34)
 	pie.text = "toca para cerrar"
-	pie.add_theme_font_size_override("font_size", 15)
+	pie.add_theme_font_override("font", GwArte.mano())
+	pie.add_theme_font_size_override("font_size", 24)
 	pie.add_theme_color_override("font_color", Color(0.35, 0.28, 0.2))
 	papel.add_child(pie)
 	panel.gui_input.connect(func(ev: InputEvent):

@@ -73,6 +73,10 @@ func _t(que: String) -> void:
 	if OS.get_environment("GW_TIEMPOS") != "":
 		print("GW tiempo %s: %d ms" % [que, Time.get_ticks_msec() - _t0])
 		_t0 = Time.get_ticks_msec()
+	GwArte.viste()
+	var quita := GwArte.viste.bind(false)
+	if not tree_exiting.is_connected(quita):
+		tree_exiting.connect(quita)
 
 var _t0 := 0
 
@@ -384,7 +388,7 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- pantalla de carga
 var _carga: CanvasLayer
-var _carga_barra: ColorRect
+var _carga_barra: Control
 var _carga_txt: Label
 var _carga_archivo: Label
 var _precarga: Array = []    # lo cargado en hilos se guarda aquí hasta que la escena lo usa
@@ -400,39 +404,39 @@ func _pantalla_carga() -> void:
 	fondo.color = Color(0.02, 0.025, 0.03)
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_carga.add_child(fondo)
-	var t := Label.new()
-	t.text = "GREYWOOD"
-	t.add_theme_font_size_override("font_size", 64)
-	t.add_theme_color_override("font_color", Color(0.72, 0.68, 0.58))
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_centrado(t, -400, -150, 800, 80)
-	fondo.add_child(t)
+	var t := GwArte.pinta("titulo", Color(0.80, 0.75, 0.64), fondo)
+	_centrado(t, -330, -262, 660, 248)
 	var f := Label.new()
 	f.text = FRASES[randi() % FRASES.size()]
-	f.add_theme_font_size_override("font_size", 24)
-	f.add_theme_color_override("font_color", Color(0.6, 0.6, 0.58))
+	f.add_theme_font_override("font", GwArte.mano())
+	f.add_theme_font_size_override("font_size", 34)
+	f.add_theme_color_override("font_color", Color(0.66, 0.62, 0.54))
 	f.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_centrado(f, -500, -40, 1000, 40)
+	_centrado(f, -560, 2, 1120, 48)
 	fondo.add_child(f)
-	var marco := ColorRect.new()
-	marco.color = Color(0.12, 0.12, 0.12)
-	_centrado(marco, -260, 40, 520, 6)
+	# la barra: un trazo de pincel que se va pintando
+	var marco := Control.new()
+	_centrado(marco, -260, 66, 520, 34)
 	fondo.add_child(marco)
-	_carga_barra = ColorRect.new()
-	_carga_barra.color = Color(0.62, 0.55, 0.42)
-	_carga_barra.size = Vector2(0, 6)
+	var pa := GwArte.pinta("barra", Color(0.16, 0.15, 0.14), marco)
+	pa.size = Vector2(520, 34)
+	_carga_barra = Control.new()
+	_carga_barra.clip_contents = true
+	_carga_barra.size = Vector2(0, 34)
 	marco.add_child(_carga_barra)
+	var pb := GwArte.pinta("barra", Color(0.56, 0.08, 0.055), _carga_barra)
+	pb.size = Vector2(520, 34)
 	_carga_txt = Label.new()
 	_carga_txt.add_theme_font_size_override("font_size", 20)
 	_carga_txt.add_theme_color_override("font_color", Color(0.45, 0.45, 0.44))
 	_carga_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_centrado(_carga_txt, -300, 60, 600, 30)
+	_centrado(_carga_txt, -300, 104, 600, 30)
 	fondo.add_child(_carga_txt)
 	_carga_archivo = Label.new()
 	_carga_archivo.add_theme_font_size_override("font_size", 14)
 	_carga_archivo.add_theme_color_override("font_color", Color(0.32, 0.32, 0.32))
 	_carga_archivo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_centrado(_carga_archivo, -300, 92, 600, 22)
+	_centrado(_carga_archivo, -300, 138, 600, 22)
 	fondo.add_child(_carga_archivo)
 
 ## Un control colocado respecto al centro de la pantalla.
@@ -1962,6 +1966,8 @@ func _jugador() -> void:
 	touch = AetherTouchFP.new()
 	touch.force = OS.get_environment("GW_TACTIL") != ""   # para ver los botones en las fotos
 	touch.player = player
+	touch.pinta = GwArte.redondo
+	touch.letra = GwArte.letra()
 	touch.buttons = [["linterna", "LUZ", Vector2(-150, -175), 80.0], ["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
 		["usar", "USAR", Vector2(-320, -150), 70.0], ["lanzar", "LANZAR", Vector2(-320, -300), 58.0],
 		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0], ["aliento", "AGUANTAR", Vector2(-320, -300), 74.0],
@@ -1995,7 +2001,7 @@ func _ui() -> void:
 	lbl_sala.offset_top = 20
 	lbl_sala.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_sala.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl_sala.add_theme_font_size_override("font_size", 25)
+	lbl_sala.add_theme_font_size_override("font_size", 29)
 	lbl_sala.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	lbl_sala.add_theme_constant_override("outline_size", 6)
 	lbl_sala.add_theme_color_override("font_color", Color(0.75, 0.8, 0.85))
@@ -2008,7 +2014,7 @@ func _ui() -> void:
 	lbl_usar.offset_top = 26
 	lbl_usar.offset_bottom = 70
 	lbl_usar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_usar.add_theme_font_size_override("font_size", 30)
+	lbl_usar.add_theme_font_size_override("font_size", 33)
 	lbl_usar.add_theme_color_override("font_color", Color(0.95, 0.88, 0.7))
 	lbl_usar.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	lbl_usar.add_theme_constant_override("outline_size", 6)
@@ -2022,18 +2028,11 @@ func _ui() -> void:
 		av.offset_bottom = -52
 		av.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		av.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fo := StyleBoxFlat.new()
-		fo.bg_color = Color(0.02, 0.02, 0.025, 0.66)
-		fo.set_corner_radius_all(8)
-		fo.content_margin_left = 20
-		fo.content_margin_right = 20
-		fo.content_margin_top = 8
-		fo.content_margin_bottom = 10
-		av.add_theme_stylebox_override("normal", fo)
+		av.add_theme_stylebox_override("normal", GwArte.mancha(Vector2(52, 13)))
 		av.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		av.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		av.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		av.add_theme_font_size_override("font_size", 28)
+		av.add_theme_font_size_override("font_size", 31)
 		av.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
 		av.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		av.add_theme_constant_override("outline_size", 6)

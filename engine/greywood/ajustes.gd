@@ -44,7 +44,7 @@ func aplicar() -> void:
 		to.zurdo = bool(v["zurdo"])
 		to.escala = float(v["botones"])
 		to.rehacer()
-	for l in [juego.elec.lbl if juego.elec else null, juego.lbl_usar, juego.lbl_sala, partida._lbl_obj, partida._lbl_guia, juego.historia._lbl_texto if juego.historia else null, _sub] + (partida.mision.letras() if partida.mision else []):
+	for l in [juego.elec.lbl if juego.elec else null, juego.lbl_usar, juego.lbl_sala, partida._lbl_obj, partida._lbl_guia, _sub] + (partida.mision.letras() if partida.mision else []):
 		if l:
 			if not l.has_meta("letra"):
 				l.set_meta("letra", l.get_theme_font_size("font_size"))
@@ -176,8 +176,10 @@ func _lista_menu(t: String) -> VBoxContainer:
 	partida._boton("ATRÁS", func(): abrir(_volver))
 	return c
 
-func _linea(c: Control, t: String, tam: int, col: Color) -> void:
+func _linea(c: Control, t: String, tam: int, col: Color, a_mano := false) -> void:
 	var l := partida._etiqueta(tam, col)
+	if a_mano:
+		l.add_theme_font_override("font", GwArte.mano())
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -189,8 +191,8 @@ func _logros() -> void:
 	for id in GwLogros.LISTA:
 		var q: Array = GwLogros.LISTA[id]
 		var si: bool = partida.logros.tiene(id)
-		_linea(c, ("✓ " if si else "· ") + (String(q[0]) if si or not q[2] else "???"), 21, GwPartida.TINTA if si else Color(0.55, 0.53, 0.48))
-		_linea(c, String(q[1]) if si or not q[2] else "Todavía no.", 15, Color(0.66, 0.63, 0.56) if si else Color(0.45, 0.43, 0.4))
+		_linea(c, ("✓ " if si else "· ") + (String(q[0]) if si or not q[2] else "???"), 31, GwPartida.TINTA if si else Color(0.55, 0.53, 0.48))
+		_linea(c, String(q[1]) if si or not q[2] else "Todavía no.", 26, Color(0.7, 0.66, 0.57) if si else Color(0.52, 0.5, 0.45), true)
 
 func _creditos() -> void:
 	var c := _lista_menu("CRÉDITOS")
@@ -199,9 +201,9 @@ func _creditos() -> void:
 		return
 	for l: String in JSON.parse_string(f.get_as_text()):
 		if l.begins_with("# "):
-			_linea(c, l.substr(2), 22, GwPartida.TINTA)
+			_linea(c, l.substr(2), 32, GwPartida.TINTA)
 		else:
-			_linea(c, l, 15, Color(0.7, 0.67, 0.6))
+			_linea(c, l, 23, Color(0.7, 0.67, 0.6))
 
 # ================================================================================================== escribir los sonidos
 ## Para quien juega sin sonido o no oye bien: lo que importa, escrito, con una flecha hacia donde suena.

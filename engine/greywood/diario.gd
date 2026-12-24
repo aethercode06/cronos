@@ -47,13 +47,17 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	add_child(_raiz)
 	_boton = Button.new()
 	_boton.text = "DIARIO"
-	_boton.add_theme_font_size_override("font_size", 23)
+	_boton.add_theme_font_size_override("font_size", 27)
+	for e in ["normal", "hover", "pressed", "focus"]:
+		_boton.add_theme_stylebox_override(e, GwArte.papelito("etiqueta", Vector2(14, 6), 0.72))
+	for e in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		_boton.add_theme_color_override(e, TINTA)
 	_boton.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_boton.offset_left = -222
 	_boton.offset_right = -96
-	_boton.offset_top = 14
-	_boton.offset_bottom = 66
-	_boton.modulate.a = 0.85
+	_boton.offset_top = 16
+	_boton.offset_bottom = 70
+	_boton.modulate.a = 0.95
 	_boton.visible = false
 	_boton.pressed.connect(abrir)
 	add_child(_boton)
@@ -111,7 +115,7 @@ func abrir() -> void:
 	abierto = true
 	layer = 126     # por encima de todos los avisos
 	get_tree().paused = true
-	_boton.modulate = Color(1, 1, 1, 0.6)
+	_boton.modulate = Color(1, 1, 1, 0.95)
 	planta = _planta_de_evan()
 	nota = ""
 	_raiz.visible = true
@@ -155,7 +159,8 @@ func mostrar(p: String) -> void:
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(f)
 	var papel := TextureRect.new()
-	papel.texture = load("res://greywood/texturas/papel_diario.jpg")
+	papel.texture = GwArte.tex("cuaderno")
+	papel.modulate = Color(0.93, 0.93, 0.93)
 	papel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	papel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	papel.offset_left = 60
@@ -184,7 +189,7 @@ func mostrar(p: String) -> void:
 	fila.add_child(x)
 	_cuerpo = Control.new()
 	_cuerpo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_cuerpo.offset_left = 28
+	_cuerpo.offset_left = 78
 	_cuerpo.offset_right = -28
 	_cuerpo.offset_top = 18
 	_cuerpo.offset_bottom = -14
@@ -211,13 +216,31 @@ func _pest(t: String, activa: bool, tam := 24) -> Button:
 	b.text = t
 	b.add_theme_font_size_override("font_size", tam)
 	b.custom_minimum_size = Vector2(124, 54)
-	var st := StyleBoxFlat.new()
-	st.bg_color = PAPEL if activa else Color(0.2, 0.17, 0.13)
-	st.set_content_margin_all(8)
+	b.add_theme_font_override("font", GwArte.letra())
+	b.add_theme_font_size_override("font_size", tam + 2)
 	for e in ["normal", "hover", "pressed", "focus"]:
-		b.add_theme_stylebox_override(e, st)
+		b.add_theme_stylebox_override(e, GwArte.papelito("etiqueta", Vector2(16, 8), 1.0 if activa else 0.62))
 	for e in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(e, TINTA if activa else Color(0.8, 0.75, 0.63))
+		b.add_theme_color_override(e, ROJO if activa else Color(0.08, 0.055, 0.04))
+	return b
+
+## Un renglón del cuaderno que se toca: escrito a mano, con su raya de tinta debajo.
+func _renglon(t: String) -> Button:
+	var b := Button.new()
+	b.text = "—  " + t
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size.y = 52
+	b.add_theme_font_override("font", GwArte.mano())
+	b.add_theme_font_size_override("font_size", 33)
+	for e in ["normal", "hover", "pressed", "focus"]:
+		var v := StyleBoxFlat.new()
+		v.bg_color = Color(0.35, 0.2, 0.1, 0.16 if e == "pressed" else 0.0)
+		v.border_color = Color(0.2, 0.13, 0.08, 0.28)
+		v.border_width_bottom = 1
+		b.add_theme_stylebox_override(e, v)
+	for e in ["font_color", "font_focus_color", "font_hover_color"]:
+		b.add_theme_color_override(e, TINTA)
+	b.add_theme_color_override("font_pressed_color", ROJO)
 	return b
 
 func _lista() -> VBoxContainer:
@@ -236,7 +259,8 @@ func _txt(v: Control, t: String, tam := 19, col := TINTA) -> Label:
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.add_theme_font_size_override("font_size", int(tam * 1.3))
+	l.add_theme_font_override("font", GwArte.mano())
+	l.add_theme_font_size_override("font_size", int(tam * 1.5))
 	l.add_theme_color_override("font_color", col)
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	v.add_child(l)
@@ -262,12 +286,12 @@ func _mision() -> void:
 			b.pressed.connect(func(): dar_pista(paso); mostrar("mision"))
 			v.add_child(b)
 		elif String(datos(paso)[4]) != "":
-			_txt(v, "Está marcado en el mapa.", 17, Color(0.4, 0.3, 0.2))
+			_txt(v, "Está marcado en el mapa.", 17, Color(0.27, 0.18, 0.11))
 	var l: Array = partida.relato.hecho_ya()
 	if not l.is_empty():
 		_txt(v, "", 8)
-		_txt(v, "Hecho", 16, Color(0.4, 0.3, 0.2))
-		_txt(v, "\n".join(PackedStringArray(l.map(func(x): return "✓ " + String(x)))), 18, Color(0.3, 0.26, 0.2))
+		_txt(v, "Hecho", 16, Color(0.27, 0.18, 0.11))
+		_txt(v, "\n".join(PackedStringArray(l.map(func(x): return "✓ " + String(x)))), 18, Color(0.24, 0.17, 0.11))
 
 func _notas() -> void:
 	var h: GwHistoria = juego.historia
@@ -289,8 +313,7 @@ func _notas() -> void:
 		var n: Array = h.NOTAS[id] if h.NOTAS.has(id) else h.extra_notas.get(id, [])
 		if n.is_empty():
 			continue
-		var b := _pest(String(n[0]), false, 18)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var b := _renglon(String(n[0]))
 		b.pressed.connect(func(): nota = String(id); mostrar("notas"))
 		v.add_child(b)
 
@@ -315,7 +338,7 @@ const USOS := {
 func _cosas() -> void:
 	var v := _lista()
 	if partida.relato.activa:
-		_txt(v, "Bolsillos: %d de %d" % [partida.inventos.ocupa(), partida.inventos.huecos()], 16, Color(0.4, 0.3, 0.2))
+		_txt(v, "Bolsillos: %d de %d" % [partida.inventos.ocupa(), partida.inventos.huecos()], 16, Color(0.27, 0.18, 0.11))
 	var h: GwHistoria = juego.historia
 	for c in h.llevo:
 		_txt(v, "%s: %s." % [String(c).left(1).to_upper() + String(c).substr(1), PARA_QUE.get(c, "algo abrirá")], 20)
@@ -349,7 +372,7 @@ func _cosas() -> void:
 		_txt(v, "Nada en los bolsillos.", 20)
 	_txt(v, "", 6)
 	if partida.recuerda:
-		_txt(v, "Contra ella", 16, Color(0.4, 0.3, 0.2))
+		_txt(v, "Contra ella", 16, Color(0.27, 0.18, 0.11))
 		_txt(v, "Mata de un toque. No entra donde hay una lámpara encendida, no se acerca a una llama, y el flash la echa. La linterna no la para. Escondido no te encuentra.", 18, Color(0.25, 0.19, 0.13))
 
 ## Un cuaderno de dibujos: lo que sabes hacer, y huecos por llenar.
@@ -378,10 +401,10 @@ func _trampas() -> void:
 			_txt(c, "✓ " + _nombre_pieza(String(k)) if f == "" else "✗ " + f, 17, Color(0.2, 0.32, 0.16) if f == "" else ROJO)
 		var n := int(inv.usados.get(trampa, 0))
 		if n > 0:
-			_txt(c, "Ha caído %d %s. Cada vez se la sabe mejor." % [n, "vez" if n == 1 else "veces"], 16, Color(0.4, 0.3, 0.2))
-		_txt(c, String(q[4]), 17, Color(0.4, 0.3, 0.2))
+			_txt(c, "Ha caído %d %s. Cada vez se la sabe mejor." % [n, "vez" if n == 1 else "veces"], 16, Color(0.27, 0.18, 0.11))
+		_txt(c, String(q[4]), 17, Color(0.27, 0.18, 0.11))
 		return
-	_txt(v, "No se le mata. Se le para, y se aprovecha. Él viene a por ti: el cebo eres tú.", 17, Color(0.4, 0.3, 0.2))
+	_txt(v, "No se le mata. Se le para, y se aprovecha. Él viene a por ti: el cebo eres tú.", 17, Color(0.27, 0.18, 0.11))
 	var g := GridContainer.new()
 	g.columns = 5
 	g.add_theme_constant_override("h_separation", 14)
@@ -418,7 +441,7 @@ func _trampas() -> void:
 			l.add_theme_color_override("font_color", Color(TINTA, 0.35))
 			h.add_child(l)
 	if inv.sabe.size() < GwInventos.ORDEN.size():
-		_txt(v, "Alguien probó más cosas aquí antes que tú. Quedan sus dibujos, y lo que dejaron por el suelo.", 15, Color(0.4, 0.3, 0.2))
+		_txt(v, "Alguien probó más cosas aquí antes que tú. Quedan sus dibujos, y lo que dejaron por el suelo.", 15, Color(0.27, 0.18, 0.11))
 
 ## Las fotos que ha hecho Evan (camara.gd) y las que reveló del carrete de Abel. Una se toca y se ve entera.
 var foto: Texture2D
@@ -443,7 +466,7 @@ func _fotos() -> void:
 	if not juego.historia.tiene("cámara de Abel") and ca.album.is_empty():
 		_txt(v, "Todavía no tengo con qué hacer fotos.", 19)
 		return
-	_txt(v, "Lo que podré enseñar: %d de %d. Sin fotos, nadie me va a creer." % [ca.pruebas(), GwCamara.SUJETOS.size()], 17, Color(0.4, 0.3, 0.2))
+	_txt(v, "Lo que podré enseñar: %d de %d. Sin fotos, nadie me va a creer." % [ca.pruebas(), GwCamara.SUJETOS.size()], 17, Color(0.27, 0.18, 0.11))
 	var l := []
 	for i in range(ca.album.size() - 1, -1, -1):
 		var f: Dictionary = ca.album[i]
@@ -452,7 +475,7 @@ func _fotos() -> void:
 			l.append([t, String(f["que"]) if String(f["que"]) != "" else String(f["sala"]), String(f["que"]) != ""])
 	_rejilla(v, l)
 	if partida.relato.hechos.has("golpe"):
-		_txt(v, "Del carrete de Abel", 17, Color(0.4, 0.3, 0.2))
+		_txt(v, "Del carrete de Abel", 17, Color(0.27, 0.18, 0.11))
 		var a := []
 		for i in 6:
 			a.append([load("res://greywood/fotos/abel_%d.jpg" % (i + 1)), String(GwAbel.TEXTOS[i][0]), false])
@@ -498,7 +521,7 @@ func _ellos() -> void:
 		b.add_theme_constant_override("separation", 6)
 		sc.add_child(b)
 		v.append(b)
-	var pardo := Color(0.4, 0.3, 0.2)
+	var pardo := Color(0.27, 0.18, 0.11)
 	_txt(v[0], "Los cinco", 17, pardo)
 	for x in partida.relato.los_cinco():
 		_txt(v[0], String(x[0]), 19)
@@ -542,16 +565,10 @@ func _pon_mapa() -> void:
 		var alguna := visitadas.keys().any(func(k): return String(k).begins_with(String(p[0]) + "|"))
 		if not alguna and _marca_lv() != String(p[0]):
 			continue
-		var b := _pest(String(p[1]), false, 17)
-		if String(p[0]) == planta:
-			var st := StyleBoxFlat.new()
-			st.bg_color = Color(0.45, 0.33, 0.2)
-			st.set_content_margin_all(8)
-			for e in ["normal", "hover", "pressed", "focus"]:
-				b.add_theme_stylebox_override(e, st)
+		var b := _pest(String(p[1]), String(p[0]) == planta, 19)
 		b.pressed.connect(func(): planta = String(p[0]); mostrar("mapa"))
 		col.add_child(b)
-	_txt(col, "● tú\n— puerta\n▬ cerrada\n◎ adonde ir\n⌂ refugio", 15, Color(0.3, 0.24, 0.17))
+	_txt(col, "● tú\n— puerta\n▬ cerrada\n◎ adonde ir\n⌂ refugio", 15, Color(0.24, 0.17, 0.11))
 	_mapa = Control.new()
 	_mapa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_mapa.offset_left = 165

@@ -49,7 +49,7 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_lbl.offset_top = -92
 	_lbl.offset_bottom = -52
 	_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_lbl.add_theme_font_size_override("font_size", 21)
+	_lbl.add_theme_font_size_override("font_size", 30)
 	_lbl.add_theme_color_override("font_color", GwGesto.TINTA)
 	_lbl.add_theme_constant_override("outline_size", 5)
 	_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
