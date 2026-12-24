@@ -310,6 +310,7 @@ var _t_cita := 0.0
 func vivir(parte := 0) -> void:
 	vive = true
 	_t_descanso = 0.0
+	parte = parte % maxi(1, dia.size())
 	i_dia = parte
 	var c: Array = dia[parte]
 	planta = String(c[0])
@@ -726,7 +727,8 @@ func _physics_process(delta: float) -> void:
 					visto = pj
 					t_sin_ver = 0.0
 					vio_esconderse = true
-				if escondido and pj.distance_to(global_position) < 9.0 and t_sin_ver < 0.6:
+				# si te metes delante de él, te saca; si ya habías doblado la esquina, no sabe dónde (en Fácil y Normal, con menos margen)
+				if escondido and pj.distance_to(global_position) < ([6.5, 7.5, 9.0, 10.0][partida.dif] if partida else 9.0) and t_sin_ver < ([0.12, 0.25, 0.6, 0.8][partida.dif] if partida else 0.6):
 					vio_esconderse = true
 			if escondido and vio_esconderse:
 				# le vio meterse: va al escondite y le saca
@@ -1493,7 +1495,7 @@ func _toca_revisar() -> bool:
 	var clave := "%s|%.0f" % [e["t"], p.x]
 	var n := int(partida.usos.get(clave, 0))
 	partida.usos[clave] = n + 1
-	return _rng.randf() < [0.3, 0.65, 0.95][mini(n, 2)] * float(partida.d()["revisa"])
+	return _rng.randf() < ([0.2, 0.4, 0.6, 0.8][mini(n, 3)] if partida.dif <= 1 else [0.3, 0.65, 0.95][mini(n, 2)]) * float(partida.d()["revisa"])
 
 ## Se planta delante y escucha: si Evan respira, abre. Los que ya conoce de sobra los abre sin más.
 func _revisar_escondite(delta: float, escondido: bool) -> void:
@@ -1531,7 +1533,7 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 	if _t_revisa <= 0.0:
 		var n := int(partida.usos.get("%s|%.0f" % [e["t"], p.x], 0))
 		_t_revisa = 0.0
-		if n >= 4:
+		if n >= (7 if partida.dif <= 1 else 4):
 			_sacar()     # este ya se lo sabe
 		else:
 			ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.6, 0), -2.0, 16.0, 0.9)

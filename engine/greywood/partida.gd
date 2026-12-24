@@ -605,9 +605,12 @@ func _preso_tick(delta: float) -> void:
 
 # ================================================================================================== derrota y finales
 ## La mano de ella. Se acaba: vuelves al último sitio con luz, y algo en la casa ha cambiado, porque se acuerda.
+var _t_tocado := -99.0
 func la_toca() -> void:
-	if fin != "" or preso or explorar or not jugando:
+	# una vez es una vez: mientras dura, y hasta un rato después de volver, no puede tocarte otra
+	if fin != "" or preso or explorar or not jugando or matando or absf(tiempo - _t_tocado) < 12.0:
 		return
+	_t_tocado = tiempo
 	_cuesta()
 	muertes_ella += 1
 	if prueba:

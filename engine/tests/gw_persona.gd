@@ -219,7 +219,8 @@ func _huye() -> void:
 			# le está viendo: aquí no; sigue hasta otro
 			_malos[mejor["t"] + str(mejor["pos"])] = true
 			return
-		_malos = {}
+		if _malos.size() > 5:
+			_malos = {}
 		if ok or pl.global_position.distance_to(mejor["pos"]) < 1.7:
 			gw.historia.esconderse(mejor)
 			_m("escondites", 1)
@@ -236,6 +237,8 @@ func _huye() -> void:
 			Input.action_release("aliento")
 			if not gw.historia.escondido.is_empty():
 				gw.historia.salir()
+			else:
+				_malos[mejor["t"] + str(mejor["pos"])] = true      # de este le han sacado: a otro
 			return
 	# sin escondite: a correr lejos
 	pl.run_override = true
