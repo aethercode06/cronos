@@ -64,15 +64,17 @@ var gesticula := false               # los brazos van en la cámara del gesto
 var _ge := {}
 
 ## La vista de un gesto (GwGesto, GwCorte) es otra cámara: los brazos se van con ella, con la derecha en esa postura. `lleva`: lo que tiene en la mano.
-func al_gesto(cam: Camera3D, postura: String, lleva := "") -> void:
+func al_gesto(cam: Camera3D, postura: String, lleva := "", dos := false) -> void:
 	if ev == null or not ev.datos.animaciones.has(postura):
 		return
 	suelta()
 	_acerca = {}
 	gesticula = true
-	_ge = {"p": postura, "t": 0.0, "lleva": lleva}
+	_ge = {"p": postura, "t": 0.0, "lleva": lleva, "dos": dos}
 	_muda(cam)
 	ev.sosten["Right"] = postura
+	if dos:
+		ev.sosten["Left"] = postura
 
 func _muda(cam: Camera3D) -> void:
 	ev.reparent(cam, false)
@@ -80,11 +82,13 @@ func _muda(cam: Camera3D) -> void:
 		(l as Node3D).reparent(cam, false)
 
 ## Cada fotograma del gesto: el punto del mundo donde está la mano.
-func gesto_en(p: Vector3, delta: float) -> void:
+func gesto_en(p: Vector3, delta: float, izq := Vector3.INF) -> void:
 	if not gesticula:
 		return
 	_ge["t"] = float(_ge["t"]) + delta
 	ev.a_punto("Right", p, smoothstep(0.12, 0.55, float(_ge["t"])))
+	if izq != Vector3.INF:
+		ev.a_punto("Left", izq, smoothstep(0.12, 0.55, float(_ge["t"])))
 	if _ge["lleva"] != "" and ev._que.get("Right", "") != _ge["lleva"] and float(_ge["t"]) > 0.05:
 		ev._lleva("Right", _ge["lleva"])
 
@@ -92,8 +96,11 @@ func fin_gesto() -> void:
 	if not gesticula:
 		return
 	gesticula = false
+	if _ge.get("dos", false):
+		ev.sosten.erase("Left")
+		ev.postura = "suelta"
 	_ge = {}
-	ev.ajuste.fija.erase("Right")
+	ev.ajuste.fija.clear()
 	ev.sosten.erase("Right")
 	ev._lleva("Right", "")
 	_muda(juego.player.camera)
@@ -416,7 +423,7 @@ func tick(delta: float) -> void:
 	_acerca_tick(delta, pl)
 	_cerilla_tick(delta)
 	ev.exposicion = juego.env.tonemap_exposure if juego.env else 1.35
-	ev.guardada = not juego.flash.visible
+	ev.guardada = not juego.flash.visible and not gesticula
 	ev.tick(delta, pl)
 	var q := 1.0 if ev._que.get("Left", "") == "linterna" else 0.0
 	linterna = move_toward(linterna, q, delta * 7.0)

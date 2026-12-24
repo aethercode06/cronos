@@ -4,7 +4,7 @@ class_name GwRelato
 ## Evan despierta en un armario con un papel de su hermana en la mano. Los otros cuatro ya están muertos y él no lo sabe.
 ## Motivo de todo: encontrar a mi hermana y salir vivos de aquí.
 ##   1 EL ARMARIO  papel de Inés, linterna, radio, la puerta encadenada
-##   2 TOMÁS       la llave del cinto de Damian, el cuarto de tortura, la segueta, los tres eslabones
+##   2 TOMÁS       la llave del cinto de Damian, el cuarto de tortura, la cizalla, los tres eslabones
 ## Cada fase tiene su frase, su porqué y dos pistas (PASOS). Lo que se toca sale de `puntos()`; lo que se hace con el dedo
 ## en la cadena, de corte.gd; los retratos que miran, de ojos.gd. Damian y la madre están siempre en la casa (`vivir`).
 ## Con `activa`, la historia de antes no existe: ni sus objetos, ni sus notas, ni sus sistemas.
@@ -31,15 +31,15 @@ const PASOS := {
 	F.MESA: ["Inés no ha vuelto. Encuéntrala", "Dijo que volvía. No ha vuelto.", "«Lo último que recuerdo es la mesa. Mi mochila tiene que seguir allí, con la linterna».", "«El comedor: la puerta del este del vestíbulo, y luego a la derecha. Quedan velas encendidas».", "0", "Comedor"],
 	F.RADIO: ["Coge tu mochila", "La linterna y la radio están dentro.", "«Estaba al lado de mi silla».", "«Al otro lado de la mesa, junto al ventanal».", "0", "Comedor"],
 	F.PUERTA: ["Inés está cerca: su radio suena. Mira si la puerta principal se abre", "Cuando la encuentre, tenemos que poder salir de aquí.", "«La puerta por la que entramos. En el vestíbulo».", "«Al sur del vestíbulo, la puerta doble».", "0", "Vestíbulo y escalera principal"],
-	F.LLAVE: ["Quítale al hombre la llave de su taller", "Tomás estaba cortando la cadena. La segueta se la ha llevado ese hombre, arrastrándola con algo más.", "«La puerta del taller está en el sótano. Las llaves las lleva colgadas del cinto».", "«Siempre hace lo mismo: el taller, la cocina, el comedor, el pasillo de arriba. Cuando se pare a cortar en la cocina, me acerco por detrás, agachado».", "0", "Cocina"],
-	F.TALLER: ["Entra en el taller y busca la segueta", "Sin ella no hay forma de abrir la puerta.", "«En el sótano, al final del pasillo, a la derecha».", "«Cuando él esté arriba. La mesa del fondo».", "-1", "Taller de Damian"],
-	F.CORTAR: ["Corta la cadena de la puerta principal", "Tres eslabones. Despacio: cada pasada se oye.", "«Si voy despacio, no suena. Y si él está en el sótano, puedo ir más deprisa».", "«Con aceite en la hoja casi no se oiría. En la cocina hay».", "0", "Vestíbulo y escalera principal"],
-	F.ROTA: ["La hoja se ha partido. Hace falta otra", "Queda un eslabón. Uno solo.", "«Alguien más salió de aquí. Hay una ventana abierta, y entra el agua».", "«La ventana del lavadero. Hay una cinta roja atada fuera».", "0", "Lavadero"],
+	F.LLAVE: ["Quítale al hombre la llave de su taller", "Tomás estaba cortando la cadena. La cizalla se la ha llevado ese hombre, arrastrándola con algo más.", "«La puerta del taller está en el sótano. Las llaves las lleva colgadas del cinto».", "«Siempre hace lo mismo: el taller, la cocina, el comedor, el pasillo de arriba. Cuando se pare a cortar en la cocina, me acerco por detrás, agachado».", "0", "Cocina"],
+	F.TALLER: ["Entra en el taller y busca la cizalla", "Sin ella no hay forma de abrir la puerta.", "«En el sótano, al final del pasillo, a la derecha».", "«Cuando él esté arriba. La mesa del fondo».", "-1", "Taller de Damian"],
+	F.CORTAR: ["Corta la cadena de la puerta principal", "Tres eslabones. Cada uno, al romperse, se oye en toda la planta.", "«Cuando él esté lejos. O cuando truene: un trueno lo tapa todo».", "«Con aceite cuesta menos y suena menos. En la cocina hay».", "0", "Vestíbulo y escalera principal"],
+	F.ROTA: ["A la cizalla se le ha partido el perno. Hace falta otro", "Queda un eslabón. Uno solo.", "«Alguien más salió de aquí. Hay una ventana abierta, y entra el agua».", "«La ventana del lavadero. Hay una cinta roja atada fuera».", "0", "Lavadero"],
 	F.BOSQUE: ["Sigue las cintas rojas", "Nora ata cintas para no perderse. Salió a pedir ayuda: está al final.", "«Están en los troncos, a la altura de los ojos. Su nudo es una lazada con dos puntas».", "«Hay un puesto de caza, al norte. Desde arriba tiene que verse el camino».", "ext", "El bosque"],
-	F.VUELTA: ["Vuelve a la casa con la hoja nueva", "Un eslabón. Corto, busco a Inés y nos vamos.", "«Por donde salí: la ventana del lavadero».", "«Al oeste, las cintas del revés».", "ext", "El bosque"],
+	F.VUELTA: ["Vuelve a la casa con el perno", "Un eslabón. Corto, busco a Inés y nos vamos.", "«Por donde salí: la ventana del lavadero».", "«Al oeste, las cintas del revés».", "ext", "El bosque"],
 	F.POZO: ["Entra por el pozo", "Han clavado la ventana. En el mapa de Nora hay un pozo, y una flecha que va a la casa.", "«Está al oeste de la casa, entre los árboles; ella dejó cintas. Hace falta una cuerda».", "«Cuerda: el lazo del camino, o la cabaña del otro lado del barranco, donde vi la luz».", "ext", "El bosque"],
 	F.AGUA: ["Encuentra el paso hacia la casa", "El agua viene de algún sitio. Y el aire también.", "«Por la galería, siempre hacia donde sube».", "«Las salas de piedra, la escalera antigua, y arriba un mueble que se mueve».", "-2", "Cámara de las ofrendas"],
-	F.CASA: ["Corta el último eslabón", "La hoja de Nora. Uno solo.", "«La puerta principal».", "«En el vestíbulo, al sur».", "0", "Vestíbulo y escalera principal"],
+	F.CASA: ["Corta el último eslabón", "El perno de Nora entra en la cizalla. Uno solo.", "«La puerta principal».", "«En el vestíbulo, al sur».", "0", "Vestíbulo y escalera principal"],
 	F.FLASH: ["Sube a buscar a Abel", "Un flash, en lo alto de la casa. Si Abel está despierto, sabe dónde está Inés. El eslabón puede esperar.", "«Venía de arriba del todo. Alguien está bajando: primero, que pase».", "«La torre. Se entra por la buhardilla, en la tercera planta».", "2", "Buhardilla"],
 	F.CAJA: ["Abre la caja fuerte del despacho", "La torre está cerrada, y dentro no contesta nadie. La otra llave está en la caja.", "«El despacho está en la planta baja, entre el salón y la biblioteca. Cerrado: tengo las horquillas de Nora».", "«Mover la horquilla despacio, y donde más tiemble, aguantar».", "0", "Oficina del padre"],
 	F.CUNA: ["Lee la fecha de la cuna, en el cuarto de la madre", "«Día, mes y año del niño». Sin eso la caja no se abre.", "«La segunda planta, la puerta del oeste. Es de donde salen los pasos: hay alguien dentro».", "«Agachado, a oscuras y por detrás de ella. La cuna está al fondo».", "1", "Habitación de los padres"],
@@ -75,7 +75,7 @@ var activa := false
 var fase: int = F.NO
 var t := 0.0
 var comido := 0              # veces que ha comido de la olla
-var aceite := 0              # la hoja de la sierra, aceitada
+var aceite := 0              # la cizalla, aceitada
 var bateria := 70.0          # la linterna
 var tiene_radio := false
 var hechos := {}             # lo que ya ha pasado o se ha mirado
@@ -186,7 +186,10 @@ func _poner_cosas() -> void:
 		olla.name = "OllaCena"
 	_mochila = _pon("greywood/objetos/o_mochila", MOCHILA, 2.4)
 	_pon("zarek/objetos/s_telefono", TELEFONO + Vector3(0, 0.0, 0), -PI / 2)
-	_segueta = _pon("greywood/hogar/segueta", MESA_SEG, 0.7, Vector3(PI / 2, 0, 0))
+	_segueta = _pon("greywood/objetos/cizalla", MESA_SEG + Vector3(0, 0.03, 0), 0.7)
+	if _segueta:                     # cerrada, sobre la mesa
+		for q in [["mango_a", 0.6], ["mango_b", -0.6], ["boca_a", 0.03], ["boca_b", -0.03]]:
+			(_segueta.find_child(q[0], true, false) as Node3D).rotation.y = q[1]
 	_poner_tomas()
 	_poner_nora()
 	_gasolina = _pon("zarek/objetos/s_gasolina", GASOLINA, 0.4)
@@ -274,7 +277,7 @@ static func donde(f: Variant) -> String:
 ## Lo ya hecho, para la página de la misión.
 func hecho_ya() -> Array:
 	var r := []
-	for x in [["mesa", "Mi linterna y mi radio"], ["tomas", "He encontrado a Tomás"], ["rota", "Dos eslabones, y medio"], ["nora", "He encontrado a Nora"], ["hoja", "Tengo la hoja que llevaba"], ["abel", "He encontrado a Abel"], ["golpe", "He visto sus fotos: Inés bajó al sótano"], ["es_el", "La radio la tenía él"], ["verdad", "Sé lo que había en la olla"], ["apartada", "He encontrado a mi hermana"]]:
+	for x in [["mesa", "Mi linterna y mi radio"], ["tomas", "He encontrado a Tomás"], ["rota", "Dos eslabones, y la cizalla rota"], ["nora", "He encontrado a Nora"], ["hoja", "Tengo el perno que llevaba"], ["abel", "He encontrado a Abel"], ["golpe", "He visto sus fotos: Inés bajó al sótano"], ["es_el", "La radio la tenía él"], ["verdad", "Sé lo que había en la olla"], ["apartada", "He encontrado a mi hermana"]]:
 		if hechos.has(x[0]):
 			r.append(x[1])
 	return r
@@ -601,6 +604,9 @@ func eslabon_cortado(n: int) -> void:
 		return
 	juego.aviso(["", "Uno. Quedan dos.", "Dos. Queda uno. ¡Uno solo!"][mini(n, 2)])
 	var dm: GwDamian = juego.damian
+	if n == 1 and corte.tapado:          # el trueno ha tapado el ruido: esta vez no viene
+		partida.guardar()
+		return
 	if dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE]:
 		get_tree().create_timer(2.5, false).timeout.connect(func():
 			if n == 2:
@@ -613,7 +619,7 @@ func eslabon_cortado(n: int) -> void:
 
 func hoja_rota() -> void:
 	hechos["rota"] = true
-	juego.aviso("¡No! La hoja se ha partido.")
+	juego.aviso("¡No! Se le ha partido el perno. No cierra.")
 	get_tree().create_timer(5.0, false).timeout.connect(func(): juego.aviso("Un eslabón. Y entra aire frío de algún sitio. Alguien se ha dejado una ventana abierta."))
 	juego.damian.llamar(GwRelato.CADENA + Vector3(0, -1.1, -1.4))
 	_a(F.ROTA)
@@ -648,11 +654,11 @@ func puntos() -> Array:
 	if fase == F.PUERTA:
 		r.append(_pt("cadena", CADENA, "MIRAR LA CADENA", 2.5, 0.3))
 	elif fase in [F.CORTAR] and aceite == 0 and int(partida.inventos.llevo["aceite"]) > 0:
-		r.append(_pt("aceitar", CADENA, "ACEITAR LA HOJA", 2.3, 0.2))
+		r.append(_pt("aceitar", CADENA, "ACEITAR LA CIZALLA", 2.3, 0.2))
 	elif fase in [F.CORTAR]:
 		r.append(_pt("cortar", CADENA, "CORTAR LA CADENA", 2.3, 0.25))
 	if fase == F.TALLER and _segueta and _segueta.visible:
-		r.append(_pt("segueta", MESA_SEG, "COGER LA SEGUETA", 2.1, 0.3))
+		r.append(_pt("segueta", MESA_SEG, "COGER LA CIZALLA", 2.1, 0.3))
 	if not hechos.has("gas_tomas") and _gasolina and _gasolina.visible and fase >= F.PUERTA:
 		r.append(_pt("gasolina", GASOLINA + Vector3(0, 0.2, 0), "COGER LA GASOLINA", 2.0, 0.6))
 	r += _puntos_nora()
@@ -723,7 +729,7 @@ func usar(o: Dictionary) -> void:
 			partida.guardar()
 		"cadena":
 			juego.aviso("Una cadena nueva, por dentro. Alguien la estaba cortando: van tres eslabones marcados. Tomás. Sus herramientas siguen aquí.")
-			get_tree().create_timer(5.5, false).timeout.connect(func(): juego.aviso("Falta la segueta. Y hay sangre. Se han llevado algo a rastras hacia el sótano."))
+			get_tree().create_timer(5.5, false).timeout.connect(func(): juego.aviso("Falta la cizalla. Y hay sangre. Se han llevado algo a rastras hacia el sótano."))
 			_a(F.LLAVE)
 		"cortar":
 			corte.abrir()
@@ -731,7 +737,7 @@ func usar(o: Dictionary) -> void:
 			partida.inventos.llevo["aceite"] -= 1
 			aceite = 1
 			ZarekSonido.en(juego, "goteo", CADENA, -8.0, 6.0)
-			juego.aviso("Aceite en la hoja. Ahora casi no se oye.")
+			juego.aviso("Aceite en el eje. Ahora cierra mejor, y sonará menos.")
 		"segueta":
 			if juego.evan:
 				juego.evan.mano.coger(_segueta)
@@ -827,7 +833,7 @@ func roba() -> bool:
 	_a(F.TALLER)
 	return true
 
-## Con la segueta en la mano, él baja a su taller: se le oye en la escalera.
+## Con la cizalla en la mano, él baja a su taller: se le oye en la escalera.
 func _vuelve_damian() -> void:
 	var dm: GwDamian = juego.damian
 	if dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE] and dm.planta != "-1":
@@ -937,7 +943,7 @@ func _tomas_tick(delta: float, p: Vector3) -> void:
 		hechos["tomas"] = true
 		juego.aviso("Tomás. No. No, no, no…")
 		get_tree().create_timer(2.6, false).timeout.connect(func(): juego.aviso("Le falta una pierna. Se la ha… cortado."))
-		get_tree().create_timer(5.0, false).timeout.connect(func(): juego.aviso("La segueta está ahí, en la mesa, detrás de él."))
+		get_tree().create_timer(5.0, false).timeout.connect(func(): juego.aviso("La cizalla está ahí, en la mesa, detrás de él."))
 
 
 # ================================================================================================== Nora
@@ -1146,7 +1152,7 @@ func _abre_mochila_nora() -> void:
 	hechos["hoja"] = true
 	corte.hoja_nueva()
 	_moch_n.visible = false
-	juego.aviso("Una hoja de sierra, la de repuesto de Tomás. Y dos horquillas: con eso se abren cerraduras.")
+	juego.aviso("El perno grande de su tienda de campaña. Es del mismo grueso que el de la cizalla. Y dos horquillas: con eso se abren cerraduras.")
 	get_tree().create_timer(4.6, false).timeout.connect(func():
 		juego.aviso("Me llevo su mochila. Perdóname, Nora.")
 		partida.consejo("mochila", "Con la mochila de Nora caben más cosas."))

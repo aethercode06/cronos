@@ -263,21 +263,22 @@ func _parte2() -> void:
 	mira(GwRelato.GANCHO + Vector3(0, 1.4, 0))
 	dice(await espera(func(): return re.hechos.has("tomas"), 6.0), "encuentra a Tomás")
 	await foto("tomas")
-	dice(await usa("segueta", Vector3(8.4, -2.55, -1.3)), "coge la segueta")
+	dice(await usa("segueta", Vector3(8.4, -2.55, -1.3)), "coge la cizalla")
 	for k in 3:
 		pl.global_position = Vector3(-0.5, 0.85, 7.6)
 		pa._inv = 1.0
 		dice(await usa("cortar", Vector3(-0.5, 0.85, 7.6)), "se pone a cortar (%d)" % (k + 1))
 		var t := 0.0
 		while re.corte.abierto and t < 80.0:
-			re.corte.mover(sin(t * 4.2) * 0.03)
+			re.corte._apoya = true
+			re.corte.mover(0.011 if fmod(t, 0.6) < 0.4 else 0.0)
 			await get_tree().process_frame
 			t += 1.0 / 60.0
-			if absf(t - 3.0) < 0.01:
+			if absf(t - 2.0) < 0.01:
 				await foto("corte")
-		dice(re.corte.i == mini(k + 1, 2) and t > 6.0, "eslabón %d en %.0f s" % [k + 1, t])
+		dice(re.corte.i == mini(k + 1, 2) and t > 1.5, "eslabón %d en %.0f s" % [k + 1, t])
 		await espera(func(): return false, 3.0)
-	dice(re.fase == GwRelato.F.ROTA, "la hoja se parte")
+	dice(re.fase == GwRelato.F.ROTA, "el perno se parte")
 	await foto("rota")
 
 
@@ -651,7 +652,8 @@ func _parte6() -> void:
 	dice(await usa("cortar", Vector3(-0.5, 0.85, 7.3)), "a por el último eslabón")
 	var t := 0.0
 	while re.corte.abierto and t < 60.0:
-		re.corte.mover(sin(t * 5.0) * 0.03)
+		re.corte._apoya = true
+		re.corte.mover(0.011 if fmod(t, 0.6) < 0.4 else 0.0)
 		await get_tree().process_frame
 		t += 1.0 / 60.0
 	dice(re.fase == GwRelato.F.DECIDE and gw.puertas.por_id(GwRelato.PUERTA)["abierta"], "la puerta se abre (%.0f s)" % t)

@@ -177,7 +177,7 @@ func puntos() -> Array:
 	match re.fase:
 		F.ESLABON:
 			if int(partida.inventos.llevo["aceite"]) > 0 and re.aceite == 0:
-				r.append(re._pt("aceitar", GwRelato.CADENA, "ACEITAR LA HOJA", 2.3, 0.2))
+				r.append(re._pt("aceitar", GwRelato.CADENA, "ACEITAR LA CIZALLA", 2.3, 0.2))
 			else:
 				r.append(re._pt("cortar", GwRelato.CADENA, "CORTAR LA CADENA", 2.3, 0.25))
 		F.INES_S:

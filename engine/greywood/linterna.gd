@@ -76,6 +76,23 @@ func deja() -> void:
 	_suelta_mano()
 	partida.consejo("linterna_cebo", "Si Damian ve la luz, irá a mirar. Aprovecha para pasar por otro lado, y vuelve a por ella.")
 
+## Dejarla en un sitio, mirando a algo (la cizalla pide las dos manos), y volver a cogerla al acabar.
+func posa(p: Vector3, mira_a: Vector3) -> void:
+	if en_suelo():
+		return
+	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.6, 0), p - Vector3(0, 0.8, 0), 1, [juego.player.get_rid()]))
+	if not r.is_empty():
+		p = (r["position"] as Vector3) + Vector3(0, 0.10, 0)
+	_crea(p, Basis.looking_at((mira_a - p).normalized(), Vector3.UP), Vector3.ZERO, true)
+	cuerpo.freeze = true
+	_suelta_mano()
+	_vista = true             # con Evan al lado, no es un cebo
+
+func recoge() -> void:
+	quita()
+	partida.sin_linterna = false
+	juego.flash.visible = true
+
 func _libre(p: Vector3) -> Vector3:
 	var o: Vector3 = juego.player.camera.global_position
 	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, p, 1, [juego.player.get_rid()]))

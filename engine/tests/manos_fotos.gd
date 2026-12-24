@@ -18,7 +18,8 @@ func _saca(n: String, fs: Array) -> void:
 			if re.gesto.abierto:
 				_mueve_gesto(k / 60.0)
 			elif re.corte.abierto:
-				re.corte.mover(0.011 * (1.0 if (k / 14) % 2 == 0 else -1.0))
+				re.corte._apoya = true
+				re.corte.mover(0.011 if k % 40 < 26 else 0.0)
 			await get_tree().process_frame
 			k += 1
 		await foto("%s_%d" % [n, f])
@@ -32,10 +33,10 @@ func _parte1() -> void:
 		carga(GwRelato.F.CORTAR)
 		re.corte.i = 2
 		re.corte.nueva = true
-		re.corte.hecho = [1.0, 1.0, 0.1]
+		re.corte.hecho = [1.0, 1.0, 0.0]
 		await _pon2(Vector3(-0.5, 0.85, 7.6), GwRelato.CADENA)
 		re.corte.abrir()
-		await _saca("corte", [60, 70, 78])
+		await _saca("corte", [44, 90, 150])
 		re.corte.cerrar()
 	carga(GwRelato.F.CASA, {"nora": true, "hoja": true})
 	pa._negro.color.a = 0.0

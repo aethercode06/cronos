@@ -376,7 +376,7 @@ var _carga_archivo: Label
 var _precarga: Array = []    # lo cargado en hilos se guarda aquí hasta que la escena lo usa
 const FRASES := ["Hay un hombre en la casa. No hagas ruido.", "Correr se oye. Agacharse, casi no.", "Si te pierde de vista, escóndete y aguanta la respiración.",
 	"Las cintas rojas las ató Nora. El otro nudo, no.", "Los retratos miran. Se pueden volver contra la pared.", "Cuando la casa se calla, busca una luz.",
-	"Ella no entra donde hay una lámpara encendida.", "Tres toques. Silencio. Tres toques.", "Despacio, la sierra no suena.", "Lo que se deja preparado, sigue preparado."]
+	"Ella no entra donde hay una lámpara encendida.", "Tres toques. Silencio. Tres toques.", "Un trueno lo tapa todo.", "Lo que se deja preparado, sigue preparado."]
 
 func _pantalla_carga() -> void:
 	_carga = CanvasLayer.new()
@@ -1803,6 +1803,8 @@ func _miedo_tick(delta: float) -> void:
 	_t_rayo -= delta
 	if _t_rayo <= 0.0:
 		_t_rayo = randf_range(14.0, 34.0)
+		if partida and partida.relato and partida.relato.corte.abierto:      # con la cizalla en la cadena se puede esperar al trueno
+			_t_rayo = randf_range(9.0, 15.0)
 		_rayo = 0.45
 		var cerca := randf() < 0.3
 		get_tree().create_timer(randf_range(0.35, 0.8) if cerca else randf_range(0.8, 2.6)).timeout.connect(func():

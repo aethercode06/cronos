@@ -1,6 +1,6 @@
 extends Node3D
 class_name GwAbel
-## PARTE CUATRO, ABEL. Al volver con la hoja nueva, un flash salta en lo alto de la casa: Abel, y Abel sabe dónde está
+## PARTE CUATRO, ABEL. Al volver con el perno, un flash salta en lo alto de la casa: Abel, y Abel sabe dónde está
 ## Inés. La torre está cerrada; su otra llave, en la caja fuerte del despacho; la combinación, en la cuna del cuarto de
 ## la madre, con ella dentro. Abel está muerto en un rincón: quien disparaba era Damian, que juega con la cámara. Con la
 ## corriente de la torre (fusibles) se revela el carrete, y las fotos cuentan la noche entera. La última la hizo él.

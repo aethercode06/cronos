@@ -196,6 +196,12 @@ def todas(e, AG):
     m_palma = vive('m_palma', dcha((.07, -.10, -.42), (-.16, .22, -.96), (-.12, .96, .22), (-.24, .48, -.84)), pal_x, 79)                                  # la palma hacia abajo: tapar, sujetar, frotar
     m_pinza = vive('m_pinza', con('llave', (.06, -.10, -.48), (-.12, .10, -1.), f=(.24, .62, -.75), dorso=(-.95, .3, .1), tope=58), AG['llave'].x, 83)        # dos dedos: la horquilla en la cerradura, una rueda pequeña
     m_sierra = vive('m_sierra', con('soga', (.07, -.10, -.46), (.02, .82, .57), f=(.78, .22, -.58), dorso=(-.55, .25, -.80), tope=58), AG['puño'].x*.85+AG['soga'].x*.15, 87)      # el mango de pistola de la segueta
+    def m_ciz():      # los dos puños en los mangos de la cizalla, que vienen hacia él y un poco hacia abajo
+        n = 90; L = e.reposo(n); xs = AG['puño'].x*.8+AG['soga'].x*.2
+        for j, (l, s_) in enumerate((('Left', -1.), ('Right', 1.))):
+            q = [onda(n, [(1, .6), (2, .4), (5, .2), (9, .12)], 91+7*j+k) for k in range(6)]; b = con('soga', (.12*s_, -.12, -.46), (-.22*s_, .55, -.80), lado=l, f=(.80, .55, -.20), dorso=(-.40, .60, .70), tope=58)
+            mueve(e, L, l, b, n, d=(.0008*q[0], .0010*q[1], .0006*q[2]), g=(.4*q[3], .3*q[4], .3*q[5]), muñeca=(.5*q[4], .4*q[5], .5*q[3])); e.dedos(L, l, np.tile(xs, (n, 1)))
+        return L, [], dict(lazo=1, manos=['Left', 'Right'])
     # ================================================================= vendarse, comer, beber y lanzar
     def manoz(l, p, y, z, f):      # muñeca en p, dedos hacia y, dorso hacia z, antebrazo hacia f (todo en la cámara, para la derecha; la izquierda, su espejo)
         m = V([1. if l == 'Right' else -1., 1, 1]); w = e.ojo(V(p)*m); Rm = e.mira(l, V(y)*m, V(z)*m); return np.eye(3), w, Rm, w, N(e.dir(V(f)*m))
@@ -226,7 +232,7 @@ def todas(e, AG):
         a = manoz('Right', (.215, .000, -.30), (-.10, .80, .55), (.30, -.45, .84), (.05, .92, -.38)); b = manoz('Right', (.095, .015, -.50), (-.12, .62, -.78), (.12, .76, .62), (-.22, .50, -.84)); c = manoz('Right', (.030, -.115, -.50), (-.35, -.55, -.76), (.10, .82, -.56), (-.32, .26, -.91))
         camino(e, L, 'Right', [(0, FU, x), (.18, corre_(a, (.01, -.09, -.06)), x), (.32, a, x), (.46, b, x), (.52, corre_(b, (-.015, -.015, -.03)), xb), (.68, c, xb), (1.15, FU, fl), (1.2, FU, fl)], n)
         return L, [], dict(manos=['Right'], eventos=[[.46, '', 'sale']])
-    T_ = dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta, m_puno=m_puno, m_tira=m_tira, m_palma=m_palma, m_pinza=m_pinza, m_sierra=m_sierra, venda=venda, come=come, bebe=bebe, lanza=lanza)
+    T_ = dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta, m_puno=m_puno, m_tira=m_tira, m_palma=m_palma, m_pinza=m_pinza, m_sierra=m_sierra, m_ciz=m_ciz, venda=venda, come=come, bebe=bebe, lanza=lanza)
     def con_nombre(k, f):
         def g():
             AHORA[0] = k; q = f(); AHORA[0] = None; return q

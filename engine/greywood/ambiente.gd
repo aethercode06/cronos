@@ -411,7 +411,13 @@ func movil(nombre: String, camino: Callable, dur: float, db: float, bus: String,
 
 ## Un trueno que llega desde un lado del cielo y rueda hacia el otro: dos copias, la segunda desde otra dirección
 ## y un poco después (fuera suena abierto; dentro, apagado por los muros como todo lo de fuera).
+var _t_truena := -9.0
+## ¿Está sonando un trueno de los fuertes? Tapa casi cualquier ruido (el ¡CLAC! de la cizalla).
+func truena() -> bool:
+	return Time.get_ticks_msec() / 1000.0 - _t_truena < 3.2
 func trueno(nombre: String, db: float) -> void:
+	if db > -10.0:
+		_t_truena = Time.get_ticks_msec() / 1000.0
 	if not ZarekSonido.hay(nombre) or juego.player == null:
 		return
 	var p: Vector3 = juego.player.camera.global_position

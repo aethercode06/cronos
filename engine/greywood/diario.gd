@@ -293,7 +293,7 @@ func _notas() -> void:
 
 ## Para qué sirve cada cosa (todas, para dos cosas al menos).
 const USOS := {
-	"aceite": "Resbala en una escalera; en la hoja de la sierra, no suena.",
+	"aceite": "Resbala en una escalera; en la cizalla, cuesta menos y suena menos.",
 	"cuerda": "Para bajar, para atar, para tirar un armario.",
 	"clavos": "En una puerta abierta, para que cojee. O para tapar una ventana.",
 	"alcohol": "Arde. Y limpia una herida.",

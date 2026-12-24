@@ -1,33 +1,35 @@
 extends Node3D
 class_name GwCorte
-## Cortar la cadena de la puerta principal con el dedo. La vista se acerca al eslabón y la segueta va y viene con el
-## dedo (o con el ratón). Lo que se corta depende de cuánto se mueve; el ruido, de lo deprisa que va. Con aceite en la
-## hoja suena la mitad. El juego no se para: si Damian viene, hay que soltarla y esconderse.
-## El control está aparte (`mover`): dedo, ratón o palanca dan lo mismo, metros de sierra.
+## Cortar la cadena de la puerta principal con la cizalla. Evan deja la linterna en el suelo, mirando a la cadena, y coge los mangos con las
+## dos manos. El dedo los cierra (arrastrar hacia abajo): cuesta, hay que apretar varias veces y no soltar, y el eslabón cede de golpe.
+## Apretar casi no suena; el ¡CLAC! se oye en toda la planta, salvo si lo tapa un trueno. Con aceite cuesta y suena menos.
+## El control está aparte (`mover`): dedo, ratón o palanca dan lo mismo, alturas de pantalla.
 
-const LARGO := 13.0            # metros de sierra por eslabón
-const MANGO := Vector3(-0.186, -0.040, 0.0)      # el puño de la segueta
-const TRAMO := 0.23            # cuánto da de sí la hoja, de punta a punta
+const ESFUERZO := 2.3          # alturas de pantalla que hay que apretar por eslabón
+const TOPE := 0.42             # hasta aquí se cierra sin esfuerzo: la boca llega al hierro
+const ABIERTA := 0.20          # rad que ya están cerrados los mangos al empezar (la abertura de los brazos de Evan)
+const CIERRA := 0.47           # rad que cierran hasta que muerde
 var juego: Node3D
 var partida: GwPartida
 var relato: GwRelato
 var abierto := false
 var hecho := [0.0, 0.0, 0.0]
 var i := 0
-var _x := 0.0                 # dónde va la hoja
-var _pide := 0.0              # lo que ha pedido el dedo y falta por mover
+var _va := 0.0                # 0..TOPE: cerrar hasta el eslabón
+var _fuerza := 0.0            # 0..1: lo que falta para que ceda
+var _pide := 0.0              # lo que ha pedido el dedo
+var _apoya := false
 var _v := 0.0
-var _t_oye := 0.0
 var _t_snd := 0.0
-var _dir := 1.0
 var _eslabones: Array = []
-var _polvo: CPUParticles3D
-var _sierra: Node3D
+var _ciz: Node3D
+var _partes := {}
 var _de: Transform3D
 var _cam: Camera3D
 var _t := 0.0
-var _hueco: Array = []        # la raja de cada eslabón
-var _ayuda := 0.0
+var _clac := -1.0             # segundos desde que cedió
+var _salto := 0.0
+var _puso_luz := false
 
 func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 	juego = j
@@ -102,7 +104,11 @@ func abrir() -> void:
 	abierto = true
 	_t = 0.0
 	_pide = 0.0
-	_ayuda = 0.0
+	_va = 0.0
+	_fuerza = minf(0.35, float(hecho[i]))
+	_clac = -1.0
+	_salto = 0.0
+	_apoya = false
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = true
 	pl.velocity = Vector3.ZERO
@@ -116,14 +122,24 @@ func abrir() -> void:
 	_de = pl.camera.global_transform
 	_cam.global_transform = _de
 	_cam.current = true
-	if _sierra == null:
-		_sierra = relato._pon("greywood/hogar/segueta", _eslabones[i].global_position, 0.0)
-		_polvo = _chispas()
-		_sierra.add_child(_polvo)
-	_sierra.visible = true
+	if _ciz == null:
+		_ciz = relato._pon("greywood/objetos/cizalla", _eslabones[i].global_position, 0.0)
+		for n in ["mango_a", "mango_b", "boca_a", "boca_b"]:
+			_partes[n] = _ciz.find_child(n, true, false)
+		for g: GeometryInstance3D in _ciz.find_children("*", "GeometryInstance3D", true, false):
+			g.ignore_occlusion_culling = true
+			g.lod_bias = 16.0
+	_ciz.visible = true
+	# las dos manos hacen falta: la linterna, al suelo, alumbrando la cadena
+	_puso_luz = false
+	if partida.linterna and not partida.sin_linterna and juego.flash.visible:
+		var c: Vector3 = _eslabones[i].global_position
+		partida.linterna.posa(Vector3(c.x - 0.34, GwRelato.CADENA.y - 1.12, c.z - 0.92), c)
+		_puso_luz = true
 	if juego.evan and juego.evan.mano:
-		juego.evan.mano.al_gesto(_cam, "m_sierra")
+		juego.evan.mano.al_gesto(_cam, "m_ciz", "", true)
 	GwGesto.suelta_mando(juego)
+	partida.consejo("cizalla", "Arrastra hacia abajo para cerrar los mangos, y no sueltes. Cuando el eslabón ceda se oirá en toda la planta… menos si truena.")
 
 func cerrar() -> void:
 	if not abierto:
@@ -137,102 +153,149 @@ func cerrar() -> void:
 	if _cam:
 		_cam.queue_free()
 		_cam = null
-	_sierra.visible = false
+	_ciz.visible = false
+	if _puso_luz and partida.linterna.en_suelo() and not partida.preso:
+		partida.linterna.recoge()
+	_puso_luz = false
 	partida.guardar()
 
-func _chispas() -> CPUParticles3D:
-	var p := CPUParticles3D.new()
-	p.amount = 26
-	p.lifetime = 0.7
-	p.emitting = false
-	p.direction = Vector3(0, -1, 0)
-	p.spread = 22.0
-	p.initial_velocity_min = 0.1
-	p.initial_velocity_max = 0.4
-	p.gravity = Vector3(0, -3.0, 0)
-	p.local_coords = false
-	var q := BoxMesh.new()
-	q.size = Vector3(0.0016, 0.0016, 0.0016)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.5, 0.46, 0.4)
-	m.metallic = 0.7
-	m.roughness = 0.4
-	q.material = m
-	p.mesh = q
-	return p
-
-## Metros de sierra que pide el control (con signo).
+## Lo que aprieta el control: positivo cierra (alturas de pantalla).
 func mover(m: float) -> void:
-	_pide = clampf(_pide + m, -TRAMO, TRAMO)
+	_pide += m
 
 func _input(ev: InputEvent) -> void:
 	if not abierto:
 		return
 	var alto := float(get_viewport().get_visible_rect().size.y)
 	if ev is InputEventScreenDrag:
-		mover((ev as InputEventScreenDrag).relative.x / alto * 0.55)
+		mover((ev as InputEventScreenDrag).relative.y / alto)
 		get_viewport().set_input_as_handled()
-	elif ev is InputEventMouseMotion and (ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT and not DisplayServer.is_touchscreen_available():
-		mover((ev as InputEventMouseMotion).relative.x / alto * 0.55)
+	elif ev is InputEventScreenTouch:
+		if juego.touch != null and juego.touch._on_button((ev as InputEventScreenTouch).position):
+			return
+		_apoya = (ev as InputEventScreenTouch).pressed
+		get_viewport().set_input_as_handled()
+	elif not DisplayServer.is_touchscreen_available():
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			_apoya = ev.pressed
+		elif ev is InputEventMouseMotion and (ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
+			mover((ev as InputEventMouseMotion).relative.y / alto)
 
 func tick(delta: float) -> void:
 	if not abierto:
 		return
 	_t += delta
-	var pl: AetherPlayerFP = juego.player
 	var dm: GwDamian = juego.damian
-	if partida.preso or dm.estado == GwDamian.S.GOLPE or Input.is_action_just_pressed("usar") and _t > 0.5:
+	if partida.preso or dm.estado == GwDamian.S.GOLPE or _clac < 0.0 and Input.is_action_just_pressed("usar") and _t > 0.5:
 		cerrar()
 		return
-	# la palanca o el joystick también mueven la sierra
-	var j := Input.get_axis("ui_left", "ui_right")
-	if absf(j) > 0.2:
-		mover(j * delta * 0.9)
-	var e: Node3D = _eslabones[i]
-	var c := e.global_position
-	# la hoja sigue al dedo hasta donde da de sí
-	var paso := clampf(_pide, -delta * 1.9, delta * 1.9)
-	_pide -= paso
-	var x0 := _x
-	_x = clampf(_x + paso, -TRAMO * 0.5, TRAMO * 0.5)
-	var movido := absf(_x - x0)
-	_v = lerpf(_v, movido / maxf(delta, 0.0001), minf(1.0, delta * 12.0))
-	if movido > 0.0:
-		hecho[i] = float(hecho[i]) + movido / LARGO
-		var d := signf(_x - x0)
-		if d != _dir and _t_snd <= 0.0:
-			_dir = d
-			_t_snd = 0.16
-			var con: bool = relato.aceite > 0
-			ZarekSonido.en(juego, "segueta" if ZarekSonido.hay("segueta") else "gw_rascar", c, lerpf(-16.0, 1.0, clampf(_v / 1.4, 0.0, 1.0)) - (7.0 if con else 0.0), 30.0, lerpf(0.8, 1.2, clampf(_v / 1.4, 0.0, 1.0)))
-			partida.vibrar(12, clampf(_v * 0.4, 0.1, 0.6))
+	var j := Input.get_axis("ui_up", "ui_down")
+	if j > 0.2:
+		mover(j * delta * 0.8)
+		_apoya = true
+	var con: bool = relato.aceite > 0
+	var c: Vector3 = _eslabones[i].global_position if _clac < 0.0 else _ciz.global_position
+	var d := clampf(_pide, -delta * 2.4, delta * 1.5)
+	_pide = 0.0
+	_v = lerpf(_v, absf(d) / maxf(delta, 0.0001), minf(1.0, delta * 10.0))
 	_t_snd -= delta
-	_polvo.emitting = _v > 0.12
-	# lo que se oye: despacio, a unos pasos; deprisa, en toda la planta
-	_t_oye -= delta
-	if _t_oye <= 0.0 and _v > 0.15:
-		_t_oye = 0.45
-		var r := lerpf(3.0, 19.0, clampf((_v - 0.35) / 1.1, 0.0, 1.0)) * (0.5 if relato.aceite > 0 else 1.0)
-		dm.oir(c, r)
-	# la vista, cerca del eslabón, con el pulso
-	var k := smoothstep(0.0, 0.6, _t)
-	var ojo := c + Vector3(-0.07, 0.2, -0.5)
-	var mira := Transform3D(Basis(), ojo + Vector3(sin(_t * 1.3) * 0.004, sin(_t * 1.9) * 0.003, 0)).looking_at(c + Vector3(0, -0.015, 0), Vector3.UP)
-	_cam.global_transform = _de.interpolate_with(mira, k)
-	var hondo := float(hecho[i]) * 0.012
-	# la hoja a lo largo de X, encima del eslabón, y el mango hacia Evan
-	# (de lado: el dedo a la derecha, la sierra a la derecha), con los dientes contra el hierro y el arco hacia arriba
-	var b := Basis(Vector3.UP, 0.22) * Basis(Vector3.RIGHT, -0.2)
-	_sierra.global_transform = Transform3D(b, c + b * Vector3(_x, 0.0, 0) + Vector3(0, 0.004, -0.008 + hondo))
-	_polvo.position = Vector3(-_x, 0, 0)
-	if juego.evan and juego.evan.mano:
-		juego.evan.mano.gesto_en(_sierra.to_global(MANGO), delta)
-	if float(hecho[i]) >= (0.62 if i == 2 and not nueva else 1.0):
-		if i == 2 and not nueva:
-			_se_parte()
-		else:
-			_cortado()
+	if _clac >= 0.0:
+		_clac += delta
+		_salto = move_toward(_salto, 0.0, delta * 2.2)
+		if _clac > 0.55:
+			_fin_corte()
+			return
+	elif _fuerza <= 0.0 and _va < TOPE:
+		_va = clampf(_va + d * 1.6, 0.0, TOPE)
+		if not _apoya and _va < TOPE:
+			_va = maxf(0.0, _va - delta * 0.25)
+		if _va >= TOPE:                 # muerde
+			_fuerza = 0.001
+			ZarekSonido.en(juego, "gw_clic", c, -6.0, 10.0, 0.7)
+			partida.vibrar(30, 0.4)
+	else:
+		_va = TOPE
+		var antes := _fuerza
+		if d > 0.0:
+			_fuerza += d / (ESFUERZO * (0.72 if con else 1.0)) * lerpf(1.25, 0.75, _fuerza)
+		elif not _apoya:                # si suelta, los mangos se abren solos
+			_fuerza = maxf(0.0, _fuerza - delta * 0.42)
+		# el hierro se queja: poco, pero cada vez más
+		if int(_fuerza * 9.0) != int(antes * 9.0) and _fuerza > antes and _t_snd <= 0.0:
+			_t_snd = 0.2
+			ZarekSonido.en(juego, "gw_crujido_casa", c, lerpf(-24.0, -12.0, _fuerza) - (6.0 if con else 0.0), 9.0, lerpf(1.7, 2.3, _fuerza))
+			dm.oir(c, lerpf(1.5, 4.0, _fuerza) * (0.5 if con else 1.0))
+		if d > 0.0 and Engine.get_process_frames() % 5 == 0:
+			partida.vibrar(9, clampf(_fuerza * 0.7, 0.05, 0.6))
+		hecho[i] = _fuerza * 0.9
+		if _fuerza >= (0.86 if i == 2 and not nueva else 1.0):
+			_cede(c, con)
+	_coloca(c, delta)
 
+## ¡CLAC! El eslabón cede (o, en el tercero, el perno de la cizalla).
+func _cede(c: Vector3, con: bool) -> void:
+	_clac = 0.0
+	_salto = 1.0
+	var tapa: bool = juego.ambiente != null and juego.ambiente.truena()
+	var r := 7.0 if tapa else (13.0 if con else 27.0)
+	ZarekSonido.en(juego, "impacto_metal", c, (2.0 if con else 7.0), 45.0, 1.45)
+	ZarekSonido.en(juego, "gw_clac", c, 4.0, 40.0, 0.8)
+	partida.vibrar(170, 1.0)
+	juego.player.shake(1.2)
+	juego.damian.oir(c, r)
+	tapado = tapa
+	if not (i == 2 and not nueva):
+		_partir(i)
+	if tapa and not relato.hechos.has("trueno_tapa"):
+		relato.hechos["trueno_tapa"] = true
+		get_tree().create_timer(1.6, false).timeout.connect(func(): juego.aviso("El trueno lo ha tapado. No lo ha oído nadie."))
+
+var tapado := false
+func _fin_corte() -> void:
+	if i == 2 and not nueva:
+		cerrar()
+		relato.hoja_rota()
+		return
+	hecho[i] = 1.0
+	i += 1
+	cerrar()
+	relato.eslabon_cortado(i)
+
+## La vista, la cizalla y las dos manos. La boca en el eslabón; los mangos, hacia Evan y un poco hacia abajo.
+func _coloca(c: Vector3, delta: float) -> void:
+	var k := smoothstep(0.0, 0.6, _t)
+	var tiembla := _fuerza * (1.0 if _clac < 0.0 else 0.0)
+	var ojo := c + Vector3(-0.02, 0.40, -0.90)
+	var mira := Transform3D(Basis(), ojo + Vector3(sin(_t * 1.3) * 0.004 + sin(_t * 41.0) * 0.0012 * tiembla, sin(_t * 1.9) * 0.003 + sin(_t * 37.0) * 0.0010 * tiembla - _salto * 0.012, 0)).looking_at(c + Vector3(0, -0.10, -0.16), Vector3.UP)
+	_cam.global_transform = _de.interpolate_with(mira, k)
+	# el eje de la cizalla: +Z del modelo hacia Evan
+	var z := Vector3(0.0, -0.22, -0.975).normalized()
+	var x := Vector3.UP.cross(z).normalized()
+	var b := Basis(x, z.cross(x), z)
+	var entra := smoothstep(0.1, 0.65, _t)
+	var p := c + z * lerpf(0.30, 0.0, entra) + Vector3(0, lerpf(-0.30, 0.0, entra), 0)
+	p += Vector3(sin(_t * 47.0) * 0.0011, sin(_t * 39.0) * 0.0011, 0) * tiembla + b.x * sin(_t * 5.0) * 0.004 * tiembla + z * _salto * 0.03 + Vector3(0, -0.02, 0) * _salto
+	_ciz.global_transform = Transform3D(b, p)
+	# los mangos: cierran hasta el hierro, ceden un poco con el esfuerzo y, al romperse, se juntan de golpe
+	var g := ABIERTA + (_va / TOPE) * CIERRA * 0.72 + _fuerza * CIERRA * 0.16
+	if _clac >= 0.0:
+		g = lerpf(g, ABIERTA + CIERRA, minf(1.0, _clac / 0.05))
+	var boca := lerpf(-0.10, 0.055, (g - ABIERTA) / CIERRA)
+	(_partes["mango_a"] as Node3D).rotation.y = g
+	(_partes["mango_b"] as Node3D).rotation.y = -g
+	(_partes["boca_a"] as Node3D).rotation.y = boca
+	(_partes["boca_b"] as Node3D).rotation.y = -boca
+	if juego.evan and juego.evan.mano:
+		var a: Vector3 = (_partes["mango_a"] as Node3D).to_global(PUÑO)
+		var e: Vector3 = (_partes["mango_b"] as Node3D).to_global(Vector3(-PUÑO.x, 0, PUÑO.z))
+		var der: Vector3 = _cam.global_basis.x
+		if (a - e).dot(der) < 0.0:
+			var q := a
+			a = e
+			e = q
+		juego.evan.mano.gesto_en(a, delta, e)
+
+const PUÑO := Vector3(0.2812, 0.0, 0.25)      # dónde se agarra el mango_a (tools/greywood/cizalla.py)
 ## La cadena ya no está.
 func quita() -> void:
 	for e in _eslabones:
@@ -242,22 +305,9 @@ func quita() -> void:
 		if n is Node3D:
 			(n as Node3D).visible = false
 
-## La hoja que llevaba Nora: el último eslabón se puede acabar.
+## El perno que llevaba Nora: con la cizalla arreglada, el último eslabón se puede acabar.
 var nueva := false
 func hoja_nueva() -> void:
 	nueva = true
 	relato.aceite = 0
-
-func _cortado() -> void:
-	_partir(i)
-	i += 1
-	partida.vibrar(120, 0.8)
-	cerrar()
-	relato.eslabon_cortado(i)
-
-## Con el último a medias, la hoja salta.
-func _se_parte() -> void:
-	ZarekSonido.en(juego, "impacto_metal", _sierra.global_position, 6.0, 40.0, 1.6)
-	partida.vibrar(200, 1.0)
-	cerrar()
-	relato.hoja_rota()
+	hecho[2] = 0.0
