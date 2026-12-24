@@ -329,8 +329,6 @@ const DIA := [
 	["0", Vector2(7.5, -2.62), Vector2(7.43, -1.5), "friega", 17.0],
 	["0", Vector2(-0.5, -6.8), Vector2(-0.5, -9.0), "mirar", 6.0],
 ]
-## Lo que se puede empezar sin venir de otra cosa (cuando tiene que quitarse de en medio).
-const SUELTAS := [0, 1, 2, 4, 9]
 ## Mientras Evan busca la llave de su cinto: casi todo el rato en la cocina y en el comedor, siempre de espaldas a la puerta. La ocasión vuelve
 ## cada minuto y medio, no cada cinco.
 const DIA_LLAVE := [
@@ -400,7 +398,7 @@ func _parte_lejos() -> int:
 			d -= 9.0
 		if String(dia[i][3]) == "mirar":       # plantado en un pasillo cinco minutos, no: donde trabaja
 			d -= 14.0
-		elif dia == DIA and not i in SUELTAS:
+		elif String(dia[i][3]) in ["mama", "cena", "recoge", "friega", "cadena"]:
 			d -= 60.0
 		if d > md:
 			md = d
@@ -425,9 +423,13 @@ func _siguiente() -> void:
 	_cita = _cita_de(dia[i_dia])
 	_t_cita = 0.0
 	_andado = 0.0
-	if dia == DIA and _rut():
+	if _con_madre() and _rut():
 		_rut().acaba(que, String(_cita["que"]))
 	_sortea()
+
+## ¿Su día de ahora incluye darle de comer a ella?
+func _con_madre() -> bool:
+	return dia == DIA or dia == GwInes.DIA_SEIS
 
 func _rut() -> GwRutina:
 	return partida.relato.rutina if partida and partida.relato.activa else null
@@ -459,7 +461,7 @@ var _percance := ""
 var _percance_en := 0.0
 func _sortea() -> void:
 	_percance = ""
-	if dia != DIA or _me_buscan() or tregua > 0.0 and _rng.randf() < 0.5:
+	if not _con_madre() or _me_buscan() or tregua > 0.0 and _rng.randf() < 0.5:
 		return
 	var u := _rng.randf()
 	_percance_en = _rng.randf_range(2.5, 7.0)
@@ -600,7 +602,7 @@ func y_de(lv: String) -> float:
 
 func _cita_de(c: Array) -> Dictionary:
 	var y := y_de(String(c[0]))
-	return {"lv": String(c[0]), "p": Vector3((c[1] as Vector2).x, y, (c[1] as Vector2).y), "m": c[2], "que": String(c[3]), "t": float(c[4]) * (_rng.randf_range(0.75, 1.35) if dia == DIA and not String(c[3]) in ["mama", "recoge", "cadena"] else 1.0)}
+	return {"lv": String(c[0]), "p": Vector3((c[1] as Vector2).x, y, (c[1] as Vector2).y), "m": c[2], "que": String(c[3]), "t": float(c[4]) * (_rng.randf_range(0.75, 1.35) if _con_madre() and not String(c[3]) in ["mama", "recoge", "cadena"] else 1.0)}
 
 ## Deja lo que hacía y se va a otra parte de su día (andando). `t`: cuánto se queda allí.
 func manda(parte: int, t := -1.0) -> void:

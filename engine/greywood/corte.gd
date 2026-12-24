@@ -66,18 +66,21 @@ func _pon_hud() -> void:
 		_soltar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_soltar.add_theme_font_size_override("font_size", 22)
 		_soltar.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		_soltar.position = Vector2(34, 26)
+		_soltar.position = Vector2(24, 150)
 		_soltar.size = Vector2(150, 58)
 		_hud.add_child(_soltar)
 	_hud.visible = true
 	if juego.touch:
 		juego.touch.visible = false
+	for l in [juego.lbl_usar, partida._lbl_guia]:
+		if l:
+			l.visible = false
 
 func _dibuja_aro() -> void:
 	if not abierto or _clac >= 0.0:
 		return
 	var t := _aro.size
-	var c := Vector2(t.x * 0.5, t.y - 138.0)
+	var c := Vector2(t.x * 0.5, t.y - 208.0)
 	var k := _hecho_k()
 	_aro.draw_arc(c, 30.0, 0.0, TAU, 40, Color(1, 1, 1, 0.16), 6.0, true)
 	if k > 0.01:
@@ -207,6 +210,9 @@ func cerrar() -> void:
 		_hud.visible = false
 	if juego.touch:
 		juego.touch.visible = true
+	for l in [juego.lbl_usar, partida._lbl_guia]:
+		if l:
+			l.visible = true
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = false
 	if juego.evan and juego.evan.mano:

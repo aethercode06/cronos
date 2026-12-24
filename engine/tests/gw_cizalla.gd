@@ -39,7 +39,7 @@ func _parte1() -> void:
 	# y dejarlo a medias
 	await usa("cortar", Vector3(-0.5, 0.85, 7.6))
 	await espera(func(): return false, 0.8)
-	_toca(Vector2(80, 50), true)
+	_toca(Vector2(80, 180), true)
 	await espera(func(): return not re.corte.abierto, 1.0)
-	_toca(Vector2(80, 50), false)
+	_toca(Vector2(80, 180), false)
 	dice(not re.corte.abierto, "SOLTAR lo deja")

@@ -8,8 +8,11 @@ func _parte1() -> void:
 	var dm: GwDamian = gw.damian
 	var ma: GwMadre = gw.madre
 	var libre := OS.get_environment("RU_PARTE") == "libre"
-	carga(GwRelato.F.CORTAR if not libre else GwRelato.F.GENERADOR, {"tomas": true, "nora": true, "hoja": true, "abel": true, "golpe": true} if libre else {"tomas": true})
+	carga(GwRelato.F.CORTAR if not libre else GwRelato.F.DESPENSA, {"tomas": true, "nora": true, "hoja": true, "abel": true, "golpe": true, "ines_huye": true} if libre else {"tomas": true})
 	var ru: GwRutina = re.rutina
+	if libre:
+		pa.recuerda = true
+		ma.mansa = false
 	ru.en_prueba = true
 	ma.libre_en_prueba = true
 	dm.set_meta("no_ve", true)

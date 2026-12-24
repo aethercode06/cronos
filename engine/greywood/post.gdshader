@@ -40,9 +40,15 @@ void fragment() {
 	float r2 = dot(c, c);
 	vec2 px = SCREEN_PIXEL_SIZE * 1.3;
 	vec3 col = lee(uv);
+	bool negro = col.r + col.g + col.b < 0.0008;
+	vec2 off = c * (aberracion + miedo * 0.005) * r2 * 4.0;
+	if (r2 > 0.06 && !negro) {
+		col.r = lee(uv + off).r;
+		col.b = lee(uv - off).b;
+	}
 	// un brillo que se sale de escala (metal o loza muy cerca de la linterna) deja en el teléfono un cuadrito negro: un punto
 	// negro del todo rodeado de imagen clara toma el color de lo que tiene alrededor
-	if (col.r + col.g + col.b < 0.004) {
+	if (negro) {
 		vec3 s = vec3(0.0);
 		float k = 0.0;
 		float claro = 0.0;
@@ -53,12 +59,7 @@ void fragment() {
 			if (lv > 0.03) { s += v; k += 1.0; }
 			claro = max(claro, lv);
 		}
-		if (k > 4.5) col = s / k;
-	}
-	vec2 off = c * (aberracion + miedo * 0.005) * r2 * 4.0;
-	if (r2 > 0.06) {
-		col.r = lee(uv + off).r;
-		col.b = lee(uv - off).b;
+		if (k > 6.5) col = s / k;
 	}
 	// nitidez que no pasa de los vecinos (sin halos)
 	vec3 a = lee(uv + vec2(px.x, 0.0)), b = lee(uv - vec2(px.x, 0.0)), d = lee(uv + vec2(0.0, px.y)), e = lee(uv - vec2(0.0, px.y));

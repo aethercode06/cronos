@@ -393,7 +393,7 @@ func _va_libre(delta: float, ma: GwMadre, _d: Dictionary) -> bool:
 func _hambre_tick(delta: float) -> void:
 	var dm: GwDamian = juego.damian
 	var ma: GwMadre = juego.madre
-	if dm == null or ma == null or dm.dia != GwDamian.DIA or fase_m != "" or partida.preso:
+	if dm == null or ma == null or not dm._con_madre() or fase_m != "" or partida.preso:
 		return
 	hambre += delta / 460.0
 	if hambre < 1.0:
