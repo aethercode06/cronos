@@ -1,0 +1,29 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    3.0 madre: abre 1.9 · anim mete · plato (-3.83, 4.41, 5.38) · mano (-3.98, 4.6, 5.31)
+RE bien    4.2 madre: abre 3.1 · anim mete · plato (-4.25, 4.41, 5.13) · mano (-4.28, 4.52, 5.11)
+RE bien    6.9 madre: abre 5.8 · anim mete · plato (-4.2, 5.59, 5.14) · mano (-4.34, 5.59, 5.14)
+RE bien    8.3 madre: lleva 1.0 · anim lleva · plato (-4.78, 5.57, 5.7) · mano (-4.87, 5.56, 5.6)
+RE bien   14.8 madre: come 1.4 · anim come_pone · plato (-6.22, 4.49, 5.73) · mano (-6.28, 4.49, 5.83)
+RE bien   18.4 madre: come 1.0 · anim come_pone · plato (-6.17, 4.89, 5.73)
+RE bien   24.5 madre: saca 0.8 · anim saca · plato (-4.14, 5.24, 5.21)
+RE bien   25.6 madre: saca 1.9 · anim saca · plato (-4.28, 4.41, 5.12)
+RE bien   27.6 madre: saca 3.9 · anim saca · plato (-3.95, 4.41, 5.24)
+RE bien   29.9 el plato vacío queda fuera ((-3.72, 4.41, 5.2))
+RE bien   31.3 golpea el suelo (él: olla)
+RE bien   36.7 se levanta (quieta)
+RELATO OK
+RE bien   27.6 madre: saca 3.9 · anim saca · plato (-3.95, 4.41, 5.24)
+RE bien   29.9 el plato vacío queda fuera ((-3.72, 4.41, 5.2))
+RE bien   31.3 golpea el suelo (él: olla)
+RE bien   36.7 se levanta (quieta)
+RELATO OK
