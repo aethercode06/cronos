@@ -15,10 +15,10 @@ func _ready() -> void:
 		print("QUE == ", p)
 		for mi in todas:
 			var m := mi as MeshInstance3D
-			if m.mesh == null or not m.is_visible_in_tree():
+			if m.mesh == null or not m.is_visible_in_tree() and OS.get_environment("GW_OCULTAS") == "":
 				continue
 			var b := m.global_transform * m.get_aabb()
-			if b.grow(r).has_point(p) and b.size.length() < 6.0:
+			if b.grow(r).has_point(p) and (b.size.length() < 6.0 or OS.get_environment("GW_GRANDES") != ""):
 				var pa: Node = m
 				while pa and pa.scene_file_path == "":
 					pa = pa.get_parent()

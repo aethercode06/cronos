@@ -13,8 +13,8 @@ const CLAVE_CONSEJOS := "gw_consejos"
 const INICIO := Vector3(2.0, 0.1, 49.0)
 
 const DIF := [
-	{"n": "FÁCIL", "txt": "Más vendas, golpes más flojos y Damian te olvida antes.", "dano": 0.6, "capturas": 3, "ve": 0.8, "olvida": 2.6, "vendas": 0.42, "aire": 13.0, "revisa": 0.55, "madre": 0.8},
-	{"n": "NORMAL", "txt": "Como está pensado.", "dano": 1.0, "capturas": 2, "ve": 1.0, "olvida": 3.8, "vendas": 0.28, "aire": 10.0, "revisa": 1.0, "madre": 1.0},
+	{"n": "FÁCIL", "txt": "Más vendas, golpes más flojos y Damian te olvida antes.", "dano": 0.5, "capturas": 3, "ve": 0.65, "olvida": 2.2, "vendas": 0.42, "aire": 13.0, "revisa": 0.55, "madre": 0.8},
+	{"n": "NORMAL", "txt": "Como está pensado.", "dano": 0.8, "capturas": 2, "ve": 0.85, "olvida": 3.2, "vendas": 0.3, "aire": 11.0, "revisa": 0.85, "madre": 1.0},
 	{"n": "DIFÍCIL", "txt": "Pocas vendas. Damian insiste y solo te perdona una vez.", "dano": 1.3, "capturas": 1, "ve": 1.15, "olvida": 5.0, "vendas": 0.16, "aire": 8.0, "revisa": 1.35, "madre": 1.15},
 	{"n": "PESADILLA", "txt": "Casi sin vendas. Si caes, no hay segunda oportunidad.", "dano": 1.6, "capturas": 0, "ve": 1.3, "olvida": 6.5, "vendas": 0.08, "aire": 6.5, "revisa": 1.7, "madre": 1.3},
 ]
@@ -202,14 +202,14 @@ func d() -> Dictionary:
 		_dif_k = DIF[dif].duplicate()
 		_dif_k["k"] = _apuro * 10 + dif
 		for c in ["ve", "olvida", "revisa", "madre", "dano"]:
-			_dif_k[c] = float(DIF[dif][c]) * (1.0 - 0.1 * k)
+			_dif_k[c] = float(DIF[dif][c]) * (1.0 - 0.12 * k)
 	return _dif_k
 
 func _cuesta() -> void:
 	var p := paso() if not preso else _apuro_paso
 	if p != _apuro_paso:
 		_apuro_paso = p
-		_apuro = 0
+		_apuro = maxi(0, _apuro - 1)
 	_apuro += 1
 
 ## ¿Se mueve el mundo? (Damian, la madre y los sustos no andan con un menú abierto)

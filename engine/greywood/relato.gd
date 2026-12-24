@@ -105,6 +105,14 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
 	partida = p
 	_rng.randomize()
+	_cuencos.call_deferred()
+
+## Los cuencos de las ofrendas, en los tres pedestales de la cámara.
+func _cuencos() -> void:
+	for c in [Vector3(-3.79, -6.9, -38.5), Vector3(-0.5, -6.9, -32.8), Vector3(2.79, -6.9, -38.5)]:
+		var n := _pon("zarek/muebles/wooden_bowl_02", c, c.x * 2.0)
+		if n:
+			n.scale = Vector3.ONE * 3.4
 
 # ================================================================================================== empezar y continuar
 ## Lo que cambia en la casa para esta historia. Se llama una vez, al empezar o al cargar.

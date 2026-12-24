@@ -632,6 +632,10 @@ func _physics_process(delta: float) -> void:
 	t_estado += delta
 	t_reloj += delta
 	inmune = maxf(0.0, inmune - delta)
+	# en la escalera el cuerpo se asienta en cada peldaño; si la deja por otra vía (te coge, le caes encima, se le recoloca), vuelve a su sitio:
+	# si no, seguía andando por la casa con los pies hundidos en el suelo
+	if _esc.is_empty() and estado != S.FUERA and absf(model.position.y) > 0.001:
+		model.position.y = move_toward(model.position.y, 0.0, delta * 1.2)
 	_cojo_tick(delta)
 	if not _abre.is_empty():
 		_abre_tick(delta)

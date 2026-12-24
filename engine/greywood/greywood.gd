@@ -908,6 +908,9 @@ func material(clave: String) -> Material:
 			# sillares viejos con verdín en las juntas (zócalo, chimeneas, escalinata)
 			m = _desgaste("Rock064", 1.9, Color(0.78, 0.78, 0.76), {"saturacion": 0.5, "relieve": 1.4,
 				"suciedad": 0.5, "humedad": 0.55, "chorreones": 0.4, "musgo": 0.3, "cavidad": 0.6})
+		"piedra_cripta":
+			m = _desgaste("Rock064", 1.4, Color(0.62, 0.58, 0.53), {"saturacion": 0.45, "relieve": 1.4,
+				"suciedad": 0.8, "humedad": 0.3, "chorreones": 0.5, "musgo": 0.0, "cavidad": 0.7})
 		"moldura", "balaustre":
 			# molduras, marcos, barandillas y columnas color crema: amarillentas, desconchadas y con mugre en las juntas
 			m = _desgaste("PaintedPlaster015", 2.6, Color(1, 1, 1), {"pintado": true, "color_pintura": COLOR_ADORNO,
@@ -1015,7 +1018,11 @@ func material(clave: String) -> Material:
 		"hueso":
 			m = _liso(Color(0.66, 0.63, 0.55))
 		"sangre":
-			m = _liso(Color(0.22, 0.03, 0.02), 0.35)
+			# sangre seca pasada con la mano: a trozos, no una cinta lisa
+			var sm := ShaderMaterial.new()
+			sm.shader = load(D + "sangre_piedra.gdshader")
+			sm.set_shader_parameter("ruido", load(D + "texturas/ruido.png"))
+			m = sm
 		"luz":
 			var l := _liso(Color(0.4, 0.37, 0.32))
 			l.emission_enabled = true
@@ -1049,6 +1056,9 @@ func _cargar(grupo: String) -> void:
 	for mi in raiz.find_children("*", "MeshInstance3D", true, false):
 		var partes := String(mi.name).split("_", true, 2)
 		var clave: String = partes[2] if partes.size() >= 3 else String(mi.name)
+		# en las cámaras, las columnas y los pedestales son de piedra (la pintura de las molduras de la casa salía verdosa)
+		if partes[1] == "Lm2" and clave == "moldura":
+			clave = "piedra_cripta"
 		var m := material(clave)
 		if m == null:
 			mi.visible = false
@@ -1072,6 +1082,9 @@ func _cargar(grupo: String) -> void:
 		if _suelo_unico and grupo == "terreno" and clave in ["hierba", "camino"]:
 			mi.visible = false
 			continue
+		# los tres recipientes de los pedestales eran botes de chapa hechos con cilindros: relato.gd pone cuencos de verdad
+		if String(mi.name) == "muebles_Lm2_metal":
+			GwEscaleras.recortar(mi as MeshInstance3D, [AABB(Vector3(-4.2, -7.0, -38.95), Vector3(0.85, 0.5, 0.9)), AABB(Vector3(2.4, -7.0, -38.95), Vector3(0.8, 0.5, 0.9)), AABB(Vector3(-0.95, -7.0, -33.25), Vector3(0.9, 0.5, 0.9))])
 		mi.material_override = m
 		# los cristales tapan la luna (si no, cruzaba la casa de ventana a ventana y pintaba un cuadro de luz en el camino),
 		# pero no la linterna ni los rayos: una copia que solo da sombra, en una capa que solo mira la luna

@@ -197,10 +197,13 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 # ---------------------------------------------------------------- momentos suyos, sin que nadie la haga aparecer
 ## Suelta por la casa, Evan podía acabar el juego sin cruzarse con ella. Si lleva rato sin cazarle, va ella a buscarle: ha tenido tiempo de sobra
 ## de llegar andando (nadie la ve ni al irse ni al llegar), y sale de debajo de una cama, del techo, de espaldas en un pasillo o de lo oscuro.
+var libre_en_prueba := false      # la partida de prueba que anda como una persona: ella hace lo mismo que en el juego
 var _t_cita := 45.0
 var _busco := false          # el aviso es porque viene a buscarle, no porque le haya visto
 func _cita_tick(delta: float, esc: bool) -> bool:
-	if t_proxima > 0.0 or partida.preso or partida.prueba and forzado == "":
+	if OS.get_environment("GW_VER_CITA") != "" and Engine.get_process_frames() % 300 == 0:
+		print("CITA %.0f · proxima %.0f · preso %s · fase %d · esc %s · nog %s · pant %s · D %s %d" % [_t_cita, t_proxima, partida.preso, partida.relato.fase, esc, partida.relato.no_guarda, _en_pantalla(), juego.damian.planta, juego.damian.estado])
+	if t_proxima > 0.0 or partida.preso or partida.prueba and forzado == "" and not libre_en_prueba:
 		return false
 	var re: GwRelato = partida.relato
 	if re.fase >= GwRelato.F.INES_S or re.fase == GwRelato.F.HUYE or re.no_guarda:
@@ -239,7 +242,7 @@ const VENTANAS_M := [[Vector2(-14.2, 7.2), Vector2(-1, 0.05)], [Vector2(-11.4, 1
 var _mo := {}                # lo que está haciendo: {que, h, t}
 var _vela_v: OmniLight3D
 func _encerrada_tick(delta: float, esc: bool) -> bool:
-	if partida.prueba and forzado == "" or partida.preso:
+	if partida.prueba and forzado == "" and not libre_en_prueba or partida.preso:
 		return false
 	var re: GwRelato = partida.relato
 	var pl: AetherPlayerFP = juego.player
@@ -467,7 +470,7 @@ var forzado := ""          # pruebas: el siguiente, este
 func _puede(n: String) -> bool:
 	if forzado != "":
 		return forzado == n
-	if partida and partida.prueba:
+	if partida and partida.prueba and not libre_en_prueba:
 		return false
 	return _reloj - _ult_t >= ENTRE and _ult != n and int(_cuenta.get(n, 0)) < int(TOPE[n])
 

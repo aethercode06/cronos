@@ -22,7 +22,7 @@ func _ready() -> void:
 func _m(k: String, v: float) -> void:
 	var f := "%02d" % int(re.fase)
 	if not medidas.has(f):
-		medidas[f] = {"t": 0.0, "persecuciones": 0.0, "capturas": 0.0, "golpes": 0.0, "escondites": 0.0, "cerca": 0.0, "tele": 0.0, "muertes": 0.0}
+		medidas[f] = {"t": 0.0, "persecuciones": 0.0, "capturas": 0.0, "golpes": 0.0, "escondites": 0.0, "cerca": 0.0, "tele": 0.0, "muertes": 0.0, "hundido": 0.0}
 	medidas[f][k] = float(medidas[f][k]) + v
 
 var atr = preload("res://tests/atraviesa.gd").new()
@@ -50,6 +50,10 @@ func _atraviesa(delta: float) -> void:
 		var se := Vector2(qe.x - dm.global_position.x, qe.z - dm.global_position.z).length()
 		if se > 0.6:
 			print("PE   fuera de la escalera %d: %.1f m, en %s, estado %d" % [dm._esc["k"], se, dm.global_position, dm.estado])
+	if dm.visible and dm.model and dm._esc.is_empty() and dm.estado != GwDamian.S.FUERA and not dm.escena and dm.planta != "ext":
+		var hy: float = dm.model.global_position.y - dm.y_de(dm.planta)
+		if absf(hy) > 0.12 and pl.global_position.distance_to(dm.global_position) < 24.0:
+			_m("hundido", 0.1)
 	var cp: Vector3 = pl.camera.global_position
 	if dm.visible and dm.model and dm.global_position.distance_to(cp) < 24.0:
 		atr.mira("Damian", dm.model.esqueleto, fuera, "%s · e%d" % [dm.model.anim.current_animation, dm.estado], dm.model._nodo_arma, {"hacha": 0.55, "machete": 0.5, "motosierra": 0.5}.get(dm.model.arma, 0.4))
@@ -72,6 +76,7 @@ func _process(delta: float) -> void:
 	if re == null or not pa.jugando:
 		return
 	var dm: GwDamian = gw.damian
+	gw.madre.libre_en_prueba = true
 	if dm.has_meta("no_ve"):
 		dm.remove_meta("no_ve")
 	if OS.get_environment("PE_DIF") != "":
