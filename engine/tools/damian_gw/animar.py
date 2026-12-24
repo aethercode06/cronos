@@ -556,6 +556,13 @@ def sentado():
     cuelgan(c); G, X = c.fk(); h = p.b('Head'); B = G[:, h]@p.R0[h].T; ore = X[:, h]+np.einsum('fij,j->fi', B, V([.135, -.055, .045])); O = oi[:, None]; hy = hk[1]+.10
     lleva(c, 'Left', 1., V([.10, hy-.30, .50])*(1-O)+ore*O+pil([0*t, 0*t, ap*.004]), V([-.62, -.62, .30])*(1-O)+V([-.12, .05, .98])*O, V([-.10, .55, .75])*(1-O)+V([-.95, .10, .05])*O, V([.8, .3, -.6])); c.dedos('Left', {'Index': .52, 'Middle': .56, 'Ring': .60, 'Pinky': .62, 'Thumb': .34+ap*.34}, 3)
     empuna(c, 1., V([-.44, hy-.20, .10])+0*pil([t, t, t]), (.10, -1., .0), (-.9, .5, .3)); fin(c, 1.); c.tumba = True; return apoya_arma(c, 1.)
+def dormido():
+    """dormido sentado: la barbilla en el pecho, la respiración honda, una mano en el regazo; cada poco la cabeza se le va y la recoge"""
+    n = 240; t = np.arange(n)/30.; c = p.quieto(n); hk = p.H[p.b('Hips')]; re = .5-.5*np.cos(TAU*t/4.-.45*np.sin(TAU*t/4.)); w = onda(n, 1, .5); ca = C(n, (0, 0.), (3.2, 0.), (4.9, 1.), (5.2, 1.12), (5.42, -.25), (5.9, .05), (6.6, 0.), (8., 0.))
+    c.h[:, 2] = .180+re*.003; c.h[:, 1] = hk[1]+.13; c.h[:, 0] += w*.006; cuerpo(c, -7, (20-re*2.2+ca*2, 24-re*2.8+ca*3, 19-re*1.5+ca*2), 3, 5+w*.8+ca*2); cabeza(c, 52-re*2.5+ca*11, 5+w, 9+ca*7, .97)
+    for s, x, y, z, gi in (('Left', -.04, -.34, .165, 62), ('Right', .06, -.45, .128, 58)): c.ik(s, 'pie', V([x, hk[1]+.10+y, z]), 1., polo=V([SG[s]*1., -.42, .42]), orienta=rot([0, 0, 1.], np.radians(np.full(n, -SG[s]*gi)))@rot([0, 1., 0], np.radians(np.full(n, SG[s]*58.)))@p.R0[p.b(s+'Foot')])
+    cuelgan(c); hy = hk[1]+.10; lleva(c, 'Left', 1., V([.13, hy-.27, .345])+pil([0*t, 0*t, re*.004]), V([-.80, -.55, -.22]), V([.10, .30, .95]), V([.9, .1, -.3])); c.dedos('Left', {'Index': .30, 'Middle': .36, 'Ring': .42, 'Pinky': .46, 'Thumb': .22}, 3)
+    empuna(c, 1., V([-.44, hy-.20, .10])+0*pil([t, t, t]), (.10, -1., .0), (-.9, .5, .3)); fin(c, 1.); c.tumba = True; apoya_arma(c, 1.); return limita(c, 'Left', 46.)
 def sirve():
     """de pie ante la mesa o la olla: la izquierda coge algo a un lado, lo lleva delante, lo suelta y vuelve"""
     n = 78; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); d = C(n, (0, 0.), (.25, 0.), (.85, 1.), (1.55, 1.), (2.2, 0.), (T_, 0.)); ba = C(n, (0, 1.), (.18, 1.), (.5, 0.), (.95, 0.), (1.18, 1.), (1.5, 0.), (2.1, 0.), (2.45, 1.), (T_, 1.)); r = onda(n, 1); c.h[:, 2] -= .024; c.h[:, 0] += -.015+(1-d)*.03; c.h[:, 1] += -.03
@@ -617,10 +624,10 @@ def arma_libre(c, nom):
 TODAS = {'quieto': (quieto, 1), 'anda': (anda, 1), 'corre': (corre, 1), 'busca': (busca, 1), 'golpe': (golpe, 0), 'golpe_2': (golpe_2, 0), 'dolor': (dolor, 0), 'sierra_quieto': (sierra_quieto, 1), 'sierra_anda': (sierra_anda, 1), 'sierra_corre': (sierra_corre, 1), 'sierra_corta': (sierra_corta, 0),
     'descubre': (descubre, 0), 'escucha': (escucha, 0), 'saca': (saca, 0), 'agacha': (agacha, 0), 'abre': (abre, 0), 'patada': (patada, 0), 'hombro': (hombro, 0), 'sube': (sube, 1), 'sube_corre': (sube_corre, 1), 'baja': (baja, 1), 'atrapa': (atrapa, 0),
     'cae': (cae, 0), 'levanta': (levanta, 0), 'cepo': (cepo, 1), 'chispa': (chispa, 1), 'ciego': (ciego, 1), 'cojo': (cojo, 1),
-    'sentado': (sentado, 1), 'sirve': (sirve, 1), 'afila': (afila, 1), 'deja': (deja, 0), 'mascara': (mascara, 0), 'abraza': (abraza, 0), 'abrazado': (abrazado, 1)}
+    'sentado': (sentado, 1), 'dormido': (dormido, 1), 'sirve': (sirve, 1), 'afila': (afila, 1), 'deja': (deja, 0), 'mascara': (mascara, 0), 'abraza': (abraza, 0), 'abrazado': (abrazado, 1)}
 GRUESO = {'anda': .78}                                                      # la manga cede contra el costado al caminar
 DOS_MANOS = ('golpe_2', 'sierra_quieto', 'sierra_anda', 'sierra_corre', 'sierra_corta')
-LIBRES = ('patada', 'agacha', 'hombro', 'sube', 'sube_corre', 'baja', 'descubre', 'cae', 'levanta', 'cepo', 'chispa', 'ciego', 'sentado', 'sirve', 'afila', 'deja', 'mascara', 'abraza', 'abrazado')      # aquí el tobillo ya va puesto a mano
+LIBRES = ('patada', 'agacha', 'hombro', 'sube', 'sube_corre', 'baja', 'descubre', 'cae', 'levanta', 'cepo', 'chispa', 'ciego', 'sentado', 'dormido', 'sirve', 'afila', 'deja', 'mascara', 'abraza', 'abrazado')      # aquí el tobillo ya va puesto a mano
 def empalma(c, antes, dur):
     """el abrigo y el delantal salen de donde los dejó la animación de antes y resbalan a su sitio (mezclarlo en Godot hacía girar el arma)"""
     r = hace(antes); n = len(c); k = 1-sua(np.arange(n)/30./dur); I = [i for i, b in enumerate(p.n) if 'mixamorig' not in b and 'pelo' not in b.lower() and 'arma' not in b and b != 'Root']; print('EMPALMA', len(I), 'huesos')

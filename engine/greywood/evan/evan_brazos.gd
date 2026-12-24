@@ -40,6 +40,7 @@ var _recoge := 0.0                     # cuánto se recoge la linterna porque ha
 ## Lo último que se le hace al esqueleto cada fotograma: llevar una mano al sitio de verdad de lo que toca y el vaivén de la que sostiene algo.
 class Ajuste extends SkeletonModifier3D:
 	var mueve := {"Left": Vector3.ZERO, "Right": Vector3.ZERO}      # metros, en los ejes del esqueleto
+	var fija := {}                       # lado -> [punto (ejes del esqueleto), peso, dónde va la cosa en su hueso]: la mano va a ese punto exacto
 	var _huesos := {}
 	var _ult := {}                       # lado -> lo último que se vio de cada hueso
 	var _de := {}                        # lado -> [cómo estaba al cambiar de animación, segundos que lleva, lo que dura]
@@ -78,6 +79,9 @@ class Ajuste extends SkeletonModifier3D:
 			_ult[l] = ahora
 		for l in mueve:
 			var v: Vector3 = mueve[l]
+			if fija.has(l):
+				var h := sk.get_bone_global_pose(sk.find_bone("objeto_" + l)) * (fija[l][2] as Vector3)
+				v = v * (1.0 - float(fija[l][1])) + ((fija[l][0] as Vector3) - h) * float(fija[l][1])
 			if v.length_squared() < 1e-9:
 				continue
 			var b := sk.find_bone("mixamorig_%sArm" % l)
@@ -197,6 +201,12 @@ func haz(n: String, mezcla := 0.16, vel := 1.0, mundo = Vector3.INF, cosa: Node3
 			_deja[l] = [cosa, n]
 		if (mundo is Node3D or mundo != Vector3.INF) and datos.animaciones[n].has("alcance"):
 			_meta[l] = [mundo, n]
+
+## Llevar una mano a un punto del mundo y dejarla ahí (la sierra, lo que se hace con el dedo): peso 0..1. Lo llama cada fotograma quien la usa.
+func a_punto(l: String, p: Vector3, peso: float) -> void:
+	var cam: Node3D = get_parent()
+	p = cam.global_position + (p - cam.global_position).limit_length(0.64)      # no más allá de lo que da el brazo
+	ajuste.fija[l] = [esqueleto.global_transform.affine_inverse() * p, peso, (_hueco[l] as Node3D).position]
 
 ## Dejar algo: coger al revés. La mano lo saca, llega al sitio, abre los dedos y vuelve. Devuelve el segundo en que lo suelta.
 func deja(nodo: Node3D, mundo: Vector3, vel := 1.5) -> float:

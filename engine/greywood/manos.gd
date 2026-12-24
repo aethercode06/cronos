@@ -41,7 +41,7 @@ func activas() -> bool:
 
 ## Sin linterna las manos no se ven, salvo mientras hacen algo o están atadas.
 func ocupadas() -> bool:
-	return not _atado.is_empty() or ev.gesto.has("Right") or _cer == 1
+	return gesticula or not _atado.is_empty() or ev.gesto.has("Right") or _cer == 1
 
 ## Un modelo suelto, preparado para ir en la mano (lo que se pone en el suelo).
 func pieza_de(n: Node3D, derecho := false) -> Node3D:
@@ -58,6 +58,45 @@ func pieza_de(n: Node3D, derecho := false) -> Node3D:
 func _prisa() -> bool:
 	var dm = juego.get("damian")
 	return juego.player.running or dm != null and dm.visible and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]
+
+# ================================================================================================== lo que se hace con el dedo
+var gesticula := false               # los brazos van en la cámara del gesto
+var _ge := {}
+
+## La vista de un gesto (GwGesto, GwCorte) es otra cámara: los brazos se van con ella, con la derecha en esa postura. `lleva`: lo que tiene en la mano.
+func al_gesto(cam: Camera3D, postura: String, lleva := "") -> void:
+	if ev == null or not ev.datos.animaciones.has(postura):
+		return
+	suelta()
+	_acerca = {}
+	gesticula = true
+	_ge = {"p": postura, "t": 0.0, "lleva": lleva}
+	_muda(cam)
+	ev.sosten["Right"] = postura
+
+func _muda(cam: Camera3D) -> void:
+	ev.reparent(cam, false)
+	for l in ev.luces:
+		(l as Node3D).reparent(cam, false)
+
+## Cada fotograma del gesto: el punto del mundo donde está la mano.
+func gesto_en(p: Vector3, delta: float) -> void:
+	if not gesticula:
+		return
+	_ge["t"] = float(_ge["t"]) + delta
+	ev.a_punto("Right", p, smoothstep(0.12, 0.55, float(_ge["t"])))
+	if _ge["lleva"] != "" and ev._que.get("Right", "") != _ge["lleva"] and float(_ge["t"]) > 0.05:
+		ev._lleva("Right", _ge["lleva"])
+
+func fin_gesto() -> void:
+	if not gesticula:
+		return
+	gesticula = false
+	_ge = {}
+	ev.ajuste.fija.erase("Right")
+	ev.sosten.erase("Right")
+	ev._lleva("Right", "")
+	_muda(juego.player.camera)
 
 func despues(t: float, f: Callable) -> void:
 	_luego.append([t, f])
@@ -178,9 +217,69 @@ func _lado(d: Dictionary) -> float:
 func accion(n: String, vel := 1.0) -> void:
 	if not activas():
 		return
-	var a: String = {"empujar": "empuja", "lanzar": "empuja"}.get(n, n)
-	if ev.datos.animaciones.has(a):
-		ev.haz(a, 0.12, vel * (1.8 if n == "lanzar" else 1.0))
+	var a: String = {"empujar": "empuja", "lanzar": "lanza"}.get(n, n)
+	if not ev.datos.animaciones.has(a):
+		return
+	if n == "lanzar":              # la cosa sale ya: el brazo entra con el tirón
+		ev.gesto.erase("Right")
+		ev.haz(a, 0.07, 1.15)
+		ev.anim_d.seek(0.36, true)
+		return
+	ev.haz(a, 0.12, vel)
+
+## Vendarse: el antebrazo delante, tres vueltas y apretar. La venda se queda puesta un rato.
+var _venda: Node3D
+var _t_venda := 0.0
+func vendar(T: float) -> void:
+	if not activas():
+		return
+	for l in ["Left", "Right"]:
+		ev.gesto.erase(l)
+	if _venda == null:
+		var sk := ev.esqueleto
+		var b := BoneAttachment3D.new()
+		sk.add_child(b)
+		var h := "mixamorig_LeftForeArmTwist2" if sk.find_bone("mixamorig_LeftForeArmTwist2") >= 0 else "mixamorig_LeftForeArm"
+		b.bone_name = h
+		_venda = (load("res://greywood/evan/venda_puesta.glb") as PackedScene).instantiate()
+		b.add_child(_venda)
+		_venda.transform = sk.get_bone_global_rest(sk.find_bone(h)).affine_inverse()
+		_tela(_venda)
+	_venda.visible = false
+	_t_venda = 95.0
+	var r: Node3D = (load("res://greywood/evan/venda_rollo.glb") as PackedScene).instantiate()
+	_tela(r)
+	ev.propia["Right"] = r
+	ev.haz("venda", 0.18, float(ev.datos.animaciones["venda"].segundos) / maxf(1.0, T + 0.35))
+
+func _tela(n: Node3D) -> void:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = false
+	m.roughness = 0.96
+	m.metallic_specular = 0.15
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for q: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		q.material_override = m
+	ev._capa(n)
+
+## Comer de la olla: dos bocados.
+func comer(p: Vector3) -> void:
+	if not activas():
+		return
+	ev.gesto.erase("Right")
+	ev.haz("come", 0.15, 1.1, p)
+	_ve_a("come", p, 1.1)
+
+## Beber del grifo con las dos manos. Devuelve lo que tarda en tragar.
+func beber(p: Vector3) -> float:
+	if not activas():
+		return 0.0
+	for l in ["Left", "Right"]:
+		ev.gesto.erase(l)
+	ev.haz("bebe", 0.15, 1.1, p)
+	_ve_a("bebe", p, 1.1)
+	return 1.95 / 1.1
 
 ## Poner una trampa o preparar algo: T = lo que tarda en la partida.
 func prepara(id: String, p: Vector3, T: float, modelo: Node3D = null) -> void:
@@ -273,6 +372,18 @@ func _evento(n: String) -> void:
 			_caido = 0.0
 		"cierra":
 			_pide_chorro = 0.0
+		"vuelta":
+			ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position + Vector3(0, -0.3, 0), -16.0, 5.0, randf_range(1.4, 1.7))
+			if _venda and not _venda.visible:
+				_venda.visible = true
+		"aprieta":
+			ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position + Vector3(0, -0.3, 0), -9.0, 5.0, 1.1)
+			ev._lleva("Right", "")
+			golpeada()
+		"venda_rollo":
+			ev._lleva("Right", "llave")
+		"traga":
+			ZarekSonido.en(juego, "traga" if ZarekSonido.hay("traga") else "impacto_tela", juego.player.camera.global_position, -14.0, 4.0, 0.8)
 		"puesto":
 			if is_instance_valid(_oculto):
 				_oculto.visible = true
@@ -309,6 +420,10 @@ func tick(delta: float) -> void:
 	var q := 1.0 if ev._que.get("Left", "") == "linterna" else 0.0
 	linterna = move_toward(linterna, q, delta * 7.0)
 	_dibuja_chorro(delta)
+	if _t_venda > 0.0:
+		_t_venda -= delta
+		if _t_venda <= 0.0 and _venda:
+			_venda.visible = false
 	_atado_tick(delta)
 
 func _acerca_tick(delta: float, pl: AetherPlayerFP) -> void:

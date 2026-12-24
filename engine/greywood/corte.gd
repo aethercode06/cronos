@@ -6,6 +6,7 @@ class_name GwCorte
 ## El control está aparte (`mover`): dedo, ratón o palanca dan lo mismo, metros de sierra.
 
 const LARGO := 13.0            # metros de sierra por eslabón
+const MANGO := Vector3(-0.188, -0.058, 0.0)      # el puño de la segueta
 const TRAMO := 0.23            # cuánto da de sí la hoja, de punta a punta
 var juego: Node3D
 var partida: GwPartida
@@ -121,7 +122,7 @@ func abrir() -> void:
 		_sierra.add_child(_polvo)
 	_sierra.visible = true
 	if juego.evan and juego.evan.mano:
-		juego.evan.mano.raiz.visible = false
+		juego.evan.mano.al_gesto(_cam, "m_sierra")
 	GwGesto.suelta_mando(juego)
 
 func cerrar() -> void:
@@ -130,13 +131,13 @@ func cerrar() -> void:
 	abierto = false
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = false
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.fin_gesto()
 	pl.camera.current = true
 	if _cam:
 		_cam.queue_free()
 		_cam = null
 	_sierra.visible = false
-	if juego.evan and juego.evan.mano:
-		juego.evan.mano.raiz.visible = true
 	partida.guardar()
 
 func _chispas() -> CPUParticles3D:
@@ -221,9 +222,11 @@ func tick(delta: float) -> void:
 	var hondo := float(hecho[i]) * 0.012
 	# la hoja a lo largo de X, encima del eslabón, y el mango hacia Evan
 	# (de lado: el dedo a la derecha, la sierra a la derecha), con los dientes contra el hierro y el arco hacia arriba
-	var b := Basis(Vector3.UP, 0.22) * Basis(Vector3.RIGHT, -0.95)
+	var b := Basis(Vector3.UP, 0.22) * Basis(Vector3.RIGHT, -0.2)
 	_sierra.global_transform = Transform3D(b, c + b * Vector3(_x, 0.0, 0) + Vector3(0, 0.004, -0.008 + hondo))
 	_polvo.position = Vector3(-_x, 0, 0)
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.gesto_en(_sierra.to_global(MANGO), delta)
 	if float(hecho[i]) >= (0.62 if i == 2 and not nueva else 1.0):
 		if i == 2 and not nueva:
 			_se_parte()

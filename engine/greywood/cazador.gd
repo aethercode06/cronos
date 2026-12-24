@@ -1287,12 +1287,24 @@ func descansar(t: float) -> void:
 	_musica_obj = -60.0
 	vio_esconderse = false
 	if vive:
-		# no se borra: se va andando a otra cosa (si estás atado en su taller, a la cocina; si no, al taller)
-		_t_sordo = 7.0
+		# no se borra: se va andando a lo suyo, a la parte de su rutina que quede más lejos de Evan (si no, al soltarte de la silla
+		# se volvía a su taller, que es donde estabas). Mientras se va, ni oye ni mira
+		_t_sordo = 38.0
 		_abre = {}
 		_saca = false
-		var ahi: bool = partida != null and partida.preso
-		manda(1 if ahi else 0, clampf(t, 12.0, 60.0))
+		var me := 0
+		var md := -1.0
+		var pj := presa().global_position
+		for i in dia.size():
+			var l := String(dia[i][0])
+			var q: Vector2 = dia[i][1]
+			var d := Vector2(q.x - pj.x, q.y - pj.z).length() + (14.0 if absf(y_de(l) - pj.y) > 2.0 else 0.0)
+			if l == planta:
+				d += 4.0
+			if d > md:
+				md = d
+				me = i
+		manda(me, clampf(t, 20.0, 60.0))
 		_poner(S.PATRULLA)
 		return
 	_dormir()

@@ -3,6 +3,7 @@ python3 muerte.py <quien> <carpeta con *_m.blend> <salida.glb> [ver]"""
 import bpy, sys, os, math, ctypes, subprocess, numpy as np, cv2
 from mathutils import Vector, Matrix
 q, carp, sale = sys.argv[1:4]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import piel as PI
 bpy.ops.wm.open_mainfile(filepath=f"{carp}/{q}_m.blend"); S = bpy.context.scene
 rig = bpy.data.objects["Human.rig"]; bpy.context.view_layer.objects.active = rig
 for b in rig.pose.bones: b.rotation_mode = "QUATERNION"
@@ -76,6 +77,9 @@ elif q == "ines":
 if q == "ines":        # perdió el zapato izquierdo cuando la arrastraron: ese pie, descalzo (el zapato suelto, en zapato.py)
     hu = bpy.data.objects["Human"]; g = hu.vertex_groups["Delete.shoes05"]; g.remove([v.index for v in hu.data.vertices if v.co.x > 0])
     za = bpy.data.objects["Human.shoes05"]; me_ = za.data; import bmesh; bm_ = bmesh.new(); bm_.from_mesh(me_); bmesh.ops.delete(bm_, geom=[v for v in bm_.verts if v.co.x > 0], context="VERTS"); bm_.to_mesh(me_); bm_.free()
+# dónde están las cosas del cuerpo (para la piel): los nudillos, las puntas de los dedos, la cabeza
+up(); _rh = (P("Head").matrix @ P("Head").bone.matrix_local.inverted()).to_3x3()      # cómo ha girado la cabeza desde el reposo
+PTS = {"nudillos": [P(l + "Hand" + f + k).head.copy() for l in ("Left", "Right") for f in ("Index", "Middle", "Ring", "Pinky") for k in "12"], "puntas": [P(l + "Hand" + f + "3").tail.copy() for l in ("Left", "Right") for f in ("Index", "Middle", "Ring", "Pinky", "Thumb")], "manos": [P(l + "Hand").tail.copy() for l in ("Left", "Right")], "brazos": [P(l + "ForeArm").tail.copy() for l in ("Left", "Right")]}
 # ------------------------------------------------------------------------------------------------- mallas quietas
 dg = bpy.context.evaluated_depsgraph_get(); objs = []
 for o in list(bpy.data.objects):
@@ -94,6 +98,20 @@ def pon(n, a): n.data.vertices.foreach_set("co", a.astype(np.float32).ravel()); 
 M = giro @ Matrix.Translation(-origen)
 for nom, n in objs: n.data.transform(M); n.data.update()
 HER = [(np.array(M @ Vector(c)), r, L, w) for c, r, L, w in HER]
+def cen_(sub):
+    for nom, n in objs:
+        if sub in nom: return V(n)
+MU = lambda c: np.array(M @ Vector(c)); PTS = {k: [MU(c) for c in v] for k, v in PTS.items()}
+_e = cen_("high-poly"); _m = _e[:, 0] > np.median(_e[:, 0]) if q != "ines" else None
+if _m is None or min(_m.sum(), (~_m).sum()) < 100: _u = np.linalg.svd(_e - _e.mean(0), full_matrices=False)[2][0]; _m = (_e - _e.mean(0)) @ _u > 0
+PTS["ojos"] = [_e[_m].mean(0), _e[~_m].mean(0)]; _d = cen_("teeth"); _cab = V([n for nom, n in objs if nom == "Human"][0]); _c = (PTS["ojos"][0] + PTS["ojos"][1]) / 2; _hc = _cab[np.linalg.norm(_cab - _c, axis=1) < .16].mean(0)
+if _d is None: _d = _c[None] + (_hc - _c)[None] * .9
+_g = (M.to_3x3() @ _rh); _ar, _ad = PI.N_(np.array(_g @ Vector((0, 0, 1)))), PI.N_(np.array(_g @ Vector((0, -1, 0)))); _la = PI.N_(np.cross(_ar, _ad))
+_r = _cab - _c; _k = (np.abs(_r @ _la) < .02) & (_r @ _ar < -.012) & (_r @ _ar > -.055) & (np.linalg.norm(_r, axis=1) < .09); _n = _cab[_k][np.argmax(_r[_k] @ _ad)]; _bo = _c - _ar * .066 + _ad * .012
+PTS.update(nariz=_n, boca=_bo, ade=_ad); print("CARA", q, "ojos", np.round(_c, 3), "nariz", np.round([(_n - _c) @ _la, (_n - _c) @ _ar, (_n - _c) @ _ad], 3), "arriba", np.round(_ar, 2), "adelante", np.round(_ad, 2))
+PTS["mano_k"] = lambda p: np.maximum.reduce([np.clip(1.5 - np.linalg.norm(p - m, axis=1) / .10, 0, 1) for m in PTS["manos"] + PTS["brazos"]])
+PTS["golpes"] = [_c + _la * .045 - _ar * .02 + _ad * .0, _c - _la * .055 + _ar * .045 - _ad * .01, _c + _la * .02 + _ar * .055, PTS["brazos"][0], PTS["manos"][1]]
+_z = _cab[:, 2]; PTS["bajo"] = (lambda p, no: np.clip((-.35 - p[:, 2]) / .5, 0, 1) * .9 + .1) if q == "tomas" else (lambda p, no: np.clip((.16 - p[:, 2]) / .16, 0, 1) * .55 + np.clip(-no[:, 2], 0, 1) * .55)
 from scipy import ndimage as nd
 rng = np.random.default_rng(5); G = nd.gaussian_filter(rng.random((48, 48, 48)), .9, mode="wrap"); G = (G - G.min()) / (G.max() - G.min())
 def ruido(p, f): return nd.map_coordinates(G, (p * f).T % 48, order=1, mode="grid-wrap")
@@ -138,11 +156,13 @@ for nom, n in objs:
     m = n.data.materials[0]; piel = nom == "Human"; pelo = any(k in nom for k in ("short", "long", "ponytail", "eyebrow", "eyelash")); ropa = "suit" in nom; ojo = "poly" in nom
     a = cargar(m, "dif")
     if a is None: print("sin textura", nom); continue
-    T = 1024 if (piel or ropa) else 512 if ("shoes" in nom or ("short" in nom or "long" in nom or "ponytail" in nom)) else 256
+    T = 2048 if piel else 1024 if ropa else 512 if ("shoes" in nom or ("short" in nom or "long" in nom or "ponytail" in nom)) else 256
     a = cv2.resize(a, (T, T), interpolation=cv2.INTER_AREA); f = a[..., :3].copy(); al = a[..., 3]
     pos, dentro = horno(n, T); ii = dentro > 0; p = pos[ii][:, :3]; no = pos[ii][:, 3:]; k = np.zeros((T, T), np.float32); rg = np.full((T, T), .62 if piel else .9 if ropa else .7, np.float32)
-    if piel:                       # sin vida: fría, con manchas; labios y ojeras oscuros
-        g = f.mean(2, keepdims=True); f = (f * .42 + g * .58) * np.array([.86, .87, .84]); f[ii] *= (0.86 + .22 * ruido(p, 26))[:, None]; dep = ss(.45, .75, ruido(p, 9))[:, None]; f[ii] = f[ii] * (1 - .28 * dep) + np.array([.24, .2, .24]) * .28 * dep
+    Hr = None
+    if piel:
+        c_, Hr, zo = PI.color(f, pos, ii, PTS, {"cuanto": {"tomas": .95, "nora": .5, "abel": .45, "ines": .4}[q], "frio": {"tomas": .75, "nora": .6, "abel": .55, "ines": .7}[q]}, {"tomas": 3, "nora": 4, "abel": 5, "ines": 6}[q], q in ("tomas", "abel")); f[ii] = c_
+        rg[ii] = np.clip(.50 + .16 * (ruido(p, 70) - .5) + .12 * zo["mu"] - .13 * np.clip(zo["frente"], 0, 1) - .10 * zo["lab"] + .06 * ruido(p, 300), .28, .75)
         if q == "ines":            # por donde la tocó: venas negras en el cuello y la cara
             c = np.array(M @ Vector((0.03, -.07, 1.46 - .0))); d = np.linalg.norm(p - c, axis=1); v = 1 - np.abs(ruido(p + (ruido(p, 200)[:, None] - .5) * .01, 105) - .5) * 2; ve = ss(.945, 1.0, v) * ss(.17, .06, d) * .7; f[ii] = f[ii] * (1 - .86 * ve[:, None]) + np.array([.03, .025, .035]) * .86 * ve[:, None]
     if pelo: f = f * .62
@@ -157,6 +177,8 @@ for nom, n in objs:
     lin = lambda c: np.clip(c, 0, 1)
     b = f"{out}/_{q}_{m.name.replace('.', '_')}"; im = (lin(f[::-1, :, ::-1]) * 255).astype(np.uint8)
     cv2.imwrite(b + "_c.png", np.dstack([im, (np.clip(al[::-1], 0, 1) * 255).astype(np.uint8)]) if (pelo or ojo) else im); cv2.imwrite(b + "_r.png", np.dstack([np.zeros((T, T), np.uint8), (rg[::-1] * 255).astype(np.uint8), np.full((T, T), 255, np.uint8)]))
+    if Hr is not None:
+        Hr[ii] += k[ii] * (.00012 + .00025 * ruido(p, 240)); nn = PI.normal(Hr, pos, ii); cv2.imwrite(b + "_n.jpg", ((nn[::-1, :, ::-1] * .5 + .5) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
     no_ = cargar(m, "nor"); mt = bpy.data.materials.new(f"{q}_{nom.replace('Human.', '').replace('Human', 'piel')}"); mt.use_nodes = True; N = mt.node_tree; B = N.nodes["Principled BSDF"]
     t = N.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(b + "_c.png"); N.links.new(t.outputs[0], B.inputs["Base Color"])
     if pelo or ojo:
@@ -164,6 +186,8 @@ for nom, n in objs:
     tr = N.nodes.new("ShaderNodeTexImage"); tr.image = bpy.data.images.load(b + "_r.png"); tr.image.colorspace_settings.name = "Non-Color"; sp = N.nodes.new("ShaderNodeSeparateColor"); N.links.new(tr.outputs[0], sp.inputs[0]); N.links.new(sp.outputs[1], B.inputs["Roughness"])
     if no_ is not None and (ropa or "shoes" in nom):
         no_ = cv2.resize(no_, (T, T), interpolation=cv2.INTER_AREA); cv2.imwrite(b + "_n.jpg", (np.clip(no_[::-1, :, 2::-1], 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92]); tn = N.nodes.new("ShaderNodeTexImage"); tn.image = bpy.data.images.load(b + "_n.jpg"); tn.image.colorspace_settings.name = "Non-Color"; nm = N.nodes.new("ShaderNodeNormalMap"); N.links.new(tn.outputs[0], nm.inputs[1]); N.links.new(nm.outputs[0], B.inputs["Normal"])
+    if Hr is not None:
+        tn = N.nodes.new("ShaderNodeTexImage"); tn.image = bpy.data.images.load(b + "_n.jpg"); tn.image.colorspace_settings.name = "Non-Color"; nm = N.nodes.new("ShaderNodeNormalMap"); N.links.new(tn.outputs[0], nm.inputs[1]); N.links.new(nm.outputs[0], B.inputs["Normal"])
     n.data.materials.clear(); n.data.materials.append(mt)
     for pl in n.data.polygons: pl.material_index = 0
     if "teeth" in nom or ojo:

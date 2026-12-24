@@ -20,6 +20,8 @@ def mueve(e, L, lado, base, n, d=(0, 0, 0), g=(0, 0, 0), muñeca=(0, 0, 0), codo
     R, t, Rm, tm, f = base; Q, Q2 = giro(*[np.zeros(n)+v for v in g]), giro(*[np.zeros(n)+v for v in muñeca]); D = desp(*[np.zeros(n)+v for v in d]); c = tm-N(f)*codo; Tm = c+(tm-c)@np.swapaxes(Q, 1, 2)+D; QQ = Q2@Q; e.brazo(L, lado, QQ@Rm, Tm, np.einsum('fij,j->fi', Q, f)); return QQ@R, Tm+np.einsum('fij,j->fi', QQ, t-tm)
 from scipy.interpolate import PchipInterpolator as PC
 from scipy.spatial.transform import Rotation as Rt
+import os
+_D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'despega.npz'); APARTA = dict(np.load(_D)) if os.path.exists(_D) else {}; AHORA = [None]      # lo que hay que apartar la mano derecha para que no se meta en la izquierda (choques.py arregla)
 def camino(e, L, lado, claves, n, dedos_antes=.02, vivo=1.):
     """la mano pasa por las claves (segundo, (R, t, Rm, tm, f), dedos) y se para un instante en las que cambian de sentido. Los dedos se adelantan un poco;
     encima, el pulso de una mano viva. Devuelve los sitios de la muñeca (Rm, tm) en cada fotograma"""
@@ -28,7 +30,7 @@ def camino(e, L, lado, claves, n, dedos_antes=.02, vivo=1.):
     for i in range(1, len(w)):      # el camino corto
         a = np.linalg.norm(w[i]); alt = w[i]*(1-TAU/a) if a > 1e-6 else w[i]; w[i] = alt if np.linalg.norm(alt-w[i-1]) < np.linalg.norm(w[i]-w[i-1]) else w[i]
     p = PC(T, P)(t); Rm = (med*Rt.from_rotvec(PC(T, w)(np.clip(t-.02, T[0], T[-1])))).as_matrix(); f = N(PC(T, F)(np.clip(t+.02, T[0], T[-1]))); x = PC(T, X)(np.clip(t+dedos_antes, T[0], T[-1]))
-    s = [onda(n, [(max(1, n//40), .6), (max(2, n//22), .4), (max(3, n//9), .2)], k)*vivo for k in range(6)]; p = p+np.stack(s[:3], 1)*.0011; Rm = rv(np.stack(s[3:], 1)*.007)@Rm; e.brazo(L, lado, Rm, p, f); e.dedos(L, lado, x); return Rm, p
+    s = [onda(n, [(max(1, n//40), .6), (max(2, n//22), .4), (max(3, n//9), .2)], k)*vivo for k in range(6)]; p = p+np.stack(s[:3], 1)*.0011; p = p+APARTA[AHORA[0]] if lado == 'Right' and AHORA[0] in APARTA and len(APARTA[AHORA[0]]) == n else p; Rm = rv(np.stack(s[3:], 1)*.007)@Rm; e.brazo(L, lado, Rm, p, f); e.dedos(L, lado, x); return Rm, p
 def todas(e, AG):
     lin = lambda p=(-.20, -.115, -.47), d=(.17, .12, -1.), f=(.22, .60, -.78): e.comodo(AG['linterna'], 'Left', p, d, f=f, dorso=(-.75, -.65, 0), tope=44, wd=70, ver=False)
     def suelta(p, y, z, f):      # una mano sin nada: dónde está la muñeca, hacia dónde van los dedos y el dorso
@@ -182,4 +184,51 @@ def todas(e, AG):
             (1.34, p_((.030, .030, .020)), .5*xp+.5*ab), (1.46, pin, xp), (1.60, p_((.028, .020, .022)), xp), (1.70, p_((.008, .004, .006)), xp), (1.86, p_((.060, .050, .060)), xp), (2.02, p_((.120, .080, .100)), xp), (2.60, FU, fl), (3.2, FU, fl)], n)
         camino(e, L, 'Left', [(0, I_, xbr), (.16, en_silla('Left', p=(0, .006, .006)), xpu*.6+xbr*.4), (.8, I_, xbr), (1.58, en_silla('Left', p=(0, .004, .0)), xbr), (1.90, I_, xbr), (2.04, en_silla('Left', p=(.0, .050, .060), z=(-.2, 0, 0)), fl), (2.24, en_silla('Left', p=(.02, .095, .070), z=(-.7, -.2, 0)), xpu*.7), (2.44, en_silla('Left', p=(.0, .090, .080), z=(-.2, 0, 0)), ab), (3.0, FI, fl), (3.2, FI, fl)], n)
         return L, [], dict(manos=['Left', 'Right'], silla=40, eventos=[[.14, '', 'tiron'], [.44, '', 'tiron'], [.74, '', 'suelta_dcha'], [1.60, '', 'tiron'], [1.88, '', 'suelta_izq']])
-    return dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta)
+    # ================================================================= las mecánicas del dedo: la mano quieta en lo que toca (GwManos la lleva a su sitio y la mueve con el dedo)
+    def vive(k, base, x, sem, n=90, am=1.):
+        def g():
+            L = e.reposo(n); q = [onda(n, [(1, .6), (2, .4), (5, .2), (9, .12)], sem+j) for j in range(6)]; mueve(e, L, 'Right', base, n, d=(.0008*q[0]*am, .0010*q[1]*am, .0006*q[2]), g=(.4*q[3], .3*q[4], .3*q[5]), muñeca=(.5*q[4], .4*q[5], .5*q[3])); xx = np.tile(x, (n, 1)); xx += (.8*np.stack([np.roll(q[0], j*3) for j in range(xx.shape[1])], 1)); e.dedos(L, 'Right', xx)
+            return L, [], dict(lazo=1, manos=['Right'])
+        return g
+    pal_x = ang(dict(Index=(2, -5, 14, 8), Middle=(2, 0, 15, 9), Ring=(4, 4, 17, 10), Pinky=(8, 9, 18, 10), Thumb=(-2, -6, 2, 6, 8)))
+    m_puno = vive('m_puno', con('soga', (.07, -.10, -.46), (.10, 1., .10), f=(.30, .46, -.84), dorso=(-.55, .1, .8), tope=58), AG['soga'].x, 71)           # el puño de pie: el mango de la sierra, un tirador, una palanca
+    m_tira = vive('m_tira', con('soga', (.07, -.10, -.46), (-1., .12, .0), f=(.26, .50, -.83), dorso=(-.1, .95, .3), tope=58), AG['soga'].x, 75)              # el puño tumbado: una cuerda, una anilla, un trapo que se baja
+    m_palma = vive('m_palma', dcha((.07, -.10, -.42), (-.16, .22, -.96), (-.12, .96, .22), (-.24, .48, -.84)), pal_x, 79)                                  # la palma hacia abajo: tapar, sujetar, frotar
+    m_pinza = vive('m_pinza', con('llave', (.06, -.10, -.48), (-.12, .10, -1.), f=(.24, .62, -.75), dorso=(-.95, .3, .1), tope=58), AG['llave'].x, 83)        # dos dedos: la horquilla en la cerradura, una rueda pequeña
+    m_sierra = vive('m_sierra', con('soga', (.07, -.10, -.46), (.02, .82, .57), f=(.78, .22, -.58), dorso=(-.55, .25, -.80), tope=58), AG['puño'].x*.85+AG['soga'].x*.15, 87)      # el mango de pistola de la segueta
+    # ================================================================= vendarse, comer, beber y lanzar
+    def manoz(l, p, y, z, f):      # muñeca en p, dedos hacia y, dorso hacia z, antebrazo hacia f (todo en la cámara, para la derecha; la izquierda, su espejo)
+        m = V([1. if l == 'Right' else -1., 1, 1]); w = e.ojo(V(p)*m); Rm = e.mira(l, V(y)*m, V(z)*m); return np.eye(3), w, Rm, w, N(e.dir(V(f)*m))
+    def venda():      # el antebrazo izquierdo cruzado delante; la derecha da vueltas alrededor con el rollo, tira para apretar y se va
+        n = 96; L = e.reposo(n); xi = AG['puño'].x*.55+ab*.45; xs = AG['llave'].x*.55+AG['soga'].x*.45
+        iz = manoz('Left', (-.085, -.072, -.375), (-.93, .20, -.30), (.05, .80, .60), (-.90, .24, -.36))
+        camino(e, L, 'Left', [(0, LI, xl), (.36, FI, xl), (.40, FI, xi), (.80, iz, xi), (2.30, corre_(iz, (0, .004, 0)), xi*1.06), (2.44, corre_(iz, (-.012, -.004, .004)), AG['puño'].x*.9), (2.62, iz, xi), (2.98, FI, xl), (3.2, LI, xl)], n)
+        c = V([.030, -.100, -.360])      # el centro de la muñeca vendada
+        W_ = [((.030, .105, .050), -.55), ((.025, .050, .112), -.15), ((.035, -.075, .098), .25), ((.125, -.030, .125), -.1)]      # por encima, por delante, por debajo, y vuelve por fuera del puño: nunca cruza el brazo
+        def r(k, s=0.): (x_, y_, z_), inc = W_[k % 4]; q = V([x_+s, y_, z_]); return manoz('Right', c+q+V([.045, -.012, .02]), (-.80, inc*.8, -.55), (.35, .80, .50), (-.55, .50, -.67))
+        vu = [(.92+.115*k, r(k, -.004*k/4), xs) for k in range(12)]
+        camino(e, L, 'Right', [(0, FU, xs), (.40, FU, xs)]+vu+[(2.42, r(1, .085), xs), (2.60, r(1, .055), xs), (3.0, FU, xs), (3.2, FU, fl)], n)
+        return L, [], dict(manos=['Left', 'Right'], eventos=[[.38, 'Left', 'suelta'], [.40, '', 'venda_rollo'], [1.05, '', 'vuelta'], [1.40, '', 'vuelta'], [1.80, '', 'vuelta'], [2.42, '', 'aprieta'], [2.98, 'Left', 'lleva:linterna']])
+    def come():      # pellizca el trozo del plato y se lo lleva a la boca, dos veces
+        n = 84; L = e.reposo(n); x = AG['llave'].x; a = manoz('Right', (.105, -.080, -.40), (-.38, -.46, -.80), (.25, .80, -.50), (-.34, .22, -.91)); b = manoz('Right', (.110, -.088, -.300), (-.72, .30, .62), (.35, .75, -.50), (-.45, .72, -.52)); xb = abre_dedos('llave', .3)
+        camino(e, L, 'Right', [FUE, (.40, corre_(a, (.02, .035, .02)), abre_dedos('llave', .5)), (.55, a, abre_dedos('llave', .25)), (.64, a, x), (1.00, b, x), (1.14, corre_(b, (-.006, .010, .012)), x), (1.22, corre_(b, (.004, .002, 0)), xb), (1.50, corre_(a, (-.012, .012, 0)), abre_dedos('llave', .4)), (1.62, corre_(a, (-.014, 0, 0)), x), (2.00, b, x), (2.14, corre_(b, (-.006, .010, .012)), x), (2.65, FU, fl), (2.8, FU, fl)], n)
+        return L, [], dict(manos=['Right'], alcance=[.045, -.165, -.50, .55, 1.6], eventos=[[.62, '', 'coge_trozo'], [1.16, '', 'traga'], [1.60, '', 'coge_trozo'], [2.16, '', 'traga']])
+    def bebe():      # las dos manos hechas cuenco bajo el grifo, y a la cara
+        n = 90; L = e.reposo(n); cu = ang(dict(Index=(13, 7, 17, 10), Middle=(15, 1, 18, 11), Ring=(17, -6, 19, 11), Pinky=(20, -13, 20, 12), Thumb=(10, -6, 4, 10, 12)))
+        cuenco = lambda l, p, q=0.: manoz(l, p, (.13, .22+q, -.96), (.24, -.95, -.18), (-.22, .34+q*.6, -.91))
+        a = (.0515, -.150, -.32); b = (.0505, -.112, -.215)
+        for l, F0, x0 in (('Left', FI, xl), ('Right', FU, fl)):
+            k = [(0, LI, xl), (.34, FI, xl), (.38, FI, cu)] if l == 'Left' else [(0, FU, fl), (.38, FU, cu)]; f_ = [(2.60, FI, cu), (2.64, FI, xl), (3.0, LI, xl)] if l == 'Left' else [(2.60, FU, cu), (3.0, FU, fl)]
+            camino(e, L, l, k+[(.80, cuenco(l, a), cu), (1.35, cuenco(l, (a[0], a[1]-.005, a[2])), cu*1.08), (1.78, cuenco(l, b, .10), cu*1.08), (2.08, cuenco(l, (b[0], b[1]+.014, b[2]+.010), .35), cu*1.08)]+f_, n)
+        return L, [], dict(manos=['Left', 'Right'], alcance=[0, -.130, -.45, .80, 1.35], eventos=[[.36, 'Left', 'suelta'], [.85, '', 'agua'], [1.95, '', 'traga'], [2.62, 'Left', 'lleva:linterna']])
+    def lanza():     # atrás por encima del hombro, adelante, y la mano se abre
+        n = 36; L = e.reposo(n); x = AG['botella'].x; xb = ab*.8; f1 = (-.22, .62, -.75)
+        a = manoz('Right', (.215, .000, -.30), (-.10, .80, .55), (.30, -.45, .84), (.05, .92, -.38)); b = manoz('Right', (.095, .015, -.50), (-.12, .62, -.78), (.12, .76, .62), (-.22, .50, -.84)); c = manoz('Right', (.030, -.115, -.50), (-.35, -.55, -.76), (.10, .82, -.56), (-.32, .26, -.91))
+        camino(e, L, 'Right', [(0, FU, x), (.18, corre_(a, (.01, -.09, -.06)), x), (.32, a, x), (.46, b, x), (.52, corre_(b, (-.015, -.015, -.03)), xb), (.68, c, xb), (1.15, FU, fl), (1.2, FU, fl)], n)
+        return L, [], dict(manos=['Right'], eventos=[[.46, '', 'sale']])
+    T_ = dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta, m_puno=m_puno, m_tira=m_tira, m_palma=m_palma, m_pinza=m_pinza, m_sierra=m_sierra, venda=venda, come=come, bebe=bebe, lanza=lanza)
+    def con_nombre(k, f):
+        def g():
+            AHORA[0] = k; q = f(); AHORA[0] = None; return q
+        return g
+    return {k: con_nombre(k, f) for k, f in T_.items()}

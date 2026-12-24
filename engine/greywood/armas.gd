@@ -69,11 +69,19 @@ func sitio(sala: String) -> Vector3:
 			_usados.append(p)
 			return p
 	print("GW sitio: nada bueno en ", sala)
+	# lo más lejos posible de lo ya puesto: dos cosas en el mismo punto no se pueden coger bien
 	var u := Vector3.INF
-	for k in 30:
-		u = suelo(sala)
-		if u == Vector3.INF or _usados.all(func(q): return u.distance_to(q) > 0.8):
+	var bd := -1.0
+	for k in 40:
+		var c := suelo(sala)
+		if c == Vector3.INF:
 			break
+		var d := 9.0
+		for q in _usados:
+			d = minf(d, c.distance_to(q))
+		if d > bd:
+			bd = d
+			u = c
 	_usados.append(u)
 	return u
 

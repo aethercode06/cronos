@@ -1,0 +1,67 @@
+extends RefCounted
+## Mide si un cuerpo se mete en algo: rayos de hueso a hueso (caderas → pecho → cabeza, hombro → codo → mano → punta del arma, cadera →
+## rodilla → pie). Si algo sólido corta el rayo, lo que queda al otro lado está metido. Junta por quién, qué parte y contra qué.
+const M := "mixamorig_"
+const TRAMOS := [["Hips", "Spine2", "torso"], ["Spine2", "Head", "cabeza"], ["Spine2", "LeftArm", "hombro"], ["LeftArm", "LeftForeArm", "codo"], ["LeftForeArm", "LeftHand", "mano"],
+	["Spine2", "RightArm", "hombro"], ["RightArm", "RightForeArm", "codo"], ["RightForeArm", "RightHand", "mano"], ["Hips", "LeftLeg", "rodilla"], ["LeftLeg", "LeftFoot", "pie"], ["Hips", "RightLeg", "rodilla"], ["RightLeg", "RightFoot", "pie"]]
+var _ix := {}
+var tabla := {}          # "quién|parte|qué" -> {n, hondo, p, t, anim}
+var muestras := {}
+var _antes := {}
+
+func _hueso(sk: Skeleton3D, n: String) -> int:
+	var k := "%d%s" % [sk.get_instance_id(), n]
+	if not _ix.has(k):
+		var i := sk.find_bone(M + n)
+		if i < 0:
+			i = sk.find_bone("mixamorig:" + n)
+		_ix[k] = i
+	return _ix[k]
+
+static func nombre(c: Node) -> String:
+	var ns: PackedStringArray = []
+	var n := c
+	while n and ns.size() < 3 and not n is Window:
+		if not String(n.name).begins_with("@"):
+			ns.append(String(n.name))
+		n = n.get_parent()
+	return " < ".join(ns)
+
+func mira(quien: String, sk: Skeleton3D, fuera: Array[RID], que_hace: String, arma: Node3D = null, largo := 0.0) -> void:
+	muestras[quien] = int(muestras.get(quien, 0)) + 1
+	var sp := sk.get_world_3d().direct_space_state
+	var tr := []
+	for t in TRAMOS:
+		var a := _hueso(sk, t[0])
+		var b := _hueso(sk, t[1])
+		if a >= 0 and b >= 0:
+			tr.append([sk.global_transform * sk.get_bone_global_pose(a).origin, sk.global_transform * sk.get_bone_global_pose(b).origin, t[2]])
+	if arma and arma.is_visible_in_tree():
+		tr.append([arma.global_position, arma.global_position + arma.global_basis.y.normalized() * largo, "arma"])
+	for t in tr:
+		var q := PhysicsRayQueryParameters3D.create(t[0], t[1], 1, fuera)
+		var r := sp.intersect_ray(q)
+		if r.is_empty():
+			continue
+		apunta(quien, t[2], r["collider"], (r["position"] as Vector3).distance_to(t[1]), t[1], que_hace)
+
+func apunta(quien: String, parte: String, c: Node, hondo: float, p: Vector3, que_hace: String) -> void:
+	if hondo < 0.03:
+		return
+	var k := "%s|%s|%s" % [quien, parte, nombre(c)]
+	if not tabla.has(k):
+		tabla[k] = {"n": 0, "hondo": 0.0, "p": p, "anim": que_hace}
+	var e: Dictionary = tabla[k]
+	e["n"] += 1
+	if hondo > e["hondo"]:
+		e["hondo"] = hondo
+		e["p"] = p
+		e["anim"] = que_hace
+
+func dice() -> void:
+	print("ATR muestras ", muestras)
+	var ks := tabla.keys()
+	ks.sort_custom(func(a, b): return tabla[a]["n"] * tabla[a]["hondo"] > tabla[b]["n"] * tabla[b]["hondo"])
+	for k in ks.slice(0, 160):
+		var e: Dictionary = tabla[k]
+		print("ATR %4d veces · %2.0f cm · %s · (%.2f, %.2f, %.2f) · %s" % [e["n"], e["hondo"] * 100.0, k, e["p"].x, e["p"].y, e["p"].z, e["anim"]])

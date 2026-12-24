@@ -97,10 +97,7 @@ func mira(p: Vector3) -> void:
 func usa(id: String, desde: Vector3) -> bool:
 	for i in 110:
 		await get_tree().process_frame
-	pl.global_position = desde
-	pl.velocity = Vector3.ZERO
-	for i in 12:
-		await get_tree().process_frame
+	await pon(desde)
 	var q: Array = re.puntos().filter(func(o): return o["id"] == id)
 	if q.is_empty():
 		return false
@@ -175,23 +172,27 @@ func gesto(seg := 30.0) -> bool:
 	var g: GwGesto = re.gesto
 	var t := 0.0
 	while g.abierto and t < seg:
-		g.apoya = true
-		match String(g._g["tipo"]):
-			"tira":
-				g.mover((g._g.get("dir", Vector2.RIGHT) as Vector2).normalized() * 0.012)
-			"frota":
-				g.mover(Vector2(sin(t * 9.0) * 0.03, 0))
-			"gira":
-				g._pos = get_viewport().get_visible_rect().size * 0.5 + Vector2.from_angle(t * 5.0) * 100.0
-				g.mover(Vector2(0.01, 0))
-			"quieto":
-				pass
-			"golpes":
-				if fmod(t, 0.3) < 0.02:
-					g.golpe()
+		_mueve_gesto(t)
 		await get_tree().process_frame
 		t += 1.0 / 60.0
 	return not g.abierto
+
+func _mueve_gesto(t: float) -> void:
+	var g: GwGesto = re.gesto
+	g.apoya = true
+	match String(g._g["tipo"]):
+		"tira":
+			g.mover((g._g.get("dir", Vector2.RIGHT) as Vector2).normalized() * 0.012)
+		"frota":
+			g.mover(Vector2(sin(t * 9.0) * 0.03, 0))
+		"gira":
+			g._pos = get_viewport().get_visible_rect().size * 0.5 + Vector2.from_angle(t * 5.0) * 100.0
+			g.mover(Vector2(0.01, 0))
+		"quieto":
+			pass
+		"golpes":
+			if fmod(t, 0.3) < 0.02:
+				g.golpe()
 
 func _parte1() -> void:
 	var dm: GwDamian = gw.damian

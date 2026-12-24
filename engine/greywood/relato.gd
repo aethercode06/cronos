@@ -640,6 +640,11 @@ func puntos() -> Array:
 		r.append(_pt("telefono", TELEFONO + Vector3(0, 0.95, 0), "PROBAR EL TELÉFONO", 1.9))
 	if partida.salud < 96.0 or not hechos.has("olla"):
 		r.append(_pt("olla", OLLA + Vector3(0, 0.15, 0), "COMER DE LA OLLA" if hechos.has("olla") else "MIRAR LA OLLA", 2.0, 0.45))
+	if partida.salud < 70.0 or juego.player.stamina < juego.player.stamina_max * 0.6:
+		for i in GRIFOS.size():
+			if partida.tiempo - float(_bebido.get(i, -999.0)) > 90.0:
+				var g: Array = GRIFOS[i]
+				r.append(_pt("grifo_%d" % i, g[0], "BEBER DEL GRIFO", 1.8, 0.25))
 	if fase == F.PUERTA:
 		r.append(_pt("cadena", CADENA, "MIRAR LA CADENA", 2.5, 0.3))
 	elif fase in [F.CORTAR] and aceite == 0 and int(partida.inventos.llevo["aceite"]) > 0:
@@ -657,7 +662,26 @@ func puntos() -> Array:
 	r += ojos.puntos()
 	return r
 
+## Agua de los grifos: quita poca cosa (hasta la mitad de la salud), pero no es carne. Hace ruido, y cada uno tarda en volver a servir.
+const GRIFOS := [[Vector3(-4.55, 1.66, -2.50)], [Vector3(-5.50, 5.26, -7.35)], [Vector3(-8.75, 5.26, 1.50)], [Vector3(3.50, 5.26, -4.85)], [Vector3(3.50, 5.26, -5.60)], [Vector3(7.10, 1.80, -14.40)], [Vector3(7.43, 1.80, -1.70)]]
+var _bebido := {}
+func _beber(i: int) -> void:
+	var p: Vector3 = GRIFOS[i][0]
+	_bebido[i] = partida.tiempo
+	var g: Node = ZarekSonido.en(juego, "grifo", p, -8.0, 12.0)
+	juego.damian.oir(p, 6.0)
+	var t: float = juego.evan.mano.beber(p) if juego.evan else 0.0
+	get_tree().create_timer(maxf(0.4, t), false).timeout.connect(func():
+		partida.salud = maxf(partida.salud, minf(70.0, partida.salud + 14.0))
+		juego.player.stamina = juego.player.stamina_max
+		juego.aviso(["Agua helada. Sabe a hierro, pero es agua.", "Fría. Me despeja."][mini(_bebido.size() - 1, 1)])
+		if is_instance_valid(g):
+			g.queue_free())
+
 func usar(o: Dictionary) -> void:
+	if String(o["id"]).begins_with("grifo_"):
+		_beber(int(String(o["id"]).trim_prefix("grifo_")))
+		return
 	match String(o["id"]):
 		"papel":
 			juego.historia.nota_extra("papel de Inés", "La letra de Inés", PAPEL)
@@ -694,7 +718,7 @@ func usar(o: Dictionary) -> void:
 			partida.sangrando = false
 			ZarekSonido.en(juego, "gw_loza", o["p"], -6.0, 8.0)
 			if juego.evan:
-				juego.evan.mano.toca(o["p"], 1.2)
+				juego.evan.mano.comer(o["p"])
 			juego.aviso(["Sabe mejor que anoche. No me había dado cuenta del hambre que tenía.", "Todavía queda. Menos mal que trajimos tanta.", "Me siento mejor. Qué raro: juraría que había menos."][mini(comido - 1, 2)])
 			partida.guardar()
 		"cadena":

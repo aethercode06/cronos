@@ -297,6 +297,8 @@ func curar() -> void:
 	if vendas <= 0 or _curando >= 0.0 or preso or (salud > 92.0 and not sangrando):
 		return
 	_curando = 0.0
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.vendar(2.4)
 	ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position, -8.0, 5.0, 1.3)
 
 func _curar_tick(delta: float) -> void:

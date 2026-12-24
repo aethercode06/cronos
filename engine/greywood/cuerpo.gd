@@ -103,13 +103,14 @@ func tick(delta: float, escondido: bool) -> void:
 	var mov := clampf(v / 3.0, 0.0, 1.0)
 	var l0 := mano.ev.luz_linterna()
 	var pos := l0.origin
+	var ojos: Node3D = mano.ev.get_parent()      # la vista del jugador o la del gesto
 	# pegada a una pared o a una puerta, la linterna (que va por delante de los ojos) quedaba al otro lado
-	var q := PhysicsRayQueryParameters3D.create(cam.global_position, pos + (pos - cam.global_position).normalized() * 0.08)
+	var q := PhysicsRayQueryParameters3D.create(ojos.global_position, pos + (pos - ojos.global_position).normalized() * 0.08)
 	q.exclude = [pl.get_rid()]
 	var hp: Dictionary = juego.get_world_3d().direct_space_state.intersect_ray(q)
 	mano.pegada = not hp.is_empty()
 	if mano.pegada:
-		pos = cam.global_position.lerp(hp.position, 0.6)
+		pos = ojos.global_position.lerp(hp.position, 0.6)
 	flash_node.global_position = pos
 	# la mano no es una cámara: la luz va con un poco de retraso y un temblor muy leve (más al correr o con miedo)
 	var tiembla := 1.0 + _miedo * 2.5 + (1.5 if corre else 0.0)
@@ -118,7 +119,7 @@ func tick(delta: float, escondido: bool) -> void:
 	flash_node.quaternion = flash_node.quaternion.slerp(l0.basis.get_rotation_quaternion() * temblor, minf(1.0, delta * 26.0))
 	var partida = juego.get("partida")
 	var atado: bool = partida != null and partida.preso and partida._negro.color.a < 0.995
-	mano.raiz.visible = pl.camera.current and not escondido and not (partida and (partida.sin_linterna and not mano.ocupadas() or partida.preso and not atado or not partida.jugando or partida.matando))
+	mano.raiz.visible = (pl.camera.current or mano.gesticula) and not escondido and not (partida and (partida.sin_linterna and not mano.ocupadas() or partida.preso and not atado or not partida.jugando or partida.matando))
 	# respiración: al correr un rato, y cuando algo asusta
 	_t_corriendo = _t_corriendo + delta if corre else maxf(0.0, _t_corriendo - delta * 0.6)
 	_miedo = maxf(0.0, _miedo - delta * 0.12)

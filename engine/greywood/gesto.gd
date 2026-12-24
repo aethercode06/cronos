@@ -12,6 +12,16 @@ class_name GwGesto
 ##   fin: Callable() al acabar · deja: Callable() si se suelta a medias · vuelve: cuánto retrocede por segundo al soltar
 ##   snd / cada: sonido y cada cuánto recorrido · oye: metros a los que se oye a toda prisa (0 = nada) · txt: qué hacer
 
+## La mano que lo hace: [postura, desplazamiento respecto a `mira` (derecha, arriba, hacia los ojos), metros que recorre, lo que lleva]
+const MANO := {
+	"cepo": ["m_palma", Vector3(0.02, 0.05, 0.02), 0.0], "hilo": ["m_pinza", Vector3(0.01, 0.0, 0.02), 0.0], "trepar": ["m_puno", Vector3(0.05, 0.12, 0.04), 0.24],
+	"abrir_cepo": ["m_palma", Vector3(0.06, 0.12, 0.02), 0.12], "lazo": ["m_puno", Vector3(0.08, -0.05, -0.5), 0.22], "red": ["m_puno", Vector3(0.08, -0.02, -0.5), 0.12],
+	"tablas": ["m_palma", Vector3(0.08, 0.14, 0.05), 0.2], "borne": ["m_pinza", Vector3(0.0, 0.0, 0.02), 0.028], "llenar": ["m_puno", Vector3(0.05, 0.12, 0.12), 0.0, "bidon"],
+	"arranque": ["m_tira", Vector3(0.04, 0.1, 0.12), 0.26], "tapar": ["m_pinza", Vector3(0.12, 0.2, 0.05), 0.24], "volver": ["m_palma", Vector3(-0.1, 0.0, 0.05), 0.2],
+	"ganzua": ["m_pinza", Vector3(0.012, -0.012, 0.05), 0.012], "atar": ["m_tira", Vector3(0.0, 0.0, 0.05), 0.1], "mano": ["m_palma", Vector3(0.05, 0.03, 0.05), 0.0],
+	"apartar": ["m_tira", Vector3(0.08, -0.1, 0.1), 0.2], "empapar": ["m_puno", Vector3(0.06, 0.15, 0.2), 0.12, "botella"], "hog1": ["m_pinza", Vector3(0.02, 0.02, 0.05), 0.14, "cerilla"],
+	"hog2": []}
+
 const TINTA := Color(0.9, 0.86, 0.76)
 var juego: Node3D
 var partida: GwPartida
@@ -88,8 +98,13 @@ func abrir(g: Dictionary) -> void:
 	_de = pl.camera.global_transform
 	_cam.global_transform = _de
 	_cam.current = true
+	_ma = Vector2.ZERO
+	_mano = MANO.get(String(g.get("id", "")), [])
 	if juego.evan and juego.evan.mano and not g.get("manos", false):
-		juego.evan.mano.raiz.visible = false
+		if _mano.is_empty():
+			juego.evan.mano.raiz.visible = false
+		else:
+			juego.evan.mano.al_gesto(_cam, _mano[0], _mano[3] if _mano.size() > 3 else "")
 	_llama("al", k)
 
 ## El joystick que estuviera apretado se suelta (si no, al volver Evan seguiría andando solo).
@@ -119,6 +134,8 @@ func cerrar(acaba := false) -> void:
 	visible = false
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = false
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.fin_gesto()
 	pl.camera.current = true
 	if _cam:
 		_cam.queue_free()
@@ -131,6 +148,32 @@ func cerrar(acaba := false) -> void:
 		_llama("fin")
 	else:
 		_llama("deja")
+
+## La mano sigue al dedo: tira y vuelve a por más, frota, da la vuelta o se queda puesta.
+var _mano := []
+var _ma := Vector2.ZERO
+func _mano_va(delta: float, tipo: String) -> void:
+	if _mano.is_empty():
+		return
+	var l: float = _mano[2]
+	match tipo:
+		"gira":
+			if _ang != INF:
+				_ma = _ma.lerp(Vector2.from_angle(_ang) * l, minf(1.0, delta * 14.0))
+		"ganzua":
+			_ma = Vector2(float(_gz.get("a", 0.0)) * l, 0.0)
+		_:
+			_ma = (_ma + _pide * 0.55).limit_length(l)
+			if not apoya and _pide == Vector2.ZERO:
+				_ma = _ma.lerp(Vector2.ZERO, minf(1.0, delta * 7.0))
+	var b := _cam.global_basis
+	var o: Vector3 = _mano[1]
+	var p: Vector3 = _g["mira"]
+	if _g.has("camara"):                 # sin nada delante que tocar: respecto a los ojos
+		p = _cam.global_position
+	if _g.has("mano_en"):
+		p = (_g["mano_en"] as Callable).call()
+	juego.evan.mano.gesto_en(p + b.x * (o.x + _ma.x) + b.y * (o.y - _ma.y) + b.z * (o.z - _pulso * 0.04), delta)
 
 func mover(m: Vector2) -> void:
 	_pide += m
@@ -214,6 +257,7 @@ func tick(delta: float) -> void:
 				_llama("tiembla")
 		"ganzua":
 			_ganzua(delta)
+	_mano_va(delta, tipo)
 	_pide = Vector2.ZERO
 	var tope := float(_g.get("tope", 1.6)) * delta
 	if tipo in ["tira", "frota", "gira"]:
