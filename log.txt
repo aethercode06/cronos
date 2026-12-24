@@ -1,0 +1,254 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GW bosque: 3545 árboles, 11367 plantas, 199 capas, 796 nodos en 253 ms
+GW física: 136 objetos con física (sin apoyo 3, metidos 80, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 138 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 8 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW orden: 3849 cosas miradas · 17 que se cruzaban, fuera
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #0, invalid UID: 'uid://og42pb2bi4gt' - using text path instead: 'res://greywood/amigos/tomas_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:922)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #1, invalid UID: 'uid://dnetj28weyv7q' - using text path instead: 'res://greywood/amigos/tomas_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:922)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #2, invalid UID: 'uid://b50a3enuouh1k' - using text path instead: 'res://greywood/amigos/tomas_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:922)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #14, invalid UID: 'uid://cahguorakjexl' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:922)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #15, invalid UID: 'uid://cdcbu34yfbhqh' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:922)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #9, invalid UID: 'uid://f67pqwvgr6gu' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_nora (res://greywood/relato.gd:1041)
+         [2] _poner_cosas (res://greywood/relato.gd:219)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #10, invalid UID: 'uid://bwla4jh04q3ab' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_nora (res://greywood/relato.gd:1041)
+         [2] _poner_cosas (res://greywood/relato.gd:219)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #7, invalid UID: 'uid://dep0bwi4q50qu' - using text path instead: 'res://greywood/amigos/abel__abel_Human_male_casualsuit05_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #9, invalid UID: 'uid://ddcpdbjyn27r1' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #10, invalid UID: 'uid://bbkamj8yulvw0' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/objetos/zapato_ines.glb': In external resource #0, invalid UID: 'uid://cxbigwaydd6cq' - using text path instead: 'res://greywood/objetos/zapato_ines__ines_Human_shoes05_c.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/ines.gd:84)
+         [2] montar (res://greywood/relato.gd:173)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1908)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #11, invalid UID: 'uid://iedbfektw2q6' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:177)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1908)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #12, invalid UID: 'uid://wiqjrcftjp2m' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:177)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1908)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #0, invalid UID: 'uid://bi14gdic28wqr' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #1, invalid UID: 'uid://cg3rn8r11kp3n' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #11, invalid UID: 'uid://c23xwajttaogx' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #12, invalid UID: 'uid://cjs1dqvi1m0t4' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #13, invalid UID: 'uid://bi8u1nultcuue' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #3, invalid UID: 'uid://boilfl45haip5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #4, invalid UID: 'uid://ci0t3i5u0dhgx' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #5, invalid UID: 'uid://d10cc2sjqklb5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1908)
+         [6] _ready (res://tests/gw_relato.gd:30)
+RE empieza
+RE   prueba false · autotest false
+RE bien    1.0 fase PUERTA: hacha
+RE bien    1.5 fase BOSQUE: machete
+RE bien    2.0 fase CASA: hacha
+RE bien    2.5 fase ESLABON: machete
+RE bien    2.8 la prueba, abajo (fase 6 t 40 planta -1 estado PATRULLA a 15.1 guion false preso false hechos { "prueba": 1 })
+RE bien    7.3 arranca
+RE bien    8.7 acelera
+RE bien   17.3 y se apaga
+RE bien   17.7 vuelve el hacha
+RE bien   18.0 te encierra
+RE bien   22.4 la hoja atraviesa la puerta
+RE bien   27.7 la otra puerta se puede abrir
+RE bien   28.8 tira la puerta y entra
+RE bien   29.1 SUSTO acaba
+SUSTO OK
+RELATO OK
