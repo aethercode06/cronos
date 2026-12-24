@@ -2,10 +2,10 @@ class_name GwMision
 extends CanvasLayer
 ## La misión, siempre clara. Un chico de 18 años lo jugó y se perdió: la frase salía pequeña y desaparecía a los 11 segundos.
 ## - al cambiar de misión, un cartel grande en el centro (qué hacer y dónde) con un sonido de papel;
-## - después, una tarjeta arriba a la izquierda que NO se va: qué, dónde, a cuántos metros y una flecha que gira hacia allí
-##   (hacia la siguiente puerta o escalera del camino, no a través de las paredes);
-## - si pasan 30 s sin acercarte, o si tocas la tarjeta, una marca en el mundo sobre la puerta o la escalera por la que hay que ir;
-## - las primeras veces que te persiguen, la tarjeta dice ESCÓNDETE y la marca lleva al escondite más cercano.
+## - después se encoge hasta una BURBUJA pequeña arriba a la izquierda (pedido por el usuario: que la pantalla quede limpia). Lleva una
+##   flecha que gira hacia la siguiente puerta o escalera del camino. Al tocarla se abre: qué, dónde y a cuántos metros; se cierra sola;
+## - si pasan 30 s sin acercarte (la burbuja late), o si tocas la burbuja, una marca en el mundo sobre la puerta o la escalera por la que hay que ir;
+## - las primeras veces que te persiguen, la burbuja se abre sola: ESCÓNDETE y la marca lleva al escondite más cercano.
 ## `meta()` es la única lista de misiones: frase en claro, sitio y punto exacto. Ajustes: MARCA DEL CAMINO (guia).
 const F := GwRelato.F
 const PLANTA := {"-2": "túneles", "-1": "sótano", "0": "1.ª planta", "1": "2.ª planta", "2": "3.ª planta", "ext": "bosque"}
@@ -41,6 +41,15 @@ var _id := ""
 var _persigue := false
 var _yaw := 0.0
 var _brillo := 0.0
+const BUR := 74.0
+const DURA := 4.6            # lo que dura el cartel grande
+const BUR_P := Vector2(20, 32)
+var _abierta := 0.0          # segundos que le quedan abierta
+var _abre := 0.0             # 0 burbuja, 1 tarjeta
+var _late := 0.0
+var _p_cartel := Vector2.INF
+var _t_toque := -1.0
+var _reloj := 0.0
 
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
@@ -51,33 +60,37 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_marca.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marca.draw.connect(_dibuja_marca)
 	add_child(_marca)
-	_tarjeta = _panel(0.62, 5)
-	_tarjeta.position = Vector2(18, 34)
+	_tarjeta = _panel(0.74, 34)
+	var es: StyleBoxFlat = _tarjeta.get_theme_stylebox("panel")
+	es.content_margin_left = BUR * 0.5 + 16.0
+	es.content_margin_right = 30
+	_tarjeta.position = BUR_P + Vector2(BUR * 0.5, 0)
 	_tarjeta.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tarjeta.gui_input.connect(_toca)
 	add_child(_tarjeta)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tarjeta.add_child(h)
-	_flecha = Control.new()
-	_flecha.custom_minimum_size = Vector2(46, 46)
-	_flecha.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_flecha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_flecha.draw.connect(_dibuja_flecha)
-	h.add_child(_flecha)
 	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 0)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(v)
+	_tarjeta.add_child(v)
+	_tarjeta.custom_minimum_size.y = BUR
 	_t = _letra(27, CREMA, v)
 	_t.custom_minimum_size.x = 470
 	_t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_d = _letra(21, ORO, v)
 	_d.custom_minimum_size.x = 470
 	_d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# la burbuja, por encima de la tarjeta que sale de ella
+	_flecha = Control.new()
+	_flecha.position = BUR_P
+	_flecha.size = Vector2(BUR, BUR)
+	_flecha.pivot_offset = Vector2(BUR, BUR) * 0.5
+	_flecha.mouse_filter = Control.MOUSE_FILTER_STOP
+	_flecha.gui_input.connect(_toca)
+	_flecha.draw.connect(_dibuja_flecha)
+	add_child(_flecha)
 	_tarjeta.visible = false
-	_cartel = _panel(0.78, 0)
+	_cartel = _panel(0.78, 30)
 	_cartel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_cartel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_cartel.offset_top = 128
@@ -100,13 +113,13 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_cd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_cd.custom_minimum_size.x = 760
 
-func _panel(a: float, barra: int) -> PanelContainer:
+func _panel(a: float, radio: int) -> PanelContainer:
 	var n := PanelContainer.new()
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color(0.02, 0.02, 0.025, a)
-	s.set_corner_radius_all(6)
-	s.border_color = Color(0.72, 0.1, 0.07)
-	s.border_width_left = barra
+	s.set_corner_radius_all(radio)
+	s.border_color = Color(0.85, 0.78, 0.62, 0.28)
+	s.set_border_width_all(2)
 	s.content_margin_left = 16
 	s.content_margin_right = 20
 	s.content_margin_top = 9
@@ -401,15 +414,28 @@ func _process(delta: float) -> void:
 	var libre: bool = partida.jugando and partida.menu == null and not partida.foto.escena and partida.fin == "" and not partida.matando \
 		and not partida.diario.abierto and not juego.historia.panel.visible and not partida.relato.ocupado() and partida.acertijos.activo == "" and not partida.camara.abierta and not partida.refugio.abierto
 	_t_meta -= delta
+	_reloj += delta
 	_t_urg -= delta
 	if _t_meta <= 0.0:
 		_t_meta = 0.25
 		_mira()
 	var hay := libre and not oculta and not actual.is_empty() and partida._negro.color.a < 0.4
-	_tarjeta.visible = hay and _t_cartel < 0.0
 	_marca.visible = hay
 	_brillo = maxf(0.0, _brillo - delta)
-	_tarjeta.modulate = Color(1, 1, 1, 0.94).lerp(Color(1.5, 1.4, 1.2, 1.0), clampf(_brillo, 0.0, 1.0))
+	_abierta = maxf(0.0, _abierta - delta)
+	var urge: bool = actual.has("urge")
+	_abre = move_toward(_abre, 1.0 if (_abierta > 0.0 or urge) and hay and _t_cartel < 0.0 else 0.0, delta * 4.5)
+	var ab := 1.0 - pow(1.0 - _abre, 3.0)
+	_tarjeta.visible = hay and _abre > 0.01
+	_tarjeta.pivot_offset = Vector2(0, BUR * 0.5)
+	_tarjeta.scale = Vector2(maxf(0.02, ab), lerpf(0.55, 1.0, ab))
+	_tarjeta.modulate.a = clampf(_abre * 1.6, 0.0, 1.0)
+	_flecha.visible = hay and (_t_cartel < 0.0 or _t_cartel > DURA)
+	# late al nacer, si es urgente y cuando llevas rato perdido
+	_late += delta * (9.0 if urge else 5.0)
+	var la := 1.0 if urge or _brillo > 0.0 or _t_marca > 0.0 and _abierta <= 0.0 else 0.0
+	_flecha.scale = Vector2.ONE * (1.0 + 0.09 * la * maxf(0.0, sin(_late)))
+	_flecha.modulate.a = 1.0 if la > 0.0 or _abre > 0.0 else 0.8
 	# el cartel grande
 	if not _cola.is_empty() and libre and not oculta and partida._negro.color.a < 0.4 and partida._lbl_cap.get_parent().modulate.a < 0.05:
 		_ct.text = _cola["t"]
@@ -417,15 +443,28 @@ func _process(delta: float) -> void:
 		_cd.visible = _cd.text != ""
 		_cola = {}
 		_t_cartel = 0.0
+		_cartel.scale = Vector2.ONE
+		_cartel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
 		_cartel.reset_size()
+		_cartel.position = Vector2((_marca.size.x - _cartel.size.x) * 0.5, 128)
+		_p_cartel = _cartel.position
 		ZarekSonido.en(juego, "pagina", juego.player.camera.global_position + Vector3(0, -0.3, 0), -2.0, 6.0, 0.9)
 	if _t_cartel >= 0.0:
 		_t_cartel += delta
-		var dura := 5.2
-		_cartel.modulate.a = (clampf(_t_cartel / 0.35, 0.0, 1.0) * clampf((dura - _t_cartel) / 0.5, 0.0, 1.0)) if libre and not oculta else 0.0
-		if _t_cartel > dura:
+		if _t_cartel < DURA:
+			_cartel.position.x = (_marca.size.x - _cartel.size.x) * 0.5
+			_p_cartel = _cartel.position
+		# se encoge y se va volando a su sitio
+		var k := clampf((_t_cartel - DURA) / 0.55, 0.0, 1.0)
+		var e := k * k * (3.0 - 2.0 * k)
+		_cartel.pivot_offset = _cartel.size * 0.5
+		_cartel.scale = Vector2.ONE * lerpf(1.0, BUR / maxf(1.0, _cartel.size.x), e)
+		_cartel.position = _p_cartel.lerp(BUR_P + Vector2(BUR, BUR) * 0.5 - _cartel.size * 0.5, e)
+		_cartel.modulate.a = (clampf(_t_cartel / 0.35, 0.0, 1.0) * clampf((1.0 - k) * 2.5, 0.0, 1.0)) if libre and not oculta else 0.0
+		if k >= 1.0:
 			_t_cartel = -1.0
-			_brillo = 1.6
+			_brillo = 2.2
+			partida.consejo("burbuja", "Toca la burbuja de arriba cuando quieras ver la misión.")
 	if not hay:
 		return
 	_t_marca = maxf(0.0, _t_marca - delta)
@@ -456,11 +495,10 @@ func _process(delta: float) -> void:
 		if _t_perdido > [18.0, 30.0, 60.0, 120.0][partida.dif]:
 			_t_marca = maxf(_t_marca, 1.0)
 	# la flecha
-	_flecha.visible = guia != 2 and actual["p"] != Vector3.INF
-	if _flecha.visible:
+	if guia != 2 and actual["p"] != Vector3.INF:
 		var w := hito - pl
 		_yaw = lerp_angle(_yaw, juego.player.rotation.y - atan2(-w.x, -w.z), minf(1.0, delta * 12.0))
-		_flecha.queue_redraw()
+	_flecha.queue_redraw()
 	_marca.queue_redraw()
 
 ## Algo que hacer YA, por encima de la misión (lo pide una escena). Con "" se quita.
@@ -523,9 +561,17 @@ var _dicha := ""
 
 func _toca(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch and ev.pressed or ev is InputEventMouseButton and ev.pressed:
-		_t_marca = 9.0
-		_brillo = 1.0
-		_tarjeta.accept_event()
+		_flecha.accept_event()
+		if _reloj - _t_toque < 0.25:      # el dedo llega dos veces: como toque y como ratón
+			return
+		_t_toque = _reloj
+		if _abierta > 0.0:
+			_abierta = 0.0
+			_t_marca = 0.0
+		else:
+			_abierta = 7.0
+			_t_marca = 9.0
+			ZarekSonido.en(juego, "pagina", juego.player.camera.global_position + Vector3(0, -0.3, 0), -10.0, 6.0, 1.15)
 
 func marca_visible() -> bool:
 	if guia == 2 or actual.is_empty() or actual["p"] == Vector3.INF:
@@ -534,13 +580,21 @@ func marca_visible() -> bool:
 
 # ================================================================================================== los dibujos
 func _dibuja_flecha() -> void:
-	var c := Vector2(23, 23)
-	_flecha.draw_circle(c, 22.0, Color(0, 0, 0, 0.45))
-	_flecha.draw_arc(c, 21.0, 0.0, TAU, 40, Color(1, 0.9, 0.7, 0.35), 1.5, true)
+	var c := Vector2(BUR, BUR) * 0.5
+	var col: Color = ROJO if actual.has("urge") else ORO
+	var r := BUR * 0.5 - 2.0
+	_flecha.draw_circle(c, r, Color(0.02, 0.02, 0.025, 0.78))
+	# el brillo de una burbuja: un filo claro y una media luna arriba
+	_flecha.draw_arc(c, r - 1.0, 0.0, TAU, 56, Color(col, 0.55), 2.0, true)
+	_flecha.draw_arc(c, r - 7.0, -2.5, -1.35, 18, Color(1, 1, 1, 0.28), 3.0, true)
+	if guia == 2 or actual.is_empty() or actual["p"] == Vector3.INF:
+		_flecha.draw_line(c + Vector2(0, -15), c + Vector2(0, 5), col, 6.0, true)
+		_flecha.draw_circle(c + Vector2(0, 15), 3.8, col)
+		return
 	var pts := PackedVector2Array()
-	for q in [Vector2(0, -15), Vector2(10, 11), Vector2(0, 5), Vector2(-10, 11)]:
+	for q in [Vector2(0, -20), Vector2(13, 14), Vector2(0, 6), Vector2(-13, 14)]:
 		pts.append(c + (q as Vector2).rotated(_yaw))
-	_flecha.draw_colored_polygon(pts, ROJO if actual.has("urge") else ORO)
+	_flecha.draw_colored_polygon(pts, col)
 
 ## Una marca pequeña sobre la puerta, la escalera o el sitio; en el borde si queda a la espalda.
 func _dibuja_marca() -> void:

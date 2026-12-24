@@ -600,6 +600,9 @@ func tick(delta: float) -> void:
 	if not activa or fase == F.NO:
 		return
 	t += delta
+	if _pro and fase != F.ARMARIO:      # se ha cargado otra parte en pleno prólogo
+		_pro.queue_free()
+		_pro = null
 	_bulto_tick(delta)
 	corte.tick(delta)
 	gesto.tick(delta)
@@ -720,7 +723,7 @@ func hoja_rota() -> void:
 # ================================================================================================== lo que se toca
 ## Dentro de un escondite: lo que ofrece USAR ({} = nada; null = lo normal, SALIR).
 func en_escondite() -> Variant:
-	if fase == F.ARMARIO:
+	if fase == F.ARMARIO or miedo.sin_salir:
 		return {}
 	if fase == F.SALIR:
 		return {"k": "relato", "id": "papel", "s": 0.0, "txt": "LEER EL PAPEL"}

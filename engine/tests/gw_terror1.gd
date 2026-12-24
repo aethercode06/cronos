@@ -50,7 +50,12 @@ func _parte1() -> void:
 				await foto("cara")
 				dice(await espera(func(): return not dm.escena, 14.0) and dm.estado != GwDamian.S.PERSIGUE, "la campanilla se lo lleva (%s)" % GwDamian.S.keys()[dm.estado])
 				Input.action_release("aliento")
-				dice(await espera(func(): return dm.global_position.y > 3.5, 45.0), "sube")
+				for i in 12:
+					await espera(func(): return dm.global_position.y > 3.5, 5.0)
+					print("T1 va ", dm.global_position.snapped(Vector3.ONE * 0.1), " ", GwDamian.S.keys()[dm.estado], " cita ", dm._cita.get("que", ""), " ", dm._cita.get("lv", ""), " tarea ", dm.tarea.get("que", ""), " ", dm._cur, " pausa ", dm._pausa, " esc ", dm._t_escucha)
+					if dm.global_position.y > 3.5:
+						break
+				dice(dm.global_position.y > 3.5, "sube")
 			"escalera":
 				carga(GwRelato.F.LLAVE, {})
 				dm.vivir(3)

@@ -2339,7 +2339,7 @@ func _interactuar() -> void:
 				partida.usar(mejor)
 
 func aviso(t: String) -> void:
-	if t == "":
+	if t == "" or partida and partida.mision and partida.mision.oculta:      # en plena escena no se lee nada
 		return
 	if elec:
 		elec.aviso(t)

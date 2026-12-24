@@ -20,6 +20,7 @@ var _nada := false           # esta vez, solo el silencio
 var _ult_nada := false
 var _rng := RandomNumberGenerator.new()
 var oscuro := 0.0            # segundos sin luz ninguna (lámparas y linterna)
+var sin_salir := false       # tiene la cara a un palmo: ahora no se sale
 var guion := false           # hay un momento en marcha
 var _ultimo := ""
 var _pasos := 0.0
@@ -52,6 +53,10 @@ func aplicar(s: Dictionary) -> void:
 	_callando = -1.0
 	oscuro = 0.0
 	guion = false
+	sin_salir = false
+	if partida.mision:
+		partida.mision.oculta = false
+		partida.mision.urgente("", "", Vector3.INF, 0.0)
 	_pasos = 0.0
 
 func parte() -> int:
@@ -369,6 +374,8 @@ func mesa() -> void:
 	ZarekSonido.en(juego, "estatica", pl.camera.global_position + Vector3(0, -0.5, 0), -8.0, 6.0, 1.2)
 	partida.vibrar(60, 0.7)
 	await _seg(0.7)
+	sin_salir = true
+	partida.mision.oculta = true
 	dm.model.otra_vez("agacha", 0.35, dm.model.dura("agacha") / 6.0)
 	# se le ve bajar: primero las rodillas, la mano… y la cara. El farol del cinto se la alumbra desde abajo
 	create_tween().tween_property(h, "rendija_k", 0.66, 2.2).set_trans(Tween.TRANS_SINE)
@@ -403,6 +410,7 @@ func mesa() -> void:
 		ZarekSonido.en(juego, "damian_risa", e["pos"] + fu * 0.9 + Vector3(0, 0.4, 0), 8.0, 14.0, 0.7)
 		pl.shake(1.2)
 		await _seg(1.0)
+	partida.mision.oculta = false
 	# arriba, la campanilla
 	ZarekSonido.en(juego, "gw_campanilla_sola", juego.madre.global_position + Vector3(0, 1, 0), 10.0, 80.0, 0.9)
 	await _seg(1.9)
@@ -415,6 +423,8 @@ func mesa() -> void:
 
 ## Vuelve a llevarse él: o te ha visto, o sube a donde le llaman.
 func _suelta_mesa(dm: GwDamian, te_ve: bool) -> void:
+	sin_salir = false
+	partida.mision.oculta = false
 	dm.escena = false
 	dm._cur = ""
 	partida.mision.urgente("", "", Vector3.INF, 0.0)
@@ -506,7 +516,9 @@ func escalera() -> void:
 			visto = true
 			break
 	if visto:
-		juego.aviso(" ")
+		if juego.elec and juego.elec.lbl:
+			juego.elec._t_aviso = 0.0
+			juego.elec.lbl.modulate.a = 0.0
 		# la vista se le va hacia él; el dedo manda
 		create_tween().tween_method(func(_k: float):
 			var q := dm.global_position + Vector3(0, 1.35, 0) - cam.global_position

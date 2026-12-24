@@ -172,15 +172,16 @@ func _parte1() -> void:
 			ma.calmar(50.0)
 			pa.salud = 100.0
 	if _toca("m1"):
-		carga(GwRelato.F.PUERTA)
-		mi.hechos = {}
+		carga(GwRelato.F.LLAVE)
+		mi.hechos = {"m0": 1, "mv": 1}
 		pa.recuerda = false
 		re.recolocar()
 		gw.damian.set_physics_process(true)
 		gw.damian.vivir(0)
 		gw.damian.global_position = Vector3(1.0, -2.57, 4.6)
 		await _pon2(Vector3(-0.5, 0.85, 4.0), Vector3(-0.5, 3.4, 8.0), 20)
-		mi._t_fase = 20.0
+		mi._f_ant = re.fase
+		mi._t_fase = 80.0
 		dice(await espera(func(): return mi.guion, 14.0), "arriba embiste la puerta")
 		await _sigue(4.9)
 		await foto("m1")
