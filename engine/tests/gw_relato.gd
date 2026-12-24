@@ -311,6 +311,8 @@ func _parte3() -> void:
 		if t["k"] == "cepo" and t["id"] != "cepo0" or t["k"] == "alambre":
 			continue
 		dm.global_position = Vector3(9.0, -2.57, -7.6)
+		dm._esc = {}
+		dm.estado = GwDamian.S.PATRULLA
 		dm.planta = "-1"
 		pa.salud = 100.0
 		var q: Vector3 = t["p"]

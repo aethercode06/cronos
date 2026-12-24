@@ -229,7 +229,7 @@ def todas(e, AG):
         for l, F0, x0 in (('Left', FI, xl), ('Right', FU, fl)):
             k = [(0, LI, xl), (.34, FI, xl), (.38, FI, cu)] if l == 'Left' else [(0, FU, fl), (.38, FU, cu)]; f_ = [(2.60, FI, cu), (2.64, FI, xl), (3.0, LI, xl)] if l == 'Left' else [(2.60, FU, cu), (3.0, FU, fl)]
             camino(e, L, l, k+[(.80, cuenco(l, a), cu), (1.35, cuenco(l, (a[0], a[1]-.005, a[2])), cu*1.08), (1.78, cuenco(l, b, .10), cu*1.08), (2.08, cuenco(l, (b[0], b[1]+.014, b[2]+.010), .35), cu*1.08)]+f_, n)
-        return L, [], dict(manos=['Left', 'Right'], alcance=[0, -.130, -.45, .80, 1.35], tope=.20, eventos=[[.36, 'Left', 'suelta'], [.85, '', 'agua'], [1.95, '', 'traga'], [2.62, 'Left', 'lleva:linterna']])
+        return L, [], dict(manos=['Left', 'Right'], alcance=[0, -.130, -.45, .80, 1.35], tope=.09, eventos=[[.36, 'Left', 'suelta'], [.85, '', 'agua'], [1.95, '', 'traga'], [2.62, 'Left', 'lleva:linterna']])
     def lanza():     # atrás por encima del hombro, adelante, y la mano se abre
         n = 36; L = e.reposo(n); x = AG['botella'].x; xb = ab*.8; f1 = (-.22, .62, -.75)
         a = manoz('Right', (.215, .000, -.30), (-.10, .80, .55), (.30, -.45, .84), (.05, .92, -.38)); b = manoz('Right', (.095, .015, -.50), (-.12, .62, -.78), (.12, .76, .62), (-.22, .50, -.84)); c = manoz('Right', (.030, -.115, -.50), (-.35, -.55, -.76), (.10, .82, -.56), (-.32, .26, -.91))

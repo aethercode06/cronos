@@ -269,6 +269,9 @@ func _fin_mo(hecho: bool) -> void:
 	if _vela_v:
 		_vela_v.queue_free()
 		_vela_v = null
+	for v in _mo.get("visillos", []):
+		if is_instance_valid(v):
+			(v as Node3D).visible = true
 	_mo = {}
 	_ci = {}
 	_t_act = -1.0
@@ -280,7 +283,9 @@ func _mirando(p: Vector3, cos_min: float) -> bool:
 func _rendija_tick(delta: float, pj: Vector3) -> bool:
 	var d: Dictionary = _mo["d"]
 	var c: Vector3 = juego.puertas.centro(d)
-	var sitio := Vector3(-4.36, 4.4, 4.86)
+	# con la puerta cerrada, a un lado (la hoja abre hacia dentro); luego, un paso hasta el hueco
+	var sitio := Vector3(-4.42, 4.4, 4.76)
+	var hueco := Vector3(-4.42, 4.4, 5.13)
 	match int(_mo["h"]):
 		0:      # va hasta la puerta (se oyen sus pasos dentro)
 			if _d2(sitio) < 0.35:
@@ -308,7 +313,8 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 				ZarekSonido.en(self, "puerta_crujido", c, -2.0, 16.0, 0.7)
 		2:      # se abre un palmo, lo que da la cadena
 			var k := smoothstep(0.0, 1.1, float(_mo["t"]))
-			juego.puertas._poner(d, 0.5 * k * _dentro_ang(d))
+			juego.puertas._poner(d, 0.85 * k * _dentro_ang(d))
+			global_position = sitio.lerp(hueco, smoothstep(0.8, 1.35, float(_mo["t"])))
 			var v := pj - global_position
 			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 3.0))
 			if _mo["t"] > 1.3 and not _mo.has("ya"):
@@ -324,7 +330,8 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 				juego.evan.asustar(1.0)
 				partida.vibrar(200, 1.0)
 		3:
-			juego.puertas._poner(d, 0.5 * (1.0 - smoothstep(0.0, 0.16, float(_mo["t"]))) * _dentro_ang(d))
+			global_position = hueco.lerp(sitio, smoothstep(0.0, 0.1, float(_mo["t"])))
+			juego.puertas._poner(d, 0.85 * (1.0 - smoothstep(0.03, 0.2, float(_mo["t"]))) * _dentro_ang(d))
 			if _mo["t"] > 0.3:
 				juego.puertas._poner(d, 0.0)
 				juego.aviso("Hay alguien ahí dentro. Una mujer. No la dejan salir.")
@@ -348,18 +355,26 @@ func _ventana_tick(delta: float, pj: Vector3) -> bool:
 			model.gesto("seria", 4)
 			_vela_v = OmniLight3D.new()
 			_vela_v.light_color = Color(1.0, 0.62, 0.3)
-			_vela_v.omni_range = 4.5
+			_vela_v.omni_range = 5.0
 			_vela_v.light_energy = 0.0
 			_vela_v.top_level = true
 			add_child(_vela_v)
-			_vela_v.global_position = q - n * 1.1 + Vector3(0.35, 1.5, 0)
+			_vela_v.global_position = q - n * 1.35 + Vector3(0, 2.45, 0)      # detrás de ella, arriba: desde abajo se ve su silueta contra el techo encendido
+			_mo["visillos"] = []
+			if juego.vida:
+				for c in juego.vida._cortinas:
+					var cp: Vector3 = c["pos"]
+					if Vector2(cp.x - q.x, cp.z - q.z).length() < 1.25 and absf(cp.y - 6.0) < 2.2:
+						(c["piv"] as Node3D).visible = false
+						_mo["visillos"].append(c["piv"])
 			return true
 		_andar(q, 1.5, delta)
 		model.anda_a(1.5)
 		return true
 	rotation.y = lerp_angle(rotation.y, atan2(pj.x - global_position.x, pj.z - global_position.z), minf(1.0, delta * 2.0))
 	var fin_: bool = _mo.has("visto") and _mo["t"] - float(_mo["visto"]) > 4.2
-	_vela_v.light_energy = move_toward(_vela_v.light_energy, 0.0 if fin_ else 2.6 + sin(_mo["t"] * 11.0) * 0.3, delta * (9.0 if fin_ else 1.6))
+	_vela_v.light_energy = move_toward(_vela_v.light_energy, 0.0 if fin_ else 38.0 + sin(_mo["t"] * 11.0) * 5.0, delta * (260.0 if fin_ else 26.0))
+	global_position = global_position.lerp(q + n * 0.27, minf(1.0, delta * 1.5))      # pegada al cristal
 	if not _mo.has("visto") and _mo["t"] > 1.5 and _mirando(q + Vector3(0, 1.4, 0), 0.93) and _libre(q + n * 1.4 + Vector3(0, 1.4, 0), juego.player.camera.global_position):
 		_mo["visto"] = _mo["t"]
 		if juego.ambiente:
@@ -942,6 +957,7 @@ func _poner(e: C) -> void:
 	if vive and e == C.FUERA:
 		e = C.VAGA          # no se borra: se va andando a lo suyo
 	caza = e
+	activa = false
 	t_caza = 0.0
 	_hito = 0
 	_corta_retro()
@@ -1270,7 +1286,7 @@ func _espalda_sitio() -> bool:
 	for i in (60 if vive else 14):
 		var p := pl.global_position + f.rotated(Vector3.UP, _rng.randf_range(-0.7, 0.7) * (2.4 if vive else 1.0)) * _rng.randf_range(5.0, 11.0 if vive else 9.0)
 		# andando por la casa, te la encuentras al doblar una esquina: ahora no se tiene que ver ese sitio
-		if not _pisa(p) or _libre(pl.camera.global_position, _ok + Vector3(0, 1.4, 0)) == vive or not _llega(_ok):
+		if not _pisa(p) or _libre(pl.camera.global_position, _ok + Vector3(0, 1.4, 0)) == vive or not _llega(_ok) or vive and _fuera_de_casa(_ok):
 			continue
 		global_position = _ok
 		var d := _ok - pl.global_position
@@ -1860,7 +1876,7 @@ func _salir() -> bool:
 	for intento in 30:
 		var ang := _rng.randf() * TAU
 		var p := pj + Vector3(cos(ang), 0, sin(ang)) * _rng.randf_range(6.5, 13.0)
-		if not _pisa(p) or intento < 20 and _en_pantalla(_ok) or not _llega(_ok):
+		if not _pisa(p) or (vive or intento < 20) and _en_pantalla(_ok) or not _llega(_ok) or vive and _fuera_de_casa(_ok):
 			continue
 		global_position = _ok
 		rotation.y = atan2(pj.x - _ok.x, pj.z - _ok.z)
@@ -1869,6 +1885,10 @@ func _salir() -> bool:
 		model.gesto("seria", 60)
 		return true
 	return false
+
+func _fuera_de_casa(p: Vector3) -> bool:
+	var d := String(juego._donde(p))
+	return d.begins_with("Fuera") or "orche" in d or "alcón" in d
 
 func _libre(a: Vector3, b: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty()

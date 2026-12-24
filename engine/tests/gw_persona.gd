@@ -50,11 +50,12 @@ func _atraviesa(delta: float) -> void:
 		var se := Vector2(qe.x - dm.global_position.x, qe.z - dm.global_position.z).length()
 		if se > 0.6:
 			print("PE   fuera de la escalera %d: %.1f m, en %s, estado %d" % [dm._esc["k"], se, dm.global_position, dm.estado])
-	if dm.visible and dm.model:
+	var cp: Vector3 = pl.camera.global_position
+	if dm.visible and dm.model and dm.global_position.distance_to(cp) < 24.0:
 		atr.mira("Damian", dm.model.esqueleto, fuera, "%s · e%d" % [dm.model.anim.current_animation, dm.estado], dm.model._nodo_arma, {"hacha": 0.55, "machete": 0.5, "motosierra": 0.5}.get(dm.model.arma, 0.4))
 	var ma: GwMadre = gw.madre
-	if ma.visible and ma.model:
-		atr.mira("Madre", ma.model.esqueleto, fuera, "%s · e%d" % [ma.model.anim.current_animation, ma.estado])
+	if ma.visible and ma.model and ma.global_position.distance_to(cp) < 24.0:
+		atr.mira("Madre", ma.model.esqueleto, fuera, "%s · e%d" % [ma.model.anim.current_animation, ma.caza])
 	if pl.camera.current:
 		atr.muestras["Evan"] = int(atr.muestras.get("Evan", 0)) + 1
 		var q := PhysicsPointQueryParameters3D.new()

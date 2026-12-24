@@ -1302,7 +1302,7 @@ func descansar(t: float) -> void:
 	if vive:
 		# no se borra: se va andando a lo suyo, a la parte de su rutina que quede más lejos de Evan (si no, al soltarte de la silla
 		# se volvía a su taller, que es donde estabas). Mientras se va, ni oye ni mira
-		_t_sordo = 38.0
+		_t_sordo = [55.0, 42.0, 32.0, 24.0][partida.dif] if partida else 38.0
 		_abre = {}
 		_saca = false
 		var me := 0
@@ -1407,6 +1407,8 @@ var planta_fija := ""
 var mira_a := Vector3.INF
 
 func _oler(delta: float) -> bool:
+	if _t_sordo > 0.0:      # acaba de dejarte: ni la sangre
+		return false
 	_t_sangre -= delta
 	if _t_sangre > 0.0 or partida == null:
 		return false

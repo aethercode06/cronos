@@ -23,7 +23,10 @@ func _sigue(seg: float, ella := false) -> void:
 func _parte1() -> void:
 	ma = gw.madre
 	await _prepara()
-	gw.damian.descansar(9999.0)
+	gw.damian.set_physics_process(false)
+	gw.damian.visible = false
+	gw.damian.global_position = Vector3(9.0, -2.57, -7.6)
+	gw.damian.set_meta("no_ve", true)
 	pa.explorar = false
 	if _toca("rendija"):
 		carga(GwRelato.F.CASA, {"nora": true, "hoja": true})
