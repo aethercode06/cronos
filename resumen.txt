@@ -1,0 +1,32 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1301 superficies con 322 materiales
+GREYWOOD interior: 1048 piezas · 482 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 55 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE   prueba false · autotest false
+RE bien    0.7 armario Vestíbulo y escalera principal · primera planta: ella está dentro
+RE bien    6.4 la cara (true · escondido true · caza SE_VA)
+RE bien   10.4 fuera, vivo (salud 92)
+RE bien   10.4 Damian se va
+RE bien   10.4 ella sigue dentro, y ahí no se vuelve
+RE bien   22.1 sale cuando nadie mira (VAGA · visible true · a 13.2 m)
+RE bien   23.2 abajo, luz en Taller de Damian (corriente true solo -1)
+RE bien   23.3 la bombilla estalla
+RE bien   23.8 a oscuras
+RE bien   23.9 solo una vez
+RE bien   28.3 se inclina hacia la cerilla (3.6 s, a 3.3 m)
+RE bien   29.4 y la sopla
+RE bien   30.7 y viene
+RE bien   32.1 SUSTO acaba
+RELATO OK
+RE bien   29.4 y la sopla
+RE bien   30.7 y viene
+RE bien   32.1 SUSTO acaba
+SUSTO OK
+RELATO OK
