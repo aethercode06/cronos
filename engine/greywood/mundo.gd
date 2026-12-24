@@ -404,7 +404,7 @@ func mat(k: String) -> Material:
 		"cuerda":
 			var s := StandardMaterial3D.new()
 			s.albedo_texture = load("res://zarek/texturas/Fabric023/color.jpg") if ResourceLoader.exists("res://zarek/texturas/Fabric023/color.jpg") else null
-			s.albedo_color = Color(0.42, 0.33, 0.21)
+			s.albedo_color = Color(0.24, 0.19, 0.125)
 			s.uv1_triplanar = true
 			s.uv1_scale = Vector3.ONE * 9.0
 			s.roughness = 1.0
@@ -562,15 +562,23 @@ var _vueltas: Array = []
 func _travesano() -> void:
 	var b := Basis(Vector3.UP, POZO_R)
 	for sx in [-1.0, 1.0]:
-		var v := _pon("zarek/kit/vigueta", POZO)
-		if v:
-			# de pie: su largo hacia arriba y un poco abiertos por abajo
-			var arriba := (Vector3(-sx * 0.05, 1.0, 0.0)).normalized()
-			v.global_transform = Transform3D(b * Basis(arriba * 2.12, Vector3(1.0, sx * 0.05, 0.0).normalized() * 0.62, Vector3(0, 0, -1) * 0.95), POZO + b * Vector3(sx * 1.02 + 0.07, -0.15, 0.0))
-			juego._caja(POZO + b * Vector3(sx * 0.97, 1.0, 0.0), Vector3(0.17, 2.0, 0.17), b)
-	var t := _pon("zarek/kit/vigueta", POZO)
-	if t:
-		t.global_transform = Transform3D(b * Basis(Vector3(2.3, 0.02, 0), Vector3(0, 0.75, 0), Vector3(0, 0, 0.95)), POZO + b * Vector3(-1.15, 1.862, 0.0))
+		# de pie: su largo (X) hacia arriba y un poco abiertos por abajo
+		var arriba := Vector3(-sx * 0.05, 1.0, 0.0).normalized()
+		var lado := Vector3(1.0, sx * 0.05, 0.0).normalized()
+		_madero(Transform3D(b * Basis(arriba * 2.12, lado * 0.62, arriba.cross(lado) * 0.95), POZO + b * (Vector3(sx * 1.02, -0.15, 0.0) + lado * 0.07)))
+		juego._caja(POZO + b * Vector3(sx * 0.97, 1.0, 0.0), Vector3(0.17, 2.0, 0.17), b)
+	_madero(Transform3D(b * Basis(Vector3(2.3, 0.02, 0), Vector3(0, 0.75, 0), Vector3(0, 0, 0.95)), POZO + b * Vector3(-1.15, 1.862, 0.0)))
+
+func _madero(t: Transform3D) -> void:
+	var n: Node3D = (load("res://zarek/kit/vigueta.glb") as PackedScene).instantiate()
+	var g: MeshInstance3D = n.find_children("*", "MeshInstance3D", true, false)[0]
+	var mi := MeshInstance3D.new()
+	mi.mesh = g.mesh
+	mi.material_override = juego.material("tabla")
+	mi.visibility_range_end = 60.0
+	add_child(mi)
+	mi.global_transform = t
+	n.free()
 
 ## La cuerda, según se va atando: una vuelta detrás de otra, y luego lo que cae al pozo.
 func ata(k: float) -> void:
@@ -704,7 +712,7 @@ func _cabana() -> void:
 	var jn := _pon("zarek/kit/jergon", en.call(-1.75, 0.42, -1.4), CABANA_R + PI / 2, 0.0, s)
 	if jn:
 		jn.scale = Vector3(0.84, 1.0, 0.9)
-	juego.partida.lugares._apagar(_pon("zarek/muebles/wooden_table_02", en.call(0.6, 0.02, -1.85), CABANA_R, 0.78, s, true), Color(0.42, 0.37, 0.33))
+	juego.partida.lugares._apagar(_pon("zarek/muebles/wooden_table_02", en.call(0.6, 0.02, -1.85), CABANA_R, 0.78, s, true), Color(0.26, 0.24, 0.23))
 	_pon("greywood/hogar/panel_herramientas", en.call(0.7, 1.35, -2.18), CABANA_R, 0.0, s)
 	_pon("zarek/objetos/s_estufa" if ResourceLoader.exists("res://zarek/objetos/s_estufa.glb") else "zarek/muebles/wooden_barrels_01", en.call(2.2, 0.02, -1.6), CABANA_R - PI / 2, 0.95, s, true)
 	_pon("greywood/hogar/lena", en.call(2.25, 0.02, -0.6), CABANA_R + 0.3, 0.0, s)
@@ -716,6 +724,7 @@ func _cabana() -> void:
 	_pon("zarek/kit/manta", en.call(-1.75, 0.5, -1.4), CABANA_R + PI / 2, 0.0, s)
 	var f := _pon("zarek/muebles/wooden_lantern_01", en.call(1.15, 0.8, -1.75), 0.4, 0.3, s)
 	if f:
+		juego.partida.lugares._apagar(f, Color(0.4, 0.34, 0.28))
 		_luz(en.call(1.0, 1.35, -1.5), 1.8, 6.0, s)
 	# de lejos se ve la ventana encendida: es lo que se busca desde la torre
 	var v := MeshInstance3D.new()
