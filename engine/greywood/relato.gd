@@ -257,6 +257,7 @@ func empezar() -> void:
 	juego.madre.vivir(GwMadre.CUARTO_E)
 	juego.madre.mansa = true
 	juego.damian.vivir(0)
+	juego.damian.tregua = [330.0, 220.0, 110.0, 0.0][partida.dif]      # el principio es para conocer la casa y oírle lejos
 	_escena_armario()
 	_a(F.ARMARIO)
 

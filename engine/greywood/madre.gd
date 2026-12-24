@@ -425,11 +425,11 @@ func _la_noto(delta: float, esc: bool) -> bool:
 	var l := v.length()
 	v.y = 0.0
 	var frente := global_basis.z.dot(v.normalized())
-	var alcance := (9.0 if frente > 0.35 else 2.6) * (0.55 if pl.crouching else 1.0) * (1.25 if juego.flash.visible else 1.0)
+	var alcance: float = (float([6.5, 8.0, 9.5, 10.5][partida.dif]) if frente > 0.35 else 2.4) * (0.55 if pl.crouching else 1.0) * (1.25 if juego.flash.visible else 1.0)
 	if l > alcance or not _libre(global_position + Vector3(0, 1.5, 0), pl.camera.global_position):
 		return false
 	_nota += delta * (1.0 + maxf(0.0, 1.0 - l / 4.0) * 2.0)
-	return _nota > 1.0
+	return _nota > float([2.2, 1.6, 1.0, 0.7][partida.dif])
 var _sala_ella := ""
 var _t_sala_ella := 0.0
 

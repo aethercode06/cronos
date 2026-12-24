@@ -372,6 +372,12 @@ func _siguiente() -> void:
 
 func _tregua_tick(delta: float, pj: Vector3) -> void:
 	tregua = maxf(0.0, tregua - delta)
+	if tregua > 0.0 and _me_buscan():      # ahora es Evan quien va a por él: sigue su día, que no se quede horas encerrado en el taller
+		tregua = 0.0
+		if not tarea.is_empty():
+			tarea["t"] = minf(float(tarea["t"]), 25.0)
+		if _cita.has("t"):
+			_cita["t"] = minf(float(_cita["t"]), 30.0)
 	var d := pj.distance_to(global_position)
 	# en el respiro, si Evan viene hacia donde trabaja o lo siguiente que tiene que hacer está ahí, se va a otra parte antes de cruzarse
 	_t_aparta -= delta

@@ -48,7 +48,7 @@ void vertex() {
 }
 void fragment() {
 	vec4 c = texture(dibujo, UV);
-	ALBEDO = c.rgb * 0.34;
+	ALBEDO = c.rgb * 0.50;
 	float hueco = smoothstep(rota * 0.40, rota * 0.40 + 0.05, r + (c.g - 0.5) * 0.12);
 	ALPHA = c.a * 0.62 * mix(1.0, hueco, step(0.001, rota)) * (1.0 - 0.35 * rota);
 	ROUGHNESS = 1.0;
