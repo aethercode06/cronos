@@ -57,6 +57,7 @@ const FUERA_DB := -11.0
 
 ## Lo llama greywood cada fotograma.
 var para := false
+var fuerza := 0.0            # la tormenta crece con la noche (rutina.gd)
 func tick(delta: float, dentro: bool, pos: Vector3) -> void:
 	lluvia.global_position = pos + Vector3(0, 10.0, 0)
 	lluvia.emitting = not dentro and pos.y > -1.0 and not para
@@ -65,9 +66,9 @@ func tick(delta: float, dentro: bool, pos: Vector3) -> void:
 		_snd_dentro.volume_db = move_toward(_snd_dentro.volume_db, -60.0, delta * 4.0)
 		return
 	# con el ambiente, la lluvia de fuera sigue sonando dentro, apagada por los muros (su bus lleva filtro)
-	var fuera_db := FUERA_DB
+	var fuera_db := FUERA_DB + fuerza * 5.0
 	if dentro:
-		fuera_db = FUERA_DB - 5.0 if juego.get("ambiente") and pos.y > -1.0 else -60.0
+		fuera_db = FUERA_DB - 5.0 + fuerza * 5.0 if juego.get("ambiente") and pos.y > -1.0 else -60.0
 	elif pos.y < -1.0:
 		fuera_db = -60.0
 	_snd_fuera.volume_db = move_toward(_snd_fuera.volume_db, fuera_db, delta * 25.0)
@@ -75,14 +76,14 @@ func tick(delta: float, dentro: bool, pos: Vector3) -> void:
 	# bajo tierra no se oye
 	var dentro_db := -60.0
 	if dentro and pos.y > -1.0:
-		dentro_db = -22.0 if pos.y > 7.0 else (-27.0 if pos.y > 3.5 else -31.0)
+		dentro_db = (-22.0 if pos.y > 7.0 else (-27.0 if pos.y > 3.5 else -31.0)) + fuerza * 6.0
 	_snd_dentro.volume_db = move_toward(_snd_dentro.volume_db, dentro_db, delta * 25.0)
 	if not dentro:
 		return
 	# corrientes de aire: una puerta entornada o abierta cerca se mece sola y cruje
 	_t_corriente -= delta
 	if _t_corriente <= 0.0:
-		_t_corriente = _rng.randf_range(16.0, 34.0)
+		_t_corriente = _rng.randf_range(16.0, 34.0) * (1.0 - 0.4 * fuerza)
 		_corriente(pos)
 
 func _corriente(pos: Vector3) -> void:

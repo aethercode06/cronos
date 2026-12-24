@@ -24,6 +24,7 @@ const SALAS := [
 	[["Pasillo", "Vestíbulo", "Recibidor"], ["obj_kerosene_lamp", "obj_candle_holder", "obj_flower_vase", "ropa_folded_newspaper"], ["s_paraguero", "ropa_boots", "ropa_old_dirty_boots"]],
 ]
 
+const TUMBADOS := ["obj_dirty_shovel", "obj_pickaxe", "obj_old_violin", "ropa_hanger_pile", "obj_envelope"]
 var juego: Node
 var puestas := 0
 var _rng := RandomNumberGenerator.new()
@@ -148,13 +149,18 @@ func _poner(modelo: String, p: Vector3) -> bool:
 	var n: Node3D = (_cache[ruta] as PackedScene).instantiate()
 	juego.add_child(n)
 	n.global_position = p + Vector3(0, 0.005, 0)
+	if modelo in TUMBADOS:       # nada se tiene de pie de canto
+		n.rotation.x = PI * 0.5
+		var cj := GwOrden.de_nodo(n)
+		if not cj.is_empty():
+			n.global_position.y += p.y + 0.005 - (cj["m"] as AABB).position.y
 	# que no se meta en un muro, una puerta o el techo (antes un paraguas abierto atravesaba una pared): se prueba el
 	# giro al azar y, si choca, los cuatro giros a escuadra con las paredes; si ninguno vale, no se pone
 	var giros := [_rng.randf_range(-PI, PI), 0.0, PI * 0.5, PI, PI * 1.5]
 	var bien := false
 	for g in giros:
 		n.rotation.y = g
-		if not choca(n):
+		if not choca(n) and (juego.orden == null or juego.orden.cabe(GwOrden.de_nodo(n))):
 			bien = true
 			break
 	if not bien:
@@ -195,4 +201,8 @@ func _poner(modelo: String, p: Vector3) -> bool:
 		if "typewriter" in m:
 			kg = 9.0
 		juego.fisica.hacer_suelto(n, son, rompe, kg)
+		n.get_parent().set_meta("azar", true)
+	n.set_meta("azar", true)
+	if juego.orden:
+		juego.orden.mete(n)
 	return true

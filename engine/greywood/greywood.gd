@@ -285,6 +285,10 @@ func _ready() -> void:
 		fisica.name = "Fisica"
 		add_child(fisica)
 		fisica.construir(self, interior)
+	if interior and lleno:
+		orden = GwOrden.new()
+		orden.rehace(self)
+		_t("orden")
 	# muebles que se registran y el director del miedo sobrenatural
 	if interior and not "registro" in OS.get_environment("GW_SIN").split(","):
 		registro = GwRegistro.new()
@@ -302,6 +306,8 @@ func _ready() -> void:
 		rastros.name = "Rastros"
 		add_child(rastros)
 		rastros.construir(self)
+		if orden:
+			orden.rehace(self)
 		_t("rastros")
 	# lo que se mueve por la casa sin que se le vea (entidad.gd)
 	if interior and terror and not "entidad" in OS.get_environment("GW_SIN").split(","):
@@ -335,6 +341,9 @@ func _ready() -> void:
 	var con_partida := historia != null and not "partida" in OS.get_environment("GW_SIN").split(",") and OS.get_environment("GW_OIR") == "" and (OS.get_environment("GW_FOTOS") == "" or OS.get_environment("GW_HABITANTES") != "")
 	if con_partida:
 		_crear_partida()
+		if orden:
+			var fuera_ := orden.limpia(self)
+			print("GW orden: %d cosas miradas · %d que se cruzaban, fuera" % [orden.cosas.size(), fuera_])
 		if autotest or OS.get_environment("GW_VIVIR") != "":
 			partida.jugando = true
 		elif OS.get_environment("GW_FOTOS") == "":
@@ -1820,7 +1829,7 @@ func _miedo_tick(delta: float) -> void:
 	# rayos: un fogonazo doble, la casa se ve un instante y luego el trueno
 	_t_rayo -= delta
 	if _t_rayo <= 0.0:
-		_t_rayo = randf_range(14.0, 34.0)
+		_t_rayo = randf_range(14.0, 34.0) * (1.0 - 0.45 * (clima.fuerza if clima else 0.0))
 		if partida and partida.relato and partida.relato.corte and partida.relato.corte.abierto:      # con la cizalla en la cadena se puede esperar al trueno
 			_t_rayo = randf_range(9.0, 15.0)
 		_rayo = 0.45
@@ -2031,6 +2040,9 @@ func _ui() -> void:
 
 ## En el teléfono: si los fotogramas bajan de 48 por segundo, menos resolución 3D (la interfaz sigue entera) y, si ni así,
 ## menos focos con sombra; cuando sobra, vuelve.
+var orden: GwOrden          # lo que hay puesto y dónde cabe algo (orden.gd)
+var _ms_g := 0.0
+var _ms_c := 0.0
 var _fps := [0.0, 0, 0.0, 0.0]     # suma de tiempo, fotogramas, rato bien, resolución de partida
 func _rendimiento(delta: float) -> void:
 	if not ZarekJuego.movil() or OS.get_environment("GW_FOTOS") != "":
@@ -2038,8 +2050,13 @@ func _rendimiento(delta: float) -> void:
 	var vp := get_viewport()
 	if float(_fps[3]) == 0.0:
 		var t := DisplayServer.screen_get_size()
+		RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 		_fps[3] = clampf([800.0, 600.0, 760.0, 1000.0][calidad] / maxf(1.0, float(mini(t.x, t.y))), 0.38, 0.95)
 		vp.scaling_3d_scale = _fps[3]
+	# quién frena: el procesador o la gráfica (media suave, en ms). Si es el procesador, bajar la resolución no gana nada y
+	# solo emborrona la imagen: entonces se deja como estaba
+	_ms_g = lerpf(_ms_g, RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid()), 0.05)
+	_ms_c = lerpf(_ms_c, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0 + RenderingServer.viewport_get_measured_render_time_cpu(vp.get_viewport_rid()), 0.05)
 	_fps[0] = float(_fps[0]) + delta
 	_fps[1] = int(_fps[1]) + 1
 	if float(_fps[0]) < 2.0:
@@ -2052,6 +2069,11 @@ func _rendimiento(delta: float) -> void:
 		if _cal_sombra > 1:
 			_calidad_sombra(1)
 			flash.shadow_caster_mask = GwInterior.MASCARA_SOMBRA
+		elif _ms_g > 1.0 and _ms_g < 13.0:       # no es la gráfica
+			if vp.scaling_3d_scale < float(_fps[3]) - 0.01:
+				vp.scaling_3d_scale += 0.05
+			elif interior and interior.max_focos > 1 and f < 42.0:      # cada foco con sombra vuelve a dibujar la sala
+				interior.max_focos -= 1
 		elif vp.scaling_3d_scale > 0.43:
 			vp.scaling_3d_scale = maxf(0.42, vp.scaling_3d_scale - 0.05)
 		elif interior and interior.max_focos > 0 and f < 42.0:
@@ -2095,7 +2117,7 @@ func _process(delta: float) -> void:
 			_t_hud = 4.5
 		lbl_sala.text = donde
 		if lbl_fps:
-			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second()
+			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second() if _ms_g <= 0.0 else "%d FPS · G%d C%d · %d%%" % [Engine.get_frames_per_second(), int(_ms_g), int(_ms_c), int(get_viewport().scaling_3d_scale * 100.0)]
 		_dentro = not lbl_sala.text.begins_with("Fuera")
 		# la primera vez que entra de verdad: a los pocos segundos la puerta principal se cierra de golpe detrás
 		if _t_bienvenida < 0.0 and _dentro and not GwLugares.es(donde.get_slice(" · ", 0)) and not lbl_sala.text.begins_with("Porche") and not autotest and OS.get_environment("GW_FOTOS") == "":

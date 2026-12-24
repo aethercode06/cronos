@@ -120,12 +120,12 @@ func _despensa() -> void:
 	if caja_:
 		var cc := GwPuertas._caja(caja_)
 		caja_.scale = Vector3(0.66 / maxf(0.05, cc.size.x), 0.56 / maxf(0.05, cc.size.y), 0.52 / maxf(0.05, cc.size.z))
-		caja_.global_position.y -= (GwPuertas._caja(caja_).position.y - BANDEJA.y)
+		caja_.global_position.y = BANDEJA.y - cc.position.y * caja_.scale.y
 		alto = BANDEJA.y + 0.56
 	re._pon("zarek/kit/bandeja", Vector3(BANDEJA.x, alto, BANDEJA.z), PI / 2)
 	re._pon("greywood/amigos/tomas_asado", Vector3(BANDEJA.x, alto + 0.012, BANDEJA.z), PI / 2 + 0.1)
 	_vapor(Vector3(BANDEJA.x, alto + 0.12, BANDEJA.z))
-	for q in [["greywood/objetos/o_mochila", Vector3(3.45, 0.8, -5.5), 0.6], ["zarek/objetos/ropa_old_dirty_boots", Vector3(3.95, 0.8, -5.3), 2.9], ["zarek/objetos/ropa_worn_vagabond_women_leather_", Vector3(3.4, 0.8, -8.2), 1.5], ["greywood/objetos/o_cartera", Vector3(5.62, 1.745, -5.25), 0.3], ["greywood/objetos/o_movil", Vector3(5.72, 1.745, -5.42), 1.7]]:
+	for q in [["greywood/objetos/o_mochila", Vector3(3.45, 0.8, -5.5), 0.6], ["zarek/objetos/ropa_old_dirty_boots", Vector3(3.5, 0.8, -6.7), 2.9], ["zarek/objetos/ropa_worn_vagabond_women_leather_", Vector3(3.4, 0.8, -8.2), 1.5], ["greywood/objetos/o_cartera", Vector3(5.62, 1.745, -5.25), 0.3], ["greywood/objetos/o_movil", Vector3(5.72, 1.745, -5.42), 1.7]]:
 		re._pon(q[0], q[1], q[2])
 	for q in [[mu + "abrigo", Vector3(3.12, 2.45, -8.0), PI / 2], [mu + "abrigo", Vector3(3.12, 2.45, -6.05), PI / 2]]:
 		re._pon(q[0], q[1], q[2])

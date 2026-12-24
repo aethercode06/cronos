@@ -6,10 +6,10 @@ extends Node3D
 const RUTA := "res://greywood/damian/"
 const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "dormido", "sirve", "afila", "abrazado", "pasea", "arrastra", "furia"]
 ## Metros por segundo al natural de las que avanzan (los imprime animar.py)
-const PASO := {"anda": 0.98, "corre": 3.23, "cojo": 0.417, "pasea": 0.98, "arrastra": 0.98, "furia": 1.87, "sierra_anda": 0.98, "sierra_corre": 3.23}
+const PASO := {"anda": 0.98, "anda_lleva": 0.98, "corre": 3.23, "cojo": 0.417, "pasea": 0.98, "arrastra": 0.98, "furia": 1.87, "sierra_anda": 0.98, "sierra_corre": 3.23}
 ## Escaleras: metros por segundo en horizontal y en vertical (peldaños de 28 × 18 cm) y, al empezar el ciclo, dónde está el canto del peldaño
 ## que pisa el pie izquierdo (hacia atrás de Damian) y su altura
-const ESCALONES := {"sube": [0.3818, 0.2455, -0.222, 0.105], "sube_corre": [1.5273, 0.9818, -0.252, 0.150], "baja": [0.42, -0.27, -0.162, -0.075]}
+const ESCALONES := {"sube": [0.3818, 0.2455, -0.222, 0.105], "sube_corre": [1.5273, 0.9818, -0.252, 0.150], "baja": [0.42, -0.27, -0.162, -0.075], "sube_lleva": [0.3818, 0.2455, -0.222, 0.105], "baja_lleva": [0.42, -0.27, -0.162, -0.075]}
 const ARMAS := ["hacha", "machete", "motosierra"]
 ## Con la motosierra, cada movimiento tiene su versión a dos manos
 const CON_SIERRA := {"quieto": "sierra_quieto", "anda": "sierra_anda", "corre": "sierra_corre", "pasea": "sierra_anda", "arrastra": "sierra_anda", "furia": "sierra_corre", "rasca": "sierra_quieto", "olfatea": "sierra_quieto", "rabia": "sierra_quieto", "golpe": "sierra_corta", "golpe_2": "sierra_corta"}

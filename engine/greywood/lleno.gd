@@ -43,7 +43,24 @@ static func mezclar(amu: Dictionary, lleno: Dictionary) -> void:
 	for i in lleno["quitar"]:
 		amu["piezas"][int(i)]["quitar"] = true
 	(amu["piezas"] as Array).append_array(lleno["modelos"])
+	var fuera := {}
+	for i in lleno.get("quitar_choques", []):
+		fuera[int(i)] = true
+	var quedan: Array = []
+	for i in (amu["choques"] as Array).size():
+		if not fuera.has(i):
+			quedan.append(amu["choques"][i])
+	amu["choques"] = quedan
+	amu["sin_caja"] = []
+	for i in lleno["quitar"]:
+		if String(amu["piezas"][int(i)].get("t", "")) == "plano":
+			amu["sin_caja"].append(amu["piezas"][int(i)]["p"])
 	(amu["choques"] as Array).append_array((lleno["choques"] as Array).filter(func(c): return not GwRefugio.hueco(Vector3(float(c[0]), float(c[1]) - float(c[4]) * 0.5 + 0.05, float(c[2])))))
+
+var _mallas := {}
+func malla_de(n: String) -> Mesh:
+	return _mallas.get(n)
+var puestos: Array = []     # [nombre, sitio, caja, sala] de cada cosa, en el orden de lleno.json (lo mira GwOrden)
 
 func construir(j: Node3D, d: Dictionary) -> void:
 	juego = j
@@ -60,10 +77,13 @@ func construir(j: Node3D, d: Dictionary) -> void:
 				malla = (mi as MeshInstance3D).mesh
 			e.free()
 		mallas.append(malla)
+	for i in nombres.size():
+		_mallas[String(nombres[i])] = mallas[i]
 	var mat := _material()
 	var grupos := {}   # "planta|sala|cx|cz|clase" -> SurfaceTool
 	var k := 0
 	for c in d["cosas"]:
+		puestos.append([])
 		if GwRefugio.hueco(Vector3(float(c[1]), float(c[2]), float(c[3]))):
 			continue
 		var malla: Mesh = mallas[int(c[0])]
@@ -92,6 +112,7 @@ func construir(j: Node3D, d: Dictionary) -> void:
 				grupos[clave] = st0
 			(grupos[clave] as SurfaceTool).append_from(malla, s, tr)
 		_sitios.append([p, maxf(ab.x, ab.z) * 0.5])
+		puestos[-1] = [String(nombres[int(c[0])]), tr, malla.get_aabb(), sal]
 		n_cosas += 1
 		k += 1
 		if k % 400 == 0:

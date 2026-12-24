@@ -21,7 +21,7 @@ const MOCHILA := Vector3(9.0, 0.8, 7.35)
 const TELEFONO := Vector3(2.62, 0.8, 6.3)
 const GANCHO := Vector3(8.9, -2.6, -3.55)
 const MESA_SEG := Vector3(8.5, -1.72, -2.35)
-const GASOLINA := Vector3(-6.45, 0.8, 1.35)
+const GASOLINA := Vector3(-5.7, 0.8, 1.3)
 const PAPEL := "«Evan:\n\nNo hagas ruido. Hay un hombre en la casa.\n\nNos han echado algo en la comida. Tú eres el que más comió y no consigo despertarte.\n\nVoy por los demás y vuelvo por ti. No salgas hasta que vuelva.\n\nTe dejo la linterna. Enciéndela lo justo: él ve la luz.\n\nInés.»"
 
 ## [frase, por qué, primera pista, segunda pista, planta, sala]
@@ -87,6 +87,7 @@ var abel: GwAbel
 var parte5: GwInes
 var parte6: GwSeis
 var miedo: GwMiedo
+var rutina: GwRutina
 var sierra: GwSierra
 var mira_tomas := INF          # (miedo.gd) se queda vuelto hacia ahí
 var paso: GwPaso
@@ -182,6 +183,10 @@ func montar() -> void:
 	sierra.name = "Sierra"
 	add_child(sierra)
 	sierra.construir(juego, partida, self)
+	rutina = GwRutina.new()
+	rutina.name = "Rutina"
+	add_child(rutina)
+	rutina.construir(juego, partida, self)
 	# la casa, a oscuras salvo las velas del comedor
 	for cid in juego.elec.circuitos:
 		juego.elec.circuitos[cid]["on"] = false
@@ -343,7 +348,7 @@ func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])
 
 func estado() -> Dictionary:
-	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "miedo": miedo.estado() if miedo else {}, "sierra": sierra.estado() if sierra else {}}
+	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "miedo": miedo.estado() if miedo else {}, "sierra": sierra.estado() if sierra else {}, "rutina": rutina.estado() if rutina else {}}
 
 func aplicar(s: Dictionary) -> void:
 	montar()
@@ -358,6 +363,7 @@ func aplicar(s: Dictionary) -> void:
 	caza.aplicar(s.get("caza", {}))
 	miedo.aplicar(s.get("miedo", {}))
 	sierra.aplicar(s.get("sierra", {}))
+	rutina.aplicar(s.get("rutina", {}))
 	_ventana(hechos.get("clavada", false))
 	t = 0.0
 	_sub = 0
@@ -565,6 +571,7 @@ func tick(delta: float) -> void:
 	parte6.tick(delta)
 	miedo.tick(delta)
 	sierra.tick(delta)
+	rutina.tick(delta)
 	_nora_tick(delta)
 	_radio_tick(delta)
 	_pilas_tick(delta)
@@ -666,7 +673,7 @@ func eslabon_cortado(n: int) -> void:
 
 func hoja_rota() -> void:
 	hechos["rota"] = true
-	juego.aviso("¡No! Se le ha partido el perno. No cierra.")
+	juego.aviso("¡No! Se ha partido el perno de la cizalla. Así ya no corta. Necesito otro.")
 	get_tree().create_timer(5.0, false).timeout.connect(func(): juego.aviso("Un eslabón. Y entra aire frío de algún sitio. Alguien se ha dejado una ventana abierta."))
 	juego.damian.llamar(GwRelato.CADENA + Vector3(0, -1.1, -1.4))
 	_a(F.ROTA)
@@ -704,6 +711,8 @@ func puntos() -> Array:
 		r.append(_pt("aceitar", CADENA, "ACEITAR LA CIZALLA", 2.3, 0.2))
 	elif fase in [F.CORTAR]:
 		r.append(_pt("cortar", CADENA, "CORTAR LA CADENA", 2.3, 0.25))
+	if fase in [F.ROTA, F.BOSQUE, F.VUELTA, F.POZO, F.AGUA]:
+		r.append(_pt("sin_perno", CADENA, "MIRAR LA CADENA", 2.3, 0.25))
 	if fase == F.TALLER and _segueta and _segueta.visible:
 		r.append(_pt("segueta", MESA_SEG, "COGER LA CIZALLA", 2.1, 0.3))
 	if not hechos.has("gas_tomas") and _gasolina and _gasolina.visible and fase >= F.PUERTA:
@@ -783,6 +792,8 @@ func usar(o: Dictionary) -> void:
 			_a(F.LLAVE)
 		"cortar":
 			corte.abrir()
+		"sin_perno":
+			juego.aviso("Queda un eslabón, pero a la cizalla se le ha partido el perno: no corta. Alguien ha salido por la ventana del lavadero. Hay que ir por ahí." if fase == F.ROTA else "Queda un eslabón. Con otro perno en la cizalla, saldría de aquí.")
 		"aceitar":
 			partida.inventos.llevo["aceite"] -= 1
 			aceite = 1

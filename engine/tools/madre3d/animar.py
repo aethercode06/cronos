@@ -464,12 +464,35 @@ def huele():
     for s in SG: c.ik(s, 'pie', V([PIE[s][0]+SG[s]*.01, PIE[s][1]+(-.05 if s == 'Left' else .06), ZP]), 1., polo=V([SG[s]*.25, -1., 0]), orienta=np.broadcast_to(p.R0[p.b(s+'Foot')], (n, 3, 3)))
     for s in SG: cuelga_brazo(c, s, 0., .05, curva=(.24, 9), tiembla=.05, k=5)
     return cuello(c, 72)
+PLATO = (0., -.50, .06)      # dónde está el plato, en el suelo, respecto a su raíz
+def _agachada(c, k):
+    """de rodillas, sentada en los talones y doblada sobre el plato (k: 0 de pie, 1 abajo)"""
+    n = len(c); hk = p.H[p.b('Hips')]; k = np.broadcast_to(np.asarray(k, float), (n,)); a = sua(np.clip(k/.6, 0, 1)); b = sua(np.clip((k-.45)/.55, 0, 1)); c.h[:, 2] = hk[2]-.012-a*(hk[2]-.012-.50)-b*.175; c.h[:, 1] = hk[1]-a*(1-b)*.10+b*.15; R = rot([1, 0, 0], np.radians(-a*82.))
+    for s in SG:
+        q = np.stack([PIE[s][0]+SG[s]*a*.015, PIE[s][1]*(1-a)+a*(hk[1]+.18+.012*SG[s]), ZP*(1-a)+a*.072+np.sin(a*np.pi)*.03], 1); c.ik(s, 'pie', q, 1., polo=V([SG[s]*.30, -1., .40])*a[-1:, None]+V([SG[s]*.25, -1., 0])*(1-a[-1:, None]), orienta=R@p.R0[p.b(s+'Foot')])
+    X_ = c.fk()[1]; print('   rodillas a', [round(float(X_[:, p.b(s+'Leg')][:, 2].min()), 3) for s in SG], 'cadera', round(float(X_[:, p.b('Hips')][:, 2].min()), 3))
+    return b
+def _come(n, k, alza, der, izq, tira):
+    """k: agachada · alza: 0 la cara en el plato, 1 mirando al frente · der, izq: 0 la mano en el plato, 1 en la boca · tira: el tirón con los dientes"""
+    t = np.arange(n)/30.; c = p.quieto(n); b = _agachada(c, k); r = np.sin(t*TAU/1.5); d = b*(1-alza); c.gira('Hips', 'x', 4+b*17+d*6); c.gira('Spine', 'x', -1+b*17+d*5+r*.4); c.gira('Spine1', 'x', b*16+d*5+r*.6); c.gira('Spine2', 'x', 1+b*10+d*4+r*.8-tira*4); c.gira('Spine1', 'y', (der-izq)*3*b); c.gira('RightShoulder', 'y', 9*(1-b)-6*b); c.gira('LeftShoulder', 'y', 4*(1-b)+6*b)
+    lado = (der-izq)*b; cabeza(c, 14*(1-b)+b*(46*(1-alza)+4*alza)-tira*15, lado*9+tira*11*np.sign(lado+1e-6), -lado*6, .97); cuello(c, 64); G, X = c.fk(); h = p.b('Head'); Bh = G[:, h]@p.R0[h].T; boca = X[:, h]+np.einsum('fij,j->fi', Bh, V([0, -.105, .035])); BB = b[:, None]
+    for s, m in (('Right', der), ('Left', izq)):
+        z = SG[s]; M = np.broadcast_to(m, (n,))[:, None]; pl = V(PLATO)+V([z*.055, .075, .045]); q = pl*(1-M)+(boca+V([z*.035, -.045, -.075]))*M+np.sin(M*np.pi)*V([z*.05, -.04, .0]); q[:, 2] += (np.sin(t*TAU*2.4+z)*.008*(1-M[:, 0])); q = q+(tira*M[:, 0])[:, None]*V([z*.03, -.09, -.06]); H_ = X[:, p.b(s+'Arm')]; q0 = H_+V([z*.05, -.03, -.47]); c.ik(s, 'mano', q0*(1-BB)+q*BB, 1., polo=N(V([z*.35, 1., 0])*(1-BB)+V([z*1.0, .45, .25])*BB))
+        de = V([-z*.10, -.55, -.83])*(1-M)+V([-z*.45, .25, .85])*M; pa = V([-z*.45, .75, -.45])*(1-M)+V([-z*.25, .90, -.35])*M; c.mano(s, N(V([0, -.1, -1.])*(1-BB)+de*BB), N(V([-z*.55, .8, 0])*(1-BB)+pa*BB)); g = .25*(1-b)+b*(.42+.32*M[:, 0]+.12*np.sin(t*TAU*2.4+z)*(1-M[:, 0])); garra(c, s, g, 5)
+    return c
+def come_baja():
+    """se deja caer de rodillas delante del plato y mete las manos"""
+    n = 54; return _come(n, C(n, (0, 0.), (.15, 0.), (1.45, 1.), (1.8, 1.)), np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n))
+def come():
+    """come con las manos, a tirones, sin parar a respirar; de golpe se queda quieta con la carne en la boca y levanta la cara: ha oído algo. Y sigue"""
+    n = 270; t = np.arange(n)/30.; T_ = n/30.; al = brusco(n, (0, 0.), (5.35, 1.), (7.35, 0.), r=.13)
+    der = C(n, (0, 0.), (.55, 0.), (.95, 1.), (1.75, 1.), (2.1, 0.), (4.35, 0.), (4.75, 1.), (7.55, 1.), (8.0, 0.), (T_, 0.)); iz = C(n, (0, 0.), (2.15, 0.), (2.55, 1.), (3.7, 1.), (4.15, 0.), (T_, 0.)); ti = sum(np.exp(-((t-x)/.075)**2) for x in (1.2, 1.48, 2.85, 3.1, 3.42, 5.0, 7.62)); return _come(n, np.ones(n), al, der, iz, ti)
 def presenta():
     """la de enseñar el cuerpo: quieta, sonríe y ladea la cabeza, tic, y se echa encima"""
     return quieta().une(ataca(), 6)
 REVES = ['aterriza']      # la tela se calcula desde el final (de pie, bien puesta) hacia atrás
 def del_reves(c): return Clip(p, c.L[::-1].copy(), c.h[::-1].copy())
-ANIMS = dict(pared=pared, huele=huele, abraza=abraza, abrazada=abrazada, quieta=quieta, anda=anda, corre=corre, gira_cabeza=gira_cabeza, techo=techo, se_tapa=se_tapa, tapada=tapada, alcanza=alcanza, ataca=ataca, arde=arde, cae=cae, calma=calma, mece=mece, viene=viene, sube=sube, techo_quieta=techo_quieta, trepa=trepa, aterriza=aterriza, atrapa=atrapa, borde_luz=borde_luz, golpe=golpe, clavada=clavada, busca=busca, asoma=asoma, baja=baja, voltea=voltea, sale=sale, quieta2=quieta2, derriba=derriba, retrocede=retrocede, vacia=vacia); LAZO = 'pared abrazada baja quieta2 quieta anda viene corre sube techo techo_quieta trepa tapada borde_luz clavada arde calma mece'.split(); G_ = {k: (0, 7., -4.5) for k in ('techo', 'techo_quieta', 'trepa')}; G_['baja'] = (0, 6., -6.5); SU_ = {'baja': -9.}; solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]
+ANIMS = dict(come_baja=come_baja, come=come, pared=pared, huele=huele, abraza=abraza, abrazada=abrazada, quieta=quieta, anda=anda, corre=corre, gira_cabeza=gira_cabeza, techo=techo, se_tapa=se_tapa, tapada=tapada, alcanza=alcanza, ataca=ataca, arde=arde, cae=cae, calma=calma, mece=mece, viene=viene, sube=sube, techo_quieta=techo_quieta, trepa=trepa, aterriza=aterriza, atrapa=atrapa, borde_luz=borde_luz, golpe=golpe, clavada=clavada, busca=busca, asoma=asoma, baja=baja, voltea=voltea, sale=sale, quieta2=quieta2, derriba=derriba, retrocede=retrocede, vacia=vacia); LAZO = 'come pared abrazada baja quieta2 quieta anda viene corre sube techo techo_quieta trepa tapada borde_luz clavada arde calma mece'.split(); G_ = {k: (0, 7., -4.5) for k in ('techo', 'techo_quieta', 'trepa')}; G_['baja'] = (0, 6., -6.5); SU_ = {'baja': -9.}; solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]
 for a in list(bpy.data.actions): bpy.data.actions.remove(a)
 def tela_(n):
     c = ANIMS[n](); g = G_.get(n, (0, 0, -9.8))

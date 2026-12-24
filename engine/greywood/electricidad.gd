@@ -226,6 +226,12 @@ func usar(obj: Dictionary) -> void:
 	match String(obj.get("k", "")):
 		"interruptor":
 			pulsar_interruptor(obj["it"])
+			var ci: Dictionary = circuitos[obj["it"]["c"]]
+			var dm = get_parent().get("damian")
+			if ci["on"] and dm != null:
+				ci["evan"] = dm.t_reloj
+			else:
+				ci.erase("evan")
 		"lampara":
 			pulsar_lampara(obj["c"])
 		"general":

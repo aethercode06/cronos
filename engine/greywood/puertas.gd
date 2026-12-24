@@ -441,6 +441,11 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 	if juego.get("evan") != null:
 		espera = juego.evan.mano.puerta(d, not d["abierta"], con_llave)
 	abrir(d, not d["abierta"], quien, espera)
+	if juego.get("damian") != null and quien != Vector3.INF:
+		if d["abierta"]:
+			d["evan"] = juego.damian.t_reloj
+		else:
+			d.erase("evan")
 	# Damian oye las puertas
 	if juego.get("damian") != null:
 		var pl: AetherPlayerFP = juego.player

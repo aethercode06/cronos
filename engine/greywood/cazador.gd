@@ -321,12 +321,16 @@ const DIA := [
 	["-1", Vector2(9.0, -7.6), Vector2(11.4, -5.5), "serrar", 42.0],
 	["0", Vector2(9.3, -3.62), Vector2(9.3, -5.2), "cortar", 38.0],      # de espaldas a la puerta: antes la miraba de frente y no había quien se acercase
 	["0", Vector2(9.3, 3.3), Vector2(9.3, 5.4), "servir", 24.0],
-	["0", Vector2(-0.5, 6.6), Vector2(-0.5, 9.0), "mirar", 6.0],
-	["0", Vector2(-6.4, 5.6), Vector2(-10.0, 6.4), "mirar", 7.0],
-	["1", Vector2(-2.4, 5.5), Vector2(-6.0, 5.5), "mama", 13.0],
-	["1", Vector2(4.6, 0.5), Vector2(9.0, 0.5), "mirar", 6.0],
+	["0", Vector2(-0.5, 7.55), Vector2(-0.5, 9.0), "cadena", 7.0],         # ¿sigue cerrada?
+	["0", Vector2(7.7, -7.7), Vector2(7.0, -8.4), "olla", 21.0],           # llena el plato
+	["1", Vector2(-3.12, 5.5), Vector2(-6.0, 5.5), "mama", 9.4],           # lo deja, llama, espera
+	["1", Vector2(-2.45, 5.35), Vector2(-6.0, 5.5), "cena", 62.0],         # cena con ella, cada uno a un lado de la puerta, y se duerme
+	["1", Vector2(-2.83, 4.85), Vector2(-4.0, 4.85), "recoge", 4.6],       # el plato vacío de la otra vez
+	["0", Vector2(7.5, -2.62), Vector2(7.43, -1.5), "friega", 17.0],
 	["0", Vector2(-0.5, -6.8), Vector2(-0.5, -9.0), "mirar", 6.0],
 ]
+## Lo que se puede empezar sin venir de otra cosa (cuando tiene que quitarse de en medio).
+const SUELTAS := [0, 1, 2, 4, 9]
 ## Mientras Evan busca la llave de su cinto: casi todo el rato en la cocina y en el comedor, siempre de espaldas a la puerta. La ocasión vuelve
 ## cada minuto y medio, no cada cinco.
 const DIA_LLAVE := [
@@ -339,7 +343,7 @@ const DIA_LLAVE := [
 var dia: Array = DIA
 ## Trabajando, con el ruido del cuchillo y la cabeza baja, no se entera de lo que pasa a su espalda.
 func trabaja() -> bool:
-	return estado == S.PATRULLA and not tarea.is_empty() and String(tarea["que"]) in ["cortar", "servir", "serrar", "olla"]
+	return estado == S.PATRULLA and not tarea.is_empty() and String(tarea["que"]) in ["cortar", "servir", "serrar", "olla", "friega", "cena"]
 var i_dia := 0
 var _cita := {}              # adónde va ahora: {lv, p, m, que, t}
 var _t_sordo := 0.0          # acaba de dejarte: unos segundos sin fijarse en nada
@@ -356,7 +360,7 @@ func _da_tregua(k := 1.0) -> void:
 		return
 	tregua = maxf(tregua, [330.0, 240.0, 150.0, 85.0][partida.dif if partida else 1] * k)
 	_rondando = 0.0
-	manda(_parte_lejos(), tregua if dia.size() > 4 else -1.0)
+	manda(_parte_lejos(), minf(tregua, 70.0) if dia.size() > 4 else -1.0)
 
 ## Cuando la historia pide encontrarle (la llave de su cinto), sigue su día sin esquivar a nadie.
 func _me_buscan() -> bool:
@@ -396,8 +400,8 @@ func _parte_lejos() -> int:
 			d -= 9.0
 		if String(dia[i][3]) == "mirar":       # plantado en un pasillo cinco minutos, no: donde trabaja
 			d -= 14.0
-		elif String(dia[i][3]) == "mama":
-			d -= 9.0
+		elif dia == DIA and not i in SUELTAS:
+			d -= 60.0
 		if d > md:
 			md = d
 			me = i
@@ -405,12 +409,124 @@ func _parte_lejos() -> int:
 
 ## Lo siguiente de su día. En el respiro no sigue: se busca otro sitio donde no estorbe y se queda.
 func _siguiente() -> void:
-	if tregua > 15.0 and dia.size() > 4 and not _me_buscan():
-		manda(_parte_lejos(), tregua)
+	if _vuelta.has("cita"):          # había vuelto a por algo: sigue con lo de antes
+		_cita = _vuelta["cita"]
+		_vuelta = {}
+		_t_cita = 0.0
 		return
-	i_dia = (i_dia + 1) % dia.size()
+	var sig := (i_dia + 1) % dia.size()
+	if tregua > 15.0 and dia.size() > 4 and not _me_buscan() and carga == "":
+		# en el respiro sigue su día, salvo que lo siguiente le lleve a donde está Evan o adonde va
+		if _estorba(_cita_de(dia[sig])["p"]):
+			manda(_parte_lejos(), minf(tregua, 60.0))
+			return
+	var que := String(dia[i_dia][3])
+	i_dia = sig
 	_cita = _cita_de(dia[i_dia])
 	_t_cita = 0.0
+	_andado = 0.0
+	if dia == DIA and _rut():
+		_rut().acaba(que, String(_cita["que"]))
+	_sortea()
+
+func _rut() -> GwRutina:
+	return partida.relato.rutina if partida and partida.relato.activa else null
+
+## ¿Ese sitio está donde está Evan, o donde tiene lo siguiente que hacer?
+func _estorba(p: Vector3) -> bool:
+	var pj := presa().global_position
+	var meta := _meta_de_evan()
+	return p.distance_to(pj) < 11.0 and absf(p.y - pj.y) < 2.2 or meta != Vector3.INF and p.distance_to(meta) < 8.0 and absf(p.y - meta.y) < 2.2
+
+# ---- lo que lleva en la mano (carne del taller, el plato de su madre, el vacío)
+var carga := ""
+func coge_carga(ruta: String, tam: float) -> void:
+	carga = ruta
+	model.lleva(ruta, tam, true)
+	_cur = ""
+func deja_carga() -> void:
+	carga = ""
+	model.suelta_izq()
+	_cur = ""
+
+# ---- no es un reloj: a mitad de camino se para a escuchar, se queda mirando a la nada o vuelve a por algo que se ha dejado
+var _pausa := 0.0
+var _pausa_a := "idle"
+var _pausa_m := Vector3.INF
+var _vuelta := {}
+var _andado := 0.0
+var _percance := ""
+var _percance_en := 0.0
+func _sortea() -> void:
+	_percance = ""
+	if dia != DIA or _me_buscan() or tregua > 0.0 and _rng.randf() < 0.5:
+		return
+	var u := _rng.randf()
+	_percance_en = _rng.randf_range(2.5, 7.0)
+	if u < 0.16 and carga == "":
+		_percance = "olvido"
+	elif u < 0.34:
+		_percance = "quieto"
+	elif u < 0.46:
+		_percance = "escucha"
+
+func _percance_tick() -> void:
+	var que := _percance
+	_percance = ""
+	match que:
+		"olvido":
+			if (_cita["p"] as Vector3).distance_to(global_position) < 5.0 or _desde == Vector3.INF or String(_cita["lv"]) != planta:
+				return
+			_pausa = 2.1
+			_pausa_a = "idle"
+			_pausa_m = Vector3.INF
+			_vuelta = {"cita": _cita}
+			_cita = {"lv": planta, "p": _desde, "m": _desde_m, "que": "mirar", "t": 4.5}
+			_t_cita = 0.0
+			ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), -8.0, 16.0, 0.8)
+		"quieto":
+			_pausa = _rng.randf_range(4.0, 8.5)
+			_pausa_a = "idle"
+			_pausa_m = Vector3.INF
+			ZarekSonido.en(self, "damian_resp", global_position + Vector3(0, 1.7, 0), -6.0, 16.0, 0.75)
+		"escucha":
+			_pausa = 3.6
+			_pausa_a = "idle"
+			_pausa_m = juego.madre.global_position + Vector3(0, 1.5, 0) if juego.madre else Vector3.INF
+var _desde := Vector3.INF
+var _desde_m := Vector2.ZERO
+
+## Su madre golpea el suelo: se para, levanta la cabeza hacia ella y va a la olla.
+func oye_a_su_madre(p: Vector3) -> void:
+	_pausa = 3.4
+	_pausa_a = "idle"
+	_pausa_m = p + Vector3(0, 1.0, 0)
+	if carga != "":
+		if "carne" in carga:
+			_rut().carne.visible = true
+		deja_carga()
+	_vuelta = {}
+	_percance = ""
+	manda(4)
+
+## Ha visto que alguien ha tocado algo (una puerta abierta que él deja cerrada, una luz).
+func le_extrana(p: Vector3, hace: float) -> void:
+	_pausa = 1.9
+	_pausa_a = "idle"
+	_pausa_m = p
+	ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.7, 0), -4.0, 18.0)
+	if hace > 100.0 or tregua > 0.0 or _me_buscan() or carga != "" or partida == null or _rng.randf() > [0.1, 0.3, 0.5, 0.7][partida.dif]:
+		return
+	partida.consejo("extrana", "Ha encontrado algo que has tocado tú: una puerta abierta, una luz. Cierra y apaga lo que dejes atrás, o vendrá a mirar.")
+	var v := p - global_position
+	v.y = 0.0
+	var q := Vector3(p.x, global_position.y, p.z) + v.normalized() * 2.6
+	get_tree().create_timer(1.9, false).timeout.connect(func():
+		if estado == S.PATRULLA and _sosp <= 0.0 and carga == "":
+			objetivo = q
+			_revisado = false
+			_registra = 1 if partida.dif >= 1 else 0
+			_poner(S.INVESTIGA))
 
 func _tregua_tick(delta: float, pj: Vector3) -> void:
 	# su día cambia mientras Evan busca la llave
@@ -435,11 +551,11 @@ func _tregua_tick(delta: float, pj: Vector3) -> void:
 		var meta := _meta_de_evan()
 		var cita: Vector3 = _cita.get("p", global_position)
 		var estorba := cita.distance_to(pj) < 11.0 and absf(cita.y - pj.y) < 2.2 or meta != Vector3.INF and cita.distance_to(meta) < 8.0 and absf(cita.y - meta.y) < 2.2
-		if estorba:
+		if estorba and carga == "":
 			var k := _parte_lejos()
 			if k != i_dia:
 				_t_aparta = 25.0
-				manda(k, tregua)
+				manda(k, minf(tregua, 60.0))
 	_sin_nada = 0.0 if d < 14.0 and absf(pj.y - global_position.y) < 2.2 else _sin_nada + delta
 	if estado in [S.PATRULLA, S.VUELVE] and tarea.is_empty() and tregua <= 0.0 and d < 12.0 and absf(pj.y - global_position.y) < 2.2 and _sosp <= 0.0:
 		_rondando += delta
@@ -470,6 +586,13 @@ func vivir(parte := 0) -> void:
 	set_physics_process(true)
 	estado = S.PATRULLA
 	_cita = _cita_de(c)
+	_pausa = 0.0
+	_vuelta = {}
+	_percance = ""
+	if carga != "":
+		deja_carga()
+	if dia == DIA and String(c[3]) == "mama" and _rut():
+		coge_carga(GwRutina.CARGA["mama"][0], GwRutina.CARGA["mama"][1])
 
 ## La altura del suelo de cada planta (fuera, la del claro).
 func y_de(lv: String) -> float:
@@ -477,7 +600,7 @@ func y_de(lv: String) -> float:
 
 func _cita_de(c: Array) -> Dictionary:
 	var y := y_de(String(c[0]))
-	return {"lv": String(c[0]), "p": Vector3((c[1] as Vector2).x, y, (c[1] as Vector2).y), "m": c[2], "que": String(c[3]), "t": float(c[4])}
+	return {"lv": String(c[0]), "p": Vector3((c[1] as Vector2).x, y, (c[1] as Vector2).y), "m": c[2], "que": String(c[3]), "t": float(c[4]) * (_rng.randf_range(0.75, 1.35) if dia == DIA and not String(c[3]) in ["mama", "recoge", "cadena"] else 1.0)}
 
 ## Deja lo que hacía y se va a otra parte de su día (andando). `t`: cuánto se queda allí.
 func manda(parte: int, t := -1.0) -> void:
@@ -487,9 +610,19 @@ func manda(parte: int, t := -1.0) -> void:
 		_cita["t"] = t
 	_t_cita = 0.0
 	tarea = {}
+	_vuelta = {}
+	_percance = ""
 	_cur = ""
 
 func _vida_tick(delta: float) -> void:
+	if _pausa > 0.0:
+		_pausa -= delta
+		velocity = Vector3.ZERO
+		_animar(_pausa_a if carga == "" else "idle")
+		if _pausa_m != Vector3.INF and Vector2(_pausa_m.x - global_position.x, _pausa_m.z - global_position.z).length() > 0.6:
+			rotation.y = lerp_angle(rotation.y, atan2(_pausa_m.x - global_position.x, _pausa_m.z - global_position.z) + PI, minf(1.0, delta * 1.6))
+		return
+	_pausa_m = Vector3.INF
 	# las puertas suyas las vuelve a cerrar con llave
 	if juego.puertas and Engine.get_physics_frames() % 30 == 0:
 		for dd in juego.puertas.puertas:
@@ -507,7 +640,7 @@ func _vida_tick(delta: float) -> void:
 		_cita = _cita_de(dia[i_dia])
 		_t_cita = 0.0
 	_t_cita += delta
-	if _t_cita > 75.0:          # algo le corta el paso: lo deja para luego
+	if _t_cita > 95.0:          # algo le corta el paso: lo deja para luego
 		i_dia = (i_dia + 1) % dia.size()
 		_cita = {}
 		return
@@ -519,9 +652,19 @@ func _vida_tick(delta: float) -> void:
 			return
 		_hacia_escalera(k, ANDA, delta, S.PATRULLA)
 		return
+	_andado += delta
+	if _percance != "" and _andado > _percance_en and _abre.is_empty():
+		_percance_tick()
+		if _pausa > 0.0:
+			return
 	if _ir(_cita["p"], ANDA, delta):
 		if estado != S.PATRULLA:
 			return
+		_percance = ""
+		_desde = _cita["p"]
+		_desde_m = _cita["m"]
+		if _rut():
+			_rut().empieza(String(_cita["que"]))
 		tarea = {"i": -1, "que": _cita["que"], "t": float(_cita["t"]), "golpe": 0.4, "m": _cita["m"]}
 
 ## La siguiente escalera para ir de una planta a otra, aunque haya varias por medio.
@@ -573,6 +716,16 @@ func _tarea_tick(delta: float) -> void:
 		if tarea["que"] == "cortar":
 			# tres o cuatro golpes seguidos y una pausa
 			tarea["n"] = int(tarea.get("n", 0)) + 1
+			if int(tarea["n"]) == int(tarea.get("cae", -1)):
+				# se le resbala un cuchillo de la mesa: se agacha a por él
+				tarea["golpe"] = 5.4
+				model.otra_vez("deja", 0.35)
+				_cur = "deja"
+				ZarekSonido.en(self, "impacto_metal", global_position - global_basis.z * 0.7 + Vector3(0, 0.1, 0), 4.0, 30.0, 1.25)
+				ZarekSonido.en(self, "damian_gruñe", o + Vector3(0, 0.7, 0), -4.0, 18.0, 0.85)
+				return
+			if not tarea.has("cae"):
+				tarea["cae"] = _rng.randi_range(5, 22)
 			tarea["golpe"] = 1.05 if int(tarea["n"]) % 4 != 0 else _rng.randf_range(2.2, 3.6)
 			model.otra_vez("golpe", 0.25, 1.25)
 			_cur = "golpe"
@@ -635,14 +788,91 @@ func _tarea_tick(delta: float) -> void:
 		elif tarea["que"] == "mama":
 			# le deja la cena a su madre delante de la puerta y espera, sin moverse, a que le diga algo
 			tarea["n"] = int(tarea.get("n", 0)) + 1
-			tarea["golpe"] = 5.0
-			if int(tarea["n"]) == 1:
-				_animar("deja")
-				model.lleva("greywood/hogar/plato_guiso", 0.24, true)
+			if int(tarea["n"]) == 1 and (carga != "" or _rut() == null):
+				tarea["golpe"] = 4.4
+				model.otra_vez("deja", 0.4)
+				_cur = "deja"
+				if carga == "":
+					model.lleva("greywood/hogar/plato_guiso", 0.24, true)
 				get_tree().create_timer(1.95, false).timeout.connect(_deja_plato)
+			elif not tarea.has("llamo"):
+				# tres golpes con los nudillos, y escucha
+				tarea["llamo"] = true
+				tarea["golpe"] = 9.0
+				tarea["t"] = 5.0
+				model.otra_vez("llama", 0.3)
+				_cur = "llama"
+				var pu: Dictionary = juego.puertas.por_id(GwRutina.PUERTA)
+				if not pu.is_empty() and not pu["abierta"]:
+					var hasta := Vector3(-3.32, global_position.y, 5.5)
+					create_tween().tween_property(self, "global_position", hasta, 0.6)
+					for tt: float in [0.95, 1.35, 1.75]:
+						get_tree().create_timer(tt, false).timeout.connect(func():
+							if _cur == "llama":
+								ZarekSonido.en(self, "golpe_madera", Vector3(-3.9, 5.75, 5.5), 0.0, 34.0, 1.35))
+				if _rut():
+					get_tree().create_timer(2.4, false).timeout.connect(_rut().ha_llamado)
 			else:
 				_animar("idle")
-				ZarekSonido.en(self, "damian_resp", global_position + Vector3(0, 1.7, 0), -4.0, 16.0, 0.8)
+		elif tarea["que"] == "cena":
+			# sentado en el suelo delante de la puerta de ella, con un trozo de carne en la mano: cenan juntos, cada uno a un lado
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			if int(tarea["n"]) == 1 and juego.madre and not juego.madre.mansa:
+				tarea["t"] = 1.0          # ella anda suelta: deja el plato y se va
+				tarea["golpe"] = 9.0
+				_animar("idle")
+			elif int(tarea["n"]) <= 3:
+				tarea["golpe"] = 9.0
+				if int(tarea["n"]) == 1:
+					model.lleva("zarek/objetos/x_carne_meat", 0.13)
+					model.otra_vez("cena", 0.7)
+					_cur = "cena"
+				for tt: float in [1.35, 3.85]:
+					get_tree().create_timer(tt, false).timeout.connect(func():
+						if _cur == "cena":
+							ZarekSonido.en(self, "carne", global_position + Vector3(0, 0.8, 0), -4.0, 14.0, 1.15))
+			else:
+				tarea["golpe"] = 8.0
+				if not tarea.has("duerme"):
+					tarea["duerme"] = true
+					model.suelta_izq()
+					model.otra_vez("dormido", 1.0)
+					_cur = "dormido"
+				ZarekSonido.en(self, "damian_resp", global_position + Vector3(0, 0.9, 0), -2.0, 16.0, 0.62)
+		elif tarea["que"] == "recoge":
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			tarea["golpe"] = 9.0
+			if int(tarea["n"]) == 1 and _rut() and _rut().vacio.visible:
+				model.otra_vez("deja", 0.4)
+				_cur = "deja"
+				get_tree().create_timer(1.95, false).timeout.connect(func():
+					if not tarea.is_empty() and String(tarea["que"]) == "recoge" and _rut().recoge():
+						carga = GwRutina.CARGA["friega"][0]
+						model.lleva(carga, GwRutina.CARGA["friega"][1], true)
+						ZarekSonido.en(self, "gw_loza", global_position + Vector3(0, 0.3, 0), -8.0, 16.0, 0.95))
+			else:
+				tarea["t"] = minf(float(tarea["t"]), 0.6)
+		elif tarea["que"] == "friega":
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			tarea["golpe"] = 2.6
+			_animar("sirve")
+			if int(tarea["n"]) == 1:
+				ZarekSonido.en(self, "grifo", GwRutina.FREGADERO, -4.0, 26.0, 1.0)
+			ZarekSonido.en(self, "chapoteo", GwRutina.FREGADERO, -8.0, 18.0, _rng.randf_range(1.0, 1.3))
+			if int(tarea["n"]) % 3 == 0:
+				ZarekSonido.en(self, "gw_loza", GwRutina.FREGADERO, -10.0, 20.0, 1.1)
+		elif tarea["que"] == "cadena":
+			# tira de la cadena de la puerta principal
+			tarea["n"] = int(tarea.get("n", 0)) + 1
+			tarea["golpe"] = 4.6
+			if int(tarea["n"]) == 1:
+				model.otra_vez("abre", 0.4)
+				_cur = "abre"
+				get_tree().create_timer(0.5, false).timeout.connect(func():
+					ZarekSonido.en(self, "cadenas", GwRelato.CADENA, 0.0, 34.0, 0.95)
+					juego.puertas.tiembla(juego.puertas.por_id("0:-0.5:9"), 0.7))
+			else:
+				_animar("olfatea")
 		else:
 			# repasa el filo: la piedra va y viene
 			tarea["n"] = int(tarea.get("n", 0)) + 1
@@ -664,6 +894,11 @@ func _deja_plato() -> void:
 		return
 	var p := model._cosa.global_position
 	model.suelta_izq()
+	carga = ""
+	if _rut():
+		_rut().plato_puesto(p)
+		ZarekSonido.en(self, "gw_loza", p, -4.0, 20.0, 0.85)
+		return
 	if _plato == null or not is_instance_valid(_plato):
 		_plato = (load("res://greywood/hogar/plato_guiso.glb") as PackedScene).instantiate()
 		get_parent().add_child(_plato)
@@ -688,7 +923,11 @@ func _habitos(delta: float) -> void:
 		var sala := cid.get_slice("|", 1)
 		var on: bool = juego.elec.sala_encendida(cid)
 		if on and (sala != sala_e or _rng.randf() < 0.35) and _rng.randf() < 0.75:
+			var suya: float = juego.elec.circuitos[cid].get("evan", -999.0)
 			juego.elec.pulsar_interruptor(it)
+			if suya > 0.0:
+				juego.elec.circuitos[cid].erase("evan")
+				le_extrana(it["pos"], t_reloj - suya)
 		elif not on and _rng.randf() < 0.3 and juego.elec.corriente and not juego.interior.todas_fundidas(cid):
 			juego.elec.pulsar_interruptor(it)
 		return
@@ -714,6 +953,13 @@ func _poner(e: S) -> void:
 	t_parado = 0.0
 	t_atasco = 0.0
 	_abre = {}
+	_pausa = 0.0
+	if carga != "" and not e in [S.PATRULLA, S.VUELVE, S.ESCALERA]:
+		var que_c := carga
+		var don := model._cosa.global_position if model._cosa else global_position + Vector3(0, 1.0, 0)
+		deja_carga()
+		if _rut():
+			_rut().se_le_cae(que_c, don)
 	if e in [S.VUELVE, S.PATRULLA] and _tras_caza:
 		_tras_caza = false
 		_t_calma = [75.0, 50.0, 30.0, 15.0][partida.dif] if partida else 50.0
@@ -760,7 +1006,7 @@ func tick(delta: float, dentro: bool, sala: String) -> void:
 			var lv := _planta_de(presa().global_position.y) if planta_fija == "" else planta_fija
 			aparecer(lv if rutas.has(lv) else "0")
 		return
-	if tarea.is_empty() and model._cosa:
+	if tarea.is_empty() and model._cosa and carga == "":
 		model.suelta_izq()
 	if vive:
 		return
@@ -1202,6 +1448,8 @@ func _andar(v: float) -> void:
 		n = "furia"          # ya no busca: va
 	elif n == "anda" and estado in [S.PATRULLA, S.VUELVE] and prisa <= 1.0 and model.arma != "":
 		n = _modo_anda()
+	if carga != "" and n in ["anda", "pasea", "arrastra"] and model.arma != "motosierra":
+		n = "anda_lleva"
 	if _cur != n:
 		_cur = n
 		model.haz(n, 0.3, maxf(v, 0.3))
@@ -2135,6 +2383,8 @@ func _anima_escalera(k: int, s: float, v: float, corre: bool) -> void:
 		model.position.y = lerpf(model.position.y, 0.0, 0.2)
 		return
 	var n := ("sube_corre" if corre else "sube") if sube else "baja"
+	if carga != "" and not corre and model.arma != "motosierra":
+		n += "_lleva"
 	var e: Array = GwDamianModelo.ESCALONES[n]
 	var T := float(t["T"])
 	var R := float(t["R"])

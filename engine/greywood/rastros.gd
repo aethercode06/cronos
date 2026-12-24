@@ -77,7 +77,7 @@ func _entrada() -> void:
 	_obj(O % "s_maleta_vieja", "0", -4.45, 1.5, 0.14, PI * 0.5 - 0.2)
 	_obj(O % "ropa_ladies_handbag_vol_1", "0", -4.4, 1.5, 0.28, 1.1)
 	_obj(O % "ropa_leather_bag", "0", -4.78, 1.68, 0.0, 0.4)
-	_obj(G % "o_mochila", "0", -6.35, 1.72, 0.0, 2.6)
+	_obj(G % "o_mochila", "0", -5.4, 1.78, 0.0, 2.6)
 	_obj(O % "ropa_frosted_sheets", "0", -4.6, -0.1, 0.0, 0.7)
 	# lo arrastraron por el pasillo hace poco; alguien lo fregó mal
 	_rastro("0", [Vector2(-0.4, -8.5), Vector2(0.7, -7.35), Vector2(2.7, -7.05), Vector2(5.8, -7.0), Vector2(7.0, -6.4),
@@ -106,7 +106,7 @@ func _cocina() -> void:
 	_colgar(O % "x_cerdo_lamb_in_carcass", "0", 11.55, -2.35, 1.35, 1.2, 0.4)
 	_suelo("0", "sangre_charco_2", 11.55, -2.35, 0.9, 0.9, 0.9, FRESCA)
 	# la despensa es la cámara de la carne
-	_colgar(O % "x_cerdo_pig_carcass", "0", 3.65, -5.55, 1.3, 1.6, 1.2)
+	_colgar(O % "x_cerdo_pig_carcass", "0", 3.65, -7.3, 1.3, 1.6, 1.2)
 	_colgar(O % "x_cerdo_pig_carcass", "0", 4.65, -5.5, 1.5, 1.6, 2.4)
 	_colgar(O % "x_cerdo_lamb_in_carcass", "0", 3.6, -8.15, 1.2, 1.2, 0.3)
 	_suelo("0", "sangre_charco_3", 3.75, -5.7, 1.1, 1.1, 0.0, FRESCA)
@@ -140,7 +140,6 @@ func _sotano() -> void:
 	_suelo("-1", "sangre_charco_2", 8.0, -4.6, 1.5, 1.5, 0.8, SECA)
 	_suelo("-1", "sangre_charco_1", 8.0, -2.9, 1.3, 1.3, 2.2, FRESCA)
 	_obj(K % "desague", "-1", 9.9, -3.4, 0.0, 0.0)
-	_encima(O % "x_restos_bloody_axe", "-1", 8.45, -2.5, 0.7, Vector3(PI * 0.5, 0, 0))
 	_encima(O % "x_organos_human_heart", "-1", 11.05, -5.25, 0.5)
 	# los que esperan, envueltos junto a la pared
 	_bulto("-1", 9.35, 0.45, PI * 0.5 + 0.06)

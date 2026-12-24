@@ -85,7 +85,7 @@ func _completar() -> void:
 			for d in juego.puertas.puertas:
 				if String(d["lv"]) == lv and Vector2(p.x - float(d["m"][0]), p.z - float(d["m"][1])).length() < float(d["w"]) * 0.5 + 0.65:
 					libre = false
-			if not libre or (juego.lleno and juego.lleno.ocupado(p, 0.4)):
+			if not libre or (juego.lleno and juego.lleno.ocupado(p, 0.4)) or (juego.orden and not juego.orden.hueco(p, 0.24, 0.8)):
 				continue
 			var n: Node3D = (load("res://%s.glb" % m) as PackedScene).instantiate()
 			juego.interior.plantas[lv].add_child(n)
@@ -99,6 +99,8 @@ func _completar() -> void:
 			juego.interior.piezas_nodos.append([n, {"m": m, "sala": sala, "lv": lv, "p": [p.x, p.y, p.z], "r": n.rotation.y}])
 			if juego.fisica:
 				juego.fisica.hacer_suelto(n, "golpe_madera", false, 9.0 if lv in ["-1", "2"] else 5.0)
+			if juego.orden:
+				juego.orden.mete(n)
 			puestas += 1
 			break
 	print("GW bloqueos: %d sillas y cajas más (%d salas con puerta)" % [puestas, salas.size()])

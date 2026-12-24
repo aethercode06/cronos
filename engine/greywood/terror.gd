@@ -122,41 +122,52 @@ const COSAS := [
 var cosas := 0
 
 func _poner_cosas() -> void:
-	for c in COSAS:
-		var ruta := "res://greywood/objetos/%s.glb" % String(c[0])
-		if not ResourceLoader.exists(ruta):
-			continue
-		var sitio := Vector3.INF
-		if c[2] == "encima":
-			sitio = _encima_de_algo(String(c[1]))
-		if sitio == Vector3.INF:
-			var s := _suelo_de(String(c[1]))
-			if s.is_empty():
-				continue
-			var ps := _sitios_pared(s, 0.35)
-			if ps.is_empty():
-				continue
-			sitio = ps[_rng.randi_range(0, ps.size() - 1)][0]
-		if GwEscaleras.reservado(sitio):
-			continue
-		var n: Node3D = (load(ruta) as PackedScene).instantiate()
-		juego.add_child(n)
-		n.global_position = sitio + Vector3(0, 0.004, 0)
-		# que no se meta en un muro ni en una puerta (como lo de GwDetalle)
-		var bien := false
-		for g in [_rng.randf_range(-PI, PI), 0.0, PI * 0.5, PI, PI * 1.5]:
-			n.rotation.y = g
-			if not GwDetalle.choca(n):
-				bien = true
+	for c0 in COSAS:
+		for intento in 12:
+			if _pon_cosa(c0):
 				break
-		if not bien:
-			n.queue_free()
-			continue
-		if OS.get_environment("GW_VER_TERROR") != "":
-			print("  cosa %s %s %s" % [c[0], c[1], n.global_position])
-		if juego.fisica:
-			juego.fisica.hacer_suelto(n, String(c[3]), bool(c[4]), float(c[5]))
-		cosas += 1
+
+func _pon_cosa(c: Array) -> bool:
+	var ruta := "res://greywood/objetos/%s.glb" % String(c[0])
+	if not ResourceLoader.exists(ruta):
+		return false
+	var sitio := Vector3.INF
+	if c[2] == "encima":
+		sitio = _encima_de_algo(String(c[1]))
+	if sitio == Vector3.INF:
+		var s := _suelo_de(String(c[1]))
+		if s.is_empty():
+			return false
+		var ps := _sitios_pared(s, 0.35)
+		if ps.is_empty():
+			return false
+		sitio = ps[_rng.randi_range(0, ps.size() - 1)][0]
+	if GwEscaleras.reservado(sitio):
+		return false
+	var n: Node3D = (load(ruta) as PackedScene).instantiate()
+	juego.add_child(n)
+	n.global_position = sitio + Vector3(0, 0.004, 0)
+	# que no se meta en un muro ni en una puerta (como lo de GwDetalle)
+	var bien := false
+	for g in [_rng.randf_range(-PI, PI), 0.0, PI * 0.5, PI, PI * 1.5]:
+		n.rotation.y = g
+		if not GwDetalle.choca(n) and (juego.orden == null or juego.orden.cabe(GwOrden.de_nodo(n))):
+			bien = true
+			break
+	if not bien:
+		n.queue_free()
+		return false
+	if OS.get_environment("GW_VER_TERROR") != "":
+		print("  cosa %s %s %s" % [c[0], c[1], n.global_position])
+	if juego.fisica:
+		juego.fisica.hacer_suelto(n, String(c[3]), bool(c[4]), float(c[5]))
+	n.set_meta("azar", true)
+	if n.get_parent() is RigidBody3D:
+		n.get_parent().set_meta("azar", true)
+	if juego.orden:
+		juego.orden.mete(n)
+	cosas += 1
+	return true
 
 ## Un sitio libre encima de una mesa, cómoda, escritorio o banco de trabajo de esa sala.
 func _encima_de_algo(sala: String) -> Vector3:
@@ -197,6 +208,8 @@ func _encima_de_algo(sala: String) -> Vector3:
 			if not esp.intersect_shape(q, 1).is_empty():
 				continue
 			if juego.lleno and juego.lleno.ocupado(h["position"]):
+				continue
+			if juego.orden and not juego.orden.hueco((h["position"] as Vector3), 0.09, 0.16):
 				continue
 			return h["position"]
 	return Vector3.INF
@@ -286,11 +299,11 @@ func _poner_telefono() -> void:
 			var ab := _caja_mundo(n)
 			if ab.size.y < 0.55 or ab.size.y > 1.2:
 				continue
-			for k in 5:
+			for k in 16:
 				var off := Vector3(_rng.randf_range(-0.3, 0.3) * ab.size.x, 0, _rng.randf_range(-0.3, 0.3) * ab.size.z)
 				var arriba := ab.get_center() + off + Vector3(0, ab.size.y * 0.5 + 0.4, 0)
 				var h := _ray(arriba, arriba - Vector3(0, 0.6, 0), 1 | 8)
-				if h.is_empty() or absf((h["position"] as Vector3).y - ab.end.y) > 0.08:
+				if h.is_empty() or absf((h["position"] as Vector3).y - ab.end.y) > 0.08 or (juego.orden and not juego.orden.hueco(h["position"], 0.15, 0.22)):
 					continue
 				telefono = (load(TELEFONO) as PackedScene).instantiate()
 				add_child(telefono)

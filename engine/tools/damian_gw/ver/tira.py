@@ -2,7 +2,7 @@
 import sys,io,contextlib; A='/home/claude/cronos/engine/tools/damian_gw/'; sys.path.insert(0,A); g=(sys.argv+['']*9); ks=g[1].split(','); arma=g[2] or 'hacha'; nf=int(g[3] or 12); an=[float(x) for x in (g[4] or '30,-90').split(',')]; al=float(g[5] or 2.3); W=int(1900/nf); H=int(W*1.55)
 sys.argv=['animar.py','/tmp/dg/m7.blend','/tmp/x.blend']; import types; m=types.ModuleType('an'); m.__file__=A+'animar.py'; exec(compile(open(A+'animar.py').read(),A+'animar.py','exec'),m.__dict__)
 from visor import *; p=m.p; cu=m.CU=Cuerpo(p,'/tmp/dg/m7_tiras.npz','/tmp/dg/tx'); nT,nV,nC=len(cu.T),len(cu.V),len(cu.C); cu.arma(arma) if arma!='nada' else None; R=[]
-PU={'escucha':-.60,'saca':-.60,'patada':-1.12,'hombro':-.80,'abre':-.60,'agacha':-.75}
+PU={'escucha':-.60,'llama':-.60,'saca':-.60,'patada':-1.12,'hombro':-.80,'abre':-.60,'agacha':-.75}
 for k in ks:
     with contextlib.redirect_stdout(io.StringIO()) as o: c=m.hace(k)
     m.munecas(c,k); cu.mide(c,k); G,X=c.fk(); F=np.linspace(0,len(c)-1,nf).astype(int); print(k,len(c),'vel',getattr(c,'vel',0))

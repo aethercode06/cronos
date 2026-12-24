@@ -76,7 +76,7 @@ void fragment() {
 	float pv = smoothstep(0.55, 0.95, n.y) * (0.3 + 0.7 * smoothstep(0.25, 0.7, m * 0.6 + f * 0.5)) * suciedad;
 	c = mix(c, c_polvo * (0.65 + f * 0.5), clamp(pv * 0.6, 0.0, 0.75));
 	ALBEDO = c;
-	ROUGHNESS = clamp(orm.g * rugoso * va + man * 0.12 + pv * 0.45, 0.12, 1.0);
+	ROUGHNESS = clamp(orm.g * rugoso * va + man * 0.12 + pv * 0.45, 0.26, 1.0);
 	METALLIC = orm.b * metal * (1.0 - pv * 0.8) * (1.0 - man * 0.4);
 	SPECULAR = 0.4;
 	NORMAL_MAP = texture(t_normal, UV).rgb;

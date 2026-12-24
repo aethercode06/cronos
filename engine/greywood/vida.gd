@@ -389,7 +389,11 @@ func _crear_goteras() -> void:
 		onda.visible = false
 		onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(onda)
-		_goteras.append({"gota": gota, "onda": onda, "p": p, "y1": float(g[3]), "t": rng.randf() * 2.0, "periodo": rng.randf_range(1.4, 2.8), "ot": 9.0})
+		_goteras.append({"charco": charco, "gota": gota, "onda": onda, "p": p, "y1": float(g[3]), "t": rng.randf() * 2.0, "periodo": rng.randf_range(1.4, 2.8), "ot": 9.0})
+
+func crecen_charcos(k: float) -> void:
+	for g in _goteras:
+		(g["charco"] as Node3D).scale = Vector3(k, 1.0, k)
 
 var _tex_anillo: Texture2D
 func _anillo_tex() -> Texture2D:

@@ -151,6 +151,8 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 	if activa:
 		_aparicion_tick(delta, "")
 		return
+	if _mo.is_empty() and partida.relato.activa and partida.relato.rutina.lleva_madre(delta):
+		return
 	if mansa:
 		if _encerrada_tick(delta, esc):
 			return

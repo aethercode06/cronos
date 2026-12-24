@@ -73,6 +73,7 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		plantas[lv] = n
 	# los modelos (ya cargados uno a uno por la pantalla de carga de greywood.gd, así que aquí salen de la caché).
 	# Sin hilos: en el teléfono la carga en hilos se quedaba parada y la pantalla congelada.
+	_sin_caja = datos.get("sin_caja", [])
 	var rutas := {}
 	for p in datos.get("piezas", []):
 		rutas["res://%s.glb" % String(p["m"])] = true
@@ -115,6 +116,7 @@ func construir(datos: Dictionary, raiz: Node) -> void:
 		padre.add_child(n)
 		n_piezas += 1
 		piezas_nodos.append([n, p])
+		n.set_meta("pieza_i", idx)
 		var tag := String(p.get("t", ""))
 		if tag == "plano":
 			_plano.append([n, String(p["lv"])])
@@ -437,9 +439,27 @@ func _en_grupo(ps: PackedScene, trs: Array, lv: String, es_kit: bool, tag: Strin
 		mmi.layers = CAPA_MUEBLES
 		mmi.name = "Grupo_" + tag
 		(plantas.get(lv, self) as Node3D).add_child(mmi)
+		if tag == "cirio":
+			_cirios_mm.append({"mm": mm, "base": base})
 		if tag == "llama":
-			_llamas_mm.append({"mm": mm, "base": base})
+			_llamas_mm.append({"mm": mm, "base": base, "orig": base.duplicate()})
 	raiz.free()
+
+## Las velas se gastan: cada una a esta fracción de su alto, con su llama encima.
+var _cirios_mm: Array = []
+func gasta_velas(k: float) -> void:
+	for g in _cirios_mm:
+		for i in (g["base"] as Array).size():
+			var t: Transform3D = g["base"][i]
+			(g["mm"] as MultiMesh).set_instance_transform(i, Transform3D(t.basis * Basis.from_scale(Vector3(1.0 + (1.0 - k) * 0.12, k, 1.0 + (1.0 - k) * 0.12)), t.origin))
+	for g in _llamas_mm:
+		for i in (g["orig"] as Array).size():
+			var t: Transform3D = g["orig"][i]
+			for c in _cirios_mm:
+				for b: Transform3D in c["base"]:
+					var d := t.origin - b.origin
+					if Vector2(d.x, d.z).length() < 0.05 and d.y > 0.0 and d.y < 0.45:
+						g["base"][i] = Transform3D(t.basis, b.origin + Vector3(d.x, d.y * k, d.z))
 
 ## Polvo que flota en el aire: solo se ve donde le da la linterna (o una lámpara).
 func crear_polvo(camara: Camera3D) -> void:
@@ -602,7 +622,11 @@ func _choques_plano() -> void:
 		_cuerpo.add_child(cs)
 
 ## ¿Esta caja de mueble del plano la sustituye un modelo? (entonces choca el modelo, no la caja)
+var _sin_caja: Array = []
 func reemplaza_caja(x0: float, z0: float, x1: float, z1: float, y: float) -> bool:
+	for q in _sin_caja:      # muebles del plano que ya no se ponen (lleno.json): tampoco su choque
+		if absf(float(q[1]) - y) < 1.0 and float(q[0]) > x0 - 0.15 and float(q[0]) < x1 + 0.15 and float(q[2]) > z0 - 0.15 and float(q[2]) < z1 + 0.15:
+			return true
 	var r := Rect2(Vector2(minf(x0, x1), minf(z0, z1)), Vector2(absf(x1 - x0), absf(z1 - z0))).grow(0.2)
 	for c in plano_cajas:
 		var p: Vector3 = c["c"]

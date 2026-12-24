@@ -26,9 +26,10 @@ uniform float miedo : hint_range(0.0, 1.0) = 0.0;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 a_srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-6)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }
 vec3 a_lineal(vec3 c) { return mix(c / 12.92, pow((max(c, vec3(0.0)) + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
+bool mal(vec3 c) { return any(isnan(c)) || any(isinf(c)) || !(c.r + c.g + c.b < 1e4); }
 vec3 lee(vec2 uv) {
 	vec3 c = texture(screen_tex, uv).rgb;
-	if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0);
+	if (mal(c)) c = vec3(0.0);
 	c = clamp(c, vec3(0.0), vec3(1.0));
 	return lineal ? a_srgb(c) : c;
 }
@@ -39,6 +40,21 @@ void fragment() {
 	float r2 = dot(c, c);
 	vec2 px = SCREEN_PIXEL_SIZE * 1.3;
 	vec3 col = lee(uv);
+	// un brillo que se sale de escala (metal o loza muy cerca de la linterna) deja en el teléfono un cuadrito negro: un punto
+	// negro del todo rodeado de imagen clara toma el color de lo que tiene alrededor
+	if (col.r + col.g + col.b < 0.004) {
+		vec3 s = vec3(0.0);
+		float k = 0.0;
+		float claro = 0.0;
+		for (int i = 0; i < 8; i++) {
+			float an = float(i) * 0.7854;
+			vec3 v = lee(uv + vec2(cos(an), sin(an)) * SCREEN_PIXEL_SIZE * (i % 2 == 0 ? 7.0 : 14.0));
+			float lv = v.r + v.g + v.b;
+			if (lv > 0.03) { s += v; k += 1.0; }
+			claro = max(claro, lv);
+		}
+		if (k > 4.5) col = s / k;
+	}
 	vec2 off = c * (aberracion + miedo * 0.005) * r2 * 4.0;
 	if (r2 > 0.06) {
 		col.r = lee(uv + off).r;

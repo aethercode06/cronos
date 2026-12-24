@@ -1,7 +1,8 @@
 extends Node3D
 class_name GwCorte
 ## Cortar la cadena de la puerta principal con la cizalla. Evan deja la linterna en el suelo, mirando a la cadena, y coge los mangos con las
-## dos manos. El dedo los cierra (arrastrar hacia abajo): cuesta, hay que apretar varias veces y no soltar, y el eslabón cede de golpe.
+## dos manos. Basta con dejar el dedo puesto en cualquier parte: los mangos se cierran, cuesta, y el eslabón cede de golpe. Moviendo el dedo va
+## más deprisa. (Antes había que arrastrar hacia abajo muchas veces, los botones de la derecha se quedaban con el dedo y parecía que no cortaba.)
 ## Apretar casi no suena; el ¡CLAC! se oye en toda la planta, salvo si lo tapa un trueno. Con aceite cuesta y suena menos.
 ## El control está aparte (`mover`): dedo, ratón o palanca dan lo mismo, alturas de pantalla.
 
@@ -30,6 +31,62 @@ var _t := 0.0
 var _clac := -1.0             # segundos desde que cedió
 var _salto := 0.0
 var _puso_luz := false
+const SOLO := 0.17             # lo que avanza por segundo con el dedo quieto
+var _hud: CanvasLayer
+var _aro: Control
+var _lbl: Label
+var _soltar: Button
+
+## Lo que se ve mientras se corta: qué hacer, cuánto falta y cómo dejarlo. Los demás botones se quitan.
+func _pon_hud() -> void:
+	if _hud == null:
+		_hud = CanvasLayer.new()
+		_hud.layer = 64
+		add_child(_hud)
+		_aro = Control.new()
+		_aro.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_aro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_aro.draw.connect(_dibuja_aro)
+		_hud.add_child(_aro)
+		_lbl = Label.new()
+		_lbl.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_lbl.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_lbl.offset_top = -92
+		_lbl.offset_bottom = -52
+		_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lbl.add_theme_font_size_override("font_size", 27)
+		_lbl.add_theme_color_override("font_color", Color(0.96, 0.92, 0.82))
+		_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		_lbl.add_theme_constant_override("outline_size", 7)
+		_hud.add_child(_lbl)
+		_soltar = Button.new()
+		_soltar.text = "SOLTAR"
+		_soltar.flat = true
+		_soltar.focus_mode = Control.FOCUS_NONE
+		_soltar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_soltar.add_theme_font_size_override("font_size", 22)
+		_soltar.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_soltar.position = Vector2(34, 26)
+		_soltar.size = Vector2(150, 58)
+		_hud.add_child(_soltar)
+	_hud.visible = true
+	if juego.touch:
+		juego.touch.visible = false
+
+func _dibuja_aro() -> void:
+	if not abierto or _clac >= 0.0:
+		return
+	var t := _aro.size
+	var c := Vector2(t.x * 0.5, t.y - 138.0)
+	var k := _hecho_k()
+	_aro.draw_arc(c, 30.0, 0.0, TAU, 40, Color(1, 1, 1, 0.16), 6.0, true)
+	if k > 0.01:
+		_aro.draw_arc(c, 30.0, -PI / 2, -PI / 2 + TAU * k, 40, Color(1.0, 0.78, 0.42, 0.95), 6.0, true)
+	for n in 3:
+		_aro.draw_circle(c + Vector2((n - 1) * 17.0, 47.0), 4.0, Color(1.0, 0.78, 0.42, 0.95) if n < i else Color(1, 1, 1, 0.25))
+
+func _hecho_k() -> float:
+	return clampf((_va / TOPE) * 0.2 + _fuerza * 0.8, 0.0, 1.0)
 
 func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 	juego = j
@@ -139,12 +196,17 @@ func abrir() -> void:
 	if juego.evan and juego.evan.mano:
 		juego.evan.mano.al_gesto(_cam, "m_ciz", "mango", true)
 	GwGesto.suelta_mando(juego)
-	partida.consejo("cizalla", "Arrastra hacia abajo para cerrar los mangos, y no sueltes. Cuando el eslabón ceda se oirá en toda la planta… menos si truena.")
+	_pon_hud()
+	partida.consejo("cizalla", "Cuando el eslabón ceda se oirá en toda la planta… menos si truena.")
 
 func cerrar() -> void:
 	if not abierto:
 		return
 	abierto = false
+	if _hud:
+		_hud.visible = false
+	if juego.touch:
+		juego.touch.visible = true
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = false
 	if juego.evan and juego.evan.mano:
@@ -168,10 +230,13 @@ func _input(ev: InputEvent) -> void:
 		return
 	var alto := float(get_viewport().get_visible_rect().size.y)
 	if ev is InputEventScreenDrag:
-		mover((ev as InputEventScreenDrag).relative.y / alto)
+		_apoya = true
+		mover((ev as InputEventScreenDrag).relative.length() / alto)      # hacia donde sea
 		get_viewport().set_input_as_handled()
 	elif ev is InputEventScreenTouch:
-		if juego.touch != null and juego.touch._on_button((ev as InputEventScreenTouch).position):
+		if ev.pressed and _soltar and Rect2(_soltar.position - Vector2(20, 20), _soltar.size + Vector2(40, 40)).has_point((ev as InputEventScreenTouch).position):
+			get_viewport().set_input_as_handled()
+			cerrar.call_deferred()
 			return
 		_apoya = (ev as InputEventScreenTouch).pressed
 		get_viewport().set_input_as_handled()
@@ -179,24 +244,29 @@ func _input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			_apoya = ev.pressed
 		elif ev is InputEventMouseMotion and (ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
-			mover((ev as InputEventMouseMotion).relative.y / alto)
+			mover((ev as InputEventMouseMotion).relative.length() / alto)
 
 func tick(delta: float) -> void:
 	if not abierto:
 		return
 	_t += delta
 	var dm: GwDamian = juego.damian
-	if partida.preso or dm.estado == GwDamian.S.GOLPE or _clac < 0.0 and Input.is_action_just_pressed("usar") and _t > 0.5:
+	if partida.preso or dm.estado == GwDamian.S.GOLPE or _clac < 0.0 and Input.is_action_just_pressed("ui_cancel") and _t > 0.5:
 		cerrar()
 		return
 	var j := Input.get_axis("ui_up", "ui_down")
 	if j > 0.2:
 		mover(j * delta * 0.8)
 		_apoya = true
+	if Input.is_action_pressed("usar") and _t > 0.5:      # mando o teclado: dejar pulsado
+		_apoya = true
 	var con: bool = relato.aceite > 0
 	var c: Vector3 = _eslabones[i].global_position if _clac < 0.0 else _ciz.global_position
 	var d := clampf(_pide, -delta * 2.4, delta * 1.5)
 	_pide = 0.0
+	if _hud:
+		_lbl.text = "" if _clac >= 0.0 else ("¡APRIETA! NO SUELTES" if _apoya else "MANTÉN EL DEDO EN LA PANTALLA")
+		_aro.queue_redraw()
 	_v = lerpf(_v, absf(d) / maxf(delta, 0.0001), minf(1.0, delta * 10.0))
 	_t_snd -= delta
 	if _clac >= 0.0:
@@ -206,9 +276,7 @@ func tick(delta: float) -> void:
 			_fin_corte()
 			return
 	elif _fuerza <= 0.0 and _va < TOPE:
-		_va = clampf(_va + d * 1.6, 0.0, TOPE)
-		if not _apoya and _va < TOPE:
-			_va = maxf(0.0, _va - delta * 0.25)
+		_va = clampf(_va + d * 0.8 + (delta * 0.55 if _apoya else -delta * 0.25), 0.0, TOPE)
 		if _va >= TOPE:                 # muerde
 			_fuerza = 0.001
 			ZarekSonido.en(juego, "gw_clic", c, -6.0, 10.0, 0.7)
@@ -216,16 +284,17 @@ func tick(delta: float) -> void:
 	else:
 		_va = TOPE
 		var antes := _fuerza
-		if d > 0.0:
-			_fuerza += d / (ESFUERZO * (0.72 if con else 1.0)) * lerpf(1.25, 0.75, _fuerza)
-		elif not _apoya:                # si suelta, los mangos se abren solos
-			_fuerza = maxf(0.0, _fuerza - delta * 0.42)
+		var f := 1.4 if con else 1.0
+		if _apoya:
+			_fuerza += (d / ESFUERZO * 0.6 + delta * SOLO) * f * lerpf(1.25, 0.8, _fuerza)
+		else:                           # si suelta, los mangos se abren solos, sin prisa
+			_fuerza = maxf(0.0, _fuerza - delta * 0.10)
 		# el hierro se queja: poco, pero cada vez más
 		if int(_fuerza * 9.0) != int(antes * 9.0) and _fuerza > antes and _t_snd <= 0.0:
 			_t_snd = 0.2
 			ZarekSonido.en(juego, "gw_crujido_casa", c, lerpf(-24.0, -12.0, _fuerza) - (6.0 if con else 0.0), 9.0, lerpf(1.7, 2.3, _fuerza))
 			dm.oir(c, lerpf(1.5, 4.0, _fuerza) * (0.5 if con else 1.0))
-		if d > 0.0 and Engine.get_process_frames() % 5 == 0:
+		if _apoya and Engine.get_process_frames() % 5 == 0:
 			partida.vibrar(9, clampf(_fuerza * 0.7, 0.05, 0.6))
 		hecho[i] = _fuerza * 0.9
 		if _fuerza >= (0.86 if i == 2 and not nueva else 1.0):

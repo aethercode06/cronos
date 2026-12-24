@@ -232,6 +232,9 @@ func _paso(ruido: float) -> void:
 	# (unos 2-3 dB, medido con tests/gw_panoramica.tscn)
 	_snd_paso.global_position = cam.global_position + dcha * (0.22 * _pie) + fr * 0.55 + Vector3(0, -1.25, 0)
 	_snd_paso.play()
+	var pa_ = juego.get("partida")
+	if pa_ and pa_.relato and pa_.relato.rutina:
+		pa_.relato.rutina.paso(pp, pl._yaw, _pie, sala.begins_with("Fuera") or sala == "")
 	# las tablas viejas crujen (más arriba; agachado casi nunca)
 	if sup in ["madera", "escalera", "alfombra"] and not pl.crouching and randf() < (0.16 if pl.running else 0.07):
 		ZarekSonido.en(juego, "crujido", pp + Vector3(0, 0.1, 0), -10.0 if pl.running else -15.0, 12.0, randf_range(0.85, 1.1))

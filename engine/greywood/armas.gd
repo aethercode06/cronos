@@ -101,6 +101,10 @@ func alcanzable(p: Vector3, sala: String) -> bool:
 	for ob in juego.historia.objetos:
 		if p.distance_to(ob["pos"]) < 0.5:
 			return false
+	if p.distance_to(GwRelato.MESA_SEG) < 0.6:       # ahí va la cizalla
+		return false
+	if juego.orden and not juego.orden.hueco(p, 0.16, 0.18):
+		return false
 	var y0 := INF
 	var lv := ""
 	for x in juego.datos.get("suelos", []):
