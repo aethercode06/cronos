@@ -63,15 +63,20 @@ func detras() -> bool:
 		return false
 	v.y = 0.0
 	var frente := Vector3(sin(dm.rotation.y + PI), 0, cos(dm.rotation.y + PI))
-	return v.length() < 1.75 and frente.dot(v.normalized()) < -0.3
+	return v.length() < (2.5 if _t_robo >= 0.0 else 2.05) and frente.dot(v.normalized()) < (0.1 if _t_robo >= 0.0 else -0.15)
+
+func _llave() -> bool:
+	return partida.relato.activa and partida.relato.fase == GwRelato.F.LLAVE
+func _txt() -> String:
+	return "QUITARLE LA LLAVE" if _llave() else "QUITARLE ALGO DEL CINTO"
 
 func puntos() -> Array:
 	var r := []
 	var dm: GwDamian = juego.damian
-	if _t_robo < 0.0 and _t_otra <= 0.0 and juego.player.crouching and detras():
-		r.append({"k": "robar", "p": dm.global_position + Vector3(0, 1.0, 0), "r": 2.6, "peso": 0.2, "txt": "QUITARLE ALGO DEL CINTO"})
-	if dormido and _t_otra <= 0.0 and dm.estado == GwDamian.S.FUERA:
-		r.append({"k": "robar", "p": dm.global_position + Vector3(0, 0.3, 0), "r": 2.3, "peso": 0.35, "txt": "QUITARLE ALGO DEL CINTO"})
+	if _t_robo < 0.0 and (_t_otra <= 0.0 or _llave()) and (juego.player.crouching or dm.trabaja()) and detras():
+		r.append({"k": "robar", "p": dm.global_position + Vector3(0, 1.0, 0), "r": 2.9, "peso": 0.2, "txt": _txt()})
+	if (dormido or dm.tumbado()) and _t_robo < 0.0 and (_t_otra <= 0.0 or _llave()) and dm.estado == GwDamian.S.FUERA:
+		r.append({"k": "robar", "p": dm.global_position + Vector3(0, 0.3, 0), "r": 2.3, "peso": 0.35, "txt": _txt()})
 	if sierra == 0:
 		r.append({"k": "sabotaje", "id": "sierra", "p": _p_sierra, "r": 2.3, "peso": 0.9, "txt": "AFLOJAR LA SIERRA"})
 	if comida == 0 and int(partida.inventos.llevo["pastillas"]) > 0:
@@ -83,6 +88,8 @@ func puntos() -> Array:
 func usar(o: Dictionary) -> void:
 	if o["k"] == "robar":
 		_t_robo = 0.0
+		if juego.damian.trabaja():          # que no acabe justo ahora
+			juego.damian.tarea["t"] = maxf(float(juego.damian.tarea["t"]), 2.5)
 		ZarekSonido.en(juego, "llaves", juego.damian.global_position + Vector3(0, 1.0, 0), -16.0, 5.0)
 		partida.vibrar(40, 0.3)
 		return
@@ -108,6 +115,7 @@ func tick(delta: float) -> void:
 	if dm == null:
 		return
 	_espiar(delta, dm)
+	_ocasion(dm)
 	_robo_tick(delta, dm)
 	# sus tareas, saboteadas
 	if not dm.tarea.is_empty() and dm.estado == GwDamian.S.PATRULLA:
@@ -169,14 +177,28 @@ func _espiar(delta: float, dm: GwDamian) -> void:
 		partida.consejo("acecho", "Mirarle sin que te vea enseña cosas. Se apuntan en el DIARIO, en la página ELLOS.")
 		partida.guardar()
 
+## Buscando la llave: se le oye trabajar, y Evan sabe lo que eso significa. Una vez por cada vez que se pone.
+var _dicho := ""
+func _ocasion(dm: GwDamian) -> void:
+	var que := String(dm.tarea["que"]) if _llave() and dm.trabaja() and dm.planta == "0" else ""
+	if que == _dicho or partida.preso or partida.relato.miedo.guion:
+		return
+	if que != "" and absf(juego.player.global_position.y - 0.8) > 2.0:
+		return
+	_dicho = que
+	if que == "cortar":
+		juego.aviso("Está cortando en la cocina. De espaldas a la puerta. Con ese ruido no me oirá entrar.")
+	elif que == "servir":
+		juego.aviso("Platos. Está poniendo la mesa en el comedor, de espaldas a la puerta. Ahora.")
+
 func _robo_tick(delta: float, dm: GwDamian) -> void:
 	if _t_robo >= 0.0:
 		_t_robo += delta
-		var sigue: bool = dormido or detras()
+		var sigue: bool = dormido or dm.tumbado() or detras()
 		if not sigue:
 			_t_robo = -1.0
 			juego.aviso("Se ha movido.")
-		elif _t_robo > 0.95:
+		elif _t_robo > 0.75:
 			_t_robo = -1.0
 			_llevarse()
 	if _t_cuenta > 0.0 and _tranquilo():

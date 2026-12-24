@@ -31,7 +31,7 @@ const PASOS := {
 	F.MESA: ["Inés no ha vuelto. Encuéntrala", "Dijo que volvía. No ha vuelto.", "«Lo último que recuerdo es la mesa. Mi mochila tiene que seguir allí, con mi radio».", "«El comedor: la puerta del este del vestíbulo, y luego a la derecha. Quedan velas encendidas».", "0", "Comedor"],
 	F.RADIO: ["Coge tu mochila", "Mi radio está dentro. Cada uno llevaba la suya.", "«Estaba al lado de mi silla».", "«Al otro lado de la mesa, junto al ventanal».", "0", "Comedor"],
 	F.PUERTA: ["Inés está cerca: su radio suena. Mira si la puerta principal se abre", "Cuando la encuentre, tenemos que poder salir de aquí.", "«La puerta por la que entramos. En el vestíbulo».", "«Al sur del vestíbulo, la puerta doble».", "0", "Vestíbulo y escalera principal"],
-	F.LLAVE: ["Quítale al hombre la llave de su taller", "Tomás estaba cortando la cadena. La cizalla se la ha llevado ese hombre, arrastrándola con algo más.", "«La puerta del taller está en el sótano. Las llaves las lleva colgadas del cinto».", "«Siempre hace lo mismo: el taller, la cocina, el comedor, el pasillo de arriba. Cuando se pare a cortar en la cocina, me acerco por detrás, agachado».", "0", "Cocina"],
+	F.LLAVE: ["Quítale al hombre la llave de su taller", "Tomás estaba cortando la cadena. La cizalla se la ha llevado ese hombre, arrastrándola con algo más.", "«La puerta del taller está en el sótano. Las llaves las lleva colgadas del cinto».", "«Cuando corta en la cocina o pone la mesa en el comedor, da la espalda a la puerta y no oye nada. Entro despacio y se la quito. Si me pilla, al empujarle también puedo arrancársela».", "0", "Cocina"],
 	F.TALLER: ["Entra en el taller y busca la cizalla", "Sin ella no hay forma de abrir la puerta.", "«En el sótano, al final del pasillo, a la derecha».", "«Cuando él esté arriba. La mesa del fondo».", "-1", "Taller de Damian"],
 	F.CORTAR: ["Corta la cadena de la puerta principal", "Tres eslabones. Cada uno, al romperse, se oye en toda la planta.", "«Cuando él esté lejos. O cuando truene: un trueno lo tapa todo».", "«Con aceite cuesta menos y suena menos. En la cocina hay».", "0", "Vestíbulo y escalera principal"],
 	F.ROTA: ["A la cizalla se le ha partido el perno. Hace falta otro", "Queda un eslabón. Uno solo.", "«Alguien más salió de aquí. Hay una ventana abierta, y entra el agua».", "«La ventana del lavadero. Hay una cinta roja atada fuera».", "0", "Lavadero"],
@@ -875,11 +875,13 @@ func fotografiado(id: String) -> void:
 	hechos["foto_" + id] = true
 
 ## El cinto de Damian (acecho.gd): la primera vez, la llave del taller.
-func roba() -> bool:
-	if fase != F.LLAVE:
+func roba(empujon := false) -> bool:
+	if not activa or fase != F.LLAVE:
 		return false
 	juego.puertas.por_id(P_TALLER)["libre"] = true
-	juego.aviso("La llave, todavía tibia de su cuerpo. Es la del taller.")
+	if empujon:
+		ZarekSonido.en(juego, "llaves", juego.player.camera.global_position, -4.0, 8.0)
+	juego.aviso("¡Las llaves! Se me han quedado en la mano al empujarle. ¡Corre!" if empujon else "La llave, todavía tibia de su cuerpo. Es la del taller.")
 	_a(F.TALLER)
 	return true
 

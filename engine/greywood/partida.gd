@@ -13,10 +13,10 @@ const CLAVE_CONSEJOS := "gw_consejos"
 const INICIO := Vector3(2.0, 0.1, 49.0)
 
 const DIF := [
-	{"n": "FÁCIL", "txt": "Más vendas, golpes más flojos y Damian te olvida antes.", "dano": 0.5, "capturas": 3, "ve": 0.6, "olvida": 1.8, "vendas": 0.42, "aire": 13.0, "revisa": 0.45, "madre": 0.65},
-	{"n": "NORMAL", "txt": "Como está pensado.", "dano": 0.8, "capturas": 2, "ve": 0.8, "olvida": 2.6, "vendas": 0.3, "aire": 11.0, "revisa": 0.85, "madre": 1.0},
-	{"n": "DIFÍCIL", "txt": "Pocas vendas. Damian insiste y solo te perdona una vez.", "dano": 1.3, "capturas": 1, "ve": 1.15, "olvida": 5.0, "vendas": 0.16, "aire": 8.0, "revisa": 1.35, "madre": 1.15},
-	{"n": "PESADILLA", "txt": "Casi sin vendas. Si caes, no hay segunda oportunidad.", "dano": 1.6, "capturas": 0, "ve": 1.3, "olvida": 6.5, "vendas": 0.08, "aire": 6.5, "revisa": 1.7, "madre": 1.3},
+	{"n": "FÁCIL", "txt": "Más vendas, golpes más flojos y Damian te olvida antes.", "dano": 0.5, "capturas": 3, "ve": 0.6, "olvida": 2.4, "vendas": 0.42, "aire": 13.0, "revisa": 0.45, "madre": 0.65},
+	{"n": "NORMAL", "txt": "Como está pensado.", "dano": 0.8, "capturas": 2, "ve": 0.85, "olvida": 4.4, "vendas": 0.3, "aire": 11.0, "revisa": 0.85, "madre": 1.0},
+	{"n": "DIFÍCIL", "txt": "Pocas vendas. Damian insiste y solo te perdona una vez.", "dano": 1.3, "capturas": 1, "ve": 1.15, "olvida": 6.0, "vendas": 0.16, "aire": 8.0, "revisa": 1.35, "madre": 1.15},
+	{"n": "PESADILLA", "txt": "Casi sin vendas. Si caes, no hay segunda oportunidad.", "dano": 1.6, "capturas": 0, "ve": 1.3, "olvida": 7.5, "vendas": 0.08, "aire": 6.5, "revisa": 1.7, "madre": 1.3},
 ]
 
 const FINALES := {
@@ -1389,7 +1389,7 @@ func _process(delta: float) -> void:
 				m *= 0.62
 				pl.run_override = false
 			pl.speed_mult = m
-	pl.stamina_max = [13.0, 10.5, 8.0, 6.5][dif]
+	pl.stamina_max = [12.0, 8.5, 7.0, 6.0][dif]
 	pl.balanceo = 1.7 + (1.3 if sangrando or salud < 35.0 else 0.0)
 	if sin_linterna and juego.flash.visible:
 		juego.flash.visible = false
@@ -1468,7 +1468,7 @@ func _acciones(delta: float) -> void:
 
 # ================================================================================================== quitárselo de encima
 var _t_empuje := 0.0
-const EMPUJE := [35.0, 60.0, 100.0, 160.0]      # lo que tarda Evan en volver a tener fuerzas
+const EMPUJE := [40.0, 80.0, 120.0, 180.0]      # lo que tarda Evan en volver a tener fuerzas
 ## Con Damian encima, un empujón: trastabilla unos segundos. Es para correr, no para ganar: no se puede repetir hasta pasado un rato.
 func _empuje_tick(delta: float) -> void:
 	_t_empuje = maxf(0.0, _t_empuje - delta)
@@ -1499,11 +1499,12 @@ func empujar() -> void:
 	get_tree().create_timer(maxf(0.05, t), false).timeout.connect(func():
 		if not is_instance_valid(dm) or dm.global_position.distance_to(pl.global_position) > 3.0:
 			return
-		dm.empujado(pl.global_position, [4.2, 3.3, 2.5, 1.9][dif])
+		dm.empujado(pl.global_position, [4.0, 2.8, 2.2, 1.7][dif])
 		ZarekSonido.en(juego, "impacto_mueble", dm.global_position + Vector3(0, 1.3, 0), 0.0, 14.0, 0.75)
 		vibrar(140, 1.0)
 		pl.shake(1.6)
-		pl.adrenalina = 3.5
+		pl.adrenalina = 2.2
+		relato.roba(true)
 		juego.evan.asustar(1.0))
 
 # ================================================================================================== la linterna perdida

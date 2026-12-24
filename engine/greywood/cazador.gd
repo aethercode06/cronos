@@ -13,6 +13,12 @@ enum S { DORMIDO, PATRULLA, INVESTIGA, PERSIGUE, VUELVE, GOLPE, CIEGO, REVISA, F
 const ANDA := 1.3
 const INVESTIGA_V := 2.3
 const CORRE := 4.1
+## Persiguiendo corre casi como Evan: solo se le gana mientras dure el aliento, y hay que quitarse de su vista. (La huida del final lleva su
+## propio ritmo, `prisa`.)
+const CAZA_V := [4.15, 4.6, 4.95, 5.2]
+func corre_v() -> float:
+	var v: float = CAZA_V[partida.dif] if partida and prisa <= 1.0 else CORRE * prisa
+	return v * (float([0.97, 1.0, 1.03, 1.05][partida.dif if partida else 1]) if ruge() else 1.0)
 var furia := false          # el encierro y la huida: no se rinde ante una puerta
 var prisa := 1.0            # la huida: corre más, no olvida, no se retira y casi no se para
 const VE_LEJOS := 15.0
@@ -313,15 +319,27 @@ var _presa_f := -1
 var vive := false
 const DIA := [
 	["-1", Vector2(9.0, -7.6), Vector2(11.4, -5.5), "serrar", 42.0],
-	["0", Vector2(9.5, -7.0), Vector2(9.3, -5.2), "cortar", 34.0],
-	["0", Vector2(10.8, 7.6), Vector2(9.9, 6.0), "servir", 22.0],
+	["0", Vector2(9.3, -3.62), Vector2(9.3, -5.2), "cortar", 38.0],      # de espaldas a la puerta: antes la miraba de frente y no había quien se acercase
+	["0", Vector2(9.3, 3.3), Vector2(9.3, 5.4), "servir", 24.0],
 	["0", Vector2(-0.5, 6.6), Vector2(-0.5, 9.0), "mirar", 6.0],
 	["0", Vector2(-6.4, 5.6), Vector2(-10.0, 6.4), "mirar", 7.0],
 	["1", Vector2(-2.4, 5.5), Vector2(-6.0, 5.5), "mama", 13.0],
 	["1", Vector2(4.6, 0.5), Vector2(9.0, 0.5), "mirar", 6.0],
 	["0", Vector2(-0.5, -6.8), Vector2(-0.5, -9.0), "mirar", 6.0],
 ]
+## Mientras Evan busca la llave de su cinto: casi todo el rato en la cocina y en el comedor, siempre de espaldas a la puerta. La ocasión vuelve
+## cada minuto y medio, no cada cinco.
+const DIA_LLAVE := [
+	["-1", Vector2(9.0, -7.6), Vector2(11.4, -5.5), "serrar", 24.0],
+	["0", Vector2(9.3, -3.62), Vector2(9.3, -5.2), "cortar", 60.0],
+	["0", Vector2(9.3, 3.3), Vector2(9.3, 5.4), "servir", 34.0],
+	["0", Vector2(9.3, -3.62), Vector2(9.3, -5.2), "cortar", 60.0],
+	["0", Vector2(9.3, 3.3), Vector2(9.3, 5.4), "servir", 34.0],
+]
 var dia: Array = DIA
+## Trabajando, con el ruido del cuchillo y la cabeza baja, no se entera de lo que pasa a su espalda.
+func trabaja() -> bool:
+	return estado == S.PATRULLA and not tarea.is_empty() and String(tarea["que"]) in ["cortar", "servir", "serrar", "olla"]
 var i_dia := 0
 var _cita := {}              # adónde va ahora: {lv, p, m, que, t}
 var _t_sordo := 0.0          # acaba de dejarte: unos segundos sin fijarse en nada
@@ -336,7 +354,7 @@ var _sin_nada := 0.0          # segundos seguidos sin tenerte cerca (para medir)
 func _da_tregua(k := 1.0) -> void:
 	if not vive or prisa > 1.0 or _me_buscan():
 		return
-	tregua = maxf(tregua, [360.0, 300.0, 180.0, 95.0][partida.dif if partida else 1] * k)
+	tregua = maxf(tregua, [330.0, 240.0, 150.0, 85.0][partida.dif if partida else 1] * k)
 	_rondando = 0.0
 	manda(_parte_lejos(), tregua if dia.size() > 4 else -1.0)
 
@@ -395,6 +413,13 @@ func _siguiente() -> void:
 	_t_cita = 0.0
 
 func _tregua_tick(delta: float, pj: Vector3) -> void:
+	# su día cambia mientras Evan busca la llave
+	if vive and _me_buscan() != (dia == DIA_LLAVE) and dia in [DIA, DIA_LLAVE] and estado == S.PATRULLA and _esc.is_empty():
+		dia = DIA_LLAVE if _me_buscan() else DIA
+		if tarea.is_empty():
+			manda(1 if _me_buscan() else 0)
+		else:
+			i_dia = 0
 	tregua = maxf(0.0, tregua - delta)
 	if tregua > 0.0 and _me_buscan():      # ahora es Evan quien va a por él: sigue su día, que no se quede horas encerrado en el taller
 		tregua = 0.0
@@ -850,6 +875,8 @@ func _physics_process(delta: float) -> void:
 					_poner(S.REVISA)
 				elif _oler(delta):
 					pass
+				elif t_estado > 3.2 and _registra > 0 and _otro_sitio():
+					pass
 				elif t_estado > 5.0 and _llego(objetivo) or vive and t_parado > 5.0:
 					_poner(S.VUELVE)
 				elif t_estado > _t_invest:
@@ -868,18 +895,26 @@ func _physics_process(delta: float) -> void:
 				visto = pj
 				t_sin_ver = 0.0
 				vio_esconderse = false
+				_t_ojo = 0.0
 			else:
 				t_sin_ver += delta
+				_t_ojo += delta
+				# no le ve, pero le oye correr: sigue el ruido. Para perderle hay que doblar la esquina y dejar de correr
+				if prisa <= 1.0 and not escondido and pl.running and absf(pj.y - global_position.y) < 2.0 and pj.distance_to(global_position) < ([5.0, 9.0, 11.0, 13.0][partida.dif] if partida else 9.0) and not ruge():
+					visto = pj
+					t_sin_ver = minf(t_sin_ver, 0.8)
+					if partida and _t_ojo > 1.2:
+						partida.consejo("te_oye", "Aunque no te vea, te oye correr. Dobla la esquina, deja de correr y agáchate o escóndete.")
 				if prisa > 1.0 and absf(pj.y - global_position.y) < 2.0:
 					visto = pj
 					t_sin_ver = 0.0
 					vio_esconderse = true
 				# si te metes delante de él, te saca; si ya habías doblado la esquina, no sabe dónde (en Fácil y Normal, con menos margen)
-				if escondido and pj.distance_to(global_position) < ([6.5, 7.5, 9.0, 10.0][partida.dif] if partida else 9.0) and t_sin_ver < ([0.12, 0.25, 0.6, 0.8][partida.dif] if partida else 0.6):
+				if escondido and pj.distance_to(global_position) < ([6.5, 8.0, 9.0, 10.0][partida.dif] if partida else 9.0) and _t_ojo < ([0.15, 0.55, 0.9, 1.1][partida.dif] if partida else 0.6):
 					vio_esconderse = true
 			if escondido and vio_esconderse:
 				# le vio meterse: va al escondite y le saca
-				if _ir(juego.historia.escondido["pos"], CORRE * prisa * (float([0.97, 1.0, 1.06, 1.1][partida.dif if partida else 1]) if ruge() else 1.0), delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
+				if _ir(juego.historia.escondido["pos"], corre_v(), delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
 					_sacar()
 			elif not escondido and pj.distance_to(global_position) < 1.45 and absf(pj.y - global_position.y) < 1.2:
 				_poner(S.GOLPE)
@@ -888,7 +923,7 @@ func _physics_process(delta: float) -> void:
 			elif t_sin_ver > (float(partida.d()["olvida"]) if partida else 3.5):
 				_ult_caza = t_reloj
 				# una persecución es una, no seis seguidas: si le has dado esquinazo otra vez, gruñe y se va a lo suyo
-				if vive and partida and prisa <= 1.0 and _recazas >= [0, 1, 2, 5][partida.dif]:
+				if vive and partida and prisa <= 1.0 and _recazas >= [1, 2, 3, 5][partida.dif]:
 					_t_sordo = maxf(_t_sordo, [12.0, 9.0, 6.0, 3.0][partida.dif])
 					ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), 2.0, 24.0, 0.8)
 					partida.consejo("se_va", "Ha perdido tu rastro y se va. Tienes un rato tranquilo: aprovéchalo.")
@@ -897,16 +932,23 @@ func _physics_process(delta: float) -> void:
 				else:
 					objetivo = visto
 					_revisado = false
-					_t_calma = maxf(_t_calma, [14.0, 8.0, 3.0, 0.0][partida.dif] if partida else 8.0)
+					_registra = [0, 1, 2, 3][partida.dif] if partida else 1
+					_t_calma = maxf(_t_calma, [12.0, 4.0, 2.0, 0.0][partida.dif] if partida else 4.0)
 					_poner(S.INVESTIGA)
 			else:
-				_ir(visto, CORRE * prisa * (float([0.97, 1.0, 1.06, 1.1][partida.dif if partida else 1]) if ruge() else 1.0), delta)
+				_ir(visto, corre_v(), delta)
 		S.GOLPE:
 			velocity = Vector3.ZERO
 			var hacia := atan2(pj.x - global_position.x, pj.z - global_position.z) + PI
 			_no_encima(pj, delta)
 			if t_estado < 0.55:
 				rotation.y = lerp_angle(rotation.y, hacia, minf(1.0, delta * 9.0))
+				# da un paso hacia delante con el golpe: andar hacia atrás no basta
+				if t_estado > 0.12 and not _saca and _esc.is_empty() and partida and Vector2(pj.x - global_position.x, pj.z - global_position.z).length() > 1.15:
+					var paso := Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI)) * delta * float([1.0, 1.9, 2.3, 2.6][partida.dif])
+					var qg := global_position + paso
+					if camino == null or not camino.hay or camino.recto(planta, Vector2(global_position.x, global_position.z), Vector2(qg.x, qg.z)):
+						global_position = qg
 			elif _saca:
 				# el brazo ya te tiene: fuera del escondite
 				_saca = false
@@ -931,7 +973,7 @@ func _physics_process(delta: float) -> void:
 					_dar()
 				else:
 					ZarekSonido.en(self, "impacto_madera", global_position + Vector3(0, 0.4, 0) + frente, -2.0, 24.0, 0.8)
-			elif t_estado > ([2.3, 1.95, 1.6, 1.45][partida.dif] if partida and prisa <= 1.0 else 1.55):      # lo que tarda en levantar otra vez el arma: tu ventaja
+			elif t_estado > ([2.2, 1.65, 1.45, 1.3][partida.dif] if partida and prisa <= 1.0 else 1.55):      # lo que tarda en levantar otra vez el arma: tu ventaja
 				if partida and partida.preso:
 					# atado ya no hace falta más: se va y vuelve luego
 					partida.t_vuelve = 22.0
@@ -1006,7 +1048,7 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 	_t_cam -= delta
 	if _cam_p.distance_to(p) > 0.4 or _t_cam <= 0.0 or _cam.is_empty():
 		if _cam_p.distance_to(p) > 0.4 or _t_cam <= 0.0:
-			_t_cam = 0.35 if v >= CORRE else 1.5
+			_t_cam = 0.35 if v >= 3.5 else 1.5
 			_cam_p = p
 			_cam = camino.ruta(planta, global_position, p) if camino and camino.hay else PackedVector2Array([aqui, Vector2(p.x, p.z)])
 			_cam_i = mini(1, _cam.size() - 1)
@@ -1034,7 +1076,7 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 	var dir := Vector3(d.x, 0, d.y).normalized()
 	var yaw := atan2(dir.x, dir.z)
 	var falta := absf(wrapf(yaw + PI - rotation.y, -PI, PI))
-	rotation.y = lerp_angle(rotation.y, yaw + PI, minf(1.0, delta * (9.0 if v >= CORRE else 5.0)))
+	rotation.y = lerp_angle(rotation.y, yaw + PI, minf(1.0, delta * (9.0 if v >= 3.5 else 5.0)))
 	_abrir_puertas(dir)
 	if estado == S.ROMPE or not _abre.is_empty():
 		velocity = Vector3.ZERO
@@ -1272,9 +1314,9 @@ func _descubre(era: int) -> void:
 	if global_position.distance_to(presa().global_position) < 4.0 or not juego.historia.escondido.is_empty():
 		return
 	_ult_desc = t_reloj
-	_t_desc = 1.4
+	_t_desc = [1.4, 1.1, 0.9, 0.75][partida.dif] if partida else 1.1
 	_cur = "descubre"
-	model.otra_vez("descubre", 0.15, model.dura("descubre") / 1.4)
+	model.otra_vez("descubre", 0.15, model.dura("descubre") / _t_desc)
 
 ## No se mete dentro de Evan: si está pegado, se echa atrás lo justo para dar el golpe.
 func _no_encima(pj: Vector3, delta: float) -> void:
@@ -1358,18 +1400,18 @@ func _ve_a_evan() -> bool:
 	var dist := v.length()
 	if dist < 2.2:
 		# pegado a su espalda, agachado y sin prisa, no se entera (acecho.gd)
-		if pl.crouching and estado in [S.PATRULLA, S.VUELVE] and Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI)).dot(Vector3(v.x, 0, v.z).normalized()) < -0.1:
+		if (pl.crouching or trabaja() and not pl.running) and estado in [S.PATRULLA, S.VUELVE] and Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI)).dot(Vector3(v.x, 0, v.z).normalized()) < -0.1:
 			return false
 		return _ve_punto(_ojos(), ojo_e)
 	if _t_descanso > 0.0 and estado != S.PERSIGUE:
 		return false
-	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.7 if tregua > 0.0 else 1.0)
+	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.7 if tregua > 0.0 else 1.0) * (0.65 if trabaja() else 1.0)
 	if dist > alcance:
 		return false
 	# el cuerpo mira a su −Z (rotation.y = rumbo + PI)
 	var frente := Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI))
 	var vh := Vector3(v.x, 0, v.z).normalized()
-	if frente.dot(vh) < 0.34:
+	if frente.dot(vh) < (0.62 if trabaja() else 0.34):
 		return false
 	return _ve_punto(_ojos(), ojo_e)
 
@@ -1431,7 +1473,7 @@ func oir(p: Vector3, fuerza: float) -> void:
 		return
 	if absf(p.y - global_position.y) > 3.0:
 		return
-	var r := fuerza * (0.25 if ruge() else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.75 if tregua > 0.0 else 1.0)
+	var r := fuerza * (0.25 if ruge() else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.75 if tregua > 0.0 else 1.0) * (0.5 if trabaja() else 1.0)
 	var d := p.distance_to(global_position)
 	if d >= r:
 		return
@@ -1453,6 +1495,27 @@ func oir(p: Vector3, fuerza: float) -> void:
 	objetivo = p
 	_revisado = false
 	_poner(S.INVESTIGA)
+var _t_ojo := 0.0              # segundos sin verle de verdad (aunque le oiga)
+var _registra := 0             # escondites que mira por la zona antes de darse por vencido
+## Ha perdido el rastro: va a mirar a otro escondite de por allí.
+func _otro_sitio() -> bool:
+	_registra -= 1
+	var mejor := Vector3.INF
+	var bd := 1e9
+	for e in juego.historia.escondites:
+		var q: Vector3 = e["salida"]
+		if absf(q.y - global_position.y) > 1.5 or q.distance_to(global_position) < 1.8 or q.distance_to(global_position) > 9.0:
+			continue
+		var s := q.distance_to(visto) + _rng.randf_range(0.0, 4.0)
+		if s < bd:
+			bd = s
+			mejor = q
+	if mejor == Vector3.INF:
+		return false
+	objetivo = mejor
+	_revisado = false
+	_poner(S.INVESTIGA)
+	return true
 var _recazas := 0              # veces que te ha vuelto a ver en la misma persecución
 var _ult_caza := -999.0
 var _atento := 0.0
@@ -1661,7 +1724,7 @@ func descansar(t: float) -> void:
 		_t_sordo = [55.0, 42.0, 32.0, 24.0][partida.dif] if partida else 38.0
 		_abre = {}
 		_saca = false
-		tregua = maxf(tregua, [360.0, 300.0, 180.0, 95.0][partida.dif if partida else 1])
+		tregua = maxf(tregua, [330.0, 240.0, 150.0, 85.0][partida.dif if partida else 1])
 		_rondando = 0.0
 		manda(_parte_lejos(), tregua if dia.size() > 4 else clampf(t, 20.0, 60.0))
 		_poner(S.PATRULLA)
@@ -1987,7 +2050,7 @@ func _tras_por_escalera(pj: Vector3, delta: float) -> bool:
 	if _t_esc > 14.0:
 		return false
 	t_sin_ver = minf(t_sin_ver, 1.0)
-	_hacia_escalera(k, CORRE, delta, S.PERSIGUE)
+	_hacia_escalera(k, corre_v(), delta, S.PERSIGUE)
 	return true
 var _t_esc := 0.0
 
