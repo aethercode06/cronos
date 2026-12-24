@@ -598,8 +598,9 @@ func _parte5() -> void:
 	dice(await espera(func(): mira(dm.global_position + Vector3(0, 0.9, 0)); return re.hechos.has("es_el"), 12.0), "ve que es él")
 	await foto("jugando")
 	dice(await espera(func(): mira(dm.global_position + Vector3(0, 0.9, 0)); return re.fase == GwRelato.F.HUYE, 16.0), "se levanta y corre")
+	dm.set_meta("no_ve", true)
 	dm.estado = GwDamian.S.PATRULLA
-	dice(await espera(func(): return re.fase == GwRelato.F.ZAPATO, 20.0), "se ha ido")
+	dice(await espera(func(): return re.fase == GwRelato.F.ZAPATO, 20.0), "se ha ido (%s)" % dm.estado)
 	await espera(func(): return false, 4.0)
 	dm.vivir(1)
 	dice(await usa("zapato", GwInes.ZAPATO + Vector3(-0.6, 0.05, -1.0)), "el zapato de Inés")
@@ -640,7 +641,8 @@ func _parte6() -> void:
 	pa.inventos.llevo["gasolina"] = 0
 	dice(await usa("bidon", GwInes.GEN + Vector3(1.0, 0.05, 1.5)), "coge el medio bidón")
 	await pon(Vector3(-0.5, -2.58, -7.8))
-	gw.puertas.usar({"d": gw.puertas.por_id("-1:-0.5:-9")}, pl.global_position)
+	if not gw.puertas.por_id("-1:-0.5:-9")["abierta"]:
+		gw.puertas.usar({"d": gw.puertas.por_id("-1:-0.5:-9")}, pl.global_position)
 	await espera(func(): return false, 2.0)
 	dice(await anda([Vector3(-0.5, 0, -10.0), Vector3(-0.5, 0, -11.6), Vector3(-0.5, 0, -19.0), Vector3(-0.5, 0, -28.6)]), "baja a las cámaras (y %.2f)" % pl.global_position.y)
 	dice(re.fase == GwRelato.F.ABAJO, "sigue la radio hacia abajo")

@@ -326,6 +326,11 @@ func tick(delta: float) -> void:
 	if f < F.INES:
 		return
 	var p: Vector3 = juego.player.global_position
+	# tras el apagón él se encierra ahí con la radio (sin que Evan lo vea entrar)
+	if f <= F.JUEGA and juego.damian.dia != DIA_RADIO:
+		var dm: GwDamian = juego.damian
+		if dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE] and dm.global_position.distance_to(p) > 9.0 and not partida.foto._visible_en_camara(dm.global_position + Vector3(0, 1.4, 0), 40.0):
+			_a_jugar()
 	if _luz_gen.visible:
 		_luz_gen.light_energy = 0.6 + sin(_t * 31.0) * 0.12
 		gen.position.y = GEN.y + sin(_t * 70.0) * 0.0012
