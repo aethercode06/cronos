@@ -1503,7 +1503,7 @@ func _otro_sitio() -> bool:
 	var mejor := Vector3.INF
 	var bd := 1e9
 	for e in juego.historia.escondites:
-		var q: Vector3 = e["salida"]
+		var q: Vector3 = e.get("salida", e["pos"])
 		if absf(q.y - global_position.y) > 1.5 or q.distance_to(global_position) < 1.8 or q.distance_to(global_position) > 9.0:
 			continue
 		var s := q.distance_to(visto) + _rng.randf_range(0.0, 4.0)
