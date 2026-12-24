@@ -86,6 +86,8 @@ var caza: GwCaza
 var abel: GwAbel
 var parte5: GwInes
 var parte6: GwSeis
+var miedo: GwMiedo
+var mira_tomas := INF          # (miedo.gd) se queda vuelto hacia ahí
 var paso: GwPaso
 var no_guarda := false       # en medio de algo que no se puede continuar a medias
 var _sub := 0
@@ -171,6 +173,10 @@ func montar() -> void:
 	parte6.name = "Seis"
 	add_child(parte6)
 	parte6.construir(juego, partida, self)
+	miedo = GwMiedo.new()
+	miedo.name = "Miedo"
+	add_child(miedo)
+	miedo.construir(juego, partida, self)
 	# la casa, a oscuras salvo las velas del comedor
 	for cid in juego.elec.circuitos:
 		juego.elec.circuitos[cid]["on"] = false
@@ -332,7 +338,7 @@ func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])
 
 func estado() -> Dictionary:
-	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}}
+	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "miedo": miedo.estado() if miedo else {}}
 
 func aplicar(s: Dictionary) -> void:
 	montar()
@@ -345,6 +351,7 @@ func aplicar(s: Dictionary) -> void:
 	corte.aplicar(s.get("corte", {}))
 	ojos.aplicar(s.get("ojos", {}))
 	caza.aplicar(s.get("caza", {}))
+	miedo.aplicar(s.get("miedo", {}))
 	_ventana(hechos.get("clavada", false))
 	t = 0.0
 	_sub = 0
@@ -549,6 +556,7 @@ func tick(delta: float) -> void:
 	abel.tick(delta)
 	parte5.tick(delta)
 	parte6.tick(delta)
+	miedo.tick(delta)
 	_nora_tick(delta)
 	_radio_tick(delta)
 	_pilas_tick(delta)
@@ -945,7 +953,7 @@ func _tomas_vive(delta: float, p: Vector3) -> void:
 	if _tomas == null or p.y > -0.6 or p.distance_to(GANCHO) > 14.0:
 		return
 	_t_giro += delta
-	_tomas.rotation = Vector3(sin(_t_giro * 0.83) * 0.012, 0.5 + sin(_t_giro * 0.21) * 0.75, sin(_t_giro * 0.71 + 1.0) * 0.014)
+	_tomas.rotation = Vector3(sin(_t_giro * 0.83) * 0.012, 0.5 + sin(_t_giro * 0.21) * 0.75 if mira_tomas == INF else mira_tomas + sin(_t_giro * 0.6) * 0.05, sin(_t_giro * 0.71 + 1.0) * 0.014)
 	_t_gotea -= delta
 	if _t_gotea <= 0.0:
 		_t_gotea = _rng.randf_range(0.9, 3.4)
@@ -1256,7 +1264,9 @@ func _baja_pozo() -> void:
 			if not d.is_empty():
 				d["libre"] = true
 		_a(F.AGUA)
-		_a_casa())
+		_a_casa()
+		if not partida.prueba or miedo.en_prueba:
+			miedo.pozo())
 
 func _nora_tick(delta: float) -> void:
 	if fase < F.ROTA:

@@ -289,7 +289,9 @@ func _golpe() -> void:
 		if juego.evan:
 			juego.evan.asustar(1.6)
 		suelta_madre()
-		juego.aviso("Una puerta, dos plantas más abajo. Y pasos. No son los de él."))
+		if not partida.prueba or re.miedo.en_prueba:
+			re.miedo.sube_a_verte()
+		juego.aviso("Una puerta, dos plantas más abajo. Y pasos. No son los de él. Suben."))
 	tt.create_timer(12.0, false).timeout.connect(func():
 		re.tocar_radio()
 		juego.aviso("La radio de Inés. Está en el sótano. ¡Está viva!")
@@ -311,7 +313,7 @@ func suelta_madre() -> void:
 	ma.mansa = false
 	ma.cambia_dominio(GwMadre.ARRIBA)
 	ma.t_proxima = 45.0
-	partida.consejo("ella", "Es ella. Mata de un toque. La luz de una lámpara, una llama o el flash la paran. La linterna, no.")
+	partida.consejo("ella", "Es ella. Si te coge, toca la pantalla deprisa para soltarte: una vez se puede; mientras te arda la cara, no. La luz de una lámpara, una llama o el flash la paran. La linterna, no.")
 
 ## El refugio: lo revuelve Damian mientras Evan está en la torre (se le oye). Se puede volver a arreglar.
 func _rompe_refugio() -> void:

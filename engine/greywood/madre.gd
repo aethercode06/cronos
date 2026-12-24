@@ -177,6 +177,7 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 			_sig_dom()
 		return
 	if _ci.is_empty():
+		_i_dom = _i_dom % dominio.size()
 		var c: Array = dominio[_i_dom]
 		_ci = {"lv": String(c[0]), "p": Vector3((c[1] as Vector2).x, float(juego.datos["niveles"][c[0]]["y"]), (c[1] as Vector2).y), "m": c[2], "que": String(c[3]), "t": float(c[4])}
 	_t_ci += delta
@@ -200,7 +201,15 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 		_camino = PackedVector2Array()
 		_t_cam = 0.0
 		return
-	var v := 1.5 if _ci.get("prisa", false) else 0.8
+	var v := float(_ci.get("paso", 1.5 if _ci.get("prisa", false) else 0.8))
+	if _ci.has("paso") and not _ci.has("visto") and _en_pantalla():
+		_ci["visto"] = true
+		if juego.ambiente:
+			juego.ambiente.callar(6.0)
+		if juego.evan:
+			juego.evan.asustar(0.9)
+		partida.vibrar(160, 0.6)
+		ZarekSonido.en(self, "gw_tension", global_position + Vector3(0, 1.5, 0), -4.0, 26.0, 0.7)
 	if _d2(_ci["p"]) < 0.4:
 		_t_act = float(_ci["t"])
 		model.haz(String(_ci["que"]), 0.5)
@@ -239,14 +248,25 @@ func _cita_tick(delta: float, esc: bool) -> bool:
 	if juego.damian.t_reloj - juego.damian._ult_caza < 75.0:
 		_t_cita = 20.0
 		return false
-	juego.damian._da_tregua(0.45)
-	_t_cita = _rng.randf_range(190.0, 290.0) / float(partida.d()["madre"])
-	# la primera vez, solo la cara en el marco de una puerta
-	if int(_cuenta.get("asoma", 0)) == 0 and forzado == "":
-		suelta = true
-		if _asoma():
-			t_proxima = 20.0
+	# antes de cazarte, se la ve: cruza al fondo, está parada a tu espalda o saca la cara por una puerta. Las dos primeras veces, solo eso;
+	# después, una vez se la ve y a la siguiente viene
+	var ritmo := (0.62 if re.fase >= GwRelato.F.DESPENSA else (0.85 if re.fase >= GwRelato.F.INES else 1.0)) / float(partida.d()["madre"])
+	if forzado in VISTAS or forzado == "" and (avistadas < 2 or _toca_ver):
+		if _avistar():
+			avistadas += 1
+			_toca_ver = false
+			_no_se_pudo = 0
+			_t_cita = _rng.randf_range(85.0, 130.0) * ritmo
+			t_proxima = maxf(t_proxima, 16.0)
 			return true
+		_no_se_pudo += 1
+		if _no_se_pudo < 12 or avistadas < 1:
+			_t_cita = 2.0
+			return false
+	_toca_ver = true
+	_no_se_pudo = 0
+	juego.damian._da_tregua(0.45)
+	_t_cita = _rng.randf_range(110.0, 170.0) * ritmo
 	_busco = true
 	_poner(C.AVISO)
 	if juego.ambiente:
@@ -256,6 +276,172 @@ func _cita_tick(delta: float, esc: bool) -> bool:
 	partida.vibrar(200, 0.5)
 	partida.consejo("madre", "La casa se ha callado y la linterna amarillea. Es ella. Busca una sala con luz, una llama o un escondite. El flash también la echa. Que no te toque.")
 	return true
+
+# ---------------------------------------------------------------- se la ve (y nada más)
+const VISTAS := ["cruza", "fondo", "marco"]
+var avistadas := 0
+var _toca_ver := true
+var _no_se_pudo := 0
+var _ult_vista := ""
+func _avistar() -> bool:
+	var l: Array = VISTAS.duplicate()
+	if forzado != "":
+		l = [forzado]
+	else:
+		# la primera, de lejos: cruza el fondo del pasillo sin mirarte
+		if avistadas > 0:
+			l.shuffle()
+			l.erase(_ult_vista)
+			l.append(_ult_vista)
+	for q: String in l:
+		var ok := false
+		match q:
+			"cruza": ok = _cruza()
+			"fondo": ok = _fondo()
+			"marco": ok = _asoma()
+		if ok:
+			forzado = ""
+			_ult_vista = q
+			if partida.prueba:
+				print("GW madre: se la ve (%s) a %.1f m" % [q, global_position.distance_to(juego.player.global_position)])
+			return true
+	return false
+
+## ¿Se ve algo de alguien de pie en p desde donde está Evan, mire adonde mire?
+func _a_tiro(p: Vector3) -> bool:
+	var ojo: Vector3 = juego.player.camera.global_position
+	return _libre(ojo, p + Vector3(0, 1.55, 0)) or _libre(ojo, p + Vector3(0, 0.8, 0))
+
+## Cruza por delante, al fondo, de un sitio que no se ve a otro que tampoco. No te mira.
+func _cruza() -> bool:
+	var pl: AetherPlayerFP = juego.player
+	var cm: GwCamino = juego.damian.camino
+	_planta = juego.damian._planta_de(pl.global_position.y + 0.1)
+	if cm == null or not cm.hay:
+		return false
+	var f := -pl.camera.global_basis.z
+	f.y = 0.0
+	f = f.normalized()
+	for i in 40:
+		var d := f.rotated(Vector3.UP, _rng.randf_range(-0.45, 0.45))
+		if not _pisa(pl.global_position + d * _rng.randf_range(5.0, 13.0)):
+			continue
+		var m := _ok
+		if not _a_tiro(m) or _fuera_de_casa(m):
+			continue
+		var l := d.cross(Vector3.UP) * (1.0 if _rng.randf() < 0.5 else -1.0)
+		var a := Vector3.INF
+		var b := Vector3.INF
+		for q in [1.4, 2.2, 3.0, 4.0, 5.0]:
+			if a == Vector3.INF and _pisa(m - l * q) and not _a_tiro(_ok):
+				a = _ok
+			if b == Vector3.INF and _pisa(m + l * q) and not _a_tiro(_ok):
+				b = _ok
+		if a == Vector3.INF or b == Vector3.INF or _fuera_de_casa(a) or _fuera_de_casa(b):
+			continue
+		var ru := cm.ruta(_planta, a, b)
+		if ru.size() < 2 or ru[0].distance_to(Vector2(a.x, a.z)) > 0.6 or ru[ru.size() - 1].distance_to(Vector2(b.x, b.z)) > 0.6:
+			continue
+		var largo := 0.0
+		for k in range(1, ru.size()):
+			largo += ru[k].distance_to(ru[k - 1])
+		if largo > a.distance_to(b) * 1.3 + 0.6:
+			continue
+		_corta_retro()
+		_endereza()
+		global_position = a
+		rotation.y = atan2(b.x - a.x, b.z - a.z)
+		_ci = {"lv": _planta, "p": b, "m": b + l, "que": "quieta", "t": 5.0, "paso": 1.05}
+		_t_act = -1.0
+		_t_ci = 0.0
+		_camino = PackedVector2Array()
+		_t_cam = 0.0
+		model.haz("anda", 0.0)
+		ZarekSonido.en(self, "crujido", a + Vector3(0, 0.1, 0), -2.0, 18.0, 0.8)
+		return true
+	return false
+
+## A tu espalda, lejos y a la vista: cruje una tabla y, si te das la vuelta, está ahí. Se queda mirándote y se la traga lo oscuro.
+var _como := 0
+func _fondo() -> bool:
+	var pl: AetherPlayerFP = juego.player
+	_planta = juego.damian._planta_de(pl.global_position.y + 0.1)
+	var f := pl.camera.global_basis.z
+	f.y = 0.0
+	f = f.normalized()
+	var mejor := Vector3.INF
+	var md := 0.0
+	var van := 0
+	for i in 90:
+		var p := pl.global_position + f.rotated(Vector3.UP, _rng.randf_range(-1.35, 1.35)) * _rng.randf_range(4.4, 12.0)
+		if not _pisa(p):
+			_no("suelo")
+			continue
+		if not _libre(pl.camera.global_position, _ok + Vector3(0, 1.45, 0)):
+			_no("tapado")
+			continue
+		if pl.camera.is_position_in_frustum(_ok + Vector3(0, 1.2, 0)):
+			_no("a la vista")
+			continue
+		if _fuera_de_casa(_ok) or not _llega(_ok):
+			_no("no se llega")
+			continue
+		var d := _ok.distance_to(pl.global_position)
+		if d > md:
+			md = d
+			mejor = _ok
+		van += 1
+		if van >= 6:
+			break
+	if mejor == Vector3.INF:
+		return false
+	global_position = mejor
+	var v := pl.global_position - mejor
+	_como = avistadas % 3
+	rotation.y = atan2(v.x, v.z) + (PI if _como == 1 else 0.0)
+	_sale_a_escena()
+	_cual = "fondo"
+	model.haz(["quieta2", "gira_cabeza", "quieta"][_como], 0.0)
+	anim.seek([3.2, 2.2, 0.0][_como], true)
+	anim.speed_scale = 0.0
+	model.gesto("seria", 60)
+	return true
+
+func _fondo_tick(sala: String, v: Vector3) -> void:
+	if _hito == 0:
+		if _en_pantalla() and (-juego.player.camera.global_basis.z).angle_to(v) < 0.55:
+			_hito = 1
+			t = 0.0
+			anim.speed_scale = 1.0
+			if juego.ambiente:
+				juego.ambiente.callar(6.0)
+			if juego.evan:
+				juego.evan.asustar(1.2)
+			partida.vibrar(220, 0.9)
+			ZarekSonido.en(self, "gw_tension", global_position + Vector3(0, 1.5, 0), 0.0, 26.0, 0.8)
+		elif t > 2.2 and t_mirada < 1.0:
+			t_mirada = 1.0
+			ZarekSonido.en(self, "crujido", global_position + Vector3(0, 0.1, 0), 6.0, 24.0, 0.75)
+		elif t > 7.0 and t_mirada < 2.0:
+			t_mirada = 2.0
+			ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), 4.0, 20.0, 0.7)
+		elif t > 17.0 or v.length() > 16.0:
+			# no la ha visto: ella sigue su camino
+			activa = false
+			anim.speed_scale = 1.0
+			model.haz("quieta", 0.4)
+			_ci = {}
+		return
+	if _hito == 1 and t > 1.7:
+		_hito = 2
+		model.gesto(["sonrisa", "sonrisa", "tic"][_como], [20.0, 1.6, 14.0][_como])
+	if t > [3.4, 3.8, 3.2][_como] or v.length() < 3.2:
+		if _como == 1:
+			activa = false          # estaba de espaldas: sigue andando hacia lo oscuro
+			_ci = {}
+			_sig_dom()
+			return
+		_irse(sala)
 
 ## Encerrada todavía: su puerta tiene cadena y solo se abre un palmo; y desde fuera se la ve en su ventana, con una vela detrás.
 const PUERTA_M := "1:-4:5.5"
@@ -504,7 +690,7 @@ func _apunta(n: String) -> void:
 		print("GW madre: %s" % n)
 
 func estado() -> Dictionary:
-	return {"cuenta": _cuenta.duplicate(), "ult": _ult, "mata": mata.vistas.duplicate(), "apar": apariciones, "cazas": cazas, "nanas": nanas}
+	return {"cuenta": _cuenta.duplicate(), "ult": _ult, "mata": mata.vistas.duplicate(), "apar": apariciones, "cazas": cazas, "nanas": nanas, "vistas": avistadas}
 
 func aplicar(s: Dictionary) -> void:
 	_cuenta = (s.get("cuenta", {}) as Dictionary).duplicate()
@@ -515,6 +701,7 @@ func aplicar(s: Dictionary) -> void:
 	apariciones = int(s.get("apar", 0))
 	cazas = int(s.get("cazas", 0))
 	nanas = int(s.get("nanas", 0))
+	avistadas = int(s.get("vistas", 0))
 
 # ================================================================================================== irse hacia atrás
 var _ret := -1.0
@@ -740,10 +927,12 @@ func _aparicion_tick(delta: float, sala: String) -> void:
 	var cam := pl.camera
 	var v := (global_position + Vector3(0, 1.4, 0)) - cam.global_position
 	var de_frente := (-cam.global_transform.basis.z).dot(v.normalized()) > 0.93
-	if de_frente and juego.flash.visible:
+	if de_frente and juego.flash.visible and _cual != "fondo":
 		t_mirada += delta
 	var d := pl.global_position - global_position
 	match _cual:
+		"fondo":
+			_fondo_tick(sala, v)
 		"mece":
 			if t > 7.5 or v.length() < 2.2:
 				_irse(sala)
@@ -891,7 +1080,10 @@ func _asoma() -> bool:
 		# que la hoja no la tape: se tiene que ver el sitio donde saca la cara
 		if not libre or not _libre(cam.global_position, p + x * 0.18 + f * 0.05 + Vector3(0, 1.5, 0)) or not _libre(cam.global_position, borde + x * 0.3 + Vector3(0, 1.3, 0)):
 			continue
-		_apunta("asoma")
+		if vive:
+			_cuenta["asoma"] = int(_cuenta.get("asoma", 0)) + 1
+		else:
+			_apunta("asoma")
 		_sale_a_escena()
 		_cual = "asoma"
 		global_position = p
@@ -1106,7 +1298,7 @@ func _poner(e: C) -> void:
 			if _modo != "falla":
 				rotation.y = atan2(d.x, d.z)
 			match _modo:
-				"flash":
+				"flash", "suelto":
 					model.haz("golpe", 0.05)
 					model.gesto("dolor", 20)
 				"fuego":
@@ -1273,6 +1465,17 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 			_andar(pj, 1.5 * dif, delta)
 			model.anda_a(1.5 * dif)
 			model.gesto("seria", 2)
+		if not final_ and not llama and _t_borde > 3.6 and partida.relato.miedo.revienta():
+			# ni la luz: la bombilla estalla y entra
+			_t_borde = 0.0
+			_t_arranca = 0.7
+			model.gesto("sonrisa", 8)
+			return
+		if not final_ and llama and lejos < 3.6 and _t_borde > 3.6 and partida.relato.miedo.sopla():
+			_t_borde = 0.0
+			_t_arranca = 2.2
+			model.haz("quieta", 0.3)
+			return
 		if not final_ and _t_borde > 11.0:
 			_se_va(dif, enteras)
 		return
@@ -1360,6 +1563,8 @@ func _huye_tick(dif: float, enteras: int) -> void:
 		return
 	var fin := true
 	match _modo:
+		"suelto":
+			fin = t_caza > 1.3
 		"flash":
 			fin = t_caza > (0.8 if final_ else 3.3)
 			if t_caza > 1.4 and _hito == 0:
@@ -1959,7 +2164,7 @@ func _salir() -> bool:
 		model.gesto("seria", 60)
 		ZarekSonido.en(self, "gw_rascar", global_position, 4.0, 18.0, 0.7)
 		return true
-	if (forzado == "techo" or cazas % 3 == 2) and _puede("techo") and _techo_sitio():
+	if (forzado == "techo" or cazas % 3 == 1) and _puede("techo") and _techo_sitio():
 		_apunta("techo")
 		_poner(C.TECHO)
 		visible = true

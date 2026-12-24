@@ -273,6 +273,9 @@ func usar(obj: Dictionary) -> void:
 		"coger":
 			_coger(obj["o"])
 		"esconderse":
+			if juego.get("partida") != null and juego.partida.relato.miedo and juego.partida.relato.miedo.cerrado(obj["e"]["pos"]):
+				juego.aviso("Ahí no. Ahí no me vuelvo a meter.")
+				return
 			esconderse(obj["e"])
 		"mirar":
 			juego.aviso(String(MIRAR.get(String(obj["p"]["t"]), "")))
@@ -317,11 +320,14 @@ func esconderse(e: Dictionary) -> void:
 	_rendija.queue_redraw()
 	ZarekSonido.en(self, "cortina" if tipo == "cortina" else ("armario" if tipo in ["armario", "baul"] else "crujido"), e["pos"] + Vector3(0, 1, 0), -8.0, 10.0)
 	if juego.get("partida") != null and juego.partida.jugando:
+		juego.partida.relato.miedo.al_esconderse(e)
 		juego.partida.consejo("aliento", "Mantén AGUANTAR para contener la respiración cuando él esté delante. Si te quedas sin aire, te oirá.")
 
 func salir() -> void:
 	if escondido.is_empty():
 		return
+	if OS.get_environment("SU_VER") != "":
+		print_stack()
 	var pl: AetherPlayerFP = juego.player
 	pl.global_position = escondido["salida"]
 	pl.altura_fija = false

@@ -1219,8 +1219,18 @@ func _ve_punto(desde: Vector3, hasta: Vector3) -> bool:
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	return r.is_empty()
 
+var no_mira := false
+## (miedo.gd) Se queda delante del armario, escuchando, sin abrir.
+func espera_fuera(p: Vector3) -> void:
+	no_mira = true
+	_t_sordo = 30.0
+	objetivo = p
+	_poner(S.INVESTIGA)
+	_revisado = true
+	t_estado = 0.0
+
 func _ve_a_evan() -> bool:
-	if has_meta("no_ve"):      # pruebas
+	if has_meta("no_ve") or no_mira:      # pruebas, y mientras ella está con él en el armario
 		return false
 	var pl: AetherPlayerFP = presa()
 	var ojo_e := pl.camera.global_position

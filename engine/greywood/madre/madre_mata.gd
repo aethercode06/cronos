@@ -2,6 +2,8 @@ class_name GwMadreMata
 extends Node3D
 ## Cuando te alcanza: la vista pasa a esta cámara y ella te coge la cara («atrapa») o te tira de espaldas y se te sube
 ## encima («derriba»). Se turnan, para no morir dos veces igual. La primera vez de cada una entera; luego, corta.
+## La primera vez que te coge no mata: tocando la pantalla deprisa te sueltas (libra = true; devuelve true si lo consigues).
+## Dentro del armario (dentro = true) no se ve más que su cara: lo demás es negro.
 ## Al acabar no toca nada más: la pantalla en negro la pone partida.la_toca().
 
 var cam: Camera3D
@@ -40,13 +42,83 @@ func cabe(md: GwMadre, pl: AetherPlayerFP, d: Vector3) -> bool:
 				return false
 	return absf(p.y - md.global_position.y) < 0.25
 
-func hacer(md: GwMadre, pl: AetherPlayerFP) -> void:
+const HACEN_FALTA := [8, 11, 15, 19]
+const DA := 6.0                # segundos para soltarse
+var _toques := 0
+var _forcejea := false
+var _capa: CanvasLayer
+var _lab: Label
+var _aro: Control
+func _input(ev: InputEvent) -> void:
+	if not _forcejea:
+		return
+	var si := ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed
+	si = si or ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and not DisplayServer.is_touchscreen_available()
+	si = si or ev is InputEventKey and ev.pressed and not ev.echo or ev is InputEventJoypadButton and ev.pressed
+	if si:
+		toque()
+		get_viewport().set_input_as_handled()
+
+func toque() -> void:
+	_toques += 1
+	if _aro:
+		_aro.scale = Vector2.ONE * 0.8
+
+func _aviso(si: bool) -> void:
+	if si and _capa == null:
+		_capa = CanvasLayer.new()
+		_capa.layer = 80
+		add_child(_capa)
+		_aro = Control.new()
+		_aro.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_aro.position = Vector2(0, -138)
+		_aro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_aro.draw.connect(func():
+			_aro.draw_circle(Vector2.ZERO, 34.0, Color(0, 0, 0, 0.45))
+			_aro.draw_arc(Vector2.ZERO, 40.0, 0.0, TAU, 40, Color(0.95, 0.9, 0.84, 0.9), 4.0, true)
+			_aro.draw_circle(Vector2.ZERO, 9.0, Color(0.95, 0.9, 0.84, 0.9)))
+		_capa.add_child(_aro)
+		_lab = Label.new()
+		_lab.add_theme_font_size_override("font_size", 27)
+		_lab.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		_lab.add_theme_constant_override("outline_size", 8)
+		_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lab.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		_lab.offset_top = -92
+		_lab.offset_bottom = -40
+		_lab.text = "¡SUÉLTATE! Toca la pantalla muy deprisa" if DisplayServer.is_touchscreen_available() or ZarekJuego.movil() else "¡SUÉLTATE! Pulsa muy deprisa"
+		_capa.add_child(_lab)
+	if _capa:
+		_capa.visible = si
+
+func hacer(md: GwMadre, pl: AetherPlayerFP, libra := false, dentro := false) -> bool:
 	var a := pl.camera
 	var d := Vector3(a.global_position.x - md.global_position.x, 0, a.global_position.z - md.global_position.z)      # de ella a ti
 	d = d.normalized() if d.length() > 0.05 else md.global_basis.z
-	var n := "derriba" if vistas["derriba"] < vistas["atrapa"] and cabe(md, pl, d) else "atrapa"
-	var corta: bool = vistas[n] > 0
-	vistas[n] += 1
+	var n := "derriba" if not libra and vistas["derriba"] < vistas["atrapa"] and cabe(md, pl, d) else "atrapa"
+	var corta: bool = vistas[n] > 0 and not libra
+	if not libra:
+		vistas[n] += 1
+	_toques = 0
+	_forcejea = libra
+	var lucha := 0.0          # 0-1
+	var t_lucha := 0.0
+	var usados := 0
+	if dentro:
+		if _negro == null:
+			_negro = Environment.new()
+			_negro.background_mode = Environment.BG_COLOR
+			_negro.background_color = Color.BLACK
+			_negro.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+			_negro.ambient_light_color = Color.BLACK
+			_negro.tonemap_mode = Environment.TONE_MAPPER_AGX
+		cam.environment = _negro
+		cam.cull_mask = SOLO_ELLA
+		for mi in md.model.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).layers |= SOLO_ELLA
+	else:
+		cam.environment = null
+		cam.cull_mask = 0xFFFFF & ~(1 << 19)
 	en_marcha = true
 	var m := md.model
 	var de := md.global_position
@@ -75,8 +147,41 @@ func hacer(md: GwMadre, pl: AetherPlayerFP) -> void:
 	while w < fin:
 		await get_tree().process_frame
 		if not is_inside_tree():
-			return
-		w += get_process_delta_time()
+			return false
+		var dt := get_process_delta_time()
+		w += dt
+		if libra and w > 1.2:
+			# la tiene cogida: aquí se queda el tiempo mientras forcejea
+			if t_lucha <= 0.0:
+				_aviso(true)
+				m.gesto("gruñe", 6)
+			t_lucha += dt
+			w = 1.2
+			m.anim.speed_scale = 0.12 + 0.1 * absf(sin(t_lucha * 9.0))
+			var falta: int = HACEN_FALTA[md.partida.dif if md.partida else 1]
+			while usados < _toques:
+				usados += 1
+				lucha += 1.0 / falta
+				if usados % 3 == 0:
+					ZarekSonido.en(md, "impacto_tela", cam.global_position, -8.0, 8.0, randf_range(0.9, 1.3))
+				if md.partida:
+					md.partida.vibrar(35, 0.7)
+			lucha = maxf(0.0, lucha - dt * 0.09)
+			_aro.scale = _aro.scale.lerp(Vector2.ONE * (1.0 + 0.12 * sin(t_lucha * 16.0)), minf(1.0, dt * 14.0))
+			if foto >= 0.0:
+				pass
+			elif lucha >= 1.0:
+				_aviso(false)
+				_forcejea = false
+				m.anim.speed_scale = 1.0
+				return true
+			elif t_lucha > DA:
+				# no ha podido: sigue hasta el final
+				_aviso(false)
+				_forcejea = false
+				libra = false
+				vistas[n] += 1
+				m.anim.speed_scale = 1.0
 		if foto >= 0.0:
 			w = minf(w, foto)
 		var k0 := smoothstep(0.0, 0.14, w)
@@ -89,6 +194,9 @@ func hacer(md: GwMadre, pl: AetherPlayerFP) -> void:
 		if n == "atrapa":
 			var k := smoothstep(0.42, 1.5, w)
 			c = Vector3(sin(w * 47.0) * 0.003, lerpf(1.55, 1.575, k), lerpf(0.62, 0.47, k) + sin(w * 41.0) * 0.003)
+			if t_lucha > 0.0 and libra:
+				# se la va apartando a empujones; ella vuelve
+				c += Vector3(sin(t_lucha * 23.0) * 0.012, sin(t_lucha * 31.0) * 0.008, 0.12 * lucha + sin(t_lucha * 19.0) * 0.01)
 			if w > 0.4 and not hecho.has("a"):
 				hecho["a"] = true
 				ZarekSonido.en(md, "impacto_tela", cara, 2.0, 12.0, 0.8)
@@ -126,12 +234,18 @@ func hacer(md: GwMadre, pl: AetherPlayerFP) -> void:
 		luz.global_position = cam.global_position + cam.global_basis * Vector3(0.13, 0.15, 0.05)
 		luz2.global_position = cam.global_position + cam.global_basis * Vector3(-0.3, 0.02, 0.12)
 		luz2.light_energy = luz.light_energy * 0.3
+	return false
+
+const SOLO_ELLA := 1 << 18
+var _negro: Environment
 
 ## Devuelve la vista a Evan (con la pantalla ya en negro).
 func acaba(pl: AetherPlayerFP) -> void:
 	if not en_marcha:
 		return
 	en_marcha = false
+	_forcejea = false
+	_aviso(false)
 	luz.visible = false
 	luz2.visible = false
 	pl.camera.make_current()

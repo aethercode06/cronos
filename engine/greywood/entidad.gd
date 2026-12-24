@@ -81,6 +81,8 @@ func construir(j: Node3D) -> void:
 # ================================================================== lo que hace con la luz
 ## Lo llama GwInterior por cada luz encendida: cuánto queda de ella.
 func _atenua(q: Vector3, electrica: bool) -> float:
+	if juego.partida and juego.partida.relato and juego.partida.relato.miedo and juego.partida.relato.miedo.oscuro > 0.0 and absf(q.y - juego.player.global_position.y - 2.0) < 2.4:
+		return 0.0
 	if fuerza <= 0.01 or absf(q.y - p.y - 2.0) > 2.6:
 		return 1.0
 	var d := Vector2(q.x - p.x, q.z - p.z).length()
@@ -419,6 +421,8 @@ func _sillas(sala: String) -> bool:
 	var c: Array = []
 	var centro := Vector3.ZERO
 	for par in juego.interior.piezas_nodos:
+		if not is_instance_valid(par[0]):
+			continue
 		var n: Node3D = par[0]
 		var m := String(par[1]["m"]).get_file().to_lower()
 		if String(par[1].get("sala", "")) == sala and "dining_chair" in m and is_instance_valid(n) and not n.has_meta("apartada"):

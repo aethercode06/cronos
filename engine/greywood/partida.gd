@@ -619,15 +619,65 @@ func _preso_tick(delta: float) -> void:
 # ================================================================================================== derrota y finales
 ## La mano de ella. Se acaba: vuelves al último sitio con luz, y algo en la casa ha cambiado, porque se acuerda.
 var _t_tocado := -99.0
+## La quemadura de su mano: mientras dure (segundos), la siguiente vez que te coja no hay quien se suelte.
+var marca_ella := 0.0
+const DURA_MARCA := [150.0, 240.0, 420.0, 100000.0]
+func _cuenta_muerte() -> void:
+	_cuesta()
+	muertes_ella += 1
+	marca_ella = 0.0
+	if prueba:
+		print("GW la toca (%d) en %s" % [muertes_ella, juego.player.global_position.snapped(Vector3.ONE * 0.1)])
+
+## Se ha soltado: la aparta de un empujón, ella da un paso atrás y se va.
+func _librado() -> void:
+	var md: GwMadre = juego.madre
+	var pl: AetherPlayerFP = juego.player
+	marca_ella = DURA_MARCA[dif]
+	libradas += 1
+	if prueba:
+		print("GW se suelta de ella en %s" % pl.global_position.snapped(Vector3.ONE * 0.1))
+	var v := md.global_position + Vector3(0, 1.5, 0) - pl.camera.global_position
+	pl.set_look(atan2(-v.x, -v.z), clampf(atan2(v.y, Vector2(v.x, v.z).length()), -0.3, 0.3))
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.empellon()
+	md._modo = "suelto"
+	md._poner(GwMadre.C.HUYE)
+	ZarekSonido.en(md, "madre_gime", md.global_position + Vector3(0, 1.5, 0), 6.0, 24.0, 1.4)
+	danar(14.0, "madre")
+	vibrar(300, 1.0)
+	pl.shake(3.0)
+	pl.adrenalina = 5.0
+	juego.evan.asustar(1.5)
+	if juego.damian:
+		juego.damian._da_tregua(0.3)
+	juego.aviso("Me ha cogido la cara. Me arde donde ha puesto los dedos.")
+	get_tree().create_timer(4.5, false).timeout.connect(func():
+		juego.aviso("Mientras me arda, no puede volver a cogerme. No saldría."))
+	guardar()
+var libradas := 0
+
+func _marca_tick(delta: float) -> void:
+	if marca_ella <= 0.0 or marca_ella > 9000.0:
+		return
+	marca_ella -= delta
+	if marca_ella <= 0.0:
+		marca_ella = 0.0
+		juego.aviso("Ya no me arde la cara.")
+
 func la_toca() -> void:
 	# una vez es una vez: mientras dura, y hasta un rato después de volver, no puede tocarte otra
 	if fin != "" or preso or explorar or not jugando or matando or absf(tiempo - _t_tocado) < 12.0:
 		return
 	_t_tocado = tiempo
-	_cuesta()
-	muertes_ella += 1
-	if prueba:
-		print("GW la toca (%d) en %s" % [muertes_ella, juego.player.global_position.snapped(Vector3.ONE * 0.1)])
+	# la primera vez te puedes soltar; mientras te arde la cara, no
+	var libra: bool = marca_ella <= 0.0 and juego.madre.visible and juego.madre.caza == GwMadre.C.ATACA and relato.activa and not juego.madre.final_
+	if libra:
+		if prueba and juego.madre.forzado != "mata":
+			_librado()
+			return
+	else:
+		_cuenta_muerte()
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = true
 	var md: GwMadre = juego.madre
@@ -640,9 +690,21 @@ func la_toca() -> void:
 		_t_cerilla = 0.0
 		capa.visible = false
 		diario.visible = false
-		await md.mata.hacer(md, pl)
+		var se_suelta: bool = await md.mata.hacer(md, pl, libra)
 		if not is_inside_tree():
 			return
+		if se_suelta:
+			capa.visible = true
+			diario.visible = true
+			juego.ui.visible = true
+			juego.touch.visible = true
+			md.mata.acaba(pl)
+			matando = false
+			pl.frozen = false
+			_librado()
+			return
+		if libra:
+			_cuenta_muerte()
 		_negro.color.a = 1.0
 		capa.visible = true
 		diario.visible = true
@@ -1032,7 +1094,7 @@ func estado_partida() -> Dictionary:
 		"leidas": h.leidas.duplicate(), "extra": h.extra_notas.duplicate(true), "libres": libres, "abiertas": abiertas, "reg": reg,
 		"recuerdos": juego.registro.encontrados.duplicate() if juego.registro else [], "botiquines": _botiquines.map(func(b): return b["hecho"]),
 		"corriente": juego.elec.corriente if juego.elec else true,
-		"inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "refugio": refugio.estado(), "bombillas": bombillas, "camara": camara.estado(), "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado(), "ella": juego.madre.estado() if juego.madre else {}}
+		"marca": marca_ella, "inventos": inventos.estado(), "lugares": lugares.estado(), "acecho": acecho.estado(), "refugio": refugio.estado(), "bombillas": bombillas, "camara": camara.estado(), "trampas": trampas.estado(), "acertijos": acertijos.estado(), "diario": diario.estado(), "ella": juego.madre.estado() if juego.madre else {}}
 
 ## Los nombres de antes de esta historia.
 const CAMBIOS := {"cámara de Maya": "cámara de Abel", "llave de Maya": "llave del cuarto", "nota de Maya": "nota de Abel", "borrador de Maya": "carta de Nora"}
@@ -1108,6 +1170,7 @@ func aplicar(s: Dictionary) -> void:
 	if juego.madre:
 		juego.madre.aplicar(s.get("ella", {}))
 	muertes_ella = int(s.get("muertes", 0))
+	marca_ella = float(s.get("marca", 0.0))
 	_punto = s.get("punto", {})
 	_colocar(_punto)
 	relato.aplicar(s.get("relato", {}))
@@ -1308,6 +1371,7 @@ func _process(delta: float) -> void:
 	_curar_tick(delta)
 	_ella_tick(delta)
 	relato.tick(delta)
+	_marca_tick(delta)
 	aguanta.tick(delta)
 	linterna.tick(delta)
 	if juego.historia:
