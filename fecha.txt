@@ -1,0 +1,1 @@
+guion gw_gestos RE_HASTA=1 GE_SOLO=palmada,apoya,herida,telarana,sabanas · ejecución 13 · 3afa3fc34e44126339333b66b3d0a40e0641bc4a · Thu Dec 24 13:54:00 UTC 2026
