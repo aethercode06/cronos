@@ -134,6 +134,14 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 	t_proxima -= delta
 	if _ret >= 0.0:
 		return
+	if activa:
+		_aparicion_tick(delta, "")
+		return
+	if mansa:
+		if _encerrada_tick(delta, esc):
+			return
+	elif _cita_tick(delta, esc):
+		return
 	if not mansa and _la_noto(delta, esc):
 		_nota = 0.0
 		_poner(C.AVISO)
@@ -185,6 +193,184 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 	_andar(_ci["p"], v, delta)
 	model.anda_a(v)
 	model.gesto("seria", 2)
+
+# ---------------------------------------------------------------- momentos suyos, sin que nadie la haga aparecer
+## Suelta por la casa, Evan podía acabar el juego sin cruzarse con ella. Si lleva rato sin cazarle, va ella a buscarle: ha tenido tiempo de sobra
+## de llegar andando (nadie la ve ni al irse ni al llegar), y sale de debajo de una cama, del techo, de espaldas en un pasillo o de lo oscuro.
+var _t_cita := 45.0
+var _busco := false          # el aviso es porque viene a buscarle, no porque le haya visto
+func _cita_tick(delta: float, esc: bool) -> bool:
+	if t_proxima > 0.0 or partida.preso or partida.prueba and forzado == "":
+		return false
+	var re: GwRelato = partida.relato
+	if re.fase >= GwRelato.F.INES_S or re.fase == GwRelato.F.HUYE or re.no_guarda:
+		return false
+	_t_cita -= delta
+	if _t_cita > 0.0:
+		return false
+	var pl: AetherPlayerFP = juego.player
+	var lv: String = juego.damian._planta_de(pl.global_position.y + 0.1)
+	if esc or not lv in ["-1", "0", "1", "2"] or String(juego._donde(pl.global_position)).begins_with("Fuera") or re.gesto.abierto or _en_pantalla():
+		_t_cita = 3.0
+		return false
+	if juego.damian.visible and (juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE, GwDamian.S.REVISA] or juego.damian.planta == lv and juego.damian.global_position.distance_to(pl.global_position) < 11.0):
+		_t_cita = 6.0
+		return false
+	_t_cita = _rng.randf_range(55.0, 85.0) / float(partida.d()["madre"])
+	# la primera vez, solo la cara en el marco de una puerta
+	if int(_cuenta.get("asoma", 0)) == 0 and forzado == "":
+		suelta = true
+		if _asoma():
+			t_proxima = 20.0
+			return true
+	_busco = true
+	_poner(C.AVISO)
+	if juego.ambiente:
+		juego.ambiente.callar(9.0)
+	if juego.evan:
+		juego.evan.asustar(0.6)
+	partida.vibrar(200, 0.5)
+	partida.consejo("madre", "La casa se ha callado y la linterna amarillea. Es ella. Busca una sala con luz, una llama o un escondite. El flash también la echa. Que no te toque.")
+	return true
+
+## Encerrada todavía: su puerta tiene cadena y solo se abre un palmo; y desde fuera se la ve en su ventana, con una vela detrás.
+const PUERTA_M := "1:-4:5.5"
+const VENTANAS_M := [[Vector2(-14.2, 7.2), Vector2(-1, 0.05)], [Vector2(-11.4, 10.15), Vector2(0.1, 1)], [Vector2(-6.83, 8.4), Vector2(0, 1)], [Vector2(-12.4, 3.83), Vector2(-1, 0)]]
+var _mo := {}                # lo que está haciendo: {que, h, t}
+var _vela_v: OmniLight3D
+func _encerrada_tick(delta: float, esc: bool) -> bool:
+	if partida.prueba and forzado == "" or partida.preso:
+		return false
+	var re: GwRelato = partida.relato
+	var pl: AetherPlayerFP = juego.player
+	var pj := pl.global_position
+	if _mo.is_empty():
+		if re.fase >= GwRelato.F.MESA and re.fase <= GwRelato.F.CAJA and int(_cuenta.get("rendija", 0)) == 0 and not esc and absf(pj.y - 4.4) < 0.5 and pj.x > -3.9 and pj.x < 3.0 and absf(pj.z - 5.5) < 6.5:
+			var d: Dictionary = juego.puertas.por_id(PUERTA_M)
+			if not d.is_empty() and not d["abierta"]:
+				_mo = {"que": "rendija", "h": 0, "t": 0.0, "d": d}
+		elif re.fase >= GwRelato.F.BOSQUE and re.fase <= GwRelato.F.POZO and int(_cuenta.get("ventana", 0)) < 2 and pj.y < 1.5 and String(juego._donde(pj)).begins_with("Fuera"):
+			for v in VENTANAS_M:
+				var q := Vector3(v[0].x, 4.4, v[0].y)
+				var n := Vector3(v[1].x, 0, v[1].y).normalized()
+				var w := pj - q
+				w.y = 0.0
+				if w.length() > 7.0 and w.length() < 34.0 and w.normalized().dot(n) > 0.45 and _libre(q + n * 1.4 + Vector3(0, 1.4, 0), pl.camera.global_position):
+					_mo = {"que": "ventana", "h": 0, "t": 0.0, "p": q, "n": n}
+					break
+		if _mo.is_empty():
+			return false
+	_mo["t"] += delta
+	return _rendija_tick(delta, pj) if _mo["que"] == "rendija" else _ventana_tick(delta, pj)
+
+func _fin_mo(hecho: bool) -> void:
+	if hecho:
+		_cuenta[_mo["que"]] = int(_cuenta.get(_mo["que"], 0)) + 1
+	if _vela_v:
+		_vela_v.queue_free()
+		_vela_v = null
+	_mo = {}
+	_ci = {}
+	_t_act = -1.0
+
+func _mirando(p: Vector3, cos_min: float) -> bool:
+	var c: Camera3D = juego.player.camera
+	return c.current and (-c.global_basis.z).dot((p - c.global_position).normalized()) > cos_min
+
+func _rendija_tick(delta: float, pj: Vector3) -> bool:
+	var d: Dictionary = _mo["d"]
+	var c: Vector3 = juego.puertas.centro(d)
+	var sitio := Vector3(-4.36, 4.4, 4.86)
+	match int(_mo["h"]):
+		0:      # va hasta la puerta (se oyen sus pasos dentro)
+			if _d2(sitio) < 0.35:
+				_mo["h"] = 1
+				_mo["t"] = 0.0
+				model.haz("quieta", 0.3)
+				model.gesto("seria", 4)
+				return true
+			_andar(sitio, 1.4, delta)
+			model.anda_a(1.4)
+			if _mo["t"] > 14.0:
+				_fin_mo(false)
+		1:      # detrás de la puerta, hasta que él pase cerca mirando hacia ella
+			global_position = global_position.lerp(sitio, minf(1.0, delta * 5.0))
+			rotation.y = lerp_angle(rotation.y, atan2(1.0, 0.12), minf(1.0, delta * 5.0))
+			var cerca_ := pj.distance_to(Vector3(-4, pj.y, 5.5))
+			if _mo["t"] > 60.0 or absf(pj.y - 4.4) > 1.5 or d["abierta"]:
+				_fin_mo(false)
+			elif cerca_ < 4.6 and cerca_ > 1.3 and _mirando(c + Vector3(0, 0.3, 0), 0.8):
+				_mo["h"] = 2
+				_mo["t"] = 0.0
+				if juego.ambiente:
+					juego.ambiente.callar(6.0)
+				ZarekSonido.en(self, "cadenas", c, -6.0, 14.0, 1.2)
+				ZarekSonido.en(self, "puerta_crujido", c, -2.0, 16.0, 0.7)
+		2:      # se abre un palmo, lo que da la cadena
+			var k := smoothstep(0.0, 1.1, float(_mo["t"]))
+			juego.puertas._poner(d, 0.5 * k * _dentro_ang(d))
+			var v := pj - global_position
+			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 3.0))
+			if _mo["t"] > 1.3 and not _mo.has("ya"):
+				_mo["ya"] = true
+				model.gesto("sonrisa", 1.4)
+				ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0), 2.0, 12.0, 0.7)
+				juego.evan.asustar(1.2)
+				partida.vibrar(250, 0.8)
+			if _mo["t"] > 5.2 or _mo["t"] > 1.6 and pj.distance_to(global_position) < 1.35:
+				_mo["h"] = 3
+				_mo["t"] = 0.0
+				ZarekSonido.en(self, "portazo", c, 6.0, 40.0, 1.1)
+				juego.evan.asustar(1.0)
+				partida.vibrar(200, 1.0)
+		3:
+			juego.puertas._poner(d, 0.5 * (1.0 - smoothstep(0.0, 0.16, float(_mo["t"]))) * _dentro_ang(d))
+			if _mo["t"] > 0.3:
+				juego.puertas._poner(d, 0.0)
+				juego.aviso("Hay alguien ahí dentro. Una mujer. No la dejan salir.")
+				_fin_mo(true)
+	return true
+
+## El signo del giro que mete la hoja en su cuarto.
+func _dentro_ang(d: Dictionary) -> float:
+	var h: Dictionary = d["nodos"][0]
+	return 1.0 if (Basis(Vector3.UP, 0.5) * (h["dir"] as Vector3)).x < (h["dir"] as Vector3).x else -1.0
+
+func _ventana_tick(delta: float, pj: Vector3) -> bool:
+	var q: Vector3 = _mo["p"]
+	var n: Vector3 = _mo["n"]
+	if int(_mo["h"]) == 0:
+		if _d2(q) < 0.4 or _mo["t"] > 9.0:
+			_mo["h"] = 1
+			_mo["t"] = 0.0
+			global_position = q
+			model.haz("quieta", 0.4)
+			model.gesto("seria", 4)
+			_vela_v = OmniLight3D.new()
+			_vela_v.light_color = Color(1.0, 0.62, 0.3)
+			_vela_v.omni_range = 4.5
+			_vela_v.light_energy = 0.0
+			_vela_v.top_level = true
+			add_child(_vela_v)
+			_vela_v.global_position = q - n * 1.1 + Vector3(0.35, 1.5, 0)
+			return true
+		_andar(q, 1.5, delta)
+		model.anda_a(1.5)
+		return true
+	rotation.y = lerp_angle(rotation.y, atan2(pj.x - global_position.x, pj.z - global_position.z), minf(1.0, delta * 2.0))
+	var fin_: bool = _mo.has("visto") and _mo["t"] - float(_mo["visto"]) > 4.2
+	_vela_v.light_energy = move_toward(_vela_v.light_energy, 0.0 if fin_ else 2.6 + sin(_mo["t"] * 11.0) * 0.3, delta * (9.0 if fin_ else 1.6))
+	if not _mo.has("visto") and _mo["t"] > 1.5 and _mirando(q + Vector3(0, 1.4, 0), 0.93) and _libre(q + n * 1.4 + Vector3(0, 1.4, 0), juego.player.camera.global_position):
+		_mo["visto"] = _mo["t"]
+		if juego.ambiente:
+			juego.ambiente.callar(5.0)
+		juego.evan.asustar(0.8)
+		partida.vibrar(150, 0.5)
+		if int(_cuenta.get("ventana", 0)) == 0:
+			juego.aviso("Hay alguien en esa ventana. Me está mirando.")
+	if fin_ and _vela_v.light_energy <= 0.01 or _mo["t"] > 45.0 or pj.y < -1.0 or not String(juego._donde(pj)).begins_with("Fuera"):
+		_fin_mo(_mo.has("visto"))
+	return true
 
 ## ¿Se da cuenta de que Evan está ahí? A oscuras ve de lejos; en una sala con luz o junto a una llama, no quiere verlo.
 func _la_noto(delta: float, esc: bool) -> bool:
@@ -536,13 +722,14 @@ func _irse(sala: String) -> void:
 	if juego.interior and sala != "":
 		juego.interior.parpadear(sala, 0.6)
 	if _cual == "asoma" and t > 5.5:
-		visible = false
+		visible = vive
+		_ci = {}
 		return
 	if _cual == "asoma":
 		# se mete otra vez detrás del marco
 		var tw := create_tween()
 		tw.tween_property(self, "global_position", global_position - global_basis.x * 0.62, 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-		tw.tween_callback(func(): visible = false)
+		tw.tween_callback(func(): visible = vive)
 		ZarekSonido.en(self, "gw_sabana", global_position + Vector3(0, 1.0, 0), -4.0, 12.0, 1.2)
 		return
 	if _cual == "cabeza":
@@ -859,7 +1046,7 @@ func _cazar(delta: float, sala: String) -> void:
 			if partida:
 				partida.vibrar(200, 0.5)
 				partida.consejo("madre", "La casa se ha callado y la linterna amarillea. Es ella. Busca una sala con luz, una llama o un escondite. El flash también la echa. Que no te toque.")
-		C.AVISO when vive:
+		C.AVISO when vive and not _busco:
 			var va := pj - global_position
 			rotation.y = lerp_angle(rotation.y, atan2(va.x, va.z), minf(1.0, delta * 4.0))
 			if t_caza > 1.7:
@@ -869,10 +1056,15 @@ func _cazar(delta: float, sala: String) -> void:
 		C.AVISO:
 			if t_caza > (1.4 if final_ else 4.6):
 				if _salir():
+					_busco = false
 					cazas += 1
 					ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), 0.0, 26.0, 0.7)
 				else:
 					t_caza = maxf(0.6, t_caza - 1.0)
+					if vive and _t_total > 14.0:      # no hay por dónde: otra vez será
+						_busco = false
+						_planta = juego.damian._planta_de(global_position.y + 0.1)
+						_poner(C.VAGA)
 		C.VIENE:
 			_viene(delta, sala, dif, enteras, esc)
 		C.ATACA:
@@ -1075,9 +1267,10 @@ func _espalda_sitio() -> bool:
 	var f := -pl.camera.global_basis.z
 	f.y = 0.0
 	f = f.normalized()
-	for i in 14:
-		var p := pl.global_position + f.rotated(Vector3.UP, _rng.randf_range(-0.7, 0.7)) * _rng.randf_range(5.0, 9.0)
-		if not _pisa(p) or not _libre(pl.camera.global_position, _ok + Vector3(0, 1.4, 0)) or not _llega(_ok):
+	for i in (60 if vive else 14):
+		var p := pl.global_position + f.rotated(Vector3.UP, _rng.randf_range(-0.7, 0.7) * (2.4 if vive else 1.0)) * _rng.randf_range(5.0, 11.0 if vive else 9.0)
+		# andando por la casa, te la encuentras al doblar una esquina: ahora no se tiene que ver ese sitio
+		if not _pisa(p) or _libre(pl.camera.global_position, _ok + Vector3(0, 1.4, 0)) == vive or not _llega(_ok):
 			continue
 		global_position = _ok
 		var d := _ok - pl.global_position
@@ -1094,7 +1287,7 @@ func _espalda_tick(delta: float, esc: bool) -> void:
 		var w := global_position + Vector3(0, 1.4, 0) - c.global_position
 		if juego.flash.visible and (-c.global_basis.z).dot(w.normalized()) > 0.95 and _en_pantalla():
 			t_mirada += delta
-		if esc or t_caza > 16.0 or v.length() > 13.0:
+		if esc or t_caza > (34.0 if vive else 16.0) or v.length() > (17.0 if vive else 13.0):
 			_poner(C.FUERA)
 			t_proxima = 25.0
 		elif v.length() < 3.6 or t_mirada > 2.2 and v.length() < 6.5:
@@ -1184,9 +1377,11 @@ var _lamparas: Array = []
 func _hay_lampara(a: Vector3, b: Vector3) -> bool:
 	if _lamparas.is_empty() and juego.interior:
 		for par in juego.interior.piezas_nodos:
+			if not is_instance_valid(par[0]):
+				continue
 			var n: Node3D = par[0]
 			var m := String(par[1].get("m", ""))
-			if is_instance_valid(n) and (m.contains("handelier") or m.contains("luz_")):
+			if (m.contains("handelier") or m.contains("luz_")):
 				_lamparas.append(n.global_position)
 		if _lamparas.is_empty():
 			_lamparas.append(Vector3(0, -999, 0))
@@ -1215,7 +1410,7 @@ func _techo_sitio() -> bool:
 		var d := Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU)
 		if i < 45:
 			var f := -pl.camera.global_basis.z
-			d = Vector3(f.x, 0, f.z).normalized().rotated(Vector3.UP, _rng.randf_range(-0.6, 0.6))
+			d = Vector3(f.x, 0, f.z).normalized().rotated(Vector3.UP, _rng.randf_range(-0.6, 0.6) + (PI if vive else 0.0))
 		var p := pl.global_position + d * _rng.randf_range(4.5, 9.5)
 		if not _pisa(p) or not _libre(ojo, _ok + Vector3(0, 1.4, 0)):
 			_no("suelo")
@@ -1246,6 +1441,9 @@ func _techo_sitio() -> bool:
 				_no("pared ocupada")
 				continue
 			var ini := pie + n * 0.72
+			if vive and _en_pantalla(ini):      # nadie la ve llegar: empieza a trepar a tu espalda
+				_no("a la vista")
+				continue
 			var fin := pl.global_position + (ini - pl.global_position).normalized() * 2.6
 			if ini.distance_to(fin) < 1.7 or _hay_lampara(ini, fin) or not _techo_seguido(ini, fin):
 				_no("techo" if ini.distance_to(fin) >= 1.7 else "cerca")
