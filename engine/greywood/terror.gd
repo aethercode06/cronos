@@ -207,7 +207,7 @@ func _encima_de_algo(sala: String) -> Vector3:
 			q.collision_mask = 1 | 8
 			if not esp.intersect_shape(q, 1).is_empty():
 				continue
-			if juego.lleno and juego.lleno.ocupado(h["position"]):
+			if juego.lleno and juego.lleno.ocupado(h["position"]) or (h["position"] as Vector3).distance_to(GwRelato.MESA_SEG) < 0.75:      # ahí va la cizalla
 				continue
 			if juego.orden and not juego.orden.hueco((h["position"] as Vector3), 0.09, 0.16):
 				continue

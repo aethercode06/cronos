@@ -12,7 +12,7 @@ func rehace(gw: Node, ocultos := false) -> void:
 	celdas.clear()
 	for o in recoge(gw, 7.0, ocultos):
 		var z: Vector3 = (o["c"] as AABB).size
-		if z.y > 0.012 and not (z.y < 0.05 and maxf(z.x, z.z) > 0.62):      # alfombras y papeles: se pisan
+		if z.y > 0.012 and not (z.y < 0.05 and ("alfombra" in o["nom"] or "fleco" in o["nom"] or "papel" in o["nom"] or "ropa1" in o["nom"])):      # alfombras y papeles: se pisan
 			_apunta(o)
 
 func _apunta(o: Dictionary) -> void:
