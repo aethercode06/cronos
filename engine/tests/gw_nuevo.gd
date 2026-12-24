@@ -191,5 +191,95 @@ func _n_ojos() -> void:
 		gw.interior.corriente = true
 		gw.interior.aplicar_estado()
 
+func _usa_v(id: String, desde: Vector3) -> bool:
+	await _corre(1.0)
+	await pon(desde)
+	for i in 14:
+		var q: Array = pa.lugares.puntos().filter(func(o): return o["id"] == id)
+		if q.is_empty():
+			return false
+		q.sort_custom(func(a, b): return (a["p"] as Vector3).distance_to(desde) < (b["p"] as Vector3).distance_to(desde))
+		mira(q[0]["p"])
+		await get_tree().process_frame
+	var o: Dictionary = pa.buscar(pl.camera)
+	if String(o.get("id", "")) != id:
+		print("RE en vez de %s sale %s · Evan en %s" % [id, o.get("id", o.get("txt", o.get("k", ""))), pl.global_position])
+		return false
+	pa.usar(o)
+	for i in 8:
+		await get_tree().process_frame
+	return true
+
 func _n_vecinos() -> void:
-	pass
+	gw.damian.visible = false
+	gw.damian.set_meta("no_ve", true)
+	var v: GwVecinos = pa.lugares.vecinos
+	var en := func(x: float, z: float) -> Vector3: return v._en(x, GwVecinos.S + 0.02, z)
+	var solo := OS.get_environment("NU_FOTO")
+	if dir != "":
+		var fs := {"fuera": [Vector3(-26.0, 0, 13.5), GwVecinos.SITIO + Vector3(0, 1.6, 0)], "buzon": [Vector3(-19.3, 0, 8.5), GwVecinos.BUZON + Vector3(0, 0.9, 0)], "porche": [v._en(-1.2, 0.02, 8.0), v._en(-0.6, 1.6, 2.7)], "lado": [v._en(9.5, 0.02, 4.5), v._en(2.0, 1.5, 0)],
+			"cocina_a": [en.call(0.4, 1.0) if false else en.call(-0.6, 2.3), v._en(-2.8, 0.9, -1.6)], "cocina_b": [en.call(-3.4, -2.1), v._en(0.0, 1.0, 1.4)], "tranca": [en.call(-0.6, 0.7), v._en(1.0, 1.1, 0.8)],
+			"dorm_a": [en.call(1.45, 1.1), v._en(3.3, 0.7, -2.0)], "dorm_b": [en.call(3.3, -0.3), v._en(1.6, 0.7, 1.9)], "dorm_c": [en.call(2.4, -0.9), v._en(1.0, 1.1, 0.9)]}
+		for k in fs:
+			if solo != "" and not k in solo.split(","):
+				continue
+			if k.begins_with("dorm"):
+				v._quita_tranca(false)
+			for i in 40:
+				pl.global_position = fs[k][0]
+				pl.velocity = Vector3.ZERO
+				mira(fs[k][1])
+				await get_tree().process_frame
+			await foto(k)
+		return
+	await pon(Vector3(-20.0, 0.1, 8.4))
+	dice(await _usa_v("vec_buzon", Vector3(-19.4, 0.1, 8.6)), "el buzón")
+	dice(await anda([Vector3(-20.6, 0, 11.0), Vector3(-26.0, 0, 13.8), Vector3(-32.0, 0, 19.2), v._en(-1.1, 0, 6.6), v._en(-1.08, 0, 3.6)]), "el camino hasta el porche (%s)" % pl.global_position)
+	dice(await _usa_v("puerta", v._en(-1.08, GwVecinos.S, 3.6)), "abre la puerta")
+	await _corre(1.4)
+	dice(await anda([v._en(-1.05, 0, 1.9), en.call(-0.55, 0.2)]), "entra andando (%s)" % gw.lbl_sala.text)
+	await _corre(0.6)
+	dice(gw.lbl_sala.text == GwVecinos.N, "la sala se llama «%s»" % gw.lbl_sala.text)
+	var sal := pa.salud
+	pa.salud = 50.0
+	dice(await _usa_v("vec_lata", en.call(-1.9, -1.5)) and pa.salud > 80.0, "come las conservas (%.0f)" % pa.salud)
+	dice(await _usa_v("vec_mora1", en.call(-2.2, -0.2)), "lee el cuaderno")
+	gw.historia.cerrar_nota()
+	await _corre(0.6)
+	dice(await _usa_v("vec_mora2", en.call(-2.6, -1.4)), "lee el segundo")
+	gw.historia.cerrar_nota()
+	await _corre(0.6)
+	dice(await _usa_v("vec_plano", en.call(-0.55, -1.1)) and "plano" in v.hechos, "el plano de las trampas")
+	for k in pa.inventos.llevo:
+		pa.inventos.llevo[k] = 0
+	dice(await _usa_v("vec_cosa_cerillas", en.call(-3.0, 0.1)) and int(pa.inventos.llevo["cerillas"]) > 0, "coge las cerillas")
+	dice(await _usa_v("vec_cosa_pilas", en.call(-0.35, 1.5)) and int(pa.inventos.llevo["pilas"]) > 0, "coge las pilas")
+	dice(await _usa_v("vec_cosa_aceite", en.call(-1.35, -1.4)) and int(pa.inventos.llevo["aceite"]) > 0, "coge el aceite")
+	dice(await _usa_v("vec_tranca", en.call(0.0, 0.8)), "quita la tranca")
+	await _corre(1.2)
+	dice(await _usa_v("puerta", en.call(0.05, 0.6)) , "abre el dormitorio")
+	await _corre(1.4)
+	dice(await anda([en.call(0.2, 0.6), en.call(1.9, 0.75)]), "pasa al dormitorio (%s)" % pl.global_position)
+	dice(await _usa_v("vec_mora3", en.call(2.35, -1.2)), "lee la carta")
+	gw.historia.cerrar_nota()
+	await _corre(3.2)
+	dice(not v._d_casa["abierta"] and v._mece_k > 0.5, "la puerta se cierra y la mecedora se mueve")
+	dice(await _usa_v("vec_mora4", en.call(2.8, 0.6)), "lee la última hoja")
+	gw.historia.cerrar_nota()
+	await _corre(0.6)
+	for q in [["clavos", 2.6, 1.6], ["tela", 2.2, 0.8], ["alcohol", 2.2, -0.9]]:
+		pa.inventos.llevo["clavos"] = 0
+		dice(await _usa_v("vec_cosa_" + q[0], en.call(q[1], q[2])) and int(pa.inventos.llevo[q[0]]) > 0, "coge %s" % q[0])
+	var e: Array = gw.historia.escondites.filter(func(x): return x["t"] == "Armario de los Mora")
+	await pon(en.call(1.75, -1.0))
+	gw.historia.esconderse(e[0])
+	await _corre(0.3)
+	gw.historia.salir()
+	await _corre(0.3)
+	dice(pl.is_on_floor(), "se esconde y sale del armario (%s)" % pl.global_position)
+	var est: Dictionary = pa.lugares.estado()["vecinos"]
+	v.hechos = []
+	v._d_dorm["echado"] = true
+	v.aplicar(JSON.parse_string(JSON.stringify(est)))
+	dice(not v._d_dorm["echado"] and "plano" in v.hechos and v.puntos().filter(func(o): return String(o["id"]).begins_with("vec_cosa")).is_empty(), "guardado y cargado")
+	pa.salud = sal

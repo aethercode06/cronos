@@ -37,6 +37,7 @@ var _t_algo := 0.0
 var _ojos: Node3D
 var _t_paso := 0.0
 var mundo: GwMundo
+var vecinos: GwVecinos
 var _t_gota := 3.0
 var _t := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -65,6 +66,10 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	partida.lugares = self
 	mundo.salas["Cobertizo"] = salas["Cobertizo"]
 	mundo.construir(juego)
+	vecinos = GwVecinos.new()
+	vecinos.name = "Vecinos"
+	add_child(vecinos)
+	vecinos.construir(juego, partida, mundo)
 	for s in salas:
 		(salas[s] as Node3D).visible = false
 
@@ -334,8 +339,9 @@ func puntos() -> Array:
 	var r := []
 	var pj: Vector3 = juego.player.global_position
 	for d in mundo.puertas:
-		if (d["p"] as Vector3).distance_to(pj) < 3.5:
+		if (d["p"] as Vector3).distance_to(pj) < 3.5 and not d.get("echado", false):
 			r.append({"k": "lugar", "id": "puerta", "d": d, "p": d["p"], "r": 2.2, "peso": 0.8, "txt": "CERRAR" if d["abierta"] else "ABRIR"})
+	r += vecinos.puntos()
 	return r
 
 func marcas(k: String) -> bool:
@@ -344,15 +350,19 @@ func marcas(k: String) -> bool:
 func usar(o: Dictionary) -> void:
 	if String(o["id"]) == "puerta":
 		mundo.abre_puerta(o["d"], not o["d"]["abierta"])
+	elif String(o["id"]).begins_with("vec_"):
+		vecinos.usar(o)
 
 func tick(delta: float) -> void:
 	_t += delta
 	mundo.tick(delta)
+	vecinos.tick(delta)
 
 func estado() -> Dictionary:
-	return {"puertas": mundo.puertas.filter(func(d): return d["abierta"]).map(func(d): return d["id"])}
+	return {"puertas": mundo.puertas.filter(func(d): return d["abierta"]).map(func(d): return d["id"]), "vecinos": vecinos.estado()}
 
 func aplicar(s: Dictionary) -> void:
+	vecinos.aplicar(s.get("vecinos", {}))
 	for d in mundo.puertas:
 		if d["id"] in s.get("puertas", []):
 			d["abierta"] = true

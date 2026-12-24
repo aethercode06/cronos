@@ -409,6 +409,29 @@ func mat(k: String) -> Material:
 			s.uv1_scale = Vector3.ONE * 9.0
 			s.roughness = 1.0
 			m = s
+		"tabla_fuera":
+			# la tabla solapada, pintada de blanco hace sesenta años
+			m = juego._desgaste("PaintedPlaster015", 1.5, Color(1, 1, 1), {"pintado": true, "color_pintura": Color(0.27, 0.28, 0.25), "color_fondo": Color(0.17, 0.15, 0.13),
+				"desconchado": 0.6, "desvaido": 0.4, "relieve": 1.2, "suciedad": 1.0, "humedad": 0.8, "chorreones": 1.0, "musgo": 0.5, "cavidad": 0.7})
+		"moldura_vieja":
+			m = juego._desgaste("PaintedPlaster015", 1.1, Color(1, 1, 1), {"pintado": true, "color_pintura": Color(0.34, 0.33, 0.28), "color_fondo": Color(0.22, 0.19, 0.16),
+				"desconchado": 0.45, "desvaido": 0.3, "relieve": 1.1, "suciedad": 1.0, "humedad": 0.5, "chorreones": 0.7, "musgo": 0.25, "cavidad": 0.7})
+		"puerta_pintada":
+			m = juego._desgaste("PaintedPlaster015", 0.9, Color(1, 1, 1), {"pintado": true, "color_pintura": Color(0.17, 0.25, 0.22), "color_fondo": Color(0.25, 0.2, 0.16),
+				"desconchado": 0.5, "desvaido": 0.35, "relieve": 1.1, "suciedad": 0.9, "humedad": 0.4, "chorreones": 0.6, "musgo": 0.1, "cavidad": 0.6})
+		"empapelado":
+			m = juego._desgaste("Wallpaper001C", 1.3, Color(0.52, 0.56, 0.42), {"saturacion": 0.55, "relieve": 1.1, "suciedad": 1.0, "humedad": 1.0, "chorreones": 0.8, "goteras": 0.9, "musgo": 0.12, "cavidad": 0.6})
+		"suelo_tablas":
+			m = juego._desgaste("Planks037A", 1.9, Color(0.5, 0.42, 0.35), {"saturacion": 0.5, "relieve": 1.2, "suciedad": 0.9, "humedad": 0.0, "chorreones": 0.0, "musgo": 0.05, "polvo": 0.5})
+		"cielo_raso":
+			m = juego._desgaste("Plaster007", 1.8, Color(0.56, 0.53, 0.46), {"saturacion": 0.5, "relieve": 1.1, "suciedad": 1.0, "humedad": 0.0, "chorreones": 0.0, "goteras": 1.0, "musgo": 0.0})
+		"letras":
+			var s := StandardMaterial3D.new()
+			s.albedo_color = Color(0.62, 0.6, 0.52)
+			s.roughness = 0.95
+			m = s
+		"entramado", "teja":
+			m = juego.material("madera")
 		"deposito":
 			var s := StandardMaterial3D.new()
 			s.albedo_color = Color(0.17, 0.045, 0.03)
@@ -712,6 +735,7 @@ func _cabana() -> void:
 	var jn := _pon("zarek/kit/jergon", en.call(-1.75, 0.42, -1.4), CABANA_R + PI / 2, 0.0, s)
 	if jn:
 		jn.scale = Vector3(0.84, 1.0, 0.9)
+		GwVecinos.tela_vieja(jn, Color(0.28, 0.24, 0.18))
 	juego.partida.lugares._apagar(_pon("zarek/muebles/wooden_table_02", en.call(0.6, 0.02, -1.85), CABANA_R, 0.78, s, true), Color(0.26, 0.24, 0.23))
 	_pon("greywood/hogar/panel_herramientas", en.call(0.7, 1.35, -2.18), CABANA_R, 0.0, s)
 	_pon("zarek/objetos/s_estufa" if ResourceLoader.exists("res://zarek/objetos/s_estufa.glb") else "zarek/muebles/wooden_barrels_01", en.call(2.2, 0.02, -1.6), CABANA_R - PI / 2, 0.95, s, true)
@@ -721,7 +745,7 @@ func _cabana() -> void:
 	_pon("zarek/objetos/s_cepo", en.call(1.9, 0.04, 1.5), 0.6, 0.0, s)
 	_pon("zarek/objetos/s_cepo", en.call(2.3, 0.04, 1.1), 1.9, 0.0, s)
 	_pon("greywood/hogar/ropa1", en.call(-1.0, 0.03, 0.7), 1.0, 0.0, s)
-	_pon("zarek/kit/manta", en.call(-1.75, 0.5, -1.4), CABANA_R + PI / 2, 0.0, s)
+	GwVecinos.tela_vieja(_pon("zarek/kit/manta", en.call(-1.75, 0.5, -1.4), CABANA_R + PI / 2, 0.0, s), Color(0.17, 0.15, 0.16))
 	var f := _pon("zarek/muebles/wooden_lantern_01", en.call(1.15, 0.8, -1.75), 0.4, 0.3, s)
 	if f:
 		juego.partida.lugares._apagar(f, Color(0.4, 0.34, 0.28))
@@ -801,6 +825,8 @@ func tick(delta: float) -> void:
 				ver = p.y < -4.0 and p.x < -2.0 and p.z > -32.0 or Vector2(p.x - POZO.x, p.z - POZO.z).length() < 3.0
 			"Cueva":
 				ver = p.z < -40.0 and p.x > -8.0 and p.x < 24.0 and (p.y < -0.5 or p.distance_to(BOCA) < 14.0)
+			GwVecinos.N:
+				ver = p.distance_to(GwVecinos.SITIO) < 20.0
 			"Cabaña del bosque":
 				ver = p.distance_to(CABANA) < 16.0
 			"Cobertizo":

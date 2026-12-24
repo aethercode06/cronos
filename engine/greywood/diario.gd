@@ -566,7 +566,7 @@ func _process(delta: float) -> void:
 
 ## El bosque se va dibujando con lo que se anda: la línea de tus pasos y lo que has visto de cerca.
 const FUERA := [["la casa", Vector2(0, 0)], ["cobertizo", Vector2(27, -8)], ["puesto de caza", Vector2(23, -45)], ["árbol caído", Vector2(45.6, -40)], ["cabaña", Vector2(66, -47)], ["pozo", Vector2(-39, -25)],
-	["coches viejos", Vector2(32, 21)], ["nuestro coche", Vector2(5.5, 53.5)], ["campamento", Vector2(40, 34)], ["piedras", Vector2(-4, -78)]]
+	["coches viejos", Vector2(32, 21)], ["nuestro coche", Vector2(5.5, 53.5)], ["campamento", Vector2(40, 34)], ["piedras", Vector2(-4, -78)], ["los vecinos", Vector2(-40, 26)]]
 var pasos_fuera: Array = []     # Vector2, cada 3 m
 var visto_fuera := {}
 func _anda_fuera() -> void:
@@ -610,6 +610,12 @@ func _dibujar_fuera() -> void:
 		var c := o + (f[1] as Vector2) * e
 		_mapa.draw_circle(c, 4.0, TINTA)
 		_mapa.draw_string(fuente, c + Vector2(8, 5), String(f[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, TINTA)
+	# las trampas que apuntó Elías Mora
+	if partida.lugares.vecinos and "plano" in partida.lugares.vecinos.hechos:
+		for t in partida.relato.caza.trampas:
+			var q := o + Vector2((t["p"] as Vector3).x, (t["p"] as Vector3).z) * e
+			for s in [-1, 1]:
+				_mapa.draw_line(q + Vector2(-4, -4 * s), q + Vector2(4, 4 * s), Color(ROJO, 0.8), 2.0, true)
 	if _marca_lv() == "ext":
 		var m: Vector2 = partida.relato.meta_fuera()
 		if m != Vector2.INF:
