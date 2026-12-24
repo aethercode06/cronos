@@ -1,0 +1,25 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE FALLO  63.1 llega al comedor en 60 s
+RE FALLO  77.7 se para al lado (8.1 m)
+RE FALLO  89.6 se agacha
+RE bien   92.6 la campanilla se lo lleva (INVESTIGA)
+RE FALLO 152.8 sube
+RE bien  153.3 empieza
+RE bien  164.4 se va arriba ((2.3, 4.4, -4.2), PATRULLA)
+RE bien  166.8 y sigue con lo suyo
+RELATO MAL 4
+T1 cam (-0.472394, 1.991136, 7.18677) mira (-0.406009, 0.030314, -0.913366) en cuadro true choca  
+T1 en la escalera (-3.0, 0.9, 1.6) se le ve: true
+RE bien  164.4 se va arriba ((2.3, 4.4, -4.2), PATRULLA)
+RE bien  166.8 y sigue con lo suyo
+RELATO MAL 4
