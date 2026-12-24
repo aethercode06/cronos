@@ -1,0 +1,30 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    1.8 cortar: segundo 0.40 de «corta» en (9.3, 0.83, -4.22)
+RE bien    2.0 cortar: segundo 0.64 de «corta» en (9.3, 0.83, -4.22)
+RE bien    4.6 cortar: segundo 3.20 de «corta» en (9.3, 0.83, -4.22)
+RE bien    5.6 cortar: acaba y se aparta ((9.3, 0.83, -3.66), arma «hacha» posada false, carga )
+RE bien    6.2 cortar: el arma vuelve a la mano
+RE bien    9.6 olla: segundo 0.55 de «llena» en (6.92, 0.83, -7.78)
+RE bien   11.2 olla: segundo 2.20 de «llena» en (6.92, 0.83, -7.78)
+RE bien   13.9 olla: acaba y se aparta ((7.66, 0.83, -7.7), arma «hacha» posada false, carga plato_guiso)
+RE bien   14.5 olla: el arma vuelve a la mano
+RE bien   17.5 friega: segundo 1.00 de «friega» en (7.43, 0.83, -2.24)
+RE bien   20.4 friega: segundo 3.90 de «friega» en (7.43, 0.83, -2.24)
+RE bien   22.6 friega: acaba y se aparta ((7.49, 0.83, -2.58), arma «hacha» posada false, carga )
+RE bien   23.2 friega: el arma vuelve a la mano
+RELATO OK
+RE bien   17.5 friega: segundo 1.00 de «friega» en (7.43, 0.83, -2.24)
+RE bien   20.4 friega: segundo 3.90 de «friega» en (7.43, 0.83, -2.24)
+RE bien   22.6 friega: acaba y se aparta ((7.49, 0.83, -2.58), arma «hacha» posada false, carga )
+RE bien   23.2 friega: el arma vuelve a la mano
+RELATO OK
