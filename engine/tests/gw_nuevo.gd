@@ -219,7 +219,7 @@ func _n_vecinos() -> void:
 	if dir != "":
 		var fs := {"fuera": [Vector3(-26.0, 0, 13.5), GwVecinos.SITIO + Vector3(0, 1.6, 0)], "buzon": [Vector3(-19.3, 0, 8.5), GwVecinos.BUZON + Vector3(0, 0.9, 0)], "porche": [v._en(-1.2, 0.02, 8.0), v._en(-0.6, 1.6, 2.7)], "lado": [v._en(9.5, 0.02, 4.5), v._en(2.0, 1.5, 0)],
 			"cocina_a": [en.call(0.4, 1.0) if false else en.call(-0.6, 2.3), v._en(-2.8, 0.9, -1.6)], "cocina_b": [en.call(-3.4, -2.1), v._en(0.0, 1.0, 1.4)], "tranca": [en.call(-0.6, 0.7), v._en(1.0, 1.1, 0.8)],
-			"dorm_a": [en.call(1.45, 1.1), v._en(3.3, 0.7, -2.0)], "dorm_b": [en.call(3.3, -0.3), v._en(1.6, 0.7, 1.9)], "dorm_c": [en.call(2.4, -0.9), v._en(1.0, 1.1, 0.9)]}
+			"dorm_a": [en.call(1.45, 1.1), v._en(3.3, 0.7, -2.0)], "dorm_b": [en.call(3.3, -0.3), v._en(1.6, 0.7, 1.9)], "carta": [en.call(2.4, -1.45), v._en(2.4, 0.78, -2.3)], "hoja": [en.call(2.9, 0.2), v._en(3.45, 0.2, 0.75)], "mesa": [en.call(-2.2, -0.1), v._en(-2.2, 0.9, 1.0)], "dorm_c": [en.call(2.4, -0.9), v._en(1.0, 1.1, 0.9)]}
 		for k in fs:
 			if solo != "" and not k in solo.split(","):
 				continue
