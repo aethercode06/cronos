@@ -1,0 +1,1 @@
+guion gw_sitios RE_HASTA=1 SI_CUERDA=1 GW_SIN=bosque,veg SI_PUNTOS=pozo,-37.3,0.05,-22.9,-39,1.2,-25;arriba,-37.6,0.05,-23.6,-39,1.85,-25;fondo,-39.6,-8.55,-25,-36,-7.4,-25.4;mesa,-55,0,0,-55,1,1 · ejecución 9 · e03bc6dbf865bd99ef67b202aada1aeecfae7ae4 · Thu Dec 24 04:53:49 UTC 2026
