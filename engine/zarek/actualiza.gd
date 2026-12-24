@@ -64,7 +64,7 @@ func _pide(url: String, cab: PackedStringArray = [], seg := 15.0) -> Array:
 func _mira() -> void:
 	var base := str(ProjectSettings.get_setting("application/config/version", ""))
 	var u := OS.get_environment("ZAREK_ACTUALIZA")
-	var r := await _pide((u if u != "" else URL_INFO) + "?t=%d" % Time.get_unix_time_from_system())
+	var r := await _pide((u if u != "" else (URL_INFO.replace("zarek-parche", "greywood-parche") if OS.has_feature("greywood") else URL_INFO)) + "?t=%d" % Time.get_unix_time_from_system())
 	if int(r[0]) != HTTPRequest.RESULT_SUCCESS or int(r[1]) != 200:
 		return
 	var j = JSON.parse_string((r[3] as PackedByteArray).get_string_from_utf8())

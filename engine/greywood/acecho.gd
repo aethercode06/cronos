@@ -140,15 +140,15 @@ func tick(delta: float) -> void:
 		if pl.running and pl.global_position.distance_to(dm.global_position) < 5.0:
 			dm._t_fuera = minf(dm._t_fuera, 0.5)
 
-## Las pastillas: se sienta, se le va la cabeza y cae redondo.
+## Las pastillas: se sienta en el suelo y se le va la cabeza.
 func dormir(t: float) -> void:
 	var dm: GwDamian = juego.damian
 	dm.inmune = 0.0
-	if not dm.herir("caido", t, 0.0):
+	if not dm.herir("sueno", t, 0.0):
 		return
 	dormido = true
 	_t_ronca = 2.0
-	partida.inventos._cayo_sin("En la cocina, un plato roto y un peso que cae. Luego, ronquidos.")
+	partida.inventos._cayo_sin("En la cocina, un plato que se rompe. Luego, ronquidos.")
 	partida.inventos._bolsillo_libre = 1.0
 
 func _espiar(delta: float, dm: GwDamian) -> void:

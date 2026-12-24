@@ -1241,6 +1241,7 @@ func _process(delta: float) -> void:
 		juego.flash.visible = false
 	var puede := vendas > 0 and (salud < 92.0 or sangrando) and _curando < 0.0 and not preso
 	juego.touch.set_visible_button("curar", puede)
+	juego.touch.set_visible_button("linterna", not sin_linterna)
 	juego.touch.set_label("curar", "VENDAR %d" % vendas)
 	juego.touch.set_visible_button("flash", camara.tengo() and _t_flash <= 0.0 and not preso and bombillas > 0)
 	juego.touch.set_label("flash", "DISPARAR" if camara.abierta else "FLASH %d" % bombillas)

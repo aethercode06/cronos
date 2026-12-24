@@ -13,6 +13,8 @@ Los parches son acumulativos (cada uno lleva todo lo cambiado desde el APK). Lo 
 import json, os, re, subprocess, sys, tempfile, urllib.request
 
 REPO = "aethercode06/cronos"
+GW = "--greywood" in sys.argv      # para la aplicación de GREYWOOD (release greywood); sin eso, la de Zarek
+APP = "greywood" if GW else "zarek"
 RAIZ = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
 ENG = os.path.join(RAIZ, "engine")
 NO_VAN = ("tests/", "tools/", "chronos/", "demo/", "assets/chronos/", "keys/", "branding/", ".godot/", "plantillas/",
@@ -20,7 +22,7 @@ NO_VAN = ("tests/", "tools/", "chronos/", "demo/", "assets/chronos/", "keys/", "
           # (los brazos con manos no se usan desde que el juego va sin manos: el arranque del APK corta las
           # descargas a los 120 s, así que el parche tiene que ser pequeño)
           "zarek/objetos/agarres_ref/", "zarek/modelos/brazos_", "zarek/modelos/sofia_brazos", "zarek/modelos/agarres_ref")
-NECESITAN_APK = ("project.godot", "export_presets.cfg", "zarek/arranque.gd", "zarek/arranque.tscn")
+NECESITAN_APK = ("project.godot", "export_presets.cfg", f"{APP}/arranque.gd", f"{APP}/arranque.tscn")
 
 
 def sh(*a, **k):
@@ -40,7 +42,7 @@ def gh_asset(tag, nombre):
 
 def main():
     solo_ver = "--solo-ver" in sys.argv
-    b = gh_asset("zarek", "base.json")
+    b = gh_asset(APP, "base.json")
     if not b:
         sys.exit("No encuentro base.json en la release «zarek»: hace falta un APK nuevo con el sistema de parches.")
     base = json.loads(b)
@@ -75,9 +77,9 @@ def main():
     # el 135 guarda en user://parche_info.json la versión del último parche y, al cambiar de APK, no la pone a cero:
     # quien pasó del 134 (actualización 18) al 135 nunca recibía las actualizaciones 1, 2… del 135 (2 > 18 es falso).
     # Por eso se numera seguido desde el 19 (VERSION_MIN) y nunca se vuelve a empezar.
-    VERSION_MIN = 19
+    VERSION_MIN = 1 if GW else 19
     v = VERSION_MIN
-    pj = gh_asset("zarek-parche", "parche.json")
+    pj = gh_asset(APP + "-parche", "parche.json")
     if pj:
         viejo = json.loads(pj)
         v = max(int(viejo.get("version", 0)) + 1, VERSION_MIN)
@@ -110,7 +112,7 @@ def main():
         open(ep, "w").write(original)
     tam = os.path.getsize(salida)
     print(f"Parche {v}: {tam / 1e6:.1f} MB")
-    url = f"https://github.com/{REPO}/releases/download/zarek-parche/parche_{v}.pck"
+    url = f"https://github.com/{REPO}/releases/download/{APP}-parche/parche_{v}.pck"
     info = {"base": str(base["base"]), "version": v, "url": url, "tam": tam, "commit": sh("git", "rev-parse", "HEAD", cwd=RAIZ).strip()}
     pj_path = os.path.join(RAIZ, "build", "parche.json")
     json.dump(info, open(pj_path, "w"))
@@ -128,13 +130,13 @@ def main():
                 open(os.path.join(tmp, "partes", f"{k2:03d}"), "wb").write(trozo)
                 k2 += 1
         json.dump(info, open(os.path.join(tmp, "parche.json"), "w"))
-        flujo = os.path.join(RAIZ, ".github", "workflows", "zarek_parche.yml")
-        open(os.path.join(tmp, ".github", "workflows", "zarek_parche.yml"), "w").write(open(flujo).read())
+        flujo = os.path.join(RAIZ, ".github", "workflows", APP + "_parche.yml")
+        open(os.path.join(tmp, ".github", "workflows", APP + "_parche.yml"), "w").write(open(flujo).read())
         url_remoto = sh("git", "remote", "get-url", "origin", cwd=RAIZ).strip()
-        for c in (["git", "init", "-q"], ["git", "checkout", "-q", "-b", "zarek-parche-datos"],
+        for c in (["git", "init", "-q"], ["git", "checkout", "-q", "-b", APP + "-parche-datos"],
                   ["git", "-c", "user.name=aether", "-c", "user.email=aether@local", "add", "-A"],
                   ["git", "-c", "user.name=aether", "-c", "user.email=aether@local", "commit", "-qm", f"Actualización {v} para el APK {base['base']}"],
-                  ["git", "push", "-qf", url_remoto, "zarek-parche-datos"]):
+                  ["git", "push", "-qf", url_remoto, APP + "-parche-datos"]):
             subprocess.run(c, cwd=tmp, check=True)
     print(f"Subido: parche {v} para el APK {base['base']}. En ~1 min GitHub lo publica; luego basta con cerrar y abrir el juego.")
 

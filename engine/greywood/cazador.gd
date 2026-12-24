@@ -1190,6 +1190,11 @@ func herir(modo: String, t: float, dano: float) -> bool:
 		"cepo", "chispa":
 			_cur = modo
 			model.otra_vez(modo, 0.15)
+		"sueno":             # las pastillas: se deja caer sentado y se le va la cabeza
+			_cur = "dormido"
+			model.otra_vez("dormido", 1.1)
+			ZarekSonido.en(self, "impacto_mueble", global_position + Vector3(0, 0.2, 0), -4.0, 20.0, 0.7)
+			return true
 		_:
 			_cur = "dolor"
 			model.otra_vez("dolor", 0.12, clampf(model.dura("dolor") / maxf(0.1, t), 0.7, 1.6))
@@ -1197,7 +1202,7 @@ func herir(modo: String, t: float, dano: float) -> bool:
 	return true
 
 func tumbado() -> bool:
-	return estado == S.FUERA and _cur == "tumbado"
+	return estado == S.FUERA and _cur in ["tumbado", "dormido"]
 
 func _levantarse() -> void:
 	model.position = Vector3.ZERO
@@ -1212,6 +1217,13 @@ func _levantarse() -> void:
 		return
 	model.rotation.x = 0.0
 	inmune = maxf(inmune, 0.7)
+	if fuera_modo == "sueno":           # se despierta: se pone en pie sin saber dónde está
+		fuera_modo = "despierta"
+		_t_fuera = 1.4
+		_cur = "idle"
+		model.otra_vez("busca", 1.2)
+		ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.0, 0), 0.0, 22.0, 0.85)
+		return
 	if heridas >= 3.0 + retiradas and prisa <= 1.0:
 		_retirarse()
 		return

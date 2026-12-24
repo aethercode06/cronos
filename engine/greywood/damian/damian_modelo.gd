@@ -4,7 +4,7 @@ extends Node3D
 ## Se hace con tools/damian_gw (hacer.sh). Mira a +Z.
 
 const RUTA := "res://greywood/damian/"
-const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "sirve", "afila", "abrazado"]
+const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "dormido", "sirve", "afila", "abrazado"]
 ## Metros por segundo al natural de las que avanzan (los imprime animar.py)
 const PASO := {"anda": 0.98, "corre": 3.23, "cojo": 0.417, "sierra_anda": 0.98, "sierra_corre": 3.23}
 ## Escaleras: metros por segundo en horizontal y en vertical (peldaños de 28 × 18 cm) y, al empezar el ciclo, dónde está el canto del peldaño
