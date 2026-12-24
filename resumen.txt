@@ -1,0 +1,5 @@
+   at: load (scene/resources/resource_format_text.cpp:1442)
+ERROR: Failed loading resource: res://gw_dia.tscn.
+   at: _load (core/io/resource_loader.cpp:317)
+ERROR: Failed loading scene: res://gw_dia.tscn.
+   at: start (main/main.cpp:4767)
