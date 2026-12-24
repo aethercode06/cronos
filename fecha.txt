@@ -1,0 +1,1 @@
+manos g_tablas,g_borne,g_llenar,g_arranque · ejecución 6 · 184dbd35253366e427003ebe6ca0628a23ffe881 · Thu Dec 24 03:27:10 UTC 2026
