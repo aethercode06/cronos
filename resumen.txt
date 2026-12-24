@@ -1,0 +1,382 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1301 superficies con 322 materiales
+GREYWOOD interior: 1048 piezas · 482 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 55 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    6.5 empieza dentro del armario
+RE bien   14.9 Damian se para delante (a 2.4 m)
+RE bien   14.9 y se le ve por la rendija
+RE bien   32.3 se va arrastrando el bulto
+RE bien   32.3 tiene el papel en la mano
+RE bien   32.3 se lee
+RE bien   32.9 sale del armario
+RE bien   33.1 llega al comedor
+RE bien   60.3 abre la mochila
+RE bien   60.3 tiene linterna y radio
+RE FALLO 119.0 come de la olla y se cura (100)
+RE bien  131.0 prueba el teléfono
+RE bien  134.4 mira la cadena
+RE bien  134.4 empieza la parte de Tomás
+RE bien  134.4 el taller está cerrado con llave
+RE bien  176.4 Damian va a la cocina a cortar
+RE bien  177.5 se ofrece quitarle algo del cinto (QUITARLE ALGO DEL CINTO)
+RE bien  178.5 le quita la llave
+PE   le persigue 178 s, paso 7, a 1.1 m, Cocina · primera planta
+PE   daño 100 → 82 · 179 s · paso 7 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (10.4, 0.8, -7.8) · cepo false
+RE FALLO 179.7 abre el taller
+PE   le persigue 181 s, paso 7, a 4.6 m, Taller de Damian · sótano
+RE FALLO 185.7 encuentra a Tomás
+PE   le persigue 186 s, paso 7, a 2.8 m, Taller de Damian · sótano
+PE   le persigue 190 s, paso 7, a 6.9 m, Taller de Damian · sótano
+PE   le persigue 219 s, paso 7, a 2.2 m, Taller de Damian · sótano
+PE   daño 76 → 58 · 220 s · paso 7 · Taller de Damian · sótano · Damian a 0.1 m (GOLPE) · en (7.3, -2.6, -1.1) · cepo false
+PE   le persigue 221 s, paso 7, a 6.9 m, Taller de Damian · sótano
+RE bien  307.0 coge la cizalla
+RE bien  354.7 se pone a cortar (1)
+RE bien  361.0 eslabón 1 en 6 s
+RE bien  366.4 se pone a cortar (2)
+RE bien  372.7 eslabón 2 en 6 s
+PE   le persigue 375 s, paso 8, a 7.7 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 380 s, paso 8, a 6.2 m, Salón · primera planta
+PE   le persigue 383 s, paso 8, a 9.4 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 414 s, paso 8, a 1.6 m, Porche · primera planta
+PE   le persigue 414 s, paso 8, a 2.8 m, Porche · primera planta
+PE   le persigue 414 s, paso 8, a 3.0 m, Porche · primera planta
+PE   daño 31 → 13 · 416 s · paso 8 · Porche · primera planta · Damian a 0.9 m (GOLPE) · en (13.9, 0.8, 3.5) · cepo false
+PE   le persigue 418 s, paso 8, a 6.0 m, Antecocina · primera planta
+PE   ¡COGIDO! 443 s, paso 8, Comedor · primera planta
+PE   daño 13 → 0 · 443 s · paso 8 · Comedor · primera planta · Damian a 0.0 m (GOLPE) · en (8.3, 0.8, 6.9) · cepo false
+RE bien  467.6 se pone a cortar (3)
+RE bien  473.0 eslabón 3 en 5 s
+RE bien  476.1 el perno se parte
+PE   le persigue 523 s, paso 9, a 5.2 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 529 s, paso 9, a 8.5 m, Pasillo de la segunda planta · segunda planta
+PE   le persigue 572 s, paso 9, a 3.2 m, Habitación de los padres · segunda planta
+PE   le persigue 575 s, paso 9, a 3.0 m, Vestidor · segunda planta
+PE   daño 59 → 43 · 575 s · paso 9 · Vestidor · segunda planta · Damian a 1.0 m (GOLPE) · en (-6.2, 4.4, 1.6) · cepo false
+PE   le persigue 577 s, paso 9, a 2.9 m, Habitación de los padres · segunda planta
+PE   daño 42 → 27 · 578 s · paso 9 · Habitación de los padres · segunda planta · Damian a 1.4 m (GOLPE) · en (-4.4, 4.4, 5.4) · cepo false
+PE   le persigue 580 s, paso 9, a 6.9 m, Pasillo de la segunda planta · segunda planta
+PE   le persigue 590 s, paso 9, a 3.0 m, Pasillo de la segunda planta · segunda planta
+PE   daño 25 → 9 · 590 s · paso 9 · Pasillo de la segunda planta · segunda planta · Damian a 0.7 m (GOLPE) · en (0.3, 4.4, -5.3) · cepo false
+PE   le persigue 592 s, paso 9, a 7.5 m, Pasillo de la segunda planta · segunda planta
+PE   le persigue 598 s, paso 9, a 3.4 m, Pasillo de la segunda planta · segunda planta
+PE   le persigue 601 s, paso 9, a 5.3 m, Habitación de los padres · segunda planta
+PE   ¡COGIDO! 603 s, paso 9, Habitación de los padres · segunda planta
+PE   daño 9 → 0 · 603 s · paso 9 · Habitación de los padres · segunda planta · Damian a 1.4 m (GOLPE) · en (-6.1, 4.4, 2.4) · cepo false
+RE bien  637.3 abre paso por la ventana del lavadero
+RE bien  641.0 sale al bosque
+RE bien  641.0 de pie en el suelo (y -0.00)
+RE bien  651.4 sigue las primeras cintas
+PE   daño 100 → 94 · 652 s · paso 10 · Fuera · el bosque de Greywood · Damian a 19.1 m (INVESTIGA) · en (5.0, 0.0, -26.3) · cepo true
+RE bien  652.6 pisa: cepo
+RE bien  655.2 se suelta: cepo
+RE bien  656.9 pisa: lazo
+RE bien  660.0 se suelta: lazo
+PE   daño 100 → 85 · 662 s · paso 10 · Fuera · el bosque de Greywood · Damian a 55.8 m (INVESTIGA) · en (54.3, -2.3, -38.4) · cepo false
+RE bien  661.7 pisa: hoyo
+RE bien  661.7 cae al hoyo (y -2.31)
+RE bien  667.8 sale trepando (y 0.00)
+RE bien  669.9 pisa: campanas
+PE   daño 100 → 81 · 672 s · paso 10 · Fuera · el bosque de Greywood · Damian a 58.1 m (INVESTIGA) · en (60.5, 0.0, -29.6) · cepo false
+RE bien  673.1 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  676.9 pisa: red
+RE bien  685.1 se suelta: red
+PE   daño 99 → 93 · 685 s · paso 10 · Fuera · el bosque de Greywood · Damian a 54.9 m (ESCALERA) · en (57.5, 0.0, -49.7) · cepo false
+RE bien  688.1 sube al puesto de caza
+RE bien  695.4 está arriba (y 5.20)
+RE bien  703.5 baja
+RE bien  710.4 cruza el barranco por el árbol
+RE bien  731.6 si cae, sale andando por el sur
+RE bien  735.2 entra en la cabaña
+RE bien  737.5 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz false fase 10
+RE FALLO 745.9 encuentra a Nora
+RE FALLO 749.0 coge la mochila y la hoja
+RE FALLO 749.0 tiene hoja nueva y más sitio
+RE FALLO 779.0 clava la ventana
+RE FALLO 869.0 Damian sale al bosque por su túnel (-1 · (8.7, -2.6, -7.6))
+RE FALLO 929.0 y anda entre los árboles ((9.900001, 0.8, -6.8))
+RE FALLO 943.4 la ventana está clavada
+RE FALLO 966.8 ata la cuerda al pozo
+RE FALLO 966.8 atada
+RE FALLO 968.8 baja por el pozo
+RE FALLO 968.8 está abajo (y 0.00)
+RE bien  970.9 entra en la galería
+RE bien  996.6 llega a las cámaras
+RE bien  1004.6 sube la escalera antigua (y 0.80)
+RE bien  1006.2 la estantería se abre desde dentro
+RE   choca a 0.15 con Choques en (-0.81, 0.8, -9.22)
+RE   choca a 0.50 con @AnimatableBody3D@5598 en (-0.78, 1.1, -9.139999)
+RE   choca a 1.00 con @AnimatableBody3D@5598 en (-0.78, 1.6, -9.139999)
+RE   choca a 1.50 con @AnimatableBody3D@5598 en (-0.78, 2.1, -9.139999)
+RE   ATASCO en (-0.88, 0.8, -9.45) yendo a (-0.5, 0.0, -8.2)
+RE FALLO 1009.1 está dentro de la casa
+PE   se queda en el paso 10; sigue desde el 14
+PE   le persigue 1022 s, paso 14, a 7.0 m, Vestíbulo y escalera principal · primera planta
+RE bien  1090.2 salta el flash y sube
+RE FALLO 1090.2 Damian estaba en la torre (0 (9.900001, 0.8, -6.8))
+RE bien  1090.2 y baja andando (0 · (9.900001, 0.8, -6.8))
+RE bien  1131.8 la torre está cerrada: a por la caja
+RE FALLO 1209.4 fuerza la puerta del despacho
+RE bien  1212.1 abre la caja
+RE bien  1212.1 pide la fecha de la cuna
+RE bien  1212.1 la puerta de la madre ya no está atrancada
+RE bien  1246.8 lee la cuna
+RE bien  1246.8 14 · 7 · 24
+PE   le persigue 1254 s, paso 18, a 2.7 m, Habitación de los padres · segunda planta
+PE   ELLA lo mata 1255 s, paso 18, Habitación de los padres · segunda planta
+PE   daño 100 → 84 · 1256 s · paso 18 · Habitación de los padres · segunda planta · Damian a 1.4 m (GOLPE) · en (-7.0, 4.4, 4.1) · cepo false
+PE   le persigue 1257 s, paso 18, a 2.0 m, Habitación de los padres · segunda planta
+PE   le persigue 1312 s, paso 18, a 10.2 m, Guardarropa · primera planta
+PE   le persigue 1319 s, paso 18, a 4.1 m, Guardarropa · primera planta
+PE   le persigue 1321 s, paso 18, a 4.7 m, Vestíbulo y escalera principal · primera planta
+RE bien  1385.9 vuelve a la caja
+RE bien  1387.2 la caja se abre
+RE bien  1399.5 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  1405.2 encuentra a Abel
+RE bien  1407.5 coge la cámara
+RE bien  1407.5 tiene la cámara; falta la luz
+RE bien  1408.0 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 1408 }])
+RE bien  1471.1 
+PE   le persigue 1507 s, paso 20, a 2.5 m, Pasillo trasero · primera planta
+PE   daño 53 → 37 · 1508 s · paso 20 · Pasillo trasero · primera planta · Damian a 1.4 m (GOLPE) · en (2.6, 0.8, -6.9) · cepo false
+PE   le persigue 1510 s, paso 20, a 4.2 m, Despensa · primera planta
+PE   daño 37 → 21 · 1511 s · paso 20 · Despensa · primera planta · Damian a 1.4 m (GOLPE) · en (5.6, 0.8, -7.1) · cepo false
+PE   le persigue 1513 s, paso 20, a 9.3 m, Cocina · primera planta
+PE   le persigue 1530 s, paso 20, a 1.6 m, Porche · primera planta
+PE   daño 18 → 3 · 1532 s · paso 20 · Porche · primera planta · Damian a 0.6 m (GOLPE) · en (13.9, 0.8, 3.6) · cepo false
+PE   le persigue 1534 s, paso 20, a 6.0 m, Antecocina · primera planta
+PE   ¡COGIDO! 1550 s, paso 20, Comedor · primera planta
+RE bien  1602.9 ve a Damian echar carne en la olla
+RE bien  1606.5 coge el fusible de 10 ((12.74487, 1.854574, -2.870799))
+RE bien  1626.5 coge el fusible de 15 ((-9.58794, -2.55, -5.884367))
+RE bien  1638.7 abre el cuadro
+RE bien  1640.0 la torre tiene luz
+PE   le persigue 1674 s, paso 21, a 2.5 m, Almacén · sótano
+PE   daño 42 → 26 · 1676 s · paso 21 · Almacén · sótano · Damian a 1.0 m (GOLPE) · en (-6.0, -2.6, -4.3) · cepo false
+PE   le persigue 1677 s, paso 21, a 8.4 m, Instalaciones · sótano
+PE   daño 25 → 9 · 1681 s · paso 21 · Instalaciones · sótano · Damian a 1.4 m (GOLPE) · en (-10.5, -2.6, 8.3) · cepo false
+PE   le persigue 1683 s, paso 21, a 1.4 m, Instalaciones · sótano
+PE   ¡COGIDO! 1684 s, paso 21, Instalaciones · sótano
+PE   daño 9 → 0 · 1684 s · paso 21 · Instalaciones · sótano · Damian a 1.4 m (GOLPE) · en (-10.5, -2.6, 8.3) · cepo false
+PE   daño 47 → 32 · 1761 s · paso 21 · Comedor · primera planta · Damian a 0.0 m (GOLPE) · en (8.3, 0.8, 6.9) · cepo false
+PE   le persigue 1763 s, paso 21, a 5.1 m, Comedor · primera planta
+PE   daño 29 → 13 · 1784 s · paso 21 · Porche · primera planta · Damian a 0.1 m (GOLPE) · en (13.9, 0.8, 5.8) · cepo false
+PE   le persigue 1786 s, paso 21, a 7.2 m, Antecocina · primera planta
+RE en vez de revelado sale {  } · (-12.4, 8.649997, 8.4)
+RE FALLO 1803.0 va al laboratorio
+RE FALLO 1834.0 las fotos, el apagón y la radio
+RE FALLO 1834.0 la madre anda suelta, sin luz en la casa
+RE bien  1834.0 su puerta está abierta
+PE   se queda en el paso 21; sigue desde el 22
+RE bien  1879.0 la puerta de hierro no abre
+RE bien  1879.0 sigue cerrada
+RE bien  1929.6 mira el generador
+RE bien  1929.6 falta la batería
+RE FALLO 2019.7 arranca las tablas
+RE bien  2019.7 tablas fuera
+RE FALLO 2021.7 sale por la ventana
+RE FALLO 2021.7 está fuera
+RE batería en (26.73591, 0.62, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  2025.5 saca la batería del coche
+RE bien  2030.6 afloja los bornes
+RE bien  2030.6 la lleva
+RE bien  2032.9 la pone
+RE bien  2032.9 falta gasolina
+RE bien  2107.4 echa la gasolina
+RE bien  2110.8 lleno
+RE bien  2213.1 tirón 1
+RE bien  2216.4 tirón 2
+RE bien  2219.8 tirón 3
+RE bien  2220.9 arranca: luz solo abajo
+RE bien  2220.9 Damian está sentado en la contención ((8.7, -2.6, 6.0) · { "i": -1, "que": "jugar", "t": 99931.8000000156, "golpe": 5.35000000000001, "m": (12.0, 7.4), "radio": true })
+PE   ELLA lo mata 2239 s, paso 27, Vestíbulo y escalera principal · primera planta
+RE bien  2290.1 la puerta de hierro abre
+RE bien  2295.8 ve que es él
+RE bien  2302.9 se levanta y corre
+PE   le persigue 2304 s, paso 28, a 5.2 m, Zona de contención · sótano
+PE   daño 100 → 84 · 2306 s · paso 28 · Zona de contención · sótano · Damian a 1.4 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 2308 s, paso 28, a 1.5 m, Zona de contención · sótano
+PE   daño 84 → 68 · 2308 s · paso 28 · Zona de contención · sótano · Damian a 1.4 m (GOLPE) · en (4.5, -2.6, 2.6) · cepo false
+PE   le persigue 2310 s, paso 28, a 1.4 m, Zona de contención · sótano
+PE   daño 68 → 52 · 2311 s · paso 28 · Zona de contención · sótano · Damian a 1.4 m (GOLPE) · en (4.5, -2.6, 2.6) · cepo false
+PE   le persigue 2312 s, paso 28, a 1.4 m, Zona de contención · sótano
+PE   daño 52 → 36 · 2313 s · paso 28 · Zona de contención · sótano · Damian a 1.4 m (GOLPE) · en (4.5, -2.6, 2.6) · cepo false
+PE   le persigue 2315 s, paso 28, a 1.4 m, Zona de contención · sótano
+PE   daño 35 → 20 · 2315 s · paso 28 · Zona de contención · sótano · Damian a 1.4 m (GOLPE) · en (4.5, -2.6, 2.6) · cepo false
+PE   le persigue 2317 s, paso 28, a 1.4 m, Zona de contención · sótano
+PE   daño 19 → 4 · 2318 s · paso 28 · Zona de contención · sótano · Damian a 1.4 m (GOLPE) · en (4.5, -2.6, 2.6) · cepo false
+PE   le persigue 2319 s, paso 28, a 1.4 m, Zona de contención · sótano
+PE   ¡COGIDO! 2320 s, paso 28, Zona de contención · sótano
+RE bien  2332.3 se ha ido (1)
+RE bien  2465.1 el zapato de Inés
+RE bien  2465.1 sube
+PE   le persigue 2492 s, paso 30, a 1.9 m, Salón · primera planta
+PE   daño 100 → 84 · 2493 s · paso 30 · Salón · primera planta · Damian a 1.1 m (GOLPE) · en (-5.0, 0.8, 3.8) · cepo false
+PE   le persigue 2495 s, paso 30, a 6.2 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 2514 s, paso 31, a 3.0 m, Despensa · primera planta
+PE   daño 82 → 66 · 2515 s · paso 31 · Despensa · primera planta · Damian a 0.2 m (GOLPE) · en (5.4, 0.8, -7.9) · cepo false
+PE   le persigue 2517 s, paso 31, a 8.7 m, Vestíbulo y escalera principal · primera planta
+PE   daño 63 → 48 · 2533 s · paso 31 · Guardarropa · primera planta · Damian a 0.4 m (GOLPE) · en (-5.5, 0.8, 1.4) · cepo false
+PE   le persigue 2535 s, paso 31, a 1.9 m, Guardarropa · primera planta
+PE   daño 47 → 31 · 2536 s · paso 31 · Guardarropa · primera planta · Damian a 0.4 m (GOLPE) · en (-5.5, 0.8, 1.4) · cepo false
+PE   le persigue 2537 s, paso 31, a 3.8 m, Vestíbulo y escalera principal · primera planta
+PE   daño 29 → 13 · 2554 s · paso 31 · Vestíbulo y escalera principal · primera planta · Damian a 0.4 m (GOLPE) · en (-1.5, 0.8, -3.4) · cepo false
+PE   le persigue 2556 s, paso 31, a 8.6 m, Despensa · primera planta
+PE   ¡COGIDO! 2557 s, paso 31, Vestíbulo y escalera principal · primera planta
+PE   daño 13 → 0 · 2557 s · paso 31 · Vestíbulo y escalera principal · primera planta · Damian a 1.0 m (GOLPE) · en (1.3, 0.8, -4.0) · cepo false
+RE bien  2603.4 hay luz en la despensa
+RE bien  2605.2 entra
+RE bien  2606.2 lo entiende
+RE bien  2632.5 a por el último eslabón
+RE FALLO 2635.9 la puerta se abre (3 s)
+PE   le persigue 2674 s, paso 9, a 4.3 m, Pasillo del sótano · sótano
+PE   daño 40 → 24 · 2698 s · paso 9 · Comedor · primera planta · Damian a 0.0 m (GOLPE) · en (8.3, 0.8, 6.9) · cepo false
+PE   le persigue 2700 s, paso 9, a 5.0 m, Comedor · primera planta
+PE   daño 22 → 6 · 2716 s · paso 9 · Porche · primera planta · Damian a 0.1 m (GOLPE) · en (13.9, 0.8, 5.9) · cepo false
+PE   le persigue 2718 s, paso 9, a 0.3 m, Porche · primera planta
+RE   choca a 0.15 con Choques en (-0.5, 0.8, 7.49)
+RE   ATASCO en (-0.5, 0.8, 7.0) yendo a (-0.5, 0.0, 9.6)
+RE FALLO 2718.3 se puede salir por delante
+RE FALLO 2739.9 coge el medio bidón
+RE bien  2759.7 baja a las cámaras (y -8.00)
+RE FALLO 2759.7 sigue la radio hacia abajo
+RE   ATASCO en (-0.5, -8.0, -29.63) yendo a (-0.5, 0.0, -31.6)
+RE FALLO 2762.8 cruza la losa
+RE FALLO 2770.8 encuentra a Inés
+RE FALLO 2773.0 le coge la mano
+RE bien  2773.0 no la suelta
+RE FALLO 2787.0 lo entiende todo
+RE FALLO 2789.6 la saca de la piedra
+RE FALLO 2789.6 está a salvo
+RE FALLO 2792.1 empapa 1
+RE FALLO 2797.4 empapa 2
+RE FALLO 2801.1 empapa 3
+RE FALLO 2801.1 todo listo
+RE FALLO 2808.3 la llama
+RE FALLO 2849.8 la clava con el flash ((2.0, 4.4, 2.2))
+RE FALLO 2849.8 ¡la cerilla! ({  })
+RE FALLO 2852.9 arde
+RE FALLO 2935.0 se apaga; falta la hoguera
+RE FALLO 2937.1 enciende la hoguera
+RE FALLO 2937.1 arde
+RE   choca a 0.15 con Choques en (0.0, -7.18, -49.1)
+RE   choca a 0.50 con Choques en (0.0, -6.83, -49.1)
+RE   choca a 1.00 con Choques en (0.0, -6.33, -49.1)
+RE   choca a 1.50 con Choques en (0.0, -5.83, -49.1)
+RE   ATASCO en (-0.07, -8.0, -48.78) yendo a (0.8, 0.0, -52.6)
+RE FALLO 2950.4 sale por la cueva ((-0.1, -8.0, -48.8))
+RE FALLO 2962.4 final: 
+RELATO MAL 46
+PERSONA salud 65 · capturas 2 · muertes por ella 2 · tiempo 49 min
+PE paso 01  t 32 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 32 · tele 0 · muertes 0 · hundido 0
+PE paso 03  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 1 · tele 0 · muertes 0 · hundido 0
+PE paso 04  t 27 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 19 · tele 0 · muertes 0 · hundido 0
+PE paso 05  t 74 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 51 · tele 0 · muertes 0 · hundido 0
+PE paso 06  t 44 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 1 · tele 0 · muertes 0 · hundido 0
+PE paso 07  t 128 · persecuciones 6 · capturas 0 · golpes 2 · escondites 3 · cerca 96 · tele 0 · muertes 0 · hundido 0
+PE paso 08  t 166 · persecuciones 7 · capturas 1 · golpes 2 · escondites 2 · cerca 137 · tele 0 · muertes 0 · hundido 0
+PE paso 09  t 494 · persecuciones 13 · capturas 1 · golpes 6 · escondites 5 · cerca 198 · tele 2 · muertes 0 · hundido 0
+PE paso 10  t 368 · persecuciones 0 · capturas 0 · golpes 4 · escondites 0 · cerca 13 · tele 0 · muertes 0 · hundido 0
+PE paso 14  t 14 · persecuciones 1 · capturas 0 · golpes 0 · escondites 0 · cerca 11 · tele 0 · muertes 0 · hundido 0
+PE paso 15  t 108 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 54 · tele 0 · muertes 0 · hundido 0
+PE paso 16  t 80 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 40 · tele 1 · muertes 0 · hundido 0
+PE paso 17  t 35 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 29 · tele 1 · muertes 0 · hundido 0
+PE paso 18  t 140 · persecuciones 5 · capturas 0 · golpes 1 · escondites 3 · cerca 134 · tele 1 · muertes 1 · hundido 0
+PE paso 19  t 20 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 20 · tele 1 · muertes 0 · hundido 0
+PE paso 20  t 233 · persecuciones 5 · capturas 1 · golpes 3 · escondites 2 · cerca 135 · tele 1 · muertes 0 · hundido 0
+PE paso 21  t 194 · persecuciones 5 · capturas 1 · golpes 5 · escondites 5 · cerca 149 · tele 1 · muertes 0 · hundido 0
+PE paso 22  t 44 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 27 · tele 0 · muertes 0 · hundido 0
+PE paso 23  t 52 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 18 · tele 0 · muertes 0 · hundido 0
+PE paso 24  t 103 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 17 · tele 2 · muertes 0 · hundido 0
+PE paso 25  t 78 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 23 · tele 0 · muertes 0 · hundido 0
+PE paso 26  t 110 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 29 · tele 0 · muertes 0 · hundido 0
+PE paso 27  t 82 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 42 · tele 0 · muertes 1 · hundido 0
+PE paso 28  t 27 · persecuciones 7 · capturas 1 · golpes 6 · escondites 0 · cerca 27 · tele 0 · muertes 0 · hundido 0
+PE paso 29  t 136 · persecuciones 0 · capturas 0 · golpes 0 · escondites 2 · cerca 114 · tele 0 · muertes 0 · hundido 0
+PE paso 30  t 47 · persecuciones 2 · capturas 0 · golpes 1 · escondites 1 · cerca 46 · tele 0 · muertes 0 · hundido 0
+PE paso 31  t 124 · persecuciones 5 · capturas 1 · golpes 5 · escondites 5 · cerca 112 · tele 0 · muertes 0 · hundido 0
+PE total  { "t": 2962.36666666665, "persecuciones": 56.0, "capturas": 6.0, "golpes": 35.0, "escondites": 30.0, "cerca": 1572.2666666667, "tele": 10.0, "muertes": 2.0, "hundido": 0.1 }
+ATR muestras { "Damian": 20824, "Madre": 20400, "Evan": 24726 }
+ATR 1110 veces · 10 cm · Evan|ojos|ChoquesInterior < Interior < Greywood · (6.55, -1.79, -1.90) · de pie
+ATR  113 veces · 38 cm · Madre|pie|Choques < Greywood < P · (4.74, 0.89, -1.30) · baja · e9
+ATR   72 veces · 41 cm · Damian|arma|ChoquesInterior < Interior < Greywood · (8.95, 1.09, 6.43) · agacha · e7
+ATR   36 veces · 40 cm · Damian|arma|Choques < Greywood < P · (-3.94, 4.79, 4.71) · anda · e2
+ATR   63 veces · 20 cm · Damian|codo|Puertas < Greywood < P · (-6.03, 5.48, 1.96) · anda · e1
+ATR   31 veces · 33 cm · Damian|pie|Choques < Greywood < P · (-5.16, 4.52, 2.02) · saca · e5
+ATR   22 veces · 43 cm · Damian|rodilla|Puertas < Greywood < P · (3.02, 1.28, -6.77) · anda · e1
+ATR   23 veces · 38 cm · Damian|arma|Puertas < Greywood < P · (6.04, 2.32, -6.46) · corre · e3
+ATR   13 veces · 56 cm · Damian|rodilla|Choques < Greywood < P · (-5.19, 4.95, 1.82) · saca · e5
+ATR   19 veces · 26 cm · Damian|mano|Puertas < Greywood < P · (-6.01, 5.39, 2.02) ·  · e5
+ATR   25 veces · 20 cm · Damian|codo|Choques < Greywood < P · (-4.72, 2.15, 1.93) ·  · e5
+ATR   41 veces · 10 cm · Evan|ojos|Choques < Greywood < P · (6.10, 2.43, -12.06) · de pie
+ATR    9 veces · 43 cm · Damian|pie|Puertas < Greywood < P · (6.05, 1.01, -6.90) · anda · e1
+ATR   12 veces · 27 cm · Damian|mano|Choques < Greywood < P · (-4.72, 5.89, 1.83) · saca · e5
+ATR    9 veces · 23 cm · Damian|cabeza|Choques < Greywood < P · (-5.47, 5.91, 1.90) · saca · e5
+ATR    9 veces · 23 cm · Damian|hombro|Choques < Greywood < P · (-5.24, 5.81, 1.91) · saca · e5
+ATR    6 veces ·  6 cm · Madre|codo|Choques < Greywood < P · (-12.85, 5.57, 3.75) · quieta · e12
+ATR    2 veces · 17 cm · Damian|cabeza|Puertas < Greywood < P · (9.04, 2.33, -1.78) · corre · e2
+ATR    1 veces · 33 cm · Damian|torso|Puertas < Greywood < P · (5.98, 2.17, -6.88) · anda · e1
+ATR    1 veces · 31 cm · Damian|torso|Choques < Greywood < P · (-5.41, 5.75, 2.02) · saca · e5
+ATR    3 veces · 10 cm · Damian|hombro|Puertas < Greywood < P · (9.00, 2.19, -1.99) · corre · e2
+ATR    2 veces · 12 cm · Damian|rodilla|ChoquesInterior < Interior < Greywood · (8.05, 1.35, 6.25) · golpe_2 · e5
+ATR    5 veces ·  5 cm · Madre|pie|ChoquesEscaleras < Escaleras < Greywood · (-2.80, 7.85, -8.04) · sube · e9
+ATR    1 veces · 10 cm · Madre|hombro|Puertas < Greywood < P · (1.04, 2.20, -4.06) · anda · e9
+ATR    1 veces ·  3 cm · Madre|rodilla|Choques < Greywood < P · (2.96, 4.97, -7.30) · anda · e12
+ANI D                    sale    91 s · se ve  13.5 s
+ANI D abre               sale     6 s · se ve   0.0 s
+ANI D afila              sale   128 s · se ve   0.0 s
+ANI D agacha             sale    22 s · se ve  21.9 s
+ANI D anda               sale   806 s · se ve  63.8 s
+ANI D atrapa             sale    15 s · se ve   0.1 s
+ANI D baja               sale   119 s · se ve   2.3 s
+ANI D busca              sale   154 s · se ve  19.6 s
+ANI D corre              sale   188 s · se ve   2.7 s
+ANI D deja               sale    23 s · se ve   0.0 s
+ANI D descubre           sale     5 s · se ve   0.1 s
+ANI D escucha            sale    27 s · se ve  23.4 s
+ANI D golpe              sale   143 s · se ve   6.2 s
+ANI D golpe_2            sale    17 s · se ve   4.7 s
+ANI D levanta            sale     1 s · se ve   1.2 s
+ANI D patada             sale     1 s · se ve   0.0 s
+ANI D quieto             sale   178 s · se ve  10.4 s
+ANI D saca               sale     9 s · se ve   3.0 s
+ANI D sentado            sale   375 s · se ve   8.2 s
+ANI D sirve              sale    98 s · se ve   2.8 s
+ANI D sube               sale   131 s · se ve   0.0 s
+ANI D sube_corre         sale     5 s · se ve   0.0 s
+ANI M                    sale     2 s · se ve   0.0 s
+ANI M alcanza            sale     8 s · se ve   7.6 s
+ANI M anda               sale   892 s · se ve   9.0 s
+ANI M ataca              sale     1 s · se ve   0.6 s
+ANI M aterriza           sale     3 s · se ve   0.0 s
+ANI M atrapa             sale     3 s · se ve   0.0 s
+ANI M baja               sale    22 s · se ve   0.2 s
+ANI M corre              sale     1 s · se ve   0.4 s
+ANI M gira_cabeza        sale     1 s · se ve   0.0 s
+ANI M golpe              sale     4 s · se ve   0.0 s
+ANI M mece               sale   696 s · se ve   2.8 s
+ANI M quieta             sale   503 s · se ve   5.5 s
+ANI M quieta2            sale   327 s · se ve   4.9 s
+ANI M retrocede          sale     5 s · se ve   0.0 s
+ANI M se_tapa            sale     2 s · se ve   0.0 s
+ANI M sube               sale    24 s · se ve   0.0 s
+ANI M tapada             sale     1 s · se ve   0.0 s
+ANI M techo              sale    12 s · se ve   0.0 s
+ANI M techo_quieta       sale     2 s · se ve   0.0 s
+ANI M trepa              sale     1 s · se ve   0.0 s
+ANI M viene              sale    32 s · se ve   3.7 s
+ANI M tapada             sale     1 s · se ve   0.0 s
+ANI M techo              sale    12 s · se ve   0.0 s
+ANI M techo_quieta       sale     2 s · se ve   0.0 s
+ANI M trepa              sale     1 s · se ve   0.0 s
+ANI M viene              sale    32 s · se ve   3.7 s
