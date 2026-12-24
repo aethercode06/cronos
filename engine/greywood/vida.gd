@@ -182,6 +182,10 @@ func _ratas_tick(pos: Vector3, delta: float) -> void:
 	if mejor < 0:
 		return
 	_cool_rata[mejor] = _t
+	_suelta_rata(libre, mejor, pos)
+
+## Una rata sale por ese tramo de pared huyendo de `pos`.
+func _suelta_rata(libre: Dictionary, mejor: int, pos: Vector3) -> void:
 	var ru2: Array = _rutas[mejor]
 	var p0 := Vector3(float(ru2[1]), float(ru2[2]), float(ru2[3]))
 	var p1 := Vector3(float(ru2[4]), float(ru2[2]), float(ru2[5]))
@@ -205,6 +209,70 @@ func _ratas_tick(pos: Vector3, delta: float) -> void:
 		ap.speed_scale = 2.6
 		ap.play()
 	ZarekSonido.en(self, "chillido", p0 + Vector3(0, 0.1, 0), -8.0, 12.0, rng.randf_range(0.9, 1.2))
+
+## Las ratas lo saben antes que nadie: salen corriendo de donde viene Damian (o ella) y pasan por delante de ti. Es un aviso
+## de verdad: solo pasa cuando de verdad se acerca, unos segundos antes de que llegue. True si ha salido alguna.
+var _t_huye := 0.0
+func ratas_huyen(de: Vector3) -> bool:
+	var pos: Vector3 = (gw.get("player") as Node3D).global_position
+	if _t_huye > _t or absf(de.y - pos.y) > 1.8:
+		return false
+	var orden := []
+	for i in _rutas.size():
+		var ru: Array = _rutas[i]
+		if absf(float(ru[2]) - pos.y) > 1.4:
+			continue
+		var a := Vector3(float(ru[1]), float(ru[2]), float(ru[3]))
+		var b := Vector3(float(ru[4]), float(ru[2]), float(ru[5]))
+		var d := Geometry3D.get_closest_point_to_segment(pos, a, b).distance_to(pos)
+		# que se vea: cerca de ti, y que se aleje de él
+		if d > 0.9 and d < 8.0 and minf(a.distance_to(de), b.distance_to(de)) > 1.5:
+			orden.append([d, i])
+	if orden.is_empty():
+		return false
+	orden.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
+	var n := 0
+	for r in _ratas:
+		if r["activa"] or n >= orden.size():
+			continue
+		_suelta_rata(r, int(orden[n][1]), de)
+		_cool_rata[int(orden[n][1])] = _t
+		n += 1
+	if n > 0:
+		_t_huye = _t + 28.0
+		_t_rata = maxf(_t_rata, 12.0)
+	return n > 0
+
+## ¿Viene alguno hacia aquí, detrás de una pared y sin que Evan le vea todavía?
+var _dist_ellos := {}
+var _t_aviso := 0.0
+func _aviso_ratas(pos: Vector3, delta: float) -> void:
+	_t_aviso -= delta
+	if _t_aviso > 0.0:
+		return
+	_t_aviso = 0.5
+	for k: String in ["damian", "madre"]:
+		var n = gw.get(k)
+		if n == null or not n.is_inside_tree() or not n.visible:
+			_dist_ellos.erase(k)
+			continue
+		var p: Vector3 = n.global_position
+		var d := p.distance_to(pos)
+		var antes: float = _dist_ellos.get(k, d)
+		_dist_ellos[k] = d
+		if absf(p.y - pos.y) > 1.6 or d < 4.5 or d > 12.0 or antes - d < 0.35:
+			continue
+		if k == "damian" and n.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(pos + Vector3(0, 1.4, 0), p + Vector3(0, 1.4, 0), GwOido.CAPA)
+		if (n as Node3D).get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			continue      # ya se le ve: no hace falta aviso
+		if ratas_huyen(p):
+			ratas_avisan += 1
+			if gw.get("partida"):
+				gw.get("partida").consejo("ratas", "Las ratas echan a correr antes de que llegue alguien. Mira de dónde huyen.")
+			return
+var ratas_avisan := 0
 
 # ================================================================== polillas
 func _crear_polillas() -> void:
@@ -861,6 +929,7 @@ func _sombra_tick(delta: float) -> void:
 func tick(pos: Vector3, cam: Camera3D, dentro: bool, sala: String, delta: float) -> void:
 	_t += delta
 	_ratas_tick(pos, delta)
+	_aviso_ratas(pos, delta)
 	_polillas_tick(pos, delta)
 	_cortinas_tick(pos, delta)
 	_goteras_tick(pos, delta)

@@ -55,6 +55,10 @@ func _parte1() -> void:
 		var sitios := [Vector3(-0.5, 0.85, 3.0), Vector3(-9.0, 0.85, 6.0), Vector3(9.0, 0.85, 4.0), Vector3(-10.0, 0.85, -5.0), Vector3(0.0, 4.45, 0.5), Vector3(7.0, 0.85, -7.0), Vector3(-1.0, -2.55, 2.0)]
 		for s in ["mecedora", "pomo", "grifo", "caer", "pelota", "cajones", "cruces", "golpes", "silla_ruedas", "cucarachas", "goteo", "silla", "cuadros", "triciclo", "huellas", "sillas", "puerta", "platos", "golpes_siguen", "frio", "bombilla", "levitar", "manos", "ojos", "portazo"]:
 			var ok := false
+			if s == "bombilla":      # la casa está a oscuras: alguien ha dejado esta luz dada
+				gw.elec.circuitos["0|Vestíbulo y escalera principal"]["on"] = true
+				gw.interior.circ_on["0|Vestíbulo y escalera principal"] = true
+				gw.interior.aplicar_estado()
 			for q in sitios:
 				for a in 3:
 					await _pon2(q, q + Vector3(0, 1.5, 5).rotated(Vector3.UP, a * TAU / 3.0), 14)

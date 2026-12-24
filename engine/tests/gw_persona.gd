@@ -134,6 +134,7 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	if re:
 		print("PE miedo %s · momentos y sustos %s · sierra %s · vistas %d · cazas %d · se suelta %d" % [re.miedo.cuenta, re.miedo.hechos.keys(), re.sierra.hechos.keys(), gw.madre.avistadas, gw.madre.cazas, pa.libradas])
+	print("PE ratas avisan ", gw.vida.ratas_avisan)
 	print("PE mente ", gw.damian.mente.hechos, " · huidas ", gw.damian.mente.huidas.size(), " · escondidas ", gw.damian.mente.escondidas)
 	print("PERSONA salud %.0f · capturas %d · muertes por ella %d · tiempo %.0f min" % [pa.salud, pa.capturas, pa.muertes_ella, pa.tiempo / 60.0])
 	var tot := {}

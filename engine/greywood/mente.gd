@@ -119,7 +119,7 @@ func tick(delta: float, pj: Vector3, escondido: bool) -> void:
 
 # ================================================================================================== por dónde huye
 func _recuerda_huida(delta: float, pj: Vector3) -> void:
-	if not dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]:
+	if not dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE] and (dm.t_reloj - _t_visto > 5.0 or dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.FUERA]):
 		_sala = ""
 		_probado = false
 		return
@@ -312,6 +312,7 @@ func callado() -> bool:
 
 func _acaba() -> void:
 	plan = {}
+	dm.tregua = maxf(dm.tregua, [110.0, 75.0, 45.0, 20.0][_dif()])      # después de una jugada suya, un rato de verdad para ti
 	dm._cur = ""
 	dm._poner(GwDamian.S.VUELVE)
 
@@ -382,8 +383,11 @@ func _sigue_ruta(delta: float) -> bool:
 	var r: PackedVector2Array = plan["ruta"]
 	var i := int(plan["i"])
 	var a := Vector2(dm.global_position.x, dm.global_position.z)
-	while i < r.size() - 1 and a.distance_to(r[i]) < 0.55:
-		i += 1
+	# el punto más avanzado que ya tiene al lado (al ir recto se salta los de en medio)
+	for k in range(mini(r.size() - 1, i + 10), i - 1, -1):
+		if a.distance_to(r[k]) < 0.55:
+			i = mini(k + 1, r.size() - 1)
+			break
 	plan["i"] = i
 	# de dos metros en dos metros: por el camino que ha elegido, no por el más corto
 	var j := mini(r.size() - 1, i + 9)
@@ -506,10 +510,11 @@ func se_vuelve(delta: float) -> bool:
 		_t_atras -= delta
 		if _t_atras > 0.0:
 			return false
-		_t_atras = _rng.randf_range(10.0, 17.0)
-		if _rng.randf() > rencor + 0.2:
+		_t_atras = _rng.randf_range(24.0, 40.0)
+		if _rng.randf() > rencor + 0.2 and not en_prueba:
 			return false
 		atras = 3.0
+		rencor = maxf(0.0, rencor - 0.28)      # tres o cuatro veces, y se le pasa
 		_yaw = dm.rotation.y
 		_lado = 1.0 if _rng.randf() < 0.5 else -1.0
 		_apunta("se_vuelve")

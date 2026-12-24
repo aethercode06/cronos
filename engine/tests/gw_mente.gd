@@ -44,7 +44,7 @@ func _parte1() -> void:
 	me.en_prueba = true
 	pa.prueba = true
 	var solo := OS.get_environment("ME_SOLO")
-	var S := solo.split(",") if solo != "" else PackedStringArray(["falta", "finge", "corta", "enganos", "atras", "oreja", "nudillos", "carne", "plato", "cebo"])
+	var S := solo.split(",") if solo != "" else PackedStringArray(["falta", "finge", "corta", "enganos", "atras", "oreja", "nudillos", "carne", "plato", "cebo", "ratas"])
 	for que in S:
 		_limpia()
 		_pon_evan(Vector3(-9.0, 0.85, 0.0))
@@ -123,6 +123,10 @@ func _parte1() -> void:
 					if va:
 						break
 				dice(va, "le corta el paso: de %s a %s (%d puntos)" % [dm.global_position.snapped(Vector3.ONE * 0.1), q.snapped(Vector3.ONE * 0.1), (me.plan.get("ruta", []) as Array).size() if me.plan.has("ruta") else 0])
+				if OS.get_environment("ME_TRAZA") != "":
+					for i in 24:
+						await espera(func(): return false, 0.5)
+						print("TR ", dm.global_position.snapped(Vector3.ONE * 0.1), " ", GwDamian.S.keys()[dm.estado], " i=", me.plan.get("i", -1), " ", me.plan.get("fase", ""), " abre=", dm._abre.keys(), " ", dm._cur, " pausa=", dm._pausa)
 				dice(await espera(func(): return String(me.plan.get("fase", "")) == "espera", 14.0) and dm.global_position.distance_to(q) < 1.6, "llega a la puerta antes (a %.1f m)" % dm.global_position.distance_to(q))
 				await _dos(dm, "corta", 1.2)
 				dice(await espera(func(): return dm.estado == GwDamian.S.INVESTIGA, 9.0), "no llega nadie: sale a buscar")
@@ -151,11 +155,30 @@ func _parte1() -> void:
 				await espera(func(): return dm._cur == "olfatea", 1.0)
 				await _dos(dm, "no_cae", 1.2)
 				dice(await espera(func(): return dm.estado == GwDamian.S.INVESTIGA, 4.0) and dm.objetivo.distance_to(pl.global_position) < 5.5, "busca donde cree que está (a %.1f m de Evan)" % dm.objetivo.distance_to(pl.global_position))
+			"ratas":
+				# Evan quieto en un salón; Damian viene andando por el pasillo: las ratas salen antes de que se le vea
+				var va := false
+				for z in [Vector3(-9.0, 0.85, 6.0), Vector3(9.0, 0.85, 4.0), Vector3(-0.5, 0.85, 3.0), Vector3(7.0, 0.85, -7.0), Vector3(-10.0, 0.85, -5.0)]:
+					gw.vida._t_huye = 0.0
+					var n0: int = gw.vida.ratas_avisan
+					_pon_evan(z)
+					dm.tarea = {}
+					dm.global_position = Vector3(1.0, 0.83, -3.0) if z.x < 0.0 or z.z > 0.0 else Vector3(-2.0, 0.83, 3.0)
+					dm.objetivo = z
+					dm._revisado = false
+					dm._poner(GwDamian.S.INVESTIGA)
+					va = await espera(func(): return gw.vida.ratas_avisan > n0, 12.0)
+					if va:
+						break
+				dice(va, "las ratas huyen con Damian a %.1f m" % dm.global_position.distance_to(pl.global_position))
+				if va:
+					await _dos(gw.vida._ratas[0]["nodo"], "ratas", 1.2)
 			"atras":
 				dm.vivir(1)
 				me.siente("empujon")
+				me._t_atras = 99.0
+				await espera(func(): return String(dm._banco.get("fase", "")) == "hace", 40.0)
 				me._t_atras = 1.0
-				await espera(func(): return String(dm._banco.get("fase", "")) == "hace", 6.0)
 				var y0 := dm.rotation.y
 				var ok: bool = await espera(func(): me._t_atras = minf(me._t_atras, 0.5); return me.atras > 0.8 and me.atras < 1.4, 12.0)
 				dice(ok and absf(wrapf(dm.rotation.y - y0, -PI, PI)) > 2.0, "se vuelve (%.1f rad)" % wrapf(dm.rotation.y - y0, -PI, PI))

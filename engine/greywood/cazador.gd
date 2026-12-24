@@ -2129,7 +2129,7 @@ func _nota(ve: bool, pj: Vector3, delta: float) -> bool:
 	_sosp_p = pj
 	if _sosp <= 0.0:
 		ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), 0.0, 22.0, 0.95)
-	var tope: float = [2.5, 1.75, 1.0, 0.55][partida.dif if partida else 1] * (0.55 + 0.75 * clampf(dist / 12.0, 0.0, 1.0)) * (1.5 if _t_calma > 0.0 else 1.0) * (1.6 if tregua > 0.0 else 1.0) * (0.6 if estado == S.INVESTIGA else 1.0)
+	var tope: float = [2.5, 1.75, 1.0, 0.55][partida.dif if partida else 1] * (0.55 + 0.75 * clampf(dist / 12.0, 0.0, 1.0)) * (1.4 if estado == S.ACECHA else 1.0) * (1.5 if _t_calma > 0.0 else 1.0) * (1.6 if tregua > 0.0 else 1.0) * (0.6 if estado == S.INVESTIGA else 1.0)
 	_sosp += delta / tope
 	if partida and partida.ajustes and bool(partida.ajustes.v.get("pasos", true)):
 		partida.pulso(global_position, 0.45 + 0.55 * _sosp, Color(0.85, 0.5, 0.12).lerp(Color(0.7, 0.08, 0.04), _sosp))
