@@ -1,0 +1,1 @@
+guion gw_sitios RE_HASTA=1 RE_FOTOS=1 SI_FASE=6 SI_PUNTOS=pasillo,2.2,4.4,-1.2,0.6,1.0,-1.6 · ejecución 24 · c9487f84abd93dd49ba7e8b6c5f6c09ac2f0b845 · Thu Dec 24 18:57:09 UTC 2026
