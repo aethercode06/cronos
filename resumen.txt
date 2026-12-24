@@ -1,0 +1,37 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1301 superficies con 322 materiales
+GREYWOOD interior: 1048 piezas · 482 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 55 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    2.8 la mano en la boca
+RE bien    3.4 la quita
+RE bien    6.4 sale «aparta»
+RE bien    8.2 atraviesa la sábana y se queda balanceando (0.40 m; z -12.9)
+RE bien   10.2 hay telarañas en los túneles
+RE bien   11.2 sale «aparta»
+RE bien   12.6 se rompe al pasar
+RE bien   13.6 sale «aparta»
+RE bien   15.0 se rompe al pasar
+RE bien   18.7 el pomo gira 28° y no abre
+RE bien   18.7 sigue cerrada
+RE bien   20.2 al abrir gira 38° y abre
+RE bien   23.6 tiembla 1.6° y queda en su sitio
+RE bien   25.2 de una patada queda abierta
+RE bien   29.0 sin linterna se ven las dos manos
+RE bien   30.1 y al andar
+RE bien   32.7 la vuelve a sacar
+RE bien   34.9 se puede empujar
+RE bien   35.7 trastabilla (FUERA, 2.2 → 2.6 m)
+RE bien   38.5 2.8 s de ventaja; después INVESTIGA; el próximo empujón en 56 s
+RELATO OK
+RE bien   34.9 se puede empujar
+RE bien   35.7 trastabilla (FUERA, 2.2 → 2.6 m)
+RE bien   38.5 2.8 s de ventaja; después INVESTIGA; el próximo empujón en 56 s
+GESTOS OK
+RELATO OK

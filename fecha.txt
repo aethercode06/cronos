@@ -1,0 +1,1 @@
+guion gw_gestos RE_HASTA=1 GE_SOLO=boca,sabanas,telarana,pomo,golpe,libres,empuja · ejecución 12 · 090813da85fed0ec7aa7ed2a9b88969fdc1b3e1f · Thu Dec 24 13:37:24 UTC 2026
