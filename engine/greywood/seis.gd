@@ -746,7 +746,7 @@ func _arde_hoguera() -> void:
 	var m: GwMundo = partida.lugares.mundo
 	ZarekSonido.en(juego, "gw_fuego", HOGAR, 6.0, 40.0)
 	partida.vibrar(200, 0.5)
-	juego.aviso("Arde. El suelo se para. Se calla. Por primera vez en cien años, se calla.")
+	juego.aviso("Arde. El suelo se para. Se calla. Y lo que me subía por la mano arde con ella." if partida.marca.ultima() else "Arde. El suelo se para. Se calla. Por primera vez en cien años, se calla.")
 	re._a(F.CUEVA)
 	get_tree().create_timer(5.0, false).timeout.connect(func():
 		ZarekSonido.en(juego, "gw_trueno_cerca" if ZarekSonido.hay("gw_trueno_cerca") else "portazo", Vector3(-0.5, -7.0, -48.0), 4.0, 60.0, 0.7)

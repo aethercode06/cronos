@@ -756,7 +756,7 @@ func derrota(causa: String) -> void:
 				vistos.append("sello")
 				Aether.save.set_value(CLAVE_FINALES, vistos)
 			_menu_nuevo(String(FINALES["sello"][0]), String(FINALES["sello"][1]), "finales %d de %d" % [vistos.size(), FINALES.size()])
-			_lamina("final_sello")
+			_lamina("final_sello", 0.8)
 			_boton("VOLVER AL ÚLTIMO PUNTO", _reintentar)
 			_boton("SALIR AL TÍTULO", _al_titulo)
 			return
@@ -784,8 +784,37 @@ func _lamina(n: String, oscuro := 0.0) -> void:
 	menu.move_child(r, 1)          # encima del fondo, debajo de la aguada y de las letras
 	var tw := r.create_tween().set_parallel()
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tw.tween_property(r, "modulate:a", 1.0, 2.6)
+	tw.tween_property(r, "modulate:a", 1.0, 1.6)
 	tw.tween_property(r, "scale", Vector2.ONE * 1.07, 26.0)
+	if oscuro <= 0.0:
+		return
+	# un final: primero la imagen sola; luego se apaga un poco y salen las letras (un toque lo adelanta)
+	r.modulate = Color(1, 1, 1, 0)
+	r.mouse_filter = Control.MOUSE_FILTER_STOP
+	var m := menu
+	await get_tree().process_frame
+	if not is_instance_valid(m) or m != menu:
+		return
+	var otros: Array = m.get_children().filter(func(x): return x is CanvasItem and x != r and x.get_index() > r.get_index())
+	for x in otros:
+		x.visible = false
+	var va := 0.0
+	var toque := [false]
+	r.gui_input.connect(func(e: InputEvent): if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed: toque[0] = true)
+	while va < 4.3 and not toque[0]:
+		await get_tree().process_frame
+		va += get_process_delta_time()
+	if not is_instance_valid(m) or m != menu:
+		return
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tb := r.create_tween().set_parallel()
+	tb.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tb.tween_property(r, "modulate:v", 1.0 - oscuro, 1.4)
+	for x in otros:
+		x.visible = true
+		var a: float = x.modulate.a
+		x.modulate.a = 0.0
+		tb.tween_property(x, "modulate:a", a, 1.4)
 
 func _reintentar() -> void:
 	_cerrar_menu()
@@ -855,7 +884,7 @@ func final(id: String) -> void:
 		var f: Array = FINALES[id]
 		var m := int(tiempo / 60.0)
 		_menu_nuevo(String(f[0]), String(f[1]), "Tiempo %d:%02d · te atrapó %d %s · finales %d de %d" % [m, int(tiempo) % 60, capturas, "vez" if capturas == 1 else "veces", vistos.size(), FINALES.size()])
-		_lamina("final_" + id)
+		_lamina("final_" + id, 0.8)
 		_boton("JUGAR OTRA VEZ", func(): get_tree().paused = false; get_tree().reload_current_scene())
 		_boton("SALIR AL TÍTULO", _al_titulo))
 

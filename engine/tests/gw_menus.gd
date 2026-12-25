@@ -118,14 +118,40 @@ func _parte1() -> void:
 			await _para()
 			await foto(id)
 			pa.acertijos.cerrar()
+	if _quiere("dibujos"):
+		var fa: int = pa.relato.fase
+		pa.relato.fase = GwRelato.F.HOGUERA
+		pa.relato.miedo.hechos["mv"] = 1
+		pa.diario.abrir()
+		dice(pa.diario.dibujos().size() == 15, "hojas del cuaderno: %d" % pa.diario.dibujos().size())
+		for i in [2, 5, 7]:
+			pa.diario.dib = i
+			pa.diario.mostrar("mision")
+			await _para()
+			await foto("dib_%d" % i)
+		pa.diario.dib = -1
+		pa.diario.cerrar()
+		pa.relato.fase = fa
+	if _quiere("muerte"):
+		for c in ["damian", "madre"]:
+			pa._menu_nuevo("EVAN NO SALIÓ DE GREYWOOD", "Damian no te ha perdonado esta vez." if c == "damian" else "Una mano fría en la nuca. Nada más.")
+			pa._lamina("muerte_" + c)
+			pa._boton("VOLVER AL ÚLTIMO PUNTO", func(): pass)
+			pa._boton("SALIR AL TÍTULO", func(): pass)
+			await get_tree().create_timer(3.0).timeout
+			await foto("muerte_" + c)
+		pa._cerrar_menu()
 	if _quiere("final"):
 		pa.final("amanecer")
 		await espera(func(): return pa.menu != null, 6.0)
-		await _para()
+		await _para(2.5)
+		await foto("final_solo")
+		await _para(4.0)
 		await foto("final")
 		for id in ["cena", "huida", "sello"]:
 			pa._menu_nuevo(String(pa.FINALES[id][0]), String(pa.FINALES[id][1]), "Tiempo 3:12 · te atrapó 2 veces · finales 2 de 4")
+			pa._lamina("final_" + id, 0.8)
 			pa._boton("JUGAR OTRA VEZ", func(): pass)
 			pa._boton("SALIR AL TÍTULO", func(): pass)
-			await _para()
+			await _para(6.5)
 			await foto(id)

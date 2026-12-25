@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """De una imagen del juego a un dibujo de Evan, a lápiz blando en el cuaderno: contorno que tiembla y se repasa, sombra a rayas en varias
-direcciones que sigue la forma, y borrones. Uso: lapiz.py <entrada> <salida.png> [x0,y0,x1,y1 (0-1)] [luz] [semilla] [ancho]
+direcciones que sigue la forma, y borrones. Uso: lapiz.py <entrada> <salida.png> [x0,y0,x1,y1 (0-1)] [luz] [semilla] [ancho] [rojo]
+(salida .jpg y rojo = 2: al revés, tiza clara sobre negro y lo rojo en rojo: las láminas de los finales)
+(rojo = 1: la sangre y las cintas, con lápiz rojo)
 Sale en gris con transparencia (grafito): en el diario va encima del papel."""
 import sys, numpy as np, cv2
 def ruido(h, w, e, r, oct=3):
@@ -56,6 +58,23 @@ def dibuja(im, luz=1.0, sem=1, ancho=1100):
 if __name__ == '__main__':
     im = cv2.imread(sys.argv[1]); h, w = im.shape[:2]
     if len(sys.argv) > 3 and sys.argv[3] != '-':
-        x0, y0, x1, y1 = map(float, sys.argv[3].split(',')); im = im[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)]
+        x0, y0, x1, y1 = map(float, sys.argv[3].split(',')); x0, y0, x1, y1 = (x0 / w, y0 / h, x1 / w, y1 / h) if x1 > 1.5 else (x0, y0, x1, y1); im = im[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)]
+    tiza = len(sys.argv) > 7 and sys.argv[7] == '2'
+    if tiza:
+        g = float(sys.argv[4]); orig = im; f = im.astype(np.float32) / 255
+        im = (255 - 255 * np.clip(f.max(2, keepdims=True).repeat(3, 2) * g, 0, 1) ** 0.75).astype(np.uint8); sys.argv[4] = '1'
     a = dibuja(im, float(sys.argv[4]) if len(sys.argv) > 4 else 1.0, int(sys.argv[5]) if len(sys.argv) > 5 else 1, int(sys.argv[6]) if len(sys.argv) > 6 else 1100)
-    o = np.zeros(a.shape + (4,), np.uint8); o[..., :3] = (46, 40, 38); o[..., 3] = (a * 255).astype(np.uint8); cv2.imwrite(sys.argv[2], o)
+    o = np.zeros(a.shape + (4,), np.uint8); o[..., :3] = (46, 40, 38)
+    if len(sys.argv) > 7 and sys.argv[7] == '1':
+        g = cv2.resize(im, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_AREA).astype(np.float32); B, G, R = g[..., 0], g[..., 1], g[..., 2]
+        m = np.clip((R - 1.9 * np.maximum(G, B) - 6) / 14, 0, 1) * np.clip((R - 34) / 20, 0, 1)
+        m = cv2.GaussianBlur(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), (0, 0), 1.6)
+        r = np.random.default_rng(9); h, w = a.shape; t = np.clip(0.35 + 0.65 * rayas(h, w, 38, 5.5, r) + 0.35 * rayas(h, w, 55, 7, r) - 0.25, 0, 1)
+        k = np.clip(m * 1.5, 0, 1); o[..., :3] = (np.array([46, 40, 38]) * (1 - k[..., None]) + np.array([24, 20, 158]) * k[..., None]).astype(np.uint8)
+        a = np.maximum(a * (1 - 0.45 * k), k * t * 0.92)
+    o[..., 3] = (a * 255).astype(np.uint8); cv2.imwrite(sys.argv[2], o)
+    if tiza:
+        g = cv2.GaussianBlur(cv2.resize(orig, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_AREA), (0, 0), 2).astype(np.float32); B, G, R = g[..., 0], g[..., 1], g[..., 2]
+        k = np.clip((R - 1.55 * np.maximum(G, B) - 4) / 26, 0, 1)[..., None]
+        c = np.array([196, 214, 224]) * (1 - k) + np.array([32, 30, 196]) * k
+        cv2.imwrite(sys.argv[2], (np.array([12, 11, 11]) * (1 - a[..., None]) + c * a[..., None]).astype(np.uint8), [1, 88])

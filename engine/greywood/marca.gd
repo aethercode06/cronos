@@ -11,6 +11,7 @@ var juego: Node3D
 var partida: GwPartida
 var v := 0.0
 var quemando := -1.0
+var _ult := -1.0             # la última vez: arde la piedra y arde también lo que lleva Evan
 var _t := 0.0
 var _t_pasos := 20.0
 var _t_huele := 0.0
@@ -89,6 +90,18 @@ func quema() -> void:
 	ZarekSonido.en(juego, "cerilla", juego.player.camera.global_position + Vector3(0, -0.3, 0), -4.0, 8.0, 0.7)
 	partida.vibrar(120, 0.5)
 
+## La hoguera del final: lo que le subía por la mano se quema con lo demás, sin coste. ¿Llevaba algo?
+func ultima() -> bool:
+	if v < 0.05:
+		v = 0.0
+		return false
+	_ult = 0.0
+	if juego.evan and juego.evan.mano and juego.evan.mano.gestos:
+		juego.evan.mano.gestos.forzar = "mira_mano"
+	ZarekSonido.en(juego, "carne", juego.player.camera.global_position, -6.0, 8.0, 1.5)
+	partida.vibrar(700, 0.7)
+	return true
+
 func _acaba() -> void:
 	quemando = -1.0
 	juego.player.pies_quietos = false
@@ -105,12 +118,21 @@ func tick(delta: float) -> void:
 	_t_huele = maxf(0.0, _t_huele - delta)
 	var ma: GwMadre = juego.madre
 	var pl: AetherPlayerFP = juego.player
-	_vista = move_toward(_vista, v, delta * 0.12)
+	_vista = move_toward(_vista, v, delta * (0.12 if _ult < 0.0 else 0.35))
+	var asc := clampf(quemando * 1.2, 0.0, 1.0) if quemando >= 0.0 else 0.0
+	if _ult >= 0.0:
+		_ult += delta
+		asc = clampf(_ult * 0.9, 0.0, 1.0) * clampf(4.2 - _ult, 0.0, 1.0)
+		if _ult > 1.4:
+			v = 0.0
+			_ant = 0
+		if _ult > 4.3:
+			_ult = -1.0
 	if juego.evan and juego.evan.mano and juego.evan.mano.ev:
 		var ev: GwEvanBrazos = juego.evan.mano.ev
 		for l in ev.piel:
 			(ev.piel[l] as ShaderMaterial).set_shader_parameter("marca", _vista)
-			(ev.piel[l] as ShaderMaterial).set_shader_parameter("ascua", clampf(quemando * 1.2, 0.0, 1.0) if quemando >= 0.0 else 0.0)
+			(ev.piel[l] as ShaderMaterial).set_shader_parameter("ascua", asc)
 	if quemando >= 0.0:
 		var a := quemando
 		quemando += delta

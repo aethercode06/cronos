@@ -107,7 +107,7 @@ func datos(id: String) -> Array:
 
 # ================================================================================================== abrir y cerrar
 func boton(v: bool) -> void:
-	_boton.visible = v and not partida.prueba and not partida.explorar
+	_boton.visible = v and not abierto and not partida.prueba and not partida.explorar     # abierto, taparía CERRAR
 
 func abrir() -> void:
 	if abierto or not partida.jugando or partida.menu != null or partida.foto.escena or get_tree().paused:
@@ -116,6 +116,7 @@ func abrir() -> void:
 	layer = 126     # por encima de todos los avisos
 	get_tree().paused = true
 	_boton.modulate = Color(1, 1, 1, 0.95)
+	_boton.visible = false
 	planta = _planta_de_evan()
 	nota = ""
 	_raiz.visible = true
@@ -267,28 +268,34 @@ func _txt(v: Control, t: String, tam := 19, col := TINTA) -> Label:
 	return l
 
 # ================================================================================================== las páginas
-## Lo que Evan va dibujando (greywood/dibujos/*.webp, escenas del juego pasadas a lápiz con tools/greywood/lapiz.py): [desde qué paso, dibujo, qué escribe debajo].
+## Lo que Evan va dibujando (greywood/dibujos/*.jpg, escenas del juego pasadas a lápiz con tools/greywood/lapiz.py): [desde qué paso, dibujo, qué escribe debajo].
 const F := GwRelato.F
 const DIBUJOS := [
-	[F.SALIR, "delante", "Se paró delante del armario. Respiraba."],
-	[F.PUERTA, "olla", "Nuestra olla. ¿Quién la ha movido?"],
-	[F.LLAVE, "cadena", "Tomás llegó hasta el tercer eslabón."],
+	[F.SALIR, "delante", "Se paró delante del armario. Lo oía respirar."],
+	[F.PUERTA, "olla", "La olla sigue caliente. Alguien la remueve."],
+	[F.PUERTA, "cara", "Se agachó a mirar. No respiré.", "m0"],
+	[F.LLAVE, "escalera", "Estaba en la escalera, mirándome.", "mv"],
 	[F.CORTAR, "tomas", "Tomás."],
-	[F.VUELTA, "bosque", "Nora ató cintas rojas para que la siguiera."],
-	[F.POZO, "nora", "Nora. No llegó al coche."],
-	[F.CASA, "galeria", "Hay un camino debajo de la casa."],
-	[F.ABRIR, "cuna", "Una cuna con una fecha grabada."],
-	[F.LUZ, "abel", "Abel tenía la cámara agarrada."],
-	[F.INES, "ella", "Ya no está encerrada."],
-	[F.HUYE, "generador", "Hace tanto ruido que no la oí llegar."],
-	[F.DESPENSA, "zapato", "El zapato de Inés. Mojado por dentro."],
-	[F.ABAJO, "despensa", "Aquí es donde guarda lo que caza."],
-	[F.HOGUERA, "arde", "Ardía y me miraba."],
+	[F.ROTA, "cadena", "Dos eslabones. Falta uno."],
+	[F.VUELTA, "cinta", "Las cintas de Nora. Para que la siguiéramos."],
+	[F.POZO, "nora", "Nora. Aún tenía una en la mano."],
+	[F.CASA, "pozo", "Hay un camino por debajo de la casa."],
+	[F.ABRIR, "cuna", "Una cuna. Con una fecha grabada."],
+	[F.LUZ, "abel", "Abel. No soltó la cámara."],
+	[F.GENERADOR, "ella", "Ya no está encerrada."],
+	[F.GENERADOR, "techo", "Anda por el techo.", "+techo"],
+	[F.HUYE, "generador", "Hace tanto ruido que no oí nada más."],
+	[F.DESPENSA, "zapato", "El zapato de Inés."],
+	[F.ESLABON, "despensa", "La despensa. No voy a escribirlo."],
+	[F.HOGUERA, "arde", "No podía salir del círculo. Me miraba."],
 ]
 var dib := -1               # el que se ve (-1 = el último)
 
 func dibujos() -> Array:
-	return DIBUJOS.filter(func(x): return partida.relato.fase >= int(x[0]) and ResourceLoader.exists("res://greywood/dibujos/%s.webp" % x[1]))
+	return DIBUJOS.filter(func(x): return partida.relato.fase >= int(x[0]) and (x.size() < 4 or _paso_esto(String(x[3]))) and ResourceLoader.exists("res://greywood/dibujos/%s.jpg" % x[1]))
+
+func _paso_esto(q: String) -> bool:
+	return int(juego.madre._cuenta.get(q.substr(1), 0)) > 0 if q.begins_with("+") else partida.relato.miedo.hechos.has(q)
 
 func _pon_dibujo() -> void:
 	var l := dibujos()
@@ -301,11 +308,16 @@ func _pon_dibujo() -> void:
 	hoja.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cuerpo.add_child(hoja)
 	var r := TextureRect.new()
-	r.texture = load("res://greywood/dibujos/%s.webp" % l[i][1])
+	r.texture = load("res://greywood/dibujos/%s.jpg" % l[i][1])
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.offset_bottom = -76
+	var sh := Shader.new()       # lápiz sobre el papel: multiplica, y el blanco del dibujo no se ve
+	sh.code = "shader_type canvas_item; render_mode blend_mul, unshaded; void fragment() { COLOR = vec4(min(texture(TEXTURE, UV).rgb * 1.09, vec3(1.0)), 1.0); }"
+	var mu := ShaderMaterial.new()
+	mu.shader = sh
+	r.material = mu
 	r.rotation = [-0.012, 0.009, -0.006][i % 3]
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hoja.add_child(r)

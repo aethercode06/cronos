@@ -249,7 +249,8 @@ func aviso(t: String) -> void:
 	_t_aviso = clampf(2.0 + t.length() / 18.0, 3.5, 12.0)
 
 func tick(delta: float) -> void:
-	if lbl:
+	var juego = get_parent()
+	if lbl and juego.historia and juego.ui:
 		lbl.visible = juego.ui.visible and not juego.historia.panel.visible and (juego.partida == null or juego.partida.acertijos.activo == "")
 	if lbl and _t_aviso > 0.0:
 		_t_aviso -= delta

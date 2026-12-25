@@ -92,6 +92,13 @@ func _parte1() -> void:
 		await foto("quema")
 		await espera(func(): return mk.quemando < 0.0, 3.0)
 		dice(mk.v < 0.2 and pa.salud < 95.0 and not pl.pies_quietos, "duele y baja (%.2f, salud %.0f)" % [mk.v, pa.salud])
+	if _toca("ultima"):
+		mk.v = 0.6
+		mk._vista = 0.6
+		pa.salud = 90.0
+		dice(mk.ultima(), "al final, lo que lleva en la mano arde con la piedra")
+		await espera(func(): return mk._ult < 0.0, 6.0)
+		dice(mk.v == 0.0 and mk._vista < 0.05 and pa.salud >= 89.0, "y se va, sin coste (%.2f)" % mk._vista)
 	if _toca("olla"):
 		mk.v = 0.0
 		pa.salud = 40.0
