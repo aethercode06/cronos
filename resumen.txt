@@ -1,0 +1,56 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE   0 s: PATRULLA en (-2.9, 4.4, 5.4), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.7, -0.4), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.7, -0.3), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE bien   36.8 cortar dif 1: se pone a trabajar a los 36 s
+RE bien   42.4 cortar dif 1: se la quita andando desde la puerta en 1.6 s (le ve: false)
+RE   0 s: PATRULLA en (-2.9, 4.4, 5.4), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.5, 0.2), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.5, 0.2), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE bien   77.4 cortar dif 2: se pone a trabajar a los 35 s
+RE bien   83.0 cortar dif 2: se la quita andando desde la puerta en 1.5 s (le ve: false)
+RE   0 s: PATRULLA en (-2.9, 4.4, 5.4), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.5, 0.2), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.5, 0.2), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   40 s: PATRULLA en (9.3, 0.8, -4.2), planta 0, cita cortar, tarea cortar, tregua 0, guion false
+RE   60 s: PATRULLA en (9.3, 0.8, -4.2), planta 0, cita cortar, tarea cortar, tregua 0, guion false
+RE   80 s: PATRULLA en (9.3, 0.8, -4.2), planta 0, cita cortar, tarea cortar, tregua 0, guion false
+RE   100 s: PATRULLA en (9.1, 0.8, 0.0), planta 0, cita servir, tarea -, tregua 0, guion false
+RE bien  186.8 servir dif 1: se pone a trabajar a los 104 s
+RE bien  191.7 servir dif 1: se la quita andando desde la puerta en 0.8 s (le ve: false)
+RE   0 s: PATRULLA en (-3.0, 4.4, 5.4), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.5, 0.1), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.5, 0.1), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   40 s: PATRULLA en (9.3, 0.8, -4.2), planta 0, cita cortar, tarea cortar, tregua 0, guion false
+RE   60 s: PATRULLA en (9.3, 0.8, -4.2), planta 0, cita cortar, tarea cortar, tregua 0, guion false
+RE   80 s: PATRULLA en (9.3, 0.8, -4.2), planta 0, cita cortar, tarea cortar, tregua 0, guion false
+RE   100 s: PATRULLA en (9.1, 0.8, 0.0), planta 0, cita servir, tarea -, tregua 0, guion false
+RE bien  295.0 servir dif 2: se pone a trabajar a los 103 s
+RE bien  299.7 servir dif 2: se la quita andando desde la puerta en 0.8 s (le ve: false)
+RE   0 s: PATRULLA en (-3.0, 4.4, 5.4), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.5, 0.1), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE   20 s: ESCALERA en (-3.0, 1.5, 0.1), planta 1, cita cortar, tarea -, tregua 0, guion false
+RE bien  334.8 empujon dif 1: se pone a trabajar a los 35 s
+RE bien  340.3 empujon dif 1: la llave en la mano
+RE   0 s: PATRULLA en (9.6, 0.8, -2.5), planta -1, cita serrar, tarea -, tregua 0, guion false
+RE   20 s: PATRULLA en (9.2, -2.6, -7.3), planta -1, cita serrar, tarea serrar, tregua 0, guion false
+RE   20 s: PATRULLA en (9.2, -2.6, -7.3), planta -1, cita serrar, tarea serrar, tregua 0, guion false
+RE   40 s: ESCALERA en (4.5, 0.1, -2.4), planta -1, cita cortar, tarea -, tregua 0, guion false
+RE bien  397.9 empujon dif 2: se pone a trabajar a los 57 s
+RE bien  403.2 empujon dif 2: la llave en la mano
+RELATO OK
+RE   20 s: PATRULLA en (9.2, -2.6, -7.3), planta -1, cita serrar, tarea serrar, tregua 0, guion false
+RE   40 s: ESCALERA en (4.5, 0.1, -2.4), planta -1, cita cortar, tarea -, tregua 0, guion false
+RE bien  397.9 empujon dif 2: se pone a trabajar a los 57 s
+RE bien  403.2 empujon dif 2: la llave en la mano
+RELATO OK
