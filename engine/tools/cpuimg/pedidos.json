@@ -1,9 +1,51 @@
 [
  {
-  "nombre": "retrato_abuela",
-  "w": 768,
-  "h": 1024,
-  "seed": 107,
-  "prompt": "antique dark oil painting portrait, 1880, an old woman in black mourning dress and lace cap, very wrinkled face, pale eyes looking directly at the viewer, thin smile, dark background, cracked old varnish, dirty, museum photograph of the canvas, no frame"
+  "nombre": "final_amanecer",
+  "w": 1216,
+  "h": 704,
+  "seed": 21,
+  "prompt": "view from the back seat of an old police car at grey dawn, rain drops on the side window, through the window a distant victorian house behind black bare trees with a thin column of smoke rising, cold blue morning light, empty, melancholic, 35mm film photograph, heavy grain, faded, very dark, single light source, muted colors, no text, no letters"
+ },
+ {
+  "nombre": "final_cena",
+  "w": 1216,
+  "h": 704,
+  "seed": 33,
+  "prompt": "a worn wooden table in a dark old kitchen, one empty dirty bowl and spoon, a red enamel cooking pot with the lid off, a blown out candle with a thread of smoke, one empty chair, seen from above at an angle, ominous, 35mm film photograph, heavy grain, faded, very dark, single light source, muted colors, no text, no letters"
+ },
+ {
+  "nombre": "final_huida",
+  "w": 1216,
+  "h": 704,
+  "seed": 45,
+  "prompt": "a dark modern kitchen at four in the morning lit only by the cold light of an open refrigerator, bare footprints on the wet floor, raw meat wrapped in butcher paper on the floor, a small old transistor radio on the counter, nobody there, eerie, 35mm film photograph, heavy grain, faded, very dark, single light source, muted colors, no text, no letters"
+ },
+ {
+  "nombre": "final_sello",
+  "w": 1216,
+  "h": 704,
+  "seed": 57,
+  "prompt": "an old victorian mansion at night in a black forest, all windows dark except one warm lit window with a thin human silhouette standing still, fog on the ground, seen from the garden path, 35mm film photograph, heavy grain, faded, very dark, single light source, muted colors, no text, no letters"
+ },
+ {
+  "nombre": "muerte_damian",
+  "w": 1216,
+  "h": 704,
+  "seed": 69,
+  "prompt": "first person view tied to an old wooden chair in a filthy cellar butcher workshop, thick rope around the armrests, hanging hooks and tools on the brick wall, a huge man silhouette standing in the lit doorway, 35mm film photograph, heavy grain, faded, very dark, single light source, muted colors, no text, no letters"
+ },
+ {
+  "nombre": "muerte_madre",
+  "w": 1216,
+  "h": 704,
+  "seed": 81,
+  "prompt": "extreme close up in total darkness of a very pale old woman's face half covered by long wet black hair, one wide open unblinking eye, cracked skin, a thin wrinkled hand reaching toward the camera out of focus, horror, 35mm film photograph, heavy grain, faded, very dark, single light source, muted colors, no text, no letters"
+ },
+ {
+  "nombre": "portada_bosque",
+  "w": 1216,
+  "h": 704,
+  "seed": 93,
+  "prompt": "a lonely blue victorian mansion with a round tower at night in a dead black forest, a narrow dirt path leading to the front door, one lit window, low fog, enormous dark sky, dramatic, cinematic horror movie poster background with empty space at the top, painterly, 35mm film photograph, heavy grain, faded, very dark, single light source, muted colors, no text, no letters"
  }
 ]
