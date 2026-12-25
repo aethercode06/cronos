@@ -1,0 +1,171 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    6.5 empieza dentro del armario
+RE bien   22.3 Damian se para delante (a 2.4 m)
+RE bien   22.3 y se le ve por la rendija
+RE bien   40.7 se va arrastrando el bulto
+RE bien   40.7 tiene el papel en la mano
+RE bien   40.7 se lee
+RE bien   41.4 sale del armario
+RE bien   41.5 llega al comedor
+RE bien   43.8 abre la mochila
+RE bien   43.8 tiene linterna y radio
+RE bien   48.4 come de la olla y se cura (88)
+RE bien   50.7 prueba el teléfono
+RE bien   53.1 mira la cadena
+RE bien   53.1 empieza la parte de Tomás
+RE bien   53.1 el taller está cerrado con llave
+RE bien   71.7 Damian va a la cocina a cortar
+RE bien   72.9 se ofrece quitarle algo del cinto (QUITARLE LA LLAVE)
+RE bien   73.6 le quita la llave
+RE bien   74.8 abre el taller
+RE bien   77.1 encuentra a Tomás
+RE bien   79.4 coge la cizalla
+RE bien   81.7 se pone a cortar (1)
+RE bien   86.2 eslabón 1 en 4 s
+RE bien   91.5 se pone a cortar (2)
+RE bien   96.0 eslabón 2 en 4 s
+RE bien  101.3 se pone a cortar (3)
+RE bien  105.2 eslabón 3 en 4 s
+RE bien  108.2 el perno se parte
+RE bien  110.5 abre paso por la ventana del lavadero
+RE bien  114.1 sale al bosque
+RE bien  114.1 de pie en el suelo (y -0.00)
+RE bien  123.9 sigue las primeras cintas
+RE bien  125.1 pisa: cepo
+RE bien  127.7 se suelta: cepo
+RE bien  129.4 pisa: lazo
+RE bien  132.5 se suelta: lazo
+RE bien  134.2 pisa: hoyo
+RE bien  134.2 cae al hoyo (y -2.31)
+RE bien  140.4 sale trepando (y 0.00)
+RE bien  142.4 pisa: campanas
+RE bien  145.7 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  149.5 pisa: red
+RE bien  157.6 se suelta: red
+RE bien  160.6 sube al puesto de caza
+RE bien  167.9 está arriba (y 5.20)
+RE bien  176.1 baja
+RE bien  182.9 cruza el barranco por el árbol
+RE bien  204.1 si cae, sale andando por el sur
+RE bien  207.7 entra en la cabaña
+RE bien  210.0 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz true fase 10
+RE bien  214.8 encuentra a Nora
+RE bien  217.1 coge la mochila y la hoja
+RE bien  217.1 tiene hoja nueva y más sitio
+RE bien  237.0 clava la ventana
+RE bien  263.6 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  266.1 y anda entre los árboles ((22.4, 0.0, -11.2))
+RE bien  268.4 la ventana está clavada
+RE bien  270.8 ata la cuerda al pozo
+RE bien  274.6 atada
+RE bien  276.9 baja por el pozo
+RE bien  290.7 está abajo (y -8.51)
+RE bien  293.2 entra en la galería
+RE bien  319.7 llega a las cámaras
+RE bien  324.9 sube la escalera antigua (y -2.60)
+RE bien  326.5 la estantería se abre desde dentro
+RE bien  328.1 está dentro de la casa
+RE bien  333.2 salta el flash y sube
+RE bien  333.2 Damian estaba en la torre (2 (-10.4, 7.9, 6.6))
+RE bien  365.6 y baja andando (1 · (2.5, 4.4, -7.3))
+RE bien  365.8 la torre está cerrada: a por la caja
+RE   forzada en 4.5 s
+RE bien  371.2 fuerza la puerta del despacho
+RE bien  373.6 abre la caja
+RE bien  373.6 pide la fecha de la cuna
+RE bien  373.6 la puerta de la madre ya no está atrancada
+RE bien  377.2 lee la cuna
+RE bien  377.2 14 · 7 · 24
+RE bien  379.6 vuelve a la caja
+RE bien  380.9 la caja se abre
+RE bien  383.1 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  385.7 encuentra a Abel
+RE bien  388.0 coge la cámara
+RE bien  388.0 tiene la cámara; falta la luz
+RE bien  388.5 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 388 }])
+RE bien  451.6 
+RE bien  483.7 ve a Damian echar carne en la olla
+RE en vez de fusible sale { "k": "pieza", "c": { "k": "clavos", "nodo": @Node3D@6773:<Node3D#1432874914003>, "p": (10.49164, 0.87, -9.416409), "sala": "Lavadero" }, "p": (10.49164, 0.87, -9.416409), "r": 2.0, "peso": 0.65, "txt": "COGER LA TABLA CON CLAVOS", "s": 2.07818624275167 } · (9.5, 0.85, -8.530001)
+RE bien  488.5 coge el fusible de 10 ((9.5, 0.85, -8.530001))
+RE bien  490.9 coge el fusible de 15 ((-9.587941, -2.55, -5.884368))
+RE bien  493.3 abre el cuadro
+RE bien  494.6 la torre tiene luz
+RE bien  496.9 va al laboratorio
+RE bien  519.6 las fotos, el apagón y la radio
+RE bien  519.6 la madre anda suelta, sin luz en la casa
+RE bien  519.6 su puerta está abierta
+RE bien  519.8 la puerta de hierro no abre
+RE bien  519.8 sigue cerrada
+RE bien  522.1 mira el generador
+RE bien  522.1 falta la batería
+RE bien  529.5 arranca las tablas
+RE bien  533.1 tablas fuera
+RE bien  535.4 sale por la ventana
+RE bien  539.0 está fuera
+RE batería en (26.73591, 0.62, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  542.9 saca la batería del coche
+RE bien  547.9 afloja los bornes
+RE bien  547.9 la lleva
+RE bien  550.2 la pone
+RE bien  550.2 falta gasolina
+RE bien  552.6 echa la gasolina
+RE bien  556.0 lleno
+RE bien  558.3 tirón 1
+RE bien  561.7 tirón 2
+RE bien  565.0 tirón 3
+RE bien  566.1 arranca: luz solo abajo
+RE bien  566.1 Damian está sentado en la contención ((9.0, -2.6, 6.2) · { "i": -1, "que": "jugar", "t": 99964.9666666746, "golpe": 6.45000000000001, "m": (12.0, 7.4), "radio": true })
+RE bien  567.8 la puerta de hierro abre
+RE bien  572.6 ve que es él
+RE bien  580.4 se levanta y corre
+RE bien  592.1 se ha ido (1)
+RE bien  598.4 el zapato de Inés
+RE bien  598.4 sube
+RE bien  598.6 hay luz en la despensa
+RE bien  600.7 entra
+RE bien  615.6 lo entiende
+RE bien  617.9 a por el último eslabón
+RE bien  622.4 la puerta se abre (4 s)
+RE bien  627.4 se puede salir por delante
+RE bien  629.7 coge el medio bidón
+RE bien  642.7 baja a las cámaras (y -8.00)
+RE bien  642.7 sigue la radio hacia abajo
+RE bien  644.2 cruza la losa
+RE bien  646.4 encuentra a Inés
+RE bien  648.8 le coge la mano
+RE bien  654.8 no la suelta
+RE bien  665.8 lo entiende todo
+RE bien  668.1 la saca de la piedra
+RE bien  673.1 está a salvo
+RE bien  675.4 empapa 1
+RE bien  680.9 empapa 2
+RE bien  685.5 empapa 3
+RE bien  687.7 todo listo
+RE bien  690.7 la llama
+RE bien  693.5 la clava con el flash ((-0.4, -8.0, -35.2))
+RE bien  693.6 ¡la cerilla! (¡LA CERILLA!)
+RE bien  694.8 arde
+RE bien  736.6 se apaga; falta la hoguera
+RE bien  738.9 enciende la hoguera
+RE bien  744.1 arde
+RE bien  776.6 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  783.3 final: amanecer
+RELATO OK
+RE bien  738.9 enciende la hoguera
+RE bien  744.1 arde
+RE bien  776.6 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  783.3 final: amanecer
+RELATO OK
