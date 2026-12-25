@@ -1,0 +1,34 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    3.0 la puerta se abre un palmo
+RE bien    8.6 y se cierra de golpe
+RE bien    8.6 solo una vez
+RE bien   15.7 se pone en la ventana ((-14.2, 4.4, 7.2))
+RE bien   21.6 te mira y se apaga la vela
+RE bien   24.8 se pone en la ventana ((-11.4, 4.4, 10.15))
+RE bien   30.7 te mira y se apaga la vela
+RE bien   30.8 asoma: nadie la ve llegar ((-4.9, 0.8, 2.5), Evan en (-9.0, 0.85, 5.0))
+RE bien   34.5 asoma: pasa
+RE bien   39.1 cama: nadie la ve llegar ((11.7, 4.4, 3.8), Evan en (8.9, 4.45, 3.4))
+RE bien   44.8 cama: pasa
+RE bien   49.5 techo: nadie la ve llegar ((-3.2, 0.8, 2.1), Evan en (-0.5, 0.85, 6.0))
+RE bien   55.1 techo: pasa
+RE bien   59.8 espalda: nadie la ve llegar ((5.4, 0.8, 8.0), Evan en (-0.5, 0.85, 6.0))
+RE bien   61.5 espalda: pasa
+RE bien   61.6 nada: nadie la ve llegar ((-1.6, 0.8, -3.4), Evan en (-0.5, 0.85, 6.0))
+RE bien   67.3 nada: pasa
+RELATO OK
+RE bien   59.8 espalda: nadie la ve llegar ((5.4, 0.8, 8.0), Evan en (-0.5, 0.85, 6.0))
+RE bien   61.5 espalda: pasa
+RE bien   61.6 nada: nadie la ve llegar ((-1.6, 0.8, -3.4), Evan en (-0.5, 0.85, 6.0))
+RE bien   67.3 nada: pasa
+RELATO OK
