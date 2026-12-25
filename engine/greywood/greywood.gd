@@ -2037,7 +2037,11 @@ func _ui() -> void:
 		av.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		av.add_theme_constant_override("outline_size", 6)
 		av.modulate.a = 0.0
-		ui.add_child(av)
+		# por encima de la rendija del escondite: lo que Evan piensa dentro del armario no se leía
+		var cav := CanvasLayer.new()
+		cav.layer = 62
+		add_child(cav)
+		cav.add_child(av)
 		elec.lbl = av
 	var b := Button.new()
 	b.text = "VOLVER"

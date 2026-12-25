@@ -267,8 +267,84 @@ func _txt(v: Control, t: String, tam := 19, col := TINTA) -> Label:
 	return l
 
 # ================================================================================================== las páginas
+## Lo que Evan va dibujando (greywood/dibujos/*.webp, escenas del juego pasadas a lápiz con tools/greywood/lapiz.py): [desde qué paso, dibujo, qué escribe debajo].
+const F := GwRelato.F
+const DIBUJOS := [
+	[F.SALIR, "delante", "Se paró delante del armario. Respiraba."],
+	[F.PUERTA, "olla", "Nuestra olla. ¿Quién la ha movido?"],
+	[F.LLAVE, "cadena", "Tomás llegó hasta el tercer eslabón."],
+	[F.CORTAR, "tomas", "Tomás."],
+	[F.VUELTA, "bosque", "Nora ató cintas rojas para que la siguiera."],
+	[F.POZO, "nora", "Nora. No llegó al coche."],
+	[F.CASA, "galeria", "Hay un camino debajo de la casa."],
+	[F.ABRIR, "cuna", "Una cuna con una fecha grabada."],
+	[F.LUZ, "abel", "Abel tenía la cámara agarrada."],
+	[F.INES, "ella", "Ya no está encerrada."],
+	[F.HUYE, "generador", "Hace tanto ruido que no la oí llegar."],
+	[F.DESPENSA, "zapato", "El zapato de Inés. Mojado por dentro."],
+	[F.ABAJO, "despensa", "Aquí es donde guarda lo que caza."],
+	[F.HOGUERA, "arde", "Ardía y me miraba."],
+]
+var dib := -1               # el que se ve (-1 = el último)
+
+func dibujos() -> Array:
+	return DIBUJOS.filter(func(x): return partida.relato.fase >= int(x[0]) and ResourceLoader.exists("res://greywood/dibujos/%s.webp" % x[1]))
+
+func _pon_dibujo() -> void:
+	var l := dibujos()
+	if l.is_empty():
+		return
+	var i := clampi(l.size() - 1 if dib < 0 else dib, 0, l.size() - 1)
+	var hoja := Control.new()
+	hoja.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hoja.anchor_left = 0.5
+	hoja.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cuerpo.add_child(hoja)
+	var r := TextureRect.new()
+	r.texture = load("res://greywood/dibujos/%s.webp" % l[i][1])
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.offset_bottom = -76
+	r.rotation = [-0.012, 0.009, -0.006][i % 3]
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hoja.add_child(r)
+	var c := _txt(hoja, String(l[i][2]), 21)
+	c.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	c.offset_top = -72
+	c.offset_bottom = -8
+	c.offset_left = 74
+	c.offset_right = -74
+	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	for q in [[-1, "‹", Control.PRESET_BOTTOM_LEFT, 0.0], [1, "›", Control.PRESET_BOTTOM_RIGHT, -70.0]]:
+		var j: int = i + int(q[0])
+		if j < 0 or j >= l.size():
+			continue
+		var b := Button.new()
+		b.text = q[1]
+		b.flat = true
+		b.add_theme_font_override("font", GwArte.mano())
+		b.add_theme_font_size_override("font_size", 64)
+		for e in ["font_color", "font_hover_color", "font_focus_color"]:
+			b.add_theme_color_override(e, TINTA)
+		b.add_theme_color_override("font_pressed_color", ROJO)
+		b.set_anchors_preset(q[2])
+		b.offset_left = q[3]
+		b.offset_right = float(q[3]) + 70.0
+		b.offset_top = -78
+		b.offset_bottom = -4
+		b.pressed.connect(func():
+			dib = j
+			ZarekSonido.en(juego, "pagina", juego.player.camera.global_position, -8.0, 4.0)
+			mostrar("mision"))
+		hoja.add_child(b)
+
 func _mision() -> void:
 	var v := _lista()
+	if not dibujos().is_empty():
+		(v.get_parent() as Control).anchor_right = 0.49
+		_pon_dibujo()
 	_txt(v, partida.relato.motivo(), 21, ROJO)
 	_txt(v, "", 6)
 	if hay(paso):

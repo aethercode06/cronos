@@ -756,13 +756,36 @@ func derrota(causa: String) -> void:
 				vistos.append("sello")
 				Aether.save.set_value(CLAVE_FINALES, vistos)
 			_menu_nuevo(String(FINALES["sello"][0]), String(FINALES["sello"][1]), "finales %d de %d" % [vistos.size(), FINALES.size()])
+			_lamina("final_sello")
 			_boton("VOLVER AL ÚLTIMO PUNTO", _reintentar)
 			_boton("SALIR AL TÍTULO", _al_titulo)
 			return
 		var t := "Damian no te ha perdonado esta vez." if causa == "damian" else ("Una mano fría en la nuca. Nada más." if causa == "madre" else "El fuego no distingue." if causa == "fuego" else "La casa se queda contigo.")
 		_menu_nuevo("%s NO SALIÓ DE GREYWOOD" % actor, t)
+		if causa in ["damian", "madre"]:
+			_lamina("muerte_" + causa)
 		_boton("VOLVER AL ÚLTIMO PUNTO", _reintentar)
 		_boton("SALIR AL TÍTULO", _al_titulo))
+
+## Una lámina detrás del menú (los finales, la derrota): entra despacio y se acerca sola.
+func _lamina(n: String, oscuro := 0.0) -> void:
+	var f := "res://greywood/laminas/%s.jpg" % n
+	if menu == null or not ResourceLoader.exists(f):
+		return
+	var r := TextureRect.new()
+	r.texture = load(f)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.pivot_offset = get_viewport().get_visible_rect().size * Vector2(0.65, 0.45)
+	r.modulate = Color(1.0 - oscuro, 1.0 - oscuro, 1.0 - oscuro, 0.0)
+	menu.add_child(r)
+	menu.move_child(r, 1)          # encima del fondo, debajo de la aguada y de las letras
+	var tw := r.create_tween().set_parallel()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(r, "modulate:a", 1.0, 2.6)
+	tw.tween_property(r, "scale", Vector2.ONE * 1.07, 26.0)
 
 func _reintentar() -> void:
 	_cerrar_menu()
@@ -832,6 +855,7 @@ func final(id: String) -> void:
 		var f: Array = FINALES[id]
 		var m := int(tiempo / 60.0)
 		_menu_nuevo(String(f[0]), String(f[1]), "Tiempo %d:%02d · te atrapó %d %s · finales %d de %d" % [m, int(tiempo) % 60, capturas, "vez" if capturas == 1 else "veces", vistos.size(), FINALES.size()])
+		_lamina("final_" + id)
 		_boton("JUGAR OTRA VEZ", func(): get_tree().paused = false; get_tree().reload_current_scene())
 		_boton("SALIR AL TÍTULO", _al_titulo))
 
@@ -1823,7 +1847,7 @@ func _menu_nuevo(titulo: String, txt := "", pie := "", fondo := 0.8) -> void:
 			_col.custom_minimum_size = Vector2(340, 0)
 			_col.add_theme_constant_override("separation", 5)
 			menu.add_child(_col)
-			la.anchor_right = 2.6
+			la.anchor_right = 1.75
 		elif txt != "":
 			_texto_menu(txt, 28, Color(0.84, 0.80, 0.71))
 	if pie != "":
