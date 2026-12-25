@@ -1,0 +1,25 @@
+final_huida 0 1298s
+6
+[I] encode_prompt completed in 14.67 s --- executor.cpp:22
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux scheduler --- denoiser.hpp:1198
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:59
+[I] loading 14/776 tensors from /home/runner/work/cronos/cronos/m/flux.gguf --- model_loader.cpp:1319
+
+  |###########                                       |  3/14 -   0.00MB/s[K
+  |###############                                   |  4/14 -   0.00MB/s[K
+  |#############################                     |  8/14 - 301.49MB/s[K
+  |###########################################       | 12/14 - 352.61MB/s[K
+  |##################################################| 14/14 - 383.46MB/s[K
+[I] loading tensors completed, taking 0.91s (read: 0.83s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1586
+
+  |============>                                     | 1/4 - 283.94s/it - ETA 14:11[K
+  |=========================>                        | 2/4 - 283.74s/it - ETA 09:27[K
+  |=====================================>            | 3/4 - 282.51s/it - ETA 04:43[K
+  |==================================================| 4/4 - 281.72s/it[K
+[I] sample completed in 1131.97 s --- executor.cpp:22
+[I] vae_decode completed in 150.91 s --- executor.cpp:22
+[I] DGL execution completed in 1298.54 s --- executor.cpp:22
+[I] save result image 0 to 'out/final_huida.png' (success) --- main.cpp:481
+[I] 1/1 images saved --- main.cpp:557
+
