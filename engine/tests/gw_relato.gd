@@ -90,15 +90,14 @@ func foto(n: String) -> void:
 			if c.visible:
 				c.visible = false
 				tapado.append(c)
-		if gw.evan and gw.evan.mano and gw.evan.mano.visible:
-			gw.evan.mano.visible = false
-			tapado.append(gw.evan.mano)
 		foco = OmniLight3D.new()
 		foco.light_energy = 1.6
 		foco.omni_range = 16.0
 		foco.omni_attenuation = 0.7
 		foco.light_specular = 0.1
 		var ca := get_viewport().get_camera_3d()
+		ca.set_meta("mascara", ca.cull_mask)
+		ca.cull_mask &= ~(1 << 19)          # las manos y lo que llevan
 		ca.add_child(foco)
 		foco.position = Vector3(0.7, 0.6, 0.2)
 	for i in 3:
@@ -108,6 +107,7 @@ func foto(n: String) -> void:
 	for c in tapado:
 		c.visible = true
 	if foco:
+		(foco.get_parent() as Camera3D).cull_mask = foco.get_parent().get_meta("mascara")
 		foco.queue_free()
 	RenderingServer.render_loop_enabled = false
 
