@@ -426,13 +426,35 @@ var _via: Array = []
 var _iv := 0
 
 ## Sobre el negro, antes de ver nada: quién eres y qué quieres. Dos frases; tocando la pantalla se pasan.
-const INICIO := 8.6
+const INICIO := 10.4
 const PROLOGO := ["Cinco amigos.  Una casa en el bosque.  Una cena.", "Despiertas solo, a oscuras.\nEncuentra a tu hermana Inés y salid vivos de aquí."]
 var _pro: Label
+var _foto_ini: TextureRect
+## Los cinco, anoche, y la foto se quema; debajo, escrito a mano. Se salta tocando. (No para el juego: Damian ya anda al otro lado de la puerta.)
 func _texto_inicio() -> void:
 	if _pro == null and t < INICIO:
-		_pro = partida._etiqueta(40, Color(0.93, 0.88, 0.78))
-		_pro.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_foto_ini = TextureRect.new()
+		_foto_ini.texture = load("res://greywood/texturas/foto_cena.jpg")
+		_foto_ini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_foto_ini.set_anchors_preset(Control.PRESET_CENTER)
+		_foto_ini.offset_left = -330
+		_foto_ini.offset_right = 330
+		_foto_ini.offset_top = -308
+		_foto_ini.offset_bottom = 187
+		_foto_ini.pivot_offset = Vector2(330, 247)
+		_foto_ini.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://greywood/quema.gdshader")
+		sm.set_shader_parameter("ruido", load("res://greywood/texturas/ruido.png"))
+		_foto_ini.material = sm
+		partida.capa.add_child(_foto_ini)
+		_pro = partida._etiqueta(46, Color(0.93, 0.88, 0.78))
+		_pro.add_theme_font_override("font", GwArte.mano())
+		_pro.set_anchors_preset(Control.PRESET_CENTER)
+		_pro.offset_left = -600
+		_pro.offset_right = 600
+		_pro.offset_top = 206
+		_pro.offset_bottom = 330
 		_pro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_pro.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		partida.capa.add_child(_pro)
@@ -441,13 +463,30 @@ func _texto_inicio() -> void:
 	if Input.is_action_just_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and t > 1.0 and fmod(t, INICIO / 2.0) > 0.8:
 		t = INICIO / 2.0 + 0.01 if t < INICIO / 2.0 else INICIO
 	if t >= INICIO:
-		_pro.queue_free()
-		_pro = null
+		_fuera_inicio()
 		return
 	var i := 0 if t < INICIO / 2.0 else 1
 	var u := t - i * INICIO / 2.0
 	_pro.text = PROLOGO[i]
 	_pro.modulate.a = clampf(u / 0.7, 0.0, 1.0) * clampf((INICIO / 2.0 - u) / 0.6, 0.0, 1.0)
+	_foto_ini.modulate.a = clampf(t / 0.9, 0.0, 1.0)
+	_foto_ini.scale = Vector2.ONE * (1.0 + 0.035 * t / INICIO)
+	_foto_ini.rotation = -0.022
+	var k := clampf((t - INICIO * 0.42) / (INICIO * 0.5), 0.0, 1.0)
+	(_foto_ini.material as ShaderMaterial).set_shader_parameter("k", k)
+	if k > 0.0 and not hechos.has("foto_arde"):
+		hechos["foto_arde"] = true
+		var a := ZarekSonido.en(juego, "gw_fuego", juego.player.camera.global_position, -9.0, 8.0, 1.2)
+		get_tree().create_timer(INICIO * 0.55, false).timeout.connect(func():
+			if is_instance_valid(a):
+				a.queue_free())
+
+func _fuera_inicio() -> void:
+	for n in [_pro, _foto_ini]:
+		if n and is_instance_valid(n):
+			n.queue_free()
+	_pro = null
+	_foto_ini = null
 
 func _escena_tick(delta: float) -> void:
 	var dm: GwDamian = juego.damian
@@ -601,8 +640,7 @@ func tick(delta: float) -> void:
 		return
 	t += delta
 	if _pro and fase != F.ARMARIO:      # se ha cargado otra parte en pleno prólogo
-		_pro.queue_free()
-		_pro = null
+		_fuera_inicio()
 	_bulto_tick(delta)
 	corte.tick(delta)
 	gesto.tick(delta)
