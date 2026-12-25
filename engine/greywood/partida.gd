@@ -84,6 +84,7 @@ var refugio: GwRefugio
 var bombillas := 6            # las fotos que quedan en el cartucho
 var _t_bombilla := 0.0
 var bloqueos: GwBloqueos
+var burbujas: GwBurbujas
 var aguanta: GwAguanta
 var acertijos: GwAcertijos
 var diario: GwDiario
@@ -198,6 +199,10 @@ func construir(j: Node3D) -> void:
 	mision.name = "Mision"
 	add_child(mision)
 	mision.construir(juego, self)
+	burbujas = GwBurbujas.new()
+	burbujas.name = "Burbujas"
+	add_child(burbujas)
+	burbujas.construir(juego, self)
 	logros = GwLogros.new()
 	logros.name = "Logros"
 	add_child(logros)
@@ -1235,6 +1240,27 @@ func aplicar(s: Dictionary) -> void:
 	relato.aplicar(s.get("relato", {}))
 
 # ================================================================================================== respiración, flash
+## Agacharse y levantarse con su botón (C). Hasta la actualización 15 el botón estaba puesto y no lo escuchaba nadie: las pruebas
+## agachaban a Evan por dentro. Ahora se prueba con el dedo (tests/gw_botones.gd).
+var _t_corre_ag := 0.0
+func _agacha_tick(delta: float) -> void:
+	var pl: AetherPlayerFP = juego.player
+	var fuera: bool = juego.historia.escondido.is_empty()
+	juego.touch.set_visible_button("agachar", fuera and not preso)
+	juego.touch.set_label("agachar", "LEVANTAR" if pl.crouching else "AGACHAR")
+	if not activa() or menu != null or preso or not fuera or pl.frozen or relato.ocupado() or acertijos.activo != "" or diario.abierto:
+		return
+	if Input.is_action_just_pressed("agachar"):
+		if pl.crouching and pl._techo_bajo():
+			juego.aviso("Aquí no quepo de pie.")
+		else:
+			pl.crouching = not pl.crouching
+			vibrar(18, 0.3)
+	# si vienen a por él y empuja para correr, se levanta solo
+	_t_corre_ag = _t_corre_ag + delta if pl.crouching and burbujas.peligro() and (pl.run_override or Input.is_action_pressed("dash")) else 0.0
+	if _t_corre_ag > 0.25 and not pl._techo_bajo():
+		pl.crouching = false
+
 func _aliento_tick(delta: float) -> void:
 	var esc: bool = not juego.historia.escondido.is_empty()
 	juego.touch.set_visible_button("aliento", esc)
@@ -1307,7 +1333,7 @@ func consejo(id: String, txt: String) -> void:
 		return
 	_consejos.append(id)
 	Aether.save.set_value(CLAVE_CONSEJOS, _consejos)
-	juego.aviso(txt)
+	burbujas.consejo(txt)
 
 # ================================================================================================== lo que se toca
 func buscar(cam: Camera3D) -> Dictionary:
@@ -1435,6 +1461,7 @@ func _process(delta: float) -> void:
 	aguanta.tick(delta)
 	linterna.tick(delta)
 	if juego.historia:
+		_agacha_tick(delta)
 		_aliento_tick(delta)
 		if juego.historia.escondido.is_empty() and not preso:
 			# herido se cojea; vendándose casi no se anda
@@ -1519,7 +1546,6 @@ func _acciones(delta: float) -> void:
 				inventos.hacer(op)
 		elif ops.size() > 1 and Input.is_action_just_pressed("cambiar"):
 			inventos.otra()
-	_guia_tick(delta)
 
 # ================================================================================================== quitárselo de encima
 var _t_empuje := 0.0
@@ -1612,45 +1638,7 @@ static func _dos_lineas(t: String) -> String:
 	return mejor
 
 # ---- los primeros pasos: una frase cada vez, y se va en cuanto lo haces
-var _guia := -1
 var _lbl_guia: Label
-var _gv := {}
-const GUIA := ["Arrastra el dedo por la derecha para mirar", "Pon el dedo en la izquierda y muévelo para andar", "Empuja hasta el borde para correr. Correr hace ruido", "LUZ apaga y enciende la linterna. Sin ella te ven peor",
-	"AGACHAR: más lento, casi sin ruido", "Acércate a las cosas: USAR dice qué puedes hacer con ellas"]
-func _guia_tick(delta: float) -> void:
-	if _guia < 0:
-		return
-	if preso or mision._t_cartel >= 0.0 or mision.actual.has("urge") or _guia > 0 and not juego.historia.escondido.is_empty():      # en el armario solo se puede mirar
-		_lbl_guia.modulate.a = 0.0
-		return
-	var pl: AetherPlayerFP = juego.player
-	if _gv.is_empty():
-		_gv = {"yaw": pl.rotation.y, "p": pl.global_position, "luz": juego.flash.visible, "t": 0.0, "corre": 0.0, "h": -1.0}
-		_lbl_guia.text = GUIA[_guia]
-	_gv["t"] = float(_gv["t"]) + delta
-	if pl.running:
-		_gv["corre"] = float(_gv["corre"]) + delta
-	var bien := false
-	match _guia:
-		0: bien = absf(wrapf(pl.rotation.y - float(_gv["yaw"]), -PI, PI)) > 0.5
-		1: bien = pl.global_position.distance_to(_gv["p"]) > 3.0
-		2: bien = float(_gv["corre"]) > 0.8
-		3: bien = juego.flash.visible != bool(_gv["luz"])
-		4: bien = pl.crouching
-		5: bien = Input.is_action_just_pressed("usar")
-	if float(_gv["h"]) < 0.0 and (bien and float(_gv["t"]) > 1.2 or float(_gv["t"]) > 22.0):
-		_gv["h"] = 0.0
-	if float(_gv["h"]) >= 0.0:
-		_gv["h"] = float(_gv["h"]) + delta
-	_lbl_guia.modulate.a = minf(clampf(float(_gv["t"]) * 2.0, 0.0, 1.0), clampf(1.0 - maxf(0.0, float(_gv["h"]) * 2.0), 0.0, 1.0))
-	if float(_gv["h"]) > 0.9:
-		_guia += 1
-		_gv = {}
-		if _guia >= GUIA.size():
-			_guia = -1
-			_lbl_guia.modulate.a = 0.0
-			Aether.save.set_value("gw_guia", true)
-
 func _velo_tick(delta: float) -> void:
 	_rojo = maxf(0.0, _rojo - delta * 0.9)
 	var bajo := clampf((55.0 - salud) / 55.0, 0.0, 1.0) if jugando else 0.0
@@ -1712,7 +1700,7 @@ void fragment() {
 	_lbl_guardado = _etiqueta(27, GwArte.HUESO)
 	_lbl_guardado.add_theme_font_override("font", GwArte.mano())
 	_lbl_guardado.text = "Guardado"
-	_lbl_guardado.position = Vector2(20, 176)
+	_lbl_guardado.position = Vector2(20, 246)
 	_lbl_guardado.modulate.a = 0.0
 	capa.add_child(_lbl_guardado)
 	var caja := Control.new()
@@ -1989,6 +1977,16 @@ func portada() -> void:
 		l.offset_bottom = -12
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.text = ac.texto
+		var inf = JSON.parse_string(FileAccess.get_file_as_string(ZarekActualiza.INFO)) if FileAccess.file_exists(ZarekActualiza.INFO) else null
+		var nv := _etiqueta(24, Color(0.86, 0.8, 0.68))      # para saber de un vistazo cuál está puesta
+		nv.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		nv.offset_left = -420
+		nv.offset_right = -24
+		nv.offset_top = -48
+		nv.offset_bottom = -14
+		nv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		nv.text = "Actualización %d" % int((inf if inf is Dictionary else {}).get("version", 0))
+		menu.add_child(nv)
 		menu.add_child(l)
 		var w: WeakRef = weakref(l)
 		ac.cambia.connect(func(t: String):
@@ -2018,9 +2016,10 @@ func _empezar(_cual := "relato") -> void:
 	Aether.save.set_value(CLAVE, {})
 	_arrancar()
 	relato.empezar()
-	if not bool(Aether.save.get_value("gw_guia", false)):
-		_guia = 0
-		_gv = {}
+	# partida nueva: se vuelve a enseñar todo (antes salía una sola vez en la vida del juego)
+	_consejos = []
+	Aether.save.set_value(CLAVE_CONSEJOS, _consejos)
+	burbujas.empieza_guia()
 
 func _continuar() -> void:
 	var s: Dictionary = Aether.save.get_value(CLAVE, {})
@@ -2029,6 +2028,11 @@ func _continuar() -> void:
 	aplicar(s)
 	_arrancar()
 	_t_obj = 10.0
+	if not bool(Aether.save.get_value("gw_burbujas", false)):      # quien venía de antes no ha visto nada de esto
+		_consejos = []
+		Aether.save.set_value(CLAVE_CONSEJOS, _consejos)
+		burbujas.empieza_guia()
+	Aether.save.set_value("gw_burbujas", true)
 
 func _explorar() -> void:
 	explorar = true

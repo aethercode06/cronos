@@ -5,7 +5,7 @@ extends Node
 ## Aquí viven también los subtítulos de sonidos y la calidad gráfica.
 const CLAVE := "gw_aj"
 const BASE := {"pasos": true, "sens": 1.0, "invertir": false, "zurdo": false, "botones": 1.0, "vibra": true, "brillo": 1.0, "calidad": 0, "destellos": true, "fps": true,
-	"vol": 1.0, "musica": 1.0, "subt": false, "letra": 1.0, "mantener": false, "guia": 1}
+	"vol": 1.0, "musica": 1.0, "subt": false, "letra": 1.0, "mantener": false, "guia": 0, "guia2": true}
 const CALIDAD := ["AUTOMÁTICA", "BAJA", "MEDIA", "ALTA"]
 
 var juego: Node3D
@@ -22,7 +22,7 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	v["vibra"] = bool(Aether.save.get_value("gw_vibra", true))
 	var g: Dictionary = Aether.save.get_value(CLAVE, {})
 	for k in g:
-		if v.has(k):
+		if v.has(k) and (k != "guia" or g.has("guia2")):      # la marca del camino, ahora siempre puesta de entrada
 			v[k] = g[k]
 	_subt_ui()
 	aplicar()

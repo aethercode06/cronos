@@ -238,6 +238,12 @@ func usar(obj: Dictionary) -> void:
 			pulsar_general()
 
 func aviso(t: String) -> void:
+	var pa = get_parent().get("partida")
+	if pa and pa.burbujas:      # en su burbuja (burbujas.gd)
+		if lbl:
+			lbl.text = t
+		pa.burbujas.di(t)
+		return
 	if lbl:
 		lbl.text = t
 		lbl.modulate.a = 1.0

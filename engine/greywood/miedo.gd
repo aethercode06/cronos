@@ -522,6 +522,7 @@ func escalera() -> void:
 		if juego.elec and juego.elec.lbl:
 			juego.elec._t_aviso = 0.0
 			juego.elec.lbl.modulate.a = 0.0
+		partida.burbujas.calla()
 		# la vista se le va hacia él; el dedo manda
 		create_tween().tween_method(func(_k: float):
 			var q := dm.global_position + Vector3(0, 1.35, 0) - cam.global_position

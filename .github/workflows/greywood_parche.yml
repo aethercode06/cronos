@@ -25,7 +25,9 @@ jobs:
               --notes "Actualizaciones que el juego descarga solo al abrirse. No hace falta bajar nada de aquí." --latest=false
           gh release upload greywood-parche parche_$V.pck -R ${{ github.repository }} --clobber
           gh release upload greywood-parche parche.json -R ${{ github.repository }} --clobber
-          for n in $(gh api repos/${{ github.repository }}/releases/tags/greywood-parche --jq '.assets[].name'); do
-            case "$n" in parche_*.pck) [ "$n" != "parche_$V.pck" ] && gh release delete-asset greywood-parche "$n" -R ${{ github.repository }} -y ;; esac
+          # se quedan las tres últimas: quien estaba bajando la anterior en segundo plano la perdía a medias al salir otra
+          for n in $(gh api repos/${{ github.repository }}/releases/tags/greywood-parche --jq '.assets[].name' | grep '^parche_.*pck$'); do
+            k=${n#parche_}; k=${k%.pck}
+            if [ "$k" -lt "$((V-2))" ]; then gh release delete-asset greywood-parche "$n" -R ${{ github.repository }} -y; fi
           done
           echo "Publicada la actualización $V"

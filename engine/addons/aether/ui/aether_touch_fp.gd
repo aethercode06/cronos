@@ -29,6 +29,8 @@ var zurdo := false
 ## Aspecto propio del juego (si no, círculos lisos): func(radio, número, tocado) -> Texture2D, y la letra de los botones.
 var pinta := Callable()
 var letra: Font
+## Lo que se toca por encima de los mandos (burbujas, tarjetas): func(p: Vector2) -> bool. Ahí no sale el mando ni gira la vista.
+var tapa := Callable()
 var _t_borde := 0.0
 var _v_joy := Vector2.ZERO
 
@@ -140,6 +142,8 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			if _on_button(e.position):
+				return
+			if tapa.is_valid() and tapa.call(e.position):
 				return
 			if (e.position.x > vs.x * 0.55 if zurdo else e.position.x < vs.x * 0.45) and _move_id == -1:
 				_move_id = e.index

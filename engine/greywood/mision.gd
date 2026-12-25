@@ -1,7 +1,9 @@
 class_name GwMision
 extends CanvasLayer
 ## La misión, siempre clara. Un chico de 18 años lo jugó y se perdió: la frase salía pequeña y desaparecía a los 11 segundos.
-## - al cambiar de misión, un cartel grande en el centro (qué hacer y dónde) con un sonido de papel;
+## - al cambiar de misión, un cartel grande en el centro (qué hacer, dónde, qué parte y por qué paso va). SE QUEDA hasta que lo tocas
+##   (o hasta que hay peligro; si no lo tocas en un buen rato se aparta a la izquierda y se queda abierto ahí);
+## - al cumplirla, la tarjeta se abre sola, se tacha con lápiz rojo y sale el visto. Los toques los lee burbujas.gd;
 ## - después se encoge hasta una BURBUJA pequeña arriba a la izquierda (pedido por el usuario: que la pantalla quede limpia). Lleva una
 ##   flecha que gira hacia la siguiente puerta o escalera del camino. Al tocarla se abre: qué, dónde y a cuántos metros; se cierra sola;
 ## - si pasan 30 s sin acercarte (la burbuja late), o si tocas la burbuja, una marca en el mundo sobre la puerta o la escalera por la que hay que ir;
@@ -42,7 +44,7 @@ var _persigue := false
 var _yaw := 0.0
 var _brillo := 0.0
 const BUR := 74.0
-const DURA := 4.6            # lo que dura el cartel grande
+const ESPERA := 24.0         # lo que aguanta el cartel en el centro si nadie lo toca
 const BUR_P := Vector2(20, 32)
 var _abierta := 0.0          # segundos que le quedan abierta
 var _abre := 0.0             # 0 burbuja, 1 tarjeta
@@ -50,6 +52,15 @@ var _late := 0.0
 var _p_cartel := Vector2.INF
 var _t_toque := -1.0
 var _reloj := 0.0
+var _fin_cartel := INF       # en qué segundo empieza a encogerse
+var _t_hecho := -1.0         # tachando la que se acaba de cumplir
+var _pend := {}              # la que espera a que se tache la otra
+var _fase_v := -1
+var _vistas := {}
+var _tacha: Control
+var _pt: Label
+var _pc: Label
+var _pies: Array = []
 
 func construir(j: Node3D, p: GwPartida) -> void:
 	juego = j
@@ -63,10 +74,9 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_tarjeta = _panel(0.80, 34)
 	var es: StyleBoxTexture = _tarjeta.get_theme_stylebox("panel")
 	es.content_margin_left = BUR * 0.5 + 20.0
-	es.content_margin_right = 34
+	es.content_margin_right = 58
 	_tarjeta.position = BUR_P + Vector2(BUR * 0.5, 0)
-	_tarjeta.mouse_filter = Control.MOUSE_FILTER_STOP
-	_tarjeta.gui_input.connect(_toca)
+	_tarjeta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tarjeta)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -74,23 +84,31 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tarjeta.add_child(v)
 	_tarjeta.custom_minimum_size.y = BUR
+	_pt = _letra(23, ROJO, v)
 	_t = _letra(34, CREMA, v)
 	_t.custom_minimum_size.x = 470
 	_t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_d = _letra(26, ORO, v)
 	_d.custom_minimum_size.x = 470
 	_d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tacha = Control.new()      # el lápiz que la tacha, y la equis de la esquina
+	_tacha.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_tacha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tacha.draw.connect(_dibuja_tacha)
+	_t.add_child(_tacha)
 	# la burbuja, por encima de la tarjeta que sale de ella
 	_flecha = Control.new()
 	_flecha.position = BUR_P
 	_flecha.size = Vector2(BUR, BUR)
 	_flecha.pivot_offset = Vector2(BUR, BUR) * 0.5
-	_flecha.mouse_filter = Control.MOUSE_FILTER_STOP
-	_flecha.gui_input.connect(_toca)
+	_flecha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flecha.draw.connect(_dibuja_flecha)
 	add_child(_flecha)
 	_tarjeta.visible = false
 	_cartel = _panel(0.90, 30)
+	var ec: StyleBoxTexture = _cartel.get_theme_stylebox("panel")
+	ec.content_margin_top = 40
+	ec.content_margin_bottom = 48
 	_cartel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_cartel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_cartel.offset_top = 128
@@ -104,6 +122,8 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	var c := _letra(26, ROJO, w)
 	c.text = "nueva misión"
 	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pc = _letra(25, ORO, w)
+	_pc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ct = _letra(56, CREMA, w)
 	_ct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ct.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -112,6 +132,10 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_cd.custom_minimum_size.x = 760
+	var pie := _letra(24, ORO, w)
+	pie.text = "tócala para guardarla"
+	pie.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pies = [pie]
 
 func _panel(a: float, radio: int) -> PanelContainer:
 	var n := PanelContainer.new()
@@ -415,25 +439,37 @@ func _process(delta: float) -> void:
 	_brillo = maxf(0.0, _brillo - delta)
 	_abierta = maxf(0.0, _abierta - delta)
 	var urge: bool = actual.has("urge")
-	_abre = move_toward(_abre, 1.0 if (_abierta > 0.0 or urge) and hay and _t_cartel < 0.0 else 0.0, delta * 4.5)
+	_abre = move_toward(_abre, 1.0 if (_t_hecho >= 0.0 and _t_hecho < 1.9 or _t_hecho < 0.0 and (_abierta > 0.0 or urge)) and hay and _t_cartel < 0.0 else 0.0, delta * 4.5)
 	var ab := 1.0 - pow(1.0 - _abre, 3.0)
+	if _t_hecho >= 0.0 and libre:
+		_t_hecho += delta
+		if _t_hecho > 2.15:
+			_t_hecho = -1.0
+			var q := _pend
+			_pend = {}
+			if not q.is_empty():
+				_escribe(q)
+	_tacha.queue_redraw()
 	_tarjeta.visible = hay and _abre > 0.01
 	_tarjeta.pivot_offset = Vector2(0, BUR * 0.5)
 	_tarjeta.scale = Vector2(maxf(0.02, ab), lerpf(0.55, 1.0, ab))
 	_tarjeta.modulate.a = clampf(_abre * 1.6, 0.0, 1.0)
-	_flecha.visible = hay and (_t_cartel < 0.0 or _t_cartel > DURA)
+	_flecha.visible = hay and (_t_cartel < 0.0 or _t_cartel > _fin_cartel)
 	# late al nacer, si es urgente y cuando llevas rato perdido
 	_late += delta * (9.0 if urge else 5.0)
 	var la := 1.0 if urge or _brillo > 0.0 or _t_marca > 0.0 and _abierta <= 0.0 else 0.0
 	_flecha.scale = Vector2.ONE * (1.0 + 0.09 * la * maxf(0.0, sin(_late)))
 	_flecha.modulate.a = 1.0 if la > 0.0 or _abre > 0.0 else 0.8
 	# el cartel grande
-	if not _cola.is_empty() and libre and not oculta and (juego.madre == null or juego.madre.cerca() < 0.45) and partida._negro.color.a < 0.4 and partida._lbl_cap.get_parent().modulate.a < 0.05:
+	if _t_hecho < 0.0 and not _cola.is_empty() and libre and not oculta and (juego.madre == null or juego.madre.cerca() < 0.45) and partida._negro.color.a < 0.4 and partida._lbl_cap.get_parent().modulate.a < 0.05:
 		_ct.text = _cola["t"]
 		_cd.text = _cola["d"]
 		_cd.visible = _cd.text != ""
 		_cola = {}
 		_t_cartel = 0.0
+		_fin_cartel = INF
+		_pc.text = _parte()
+		_pc.visible = _pc.text != ""
 		_cartel.scale = Vector2.ONE
 		_cartel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
 		_cartel.reset_size()
@@ -441,26 +477,39 @@ func _process(delta: float) -> void:
 		_p_cartel = _cartel.position
 		ZarekSonido.en(juego, "pagina", juego.player.camera.global_position + Vector3(0, -0.3, 0), -2.0, 6.0, 0.9)
 	if _t_cartel >= 0.0:
-		_t_cartel += delta
-		if _t_cartel < DURA:
+		if libre and not oculta:
+			_t_cartel += delta
+		# se aparta solo si hay peligro o si nadie lo toca; entonces se queda abierto a la izquierda
+		if _fin_cartel == INF and (_t_cartel > (9.0 if partida.relato.fase == F.ARMARIO else ESPERA) or partida.burbujas.peligro() and _t_cartel > 0.6):
+			_fin_cartel = _t_cartel
+			_abierta = 1e6
+		if _t_cartel < _fin_cartel:
 			_cartel.position.x = (_marca.size.x - _cartel.size.x) * 0.5
 			_p_cartel = _cartel.position
 		# se encoge y se va volando a su sitio
-		var k := clampf((_t_cartel - DURA) / 0.55, 0.0, 1.0)
+		var k := clampf((_t_cartel - _fin_cartel) / 0.55, 0.0, 1.0)
 		var e := k * k * (3.0 - 2.0 * k)
 		_cartel.pivot_offset = _cartel.size * 0.5
-		_cartel.scale = Vector2.ONE * lerpf(1.0, BUR / maxf(1.0, _cartel.size.x), e)
+		# entra saltando, como un papel que se clava en la pared
+		var en := GwBurbujas.Globo.rebote(_t_cartel / 0.5)
+		_cartel.scale = Vector2.ONE * (lerpf(1.0, BUR / maxf(1.0, _cartel.size.x), e) if k > 0.0 else maxf(0.02, en))
+		_cartel.rotation = 0.0 if k > 0.0 else (1.0 - clampf(_t_cartel / 0.5, 0.0, 1.0)) * -0.12 + sin(_t_cartel * 1.2) * 0.004
+		_pies[0].modulate.a = clampf(_t_cartel - 1.2, 0.0, 1.0) * (0.8 + 0.2 * sin(_t_cartel * 3.4))
 		_cartel.position = _p_cartel.lerp(BUR_P + Vector2(BUR, BUR) * 0.5 - _cartel.size * 0.5, e)
 		_cartel.modulate.a = (clampf(_t_cartel / 0.35, 0.0, 1.0) * clampf((1.0 - k) * 2.5, 0.0, 1.0)) if libre and not oculta and partida._lbl_cap.get_parent().modulate.a < 0.05 else 0.0
 		if k >= 1.0:
 			_t_cartel = -1.0
 			_brillo = 2.2
-			partida.consejo("burbuja", "Toca la burbuja de arriba cuando quieras ver la misión.")
+			partida.consejo("burbuja", "La misión está en el globo de la flecha, arriba a la izquierda. Tócalo cuando quieras verla o cerrarla.")
 	if not hay:
 		return
 	_t_marca = maxf(0.0, _t_marca - delta)
 	_t_ruta -= delta
 	var pl: Vector3 = juego.player.global_position
+	if _t_hecho >= 0.0:
+		_flecha.queue_redraw()
+		_marca.queue_redraw()
+		return
 	if _t_ruta <= 0.0 and actual["p"] != Vector3.INF:
 		_t_ruta = 0.6
 		_camino(pl, actual["p"])
@@ -533,10 +582,33 @@ func _pon_mision(m: Dictionary) -> void:
 	_t_perdido = 0.0
 	if m.is_empty():
 		return
-	_t.text = m["t"]
-	_t.add_theme_color_override("font_color", GwArte.TINTA_ROJA if m.has("urge") else GwArte.TINTA)
-	_t.add_theme_font_size_override("font_size", int((46.0 if m.has("urge") else 34.0) * float(partida.ajustes.v.get("letra", 1.0))))
-	_tarjeta.reset_size()
+	# ¿se acaba de cumplir la de antes? Se tacha antes de enseñar la nueva
+	var fa: int = partida.relato.fase
+	var cumplida: bool = _fase_v >= 0 and fa > _fase_v and _dicha != "" and not m.has("urge") and partida.jugando
+	if not m.has("urge"):
+		_fase_v = fa
+	if cumplida:
+		_t.text = _dicha
+		_t.add_theme_color_override("font_color", GwArte.TINTA)
+		_t.add_theme_font_size_override("font_size", int(34.0 * float(partida.ajustes.v.get("letra", 1.0))))
+		_d.text = "¡Hecho!"
+		_d.visible = true
+		_t_hecho = 0.0
+		_pend = m
+		_t_cartel = -1.0
+		_cartel.modulate.a = 0.0
+		_abierta = 0.0
+		_tarjeta.reset_size()
+		ZarekSonido.en(juego, "gw_clic", juego.player.camera.global_position + Vector3(0, -0.3, 0), -6.0, 6.0, 1.4)
+		partida.vibrar(35, 0.4)
+	else:
+		if m.has("urge"):
+			_t_hecho = -1.0
+			_pend = {}
+		if _t_hecho >= 0.0:
+			_pend = m
+		else:
+			_escribe(m)
 	if m.has("urge"):
 		_t_cartel = -1.0
 		_cartel.modulate.a = 0.0
@@ -547,20 +619,66 @@ func _pon_mision(m: Dictionary) -> void:
 		_t_marca = 9.0
 	elif id != _dicha:
 		_dicha = id
-		_cola = {"t": m["t"], "d": m["d"]}
+		var cl := "%d|%s" % [fa, id]
+		if _vistas.has(cl):      # la misma de hace un momento: sin cartel, solo late
+			_brillo = 2.2
+			_cola = {}
+		else:
+			_vistas[cl] = true
+			_cola = {"t": m["t"], "d": m["d"]}
 var _dicha := ""
 
-func _toca(ev: InputEvent) -> void:
-	if ev is InputEventScreenTouch and ev.pressed or ev is InputEventMouseButton and ev.pressed:
-		_flecha.accept_event()
-		if _reloj - _t_toque < 0.25:      # el dedo llega dos veces: como toque y como ratón
+func _escribe(m: Dictionary) -> void:
+	_t.text = m["t"]
+	_t.add_theme_color_override("font_color", GwArte.TINTA_ROJA if m.has("urge") else GwArte.TINTA)
+	_t.add_theme_font_size_override("font_size", int((46.0 if m.has("urge") else 34.0) * float(partida.ajustes.v.get("letra", 1.0))))
+	_d.text = String(m["d"])
+	_pt.text = _parte()
+	_pt.visible = _pt.text != "" and not m.has("urge")
+	_t_ruta = 0.0
+	_tarjeta.reset_size()
+
+## «parte 2 · Tomás · paso 1 de 3»
+func _parte() -> String:
+	var fa: int = partida.relato.fase
+	var ks: Array = GwRelato.NOMBRE_PARTE.keys()
+	var n := 0
+	for i in ks.size():
+		if fa >= int(ks[i]):
+			n = i
+	var hasta: int = int(ks[n + 1]) if n + 1 < ks.size() else F.CUEVA + 1
+	return "parte %d de %d  ·  %s  ·  paso %d de %d" % [n + 1, ks.size(), String(GwRelato.NOMBRE_PARTE[ks[n]]), fa - int(ks[n]) + 1, hasta - int(ks[n])]
+
+func en_cartel() -> bool:
+	return _t_cartel >= 0.0 or not _cola.is_empty() or _t_hecho >= 0.0
+
+# lo que se toca (burbujas.gd lee el dedo)
+func encima(p: Vector2) -> bool:
+	if partida == null or not _marca.visible:
+		return false
+	if _t_cartel >= 0.0 and _t_cartel < _fin_cartel:
+		return Rect2(_cartel.position, _cartel.size).grow(10.0).has_point(p)
+	return _flecha.visible and _flecha.get_rect().grow(12.0).has_point(p) or _tarjeta.visible and _tarjeta.get_rect().has_point(p)
+func toque(_p: Vector2) -> void:
+	if _t_cartel >= 0.0:
+		if _t_cartel > 0.25 and _fin_cartel == INF:
+			_fin_cartel = _t_cartel
+			_abierta = 0.0
+			ZarekSonido.en(juego, "pagina", juego.player.camera.global_position + Vector3(0, -0.3, 0), -10.0, 6.0, 1.5)
+			partida.vibrar(18, 0.3)
+		return
+	_toca()
+
+func _toca() -> void:
+	if true:
+		if _reloj - _t_toque < 0.25:      # el dedo puede llegar dos veces: como toque y como ratón
 			return
 		_t_toque = _reloj
 		if _abierta > 0.0:
 			_abierta = 0.0
 			_t_marca = 0.0
 		else:
-			_abierta = 7.0
+			_abierta = 1e6      # hasta que la cierre
 			_t_marca = 9.0
 			ZarekSonido.en(juego, "pagina", juego.player.camera.global_position + Vector3(0, -0.3, 0), -10.0, 6.0, 1.15)
 
@@ -576,11 +694,32 @@ func _dibuja_flecha() -> void:
 	var todo := Rect2(Vector2.ZERO, Vector2(BUR, BUR))
 	_flecha.draw_texture_rect(GwArte.tex("aguada"), todo.grow(-1.0), false, Color(0.02, 0.02, 0.025, 0.86))
 	_flecha.draw_texture_rect(GwArte.tex("aro_0"), todo, false, Color(col, 0.95))
+	if _t_hecho >= 0.0:
+		GwBurbujas.Globo.visto(_flecha, c, 1.0, clampf((_t_hecho - 0.75) / 0.3, 0.0, 1.0), Color(0.55, 0.9, 0.5))
+		return
 	var quieta: bool = guia == 2 or actual.is_empty() or actual["p"] == Vector3.INF
 	_flecha.draw_set_transform(c, 0.0 if quieta else _yaw)
 	var q := BUR * (0.62 if quieta else 0.66)
 	_flecha.draw_texture_rect(GwArte.tex("aviso" if quieta else "flecha"), Rect2(Vector2(-q, -q) * 0.5, Vector2(q, q)), false, col)
 	_flecha.draw_set_transform(Vector2.ZERO)
+
+## Una raya de lápiz rojo sobre cada renglón de la que se cumple; y la equis para cerrar.
+func _dibuja_tacha() -> void:
+	if _t_hecho >= 0.0:
+		var al := _t.get_line_height() + _t.get_theme_constant("line_spacing")
+		var n := _t.get_line_count()
+		var f := _t.get_theme_font("font")
+		var an := minf(_t.size.x, f.get_string_size(_t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _t.get_theme_font_size("font_size")).x) if n == 1 else _t.size.x
+		for i in n:
+			var k := clampf((_t_hecho - 0.35) / 0.45 * n - i, 0.0, 1.0)
+			if k > 0.0:
+				var tx := GwArte.tex("trazo_%d" % (i % 4))
+				_tacha.draw_texture_rect_region(tx, Rect2(-8, al * (i + 0.5) - 9.0, (an + 16.0) * k, 20), Rect2(0, 0, tx.get_width() * k, tx.get_height()), Color(0.62, 0.05, 0.04, 0.92))
+	elif not actual.has("urge"):
+		var c := Vector2(_t.size.x + 26.0, 14.0)
+		var r := Color(GwArte.TINTA_ROJA, 0.85)
+		_tacha.draw_line(c + Vector2(-9, -8), c + Vector2(9, 9), r, 4.0, true)
+		_tacha.draw_line(c + Vector2(9, -9), c + Vector2(-8, 9), r, 4.0, true)
 
 ## Una marca pequeña sobre la puerta, la escalera o el sitio; en el borde si queda a la espalda.
 func _dibuja_marca() -> void:
@@ -600,7 +739,7 @@ func _dibuja_marca() -> void:
 		if v.length() < 0.01:
 			v = Vector2.RIGHT
 		s = tam * 0.5 + v.normalized() * tam.x
-		s = Vector2(clampf(s.x, m.x, tam.x - m.x), clampf(s.y, tam.y * 0.35, tam.y * 0.6))
+		s = Vector2(clampf(s.x, m.x if not juego.touch.zurdo else 260.0, tam.x - (260.0 if not juego.touch.zurdo else m.x)), clampf(s.y, tam.y * 0.35, tam.y * 0.6))
 	var col: Color = ROJO if actual.has("urge") else ORO
 	var u := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.005)
 	var q2 := 46.0
