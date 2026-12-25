@@ -61,6 +61,9 @@ func _ready() -> void:
 	if ap.size() > 0:
 		anim = ap[0]
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		if m.name.begins_with("pelo") and GwPelo.pon(m, "madre", oscura):
+			m.extra_cull_margin = 1.0
+			continue
 		for i in m.mesh.get_surface_count():
 			var n := str(m.mesh.surface_get_material(i).resource_name) if m.mesh.surface_get_material(i) else ""
 			m.set_surface_override_material(i, _oscuro(n) if oscura else _material(n))
@@ -189,7 +192,7 @@ func brillo_pelo(v := 0.34) -> void:
 		for i in m.mesh.get_surface_count():
 			var x := m.get_surface_override_material(i)
 			if x is ShaderMaterial:
-				(x as ShaderMaterial).set_shader_parameter("brillo", v)
+				(x as ShaderMaterial).set_shader_parameter("brillo", v if OS.get_environment("PELO_VIEJO") != "" else clampf(v / 0.34, 0.45, 1.0))
 				(x as ShaderMaterial).set_shader_parameter("tinte", Vector3.ONE * (1.0 if v > 0.3 else 0.5))
 
 func _oscuro(n: String) -> Material:

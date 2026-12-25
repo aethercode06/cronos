@@ -68,6 +68,9 @@ func _ready() -> void:
 	esqueleto = g.find_children("*", "Skeleton3D", true, false)[0]
 	anim = g.find_children("*", "AnimationPlayer", true, false)[0]
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		if m.name.begins_with("pelo") and GwPelo.pon(m, "damian"):
+			m.extra_cull_margin = 1.0
+			continue
 		for i in m.mesh.get_surface_count():
 			m.set_surface_override_material(i, _material(str(m.mesh.surface_get_material(i).resource_name)))
 		m.extra_cull_margin = 1.0
