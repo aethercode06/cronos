@@ -32,9 +32,9 @@ void fragment() {
 	llega *= step(0.004, marca);
 	float late = 0.9 + 0.1 * sin(TIME * 2.2 - mk.b * 9.0);
 	float vena = mk.r * llega * late;
-	float gris = (0.35 * mk.g + 0.12) * llega * smoothstep(0.05, 0.6, marca);
-	c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))) * vec3(0.62, 0.58, 0.66), gris);
-	c = mix(c, vec3(0.010, 0.006, 0.012), clamp(vena * 1.15, 0.0, 0.96));
+	float gris = (0.72 * mk.g + 0.16) * llega * smoothstep(0.05, 0.6, marca);
+	c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))) * vec3(0.40, 0.35, 0.45), gris);
+	c = mix(c, vec3(0.010, 0.006, 0.012), clamp(vena * 1.5, 0.0, 0.98));
 	EMISSION = vec3(1.0, 0.22, 0.03) * vena * ascua * 2.4;
 	ALBEDO = c;
 	ROUGHNESS = clamp(mix(mix(r, r * 0.55, mojado), mix(0.30, 0.75, seca), m * (0.4 + 0.6 * e)), 0.25, 1.0);

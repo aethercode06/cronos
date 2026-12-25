@@ -57,6 +57,15 @@ func _parte1() -> void:
 		dice(await espera(func(): return ma.caza in [GwMadre.C.VIENE, GwMadre.C.CAMA, GwMadre.C.TECHO, GwMadre.C.ESPALDA], 14.0), "llega (%s)" % GwMadre.C.keys()[ma.caza])
 		ma._busco = false
 		ma._poner(GwMadre.C.VAGA)
+	if _toca("mano"):
+		_pon_e(A, Vector3(-10.0, 7.9, 0.0), 0.3)
+		pl.set_look(PI * 0.5, -0.05)
+		await espera(func(): return false, 1.0)
+		for q in [0.2, 0.45, 0.75, 1.0]:
+			mk.v = q
+			mk._vista = q
+			await espera(func(): return false, 0.2)
+			await foto("mano_%d" % int(q * 100))
 	if _toca("toca"):
 		_pon_e(A, L, 0.3)
 		mk.v = 0.1

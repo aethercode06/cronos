@@ -19,6 +19,7 @@ func _ready() -> void:
 	_rng.seed = int(OS.get_environment("PE_SEMILLA")) if OS.get_environment("PE_SEMILLA") != "" else 3
 	super()
 
+var _quemadas := 0
 var _ult_enc := -999.0
 func _m(k: String, v: float) -> void:
 	var f := "%02d" % int(re.fase)
@@ -128,6 +129,11 @@ func _process(delta: float) -> void:
 		_m("golpes", 1)
 		print("PE   daño %.0f → %.0f · %.0f s · paso %d · %s · Damian a %.1f m (%s) · en %s · cepo %s" % [_sal, pa.salud, pa.tiempo, re.fase, gw.lbl_sala.text, dm.global_position.distance_to(pl.global_position), GwDamian.S.keys()[dm.estado], pl.global_position.snapped(Vector3.ONE * 0.1), not re.caza.cogido.is_empty()])
 	_sal = pa.salud
+	if pa.marca.v > 0.5 and pa.marca.puede() and pa.salud > 40.0:      # como cualquiera: si puede, se la quema
+		_quemadas += 1
+		pa.marca.quema()
+	elif pa.marca.v > 0.5 and pa.salud > 40.0 and int(pa.inventos.llevo["cerillas"]) > 0 and pa._t_cerilla <= 0.0 and not _peligro() and gw.historia.escondido.is_empty() and not pa.preso and randf() < delta * 0.05:
+		pa.encender_cerilla()
 	if pa.vendas > 0 and pa.salud < 60.0 and dm.estado != GwDamian.S.PERSIGUE:
 		pa.curar()
 
@@ -136,6 +142,7 @@ func _exit_tree() -> void:
 		print("PE miedo %s · momentos y sustos %s · sierra %s · vistas %d · cazas %d · se suelta %d" % [re.miedo.cuenta, re.miedo.hechos.keys(), re.sierra.hechos.keys(), gw.madre.avistadas, gw.madre.cazas, pa.libradas])
 	print("PE ratas avisan ", gw.vida.ratas_avisan)
 	print("PE mente ", gw.damian.mente.hechos, " · huidas ", gw.damian.mente.huidas.size(), " · escondidas ", gw.damian.mente.escondidas)
+	print("PE marca %.2f · golpes de cuerda %d · tirones %d · quemada %s" % [pa.marca.v, pa.panico.golpes, pa.panico.saltos, _quemadas])
 	print("PE ella ", gw.madre.mente.hechos, " · quemaduras ", gw.madre.mente.quemas.size(), " · flashes ", gw.madre.mente.flashes)
 	print("PERSONA salud %.0f · capturas %d · muertes por ella %d · tiempo %.0f min" % [pa.salud, pa.capturas, pa.muertes_ella, pa.tiempo / 60.0])
 	var tot := {}

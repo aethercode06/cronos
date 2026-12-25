@@ -74,7 +74,7 @@ void fragment() {
 	col *= (l + sube * 0.5) / max(l, 1e-4) * step(1e-4, l);
 	l = dot(col, vec3(0.299, 0.587, 0.114));
 	// lo rojo no se apaga nunca (la sangre, las cintas, la olla): en una casa sin color, es lo que se ve
-	float rojo = smoothstep(0.03, 0.22, col.r - max(col.g, col.b) * 1.25);
+	float rojo = smoothstep(0.03, 0.2, col.r - max(col.g, col.b) * mix(1.25, 2.1, drena));
 	col = mix(vec3(l), col, mix((saturacion - miedo * 0.25) * (1.0 - 0.97 * drena), max(saturacion, 1.02) + 0.35 * drena, rojo * max(rojo_vivo, drena)));
 	float wS = 1.0 - smoothstep(0.0, 0.3, l);
 	float wL = smoothstep(0.4, 0.9, l);

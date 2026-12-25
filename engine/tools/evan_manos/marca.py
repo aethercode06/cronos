@@ -37,9 +37,9 @@ for c in cam:
     for k in range(len(c)-1):
         if (c[k], c[k+1]) in vis and k > 0: break
         vis.add((c[k], c[k+1])); t_ = np.linspace(0, 1, 9)[:-1, None]; S.append(q_[k]*(1-t_)+q_[k+1]*t_); G2.append(np.full(8, g_[k]))
-S = np.concatenate(S); G2 = np.concatenate(G2); gros = .17+.20*np.minimum(G2, 60)**.42      # mm de radio
+S = np.concatenate(S); G2 = np.concatenate(G2); gros = .30+.36*np.minimum(G2, 60)**.42      # mm de radio
 q = px.astype(np.float64); dq, kq = cKDTree(S).query(q, 6); v = np.max(np.clip(1.35-dq/gros[kq], 0, 1)*np.clip(.55+.13*np.sqrt(G2[kq]), 0, 1), 1)
-dg, kg = cKDTree(S[G2 > 5]).query(q); cerca = np.exp(-(dg/3.6)**2)*.75+np.clip((y-168)/30, 0, 1)*.7
+dg, kg = cKDTree(S[G2 > 5]).query(q); cerca = np.exp(-(dg/6.0)**2)*.85+np.clip((y-168)/30, 0, 1)*.7
 orden = np.clip((195-y)/(195+75), 0, 1)+ru(q/11, 4)*.04
 print('puntos', n, 'caminos', len(cam))
 I = np.zeros((T, T, 3), np.float32); I[M] = np.stack([np.clip(orden, 0, 1), np.clip(cerca, 0, 1), v], 1)
