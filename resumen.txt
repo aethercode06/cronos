@@ -1,0 +1,57 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    2.8 abre paso por la ventana del lavadero
+RE bien    6.5 sale al bosque
+RE bien    6.6 de pie en el suelo (y -0.00)
+RE bien   16.4 sigue las primeras cintas
+RE bien   17.5 pisa: cepo
+RE bien   20.1 se suelta: cepo
+RE bien   21.9 pisa: lazo
+RE bien   25.0 se suelta: lazo
+RE bien   26.7 pisa: hoyo
+RE bien   26.8 cae al hoyo (y -2.31)
+RE bien   33.0 sale trepando (y 0.00)
+RE bien   35.0 pisa: campanas
+RE bien   38.3 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien   42.1 pisa: red
+RE bien   50.4 se suelta: red
+RE bien   53.4 sube al puesto de caza
+RE bien   60.7 está arriba (y 5.20)
+RE bien   69.0 baja
+RE bien   75.8 cruza el barranco por el árbol
+RE bien   97.0 si cae, sale andando por el sur
+RE bien  100.7 entra en la cabaña
+RE bien  103.0 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz true fase 10
+RE bien  107.8 encuentra a Nora
+RE bien  110.2 coge la mochila y la hoja
+RE bien  110.2 tiene hoja nueva y más sitio
+RE bien  130.1 clava la ventana
+RE bien  156.7 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  164.2 y anda entre los árboles ((22.4, 0.0, -11.2))
+RE bien  166.6 la ventana está clavada
+RE bien  169.0 ata la cuerda al pozo
+RE bien  172.8 atada
+RE bien  175.1 baja por el pozo
+RE bien  188.9 está abajo (y -8.51)
+RE bien  191.5 entra en la galería
+RE bien  218.0 llega a las cámaras
+RE bien  223.2 sube la escalera antigua (y -2.60)
+RE bien  224.8 la estantería se abre desde dentro
+RE bien  226.5 está dentro de la casa
+RELATO OK
+RE bien  218.0 llega a las cámaras
+RE bien  223.2 sube la escalera antigua (y -2.60)
+RE bien  224.8 la estantería se abre desde dentro
+RE bien  226.5 está dentro de la casa
+RELATO OK
