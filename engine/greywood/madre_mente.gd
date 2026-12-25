@@ -55,20 +55,21 @@ func _siente(delta: float) -> void:
 	var pl: AetherPlayerFP = juego.player
 	var v := Vector2(pl.velocity.x, pl.velocity.z).length()
 	var pa: GwPartida = ma.partida
-	var k := -0.012
+	# a cada situación le toca un miedo, y se va hacia él: deprisa al subir, despacio al bajar
+	var hacia := 0.46 if v > 0.4 else 0.26          # andar a oscuras por la casa
+	if not juego.flash.visible:
+		hacia += 0.1
 	if v > 3.6:
-		k += 0.055
-	elif v < 0.3:
-		k -= 0.018
+		hacia = 1.0
 	if juego.damian and juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]:
-		k += 0.05
+		hacia = 1.0
+	elif juego.damian and juego.damian.planta == ma._planta and juego.damian.global_position.distance_to(pl.global_position) < 10.0:
+		hacia += 0.15
 	if pa.a_salvo_de_ella():
-		k -= 0.03
-	elif not juego.flash.visible:
-		k += 0.012
+		hacia = 0.05
 	if pa.conteniendo:
-		k -= 0.05
-	miedo = clampf(miedo + k * delta, 0.0, 1.0)
+		hacia = 0.0
+	miedo = move_toward(miedo, minf(1.0, hacia), delta * (0.05 if hacia > miedo else (0.045 if hacia < 0.1 else 0.016)))
 
 ## Con cuánta prisa le toca volver a por él.
 func prisa() -> float:
@@ -159,6 +160,9 @@ func tick(delta: float, esc: bool) -> bool:
 			_corta()
 		return false
 	_siente(delta)
+	if OS.get_environment("GW_VER_ELLA") != "" and Engine.get_process_frames() % 300 == 0:
+		var pp: Vector3 = juego.player.global_position
+		print("ELLA? %.0f s fase %d · miedo %.2f · t_som %.0f · bien %s · a %.1f m · planta %s, él %s · la ve %s · a salvo %s · prox %.0f cita %.0f" % [ma.partida.tiempo, ma.partida.relato.fase, miedo, _t_som, _bien_para_sombra(esc), ma.global_position.distance_to(pp), ma._planta, juego.damian._planta_de(pp.y + 0.1), ma._en_pantalla(), ma.partida.a_salvo_de_ella(), ma.t_proxima, ma._t_cita])
 	for q in quemas:
 		q["t"] -= delta
 	quemas = quemas.filter(func(q): return q["t"] > 0.0)
@@ -180,7 +184,7 @@ func tick(delta: float, esc: bool) -> bool:
 		ma._ci["dentro"] = false
 	if ma._ci.has("paso") or ma._ci.get("que", "") == "huele":
 		return false
-	if _t_som <= 0.0 and miedo > 0.42 and _bien_para_sombra(esc) and l > LEJOS and l < 24.0 and not ma._en_pantalla():
+	if _t_som <= 0.0 and miedo > 0.4 and _bien_para_sombra(esc) and l > LEJOS and l < 24.0 and not ma._en_pantalla():
 		som = {"t": 0.0, "dura": ma._rng.randf_range(38.0, 60.0), "vistas": 0, "mir": 0.0, "parado": 9.0, "pose": "", "cerca": false, "t_lejos": 0.0}
 		ma._ci = {}
 		ma._t_act = -1.0
@@ -189,8 +193,8 @@ func tick(delta: float, esc: bool) -> bool:
 		_apunta("sombra")
 		return true
 	# desde otra planta o lejos, si tiene mucho miedo, se va acercando (andando)
-	if _t_acude <= 0.0 and miedo > 0.55 and not esc and not String(juego._donde(pl.global_position)).begins_with("Fuera") and (l > 14.0 or absf(pl.global_position.y - ma.global_position.y) > 1.5):
-		_t_acude = 110.0
+	if _t_acude <= 0.0 and _t_som < 0.0 and miedo > 0.36 and not esc and not String(juego._donde(pl.global_position)).begins_with("Fuera") and (l > 16.0 or absf(pl.global_position.y - ma.global_position.y) > 1.5):
+		_t_acude = 75.0
 		_apunta("acude")
 		ma.ve_a(pl.global_position)
 		ma._ci["prisa"] = false
