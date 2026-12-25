@@ -1,7 +1,7 @@
 #!/bin/bash
 # gw.sh <salida> <tarea> [argumentos]: las tareas del banco de pruebas de GREYWOOD
 O=$1; T=$2; shift 2; mkdir -p "$O"; cd "$(dirname "$0")/../.."; L="$O/log.txt"
-VE="timeout 8400 xvfb-run -a -s '-screen 0 1280x720x24' godot --path . --rendering-driver opengl3 --resolution 1170x540 --fixed-fps 60"
+VE="timeout 8400 xvfb-run -a -s '-screen 0 1280x720x24' godot --path . --rendering-driver opengl3 --resolution \${RES:-1170x540} --fixed-fps 60"
 export ZAREK_MOVIL=1 GW_SIN_IMPOSTORES=1
 case $T in
   partida) PE_SEMILLA=$1 PE_DIF=$2 PE_EXPLORA=${3:-2} timeout 8400 godot --headless --path . --fixed-fps 60 res://tests/gw_persona.tscn > "$L" 2>&1;;

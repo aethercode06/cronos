@@ -83,10 +83,32 @@ func foto(n: String) -> void:
 	if dir == "":
 		return
 	RenderingServer.render_loop_enabled = true
+	var tapado: Array = []
+	var foco: OmniLight3D = null
+	if OS.get_environment("RE_LIMPIA") != "":          # para dibujar encima (tools/greywood/lapiz.py): sin letras, sin manos y con algo más de luz
+		for c in gw.find_children("*", "CanvasLayer", true, false) + get_tree().root.find_children("*", "CanvasLayer", false, false):
+			if c.visible:
+				c.visible = false
+				tapado.append(c)
+		if gw.evan and gw.evan.mano and gw.evan.mano.visible:
+			gw.evan.mano.visible = false
+			tapado.append(gw.evan.mano)
+		foco = OmniLight3D.new()
+		foco.light_energy = 1.6
+		foco.omni_range = 16.0
+		foco.omni_attenuation = 0.7
+		foco.light_specular = 0.1
+		var ca := get_viewport().get_camera_3d()
+		ca.add_child(foco)
+		foco.position = Vector3(0.7, 0.6, 0.2)
 	for i in 3:
 		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg("%s/%02d_%s.jpg" % [dir, _nf, n], 0.9)
 	_nf += 1
+	for c in tapado:
+		c.visible = true
+	if foco:
+		foco.queue_free()
 	RenderingServer.render_loop_enabled = false
 
 func mira(p: Vector3) -> void:
