@@ -660,7 +660,7 @@ func _pilas_tick(delta: float) -> void:
 	if partida.sin_linterna:
 		return
 	if juego.flash.visible:
-		bateria = maxf(0.0, bateria - delta * 100.0 / 840.0)
+		bateria = maxf(0.0, bateria - delta * 100.0 / 840.0 * (1.0 + 1.6 * partida._cerca))      # con ella cerca, la luz se le va
 	if bateria > 25.0:
 		return
 	_t_falla -= delta
@@ -827,6 +827,7 @@ func usar(o: Dictionary) -> void:
 			comido += 1
 			partida.salud = minf(100.0, partida.salud + 45.0)
 			partida.sangrando = false
+			partida.marca.come()
 			ZarekSonido.en(juego, "gw_loza", o["p"], -6.0, 8.0)
 			if juego.evan:
 				juego.evan.mano.comer(o["p"])

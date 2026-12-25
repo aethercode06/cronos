@@ -91,6 +91,8 @@ func evento(n: String) -> void:
 		"sacude":
 			_mojado *= 0.5
 		"herida":
+			if _pa() and not _pa().sangrando and forzar == "" and _pa().marca.v > 0.1:      # se mira la mano por la marca, no por la herida
+				return
 			_sangre = 1.0
 			_sangre_t = 0.0
 			ZarekSonido.en(juego, "impacto_tela", cam + Vector3(0, -0.4, 0), -20.0, 4.0, 0.9)

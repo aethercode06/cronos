@@ -11,6 +11,10 @@ uniform float especular = 0.35;
 uniform float sangre = 0.0;      // 0 limpia, 1 empapada
 uniform float seca = 0.0;        // 0 fresca, 1 seca
 uniform float mojado = 0.0;
+// la marca (marca.gd): venas negras que suben de las yemas al antebrazo. t_marca: rojo = vena, verde = piel de alrededor, azul = por dónde va
+uniform sampler2D t_marca : hint_default_black, filter_linear_mipmap_anisotropic;
+uniform float marca = 0.0;
+uniform float ascua = 0.0;       // quemándose: las venas se encienden
 
 void fragment() {
 	vec3 c = texture(t_color, UV).rgb * color.rgb;
@@ -23,6 +27,15 @@ void fragment() {
 	vec3 roja = mix(fresca, vieja, seca);
 	c = mix(c, mix(c * roja * 4.0, roja, 0.45 + 0.5 * e), m);
 	c *= 1.0 - 0.18 * mojado;
+	vec3 mk = texture(t_marca, UV).rgb;
+	float llega = 1.0 - smoothstep(marca * 1.12 - 0.09, marca * 1.12 + 0.01, mk.b);
+	llega *= step(0.004, marca);
+	float late = 0.9 + 0.1 * sin(TIME * 2.2 - mk.b * 9.0);
+	float vena = mk.r * llega * late;
+	float gris = (0.35 * mk.g + 0.12) * llega * smoothstep(0.05, 0.6, marca);
+	c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))) * vec3(0.62, 0.58, 0.66), gris);
+	c = mix(c, vec3(0.010, 0.006, 0.012), clamp(vena * 1.15, 0.0, 0.96));
+	EMISSION = vec3(1.0, 0.22, 0.03) * vena * ascua * 2.4;
 	ALBEDO = c;
 	ROUGHNESS = clamp(mix(mix(r, r * 0.55, mojado), mix(0.30, 0.75, seca), m * (0.4 + 0.6 * e)), 0.25, 1.0);
 	SPECULAR = mix(especular, 0.5, max(m * (1.0 - seca), mojado * 0.6));

@@ -83,16 +83,19 @@ func construir(j: Node3D) -> void:
 func _atenua(q: Vector3, electrica: bool) -> float:
 	if juego.partida and juego.partida.relato and juego.partida.relato.miedo and juego.partida.relato.miedo.oscuro > 0.0 and absf(q.y - juego.player.global_position.y - 2.0) < 2.4:
 		return 0.0
+	var ella := 1.0
+	if juego.partida and juego.partida.panico:
+		ella = juego.partida.panico.luz(q)
 	if fuerza <= 0.01 or absf(q.y - p.y - 2.0) > 2.6:
-		return 1.0
+		return ella
 	var d := Vector2(q.x - p.x, q.z - p.z).length()
 	var k := (1.0 - smoothstep(1.5, 7.5, d)) * fuerza
 	if k <= 0.01:
-		return 1.0
+		return ella
 	# no es un parpadeo de bombilla floja: se hunde, tiembla abajo y vuelve
 	var tiembla := 0.5 + 0.5 * sin(_t * 13.0 + q.x * 3.0) * sin(_t * 7.3 + q.z)
 	var hondo := 0.86 if electrica else 0.6
-	return 1.0 - k * hondo * (0.82 + 0.18 * tiembla)
+	return ella * (1.0 - k * hondo * (0.82 + 0.18 * tiembla))
 
 # ================================================================== cada fotograma
 func tick(delta: float, dentro: bool, sala: String) -> void:

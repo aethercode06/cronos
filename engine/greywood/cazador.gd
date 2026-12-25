@@ -1560,6 +1560,13 @@ func _physics_process(delta: float) -> void:
 				# le vio meterse: va al escondite y le saca
 				if _ir(juego.historia.escondido["pos"], corre_v(), delta) or global_position.distance_to(juego.historia.escondido["pos"]) < 1.6:
 					_sacar()
+			elif not escondido and pj.distance_to(global_position) < 1.75 and absf(pj.y - global_position.y) < 1.2 and partida and partida.marca and partida.marca.le_huele(self):
+				# huele a su madre: se para, le olfatea y le deja en paz
+				_poner(S.VUELVE)
+				_t_sordo = 9.0
+				piensa(pj, "olfatea", 4.6)
+				ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.7, 0), 4.0, 16.0)
+				_da_tregua(0.35)
 			elif not escondido and pj.distance_to(global_position) < 1.45 and absf(pj.y - global_position.y) < 1.2:
 				_poner(S.GOLPE)
 			elif prisa <= 1.0 and not escondido and _tras_por_escalera(pj, delta):

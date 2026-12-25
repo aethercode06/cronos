@@ -1512,6 +1512,18 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 	if lejos < LLEGA and ve and dy < 1.2:
 		_poner(C.ATACA)
 		return
+	var pn: GwPanico = partida.panico
+	if not final_ and pn and pn.corre() and lejos > 3.5 and _t_arranca < 0.0:
+		# la luz se ha ido: corre a oscuras hacia ti
+		_andar(pj, 6.2, delta)
+		_anda(3.8, delta, 0.05)
+		return
+	if not final_ and pn and pn.quieta() and lejos > 2.6:
+		# y cuando vuelve, está ahí, quieta
+		rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 14.0))
+		model.haz("quieta", 0.05)
+		model.gesto("sonrisa", 14)
+		return
 	var vel := (2.15 + 0.13 * enteras + 0.3 * rabia) * dif
 	if not final_:
 		vel = _ritmo(delta, vel, lejos, ve, dif)
@@ -2185,6 +2197,15 @@ func _busca_tick(delta: float, esc: bool) -> void:
 				ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0) - f * 0.3, 2.0, 8.0, 0.7)
 				partida.vibrar(80, 0.5)
 			if t_caza > (6.6 if _bu["cerca"] else 5.2) + float(_bu["mas"]):
+				if partida.marca.nivel() == 2 and not final_:
+					# lo que lleva dentro le delata: abre y le saca
+					partida.consejo("marca2", "La marca le delata: escondido también le encuentra. Quémala.")
+					ZarekSonido.en(self, "portazo", p + Vector3(0, 1.2, 0), 4.0, 24.0, 1.2)
+					juego.historia.salir()
+					_poner(C.VIENE)
+					_t_arranca = 0.9
+					model.gesto("sonrisa", 10)
+					return
 				_se_va(float(partida.d()["madre"]), 2)
 
 func _cabe_de_pie(p: Vector3) -> bool:

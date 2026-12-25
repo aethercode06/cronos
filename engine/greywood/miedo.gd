@@ -101,7 +101,7 @@ func _process(delta: float) -> void:
 		te._frio_tick(delta)
 		te._pico = maxf(0.0, te._pico - delta * 0.35)
 		if juego.post_mat:
-			var marca := 0.13 + 0.05 * sin(_t * 2.1) if partida.marca_ella > 0.0 else 0.0
+			var marca: float = (0.12 + 0.04 * sin(_t * 2.1)) * smoothstep(0.3, 0.9, partida.marca.v)
 			juego.post_mat.set_shader_parameter("miedo", clampf(te._pico + marca, 0.0, 0.85))
 	if juego.entidad:
 		juego.entidad._lev_tick(delta)
@@ -858,7 +858,7 @@ func _dentro(e: Dictionary) -> void:
 	ZarekSonido.en(juego, "portazo", pos + Vector3(0, 1.2, 0), 8.0, 40.0, 1.1)
 	ZarekSonido.en(juego, "madre_gime", pos + Vector3(0, 1.4, 0), 6.0, 40.0, 1.2)
 	partida.danar(10.0 if si else 26.0, "madre")
-	partida.marca_ella = partida.DURA_MARCA[partida.dif]
+	partida.marca.sube(0.36)
 	partida._t_tocado = partida.tiempo
 	pl.shake(3.0)
 	if juego.evan.mano:

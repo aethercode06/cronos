@@ -27,7 +27,7 @@ func _suelta(p := Vector3(-8.2, 4.4, 4.2)) -> void:
 	ma.global_position = p
 	ma.t_proxima = 0.0
 	ma._t_cita = 99.0
-	pa.marca_ella = 0.0
+	pa.marca.v = 0.0
 	pa._t_tocado = -99.0
 
 func _abre_todo() -> void:
@@ -143,7 +143,7 @@ func _parte1() -> void:
 		for caso in ["suelta", "marca", "quieto"]:
 			_suelta(Vector3(-0.5, 0.82, 7.4))
 			if caso == "marca":
-				pa.marca_ella = 100.0
+				pa.marca.v = 0.9
 			var antes: int = pa.muertes_ella
 			await _pon2(Vector3(-0.5, 0.85, 6.0), Vector3(-0.5, 2.3, 7.4), 10)
 			ma._planta = "0"
@@ -160,7 +160,7 @@ func _parte1() -> void:
 				await get_tree().process_frame
 				t += 1.0 / 60.0
 			if caso == "suelta":
-				dice(pa.muertes_ella == antes and pa.marca_ella > 0.0, "te sueltas en %.1f s" % t)
+				dice(pa.muertes_ella == antes and pa.marca.v > 0.3, "te sueltas en %.1f s" % t)
 				await _sigue(0.5)
 				await foto("agarre_libre")
 				await _sigue(4.0)

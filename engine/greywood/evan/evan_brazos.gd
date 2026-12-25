@@ -172,6 +172,7 @@ func _material(f: String) -> Material:
 		p.set_shader_parameter("t_normal", load(RUTA + "mano_n.webp"))
 		p.set_shader_parameter("t_rug", load(RUTA + "mano_r.webp"))
 		p.set_shader_parameter("t_sangre", load(RUTA + "mano_sangre.webp"))
+		p.set_shader_parameter("t_marca", load(RUTA + "mano_marca.webp"))
 		return p
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load(RUTA + f + ".webp")
