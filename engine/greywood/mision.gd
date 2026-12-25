@@ -428,7 +428,7 @@ func _process(delta: float) -> void:
 	_flecha.scale = Vector2.ONE * (1.0 + 0.09 * la * maxf(0.0, sin(_late)))
 	_flecha.modulate.a = 1.0 if la > 0.0 or _abre > 0.0 else 0.8
 	# el cartel grande
-	if not _cola.is_empty() and libre and not oculta and partida._negro.color.a < 0.4 and partida._lbl_cap.get_parent().modulate.a < 0.05:
+	if not _cola.is_empty() and libre and not oculta and (juego.madre == null or juego.madre.cerca() < 0.45) and partida._negro.color.a < 0.4 and partida._lbl_cap.get_parent().modulate.a < 0.05:
 		_ct.text = _cola["t"]
 		_cd.text = _cola["d"]
 		_cd.visible = _cd.text != ""

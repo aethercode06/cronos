@@ -103,6 +103,8 @@ func cargar(juego: Node3D) -> void:
 				g.set_point_solid(Vector2i(id / nz, id % nz), true)
 			elif c[id] == 2:
 				g.set_point_weight_scale(Vector2i(id / nz, id % nz), 2.4)
+		if lv != "ext":
+			_sin_bolsas(g)
 		_rejas[lv] = g
 		_altos[lv] = [nz, d["alto"]]
 	# las puertas con llave cierran el paso mientras no se abran
@@ -121,6 +123,30 @@ func cargar(juego: Node3D) -> void:
 						cs.append(id)
 			_puertas.append({"p": p, "g": g, "c": cs, "cerrada": false})
 	hay = not _rejas.is_empty()
+
+## Huecos entre muebles sin salida (hasta metro y medio cuadrado): fuera del mapa. Si un empujón los metía ahí, no había camino a ninguna parte y se
+## quedaban para siempre (la madre, en uno del vestíbulo).
+func _sin_bolsas(g: AStarGrid2D) -> void:
+	var visto := {}
+	for i in range(g.region.position.x, g.region.end.x):
+		for k in range(g.region.position.y, g.region.end.y):
+			var id := Vector2i(i, k)
+			if visto.has(id) or g.is_point_solid(id):
+				continue
+			var cola: Array[Vector2i] = [id]
+			visto[id] = true
+			var c := 0
+			while c < cola.size():
+				var u := cola[c]
+				c += 1
+				for d: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+					var n := u + d
+					if g.region.has_point(n) and not visto.has(n) and not g.is_point_solid(n):
+						visto[n] = true
+						cola.append(n)
+			if cola.size() <= 24:
+				for u in cola:
+					g.set_point_solid(u, true)
 
 ## Algo que se pone durante la partida y por donde no se pasa.
 func tapa(lv: String, r: Rect2) -> void:

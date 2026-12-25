@@ -30,6 +30,7 @@ const CERO := Vector3.ZERO
 const CENTRO_SELLO := Vector3(-0.5, -8.0, -36.6)
 var partida: GwPartida
 var mata: GwMadreMata
+var mente: GwMadreMente          # lo que siente: el miedo de Evan, dónde se quemó, qué ha aprendido
 var suelta := false
 var _oye := false          # está con la nana
 var final_ := false
@@ -83,6 +84,7 @@ const ABAJO := [
 var dominio: Array = CUARTO_E
 var mansa := false           # se la puede ver y oír, pero no persigue (las primeras partes)
 var _i_dom := 0
+var _saltos := 0
 var _ci := {}
 var _t_act := -1.0
 var _t_ci := 0.0
@@ -156,6 +158,8 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 	if mansa:
 		if _encerrada_tick(delta, esc):
 			return
+	elif mente.tick(delta, esc):
+		return
 	elif _cita_tick(delta, esc):
 		return
 	if not mansa and _la_noto(delta, esc):
@@ -181,6 +185,11 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 	if _ci.is_empty():
 		_i_dom = _i_dom % dominio.size()
 		var c: Array = dominio[_i_dom]
+		if mente.quemado(Vector3((c[1] as Vector2).x, float(juego.datos["niveles"][c[0]]["y"]), (c[1] as Vector2).y)) and _saltos < dominio.size():
+			_saltos += 1      # ahí se quemó: no pasa (salvo que no le quede otro sitio)
+			_sig_dom()
+			return
+		_saltos = 0
 		_ci = {"lv": String(c[0]), "p": Vector3((c[1] as Vector2).x, float(juego.datos["niveles"][c[0]]["y"]), (c[1] as Vector2).y), "m": c[2], "que": String(c[3]), "t": float(c[4])}
 	_t_ci += delta
 	_t_quieta = _t_quieta + delta if global_position.distance_to(_p_ant) < 0.002 else 0.0
@@ -235,7 +244,7 @@ func _cita_tick(delta: float, esc: bool) -> bool:
 	var re: GwRelato = partida.relato
 	if re.fase >= GwRelato.F.INES_S or re.fase == GwRelato.F.HUYE or re.no_guarda:
 		return false
-	_t_cita -= delta
+	_t_cita -= delta * mente.prisa()
 	# dejarse ver puede en cualquier momento; ir a por él, solo cuando ha pasado el descanso
 	if _t_cita > 0.0 or t_proxima > 0.0 and not (forzado in VISTAS or forzado == "" and (avistadas < 2 or _toca_ver)):
 		return false
@@ -642,6 +651,10 @@ func construir(datos: Dictionary, j: Node) -> void:
 	mata = GwMadreMata.new()
 	mata.name = "mata"
 	add_child(mata)
+	mente = GwMadreMente.new()
+	mente.name = "mente"
+	add_child(mente)
+	mente.construir(self, j)
 	visible = false
 	_humo_crear()
 	# para fotos: GW_MADRE_EN="x,y,z,giro[,animación,segundo,gesto]"
@@ -694,7 +707,7 @@ func _apunta(n: String) -> void:
 		print("GW madre: %s" % n)
 
 func estado() -> Dictionary:
-	return {"cuenta": _cuenta.duplicate(), "ult": _ult, "mata": mata.vistas.duplicate(), "apar": apariciones, "cazas": cazas, "nanas": nanas, "vistas": avistadas}
+	return {"mente": mente.estado(), "cuenta": _cuenta.duplicate(), "ult": _ult, "mata": mata.vistas.duplicate(), "apar": apariciones, "cazas": cazas, "nanas": nanas, "vistas": avistadas}
 
 func aplicar(s: Dictionary) -> void:
 	_cuenta = (s.get("cuenta", {}) as Dictionary).duplicate()
@@ -706,6 +719,7 @@ func aplicar(s: Dictionary) -> void:
 	cazas = int(s.get("cazas", 0))
 	nanas = int(s.get("nanas", 0))
 	avistadas = int(s.get("vistas", 0))
+	mente.aplicar(s.get("mente", {}))
 
 # ================================================================================================== irse hacia atrás
 var _ret := -1.0
@@ -1232,9 +1246,15 @@ func fogonazo(fuego := false) -> void:
 			t_mirada = 9.0
 			t = maxf(t, 1.7)
 		return
+	# mientras te sigue también la echa
+	if caza == C.VAGA and not mansa and mente.activa() and _en_pantalla() and global_position.distance_to(juego.player.global_position) < 11.0:
+		mente._corta()
+		mente._t_som = 200.0
+		caza = C.VIENE
 	if caza in [C.VIENE, C.ATACA, C.ESPALDA, C.CAMA, C.TECHO, C.ESCALERA, C.BUSCA]:
 		ZarekSonido.en(self, "grito", global_position + Vector3(0, 1.5, 0), 2.0, 30.0, 0.9)
 		_modo = "fuego" if fuego else "flash"
+		mente.quema(fuego)
 		_poner(C.HUYE)
 
 ## Lo cerca que está de Evan (0-1), para los avisos: la linterna, las llamas, la foto.
@@ -1279,6 +1299,7 @@ func _poner(e: C) -> void:
 			_camino = PackedVector2Array()
 			_t_cam = 0.0
 		C.VIENE:
+			mente.empieza_caza()
 			visible = true
 			_endereza()
 			_humo.emitting = true
@@ -1411,7 +1432,7 @@ func _cazar(delta: float, sala: String) -> void:
 			_escalera_tick(delta, esc)
 		C.BUSCA:
 			_busca_tick(delta, esc)
-	if caza == C.VAGA and _t_act < 0.0 and _ret < 0.0:
+	if caza == C.VAGA and _t_act < 0.0 and _ret < 0.0 and mente.som.is_empty():
 		_t_paso -= delta
 		if _t_paso <= 0.0:
 			_t_paso = 1.25
@@ -1484,6 +1505,9 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 			return
 		if not final_ and _t_borde > 11.0:
 			_se_va(dif, enteras)
+		return
+	if not final_ and mente.duda(delta, lejos, ve):
+		rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 6.0))
 		return
 	if lejos < LLEGA and ve and dy < 1.2:
 		_poner(C.ATACA)
@@ -1575,6 +1599,8 @@ func _cabeza_tick() -> void:
 		si = anim.current_animation in ["quieta", "borde_luz", "viene", "pared", "alcanza"]
 	elif caza == C.AVISO:
 		si = visible and not _busco
+	elif caza == C.VAGA and not mente.som.is_empty():
+		si = not mente.som.get("andando", false)
 	elif caza == C.VAGA and not mansa:
 		# pasa de largo… pero la cara se queda contigo
 		si = visible and t_proxima > 0.0 and _ci.has("visto") and global_position.distance_to(pj) < 9.0
@@ -1586,14 +1612,17 @@ func _cabeza_tick() -> void:
 
 ## Donde estuvo escondido: si anda cerca, va y lo huele. (historia.salir)
 var _t_huele := 0.0
-func huele(p: Vector3, hacia: Vector3) -> void:
+func huele(p: Vector3, hacia: Vector3, dentro := false) -> void:
 	if not vive or mansa or caza != C.VAGA or activa or _t_huele > 0.0 or _ci.has("paso") or absf(p.y - global_position.y) > 1.0 or global_position.distance_to(p) > 15.0:
 		return
 	_t_huele = 200.0
-	_ci = {"lv": _planta, "p": p, "m": hacia, "que": "huele", "t": 5.5, "prisa": true}
+	_ci = {"lv": _planta, "p": p, "m": hacia, "que": "huele", "t": 6.5 if dentro else 5.5, "prisa": not dentro, "dentro": dentro}
 	_t_act = -1.0
 	_t_ci = 0.0
 	t_proxima = maxf(t_proxima, 14.0)
+	if dentro:
+		partida.consejo("huele_d", "Te seguía y te ha olido. No salgas hasta que se vaya.")
+		return
 	partida.consejo("huele", "Va adonde estabas escondido. Lo está oliendo. No vuelvas a meterte ahí.")
 
 func _en_pantalla(p := Vector3.INF) -> bool:
@@ -2103,7 +2132,7 @@ func _va_a_buscar() -> bool:
 	var pos: Vector3 = e["pos"]
 	var f := Vector3(sal.x - pos.x, 0, sal.z - pos.z)
 	f = f.normalized() if f.length() > 0.1 else global_basis.z
-	_bu = {"f": f, "p": Vector3(sal.x, global_position.y, sal.z), "cerca": String(e["tipo"]) in ["armario", "cortina"]}
+	_bu = {"f": f, "p": Vector3(sal.x, global_position.y, sal.z), "cerca": String(e["tipo"]) in ["armario", "cortina"], "mas": mente.de_mas(e)}
 	if _bu["cerca"]:
 		var ojo: Vector3 = juego.player.camera.global_position
 		# la puerta del armario: desde fuera hacia dentro
@@ -2143,7 +2172,7 @@ func _busca_tick(delta: float, esc: bool) -> void:
 					model.haz("busca", 0.35)
 				else:
 					model.haz("huele", 0.4)
-			elif t_caza > 9.0:
+			elif t_caza > float(_bu.get("tope", 9.0)):
 				_poner(C.FUERA)
 				t_proxima = _descanso(float(partida.d()["madre"]), 2)
 		1, 2:
@@ -2155,7 +2184,7 @@ func _busca_tick(delta: float, esc: bool) -> void:
 				model.gesto({"ojos_abiertos": 0.6, "neutra": 0.3}, 3)
 				ZarekSonido.en(self, "aliento", global_position + Vector3(0, 1.5, 0) - f * 0.3, 2.0, 8.0, 0.7)
 				partida.vibrar(80, 0.5)
-			if t_caza > (6.6 if _bu["cerca"] else 5.2):
+			if t_caza > (6.6 if _bu["cerca"] else 5.2) + float(_bu["mas"]):
 				_se_va(float(partida.d()["madre"]), 2)
 
 func _cabe_de_pie(p: Vector3) -> bool:
@@ -2229,7 +2258,7 @@ func _salir() -> bool:
 		model.gesto("seria", 60)
 		ZarekSonido.en(self, "gw_rascar", global_position, 4.0, 18.0, 0.7)
 		return true
-	if (forzado == "techo" or cazas % 3 == 1) and _puede("techo") and _techo_sitio():
+	if (forzado == "techo" or cazas % (2 if mente.rodea() else 3) == 1) and _puede("techo") and _techo_sitio():
 		_apunta("techo")
 		_poner(C.TECHO)
 		visible = true
@@ -2247,10 +2276,12 @@ func _salir() -> bool:
 		return true
 	if forzado != "":
 		return false
-	for intento in 30:
+	for intento in (52 if mente.rodea() else 30):
 		var ang := _rng.randf() * TAU
 		var p := pj + Vector3(cos(ang), 0, sin(ang)) * _rng.randf_range(6.5, 13.0)
-		if not _pisa(p) or (vive or intento < 20) and _en_pantalla(_ok) or not _llega(_ok) or vive and _fuera_de_casa(_ok):
+		if mente.rodea() and intento < 44 and pl_frente(p) > -0.2:      # ya sabe lo que hace el flash: nunca de frente
+			continue
+		if not _pisa(p) or (vive or intento < 20 or mente.rodea()) and _en_pantalla(_ok) or not _llega(_ok) or vive and _fuera_de_casa(_ok):
 			continue
 		global_position = _ok
 		rotation.y = atan2(pj.x - _ok.x, pj.z - _ok.z)
@@ -2259,6 +2290,12 @@ func _salir() -> bool:
 		model.gesto("seria", 60)
 		return true
 	return false
+
+## 1 = justo delante de sus ojos, -1 = a su espalda.
+func pl_frente(p: Vector3) -> float:
+	var d: Vector3 = p - juego.player.global_position
+	d.y = 0.0
+	return -juego.player.camera.global_basis.z.dot(d.normalized())
 
 func _fuera_de_casa(p: Vector3) -> bool:
 	var d := String(juego._donde(p))
