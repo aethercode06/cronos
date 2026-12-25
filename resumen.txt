@@ -1,0 +1,47 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    1.3 paso 6: despierta atado
+RE bien    5.6 paso 6: se suelta y sigue igual (2 s · Consigue la llave del taller: la lleva Damian al cinto)
+RE bien    5.6 paso 6: la linterna está en algún sitio
+RE bien    6.4 paso 8: despierta atado
+RE bien   14.5 paso 8: se suelta y sigue igual (6 s · Corta la cadena de la puerta principal)
+RE bien   14.5 paso 8: la linterna está en algún sitio
+RE bien   15.3 paso 14: despierta atado
+RE FALLO  23.3 paso 14: se suelta y sigue igual (6 s · Sube a la torre a buscar a Abel)
+RE bien   23.3 paso 14: la linterna está en algún sitio
+RE bien   24.1 paso 16: despierta atado
+RE bien   32.2 paso 16: se suelta y sigue igual (6 s · Mira la caja fuerte del despacho)
+RE bien   32.2 paso 16: la linterna está en algún sitio
+RE bien   33.0 paso 20: despierta atado
+RE bien   41.1 paso 20: se suelta y sigue igual (6 s · Busca el fusible de 10)
+RE bien   41.1 paso 20: la linterna está en algún sitio
+RE bien   41.9 paso 23: despierta atado
+RE bien   50.0 paso 23: se suelta y sigue igual (6 s · Mira el generador)
+RE bien   50.0 paso 23: la linterna está en algún sitio
+RE bien   50.8 paso 29: despierta atado
+RE bien   58.9 paso 29: se suelta y sigue igual (6 s · Vuelve y mira qué había en el suelo)
+RE bien   58.9 paso 29: la linterna está en algún sitio
+RE bien   59.7 paso 31: despierta atado
+RE bien   67.8 paso 31: se suelta y sigue igual (6 s · Corta el último eslabón de la cadena)
+RE bien   67.8 paso 31: la linterna está en algún sitio
+RE bien   69.4 paso 10: muere y vuelve (fase 10, salud 100)
+RE bien   71.0 paso 15: muere y vuelve (fase 15, salud 100)
+RE bien   72.6 paso 17: muere y vuelve (fase 17, salud 100)
+RE bien   74.2 paso 24: muere y vuelve (fase 24, salud 100)
+RE bien   75.8 paso 30: muere y vuelve (fase 30, salud 100)
+RE bien   77.4 paso 33: muere y vuelve (fase 33, salud 100)
+RELATO MAL 1
+RE bien   72.6 paso 17: muere y vuelve (fase 17, salud 100)
+RE bien   74.2 paso 24: muere y vuelve (fase 24, salud 100)
+RE bien   75.8 paso 30: muere y vuelve (fase 30, salud 100)
+RE bien   77.4 paso 33: muere y vuelve (fase 33, salud 100)
+RELATO MAL 1
