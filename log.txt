@@ -1,0 +1,293 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GW bosque: 3545 árboles, 11367 plantas, 199 capas, 796 nodos en 251 ms
+GW física: 136 objetos con física (sin apoyo 3, metidos 80, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 138 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 8 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW orden: 3849 cosas miradas · 13 que se cruzaban, fuera
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #0, invalid UID: 'uid://og42pb2bi4gt' - using text path instead: 'res://greywood/amigos/tomas_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:970)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #1, invalid UID: 'uid://dnetj28weyv7q' - using text path instead: 'res://greywood/amigos/tomas_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:970)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #2, invalid UID: 'uid://b50a3enuouh1k' - using text path instead: 'res://greywood/amigos/tomas_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:970)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #14, invalid UID: 'uid://cahguorakjexl' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:970)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #15, invalid UID: 'uid://cdcbu34yfbhqh' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_tomas (res://greywood/relato.gd:970)
+         [2] _poner_cosas (res://greywood/relato.gd:218)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #9, invalid UID: 'uid://f67pqwvgr6gu' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_nora (res://greywood/relato.gd:1089)
+         [2] _poner_cosas (res://greywood/relato.gd:219)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #10, invalid UID: 'uid://bwla4jh04q3ab' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_nora (res://greywood/relato.gd:1089)
+         [2] _poner_cosas (res://greywood/relato.gd:219)
+         [3] montar (res://greywood/relato.gd:165)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #7, invalid UID: 'uid://dep0bwi4q50qu' - using text path instead: 'res://greywood/amigos/abel__abel_Human_male_casualsuit05_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #9, invalid UID: 'uid://ddcpdbjyn27r1' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #10, invalid UID: 'uid://bbkamj8yulvw0' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:169)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/objetos/zapato_ines.glb': In external resource #0, invalid UID: 'uid://cxbigwaydd6cq' - using text path instead: 'res://greywood/objetos/zapato_ines__ines_Human_shoes05_c.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/ines.gd:84)
+         [2] montar (res://greywood/relato.gd:173)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1967)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #11, invalid UID: 'uid://iedbfektw2q6' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:177)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1967)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #12, invalid UID: 'uid://wiqjrcftjp2m' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:177)
+         [3] empezar (res://greywood/relato.gd:265)
+         [4] _empezar (res://greywood/partida.gd:1967)
+         [5] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #0, invalid UID: 'uid://bi14gdic28wqr' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #1, invalid UID: 'uid://cg3rn8r11kp3n' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #11, invalid UID: 'uid://c23xwajttaogx' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #12, invalid UID: 'uid://cjs1dqvi1m0t4' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #13, invalid UID: 'uid://bi8u1nultcuue' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #3, invalid UID: 'uid://boilfl45haip5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #4, invalid UID: 'uid://ci0t3i5u0dhgx' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #5, invalid UID: 'uid://d10cc2sjqklb5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:241)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:177)
+         [4] empezar (res://greywood/relato.gd:265)
+         [5] _empezar (res://greywood/partida.gd:1967)
+         [6] _ready (res://tests/gw_relato.gd:30)
+RE empieza
+MI ARMARIO    No hagas ruido | Estás dentro de un armario. Espera a que se vaya | 
+MI SALIR      Lee el papel | Toca LEER EL PAPEL | Toca LEER EL PAPEL
+MI MESA       Busca a tu hermana Inés en el comedor | Sigue la flecha | Sigue la flecha  ·  13 m
+RE bien    2.9 MESA: la flecha lleva hasta 0.6 m del sitio (4 marcas, plantas )
+MI RADIO      Coge tu mochila | Comedor, al otro lado de la mesa | Comedor, al otro lado de la mesa  ·  6 m
+MI PUERTA     Mira si la puerta principal se abre | Vestíbulo | Vestíbulo  ·  7 m
+MI LLAVE      Consigue la llave del taller: la lleva Damian al cinto | Escóndete y espera a que se ponga a trabajar en la cocina | Escóndete y espera a que se ponga a trabajar en la cocina  ·  19 m
+MI TALLER     Coge la cizalla del taller de Damian | Taller, en el sótano | SÓTANO  ·  Taller, en el sótano  ·  24 m
+MI CORTAR     Corta la cadena de la puerta principal | Vestíbulo | 1.ª PLANTA  ·  Vestíbulo  ·  26 m
+RE bien    7.1 CORTAR: la flecha lleva hasta 0.2 m del sitio (7 marcas, plantas 0)
+MI ROTA       Sal por la ventana del lavadero | La cizalla se ha roto. Nora tiene la pieza y salió por ahí | La cizalla se ha roto. Nora tiene la pieza y salió por ahí  ·  28 m
+RE bien    8.0 ROTA: la flecha lleva hasta 0.2 m del sitio (8 marcas, plantas )
+MI BOSQUE     Sigue las cintas rojas de Nora | Están atadas en los árboles | SAL POR AQUÍ  ·  BOSQUE  ·  Están atadas en los árboles  ·  1 m
+MI VUELTA     Vuelve a la casa | Por la ventana del lavadero | SAL POR AQUÍ  ·  BOSQUE  ·  Por la ventana del lavadero  ·  1 m
+MI POZO       Busca una cuerda para bajar al pozo | Cabaña del cazador, en el bosque | SAL POR AQUÍ  ·  BOSQUE  ·  Cabaña del cazador, en el bosque  ·  1 m
+MI AGUA       Sigue el túnel hasta la casa | Siempre hacia delante | SÓTANO  ·  Siempre hacia delante  ·  33 m
+MI CASA       Corta el último eslabón de la cadena | Puerta principal | Puerta principal  ·  16 m
+RE bien   12.0 CASA: la flecha lleva hasta 0.2 m del sitio (3 marcas, plantas )
+MI FLASH      Sube a la torre a buscar a Abel | Torre | SUBE  ·  3.ª PLANTA  ·  Torre  ·  34 m
+RE bien   13.1 FLASH: la flecha lleva hasta 0.0 m del sitio (9 marcas, plantas 1 2)
+MI CAJA       Mira la caja fuerte del despacho | La llave de la torre está dentro | 1.ª PLANTA  ·  La llave de la torre está dentro  ·  40 m
+RE bien   14.2 CAJA: la flecha lleva hasta 0.1 m del sitio (11 marcas, plantas 1 0)
+MI CUNA       Lee la fecha de la cuna | Cuarto de la madre. Ella está dentro: ve AGACHADO | 2.ª PLANTA  ·  Cuarto de la madre. Ella está dentro: ve AGACHADO  ·  16 m
+RE bien   15.2 CUNA: la flecha lleva hasta 0.0 m del sitio (6 marcas, plantas 1)
+MI ABRIR      Abre la caja fuerte: 14 · 7 · 24 | Despacho | 1.ª PLANTA  ·  Despacho  ·  33 m
+RE bien   16.2 ABRIR: la flecha lleva hasta 0.7 m del sitio (9 marcas, plantas 0)
+MI TORRE      Abre la torre y busca a Abel | Ya tienes la llave | 3.ª PLANTA  ·  Ya tienes la llave  ·  30 m
+RE bien   17.3 TORRE: la flecha lleva hasta 0.0 m del sitio (10 marcas, plantas 1 2)
+MI LUZ        Busca el fusible de 10 | Cocina. Hacen falta dos para dar luz a la torre | 1.ª PLANTA  ·  Cocina. Hacen falta dos para dar luz a la torre  ·  45 m
+RE bien   18.5 LUZ: la flecha lleva hasta 0.6 m del sitio (14 marcas, plantas 1 0)
+MI REVELAR    Revela las fotos de Abel | Torre | 3.ª PLANTA  ·  Torre  ·  47 m
+MI INES       Baja al sótano a buscar a Inés | Puerta de hierro | SÓTANO  ·  Puerta de hierro  ·  59 m
+RE bien   20.6 INES: la flecha lleva hasta 0.5 m del sitio (19 marcas, plantas 1 0 -1)
+MI GENERADOR  Mira el generador | La puerta de hierro no abre sin corriente | La puerta de hierro no abre sin corriente  ·  21 m
+RE bien   21.5 GENERADOR: la flecha lleva hasta 0.5 m del sitio (6 marcas, plantas )
+MI BATERIA    Saca la batería del coche lleno de polvo | Abre el capó. Está entre los árboles | BOSQUE  ·  Abre el capó. Está entre los árboles  ·  37 m
+MI LLENAR     Busca gasolina para el generador | Guardarropa, detrás de los abrigos | 1.ª PLANTA  ·  Guardarropa, detrás de los abrigos  ·  37 m
+MI ARRANCA    Tira del arranque del generador | Hará ruido | Hará ruido  ·  1 m
+MI JUEGA      Entra por la puerta de hierro | La radio de Inés suena dentro | La radio de Inés suena dentro  ·  16 m
+MI HUYE       ¡CORRE! | Sube y escóndete | 1.ª PLANTA  ·  Sube y escóndete  ·  37 m
+MI ZAPATO     Vuelve y mira qué había en el suelo | Detrás de la puerta de hierro | Detrás de la puerta de hierro  ·  16 m
+MI DESPENSA   Entra en la despensa | Hay luz dentro | 1.ª PLANTA  ·  Hay luz dentro  ·  20 m
+RE bien   27.2 DESPENSA: la flecha lleva hasta 0.1 m del sitio (7 marcas, plantas 0)
+MI ESLABON    Corta el último eslabón de la cadena | Puerta principal | Puerta principal  ·  19 m
+RE bien   28.0 ESLABON: la flecha lleva hasta 0.2 m del sitio (4 marcas, plantas )
+MI DECIDE     Baja a los túneles a buscar a Inés | Por el hueco del sótano. La puerta principal está abierta: también puedes irte | TÚNELES  ·  Por el hueco del sótano. La puerta principal está abierta: también puedes irte  ·  38 m
+RE bien   29.1 DECIDE: la flecha lleva hasta 0.0 m del sitio (9 marcas, plantas -1 -2)
+MI ABAJO      Encuentra a Inés | Al fondo, siempre recto | Al fondo, siempre recto  ·  1 m
+MI INES_S     Acércate a Inés |  | 1 m
+MI PREPARA    Saca a Inés de la piedra |  | 1 m
+MI ATRAE      Ponte al otro lado de la piedra y espera | Cuando ella la pise: FLASH, y luego CERILLA | Cuando ella la pise: FLASH, y luego CERILLA  ·  1 m
+MI ARDE_C     ¡LA CERILLA! | ¡Ahora! Tócala | ¡Ahora! Tócala  ·  1 m
+MI ARDE       Ponte al otro lado de la piedra y espera | Cuando ella la pise: FLASH, y luego CERILLA | Cuando ella la pise: FLASH, y luego CERILLA  ·  1 m
+MI HOGUERA    Ponte al otro lado de la piedra y espera | Cuando ella la pise: FLASH, y luego CERILLA | Cuando ella la pise: FLASH, y luego CERILLA  ·  1 m
+MI CUEVA      Escapa por el túnel del fondo | Sigue el humo | Sigue el humo  ·  9 m
+RELATO OK
