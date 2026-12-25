@@ -28,7 +28,7 @@ void fragment() {
 	if (a < 0.30 + 0.34 * ruido) {
 		discard;
 	}
-	float es = mix(smoothstep(COLOR.g + 0.05, COLOR.g - 0.05, c.g), COLOR.g, clamp(mip * 0.55, 0.0, 1.0));      // de lejos el número del pelo se promedia: vale la mezcla
+	float es = mix(smoothstep(COLOR.g + 0.05, COLOR.g - 0.05, c.g), COLOR.g, clamp(mip * 0.16 - 0.1, 0.0, 0.7));      // de lejos el número del pelo se promedia: vale la mezcla
 	vec3 col = mix(oscuro * mix(0.55, 1.5, COLOR.b), cana * mix(0.55, 1.15, fract(c.g * 7.3)) * mix(0.7, 1.2, COLOR.b), es);
 	col = mix(col, col * vec3(1.0, 0.82, 0.62), mugre);
 	float hondo = mix(0.25, 1.0, c.r);
@@ -51,15 +51,15 @@ void light() {
 	float dif = env * mix(1.0, sqrt(max(0.0, 1.0 - tl * tl)), 0.6);
 	vec3 h = normalize(LIGHT + VIEW);
 	float th = dot(t, h);
-	float corre = (v_id - 0.5) * 0.16;
+	float corre = (v_id - 0.5) * 0.40;
 	float a = th + 0.07 + corre;
 	float r = pow(max(0.0, 1.0 - a * a), 110.0);
 	a = th - 0.13 + corre * 1.4;
-	float trt = pow(max(0.0, 1.0 - a * a), 20.0);
+	float trt = pow(max(0.0, 1.0 - a * a), 26.0);
 	float vis = smoothstep(-0.15, 0.45, nl) * som;
 	// a contraluz la luz atraviesa las puntas
 	float tras = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 5.0) * som * som * 0.9;
 	DIFFUSE_LIGHT += (dif * som * 0.8 + tras) * ATTENUATION * LIGHT_COLOR / PI;
 	vec3 al = ALBEDO;
-	SPECULAR_LIGHT += (vec3(0.085) * r * (1.0 - 0.6 * mugre) + (al * 1.1 + 0.010) * trt) * mix(0.4, 1.4, v_id) * vis * brillo * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (vec3(0.03) * r * (1.0 - 0.6 * mugre) + (al * 0.30 + 0.003) * trt) * mix(0.4, 1.4, v_id) * vis * brillo * ATTENUATION * LIGHT_COLOR;
 }

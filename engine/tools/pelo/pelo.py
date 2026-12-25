@@ -111,14 +111,14 @@ G[:, 1:] = fuera(G[:, 1:], atr=ATR[:, None])
 # los que cruzan la cara siguen a sus propios huesos
 kc = [k for k in CAD if k.startswith('c')]; kn = [k for k in CAD if not k.startswith('c')]; CG = []
 for k in kc:
-    q = CAD[k]; r, n = puntos(1, lambda p: np.linalg.norm(p-q[0]) < .075 and p[2] < liz(p)+.02, 40); fin = q[-1]+(q[-1]-q[-2])*1.1; W = np.concatenate([r, q, fin[None]]); u = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(W, axis=0), axis=1))]); c = CubicSpline(u/u[-1], W)(f_); CG.append(fuera(c, .004))
+    q = CAD[k]; r, n = puntos(1, lambda p: np.linalg.norm(p-q[0]) < .085 and p[2] < liz(p)+.028 and p[2] > min(q[0][2]+.006, 1.782) and abs(p[0]-q[0][0]) < .026, 6); fin = q[-1]+(q[-1]-q[-2])*1.1; W = np.concatenate([r, q, fin[None]]); u = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(W, axis=0), axis=1))]); c = CubicSpline(u/u[-1], W)(f_); CG.append(fuera(c, .004))
 # ---------------------------------------------------------------- láminas
 V, NO, TA, UV, CO, FA, IDX, WU, WK, LAM = [], [], [], [], [], [], 0, [], [], []
 def lamina(P, ancho, col, cana, tono, gir, cad, u0=0., u1=1., sL=None, uv1=1., abre=.55, alfa=1.):
     """P = eje; ancho en la raíz y su caída; gir = cuánto se tumba (raíz, punta); cad = cadena fija o None; u0-u1 = tramo del pelo que ocupa"""
     global IDX, WK; n = len(P); T, S, N = marco(P); u = np.linspace(0, 1, n); a = gir[0]+(gir[1]-gir[0])*u; W = S*np.cos(a)[:, None]+N*np.sin(a)[:, None]; w = ancho*(.70+.30*np.minimum(1, u*6))*(1-.30*sm(.55, 1, u)); nc = np.cross(W, T); R = radial(P); nc *= np.sign((nc*R).sum(1, keepdims=True)+1e-6); esp = rng.random() < .5
     for lado in (-1, 1): V.append(P+W*(w*lado/2)[:, None]); NO.append(NN(R*.38+nc*.70+W*lado*abre)); TA.append(T); UV.append(np.stack([np.full(n, (col+.5+.488*lado*(-1 if esp else 1))/8), .002+u*uv1*.996], 1)); CO.append(np.stack([np.ones(n), np.broadcast_to(cana, n), np.full(n, tono), np.full(n, alfa)], 1)); WU.append(u0+u*(u1-u0)); WK += [cad]*n
-    i = np.arange(n-1); f = np.concatenate([np.stack([IDX+i, IDX+i+1, IDX+n+i+1], 1), np.stack([IDX+i, IDX+n+i+1, IDX+n+i], 1)]); FA.append(f); LAM.append((len(f), ancho*np.linalg.norm(np.diff(P, axis=0), axis=1).sum())); IDX += 2*n
+    i = np.arange(n-1); f = np.concatenate([np.stack([IDX+i, IDX+i+1, IDX+n+i+1], 1), np.stack([IDX+i, IDX+n+i+1, IDX+n+i], 1)]); FA.append(f); LAM.append((len(f), ancho*np.linalg.norm(np.diff(P, axis=0), axis=1).sum(), 2*n)); IDX += 2*n
 esp_ = [CubicSpline(f_, q) for q in G]; tr = cKDTree(R0); FIN = NN(G[:, 14]-G[:, 0]); AT = [False]
 def cana_de(p, u, gr):      # canas: sobre todo delante y en las sienes, desde la raíz; algún mechón entero
     d = float(sm(-.02, -.12, p[1])); return np.clip((.46+.10*d+gr if DA else .02+.20*d*(1-.65*sm(.10, .7, u))+gr), 0, .96)
@@ -137,7 +137,7 @@ def reparte(n, cond, ancho, cols, junta, radio, cola, gir, tono=(.35, .75), cr=1
     q, m = puntos(n, cond, 10)
     for p, nn in zip(q, m):
         _, ii = tr.query(p, 4); i = int(rng.choice(ii[:3])); 
-        co = rng.uniform(*cola); L = LG[i]*co; gr = rng.normal()*(.20 if DA else .09)+(rng.uniform(.25, .55) if not DA and rng.random() < .15 else 0); a = rng.normal()*gir; ns = nseg(L, cr); P = sigue(p, nn, i, rng.uniform(*junta), radio*rng.uniform(.4, 1.), co, ns); u = np.linspace(0, 1, ns); borde = p[2] < liz(p)+.009 and abs(azi(p)) < 1.8; zc = P[:, 2] < ZCO; ok = not (DA and ATR[i] and zc.any()); nk = ns if ok else max(4, int(np.argmax(zc))+1); P = P[:nk]; u = u[:nk]; co = co*(nk-1)/(ns-1); al = 1-(sm(rng.uniform(.025, .05), 0, u*L) if borde else 0)*1.;  lamina(P, ancho*rng.uniform(.75, 1.3)*(.55 if borde else 1), int(rng.choice([5, 7, 3] if borde else cols)), cana_de(p, u, gr), rng.uniform(*tono), (a*.25, a), None, 0, co, abre=abre, alfa=al, uv1=(nk-1)/(ns-1) if nk < ns else 1.)
+        co = rng.uniform(*cola); L = LG[i]*co; gr = rng.normal()*(.20 if DA else .09)+(rng.uniform(.15, .40) if not DA and ancho < .02 and rng.random() < .22 else 0); a = rng.normal()*gir; ns = nseg(L, cr); P = sigue(p, nn, i, rng.uniform(*junta), radio*rng.uniform(.4, 1.), co, ns); u = np.linspace(0, 1, ns); borde = p[2] < liz(p)+.009 and abs(azi(p)) < 1.8; zc = P[:, 2] < ZCO; ok = not (DA and ATR[i] and zc.any()); nk = ns if ok else max(4, int(np.argmax(zc))+1); P = P[:nk]; u = u[:nk]; co = co*(nk-1)/(ns-1); al = 1-(sm(rng.uniform(.025, .05), 0, u*L) if borde else 0)*1.;  lamina(P, ancho*rng.uniform(.75, 1.3)*(.55 if borde else 1), int(rng.choice([5, 7, 3] if borde else cols)), cana_de(p, u, gr), rng.uniform(*tono), (a*.25, a), None, 0, co, abre=abre, alfa=al, uv1=(nk-1)/(ns-1) if nk < ns else 1.)
 # 1 · fondo: láminas anchas y tupidas pegadas a la cabeza   2 · mechones   3 · hebras sueltas por encima
 reparte(215, lambda p: True, .024, [0, 0, 1], (.1, .4), .010, (.70, .92), .14, (.15, .45), .8)
 reparte(300, lambda p: True, .0150, [1, 1, 2, 3], (.25, .75), .014, (.8, 1.), .45, (.30, .85), .95)
@@ -150,9 +150,10 @@ q, m = puntos(170, lambda p: p[2] < liz(p)+.014 and abs(azi(p)) < 1.75, 10)
 for p, nn in zip(q, m):
     i = tr.query(p)[1]; L = rng.uniform(.035, .085); co = L/LG[i]; P = sigue(p-DR[i, 0]*.002, nn, i, .15, .004, co, 6); P += radial(P)*(rng.uniform(-.001, .004)*np.linspace(0, 1, 6)**2)[:, None]; a = rng.normal()*.35; lamina(P, rng.uniform(.010, .018), 7, cana_de(p, np.linspace(0, .2, 6), rng.normal()*.08), rng.uniform(.3, .8), (a, a), None, 0, co, abre=.4, alfa=.45+.55*np.linspace(0, 1, 6)*rng.uniform(.6, 1))
 # pelos que se escapan: hacen la aureola. Nacen por toda la melena, se separan y se rizan
+SU = np.arange(len(LAM), len(LAM)+150)
 for _ in range(150):
-    i = rng.integers(NG); u0 = rng.uniform(0, .55 if not (DA and ATR[i]) else .2); L = rng.uniform(.07, .20); ns = 11; t = np.linspace(0, 1, ns); c = esp_[i](np.minimum(1, u0+t*L/LG[i])); T, S, N = marco(c); R = radial(c); z = L*rng.uniform(.10, .42)*t**1.6; ph = rng.uniform(0, 6.28); w = L*rng.uniform(.04, .13)
-    P = c+R*(z+.004)[:, None]+S*(np.sin(ph+t*rng.uniform(2, 6))*w*t+rng.normal()*L*.18*t**1.5)[:, None]+np.array([0, 0, 1.])*(rng.uniform(0, .25)*L*t**1.3)[:, None]; P = alisa(fuera(P, .004, ATR[i]), 4); a = rng.normal()*1.2; lamina(P, rng.uniform(.010, .022), 6, np.clip(rng.normal(.45, .2)+(.25 if DA else 0), 0, 1), rng.uniform(.5, 1.), (a, a+rng.normal()), None, u0, min(1, u0+L/LG[i]), abre=.2)
+    i = rng.integers(NG); u0 = rng.uniform(0, .34 if not (DA and ATR[i]) else .2); L = rng.uniform(.07, .20); ns = 11; t = np.linspace(0, 1, ns); c = esp_[i](np.minimum(1, u0+t*L/LG[i])); T, S, N = marco(c); R = radial(c); z = L*rng.uniform(.10, .42)*t**1.6; ph = rng.uniform(0, 6.28); w = L*rng.uniform(.04, .13)
+    P = c+R*(z-.002)[:, None]+S*(np.sin(ph+t*rng.uniform(2, 6))*w*t+rng.normal()*L*.18*t**1.5)[:, None]+np.array([0, 0, 1.])*(rng.uniform(0, .25)*L*t**1.3)[:, None]; P = alisa(fuera(P, .004, ATR[i]), 4); a = rng.normal()*1.2; lamina(P, rng.uniform(.010, .022), 6, np.clip(rng.normal(.45, .2)+(.25 if DA else 0), 0, 1), rng.uniform(.5, 1.), (a, a+rng.normal()), None, u0, min(1, u0+L/LG[i]), abre=.2)
 for c, k in zip(CG, kc):      # los que cruzan la cara: finos, de tres láminas
     cs = CubicSpline(f_, c); L = np.linalg.norm(np.diff(c, axis=0), axis=1).sum()
     for j in range(3): ns = nseg(L, 1.25); u = np.linspace(0, 1, ns)*(1-.13*j*rng.random()); P = cs(u); T, S, N = marco(P); th = rng.uniform(0, 6.28); P = P+(S*np.cos(th)+N*abs(np.sin(th)))*(.0022*np.sin(u*9+j*2)*sm(0, .2, u))[:, None]; a = rng.normal()*.5; lamina(P, [.008, .006, .010][j], [4, 3, 6][j], cana_de(P[0], u, rng.normal()*.1), .7, (a*.2, a), k)
@@ -179,7 +180,8 @@ for i in range(nl, len(V)): som[i] = .5
 CO[:, 0] *= som
 # ---------------------------------------------------------------- pesos: los mismos huesos de antes
 hd = [i for i, n in enumerate(nom) if n.endswith('Head')][0]; US = [.22, .48, .74] if DA else [.20, .40, .60, .80]; mid = np.array([CAD[k][-2 if NC == 4 else -1] for k in kn]); full = {k: np.array([CAD[k][i] for i in range(NC)]) for k in CAD}; WG = np.zeros((len(V), 8)); JT = np.zeros((len(V), 8), int); WJ = np.zeros((len(V), len(nom)))
-cu = sm(.10, .30, WU); DK = np.stack([np.linalg.norm(V[:, None]-full[k][None], axis=2).min(1) for k in kn], 1); DK = np.where(np.sign(V[:, :1])*np.array([full[k][:, 0].mean() for k in kn])[None] < -.02, DK+.05, DK); wa = np.exp(-(DK/.034)**2)+1e-9*np.exp(-DK); o = np.argsort(-wa, 1)[:, 2:]; np.put_along_axis(wa, o, 0, 1); wa /= wa.sum(1, keepdims=True); fij = np.array([k if k else '' for k in WK]); h2 = (US[1]-US[0])/2
+cu = sm(.10, .30, WU); DK = np.stack([np.linalg.norm(V[:, None]-full[k][None], axis=2).min(1) for k in kn], 1); DK = np.where(np.sign(V[:, :1])*np.array([full[k][:, 0].mean() for k in kn])[None] < -.02, DK+.05, DK); wa = np.exp(-(DK/.034)**2)+1e-9*np.exp(-DK); wa /= wa.sum(1, keepdims=True); lid = np.concatenate([np.full(q[2], i) for i, q in enumerate(LAM)]); pe = np.where(np.isin(lid, SU), np.concatenate([np.tile((np.arange(q[2]//2) < 2)*1., 2) for q in LAM]), sm(.12, .5, WU[:nl]))+1e-4; me = np.stack([np.bincount(lid, wa[:nl, j]*pe) for j in range(len(kn))], 1)/np.bincount(lid, pe)[:, None]; wa[:nl] = me[lid]      # cada lámina, siempre de los mismos huesos (si cambia a medio camino, se quiebra)
+o = np.argsort(-wa, 1)[:, 2:]; np.put_along_axis(wa, o, 0, 1); wa /= wa.sum(1, keepdims=True); fij = np.array([k if k else '' for k in WK]); h2 = (US[1]-US[0])/2
 tram = [np.clip((WU-q+h2)/(2*h2), 0, 1) for q in US[1:]]; tw = [1-tram[0]]+[tram[i]*(1-tram[i+1]) for i in range(len(tram)-1)]+[tram[-1]]
 if NC == 4: tw = [1-tram[0], tram[0]*(1-tram[1]), tram[1]*(1-tram[2]), tram[2]]
 WJ[:, hd] = 1-cu
