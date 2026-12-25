@@ -1,0 +1,24 @@
+muerte_damian 0 1304s
+[I] encode_prompt completed in 14.39 s --- executor.cpp:22
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux scheduler --- denoiser.hpp:1198
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:59
+[I] loading 14/776 tensors from /home/runner/work/cronos/cronos/m/flux.gguf --- model_loader.cpp:1319
+
+  |###########                                       |  3/14 -   0.00MB/s[K
+  |###############                                   |  4/14 -   0.00MB/s[K
+  |#################################                 |  9/14 - 341.72MB/s[K
+  |###########################################       | 12/14 - 353.79MB/s[K
+  |##################################################| 14/14 - 413.97MB/s[K
+[I] loading tensors completed, taking 0.84s (read: 0.81s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1586
+
+  |============>                                     | 1/4 - 285.10s/it - ETA 14:15[K
+  |=========================>                        | 2/4 - 283.42s/it - ETA 09:28[K
+  |=====================================>            | 3/4 - 284.96s/it - ETA 04:44[K
+  |==================================================| 4/4 - 284.46s/it[K
+[I] sample completed in 1138.00 s --- executor.cpp:22
+[I] vae_decode completed in 150.45 s --- executor.cpp:22
+[I] DGL execution completed in 1303.83 s --- executor.cpp:22
+[I] save result image 0 to 'out/muerte_damian.png' (success) --- main.cpp:481
+[I] 1/1 images saved --- main.cpp:557
+
