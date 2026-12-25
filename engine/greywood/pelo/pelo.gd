@@ -4,7 +4,7 @@ extends RefCounted
 const RUTA := "res://greywood/pelo/"
 const COLOR := {
 	"madre": {"oscuro": Color(0.14, 0.135, 0.15), "cana": Color(0.55, 0.55, 0.57), "mugre": 0.0, "brillo": 1.0},
-	"damian": {"oscuro": Color(0.17, 0.15, 0.135), "cana": Color(0.47, 0.455, 0.435), "mugre": 0.3, "brillo": 0.7},
+	"damian": {"oscuro": Color(0.19, 0.175, 0.16), "cana": Color(0.52, 0.51, 0.49), "mugre": 0.18, "brillo": 0.7},
 }
 
 static func pon(m: MeshInstance3D, quien: String, oscura := false) -> bool:

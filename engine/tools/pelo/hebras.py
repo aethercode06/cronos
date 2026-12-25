@@ -5,7 +5,7 @@ import sys, numpy as np, cairocffi as cairo, cv2
 rng = np.random.default_rng(11); H, w, SS = 2048, 256, 2
 #        pelos  medio ancho  mechoncitos  junta (raíz, punta)  onda  fin mínimo  grosor
 TIPO = [(520, .49, 9, (.10, .45), 5, .86, 1.7), (430, .47, 7, (.15, .72), 8, .70, 1.6), (400, .47, 5, (.15, .80), 10, .62, 1.6), (300, .47, 6, (.25, .86), 13, .55, 1.6),
-        (240, .46, 4, (.35, .90), 16, .50, 1.6), (70, .46, 5, (.20, .55), 18, .45, 2.2), (11, .40, 5, (.0, .25), 26, .45, 4.2), (330, .48, 14, (.0, .35), 4, .16, 1.7)]
+        (240, .46, 4, (.35, .90), 16, .50, 1.6), (70, .46, 5, (.20, .55), 18, .45, 2.2), (7, .42, 4, (.0, .15), 30, .45, 4.4), (330, .48, 14, (.0, .35), 4, .16, 1.7)]
 sm = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 def columna(k):
     n, a, ng, (j0, j1), on, fmin, gr = TIPO[k]; T = np.linspace(0, 1, 72); a *= w; su = cairo.ImageSurface(cairo.FORMAT_ARGB32, w*SS, H*SS//2); c = cairo.Context(su); c.scale(SS, SS/2); c.set_line_cap(cairo.LINE_CAP_ROUND)

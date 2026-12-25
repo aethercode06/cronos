@@ -22,7 +22,8 @@ void fragment() {
 	vec2 dx = dFdx(UV) * tam;
 	vec2 dy = dFdy(UV) * tam;
 	float mip = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))) - 0.6);
-	float a = c.a * COLOR.a * (1.0 + mip * 0.22);      // de lejos cada pelo es más fino que un punto: se engorda para que la melena no se vacíe
+	float suelto = step(0.75, UV.x) * step(UV.x, 0.875);
+	float a = c.a * COLOR.a * (1.0 + mip * mix(0.22, 0.45, suelto));      // de lejos cada pelo es más fino que un punto: se engorda para que la melena no se vacíe
 	float ruido = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (a < 0.30 + 0.34 * ruido) {
 		discard;
