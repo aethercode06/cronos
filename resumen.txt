@@ -1,0 +1,36 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1241 superficies con 313 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+RE empieza
+RE bien    0.5 con miedo, empieza a seguirle
+RE   choca a 0.15 con ChoquesEscaleras en (1.0, 4.59, -7.47)
+RE   choca a 0.50 con ChoquesEscaleras en (1.0, 4.94, -7.47)
+RE   choca a 1.00 con ChoquesEscaleras en (1.0, 5.44, -7.47)
+RE   choca a 1.50 con ChoquesEscaleras en (1.0, 5.94, -7.47)
+RE   ATASCO en (1.01, 4.4, -7.15) yendo a (1.0, 4.45, -7.6)
+RE bien    6.0 anda detrás de él: 10.2 m → 10.4 m (en (0.2, 4.4, 3.2))
+RE bien    8.2 se para cuando él se para
+RE bien    8.9 si la mira, se queda quieta
+RE bien   10.6 si la sigue mirando, se va hacia atrás
+RE bien   13.4 y no ataca (12)
+RE bien   13.4 le sigue (armario en (-3.1, 0.8, -3.6), ella a 6.6 m)
+RE bien   13.5 se esconde: va a olerlo
+RE bien   19.6 huele el armario a 1.6 m
+RE bien   19.7 si sale con ella delante, ataca
+RE bien   20.3 donde se quemó, duda (a 5.6 m)
+RE bien   21.1 alarga la mano
+RE bien   23.8 y luego sigue
+RE bien   23.8 se guarda con la partida
+RELATO OK
+RE bien   20.3 donde se quemó, duda (a 5.6 m)
+RE bien   21.1 alarga la mano
+RE bien   23.8 y luego sigue
+RE bien   23.8 se guarda con la partida
+RELATO OK
