@@ -8,6 +8,7 @@ uniform vec3 cana : source_color = vec3(0.55, 0.55, 0.56);
 uniform float brillo = 1.0;
 uniform float mugre = 0.0;          // polvo y grasa: menos brillo, más pardo
 uniform vec3 tinte = vec3(1.0);
+uniform float gl = 0.0;             // 1 en opengl3
 uniform vec2 tam = vec2(2048.0, 2048.0);
 varying vec3 v_t;
 varying float v_id;
@@ -59,7 +60,10 @@ void light() {
 	float vis = smoothstep(-0.15, 0.45, nl) * som;
 	// a contraluz la luz atraviesa las puntas
 	float tras = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 5.0) * som * som * 0.9;
-	DIFFUSE_LIGHT += (dif * som * 0.8 + tras) * ATTENUATION * LIGHT_COLOR / PI;
 	vec3 al = ALBEDO;
-	SPECULAR_LIGHT += (vec3(0.03) * r * (1.0 - 0.6 * mugre) + (al * 0.30 + 0.003) * trt) * mix(0.4, 1.4, v_id) * vis * brillo * ATTENUATION * LIGHT_COLOR;
+	vec3 luz = al * (dif * som * 0.85 + tras) / PI;
+	luz += (vec3(0.011) * r * (1.0 - 0.6 * mugre) + (al * 0.16 + 0.0012) * trt) * mix(0.4, 1.4, v_id) * vis * brillo;
+	luz *= ATTENUATION * LIGHT_COLOR;
+	// opengl3 (las fotos de prueba) no pasa a sRGB lo que sale de un light() propio y el teléfono sí: aquí se iguala
+	SPECULAR_LIGHT += mix(luz, pow(luz, vec3(0.75)) * 0.62, gl);
 }
