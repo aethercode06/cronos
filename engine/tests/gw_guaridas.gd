@@ -51,10 +51,13 @@ func _parte1() -> void:
 				if sp.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, 1.4, 0), Vector3(p.x, q.y + 1.4, p.z), GwOido.CAPA)).is_empty() and r.size() > 0:
 					ok = true
 					break
-			print("GU %s · %s · %s %s %s" % [e["t"], e["s"], p.snapped(Vector3.ONE * 0.1), e["tipo"], "" if ok else "SIN SITIO DELANTE"])
+			print("GU %s · %s · %s %s %s" % [e["t"], e["s"], p.snapped(Vector3.ONE * 0.1), e["tipo"] + (" ojos a %.2f" % e["ojo"] if e.has("ojo") else ""), "" if ok else "SIN SITIO DELANTE"])
 			if dir != "":
 				var q := frente if frente != Vector3.INF else p + (Vector3(0, 0, 1.5) if g._caja(e)["hx"] > g._caja(e)["hz"] else Vector3(1.5, 0, 0))
 				pl.global_position = Vector3(q.x, p.y + 0.05, q.z)
+				pa._guia = -1
+				if pa._lbl_guia:
+					pa._lbl_guia.modulate.a = 0.0
 				h.esconderse(e)
 				await _s(0.4)
 				await foto(("%s_%s" % [e["t"], e["s"]]).replace(" ", "_"))

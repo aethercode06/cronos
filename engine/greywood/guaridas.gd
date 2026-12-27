@@ -6,7 +6,7 @@ class_name GwGuaridas
 ##     debajo de algo: se arrastra con el mando; si Damian se agacha a mirar, hay que irse al otro lado (`lejos_de`)
 ##     en un armario: si tira de la puerta, se sujeta (aguanta.gd). Mientras escucha, moverse suena (`ruido`)
 ## - AGACHADO vale para algo: a oscuras y quieto casi no se le ve (`sombra`), y detrás de un mueble tampoco. El ojo de abajo lo dice.
-const BAJO := {"old_bed_frame": "Bajo la cama", "gothicbed_01": "Bajo la cama", "dining_table": "Bajo la mesa", "woodentable_03": "Bajo la mesa",
+const BAJO := {"old_bed_frame": "Bajo la cama", "gothicbed_01": "Bajo la cama", "dining_table": "Bajo la mesa",
 	"painted_wooden_table": "Bajo la mesa", "vict_antique_desk": "Bajo el escritorio"}
 const ALTO := ["vict_antique_wardrobe", "vict_antique_wardrobe_free", "s_armario_alto"]
 const MARGEN := 0.32            # del canto del mueble al centro de Evan
@@ -60,15 +60,44 @@ func _debajo(n: Node3D, t: String, d: Dictionary) -> void:
 	var y0: float = float((d["p"] as Array)[1])
 	var caja := {"c": Vector3(c.x, y0, c.z), "x": gb.x.normalized(), "z": gb.z.normalized(),
 		"hx": maxf(0.25, loc.size.x * gb.x.length() * 0.5 - MARGEN), "hz": maxf(0.25, loc.size.z * gb.z.length() * 0.5 - MARGEN)}
+	var ojo := _hueco(n, loc)
+	if t == "Bajo la cama" and ojo > 0.21:      # la de los padres llega casi al suelo: se mira pegado al borde
+		caja["hx"] += MARGEN + 0.03
+		caja["hz"] += MARGEN + 0.03
 	for e: Dictionary in juego.historia.escondites:
 		var q: Vector3 = e["pos"]
 		if absf(q.y - y0) < 0.8 and Vector2(q.x - c.x, q.z - c.z).length() < 1.7:
 			if String(e["tipo"]) == "cama" and not e.has("caja"):
 				e["caja"] = caja
+				e["ojo"] = ojo
 				if String(e["t"]) != "Bajo la mesa":
 					e["pos"] = Vector3(c.x, q.y, c.z)
 			return
-	juego.historia.escondites.append({"t": t, "s": _sala(d), "pos": Vector3(c.x, y0, c.z), "tipo": "cama", "ext": false, "caja": caja})
+	juego.historia.escondites.append({"t": t, "s": _sala(d), "pos": Vector3(c.x, y0, c.z), "tipo": "cama", "ext": false, "caja": caja, "ojo": ojo})
+
+## A qué altura van los ojos para ver por debajo del larguero (hay camas que lo tienen a un palmo del suelo).
+func _hueco(n: Node3D, loc: AABB) -> float:
+	var baja := 9.0
+	var inv := n.global_transform.affine_inverse()
+	var c := loc.get_center()
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+		var t := inv * mi.global_transform
+		var f := mi.mesh.get_faces()
+		for i in range(0, f.size(), 3):
+			var a := t * f[i]
+			var b := t * f[i + 1]
+			var d := t * f[i + 2]
+			var x0 := minf(a.x, minf(b.x, d.x))
+			var x1 := maxf(a.x, maxf(b.x, d.x))
+			var z0 := minf(a.z, minf(b.z, d.z))
+			var z1 := maxf(a.z, maxf(b.z, d.z))
+			# lo que cruza por el medio de cualquiera de los lados (las patas, no)
+			if x0 < c.x and x1 > c.x - 0.02 or z0 < c.z and z1 > c.z - 0.02:
+				baja = minf(baja, minf(a.y, minf(b.y, d.y)))
+	var h := (baja - loc.position.y) * n.global_basis.y.length()
+	if OS.get_environment("GW_VER_GUARIDAS") != "":
+		print("GW hueco de %s: %.3f" % [n.name, h])
+	return 0.22 if h < 0.12 else clampf(h - 0.05, 0.1, 0.22)      # (un travesaño a ras de suelo se mira por encima)
 
 ## Dentro de un armario alto: los ojos, en la rendija de las puertas; el frente es el lado que da a la sala.
 func _armario(n: Node3D, d: Dictionary) -> void:
@@ -77,10 +106,13 @@ func _armario(n: Node3D, d: Dictionary) -> void:
 		return
 	var c := ab.get_center()
 	var y0: float = float((d["p"] as Array)[1])
+	var del := {}
 	for e: Dictionary in juego.historia.escondites:
 		var q: Vector3 = e["pos"]
 		if absf(q.y - y0) < 0.8 and Vector2(q.x - c.x, q.z - c.z).length() < 1.35:
-			return
+			if String(e["tipo"]) != "armario" or not ab.has_point(Vector3(q.x, y0 + 1.0, q.z)):
+				return
+			del = e           # el del plano, con los ojos metidos en la madera: a la rendija
 	var loc: AABB = partida.bloqueos._caja_local(n, n)
 	var f := Vector3.BACK if loc.size.z < loc.size.x * 1.2 else Vector3.RIGHT
 	f = (Basis(Vector3.UP, n.global_rotation.y) * f).normalized()
@@ -99,6 +131,10 @@ func _armario(n: Node3D, d: Dictionary) -> void:
 	if maxf(libre[0], libre[1]) < 0.95:
 		return
 	var sal := Vector3(c.x, y0, c.z) + f * (fondo + 0.62)
+	if not del.is_empty():
+		del["pos"] = Vector3(c.x, y0, c.z) + f * (fondo + 0.02)
+		del["frente"] = sal
+		return
 	var arm := {}
 	for a: Dictionary in partida.inventos.armarios:
 		if a["n"] == n:

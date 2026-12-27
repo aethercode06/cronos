@@ -322,8 +322,11 @@ func esconderse(e: Dictionary) -> void:
 		escondido["salida"] = Vector3((e["frente"] as Vector3).x, pl.global_position.y, (e["frente"] as Vector3).z)
 	var tipo := String(e["tipo"])
 	pl.global_position = e["pos"]
+	if tipo == "cama" and e.has("caja"):      # se queda por el lado por el que ha entrado
+		var q: Vector3 = juego.partida.guaridas._dentro(e["caja"], escondido["salida"])
+		pl.global_position = Vector3(q.x, (e["pos"] as Vector3).y, q.z)
 	pl.altura_fija = true
-	pl.head.position.y = float(ESCONDITE.get(tipo, 0.85))
+	pl.head.position.y = float(e.get("ojo", ESCONDITE.get(tipo, 0.85)))
 	pl.speed_mult = 0.0
 	pl.velocity = Vector3.ZERO
 	for c in pl.get_children():
