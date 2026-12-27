@@ -31,6 +31,8 @@ var pinta := Callable()
 var letra: Font
 ## Lo que se toca por encima de los mandos (burbujas, tarjetas): func(p: Vector2) -> bool. Ahí no sale el mando ni gira la vista.
 var tapa := Callable()
+## Al tocar un botón: func(acción: String). El juego hace vibrar el teléfono.
+var al_tocar := Callable()
 var _t_borde := 0.0
 var _v_joy := Vector2.ZERO
 
@@ -94,6 +96,22 @@ func build_buttons() -> void:
 		_labels[b[0]] = l
 		add_child(btn)
 		_btns.append(btn)
+		btn.pressed.connect(_hunde.bind(btn, true))
+		btn.released.connect(_hunde.bind(btn, false))
+
+## El botón se hunde bajo el dedo y vuelve de golpe.
+func _hunde(btn: TouchScreenButton, si: bool) -> void:
+	if si and al_tocar.is_valid():
+		al_tocar.call(String(btn.action))
+	if not btn.has_meta("p0"):
+		btn.set_meta("p0", btn.position)
+	var p0: Vector2 = btn.get_meta("p0")
+	var r: float = (btn.shape as CircleShape2D).radius
+	var k := 0.86 if si else 1.0
+	var w := create_tween().set_parallel()
+	w.set_trans(Tween.TRANS_QUAD if si else Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	w.tween_property(btn, "scale", Vector2(k, k), 0.05 if si else 0.18)
+	w.tween_property(btn, "position", p0 + Vector2(r, r) * (1.0 - k), 0.05 if si else 0.18)
 
 ## Otra vez los botones (cambió el tamaño o el lado), cada uno como estaba.
 func rehacer() -> void:

@@ -4,8 +4,8 @@ extends Node
 ## (volumen, música, subtítulos de lo que se oye) y letra. Se abren desde la portada y desde la pausa, y se guardan en «gw_aj».
 ## Aquí viven también los subtítulos de sonidos y la calidad gráfica.
 const CLAVE := "gw_aj"
-const BASE := {"pasos": true, "sens": 1.0, "invertir": false, "zurdo": false, "botones": 1.0, "vibra": true, "brillo": 1.0, "calidad": 0, "destellos": true, "fps": true,
-	"vol": 1.0, "musica": 1.0, "subt": false, "letra": 1.0, "mantener": false, "guia": 0, "guia2": true}
+const BASE := {"pasos": true, "sens": 1.0, "invertir": false, "zurdo": false, "botones": 1.0, "vibra": true, "vib_k": 1.0, "brillo": 1.0, "calidad": 0, "destellos": true, "fps": true,
+	"vol": 1.0, "musica": 1.0, "subt": false, "letra": 1.0, "mantener": false, "guia": 1}
 const CALIDAD := ["AUTOMÁTICA", "BAJA", "MEDIA", "ALTA"]
 
 var juego: Node3D
@@ -22,7 +22,7 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	v["vibra"] = bool(Aether.save.get_value("gw_vibra", true))
 	var g: Dictionary = Aether.save.get_value(CLAVE, {})
 	for k in g:
-		if v.has(k) and (k != "guia" or g.has("guia2")):      # la marca del camino, ahora siempre puesta de entrada
+		if v.has(k):
 			v[k] = g[k]
 	_subt_ui()
 	aplicar()
@@ -31,6 +31,7 @@ func aplicar() -> void:
 	juego.player.sens_mult = float(v["sens"])
 	juego.player.invertir_y = bool(v["invertir"])
 	partida.vibracion = bool(v["vibra"])
+	partida.vib_k = float(v["vib_k"])
 	if partida.mision:
 		partida.mision.guia = int(v["guia"])
 	if juego.post_mat:
@@ -110,7 +111,7 @@ func _pagina(t: String, filas: Array) -> void:
 		var b: Button = partida._boton(String(f[0]), func():
 			(f[1] as Callable).call()
 			aplicar()
-			partida.vibrar(40, 0.5)
+			partida._vibra(70, 0.9)
 			_pagina_de(t))
 		b.get_parent().remove_child(b)
 		g.add_child(b)
@@ -132,6 +133,15 @@ func _rueda(k: String, l: Array) -> void:
 func _no(k: String) -> void:
 	v[k] = not bool(v[k])
 
+func _vibra_cambia() -> void:      # fuerte → suave → no
+	if not v["vibra"]:
+		v["vibra"] = true
+		v["vib_k"] = 1.0
+	elif float(v["vib_k"]) > 0.8:
+		v["vib_k"] = 0.55
+	else:
+		v["vibra"] = false
+
 func _si(k: String) -> String:
 	return "SÍ" if v[k] else "NO"
 
@@ -141,7 +151,7 @@ func _controles() -> void:
 		["ARRIBA Y ABAJO AL REVÉS: %s" % _si("invertir"), _no.bind("invertir")],
 		["BOTONES: %s" % {0.85: "PEQUEÑOS", 1.0: "NORMALES", 1.2: "GRANDES"}.get(float(v["botones"]), "NORMALES"), _rueda.bind("botones", [0.85, 1.0, 1.2])],
 		["PARA ZURDOS: %s" % _si("zurdo"), _no.bind("zurdo")],
-		["VIBRACIÓN: %s" % _si("vibra"), _no.bind("vibra")],
+		["VIBRACIÓN: %s" % ("NO" if not v["vibra"] else ("FUERTE" if float(v["vib_k"]) > 0.8 else "SUAVE")), _vibra_cambia],
 		["PASOS EN EL BORDE: %s" % _si("pasos"), _no.bind("pasos")],
 		["MARCA DEL CAMINO: %s" % ["SIEMPRE", "SI ME PIERDO", "NUNCA"][int(v["guia"])], func(): v["guia"] = (int(v["guia"]) + 1) % 3],
 		["SOLTARSE: %s" % ("MANTENER PULSADO" if v["mantener"] else "TOCAR DEPRISA"), _no.bind("mantener")],

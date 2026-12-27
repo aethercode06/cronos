@@ -392,7 +392,7 @@ var _carga_barra: Control
 var _carga_txt: Label
 var _carga_archivo: Label
 var _precarga: Array = []    # lo cargado en hilos se guarda aquí hasta que la escena lo usa
-const FRASES := ["Hay un hombre en la casa. No hagas ruido.", "Correr se oye. Agacharse, casi no.", "Si te pierde de vista, escóndete y aguanta la respiración.",
+const FRASES := ["Hay un hombre en la casa. No hagas ruido.", "Correr se oye. Agacharse, casi no.", "Si te pierde de vista, escóndete y no te muevas.",
 	"Las cintas rojas las ató Nora. El otro nudo, no.", "Los retratos miran. Se pueden volver contra la pared.", "Cuando la casa se calla, busca una luz.",
 	"Ella no entra donde hay una lámpara encendida.", "Tres toques. Silencio. Tres toques.", "Un trueno lo tapa todo.", "Lo que se deja preparado, sigue preparado."]
 
@@ -1532,6 +1532,8 @@ func _choques() -> void:
 	# (en losas: bajo la casa está el sótano y al oeste sale la trampilla, así que ahí el terreno tiene huecos)
 	for r in GwMundo.losas([[-210, -210, 210, -9.6], [-210, 9.6, 210, 210], [-210, -9.6, -17.0, 9.6], [13.6, -9.6, 210, 9.6], [-17.0, -9.6, -13.6, -6.8], [-17.0, -5.2, -13.6, 9.6]]):
 		_caja(Vector3((r[0] + r[2]) / 2.0, -0.25, (r[1] + r[3]) / 2.0), Vector3(r[2] - r[0], 0.5, r[3] - r[1]), Basis.IDENTITY, true)
+	var fi: Array = GwMundo.FINA
+	_caja(Vector3((fi[0] + fi[2]) / 2.0, -0.03, (fi[1] + fi[3]) / 2.0), Vector3(fi[2] - fi[0], 0.06, fi[3] - fi[1]), Basis.IDENTITY, true)
 	for s in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
 		_caja(s * 205.0 + Vector3(0, 5, 0), Vector3(2 if s.x != 0 else 420, 10, 2 if s.z != 0 else 420))
 	# muros de cada planta (ya con los huecos de las puertas)
@@ -1967,10 +1969,13 @@ func _jugador() -> void:
 	touch.force = OS.get_environment("GW_TACTIL") != ""   # para ver los botones en las fotos
 	touch.player = player
 	touch.pinta = GwArte.redondo
+	touch.al_tocar = func(a: String):
+		if partida:
+			partida.boton_tocado(a)
 	touch.letra = GwArte.letra()
 	touch.buttons = [["linterna", "LUZ", Vector2(-150, -175), 80.0], ["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
 		["usar", "USAR", Vector2(-320, -150), 70.0], ["lanzar", "LANZAR", Vector2(-320, -300), 58.0],
-		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0], ["aliento", "AGUANTAR", Vector2(-320, -300), 74.0],
+		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0], ["aliento", "SUJETAR", Vector2(-320, -300), 74.0],
 		["curar", "VENDAR", Vector2(-250, -420), 46.0], ["flash", "FLASH", Vector2(-120, -455), 46.0], 
 		["extra", "BLOQUEAR", Vector2(-320, -300), 60.0], ["poner", "PONER", Vector2(-470, -290), 54.0], ["cambiar", "OTRA", Vector2(-370, -430), 44.0],
 		["campanilla", "CAMPANILLA", Vector2(-250, -540), 46.0], ["cerilla", "CERILLA", Vector2(-120, -585), 46.0], ["proteger", "PROTEGER", Vector2(-485, -160), 68.0], ["foto", "FOTO", Vector2(-380, -560), 40.0], ["empujar", "EMPUJAR", Vector2(-330, -160), 84.0], ["quemar", "QUEMAR LA MARCA", Vector2(-540, -310), 62.0]]

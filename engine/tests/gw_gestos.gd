@@ -91,11 +91,12 @@ func _g_boca() -> void:
 	var e := _escondite("armario")
 	await _metete(e)
 	await _corre(1.0)
-	Input.action_press("aliento")
+	gw.damian.visible = true
+	gw.damian.global_position = pl.global_position + Vector3(0, 0, 2.5)      # con él cerca se tapa la boca solo
 	await _corre(1.0)
 	dice(ge.tapando and gw.evan.mano.raiz.visible, "la mano en la boca")
 	await foto("boca")
-	Input.action_release("aliento")
+	gw.damian.global_position = pl.global_position + Vector3(0, 0, 14.0)
 	await _corre(0.6)
 	dice(not ge.tapando, "la quita")
 	gw.historia.salir()

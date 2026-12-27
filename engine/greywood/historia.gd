@@ -233,8 +233,13 @@ func buscar(cam: Camera3D) -> Dictionary:
 		if s < bs:
 			bs = s
 			mejor = {"k": pt["k"], "p": pt, "s": s}
+	var urge: bool = juego.get("partida") != null and juego.partida.acosado()
 	for e in escondites:
+		if not GwGuaridas.vale(e):
+			continue
 		var s := _puntua(o, f, (e["pos"] as Vector3) + Vector3(0, 0.6, 0), 1.9, 0.6)
+		if urge:         # con él detrás, primero esconderse y luego ya se registran cajones
+			s *= 0.35
 		if s < bs:
 			bs = s
 			mejor = {"k": "esconderse", "e": e, "s": s}
@@ -287,6 +292,8 @@ func _coger(ob: Dictionary) -> void:
 	objetos.erase(ob)
 	if not info.get("nota", false) and juego.get("evan") != null:
 		juego.evan.mano.coger(n)
+	if juego.get("partida") != null:
+		juego.partida.nota("coge")
 	ZarekSonido.en(self, "pagina" if info.get("nota", false) else "llaves", ob["pos"], -8.0, 8.0)
 	n.queue_free()
 	if info.get("nota", false):
@@ -311,6 +318,8 @@ func esconderse(e: Dictionary) -> void:
 	escondido = e.duplicate()
 	escondido["salida"] = pl.global_position
 	escondido["yaw"] = pl.rotation.y
+	if e.has("frente") and absf((e["frente"] as Vector3).y - pl.global_position.y) < 0.6:      # de un armario se sale por delante
+		escondido["salida"] = Vector3((e["frente"] as Vector3).x, pl.global_position.y, (e["frente"] as Vector3).z)
 	var tipo := String(e["tipo"])
 	pl.global_position = e["pos"]
 	pl.altura_fija = true
@@ -329,7 +338,11 @@ func esconderse(e: Dictionary) -> void:
 	ZarekSonido.en(self, "cortina" if tipo == "cortina" else ("armario" if tipo in ["armario", "baul"] else "crujido"), e["pos"] + Vector3(0, 1, 0), -8.0, 10.0)
 	if juego.get("partida") != null and juego.partida.jugando:
 		juego.partida.relato.miedo.al_esconderse(e)
-		juego.partida.consejo("aliento", "Mantén AGUANTAR para contener la respiración cuando él esté delante. Si te quedas sin aire, te oirá.")
+		if tipo == "cama":
+			juego.partida.consejo("debajo", "Aquí debajo puedes arrastrarte con el mando. Si se agacha a mirar, vete al otro lado.")
+		else:
+			juego.partida.consejo("dentro", "Quieto. Si se para delante a escuchar, no muevas la vista: hasta la ropa hace ruido.")
+		juego.partida.vibrar(55, 0.7)
 
 func salir() -> void:
 	if escondido.is_empty():

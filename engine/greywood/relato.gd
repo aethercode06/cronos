@@ -511,7 +511,7 @@ func _escena_tick(delta: float) -> void:
 				_t2 = 0.0
 				dm.model.haz("escucha", 0.4) if dm.model.anim.has_animation("escucha") else dm._animar("idle")
 				ZarekSonido.en(juego, "damian_olfatea", dm.global_position + Vector3(0, 1.7, 0), 2.0, 14.0)
-				partida.consejo("aliento", "Mantén AGUANTAR para contener la respiración cuando lo tengas delante.")
+				partida.consejo("dentro", "Quieto. No muevas la vista mientras escucha: hasta la ropa hace ruido.")
 				partida.vibrar(80, 0.5)
 		1:
 			# delante del armario

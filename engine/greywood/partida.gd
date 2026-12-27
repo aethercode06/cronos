@@ -84,8 +84,8 @@ var refugio: GwRefugio
 var bombillas := 6            # las fotos que quedan en el cartucho
 var _t_bombilla := 0.0
 var bloqueos: GwBloqueos
-var burbujas: GwBurbujas
 var aguanta: GwAguanta
+var guaridas: GwGuaridas
 var acertijos: GwAcertijos
 var diario: GwDiario
 
@@ -199,14 +199,14 @@ func construir(j: Node3D) -> void:
 	mision.name = "Mision"
 	add_child(mision)
 	mision.construir(juego, self)
-	burbujas = GwBurbujas.new()
-	burbujas.name = "Burbujas"
-	add_child(burbujas)
-	burbujas.construir(juego, self)
 	logros = GwLogros.new()
 	logros.name = "Logros"
 	add_child(logros)
 	logros.construir(juego, self)
+	guaridas = GwGuaridas.new()
+	guaridas.name = "Guaridas"
+	add_child(guaridas)
+	guaridas.construir(juego, self)
 	ajustes = GwAjustes.new()
 	ajustes.name = "Ajustes"
 	add_child(ajustes)
@@ -1241,49 +1241,75 @@ func aplicar(s: Dictionary) -> void:
 
 # ================================================================================================== respiración, flash
 ## Agacharse y levantarse con su botón (C). Hasta la actualización 15 el botón estaba puesto y no lo escuchaba nadie: las pruebas
-## agachaban a Evan por dentro. Ahora se prueba con el dedo (tests/gw_botones.gd).
+## agachaban a Evan por dentro. Ahora se prueba con el dedo (tests/gw_botones.gd). Delante de una cama o una mesa, se mete debajo.
 var _t_corre_ag := 0.0
 func _agacha_tick(delta: float) -> void:
 	var pl: AetherPlayerFP = juego.player
 	var fuera: bool = juego.historia.escondido.is_empty()
+	var hueco: Dictionary = guaridas.a_mano() if fuera and not pl.crouching and not explorar else {}
 	juego.touch.set_visible_button("agachar", fuera and not preso)
-	juego.touch.set_label("agachar", "LEVANTAR" if pl.crouching else "AGACHAR")
+	juego.touch.set_label("agachar", "LEVANTAR" if pl.crouching else ("METERSE DEBAJO" if not hueco.is_empty() else "AGACHAR"))
 	if not activa() or menu != null or preso or not fuera or pl.frozen or relato.ocupado() or acertijos.activo != "" or diario.abierto:
 		return
 	if Input.is_action_just_pressed("agachar"):
+		if not hueco.is_empty():
+			juego.historia.usar({"k": "esconderse", "e": hueco})
+			return
 		if pl.crouching and pl._techo_bajo():
 			juego.aviso("Aquí no quepo de pie.")
 		else:
 			pl.crouching = not pl.crouching
-			vibrar(18, 0.3)
+			_ag_solo = false
+			vibrar(40, 0.6)
+			if pl.crouching:
+				consejo("agachado", "Agachado casi no haces ruido. Con la luz apagada, o detrás de un mueble, el ojo se cierra: no te ve.")
+	_techo_tick(pl)
 	# si vienen a por él y empuja para correr, se levanta solo
-	_t_corre_ag = _t_corre_ag + delta if pl.crouching and burbujas.peligro() and (pl.run_override or Input.is_action_pressed("dash")) else 0.0
+	_t_corre_ag = _t_corre_ag + delta if pl.crouching and acosado() and (pl.run_override or Input.is_action_pressed("dash")) else 0.0
 	if _t_corre_ag > 0.25 and not pl._techo_bajo():
 		pl.crouching = false
 
-func _aliento_tick(delta: float) -> void:
-	var esc: bool = not juego.historia.escondido.is_empty()
-	juego.touch.set_visible_button("aliento", esc)
-	juego.touch.set_label("aliento", "SUJETAR" if aguanta.activo else "AGUANTAR")
-	if aguanta.activo:              # con las manos en la puerta ese botón la sujeta, y él ya hace bastante ruido para oírle
-		conteniendo = false
-		aire = minf(1.0, aire + delta / 5.0)
+## En los túneles, donde el techo baja se agacha solo y al salir se levanta: nadie tiene que adivinar que ahí hacía falta un botón.
+var _ag_solo := false
+func _techo_tick(pl: AetherPlayerFP) -> void:
+	if pl.global_position.y > -4.0 or has_meta("sin_techo"):
+		if _ag_solo and not pl._techo_bajo():
+			_ag_solo = false
+			pl.crouching = false
 		return
-	var quiere := esc and Input.is_action_pressed("aliento")
-	if _ahogo and not Input.is_action_pressed("aliento") and aire > 0.3:
-		_ahogo = false
-	conteniendo = quiere and not _ahogo
-	if conteniendo:
-		aire = maxf(0.0, aire - delta / float(d()["aire"]))
-		if aire <= 0.0:
-			_ahogo = true
-			conteniendo = false
-			vibrar(150, 0.7)
-			ZarekSonido.en(juego, "aliento", juego.player.camera.global_position, 4.0, 14.0, 1.15)
-			if juego.damian:
-				juego.damian.oir_escondido()
-	else:
-		aire = minf(1.0, aire + delta / 5.0)
+	var v := pl.global_basis * Vector3(pl.move_override.x, 0, pl.move_override.y)
+	if v.length() < 0.1:
+		v = pl.global_basis * Vector3(Input.get_axis("left", "right"), 0, Input.get_axis("up", "down"))
+	v = v.normalized()
+	var sp := juego.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D
+	var bajo := pl._techo_bajo()
+	for d: float in [0.45, 0.85]:
+		var a := pl.global_position + Vector3(0, 0.6, 0)
+		var b := a + v * d
+		if bajo or v == Vector3.ZERO or not sp.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty():
+			break
+		bajo = not sp.intersect_ray(PhysicsRayQueryParameters3D.create(b, b + Vector3(0, 1.3, 0), 1)).is_empty()
+	if bajo and not pl.crouching:
+		pl.crouching = true
+		_ag_solo = true
+		vibrar(40, 0.6)
+	elif _ag_solo and not bajo and pl.crouching and v != Vector3.ZERO:
+		pl.crouching = false
+		_ag_solo = false
+
+func acosado() -> bool:
+	var dm: GwDamian = juego.damian
+	return dm != null and dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE] or juego.madre != null and juego.madre.cerca() > 0.45
+
+func _aliento_tick(delta: float) -> void:
+	# el aliento se le corta solo con uno de los dos encima (la mano a la boca, el corazón en los oídos). El botón es solo para la puerta
+	juego.touch.set_visible_button("aliento", aguanta.activo)
+	var dm: GwDamian = juego.damian
+	var p: Vector3 = juego.player.global_position
+	conteniendo = not juego.historia.escondido.is_empty() and not aguanta.activo and guaridas.ruido < 1.0 and (dm != null and dm.visible and dm.global_position.distance_to(p) < 5.0 and absf(dm.global_position.y - p.y) < 2.0 \
+		or juego.madre != null and juego.madre.visible and juego.madre.global_position.distance_to(p) < 5.0)
+	aire = minf(1.0, aire + delta / 5.0)
+	guaridas.tick(delta)
 
 ## El botón FLASH: un disparo a ciegas, para defenderse.
 func flash() -> void:
@@ -1324,16 +1350,50 @@ func _delante(p: Vector3, lejos: float) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(cam.global_position, p, 1)
 	return juego.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
+## Vibración. Los motores de los teléfonos no llegan a moverse con golpes de menos de ~20 ms ni a media fuerza: hasta la actualización 15 casi
+## todo se pedía por debajo de eso y no se notaba. Aquí se lleva a lo que se siente, y un golpe flojo no corta uno fuerte que esté sonando.
+var vib_k := 1.0               # ajustes: 1 fuerte, 0.55 suave
+var _vib_t := 0
+var _vib_a := 0.0
+var vib_n := 0                 # las pruebas cuentan
 func vibrar(ms: int, amp: float) -> void:
-	if vibracion and not prueba and jugando:
-		Input.vibrate_handheld(ms, clampf(amp, 0.05, 1.0))
+	if not prueba and jugando:
+		_vibra(ms, 0.3 + 0.7 * clampf(amp, 0.0, 1.0))
+
+func _vibra(ms: int, a: float) -> void:
+	if not vibracion:
+		return
+	a = clampf(a * vib_k, 0.08, 1.0)
+	var m := clampi(int(ms * 1.2) + 12, 24, 900)
+	var ya := Time.get_ticks_msec()
+	if ya < _vib_t and a < _vib_a * 0.95:
+		return
+	_vib_t = ya + m
+	_vib_a = a
+	vib_n += 1
+	Input.vibrate_handheld(m, a)
+
+## Lo que Evan toca con las manos, cuando de verdad lo toca (la puerta que cede, el pomo que no, el interruptor).
+func nota(que: String, espera := 0.0) -> void:
+	var l: Array = {"puerta": [[0.0, 45, 0.55], [0.22, 24, 0.35]], "no_cede": [[0.0, 30, 0.9], [0.16, 30, 0.9]], "clic": [[0.0, 14, 0.75]], "coge": [[0.0, 24, 0.6]]}.get(que, [])
+	for q in l:
+		if espera + float(q[0]) <= 0.0:
+			vibrar(q[1], q[2])
+		else:
+			get_tree().create_timer(espera + float(q[0]), false).timeout.connect(vibrar.bind(q[1], q[2]))
+
+## Cada botón, un toque en la mano: seco los normales, más hondo los de actuar.
+const PESO_BOTON := {"usar": [26, 0.75], "agachar": [20, 0.6], "flash": [45, 1.0], "empujar": [70, 1.0], "lanzar": [40, 0.9], "extra": [32, 0.8], "poner": [32, 0.8], "quemar": [60, 1.0], "linterna": [16, 0.8]}
+func boton_tocado(a: String) -> void:
+	var q: Array = PESO_BOTON.get(a, [18, 0.6])
+	_vibra(q[0], q[1])
 
 func consejo(id: String, txt: String) -> void:
 	if id in _consejos or prueba:
 		return
 	_consejos.append(id)
 	Aether.save.set_value(CLAVE_CONSEJOS, _consejos)
-	burbujas.consejo(txt)
+	juego.aviso(txt)
 
 # ================================================================================================== lo que se toca
 func buscar(cam: Camera3D) -> Dictionary:
@@ -1449,6 +1509,7 @@ func _process(delta: float) -> void:
 	if explorar or prueba and not preso and salud >= 100.0:
 		if explorar:
 			juego.touch.set_visible_button("aliento", false)
+			_agacha_tick(delta)
 			return
 	if preso:
 		_preso_tick(delta)
@@ -1546,6 +1607,26 @@ func _acciones(delta: float) -> void:
 				inventos.hacer(op)
 		elif ops.size() > 1 and Input.is_action_just_pressed("cambiar"):
 			inventos.otra()
+	_guia_tick(delta)
+
+# ---- con un pulgar en el mando, los botones de arriba (DIARIO, pausa) no notan el otro dedo: Godot solo hace de ratón con el primero
+var _puestos := {}
+func _input(e: InputEvent) -> void:
+	if not e is InputEventScreenTouch or not jugando:
+		return
+	var otro := false
+	for k in _puestos:
+		otro = otro or k != e.index
+	if not e.pressed:
+		_puestos.erase(e.index)
+		return
+	_puestos[e.index] = true
+	if otro:
+		for b: Button in [_btn_pausa, diario._boton]:
+			if b and b.is_visible_in_tree() and b.get_global_rect().grow(8.0).has_point(e.position):
+				get_viewport().set_input_as_handled()
+				b.pressed.emit()
+				return
 
 # ================================================================================================== quitárselo de encima
 var _t_empuje := 0.0
@@ -1638,7 +1719,45 @@ static func _dos_lineas(t: String) -> String:
 	return mejor
 
 # ---- los primeros pasos: una frase cada vez, y se va en cuanto lo haces
+var _guia := -1
 var _lbl_guia: Label
+var _gv := {}
+const GUIA := ["Arrastra el dedo por la derecha para mirar", "Pon el dedo en la izquierda y muévelo para andar", "Empuja hasta el borde para correr. Correr hace ruido", "LUZ apaga y enciende la linterna. Sin ella te ven peor",
+	"AGACHAR: más lento, casi sin ruido", "Acércate a las cosas: USAR dice qué puedes hacer con ellas"]
+func _guia_tick(delta: float) -> void:
+	if _guia < 0:
+		return
+	if preso or mision._t_cartel >= 0.0 or mision.actual.has("urge") or _guia > 0 and not juego.historia.escondido.is_empty():      # en el armario solo se puede mirar
+		_lbl_guia.modulate.a = 0.0
+		return
+	var pl: AetherPlayerFP = juego.player
+	if _gv.is_empty():
+		_gv = {"yaw": pl.rotation.y, "p": pl.global_position, "luz": juego.flash.visible, "t": 0.0, "corre": 0.0, "h": -1.0}
+		_lbl_guia.text = GUIA[_guia]
+	_gv["t"] = float(_gv["t"]) + delta
+	if pl.running:
+		_gv["corre"] = float(_gv["corre"]) + delta
+	var bien := false
+	match _guia:
+		0: bien = absf(wrapf(pl.rotation.y - float(_gv["yaw"]), -PI, PI)) > 0.5
+		1: bien = pl.global_position.distance_to(_gv["p"]) > 3.0
+		2: bien = float(_gv["corre"]) > 0.8
+		3: bien = juego.flash.visible != bool(_gv["luz"])
+		4: bien = pl.crouching
+		5: bien = Input.is_action_just_pressed("usar")
+	if float(_gv["h"]) < 0.0 and (bien and float(_gv["t"]) > 1.2 or float(_gv["t"]) > 22.0):
+		_gv["h"] = 0.0
+	if float(_gv["h"]) >= 0.0:
+		_gv["h"] = float(_gv["h"]) + delta
+	_lbl_guia.modulate.a = minf(clampf(float(_gv["t"]) * 2.0, 0.0, 1.0), clampf(1.0 - maxf(0.0, float(_gv["h"]) * 2.0), 0.0, 1.0))
+	if float(_gv["h"]) > 0.9:
+		_guia += 1
+		_gv = {}
+		if _guia >= GUIA.size():
+			_guia = -1
+			_lbl_guia.modulate.a = 0.0
+			Aether.save.set_value("gw_guia", true)
+
 func _velo_tick(delta: float) -> void:
 	_rojo = maxf(0.0, _rojo - delta * 0.9)
 	var bajo := clampf((55.0 - salud) / 55.0, 0.0, 1.0) if jugando else 0.0
@@ -1700,7 +1819,7 @@ void fragment() {
 	_lbl_guardado = _etiqueta(27, GwArte.HUESO)
 	_lbl_guardado.add_theme_font_override("font", GwArte.mano())
 	_lbl_guardado.text = "Guardado"
-	_lbl_guardado.position = Vector2(20, 246)
+	_lbl_guardado.position = Vector2(20, 176)
 	_lbl_guardado.modulate.a = 0.0
 	capa.add_child(_lbl_guardado)
 	var caja := Control.new()
@@ -2016,10 +2135,9 @@ func _empezar(_cual := "relato") -> void:
 	Aether.save.set_value(CLAVE, {})
 	_arrancar()
 	relato.empezar()
-	# partida nueva: se vuelve a enseñar todo (antes salía una sola vez en la vida del juego)
-	_consejos = []
-	Aether.save.set_value(CLAVE_CONSEJOS, _consejos)
-	burbujas.empieza_guia()
+	if not bool(Aether.save.get_value("gw_guia", false)):
+		_guia = 0
+		_gv = {}
 
 func _continuar() -> void:
 	var s: Dictionary = Aether.save.get_value(CLAVE, {})
@@ -2028,11 +2146,6 @@ func _continuar() -> void:
 	aplicar(s)
 	_arrancar()
 	_t_obj = 10.0
-	if not bool(Aether.save.get_value("gw_burbujas", false)):      # quien venía de antes no ha visto nada de esto
-		_consejos = []
-		Aether.save.set_value(CLAVE_CONSEJOS, _consejos)
-		burbujas.empieza_guia()
-	Aether.save.set_value("gw_burbujas", true)
 
 func _explorar() -> void:
 	explorar = true

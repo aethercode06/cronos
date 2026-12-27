@@ -2101,10 +2101,15 @@ func _ve_a_evan() -> bool:
 		# pegado a su espalda, agachado y sin prisa, no se entera (acecho.gd)
 		if (pl.crouching or distraido() and not pl.running) and estado in [S.PATRULLA, S.VUELVE] and Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI)).dot(Vector3(v.x, 0, v.z).normalized()) < -0.1:
 			return false
+		# a oscuras, agachado y sin moverse: puede pasar a dos pasos
+		if dist > 1.3 and estado in [S.PATRULLA, S.VUELVE, S.INVESTIGA] and partida and partida.guaridas.tapado() and pl.moving < 0.12 and prisa <= 1.0 and not ruge():
+			return false
 		return _ve_punto(_ojos(), ojo_e)
 	if _t_descanso > 0.0 and estado != S.PERSIGUE:
 		return false
 	var alcance := VE_LEJOS * (float(partida.d()["ve"]) if partida else 1.0) * (1.3 if juego.flash.visible else 0.85) * (0.6 if pl.crouching else 1.0) * (0.6 if _t_calma > 0.0 else 1.0) * (0.7 if tregua > 0.0 else 1.0) * (0.6 if distraido() else 1.0)
+	if estado != S.PERSIGUE and partida and partida.guaridas.tapado():
+		alcance = minf(alcance, 2.6)      # agachado en la oscuridad
 	if dist > alcance:
 		return false
 	# el cuerpo mira a su −Z (rotation.y = rumbo + PI)
@@ -2207,6 +2212,8 @@ func _otro_sitio() -> bool:
 	var mejor := Vector3.INF
 	var bd := 1e9
 	for e in juego.historia.escondites:
+		if not GwGuaridas.vale(e):
+			continue
 		var q: Vector3 = e.get("salida", e["pos"])
 		if absf(q.y - global_position.y) > 1.5 or q.distance_to(global_position) < 1.8 or q.distance_to(global_position) > 9.0:
 			continue
@@ -2554,7 +2561,7 @@ func _toca_revisar() -> bool:
 	var clave := "%s|%.0f" % [e["t"], p.x]
 	var n := int(partida.usos.get(clave, 0))
 	partida.usos[clave] = n + 1
-	return _rng.randf() < ([0.2, 0.4, 0.6, 0.8][mini(n, 3)] if partida.dif <= 1 else [0.3, 0.65, 0.95][mini(n, 2)]) * float(partida.d()["revisa"])
+	return _rng.randf() < ([0.35, 0.5, 0.65, 0.8][mini(n, 3)] if partida.dif <= 1 else [0.3, 0.65, 0.95][mini(n, 2)]) * float(partida.d()["revisa"])
 
 ## Se planta delante y escucha: si Evan respira, abre. Los que ya conoce de sobra los abre sin más.
 func _revisar_escondite(delta: float, escondido: bool) -> void:
@@ -2586,6 +2593,12 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 		model.otra_vez(como, 0.4, model.dura(como) / _t_revisa)
 		ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.6, 0), 2.0, 16.0, 0.9)
 		partida.vibrar(60, 0.5)
+		if como == "agacha":
+			# se le ve bajar por el hueco: las rodillas, la mano, la cara
+			partida.vibrar(140, 0.9)
+			var h: GwHistoria = juego.historia
+			create_tween().tween_property(h, "rendija_k", 0.6, 1.6).set_trans(Tween.TRANS_SINE)
+			partida.mision.urgente("¡APÁRTATE DE ÉL!", "Arrástrate con el mando hacia el otro lado", Vector3.INF, _t_revisa - 0.6)
 	velocity = Vector3.ZERO
 	# delante de la puerta del armario (o del canto de la cama), de frente
 	var fu := Vector3((e["salida"] as Vector3).x - p.x, 0, (e["salida"] as Vector3).z - p.z)
@@ -2597,7 +2610,14 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 	var antes := _t_revisa
 	_t_revisa -= delta
 	# le deja un instante para reaccionar; después, cualquier aliento le delata
-	if antes < 2.9 and not partida.conteniendo:
+	if String(e["tipo"]) == "cama":
+		# mira por debajo: hay que estar en el otro lado cuando la cara llega al suelo
+		if _cur == "agacha" and antes >= 1.5 and _t_revisa < 1.5 and not partida.prueba and not partida.guaridas.lejos_de(global_position):
+			_t_revisa = 0.0
+			partida.mision.urgente("", "", Vector3.INF, 0.0)
+			_sacar()
+			return
+	elif antes < 2.9 and partida.guaridas.ruido >= 1.0:
 		_t_revisa = 0.0
 		if not _tira_de_la_puerta(true):
 			_sacar()
@@ -2612,6 +2632,10 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 		else:
 			ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.6, 0), -2.0, 16.0, 0.9)
 			_nada_ahi()
+
+## Pegado a la puerta, escuchando (guaridas.gd: ahí moverse suena).
+func escuchando() -> bool:
+	return estado == S.REVISA and _t_revisa > 0.0 and _t_revisa < 3.4
 
 ## Antes de abrir el armario, tira: si Evan la sujeta por dentro (GwAguanta), cree que está atrancado. oido = le ha oído respirar.
 var _tirones := 0

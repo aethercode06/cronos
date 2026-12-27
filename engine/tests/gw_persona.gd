@@ -256,15 +256,17 @@ func _huye() -> void:
 			_m("escondites", 1)
 			while t < 60.0 and not gw.historia.escondido.is_empty():
 				var d := dm.global_position.distance_to(pl.global_position)
-				if d < 4.5 and not pa._ahogo:
-					Input.action_press("aliento")
+				# debajo de algo, se aparta de él cuando se agacha a mirar
+				if dm.estado == GwDamian.S.REVISA and String(gw.historia.escondido["tipo"]) == "cama":
+					var w: Vector3 = pl.global_basis.inverse() * (pl.global_position - dm.global_position)
+					pl.move_override = Vector2(w.x, w.z).normalized()
 				else:
-					Input.action_release("aliento")
+					pl.move_override = Vector2.ZERO
 				if t > 4.0 and d > 7.0 and dm.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE]:
 					break
 				await get_tree().process_frame
 				t += 1.0 / 60.0
-			Input.action_release("aliento")
+			pl.move_override = Vector2.ZERO
 			if not gw.historia.escondido.is_empty():
 				gw.historia.salir()
 			else:

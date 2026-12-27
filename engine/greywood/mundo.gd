@@ -78,6 +78,8 @@ static func abrir_muros(datos: Dictionary) -> void:
 			r.append(m)
 	datos["muros"] = r
 
+## Encima de la rampa del túnel de Damian la losa de medio metro bajaba más que el techo: de pie se daba con la cabeza y no se pasaba.
+const FINA := [29.6, -10.9, 32.4, -8.4]
 static func huecos() -> Array:
 	var r := HUECOS.duplicate()
 	var z := BZ0
@@ -92,7 +94,7 @@ static func huecos() -> Array:
 ## Losas del suelo de fuera sin los huecos: [x0, z0, x1, z1] → trozos.
 static func losas(lista: Array) -> Array:
 	var r := lista
-	for h in huecos():
+	for h in huecos() + [FINA]:
 		var s := []
 		for q in r:
 			if h[0] >= q[2] or h[2] <= q[0] or h[1] >= q[3] or h[3] <= q[1]:
@@ -231,6 +233,7 @@ func _val(p: Vector3, s: float) -> float:
 ## pared derecha (3), bóveda (5), pared izquierda (3).
 var _bocas: Array = []
 var estrechos: Array = []
+var ejes := {}                 # túnel → puntos por el medio (tests/gw_tuneles.gd los anda)
 func tubo(nombre: String, lv: String, nodos: Array, m_pared := "roca", m_suelo := "suelo_tunel", ruido := 0.12) -> void:
 	var an: Array = []           # anillos: {c, t, w, h, k}
 	for i in nodos.size() - 1:
@@ -298,6 +301,7 @@ func tubo(nombre: String, lv: String, nodos: Array, m_pared := "roca", m_suelo :
 				for v in ([c, x, y] if e != 0 else [c, y, x]):
 					(st[m_pared] as SurfaceTool).add_vertex(v)
 					tri.append(v)
+	ejes[nombre] = an.map(func(q): return q["c"])
 	# los pasos estrechos, para las telarañas (GwTelas)
 	for i in range(2, an.size() - 2):
 		if float(an[i]["w"]) < 1.75 and String(an[i]["k"]) == "" and float(an[i]["h"]) > 1.8 and (estrechos.is_empty() or (estrechos[-1]["p"] as Vector3).distance_to(an[i]["c"]) > 9.0):

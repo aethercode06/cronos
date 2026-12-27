@@ -349,6 +349,8 @@ func _examinar_tick(delta: float) -> void:
 					juego.terror.subir(3.0)
 
 func coger(rb: RigidBody3D) -> void:
+	if juego.get("partida") != null:
+		juego.partida.nota("coge")
 	llevado = rb
 	if juego.get("evan") != null:
 		juego.evan.mano.toca(rb.global_position, 2.2)

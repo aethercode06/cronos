@@ -37,7 +37,6 @@ func _parte1() -> void:
 					if String(x["t"]) == "Bajo la mesa":
 						e = x
 				gw.historia.esconderse(e)
-				Input.action_press("aliento")
 				pa.set_meta("aguanta_todo", true)
 				var t0 := pa.tiempo
 				dice(await espera(func(): return dm.escena, 60.0), "llega al comedor en %.0f s" % (pa.tiempo - t0))
@@ -46,10 +45,14 @@ func _parte1() -> void:
 				await foto("botas")
 				dice(dm.global_position.distance_to(e["pos"]) < 1.9, "se para al lado (%.1f m)" % dm.global_position.distance_to(e["pos"]))
 				dice(await espera(func(): return dm.model.anim.current_animation.ends_with("agacha"), 12.0), "se agacha")
-				await espera(func(): return false, 2.9)
+				for k in 170:          # se arrastra al otro lado, lejos de él
+					var w: Vector3 = pl.global_basis.inverse() * (pl.global_position - dm.global_position)
+					pl.move_override = Vector2(w.x, w.z).normalized()
+					await get_tree().process_frame
+				pl.move_override = Vector2.ZERO
+				dice(pa.guaridas.lejos_de(dm.global_position), "se aparta de él")
 				await foto("cara")
 				dice(await espera(func(): return not dm.escena, 14.0) and dm.estado != GwDamian.S.PERSIGUE, "la campanilla se lo lleva (%s)" % GwDamian.S.keys()[dm.estado])
-				Input.action_release("aliento")
 				for i in 12:
 					await espera(func(): return dm.global_position.y > 3.5, 5.0)
 					print("T1 va ", dm.global_position.snapped(Vector3.ONE * 0.1), " ", GwDamian.S.keys()[dm.estado], " cita ", dm._cita.get("que", ""), " ", dm._cita.get("lv", ""), " tarea ", dm.tarea.get("que", ""), " ", dm._cur, " pausa ", dm._pausa, " esc ", dm._t_escucha)

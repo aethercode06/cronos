@@ -1,5 +1,27 @@
-extends "res://tests/gw_burbujas.gd"
+extends "res://tests/gw_relato.gd"
 ## Cada botón de la pantalla, tocado con el dedo de verdad: que haga lo que dice. (AGACHAR estuvo meses puesto sin que nadie lo escuchara.)
+func _s(t: float) -> void:
+	await espera(func(): return false, t)
+func _toque(p: Vector2, baja: bool, i := 0) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.position = get_viewport().get_screen_transform() * p
+	e.pressed = baja
+	Input.parse_input_event(e)
+func _tap(p: Vector2) -> void:
+	_toque(p, true)
+	await _s(0.08)
+	_toque(p, false)
+	await _s(0.05)
+func _tira(p: Vector2, dx: float) -> void:
+	_toque(p, true)
+	for k in 6:
+		await get_tree().process_frame
+		var e := InputEventScreenDrag.new()
+		e.index = 0
+		e.position = get_viewport().get_screen_transform() * (p + Vector2(dx * (k + 1) / 6.0, 0))
+		e.relative = Vector2(dx / 6.0, 0)
+		Input.parse_input_event(e)
 func _bot(a: String) -> TouchScreenButton:
 	for b in gw.touch._btns:
 		if b.action == a:
@@ -19,12 +41,6 @@ func _pulsa(a: String, t := 0.1) -> bool:
 func _limpia() -> void:
 	pa.mision._cola = {}
 	pa.mision._t_cartel = -1.0
-	pa.mision._t_hecho = -1.0
-	pa.burbujas.cola.clear()
-	pa.burbujas.calla()
-	if pa.burbujas.arriba:
-		pa.burbujas.arriba.vete(0)
-		pa.burbujas.arriba = null
 func _parte1() -> void:
 	await _prepara()
 	pa.explorar = false
@@ -32,7 +48,7 @@ func _parte1() -> void:
 	pa.dif = 1
 	gw.damian.set_meta("no_ve", true)
 	gw.madre.set_meta("foto", true)
-	pa.burbujas.paso_guia = -1
+	pa._guia = -1
 	carga(GwRelato.F.LLAVE, {})
 	pl.global_position = Vector3(-0.5, 0.85, 3.0)
 	pl.set_look(0.3, 0.0)
@@ -88,19 +104,15 @@ func _parte1() -> void:
 	await _pulsa("linterna")
 	await _s(1.2)
 	dice(gw.flash.visible == l, "y otra vez")
-	# escondido: AGUANTAR; y al salir, AGACHAR vuelve
+	var nv: int = pa.vib_n
+	await _pulsa("agachar")
+	dice(pa.vib_n > nv, "los botones vibran (%d ms, fuerza %.2f)" % [pa._vib_t - Time.get_ticks_msec(), pa._vib_a])
+	await _pulsa("agachar")
+	# escondido
 	gw.historia.esconderse(GwRelato.ARMARIO)
 	await _s(1.5)
-	dice(not _bot("agachar").visible, "escondido no sale AGACHAR")
+	dice(not _bot("agachar").visible and not _bot("aliento").visible, "escondido no salen ni AGACHAR ni el de respirar")
 	_limpia()
-	var ba := _bot("aliento")
-	var ra: float = (ba.shape as CircleShape2D).radius
-	_toque(ba.position + Vector2(ra, ra), true, 1)
-	await _s(0.6)
-	dice(pa.conteniendo, "AGUANTAR contiene la respiración")
-	_toque(ba.position + Vector2(ra, ra), false, 1)
-	await _s(0.3)
-	dice(not pa.conteniendo, "y al soltarlo respira")
 	await _pulsa("usar")
 	await _s(2.5)
 	dice(gw.historia.escondido.is_empty(), "USAR sale del escondite")

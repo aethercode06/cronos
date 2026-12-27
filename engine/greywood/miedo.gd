@@ -325,7 +325,7 @@ func mesa() -> void:
 	dm.escena = true
 	dm._abre = {}
 	dm.velocity = Vector3.ZERO
-	partida.mision.urgente("Quieto. No salgas", "Está dentro. Prepárate para AGUANTAR la respiración", Vector3.INF, 60.0)
+	partida.mision.urgente("Quieto. No salgas", "Está dentro. Si se agacha, arrástrate con el mando al otro lado", Vector3.INF, 60.0)
 	var e: Dictionary = h.escondido
 	var fu: Vector3 = (e["salida"] as Vector3) - (e["pos"] as Vector3)
 	fu.y = 0.0
@@ -371,9 +371,7 @@ func mesa() -> void:
 		_suelta_mesa(dm, true)
 		return
 	# la radio, en el bolsillo: un chasquido
-	partida.aire = 1.0
-	partida._ahogo = false
-	partida.mision.urgente("¡NO RESPIRES!", "Mantén pulsado AGUANTAR", Vector3.INF, 30.0)
+	partida.mision.urgente("¡APÁRTATE DE ÉL!", "Arrástrate con el mando hacia el otro lado", Vector3.INF, 30.0)
 	ZarekSonido.en(juego, "estatica", pl.camera.global_position + Vector3(0, -0.5, 0), -8.0, 6.0, 1.2)
 	partida.vibrar(60, 0.7)
 	await _seg(0.7)
@@ -404,7 +402,7 @@ func mesa() -> void:
 	while u < 2.6:
 		await get_tree().process_frame
 		u += get_process_delta_time()
-		if u > 1.0 and not partida.conteniendo:
+		if u > 1.0 and not partida.guaridas.lejos_de(dm.global_position):
 			oye = true
 	if h.escondido.is_empty() or oye and partida.dif >= 2 and not partida.prueba:
 		_suelta_mesa(dm, true)
@@ -522,7 +520,6 @@ func escalera() -> void:
 		if juego.elec and juego.elec.lbl:
 			juego.elec._t_aviso = 0.0
 			juego.elec.lbl.modulate.a = 0.0
-		partida.burbujas.calla()
 		# la vista se le va hacia él; el dedo manda
 		create_tween().tween_method(func(_k: float):
 			var q := dm.global_position + Vector3(0, 1.35, 0) - cam.global_position

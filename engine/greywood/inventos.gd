@@ -683,6 +683,7 @@ func poner_pieza(k: String, p: Vector3, sala: String) -> Dictionary:
 	return d
 
 func _coger(c: Dictionary) -> void:
+	partida.nota("coge")
 	var k := String(c["k"])
 	if not cabe(k):
 		juego.aviso("No me cabe nada más. Tengo que dejar algo, o encontrar algo donde llevarlo.")
