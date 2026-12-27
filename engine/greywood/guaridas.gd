@@ -187,11 +187,11 @@ func lejos_de(quien: Vector3) -> bool:
 	if e.is_empty() or String(e["tipo"]) != "cama":
 		return true
 	var k := _caja(e)
-	var d: Vector3 = (k["c"] as Vector3) - quien
-	d.y = 0.0
-	d = d.normalized()
-	var tope := absf(d.dot(k["x"])) * float(k["hx"]) + absf(d.dot(k["z"])) * float(k["hz"])
-	return (juego.player.global_position - (k["c"] as Vector3)).dot(d) > tope * 0.4
+	# cuánto más lejos está que el borde por el que asoma él: a un brazo de distancia, no le llega
+	var q := Vector3(quien.x, (k["c"] as Vector3).y, quien.z)
+	var p: Vector3 = juego.player.global_position
+	p.y = q.y
+	return p.distance_to(q) - _dentro(k, q).distance_to(q) > minf(0.45, 1.2 * minf(float(k["hx"]), float(k["hz"])))
 
 func _repta(delta: float, e: Dictionary) -> void:
 	var pl: AetherPlayerFP = juego.player
