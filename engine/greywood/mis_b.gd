@@ -454,7 +454,7 @@ func _capo() -> void:
 		{"g": 0, "k": "mira", "txt": "ABRIR EL CAPÓ", "t": "Saca la batería del coche lleno de polvo", "d": "Está entre los árboles", "p": c, "r": 2.6, "peso": 0.2, "snd": "impacto_metal",
 			"dice": ["No abre. El óxido lo ha pegado. Hay un dedo de rendija y nada más.", "Haría falta una cuña para ensancharla y una barra para hacer palanca. La del gato de algún coche."]},
 		{"g": 1, "k": "coge", "txt": "COGER LA BARRA", "t": "Busca una barra de hierro", "d": "Entre la chatarra del camino", "p": q + Vector3(5.2, 0.03, 3.4), "m": "barra_gato", "snd": "impacto_metal"},
-		{"g": 1, "k": "coge", "txt": "COGER LA CUÑA", "t": "Busca una cuña", "d": "Al pie de los árboles, cerca del coche", "p": q + Vector3(-4.4, 0.03, -3.0), "m": "cuna", "snd": "impacto_madera"},
+		{"g": 1, "k": "coge", "txt": "COGER LA CUÑA Y EL MAZO", "t": "Busca una cuña y con qué clavarla", "d": "Al pie de los árboles, cerca del coche", "p": q + Vector3(-4.4, 0.03, -3.0), "m": "cuna", "snd": "impacto_madera"},
 		{"g": 2, "k": "hace", "txt": "FORZAR EL CAPÓ", "t": "Fuerza el capó", "d": "Se va a oír en todo el bosque", "p": c, "r": 2.6, "peso": 0.2, "abre": _fuerza}]}
 
 func _fuerza(fin: Callable) -> void:
@@ -477,7 +477,7 @@ func _fuerza(fin: Callable) -> void:
 	cu.scale = Vector3.ONE * 0.6
 	var ba := ms.pon("barra_gato", lejos + d * 0.3 + Vector3(0.2, 0.0, 0), atan2(d.x, d.z) + PI / 2)
 	ba.visible = false
-	var pi := ms.pon("mazo_piedra", lejos + d * 0.4, 0.0)
+	var pi := ms.pon("mazo", lejos + d * 0.4, 0.0)
 	var bt := Basis(Vector3.UP, atan2(d.x, d.z) + PI / 2)
 	var abre := func(k: float): n.transform.basis = Basis(eje, float(pz["abre"]) * k) * base
 	var tir := func(i: int) -> Dictionary:
@@ -497,9 +497,9 @@ func _fuerza(fin: Callable) -> void:
 				partida.vibrar(140, 1.0)
 				juego.damian.oir(lejos, 22.0)}
 	ms.cadena([
-		{"id": "machaca", "tipo": "golpes", "meta": 7.0, "asas": func() -> Array: return [[pi.global_position + Vector3(0, 0.085, 0), Vector3.ZERO]], "ojo": ojo, "mira": lejos + d * 0.2 - Vector3(0, 0.05, 0), "txt": "Mete la cuña a golpes", "snd": "golpe_madera", "oye": 12.0, "al": func(k: float):
+		{"id": "machaca", "tipo": "golpes", "meta": 7.0, "asas": func() -> Array: return [[pi.global_position, pi.global_basis.x]], "ojo": ojo, "mira": lejos + d * 0.2 - Vector3(0, 0.05, 0), "txt": "Mete la cuña a golpes", "snd": "golpe_madera", "oye": 12.0, "al": func(k: float):
 				cu.global_position = lejos + d * (0.16 - k * 0.09) - Vector3(0, 0.05 - k * 0.02, 0)
-				pi.global_position = cu.global_position + d * (0.19 + (1.0 - re.gesto._pulso) * 0.12) + Vector3(0, -0.03 + (1.0 - re.gesto._pulso) * 0.1, 0),
+				ms.mazo(pi, cu.global_position + d * 0.165 + Vector3(0, 0.01, 0), -d, d * 0.35 + Vector3(0, 0.45, 0) + Vector3.UP.cross(d) * 0.55, 1.0 - re.gesto._pulso),
 			"fin": func():
 				ba.visible = true
 				pi.visible = false},
@@ -1237,7 +1237,7 @@ func _puntadas(fin: Callable) -> void:
 		return Transform3D(Basis(x, z, x.cross(z)), a.lerp((i1 + m1) * 0.5, 0.62) + z * 0.0165)
 	var donde := func(i: int) -> Vector3:
 		var t: Transform3D = marco.call()
-		return t * Vector3(lerpf(-0.027, 0.027, float(i / 2) / (N / 2 - 1)), 0.0035, 0.0088 if i % 2 == 0 else -0.0088)
+		return t * Vector3(lerpf(0.027, -0.027, float(i / 2) / (N / 2 - 1)), 0.0035, 0.0088 if i % 2 == 0 else -0.0088)
 	var pinta := func(hasta: int):
 		he.visible = true
 		he.global_transform = marco.call()
@@ -1253,7 +1253,7 @@ func _puntadas(fin: Callable) -> void:
 		{"id": "cose", "tipo": "quieto", "meta": 3.2, "ojo": ojo, "mira": c + h * 0.02, "sigue": func() -> Vector3:            # la vista se queda en la herida, en cuanto la mano está en su sitio
 				if g._t > 0.7 and fijo[0] == Vector3.INF:
 					fijo[0] = (marco.call() as Transform3D).origin
-				return c if fijo[0] == Vector3.INF else c.lerp(fijo[0], 1.6), "codo_de": {"Right": Vector2(-0.25, 1.0)}, "txt": "El alcohol. No grites. Aguanta", "snd": "",
+				return c if fijo[0] == Vector3.INF else c.lerp(fijo[0], 1.6), "codo_de": {"Right": Vector3(0.1, 1.0, 1.4)}, "rueda": {"Right": 1.0}, "txt": "El alcohol. No grites. Aguanta", "snd": "",
 			"asas": func() -> Array: return [[(marco.call() as Transform3D).origin + Vector3(0, 0.05, 0), Vector3.ZERO], [c - h * 0.10 - xh * 0.03, Vector3.UP]],
 			"al": func(k: float):
 				pinta.call(0)
@@ -1271,7 +1271,7 @@ func _puntadas(fin: Callable) -> void:
 		{"id": "cose", "tipo": "traza", "meta": float(N), "puntos": range(N).map(func(_i): return c), "tino": 0.05, "sale": 0.16, "ojo": ojo, "mira": c + h * 0.02, "sigue": func() -> Vector3:            # la vista se queda en la herida, en cuanto la mano está en su sitio
 				if g._t > 0.7 and fijo[0] == Vector3.INF:
 					fijo[0] = (marco.call() as Transform3D).origin
-				return c if fijo[0] == Vector3.INF else c.lerp(fijo[0], 1.6), "codo_de": {"Right": Vector2(-0.25, 1.0)}, "txt": "De un lado al otro, sin salirte",
+				return c if fijo[0] == Vector3.INF else c.lerp(fijo[0], 1.6), "codo_de": {"Right": Vector3(0.1, 1.0, 1.4)}, "rueda": {"Right": 1.0}, "txt": "De un lado al otro, sin salirte",
 			"al": func(_k: float):
 				for i in N:
 					(g._g["puntos"] as Array)[i] = donde.call(i)
@@ -1355,7 +1355,7 @@ func _haz_antorcha(fin: Callable) -> void:
 				if tira[0]:
 					(tira[0] as Node3D).visible = false
 				an.visible = true},
-		{"id": "gotas", "tipo": "vaiven", "dir": Vector2.DOWN, "meta": 8.0, "codo_de": {"Right": Vector2(-0.1, 1.2)}, "ojo": c + h * 0.7 + Vector3(0, 0.5, 0), "mira": c + Vector3(0, 0.1, 0), "txt": "Mójala en la brea, varias veces", "snd": "paso_agua", "vol": -10.0, "tono": 0.6, "asas": func() -> Array: return [[an.to_global(m2), an.global_basis.y]],
+		{"id": "gotas", "tipo": "vaiven", "dir": Vector2.DOWN, "meta": 8.0, "codo_de": {"Right": Vector2(0.6, 1.0)}, "ojo": c + h * 0.7 + Vector3(0, 0.5, 0), "mira": c + Vector3(0, 0.1, 0), "txt": "Mójala en la brea, varias veces", "snd": "paso_agua", "vol": -10.0, "tono": 0.6, "asas": func() -> Array: return [[an.to_global(m2), an.global_basis.y]],
 			"pos": func(v: float): hx[0] = lerpf(hx[0], v, 0.2),
 			"al": func(_k: float):              # cabeza abajo, dentro del cubo
 				var q := smoothstep(0.0, 0.7, g._t)

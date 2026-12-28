@@ -56,7 +56,10 @@ def cuna():
     """cuña de leño: 0,34 de larga, la punta en +X"""
     vs = [(-.17, -.05, 0), (-.17, .05, 0), (-.17, .055, .11), (-.17, -.055, .11), (.17, -.045, 0), (.17, .045, 0), (.17, .045, .012), (.17, -.045, .012)]; alta([(Vector(v) + noise.noise_vector(Vector(v) * 9) * .008)[:] for v in vs], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7)], "madera"); tubo([(-.172, 0, .055), (-.176, 0, .055)], .05, "corteza", 11, .3)
 @pieza
-def mazo_piedra(): alta([(Vector((math.cos(TAU * k / 9) * r, math.sin(TAU * k / 9) * r * .8, z)) + noise.noise_vector(Vector((k * 1.7, z * 30, 3))) * .02)[:] for r, z in ((.05, 0), (.085, .03), (.08, .075), (.04, .1)) for k in range(9)], [((i) * 9 + k, i * 9 + (k + 1) % 9, (i + 1) * 9 + (k + 1) % 9, (i + 1) * 9 + k) for i in range(3) for k in range(9)] + [tuple(range(8, -1, -1)), tuple(range(27, 36))], "roca")
+def mazo():
+    """mazo de leña: el origen en el puño, el mango a lo largo de X hasta la cabeza (a 0,2 m), que golpea por ±Y"""
+    tubo([(-.085, 0, 0), (-.08, 0, 0), (-.02, 0, .001), (.08, 0, .0), (.26, 0, 0)], .0165, "corteza", 12)
+    torno([(.0, -.072), (.034, -.074), (.043, -.066), (.0475, -.03), (.0465, .02), (.044, .066), (.035, .074), (.0, .072)], "madera", 14, (.2, 0, 0), "Y", rug=.05)
 @pieza
 def manivela():
     """el eje entra por −Y; el brazo hacia +X y el mango hacia −Y"""

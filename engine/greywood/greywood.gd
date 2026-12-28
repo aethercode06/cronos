@@ -2442,7 +2442,7 @@ func _linterna_tick() -> void:
 	var k := clampf(pow(_d_haz / 6.0, 0.85), 0.2, 1.0)
 	var ge: GwGesto = partida.relato.gesto if partida and partida.relato else null
 	if ge and ge.abierto and not ge._g.is_empty():         # las manos en algo: la luz está a dos palmos de ello
-		k = clampf(pow(flash.global_position.distance_to(ge._g["mira"]) / 5.0, 1.15) * 0.72, 0.04, 1.0)
+		k = clampf(pow(flash.global_position.distance_to(ge._g["mira"]) / 5.0, 1.15) * 0.72, 0.075, 1.0)
 	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k * (partida.relato.miedo.linterna_k() if partida and partida.relato.miedo else 1.0) * (evan.mano.linterna if evan else 1.0) * (1.0 - 0.62 * amarilla) * (partida.relato.luz_pilas() if partida else 1.0)
 	var tono := Color(1.0, 0.95, 0.86).lerp(Color(1.0, 0.6, 0.16), minf(1.0, amarilla * 1.25))
 	flash.light_color = tono
@@ -2456,6 +2456,9 @@ func _linterna_tick() -> void:
 		var on := falla_linterna > 0.5 and fmod(tt * 9.0 + sin(tt * 23.0) * 2.0, 2.0) > 0.8
 		f *= 1.0 if on else 0.03
 	flash.light_energy = FLASH_E * k * f
+	if OS.get_environment("VER_FLASH") != "" and ge and ge.abierto and Engine.get_process_frames() % 40 == 0:
+		var haz: Vector3 = ge._g["mira"]
+		print("FLASH ", ge._g.get("id"), " k ", k, " f ", f, " pos ", flash.global_position, " mira ", haz, " desvio ", rad_to_deg(dir.angle_to(haz - flash.global_position)), " d_haz ", _d_haz, " pegada ", evan.mano.pegada if evan else 0)
 	var de_cerca := ge != null and ge.abierto and not ge._g.is_empty()
 	flash_halo.light_energy = HALO_E * ((0.35 + 0.65 * k) if not de_cerca else 0.16) * f
 	# el rebote sale de donde da el haz: cerca de una pared es fuerte y pequeño; lejos, reparte por toda la sala

@@ -459,11 +459,19 @@ func _desmonta(fin: Callable, i: int) -> void:
 		if q["nodo"]:
 			var alto := -9.0
 			for mi: MeshInstance3D in (q["nodo"] as Node3D).find_children("*", "MeshInstance3D", true, false):
-				for v in mi.mesh.get_faces():
-					var p := mi.global_transform * v
-					if absf((p - s).dot(u)) < 0.03 and p.y > alto and absf((p - s).dot(q["n"])) < 0.4:
-						alto = p.y
-						s += (q["n"] as Vector3) * ((p - s).dot(q["n"]))
+				var fs := mi.mesh.get_faces()          # dónde corta cada cara el plano de ese punto (los tramos de cuerda son largos: con sus puntas no basta)
+				for t in range(0, fs.size(), 3):
+					for e in 3:
+						var a: Vector3 = mi.global_transform * fs[t + e]
+						var b: Vector3 = mi.global_transform * fs[t + (e + 1) % 3]
+						var da := (a - s).dot(u)
+						var db := (b - s).dot(u)
+						if da * db > 0.0 or is_equal_approx(da, db):
+							continue
+						var p := a.lerp(b, da / (da - db))
+						if p.y > alto and absf((p - s).dot(q["n"])) < 0.4:
+							alto = p.y
+							s += (q["n"] as Vector3) * ((p - s).dot(q["n"]))
 			if alto > -9.0:
 				s.y = alto
 		l.append(s + Vector3(0, 0.012, 0))
@@ -768,7 +776,7 @@ func _tronco() -> void:
 			"dice": ["Rueda. Un cuarto de vuelta y me tira abajo.", "Hay que calzarlo: dos cuñas, una a cada lado, y algo para clavarlas. O bajar al barranco y dar toda la vuelta."]},
 		{"g": 1, "k": "coge", "txt": "COGER LA CUÑA", "t": "Busca dos cuñas de leña", "d": "Donde alguien cortaba leña, cerca del tronco", "p": Vector3(36.4, 0.03, -36.6), "m": "cuna", "snd": "impacto_madera"},
 		{"g": 1, "k": "coge", "txt": "COGER LA CUÑA", "t": "Busca dos cuñas de leña", "d": "Cerca del tronco", "p": Vector3(31.2, 0.03, -38.4), "m": "cuna", "snd": "impacto_madera"},
-		{"g": 1, "k": "coge", "txt": "COGER LA PIEDRA", "t": "Busca una piedra para golpear", "d": "Cerca del tronco", "p": Vector3(38.2, 0.02, -44.0), "m": "mazo_piedra", "snd": "gw_piedra"},
+		{"g": 1, "k": "coge", "txt": "COGER EL MAZO", "t": "Busca un mazo para clavarlas", "d": "Cerca del tronco", "p": Vector3(38.2, 0.055, -44.0), "m": "mazo", "snd": "impacto_madera"},
 		{"g": 2, "k": "hace", "txt": "CALZAR EL TRONCO", "t": "Calza el tronco por los dos lados", "d": "En la orilla", "p": w, "r": 2.6, "abre": _calza},
 		{"g": 3, "k": "hace", "txt": "CRUZAR EL TRONCO", "t": "Cruza el barranco", "d": "Guarda el equilibrio", "p": w + Vector3(0.6, 0.15, 0), "r": 2.6, "abre": _cruza}],
 		"salta": func(): _cunas()}
@@ -787,15 +795,15 @@ func _cunas(k0 := 1.0, k1 := 1.0) -> void:
 func _calza(fin: Callable) -> void:
 	var kk := [0.0, 0.0]
 	_cunas(0.0, 0.0)
-	var pi := ms.pon("mazo_piedra", GwMundo.PUENTE, 0.0)
+	var pi := ms.pon("mazo", GwMundo.PUENTE, 0.0)
 	var lado := func(i: int) -> Dictionary:
 		var s := -1.0 if i == 0 else 1.0
 		var c := GwMundo.PUENTE + Vector3(-4.35, 0.12, s * 0.62)
-		return {"id": "machaca", "tipo": "golpes", "meta": 9.0, "ojo": c + Vector3(-0.55, 0.85, s * 0.75), "mira": c, "txt": ["Clava la cuña. Golpes secos", "Ahora la del otro lado"][i], "snd": "golpe_madera", "vol": 2.0, "oye": 11.0, "asas": func() -> Array: return [[pi.global_position + Vector3(0, 0.095, s * 0.02), (Vector3.UP + Vector3(0, 0, s * 0.8)).normalized()]],
+		return {"id": "machaca", "tipo": "golpes", "meta": 9.0, "ojo": c + Vector3(-0.55, 0.85, s * 0.75), "mira": c, "txt": ["Clava la cuña. Golpes secos", "Ahora la del otro lado"][i], "snd": "golpe_madera", "vol": 2.0, "oye": 11.0, "asas": func() -> Array: return [[pi.global_position, pi.global_basis.x]],
 			"al": func(k: float):
 				kk[i] = k
 				_cunas(kk[0], kk[1])
-				pi.global_position = c + Vector3(0, 0.03 + (1.0 - re.gesto._pulso) * 0.16, s * (0.17 + (1.0 - re.gesto._pulso) * 0.1 - k * 0.2))}
+				ms.mazo(pi, c + Vector3(0, -0.01, s * (0.155 - k * 0.2)), Vector3(0, 0, -s), Vector3(-0.3, 0.75, s * 0.35), 1.0 - re.gesto._pulso)}
 	ms.cadena([lado.bind(0), lado.bind(1)], func():
 		_cunas()
 		juego.aviso("No se mueve. Ahora, los brazos abiertos y sin mirar abajo.")

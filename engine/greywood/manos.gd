@@ -144,6 +144,7 @@ func fin_gesto() -> void:
 	ev.ajuste.fija.clear()
 	ev.ajuste.modo.clear()
 	ev.ajuste.desde = {}
+	ev.ajuste.rueda = {}
 	ev.delante = false
 	ev.ajuste.tuerce.clear()
 	ev.ajuste.eje.clear()

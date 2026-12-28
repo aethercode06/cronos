@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ctsqoee5yq6kl"
-path="res://.godot/imported/mazo_piedra.glb-bfeaffe8eaba1744c3134c9ebbd4898b.scn"
+uid="uid://d3rvvh0jmae02"
+path="res://.godot/imported/mazo.glb-7e1b10302193b44612a858c1e66e759b.scn"
 
 [deps]
 
-source_file="res://greywood/misiones/mazo_piedra.glb"
-dest_files=["res://.godot/imported/mazo_piedra.glb-bfeaffe8eaba1744c3134c9ebbd4898b.scn"]
+source_file="res://greywood/misiones/mazo.glb"
+dest_files=["res://.godot/imported/mazo.glb-7e1b10302193b44612a858c1e66e759b.scn"]
 
 [params]
 

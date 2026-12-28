@@ -107,10 +107,6 @@ func tick(delta: float, escondido: bool) -> void:
 	var ge: GwGesto = juego.partida.relato.gesto if juego.get("partida") != null and juego.partida.relato else null
 	if ge and ge.abierto and ge.apoyada:      # hacen falta las dos manos: la linterna, apoyada al lado, alumbrando lo que hace
 		l0 = ge.luz_apoyada()
-	elif ge and ge.abierto and not ge._g.is_empty() and not ge._g.has("camara"):      # en la mano: apunta a lo que está haciendo la otra
-		var hacia: Vector3 = ge._g["mira"]
-		if hacia.distance_to(l0.origin) > 0.15 and absf((hacia - l0.origin).normalized().y) < 0.98:
-			l0 = l0.looking_at(hacia, Vector3.UP)
 	var pos := l0.origin
 	var ojos: Node3D = mano.ev.get_parent()      # la vista del jugador o la del gesto
 	# pegada a una pared o a una puerta, la linterna (que va por delante de los ojos) quedaba al otro lado
@@ -122,6 +118,11 @@ func tick(delta: float, escondido: bool) -> void:
 		pos = ojos.global_position.lerp(hp.position, 0.6)
 	if juego.telas and juego.telas.pegada > 0.0:
 		pos = pos.lerp(ojos.global_position + ojos.global_basis.z * 0.30, juego.telas.pegada)
+	if ge and ge.abierto and not ge.apoyada and not ge._g.is_empty() and not ge._g.has("camara"):      # en la mano: apunta a lo que está haciendo la otra
+		var hacia: Vector3 = ge._g["mira"]
+		pos = pos.lerp(ojos.global_position, 0.45)      # algo más atrás que el cristal: a un palmo y de lado, el haz solo rozaba lo que alumbra
+		if hacia.distance_to(pos) > 0.12 and absf((hacia - pos).normalized().y) < 0.98:
+			l0 = Transform3D(Basis(), pos).looking_at(hacia, Vector3.UP)
 	flash_node.global_position = pos
 	# la mano no es una cámara: la luz va con un poco de retraso y un temblor muy leve (más al correr o con miedo)
 	var tiembla := 1.0 + _miedo * 2.5 + (1.5 if corre else 0.0)

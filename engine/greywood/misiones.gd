@@ -318,6 +318,13 @@ func pon(m: String, p: Vector3, yaw := 0.0, padre: Node3D = self) -> Node3D:
 			g.set_surface_override_material(i, mat(mm.resource_name if mm else "metal"))
 	return n
 
+## El mazo en el puño: `cabeza` = dónde está al dar, `hacia` = hacia dónde pega, `mano` = hacia dónde queda el puño, `u` = 0 al dar, 1 levantado.
+func mazo(n: Node3D, cabeza: Vector3, hacia: Vector3, mano: Vector3, u: float) -> void:
+	var x := -mano.normalized()
+	var z := (hacia - x * hacia.dot(x)).normalized()
+	var y := z.cross(x)
+	n.global_transform = Transform3D(Basis(y, u * 0.95) * Basis(x, y, z), cabeza - x * 0.2 - z * 0.06 * u + Vector3(0, 0.03 * u, 0))
+
 const COLOR := {"laton": [Color(0.42, 0.3, 0.12), 0.42, 0.75], "piedra_f": [Color(0.23, 0.24, 0.26), 0.7, 0.0], "negro": [Color(0.015, 0.015, 0.015), 0.6, 0.0], "negro_h": [Color(0.022, 0.021, 0.02), 0.75, 0.0], "rojo_v": [Color(0.33, 0.03, 0.022), 0.55, 0.0],
 	"rojo_o": [Color(0.25, 0.05, 0.03), 0.72, 0.2], "lana": [Color(0.32, 0.27, 0.22), 1.0, 0.0], "baquelita": [Color(0.032, 0.02, 0.015), 0.38, 0.0], "gris_e": [Color(0.19, 0.21, 0.2), 0.62, 0.3], "esfera": [Color(0.52, 0.48, 0.36), 0.6, 0.0], "goma": [Color(0.035, 0.034, 0.03), 0.85, 0.0],
 	"loza_b": [Color(0.55, 0.53, 0.48), 0.35, 0.0], "lata_v": [Color(0.075, 0.15, 0.12), 0.5, 0.35], "verde_m": [Color(0.085, 0.11, 0.06), 0.66, 0.15], "grasa": [Color(0.07, 0.05, 0.015), 0.3, 0.0], "papel": [Color(0.3, 0.28, 0.22), 0.95, 0.0], "brea": [Color(0.008, 0.007, 0.006), 0.28, 0.0], "vidrio_c": [Color(0.4, 0.5, 0.55, 0.5), 0.08, 0.1], "obsidiana": [Color(0.02, 0.02, 0.025), 0.12, 0.2],

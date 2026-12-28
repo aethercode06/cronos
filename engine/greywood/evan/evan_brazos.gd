@@ -57,6 +57,7 @@ class Ajuste extends SkeletonModifier3D:
 	var modo := {}                       # lado -> puno / pinza / palma: por dónde toca (en los gestos nuevos)
 	var soga := {}                       # lado -> cómo va una cuerda en ese puño (su eje es Z)
 	var desde := {}                      # lado -> de dónde viene el antebrazo al coger con dos dedos (cuánto de abajo, cuánto de fuera)
+	var rueda := {}            # con dos dedos: cuánto se tumba la mano sobre su propio eje (para que se vean las yemas)
 	var tuerce := {}                     # lado -> [eje, ángulo]: la mano gira con lo que enrosca
 	var ojo := {}                        # lado -> [los ojos, abajo, afuera] en los ejes del esqueleto
 	var tiembla := 0.0                   # el miedo en las manos: 0 nada, 1 no puede tenerlas quietas
@@ -192,7 +193,8 @@ class Ajuste extends SkeletonModifier3D:
 		var w := ((ojo[l][0] as Vector3) - (fija[l][0] as Vector3)).normalized()
 		var ab: Vector3 = ojo[l][1]
 		var fu: Vector3 = ojo[l][2]
-		var de: Vector2 = desde.get(l, Vector2(0.95, 0.75) if plana else Vector2(0.7, 0.45))
+		var d3: Variant = desde.get(l, Vector2(0.95, 0.75) if plana else Vector2(0.7, 0.45))
+		var de := Vector2(d3.x, d3.y)
 		var pm := INF
 		var mejor := Quaternion.IDENTITY
 		var antes: Array = _fi.get(l, [])
@@ -243,16 +245,18 @@ class Ajuste extends SkeletonModifier3D:
 		var m := sk.get_bone_global_pose(bh).origin
 		var w := ((ojo[l][0] as Vector3) - (fija[l][0] as Vector3)).normalized()
 		var u := (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin - m).normalized()
-		var de: Vector2 = desde.get(l, Vector2(0.9, 0.75))
+		var d3: Variant = desde.get(l, Vector2(0.9, 0.75))
+		var abre := (d3 as Vector3).z if d3 is Vector3 else PINZA_A      # el tercer número: cuánto se abre el antebrazo de la línea de los ojos (1,5 = tumbado)
+		var de := Vector2(d3.x, d3.y)
 		var lado := (ojo[l][1] as Vector3) * de.x + (ojo[l][2] as Vector3) * de.y
 		lado = (lado - w * lado.dot(w)).normalized()
-		var q := Quaternion.IDENTITY.slerp(Quaternion(u, (w * cos(PINZA_A) + lado * sin(PINZA_A)).normalized()), pe)
+		var q := Quaternion.IDENTITY.slerp(Quaternion(u, (w * cos(abre) + lado * sin(abre)).normalized()), pe)
 		var g := sk.get_bone_global_pose(ba)
 		sk.set_bone_global_pose(ba, Transform3D(Basis(q) * g.basis, m + q * (g.origin - m)))
 		var gm := sk.get_bone_global_pose(bh)
 		var hx := (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHandMiddle1" % l)).origin - gm.origin).normalized()
 		var fd := (gm.origin - sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin).normalized()
-		var h2 := Quaternion.IDENTITY.slerp(Quaternion(hx, (fd * 0.8 - w * PINZA_W).normalized()), pe)
+		var h2 := Quaternion.IDENTITY.slerp(Quaternion((fd * 0.8 - w * PINZA_W).normalized(), float(rueda.get(l, 0.0))) * Quaternion(hx, (fd * 0.8 - w * PINZA_W).normalized()), pe)
 		sk.set_bone_global_pose(bh, Transform3D(Basis(h2) * gm.basis, gm.origin))
 	const PINZA_A := 1.12
 	const PINZA_W := 0.35
@@ -295,7 +299,7 @@ func _ready() -> void:
 		var l := "Left" if m.name.contains("izq") else "Right"
 		(_mats[l] as Array).append(m.get_surface_override_material(0))
 	# su luz: la que rebota de donde da la linterna (de delante y de arriba) y un resto frío del otro lado
-	for q in [[Vector3(-48, 28, 0), Color(1.0, 0.89, 0.76), 0.55], [Vector3(-20, -115, 0), Color(0.62, 0.72, 0.9), 0.12]]:
+	for q in [[Vector3(-48, 28, 0), Color(1.0, 0.89, 0.76), 0.55], [Vector3(-20, -115, 0), Color(0.62, 0.72, 0.9), 0.2]]:
 		var l := DirectionalLight3D.new()
 		l.light_cull_mask = 1 << 19
 		l.light_color = q[1]
