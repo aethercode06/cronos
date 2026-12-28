@@ -1,0 +1,731 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1774 superficies pasadas · 567 materiales
+RE empieza
+RE bien    6.5 empieza dentro del armario
+RE bien   22.3 Damian se para delante (a 2.4 m)
+RE bien   22.3 y se le ve por la rendija
+RE bien   39.8 se va arrastrando el bulto
+RE bien   39.8 tiene el papel en la mano
+RE bien   39.8 se lee
+RE bien   40.4 sale del armario
+RE bien   40.6 llega al comedor
+RE bien   63.6 abre la mochila
+RE bien   63.6 tiene linterna y radio
+RE en vez de olla sale  · Evan en (6.682728, 0.801042, -7.319521) · (7.0, 1.89, -8.42)
+RE FALLO 115.3 come de la olla y se cura (100)
+RE bien  127.2 prueba el teléfono
+RE bien  130.6 mira la cadena
+RE bien  130.6 empieza la parte de Tomás
+RE bien  130.6 el taller está cerrado con llave
+RE FALLO 220.6 Damian va a la cocina a cortar
+PE   le persigue 222 s, paso 6, a 1.2 m, Salón · primera planta
+RE FALLO 221.8 se ofrece quitarle algo del cinto ()
+RE bien  221.9 le quita la llave
+RE FALLO 223.1 abre el taller
+RE bien  225.3 encuentra a Tomás
+PE   le persigue 325 s, paso 7, a 1.3 m, Almacén · sótano
+PE   daño 100 → 82 · 401 s · paso 7 · Almacén · sótano · Damian a 0.4 m (GOLPE) · en (-8.1, -2.6, -5.1) · cepo false
+RE bien  466.6 coge la cizalla
+RE bien  504.1 se pone a cortar (1)
+RE bien  508.6 eslabón 1 en 4 s
+RE   32 sitios; aquí sale: MIRAR LA HOJA
+PE   le persigue 575 s, paso 8, a 0.6 m, Antecocina · primera planta
+PE   le persigue 651 s, paso 8, a 1.9 m, Comedor · primera planta
+PE   le persigue 689 s, paso 8, a 1.9 m, Porche · primera planta
+PE   daño 27 → 9 · 795 s · paso 8 · Comedor · primera planta · Damian a 0.0 m (GOLPE) · en (8.2, 0.8, 6.9) · cepo false
+RE   50 sitios; aquí sale: nada
+RE bien  943.8 afila        dedo    4 pasos, 40 s de manos · 7.3 min en total · salud 9
+PE   le persigue 974 s, paso 8, a 1.8 m, Vestíbulo y escalera principal · primera planta
+RE bien  1101.0 mapa         dedo    5 pasos, 3 s de manos · 2.6 min en total · salud 9
+PE   le persigue 1185 s, paso 8, a 5.0 m, Comedor · primera planta
+RE bien  1226.7 telefono     dedo    5 pasos, 10 s de manos · 2.1 min en total · salud 9
+RE bien  1329.4 alarmas      dedo    5 pasos, 4 s de manos · 1.7 min en total · salud 9
+RE bien  1381.3 bisagras     dedo    4 pasos, 14 s de manos · 0.9 min en total · salud 9
+PE   ¡COGIDO! 1509 s, paso 8, Pasillo del sótano · sótano
+PE   daño 9 → 0 · 1509 s · paso 8 · Pasillo del sótano · sótano · Damian a 0.7 m (GOLPE) · en (4.7, -2.6, -1.0) · cepo false
+RE bien  1738.9 desague      dedo    4 pasos, 22 s de manos · 6.0 min en total · salud 47
+RE bien  1744.3 se pone a cortar (2)
+RE bien  1748.7 eslabón 2 en 4 s
+RE bien  1754.1 se pone a cortar (3)
+RE bien  1757.9 eslabón 3 en 4 s
+RE bien  1760.9 el perno se parte
+PE   daño 40 → 24 · 1794 s · paso 9 · Vestíbulo y escalera principal · primera planta · Damian a 0.7 m (GOLPE) · en (-2.7, 0.8, 7.1) · cepo false
+PE   le persigue 1877 s, paso 9, a 1.9 m, Pasillo del sótano · sótano
+PE   daño 18 → 2 · 1953 s · paso 9 · Taller de Damian · sótano · Damian a 0.2 m (GOLPE) · en (7.6, -2.6, -0.9) · cepo false
+PE   ¡COGIDO! 2029 s, paso 9, Pasillo del sótano · sótano
+PE   le persigue 2107 s, paso 9, a 1.9 m, Taller de Damian · sótano
+RE bien  2173.3 abre paso por la ventana del lavadero
+RE bien  2176.9 sale al bosque
+RE bien  2176.9 de pie en el suelo (y -0.00)
+RE bien  2187.3 sigue las primeras cintas
+PE   daño 100 → 94 · 2188 s · paso 10 · Fuera · el bosque de Greywood · Damian a 19.3 m (INVESTIGA) · en (5.0, 0.0, -26.3) · cepo true
+RE bien  2188.4 pisa: cepo
+RE bien  2191.0 se suelta: cepo
+RE bien  2192.7 pisa: lazo
+RE bien  2195.7 se suelta: lazo
+PE   daño 100 → 85 · 2197 s · paso 10 · Fuera · el bosque de Greywood · Damian a 54.8 m (INVESTIGA) · en (54.3, -2.3, -38.5) · cepo false
+RE bien  2197.4 pisa: hoyo
+RE bien  2197.4 cae al hoyo (y -2.32)
+RE bien  2203.6 sale trepando (y 0.00)
+RE bien  2205.5 pisa: campanas
+PE   daño 100 → 81 · 2208 s · paso 10 · Fuera · el bosque de Greywood · Damian a 56.1 m (INVESTIGA) · en (60.5, 0.0, -29.6) · cepo false
+RE bien  2208.7 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  2212.5 pisa: red
+RE bien  2220.7 se suelta: red
+PE   daño 99 → 93 · 2221 s · paso 10 · Fuera · el bosque de Greywood · Damian a 55.6 m (ESCALERA) · en (57.5, 0.0, -49.7) · cepo false
+RE bien  2223.6 sube al puesto de caza
+RE bien  2231.0 está arriba (y 5.20)
+RE bien  2239.1 baja
+RE bien  2274.8 caja_nora    dedo    4 pasos, 19 s de manos · 0.6 min en total · salud 93
+RE bien  2298.6 radio        dedo    4 pasos, 17 s de manos · 0.4 min en total · salud 90
+RE   18 sitios; aquí sale: nada
+PE   le persigue 2367 s, paso 10, a 7.2 m, Fuera · el bosque de Greywood
+PE   le persigue 2376 s, paso 10, a 2.5 m, Fuera · el bosque de Greywood
+PE   daño 81 → 65 · 2378 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (77.2, 0.0, -39.6) · cepo false
+PE   le persigue 2379 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   daño 65 → 49 · 2380 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (77.2, 0.0, -39.6) · cepo false
+PE   le persigue 2381 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   daño 49 → 33 · 2382 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (77.2, 0.0, -39.6) · cepo false
+PE   le persigue 2384 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   daño 32 → 17 · 2384 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (77.2, 0.0, -39.6) · cepo false
+PE   le persigue 2386 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   daño 17 → 1 · 2386 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (77.2, 0.0, -39.6) · cepo false
+PE   le persigue 2388 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   ¡COGIDO! 2389 s, paso 10, Fuera · el bosque de Greywood
+RE bien  2417.3 tronco       dedo    6 pasos, 22 s de manos · 2.0 min en total · salud 100
+RE bien  2417.3 cruza el barranco por el árbol ((51.2, 0.0, -40.2))
+RE bien  2437.3 si cae, sale andando por el sur
+RE bien  2440.8 entra en la cabaña
+RE bien  2443.1 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz false fase 10
+RE FALLO 2451.5 encuentra a Nora
+RE FALLO 2454.4 coge la mochila y la hoja
+RE FALLO 2454.4 tiene hoja nueva y más sitio
+RE FALLO 2484.4 clava la ventana
+RE FALLO 2574.4 Damian sale al bosque por su túnel (1 · (2.4, 4.4, 1.5))
+RE FALLO 2634.4 y anda entre los árboles ((8.8, 0.8, -2.4))
+RE FALLO 2634.4 nora: no está viva en el paso 10
+RE FALLO 2648.1 la ventana está clavada
+RE bien  2733.5 emisora      dedo    5 pasos, 6 s de manos · 1.4 min en total · salud 100
+RE FALLO 2759.2 ata la cuerda al pozo
+RE FALLO 2759.2 atada
+RE FALLO 2761.3 baja por el pozo
+RE FALLO 2761.3 está abajo (y 0.00)
+RE bien  2763.2 entra en la galería
+RE bien  2767.9 la sala de la compuerta
+RE FALLO 2767.9 compuerta: no está viva en el paso 10
+RE FALLO 2767.9 reja: no está viva en el paso 10
+RE   choca a 1.50 con Choques en (-21.32, -6.28, -25.23)
+RE   ATASCO en (-21.4, -8.41, -25.23) yendo a (-20.4, 0.0, -25.2)
+RE FALLO 2771.9 llega a las cámaras
+RE   choca a 0.15 con @StaticBody3D@8020 en (-21.08, -8.13, -24.71)
+RE   choca a 0.50 con @StaticBody3D@8020 en (-21.08, -7.78, -24.71)
+RE   choca a 1.00 con @StaticBody3D@8020 en (-21.08, -7.28, -24.71)
+RE   choca a 1.50 con @StaticBody3D@8020 en (-21.08, -6.78, -24.71)
+RE   ATASCO en (-21.4, -8.41, -24.8) yendo a (-0.5, 0.0, -19.0)
+RE FALLO 2775.0 sube la escalera antigua (y -8.41)
+RE bien  2776.6 la estantería se abre desde dentro
+RE   choca a 0.15 con @StaticBody3D@8020 en (-21.08, -8.13, -24.54)
+RE   choca a 0.50 con @StaticBody3D@8020 en (-21.08, -7.78, -24.54)
+RE   choca a 1.00 con @StaticBody3D@8020 en (-21.08, -7.28, -24.54)
+RE   choca a 1.50 con @StaticBody3D@8020 en (-21.08, -6.78, -24.54)
+RE   ATASCO en (-21.4, -8.41, -24.8) yendo a (-0.5, 0.0, -8.2)
+RE FALLO 2779.1 está dentro de la casa
+PE   se queda en el paso 10; sigue desde el 14
+RE bien  2795.1 salta el flash y sube
+RE FALLO 2795.1 Damian estaba en la torre (1 (-3.1, 4.4, 5.1))
+RE bien  2795.1 y baja andando (1 · (-3.1, 4.4, 5.1))
+PE   le persigue 2885 s, paso 15, a 0.6 m, Dormitorio · segunda planta
+PE   le persigue 2911 s, paso 15, a 2.5 m, Pasillo de la segunda planta · segunda planta
+PE   le persigue 2925 s, paso 15, a 1.9 m, Dormitorio · segunda planta
+RE bien  2971.3 la torre está cerrada: a por la caja
+RE FALLO 3049.5 fuerza la puerta del despacho
+RE en vez de caja sale {  } · (-7.3566, 1.2675, 1.5)
+RE FALLO 3052.0 abre la caja
+RE FALLO 3052.0 pide la fecha de la cuna
+RE FALLO 3052.0 la puerta de la madre ya no está atrancada
+RE bien  3062.4 lee la cuna
+RE bien  3062.4 14 · 7 · 24
+RE bien  3079.0 vuelve a la caja
+RE bien  3080.3 la caja se abre
+RE bien  3095.7 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  3100.9 encuentra a Abel
+RE bien  3150.2 camara       dedo    4 pasos, 14 s de manos · 0.8 min en total · salud 100
+RE bien  3150.2 coge la cámara
+RE bien  3150.2 tiene la cámara; falta la luz
+RE bien  3150.7 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 3150 }])
+PE   le persigue 3199 s, paso 20, a 4.7 m, Habitación cerrada de la torre · tercera planta
+PE   le persigue 3208 s, paso 20, a 2.5 m, Habitación cerrada de la torre · tercera planta
+PE   daño 100 → 84 · 3209 s · paso 20 · Habitación cerrada de la torre · tercera planta · Damian a 1.1 m (GOLPE) · en (-5.8, 7.9, 8.3) · cepo false
+PE   le persigue 3210 s, paso 20, a 1.1 m, Habitación cerrada de la torre · tercera planta
+PE   daño 84 → 68 · 3211 s · paso 20 · Habitación cerrada de la torre · tercera planta · Damian a 1.1 m (GOLPE) · en (-5.8, 7.9, 8.3) · cepo false
+PE   le persigue 3213 s, paso 20, a 1.1 m, Habitación cerrada de la torre · tercera planta
+PE   daño 68 → 52 · 3213 s · paso 20 · Habitación cerrada de la torre · tercera planta · Damian a 1.1 m (GOLPE) · en (-5.8, 7.9, 8.3) · cepo false
+RE bien  3213.7 
+PE   le persigue 3215 s, paso 20, a 2.1 m, Habitación cerrada de la torre · tercera planta
+PE   le persigue 3218 s, paso 20, a 4.0 m, Habitación cerrada de la torre · tercera planta
+PE   le persigue 3223 s, paso 20, a 8.1 m, Archivo · tercera planta
+PE   daño 97 → 81 · 3226 s · paso 20 · Pasillo de la tercera planta · tercera planta · Damian a 1.7 m (GOLPE) · en (1.4, 7.9, -2.5) · cepo false
+PE   le persigue 3227 s, paso 20, a 6.5 m, Almacenes · tercera planta
+PE   le persigue 3231 s, paso 20, a 7.2 m, Buhardilla · tercera planta
+PE   daño 67 → 51 · 3339 s · paso 20 · Fuera · el bosque de Greywood · Damian a 0.3 m (GOLPE) · en (10.1, 4.4, -7.7) · cepo false
+PE   le persigue 3413 s, paso 20, a 3.2 m, Cocina · primera planta
+PE   le persigue 3420 s, paso 20, a 2.2 m, Cocina · primera planta
+PE   daño 41 → 25 · 3421 s · paso 20 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (9.0, 0.8, -3.4) · cepo false
+PE   le persigue 3423 s, paso 20, a 1.1 m, Cocina · primera planta
+PE   daño 25 → 9 · 3423 s · paso 20 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (9.0, 0.8, -3.4) · cepo false
+PE   le persigue 3425 s, paso 20, a 1.1 m, Cocina · primera planta
+PE   ¡COGIDO! 3425 s, paso 20, Cocina · primera planta
+PE   daño 9 → 0 · 3425 s · paso 20 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (9.0, 0.8, -3.4) · cepo false
+RE FALLO 3437.9 ve a Damian echar carne en la olla
+PE   le persigue 3495 s, paso 20, a 1.9 m, Comedor · primera planta
+PE   le persigue 3534 s, paso 20, a 1.5 m, Porche · primera planta
+PE   le persigue 3572 s, paso 20, a 1.8 m, Porche · primera planta
+PE   daño 37 → 21 · 3586 s · paso 20 · Porche · primera planta · Damian a 0.1 m (GOLPE) · en (13.9, 0.8, 5.9) · cepo false
+PE   le persigue 3588 s, paso 20, a 7.0 m, Antecocina · primera planta
+PE   daño 18 → 2 · 3623 s · paso 20 · Comedor · primera planta · Damian a 0.0 m (GOLPE) · en (8.2, 0.8, 6.9) · cepo false
+RE bien  3672.2 montaplatos  dedo    5 pasos, 20 s de manos · 3.9 min en total · salud 2
+RE bien  3732.5 campanilla   dedo    4 pasos, 16 s de manos · 1.0 min en total · salud 2
+RE bien  3783.7 ventana      dedo    3 pasos, 9 s de manos · 0.9 min en total · salud 2
+RE bien  3865.5 cofre        dedo    5 pasos, 7 s de manos · 1.4 min en total · salud 2
+RE bien  3901.1 coge el fusible de 15 ((-9.587941, -2.55, -5.884368))
+RE bien  3914.0 abre el cuadro
+RE bien  3915.3 la torre tiene luz
+RE en vez de revelado sale {  } · (-12.4, 8.649997, 8.4)
+RE FALLO 3953.3 va al laboratorio
+RE FALLO 3984.3 las fotos, el apagón y la radio
+RE FALLO 3984.3 la madre anda suelta, sin luz en la casa
+RE FALLO 3984.3 su puerta está abierta
+PE   se queda en el paso 21; sigue desde el 22
+RE bien  4032.2 la puerta de hierro no abre
+RE bien  4032.2 sigue cerrada
+RE bien  4081.6 mira el generador
+RE bien  4081.6 falta la batería
+PE   daño 100 → 94 · 4106 s · paso 24 · Antecocina · primera planta · Damian a 8.6 m (PATRULLA) · en (3.9, 0.8, 0.1) · cepo false
+RE FALLO 4151.7 arranca las tablas
+RE bien  4151.7 tablas fuera
+RE FALLO 4153.7 sale por la ventana
+RE FALLO 4153.7 está fuera
+RE FALLO 4153.7 capo: no está viva en el paso 24
+RE batería en (26.73591, 0.62, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE FALLO 4180.3 saca la batería del coche
+RE bien  4180.3 afloja los bornes
+RE FALLO 4180.3 la lleva
+RE bien  4182.6 la pone
+RE FALLO 4182.6 falta gasolina
+RE FALLO 4184.6 echa la gasolina
+RE FALLO 4184.6 lleno
+RE FALLO 4186.6 tirón 1
+RE FALLO 4186.6 bujia: no está viva en el paso 24
+RE FALLO 4188.6 tirón 2
+RE FALLO 4190.6 tirón 3
+RE FALLO 4190.6 arranca: luz solo abajo
+RE bien  4190.6 Damian está sentado en la contención ((9.0, -2.6, 6.2) · { "i": -1, "que": "jugar", "t": 99914.0666666864, "golpe": 3.65000000000002, "m": (12.0, 7.4), "radio": true })
+RE FALLO 4190.6 vapor: no está viva en el paso 24
+RE FALLO 4190.6 cables: no está viva en el paso 24
+PE   daño 94 → 88 · 4198 s · paso 24 · Instalaciones · sótano · Damian a 13.7 m (PATRULLA) · en (-4.7, -2.6, 5.0) · cepo false
+PE   ELLA lo mata 4227 s, paso 24, Pasillo del sótano · sótano
+RE bien  4281.0 bomba        dedo    6 pasos, 21 s de manos · 1.5 min en total · salud 88
+PE   daño 88 → 79 · 4305 s · paso 24 · Salón · primera planta · Damian a 16.9 m (PATRULLA) · en (-7.5, 0.8, 4.4) · cepo false
+RE bien  4350.5 chimenea     dedo    5 pasos, 13 s de manos · 1.2 min en total · salud 79
+RE FALLO 4367.9 la puerta de hierro abre
+RE FALLO 4380.2 ve que es él
+RE FALLO 4396.2 se levanta y corre
+RE FALLO 4456.2 se ha ido (1)
+RE FALLO 4460.2 cose: no está viva en el paso 24
+RE FALLO 4460.2 lampara: no está viva en el paso 24
+RE FALLO 4464.0 el zapato de Inés
+RE FALLO 4464.0 sube
+PE   se queda en el paso 24; sigue desde el 29
+PE   daño 100 → 72 · 4464 s · paso 29 · Zona de contención · sótano · Damian a 12.7 m (PATRULLA) · en (7.8, -2.6, 5.9) · cepo false
+RE bien  4467.6 hay luz en la despensa
+RE bien  4469.3 entra
+RE bien  4484.2 lo entiende
+PE   le persigue 4492 s, paso 31, a 5.5 m, Vestíbulo y escalera principal · primera planta
+PE   daño 100 → 84 · 4499 s · paso 31 · Despensa · primera planta · Damian a 0.3 m (GOLPE) · en (5.3, 0.8, -7.8) · cepo false
+RE bien  4527.7 a por el último eslabón
+RE bien  4530.7 la puerta se abre (3 s)
+RE bien  4567.6 se puede salir por delante
+RE bien  4569.9 coge el medio bidón
+RE bien  4615.6 antorcha     dedo    4 pasos, 11 s de manos · 0.8 min en total · salud 70
+RE bien  4686.6 estelas      dedo    5 pasos, 50 s de manos · 1.2 min en total · salud 61
+RE bien  4700.2 baja a las cámaras (y -8.00)
+RE bien  4700.2 sigue la radio hacia abajo
+RE bien  4701.6 cruza la losa
+RE bien  4703.8 encuentra a Inés
+RE bien  4707.6 le coge la mano
+RE bien  4713.6 no la suelta
+RE bien  4724.6 lo entiende todo
+RE bien  4763.5 cuerdas      dedo    5 pasos, 21 s de manos · 0.6 min en total · salud 100
+RE bien  4766.6 la saca de la piedra
+RE bien  4771.6 está a salvo
+RE bien  4774.7 empapa 1
+RE bien  4782.5 empapa 2
+RE bien  4788.7 empapa 3
+RE bien  4790.9 todo listo
+RE bien  4794.4 la llama
+RE bien  4799.3 la clava con el flash ((-0.9, -8.0, -35.3))
+RE bien  4799.3 ¡la cerilla! (¡LA CERILLA!)
+RE bien  4800.6 arde
+PE   fuera de la escalera 2: 24.1 m, en (-0.5, -7.98, -27.2), estado 11
+PE   fuera de la escalera 2: 24.2 m, en (-0.5, -7.98, -27.3225), estado 11
+PE   fuera de la escalera 2: 24.3 m, en (-0.5, -7.98, -27.445), estado 11
+PE   fuera de la escalera 2: 24.4 m, en (-0.5, -7.98, -27.5675), estado 11
+PE   fuera de la escalera 2: 24.6 m, en (-0.5, -7.98, -27.69), estado 11
+PE   fuera de la escalera 2: 24.7 m, en (-0.5, -7.98, -27.8125), estado 11
+PE   fuera de la escalera 2: 24.8 m, en (-0.5, -7.98, -27.935), estado 11
+PE   fuera de la escalera 2: 24.9 m, en (-0.5, -7.98, -28.0575), estado 11
+PE   fuera de la escalera 2: 25.0 m, en (-0.5, -7.98, -28.18), estado 11
+PE   fuera de la escalera 2: 25.2 m, en (-0.5, -7.98, -28.3025), estado 11
+PE   fuera de la escalera 2: 25.3 m, en (-0.5, -7.98, -28.425), estado 11
+PE   fuera de la escalera 2: 25.4 m, en (-0.5, -7.98, -28.54749), estado 11
+PE   fuera de la escalera 2: 25.5 m, en (-0.5, -7.98, -28.66999), estado 11
+PE   fuera de la escalera 2: 25.6 m, en (-0.5, -7.98, -28.79249), estado 11
+PE   fuera de la escalera 2: 25.8 m, en (-0.5, -7.98, -28.91499), estado 11
+PE   fuera de la escalera 2: 25.9 m, en (-0.5, -7.98, -29.03749), estado 11
+PE   fuera de la escalera 2: 26.0 m, en (-0.5, -7.98, -29.15999), estado 11
+PE   fuera de la escalera 2: 26.1 m, en (-0.5, -7.98, -29.28249), estado 11
+PE   fuera de la escalera 2: 26.2 m, en (-0.5, -7.98, -29.40499), estado 11
+PE   fuera de la escalera 2: 26.4 m, en (-0.5, -7.98, -29.52749), estado 11
+PE   fuera de la escalera 2: 26.5 m, en (-0.5, -7.98, -29.64999), estado 11
+PE   fuera de la escalera 2: 26.6 m, en (-0.5, -7.98, -29.77249), estado 11
+PE   fuera de la escalera 2: 26.7 m, en (-0.5, -7.98, -29.89499), estado 11
+PE   fuera de la escalera 2: 26.8 m, en (-0.5, -7.98, -30.01749), estado 11
+PE   fuera de la escalera 2: 27.0 m, en (-0.5, -7.98, -30.13999), estado 11
+PE   fuera de la escalera 2: 27.1 m, en (-0.5, -7.98, -30.26249), estado 11
+PE   fuera de la escalera 2: 27.2 m, en (-0.5, -7.98, -30.38499), estado 11
+PE   fuera de la escalera 2: 27.3 m, en (-0.5, -7.98, -30.50749), estado 11
+PE   fuera de la escalera 2: 27.4 m, en (-0.5, -7.98, -30.62999), estado 11
+PE   fuera de la escalera 2: 27.6 m, en (-0.5, -7.98, -30.75249), estado 11
+PE   fuera de la escalera 2: 27.7 m, en (-0.5, -7.98, -30.87498), estado 11
+PE   fuera de la escalera 2: 27.8 m, en (-0.5, -7.98, -30.99748), estado 11
+PE   fuera de la escalera 2: 27.9 m, en (-0.5, -7.98, -31.11998), estado 11
+PE   fuera de la escalera 2: 28.0 m, en (-0.5, -7.98, -31.24248), estado 11
+PE   fuera de la escalera 2: 28.2 m, en (-0.5, -7.98, -31.36498), estado 11
+PE   fuera de la escalera 2: 28.3 m, en (-0.5, -7.98, -31.48748), estado 11
+PE   fuera de la escalera 2: 28.4 m, en (-0.5, -7.98, -31.60998), estado 11
+PE   fuera de la escalera 2: 28.5 m, en (-0.5, -7.98, -31.73248), estado 11
+PE   fuera de la escalera 2: 28.6 m, en (-0.5, -7.98, -31.85498), estado 11
+PE   fuera de la escalera 2: 28.8 m, en (-0.5, -7.98, -31.97748), estado 11
+PE   fuera de la escalera 2: 28.9 m, en (-0.5, -7.98, -32.09999), estado 11
+PE   fuera de la escalera 2: 29.0 m, en (-0.5, -7.98, -32.2225), estado 11
+PE   fuera de la escalera 2: 29.1 m, en (-0.5, -7.98, -32.34502), estado 11
+PE   fuera de la escalera 2: 29.2 m, en (-0.5, -7.98, -32.46753), estado 11
+PE   fuera de la escalera 2: 29.4 m, en (-0.5, -7.98, -32.59004), estado 11
+PE   fuera de la escalera 2: 29.5 m, en (-0.5, -7.98, -32.71255), estado 11
+PE   fuera de la escalera 2: 29.6 m, en (-0.5, -7.98, -32.83507), estado 11
+PE   fuera de la escalera 2: 29.7 m, en (-0.5, -7.98, -32.95758), estado 11
+PE   fuera de la escalera 2: 29.9 m, en (-0.5, -7.98, -33.08009), estado 11
+PE   fuera de la escalera 2: 30.0 m, en (-0.5, -7.98, -33.20261), estado 11
+PE   fuera de la escalera 2: 30.1 m, en (-0.5, -7.98, -33.32512), estado 11
+PE   fuera de la escalera 2: 30.2 m, en (-0.5, -7.98, -33.44763), estado 11
+PE   fuera de la escalera 2: 30.3 m, en (-0.5, -7.98, -33.57014), estado 11
+PE   fuera de la escalera 2: 30.5 m, en (-0.5, -7.98, -33.69266), estado 11
+PE   fuera de la escalera 2: 30.6 m, en (-0.5, -7.98, -33.81517), estado 11
+PE   fuera de la escalera 2: 30.7 m, en (-0.5, -7.98, -33.93768), estado 11
+PE   fuera de la escalera 2: 30.8 m, en (-0.5, -7.98, -34.0602), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 30.9 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 2: 31.0 m, en (-0.5, -7.98, -34.22021), estado 11
+PE   fuera de la escalera 2: 31.1 m, en (-0.5, -7.98, -34.30772), estado 11
+PE   fuera de la escalera 2: 31.1 m, en (-0.5, -7.98, -34.39522), estado 11
+PE   fuera de la escalera 2: 31.2 m, en (-0.5, -7.98, -34.48273), estado 11
+PE   fuera de la escalera 2: 31.3 m, en (-0.5, -7.98, -34.57023), estado 11
+PE   fuera de la escalera 2: 31.4 m, en (-0.5, -7.98, -34.65774), estado 11
+PE   fuera de la escalera 2: 31.5 m, en (-0.5, -7.98, -34.74524), estado 11
+PE   fuera de la escalera 2: 31.6 m, en (-0.5, -7.98, -34.83275), estado 11
+PE   fuera de la escalera 2: 31.7 m, en (-0.5, -7.98, -34.92025), estado 11
+PE   fuera de la escalera 2: 31.8 m, en (-0.5, -7.98, -35.00776), estado 11
+PE   fuera de la escalera 2: 31.8 m, en (-0.5, -7.98, -35.09526), estado 11
+PE   fuera de la escalera 2: 31.9 m, en (-0.5, -7.98, -35.18277), estado 11
+PE   fuera de la escalera 2: 32.0 m, en (-0.5, -7.98, -35.27028), estado 11
+PE   fuera de la escalera 2: 32.1 m, en (-0.5, -7.98, -35.35778), estado 11
+PE   fuera de la escalera 2: 32.2 m, en (-0.5, -7.98, -35.44529), estado 11
+PE   fuera de la escalera 2: 32.3 m, en (-0.5, -7.98, -35.53279), estado 11
+PE   fuera de la escalera 2: 32.4 m, en (-0.5, -7.98, -35.6203), estado 11
+PE   fuera de la escalera 2: 32.4 m, en (-0.5, -7.98, -35.7078), estado 11
+PE   fuera de la escalera 2: 32.5 m, en (-0.5, -7.98, -35.79531), estado 11
+PE   fuera de la escalera 2: 32.6 m, en (-0.5, -7.98, -35.88281), estado 11
+PE   fuera de la escalera 2: 32.7 m, en (-0.5, -7.98, -35.97032), estado 11
+PE   fuera de la escalera 2: 32.8 m, en (-0.5, -7.98, -36.05782), estado 11
+PE   fuera de la escalera 2: 32.8 m, en (-0.5, -7.98, -36.09068), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.12331), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.16524), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.19493), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 2: 32.9 m, en (-0.5, -7.98, -36.2), estado 11
+RE bien  4842.3 se apaga; falta la hoguera
+RE bien  4844.7 enciende la hoguera
+RE bien  4850.0 arde
+RE bien  4886.0 derrumbe     dedo    4 pasos, 17 s de manos · 0.5 min en total · salud 100
+RE bien  4908.6 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  4915.3 final: amanecer
+RELATO MAL 55
+PE miedo 5 · momentos y sustos [] · sierra [] · vistas 2 · cazas 7 · se suelta 2
+PE ratas avisan 22
+PE mente { "echa_en_falta": 2, "duda": 2, "se_vuelve": 2 } · huidas 4 · escondidas 2
+PE marca 0.00 · golpes de cuerda 5 · tirones 0 · quemada 1
+PE ella { "acude": 3, "sombra": 1, "lo_deja": 1 } · quemaduras 2 · flashes 2
+PERSONA salud 100 · capturas 2 · muertes por ella 1 · tiempo 82 min
+PE paso 01  t 40 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 40 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 40
+PE paso 03  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 1 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 04  t 23 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 13 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 5
+PE paso 05  t 67 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 37 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 06  t 91 · persecuciones 1 · capturas 0 · golpes 0 · escondites 0 · cerca 13 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 12
+PE paso 07  t 245 · persecuciones 1 · capturas 0 · golpes 1 · escondites 9 · cerca 242 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 1 · junto 185
+PE paso 08  t 1291 · persecuciones 5 · capturas 1 · golpes 2 · escondites 20 · cerca 1155 · tele 3 · muertes 0 · hundido 0 · empujones 6 · encuentros 4 · junto 944
+PE paso 09  t 419 · persecuciones 2 · capturas 1 · golpes 2 · escondites 11 · cerca 410 · tele 0 · muertes 0 · hundido 0 · empujones 4 · encuentros 2 · junto 385
+PE paso 10  t 602 · persecuciones 7 · capturas 1 · golpes 9 · escondites 0 · cerca 70 · tele 6 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 63
+PE paso 14  t 16 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 5 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 15  t 176 · persecuciones 3 · capturas 0 · golpes 0 · escondites 7 · cerca 176 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 1 · junto 165
+PE paso 16  t 91 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 36 · tele 2 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 14
+PE paso 18  t 18 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 14 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 19  t 70 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 29 · tele 2 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 13
+PE paso 20  t 765 · persecuciones 17 · capturas 1 · golpes 10 · escondites 8 · cerca 584 · tele 7 · muertes 0 · hundido 0 · empujones 6 · encuentros 3 · junto 439
+PE paso 21  t 69 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 55 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 25
+PE paso 22  t 47 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 22 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 10
+PE paso 23  t 51 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 31 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 15
+PE paso 24  t 383 · persecuciones 0 · capturas 0 · golpes 3 · escondites 0 · cerca 191 · tele 6 · muertes 1 · hundido 0 · empujones 0 · encuentros 0 · junto 142
+PE paso 29  t 1 · persecuciones 0 · capturas 0 · golpes 1 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 30  t 19 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 13 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 31  t 46 · persecuciones 1 · capturas 0 · golpes 1 · escondites 2 · cerca 46 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 46
+PE paso 32  t 85 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 67 · tele 2 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 37
+PE paso 33  t 88 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 4 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 34  t 21 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 35  t 66 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 36  t 8 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 37  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 38  t 42 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 32 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 32
+PE paso 39  t 8 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 40  t 65 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 2 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE total  { "t": 4915.31666666525, "persecuciones": 37.0, "capturas": 4.0, "golpes": 29.0, "escondites": 59.0, "cerca": 3286.31666666585, "tele": 35.0, "muertes": 1.0, "hundido": 0.0, "empujones": 23.0, "encuentros": 14.0, "junto": 2574.58333333277 }
+ATR muestras { "Damian": 36414, "Madre": 33742, "Evan": 37986 }
+ATR 5451 veces · 10 cm · Evan|ojos|ChoquesInterior < Interior < Greywood · (8.24, 1.03, 6.24) · de pie
+ATR  707 veces · 54 cm · Damian|arma|ChoquesInterior < Interior < Greywood · (9.16, 0.97, 6.51) · agacha · e7
+ATR  658 veces · 18 cm · Madre|rodilla|Choques < Greywood < P · (-3.90, 4.83, 5.00) · mete · e12
+ATR  650 veces · 10 cm · Evan|ojos|Choques < Greywood < P · (6.12, 2.44, -11.98) · de pie
+ATR  106 veces · 22 cm · Madre|mano|Choques < Greywood < P · (4.07, 2.28, -1.09) · atrapa · e3
+ATR   66 veces · 34 cm · Damian|arma|Choques < Greywood < P · (2.94, 5.08, 2.19) · anda_lleva · e1
+ATR   35 veces · 53 cm · Damian|arma|Puertas < Greywood < P · (8.22, 1.43, 1.78) · cierra · e1
+ATR   26 veces · 52 cm · Madre|rodilla|Puertas < Greywood < P · (-4.85, -2.12, 5.46) · atrapa · e3
+ATR   44 veces · 23 cm · Damian|pie|Choques < Greywood < P · (6.04, 1.02, -7.60) · saca · e5
+ATR   38 veces · 25 cm · Damian|mano|Puertas < Greywood < P · (8.99, 1.65, -2.21) · anda · e1
+ATR   17 veces · 39 cm · Madre|pie|Choques < Greywood < P · (4.73, 0.89, -1.30) · baja · e9
+ATR   32 veces · 19 cm · Madre|hombro|Puertas < Greywood < P · (-4.82, -1.17, 5.45) · atrapa · e3
+ATR   24 veces · 23 cm · Madre|codo|Choques < Greywood < P · (-4.02, 4.98, 4.80) · saca · e12
+ATR   13 veces · 23 cm · Madre|mano|Puertas < Greywood < P · (-4.30, 9.19, -3.22) · pared · e12
+ATR   51 veces ·  6 cm · Madre|mano|ChoquesInterior < Interior < Greywood · (-6.38, 4.85, 5.50) · come · e12
+ATR    7 veces · 26 cm · Madre|codo|Puertas < Greywood < P · (-4.17, 4.87, 4.97) · mete · e12
+ATR   19 veces ·  9 cm · Damian|mano|ChoquesInterior < Interior < Greywood · (-7.82, -1.68, -6.28) · quieto · e8
+ATR    5 veces · 25 cm · Damian|mano|Choques < Greywood < P · (5.86, 2.29, -7.76) · saca · e5
+ATR    4 veces · 31 cm · Damian|rodilla|Puertas < Greywood < P · (9.33, 1.33, -0.08) · anda_3 · e2
+ATR    6 veces · 18 cm · Damian|codo|Puertas < Greywood < P · (12.07, 1.98, 0.02) · anda · e7
+ATR    4 veces · 24 cm · Madre|cabeza|Puertas < Greywood < P · (-4.12, 5.16, 5.26) · mete · e12
+ATR    4 veces · 22 cm · Damian|codo|Choques < Greywood < P · (6.10, 2.23, -7.62) · saca · e5
+ATR    6 veces ·  8 cm · Madre|hombro|Choques < Greywood < P · (-4.00, 5.19, 4.97) · mete · e12
+ATR    2 veces · 10 cm · Damian|hombro|Puertas < Greywood < P · (9.26, 2.26, -0.16) · anda_3 · e2
+ATR    1 veces ·  6 cm · Damian|pie|Puertas < Greywood < P · (8.95, 0.93, 0.17) · anda · e1
+ATR    1 veces ·  3 cm · Damian|arma|ChoquesBosque < Greywood < P · (60.68, 0.49, -39.04) · furia · e2
+ANI D                    sale    42 s · se ve  10.2 s
+ANI D abraza             sale     2 s · se ve   1.8 s
+ANI D abrazado           sale     9 s · se ve   8.9 s
+ANI D abre               sale    23 s · se ve   1.9 s
+ANI D afila              sale   404 s · se ve   5.2 s
+ANI D agacha             sale    65 s · se ve  23.5 s
+ANI D anda               sale   533 s · se ve  89.9 s
+ANI D anda_3             sale   477 s · se ve  92.4 s
+ANI D anda_lleva         sale   195 s · se ve   0.6 s
+ANI D apaga              sale     8 s · se ve   0.0 s
+ANI D arrastra           sale   195 s · se ve  29.6 s
+ANI D asoma_d            sale    48 s · se ve   5.9 s
+ANI D atrapa             sale    10 s · se ve   0.2 s
+ANI D baja               sale   153 s · se ve  12.2 s
+ANI D baja_lleva         sale    40 s · se ve   0.4 s
+ANI D busca              sale    51 s · se ve  27.6 s
+ANI D cierra             sale    15 s · se ve   0.0 s
+ANI D corre              sale    28 s · se ve   4.4 s
+ANI D corta              sale    11 s · se ve   0.0 s
+ANI D deja               sale    23 s · se ve   0.0 s
+ANI D descubre           sale     4 s · se ve   1.2 s
+ANI D dolor              sale    51 s · se ve   8.6 s
+ANI D escalofrio         sale     3 s · se ve   3.3 s
+ANI D escucha            sale    71 s · se ve  52.3 s
+ANI D espera_1           sale    21 s · se ve   4.5 s
+ANI D espera_2           sale    32 s · se ve   9.8 s
+ANI D espera_3           sale    94 s · se ve  12.6 s
+ANI D friega             sale     8 s · se ve   0.0 s
+ANI D furia              sale   163 s · se ve   7.2 s
+ANI D gira_der           sale    68 s · se ve   7.4 s
+ANI D gira_izq           sale    59 s · se ve   7.6 s
+ANI D golpe              sale    13 s · se ve   8.4 s
+ANI D golpe_2            sale     9 s · se ve   3.2 s
+ANI D limpia_arma        sale     8 s · se ve   0.0 s
+ANI D llama              sale    42 s · se ve  20.8 s
+ANI D llena              sale   130 s · se ve   1.5 s
+ANI D mascara            sale     5 s · se ve   4.7 s
+ANI D olfatea            sale    12 s · se ve   4.0 s
+ANI D pasea              sale   103 s · se ve   5.5 s
+ANI D patada             sale     1 s · se ve   0.0 s
+ANI D posa               sale    12 s · se ve   0.0 s
+ANI D quieto             sale   177 s · se ve  29.5 s
+ANI D rabia              sale     3 s · se ve   0.0 s
+ANI D rasca              sale    51 s · se ve   8.9 s
+ANI D recoge             sale    21 s · se ve   0.0 s
+ANI D saca               sale    22 s · se ve   2.8 s
+ANI D sacude             sale    16 s · se ve   3.4 s
+ANI D seca_cara          sale    15 s · se ve   0.0 s
+ANI D sentado            sale   398 s · se ve  81.9 s
+ANI D sirve              sale    13 s · se ve   0.0 s
+ANI D sube               sale   115 s · se ve   0.0 s
+ANI D sube_corre         sale     0 s · se ve   0.1 s
+ANI D sube_lleva         sale    53 s · se ve   0.0 s
+ANI D truena             sale    18 s · se ve   3.1 s
+ANI M                    sale    15 s · se ve   6.8 s
+ANI M abraza             sale     2 s · se ve   1.8 s
+ANI M abrazada           sale     9 s · se ve   8.9 s
+ANI M alcanza            sale     4 s · se ve   0.0 s
+ANI M anda               sale  1040 s · se ve   5.9 s
+ANI M arana              sale    54 s · se ve   0.0 s
+ANI M arde               sale     5 s · se ve   3.9 s
+ANI M ataca              sale     1 s · se ve   0.7 s
+ANI M atrapa             sale     3 s · se ve   0.0 s
+ANI M baja               sale    41 s · se ve   0.1 s
+ANI M balancea           sale   396 s · se ve   0.0 s
+ANI M cae                sale     6 s · se ve   5.6 s
+ANI M calma              sale     4 s · se ve   3.9 s
+ANI M clavada            sale     1 s · se ve   0.4 s
+ANI M come               sale   247 s · se ve   0.0 s
+ANI M come_pone          sale    13 s · se ve   0.0 s
+ANI M convulsion         sale    30 s · se ve   0.0 s
+ANI M corre              sale     2 s · se ve   0.0 s
+ANI M gira_cabeza        sale    10 s · se ve   0.0 s
+ANI M gira_der           sale    55 s · se ve   1.2 s
+ANI M gira_izq           sale     2 s · se ve   0.0 s
+ANI M golpe              sale     5 s · se ve   0.0 s
+ANI M golpea             sale    90 s · se ve   0.0 s
+ANI M golpea_alza        sale    27 s · se ve   0.0 s
+ANI M lleva              sale    41 s · se ve   0.0 s
+ANI M manos              sale   109 s · se ve   0.0 s
+ANI M mece               sale   998 s · se ve   0.0 s
+ANI M mete               sale    22 s · se ve   0.0 s
+ANI M pared              sale    26 s · se ve   0.0 s
+ANI M quieta             sale   555 s · se ve   7.9 s
+ANI M quieta2            sale   183 s · se ve   1.2 s
+ANI M retrocede          sale     2 s · se ve   0.0 s
+ANI M saca               sale    21 s · se ve   0.0 s
+ANI M sube               sale    58 s · se ve   0.0 s
+ANI M techo              sale    19 s · se ve   0.6 s
+ANI M vacia              sale     4 s · se ve   4.0 s
+ANI M viene              sale    50 s · se ve   0.9 s
+ANI M voltea             sale     2 s · se ve   0.3 s
+ANI M sube               sale    58 s · se ve   0.0 s
+ANI M techo              sale    19 s · se ve   0.6 s
+ANI M vacia              sale     4 s · se ve   4.0 s
+ANI M viene              sale    50 s · se ve   0.9 s
+ANI M voltea             sale     2 s · se ve   0.3 s
