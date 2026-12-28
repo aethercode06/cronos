@@ -14,7 +14,7 @@ const MIRA_ELLA := Vector3(5.0, 1.75, 4.6)
 const VELAS := [[Vector3(10.05, 1.573, 5.78), 1.0], [Vector3(9.0, 1.573, 5.22), 0.86], [Vector3(8.55, 1.573, 5.8), 1.06], [Vector3(7.3, 1.573, 5.24), 0.78], [Vector3(6.15, 1.573, 5.74), 0.95]]
 const DE_QUIEN := [4, 3, 2, 0]                 # Tomás, Nora, Abel, Inés
 const EVAN := 1
-const ELLA := [Vector3(2.5, 0.8, 5.45), Vector3(4.35, 0.8, 5.15), Vector3(6.5, 0.8, 7.45), Vector3(8.25, 0.8, 4.1)]
+const ELLA := [Vector3(2.5, 0.8, 5.45), Vector3(4.35, 0.8, 5.15), Vector3(5.25, 0.8, 7.3), Vector3(8.25, 0.8, 4.1)]
 
 var juego: Node3D
 var partida: GwPartida
@@ -75,7 +75,7 @@ func _monta() -> void:
 	for i in VELAS.size():
 		velas.append(_vela(VELAS[i][0], float(VELAS[i][1]), i in hay))
 	# la sombra de contacto de lo que hay sobre el mantel (las velas no dan sombra: sin esto, la calavera parecía flotar)
-	for q in [[8.62, 5.42, 0.30], [6.6, 5.5, 0.34], [9.4, 5.5, 0.34], [8.0, 5.5, 0.72], [7.45, 5.55, 0.5]] + VELAS.map(func(x): return [x[0].x, x[0].z, 0.27]):
+	for q in [[8.62, 5.42, 0.44], [6.6, 5.5, 0.34], [9.4, 5.5, 0.34], [8.0, 5.5, 0.72], [7.45, 5.55, 0.5]] + VELAS.map(func(x): return [x[0].x, x[0].z, 0.27]):
 		_sombra(Vector3(q[0], 1.5752, q[1]), q[2])
 	_pal = OmniLight3D.new()
 	_pal.light_color = Color(0.66, 0.78, 0.92)
@@ -132,7 +132,7 @@ func _sombra(p: Vector3, tam: float) -> void:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.disable_fog = true
 	m.albedo_texture = juego.interior._halo_tex()
-	m.albedo_color = Color(0.0, 0.0, 0.0, 0.8)
+	m.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
 	h.material_override = m
 	h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(h)
