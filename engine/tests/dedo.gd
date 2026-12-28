@@ -86,7 +86,10 @@ func haz(tope := 90.0) -> float:
 var _s := 0.0
 var _obj := {}
 func _uno(d: float) -> void:
-	if g._lbl.text.contains("QUIETO") or g._lbl.text.contains("MUEVA"):      # (acoso.gd) lo que haría cualquiera: soltar
+	if OS.get_environment("AC_LENTO") != "" and g.partida.relato.mis.ac.acto in ["se_acerca", "no_te_gires"]:      # se queda parado
+		_suelta()
+		return
+	if OS.get_environment("AC_MAL") == "" and (g._lbl.text.contains("QUIETO") or g._lbl.text.contains("MUEVA")):      # (acoso.gd) lo que haría cualquiera: soltar
 		_suelta()
 		return
 	var vs := _vs()

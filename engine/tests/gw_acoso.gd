@@ -38,8 +38,32 @@ func _ojo(ms: GwMisiones, id: String) -> void:
 	var n := 0
 	var atras := OS.get_environment("AC_ATRAS") != ""
 	var ta := 0.0
+	var boton := OS.get_environment("AC_BOTON") != ""
 	while not ms.hecha(id) or ms.ac.acto != "":
 		await get_tree().process_frame
+		if boton and re.gesto.abierto and re.gesto._t > 1.2:      # el botón, con otro dedo
+			boton = false
+			var bt: TouchScreenButton = null
+			for b in gw.touch._btns:
+				if b.action == "atras":
+					bt = b
+			var r: float = (bt.shape as CircleShape2D).radius
+			var e := InputEventScreenTouch.new()
+			e.index = 3
+			e.pressed = true
+			e.position = get_viewport().get_final_transform() * (bt.global_position + Vector2(r, r))
+			Input.parse_input_event(e)
+			var k0 := re.gesto.k
+			for i in 50:
+				await get_tree().process_frame
+			dice(bt.visible and re.gesto.vuelto(), "MIRAR ATRÁS con el dedo: se vuelve (%.2f), en %s" % [re.gesto.atr, bt.position])
+			dice(absf(re.gesto.k - k0) < 0.12, "y mientras no avanza")
+			e = e.duplicate()
+			e.pressed = false
+			Input.parse_input_event(e)
+			for i in 40:
+				await get_tree().process_frame
+			dice(re.gesto.atr < 0.05 or not re.gesto.abierto, "y al soltarlo vuelve a lo suyo")
 		var a: String = ms.ac.acto
 		if a != "" and _fotos.has(a) and dir != "":
 			var i: int = _hechas.get(a, 0)

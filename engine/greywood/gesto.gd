@@ -52,6 +52,7 @@ var atr_ya := false            # se ha vuelto al menos una vez en este gesto
 var lado_atras := 1.0          # por qué hombro
 var mira_arriba := 0.0         # acoso.gd: lo que hay que ver está en el techo
 var traba := 0.0               # segundos en los que no se puede avanzar (algo tira, algo empuja)
+var no_gira := 0.0             # segundos en los que aún no se puede volver
 var _ayaw := 0.0
 var _bate := 0.0
 var _pide := Vector2.ZERO
@@ -200,12 +201,13 @@ func abrir(g: Dictionary) -> void:
 	atr = 0.0
 	atr_ya = false
 	traba = 0.0
+	no_gira = 0.0
 	_ayaw = 0.0
 	if partida.relato.mis:
 		partida.relato.mis.etapa += 1
 
 func puede_atras() -> bool:
-	return abierto and not _g.has("camara") and not _g.get("fijo", false)
+	return abierto and no_gira <= 0.0 and not _g.has("camara") and not _g.get("fijo", false)
 func vuelto() -> bool:
 	return abierto and atr > 0.62
 ## Un golpe en la vista (la cámara del gesto no es la del jugador: su temblor no le llega).
@@ -684,6 +686,7 @@ func tick(delta: float) -> void:
 	atr = move_toward(atr, 1.0 if gira_c else 0.0, delta * (2.7 if gira_c else 3.6))
 	atr_ya = atr_ya or atr > 0.62
 	traba = maxf(0.0, traba - delta)
+	no_gira = maxf(0.0, no_gira - delta)
 	_bate = maxf(0.0, _bate - delta * 2.2)
 	var para := atr > 0.1 or traba > 0.0
 	if para:

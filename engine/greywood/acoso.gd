@@ -92,6 +92,8 @@ func tick(delta: float) -> void:
 		_tic.call(delta)
 	if partida.prueba and not en_prueba or acto != "" or not ACTOS.has(ms.haciendo):
 		return
+	if ge._t > 0.8 and ge.puede_atras():
+		partida.consejo("atras", "MIRAR ATRÁS: déjalo pulsado y vuelve la cabeza sin soltar lo que haces.")
 	for q in ACTOS[ms.haciendo]:
 		var f: String = q[3]
 		if vistos.has(f) or int(q[0]) >= 0 and int(q[0]) != ms.paso_ or int(q[1]) != ms.etapa or ge.k < float(q[2]) or ge._t < 0.7:
@@ -1002,7 +1004,7 @@ func _tiron_cordon(txt: String) -> void:
 	ms.son("gw_cuerda", c, 2.0, 14.0, 0.7)
 	_susto(1.0)
 	partida.vibrar(200, 0.9)
-	ge.traba = 0.9                       # tiempo de soltar el dedo
+	ge.traba = 1.2                       # tiempo de soltar el dedo
 	var u := 0.0
 	var falla := false
 	while u < 3.6:
@@ -1013,7 +1015,7 @@ func _tiron_cordon(txt: String) -> void:
 		n.rotation.z = 0.05 * sin(_t * 21.0) * (1.0 - u / 4.2)
 		if int(u * 3.0) != int((u - 0.05) * 3.0):
 			partida.vibrar(24, 0.5)
-		if u > 0.95 and ge.v > 0.13:
+		if u > 1.25 and ge.v > 0.13:
 			falla = true
 			break
 	n.rotation.z = 0.0
@@ -1268,7 +1270,6 @@ func _se_acerca() -> void:
 	var v: float = [0.18, 0.25, 0.32, 0.4][partida.dif]
 	var st := {"t": 0.4, "veces": 0, "mira": false, "pose": 0, "n": 0}
 	ms.son("huesos", p + Vector3(0, 1.2, 0), 2.0, 22.0, 0.75)
-	partida.consejo("atras", "MIRAR ATRÁS: déjalo pulsado para volver la cabeza sin soltar lo que haces.")
 	ms.luego(1.6, func(): _dice("Hay alguien en la sala. A mi espalda."))
 	_tic = func(delta: float):
 		var ge: GwGesto = re.gesto
@@ -1613,12 +1614,15 @@ func _pomo() -> void:
 	ms.son("pomo_cerrado", o, 8.0, 18.0, 0.85)
 	_susto(1.4)
 	var u := 0.0
-	var antes := ge._i
+	var antes := ge._cur
+	var alto := float(get_viewport().get_visible_rect().size.y)
 	while u < 3.4:
 		if not await _d(0.05):
 			return
 		u += 0.05
-		if ge._i != antes or ge.apoya and ge._pide.length() > 0.02:
+		var se_mueve := ge.apoya and ge._cur.distance_to(antes) > alto * 0.012
+		antes = ge._cur
+		if se_mueve:
 			# le ha oído
 			ge._lbl.text = "¡Te ha oído!"
 			ms.son("damian_rugido", o + n * 0.5, 10.0, 50.0, 0.9)
@@ -1723,6 +1727,8 @@ func _evan() -> void:
 func _no_te_gires() -> void:
 	var ge: GwGesto = re.gesto
 	var pl: AetherPlayerFP = juego.player
+	ge.no_gira = 3.6                 # primero, el aviso; luego, que decida
+	ge.atr = 0.0
 	var p := _sitio(_atras(), 1.3, 0.8) if _ma_libre() else Vector3.INF
 	if p != Vector3.INF:
 		_toma_ma(p, pl.global_position)
