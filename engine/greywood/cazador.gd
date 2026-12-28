@@ -1779,7 +1779,7 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 	if _esc.is_empty() and juego.datos["niveles"].has(planta) and absf(float(juego.datos["niveles"][planta]["y"]) - global_position.y) > 0.9:
 		var de := _planta_de(global_position.y + 0.3)
 		if de != planta and rutas.has(de):
-			if partida and partida.prueba:
+			if OS.has_feature("editor"):
 				print("GW Damian: estaba en %s y creía estar en %s (%s)" % [de, planta, global_position])
 			planta = de
 			ruta = rutas[de]

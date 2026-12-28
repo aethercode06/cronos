@@ -473,7 +473,7 @@ func alguien_en(d: Dictionary) -> bool:
 
 func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0, golpe := false, dura := 0.0) -> void:
 	if not si and d["abierta"] and espera <= 0.0 and String(d["k"]) != "secreta" and alguien_en(d):
-		if juego.partida and juego.partida.prueba or OS.get_environment("ATR") != "":
+		if OS.has_feature("editor"):
 			print("GW puerta %s: no se cierra, hay alguien en el hueco" % d["id"])
 			if OS.get_environment("ATR_PUERTAS") != "":
 				print_stack()

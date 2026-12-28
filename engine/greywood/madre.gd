@@ -2498,9 +2498,49 @@ func _media_escalera(p: Vector3) -> bool:
 		_poner(C.ESCALERA)
 	_ci = ci
 	_es = {"k": k, "s": float(e["s"]), "dir": 1.0 if alto > y0 else -1.0, "en": true, "vaga": vaga, "de": global_position, "t": 0.0}
-	if partida.prueba:
+	if OS.has_feature("editor"):
 		print("GW madre: a media escalera %d (%s), la acaba" % [k, global_position])
 	return true
+
+## Anda y no avanza (una hoja abierta, un mueble arrimado): cierra lo que estorba y busca otro camino; si sigue igual y no se la ve, sale de ahí.
+var _at_t := 0.0
+var _at_p := Vector3.INF
+var _at_n := 0
+var _at_f := 0
+func _atasco(p: Vector3, delta: float) -> void:
+	var fr := Engine.get_physics_frames()
+	if fr - _at_f > 12 or _at_p == Vector3.INF:       # venía de otra cosa
+		_at_t = 0.0
+		_at_p = global_position
+	_at_f = fr
+	_at_t += delta
+	if _at_t < 2.6:
+		return
+	var poco := _at_p.distance_to(global_position) < 0.35 and _d2(p) > 0.7
+	_at_t = 0.0
+	_at_p = global_position
+	if not poco:
+		_at_n = 0
+		return
+	_at_n += 1
+	_t_cam = 0.0
+	if OS.has_feature("editor"):
+		print("GW madre: atascada %d en %s hacia %s (%s, planta %s, camino %d)" % [_at_n, global_position.snapped(Vector3.ONE * 0.01), p.snapped(Vector3.ONE * 0.01), C.keys()[caza], _planta, _camino.size()])
+	if juego.puertas:
+		for d in juego.puertas.puertas:
+			var c: Vector3 = juego.puertas.centro(d)
+			if d["abierta"] and absf(c.y - global_position.y - 1.1) < 1.3 and Vector2(c.x - global_position.x, c.z - global_position.z).length() < 1.6 and not juego.puertas.alguien_en(d):
+				juego.puertas.abrir(d, false)
+	if _at_n >= 2 and not _en_pantalla():
+		var cam: GwCamino = juego.damian.camino if juego.damian else null
+		var ru := cam.ruta(_planta, global_position, p) if cam and cam.hay else PackedVector2Array()
+		if ru.size() > 5:
+			var k := mini(ru.size() - 1, 6)
+			global_position = Vector3(ru[k].x, cam.altura(_planta, ru[k], global_position.y), ru[k].y)
+			_at_n = 0
+		elif caza == C.VAGA and not _ci.is_empty():
+			_sig_dom()
+			_at_n = 0
 
 func _andar(p: Vector3, v: float, delta: float) -> void:
 	var cam: GwCamino = juego.damian.camino if juego.damian else null
@@ -2511,7 +2551,7 @@ func _andar(p: Vector3, v: float, delta: float) -> void:
 	if juego.datos["niveles"].has(_planta) and absf(float(juego.datos["niveles"][_planta]["y"]) - global_position.y) > 0.9:
 		var de := juego.damian._planta_de(global_position.y + 0.3) as String
 		if de != _planta:
-			if partida.prueba:
+			if OS.has_feature("editor"):
 				print("GW madre: estaba en %s y creía estar en %s (%s, %s)" % [de, _planta, C.keys()[caza], global_position])
 			_planta = de
 			_t_cam = 0.0
@@ -2534,6 +2574,7 @@ func _andar(p: Vector3, v: float, delta: float) -> void:
 				meta = _camino[i]
 				break
 	meta = _rodea_hojas(aqui, meta, delta)
+	_atasco(p, delta)
 	var d := meta - aqui
 	if d.length() < 0.03:
 		return
