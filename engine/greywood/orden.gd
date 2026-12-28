@@ -51,11 +51,13 @@ static func de_nodo(n: Node3D, nom := "") -> Dictionary:
 func cabe(o: Dictionary, hasta := 0.012) -> bool:
 	return o.is_empty() or choca_con(o, hasta).is_empty()
 
-func choca_con(o: Dictionary, hasta := 0.012) -> Dictionary:
+func choca_con(o: Dictionary, hasta := 0.012, sin_azar := false) -> Dictionary:
 	for k in _claves(o["m"]):
 		for i in celdas.get(k, []):
 			var q: Dictionary = cosas[i]
 			if q["nodo"] != null and (not is_instance_valid(q["nodo"]) or q["nodo"] == o["nodo"]):
+				continue
+			if sin_azar and q["nodo"] != null and q["nodo"].has_meta("azar"):
 				continue
 			if (q["m"] as AABB).intersects(o["m"]) and hondo(q, o) > hasta:
 				return q

@@ -135,6 +135,9 @@ class Ajuste extends SkeletonModifier3D:
 		if eje.has(l):
 			_al_mango(sk, l, bh, ba)
 			return
+		if String(modo.get(l, "")) == "pinza":
+			_a_pinza(sk, l, bh, ba)
+			return
 		var c: Vector3 = fija[l][0]
 		var m := sk.get_bone_global_pose(bh).origin
 		var u := (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin - m).normalized()
@@ -174,35 +177,63 @@ class Ajuste extends SkeletonModifier3D:
 		var b := sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHand%s3" % [l, d])).origin
 		return b + (b - a).normalized() * 0.016
 
-	## El puño, a lo largo del mango; y de todas las maneras de cogerlo así, la que deja el codo abajo, fuera y sin tapar.
+	## El puño, a lo largo del mango; y de todas las maneras de cogerlo así (con el pulgar hacia un lado o hacia el otro, y girando alrededor),
+	## la que deja el codo abajo y fuera, sin tapar, y la palma mirando hacia la cosa y no hacia los ojos.
 	func _al_mango(sk: Skeleton3D, l: String, bh: int, ba: int) -> void:
 		var m := sk.get_bone_global_pose(bh).origin
 		var a: Vector3 = eje[l]
-		var f: Vector3
-		if String(modo.get(l, "")) == "palma":      # plana sobre algo: `eje` es hacia dónde mira la superficie
-			f = _palma(sk, l)
-			a = -a
-		else:
-			f = (sk.get_bone_global_pose(sk.find_bone("objeto_" + l)).basis * (soga[l] as Transform3D).basis.z).normalized()
-			if f.dot(a) < 0.0:
-				a = -a
-		var r := Quaternion(f, a)
-		var u := r * (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin - m).normalized()
+		var plana := String(modo.get(l, "")) == "palma"      # plana sobre algo: `eje` es hacia dónde mira la superficie
+		var np := _palma(sk, l)
+		var f: Vector3 = np if plana else (sk.get_bone_global_pose(sk.find_bone("objeto_" + l)).basis * (soga[l] as Transform3D).basis.z).normalized()
+		var co := (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin - m).normalized()
 		var w := ((ojo[l][0] as Vector3) - (fija[l][0] as Vector3)).normalized()
-		var mejor := 0.0
+		var ab: Vector3 = ojo[l][1]
+		var fu: Vector3 = ojo[l][2]
 		var pm := INF
-		for i in range(-9, 10):
-			var fi := i * 0.17
-			var v := u.rotated(a, fi)
-			var c := maxf(0.0, codo - v.angle_to(w)) * 3.0 + maxf(0.0, v.angle_to(w) - 1.65) * 3.0 + absf(fi) * 0.35 - v.dot(ojo[l][1]) * 0.7 - v.dot(ojo[l][2]) * 0.45 + absf(fi - float(_fi.get(l, 0.0))) * 0.15
-			if c < pm:
-				pm = c
-				mejor = fi
-		_fi[l] = lerpf(float(_fi.get(l, mejor)), mejor, 0.12)
-		r = Quaternion(a, float(_fi[l])) * r
-		r = Quaternion.IDENTITY.slerp(r, float(fija[l][1]))
+		var mejor := Quaternion.IDENTITY
+		var antes: Array = _fi.get(l, [])
+		for sg in ([-1.0] if plana else [1.0, -1.0]):
+			var r0 := Quaternion(f, a * sg) if f.dot(a * sg) > -0.999 else Quaternion(ab, PI)
+			for i in 24:
+				var r := Quaternion(a, TAU * i / 24.0) * r0
+				var v := r * co
+				var an := v.angle_to(w)
+				var c := maxf(0.0, (codo if plana else codo * 0.72) - an) * 3.0 + maxf(0.0, an - 1.75) * 4.0 - v.dot(ab) * 0.7 - v.dot(fu) * 0.45 + maxf(0.0, 0.1 - v.dot(ab)) * 2.5 + maxf(0.0, 0.1 - v.dot(fu)) * 2.5 + maxf(0.0, (r * np).dot(w) + 0.05) * 1.6
+				if not antes.is_empty():
+					c += (antes[0] as Quaternion).angle_to(r) * 0.12
+				if c < pm:
+					pm = c
+					mejor = r
+		if antes.is_empty():
+			_fi[l] = [mejor]
+		else:
+			_fi[l][0] = (antes[0] as Quaternion).slerp(mejor, 0.14)
+			# el mango manda: lo que falte por girar no puede sacarlo del puño
+			var z := (_fi[l][0] as Quaternion) * f
+			var q: Vector3 = a if z.dot(a) > 0.0 and not plana else -a
+			_fi[l][0] = Quaternion(z, q) * (_fi[l][0] as Quaternion)
+		var re := Quaternion.IDENTITY.slerp(_fi[l][0], float(fija[l][1]))
 		var g := sk.get_bone_global_pose(ba)
-		sk.set_bone_global_pose(ba, Transform3D(Basis(r) * g.basis, m + r * (g.origin - m)))
+		sk.set_bone_global_pose(ba, Transform3D(Basis(re) * g.basis, m + re * (g.origin - m)))
+
+	## Dos dedos: el antebrazo viene de abajo y de fuera, y la mano sigue recta hasta la punta (con la muñeca doblada, el puño de la manga la tapa).
+	func _a_pinza(sk: Skeleton3D, l: String, bh: int, ba: int) -> void:
+		var pe := float(fija[l][1])
+		var m := sk.get_bone_global_pose(bh).origin
+		var w := ((ojo[l][0] as Vector3) - (fija[l][0] as Vector3)).normalized()
+		var u := (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin - m).normalized()
+		var lado := (ojo[l][1] as Vector3) * 0.9 + (ojo[l][2] as Vector3) * 0.75
+		lado = (lado - w * lado.dot(w)).normalized()
+		var q := Quaternion.IDENTITY.slerp(Quaternion(u, (w * cos(PINZA_A) + lado * sin(PINZA_A)).normalized()), pe)
+		var g := sk.get_bone_global_pose(ba)
+		sk.set_bone_global_pose(ba, Transform3D(Basis(q) * g.basis, m + q * (g.origin - m)))
+		var gm := sk.get_bone_global_pose(bh)
+		var hx := (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHandMiddle1" % l)).origin - gm.origin).normalized()
+		var fd := (gm.origin - sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin).normalized()
+		var h2 := Quaternion.IDENTITY.slerp(Quaternion(hx, (fd * 0.8 - w * PINZA_W).normalized()), pe)
+		sk.set_bone_global_pose(bh, Transform3D(Basis(h2) * gm.basis, gm.origin))
+	const PINZA_A := 1.12
+	const PINZA_W := 0.35
 
 func _ready() -> void:
 	datos = JSON.parse_string(FileAccess.get_file_as_string(RUTA + "piezas.json"))

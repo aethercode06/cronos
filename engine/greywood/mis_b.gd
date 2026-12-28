@@ -1212,12 +1212,46 @@ func _prende_antorcha() -> void:
 		for mi in n.find_children("*", "GeometryInstance3D", true, false):
 			(mi as GeometryInstance3D).ignore_occlusion_culling = true
 			(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var f := GwFuego.hacer(n, Vector3.ZERO, false, 0.05)
-		var fn: Node3D = f.get("n", null)
-		if fn == null:
-			fn = n.get_child(n.get_child_count() - 1)
-		fn.position = Vector3(0, 0.5, 0)
-		fn.scale = Vector3.ONE * 0.32
+		# una llama de antorcha: pequeña, pegada al trapo, que se echa hacia atrás al andar
+		var f := CPUParticles3D.new()
+		f.amount = 11
+		f.lifetime = 0.42
+		f.preprocess = 0.5
+		f.local_coords = false
+		f.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		f.emission_sphere_radius = 0.016
+		f.direction = Vector3.UP
+		f.spread = 9.0
+		f.initial_velocity_min = 0.18
+		f.initial_velocity_max = 0.34
+		f.gravity = Vector3(0, 0.7, 0)
+		f.scale_amount_min = 0.65
+		f.scale_amount_max = 1.1
+		f.angle_min = -10.0
+		f.angle_max = 10.0
+		var cu := Curve.new()
+		cu.add_point(Vector2(0, 0.7))
+		cu.add_point(Vector2(0.3, 1.0))
+		cu.add_point(Vector2(1, 0.25))
+		f.scale_amount_curve = cu
+		var gr := Gradient.new()
+		gr.set_color(0, Color(1, 0.95, 0.75, 0.0))
+		gr.set_color(1, Color(0.9, 0.3, 0.12, 0.0))
+		gr.add_point(0.15, Color(1, 0.9, 0.7, 0.9))
+		gr.add_point(0.6, Color(1, 0.62, 0.35, 0.6))
+		f.color_ramp = gr
+		var mf := GwFuego._mat_humo(Color(0.95, 0.8, 0.62))
+		mf.albedo_texture = load("res://greywood/texturas/llama_hoja.png")
+		mf.particles_anim_h_frames = 4
+		mf.particles_anim_v_frames = 1
+		f.anim_offset_max = 1.0
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.085, 0.15)
+		qm.center_offset = Vector3(0, 0.05, 0)
+		qm.material = mf
+		f.mesh = qm
+		n.add_child(f)
+		f.position = GwMisiones.medio(n, 0.49)
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.56, 0.24)
 		l.omni_range = 9.0

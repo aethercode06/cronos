@@ -1071,4 +1071,4 @@ func _mide(n: String) -> void:
 		var mu: Vector3 = hu.call("Hand")
 		var an := rad_to_deg((co - mu).angle_to(cam.global_position - mu))
 		var pan := cam.unproject_position(mu) / get_viewport().get_visible_rect().size
-		print("MIDE %-34s %-5s yemas %s mm · dentro %d %s · manga %d° · en pantalla (%.2f, %.2f)" % [n, l, str(r), roundi(hondo), quien, roundi(an), pan.x, pan.y])
+		print("MIDE %-34s %-5s yemas %s mm · dentro %d %s · manga %d° · en pantalla (%.2f, %.2f) %s" % [n, l, str(r), roundi(hondo), quien, roundi(an), pan.x, pan.y, (ev.anim if l == "Left" else ev.anim_d).current_animation + str(ev.gesto) + str(ev.sosten)])

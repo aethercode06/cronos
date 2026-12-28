@@ -340,9 +340,10 @@ func _aceita(fin: Callable) -> void:
 var _ult_gota := 0.0
 
 # ================================================================================================== 5 · el desagüe
-const DESAG := Vector3(10.3, -2.588, -3.1)
+const DESAG := Vector3(9.9, -2.588, -3.4)      # el de siempre (rastros.gd)
 func _desague() -> void:
-	ms.pon("zarek/kit/desague", DESAG, 0.0)
+	if not juego.rastros:
+		ms.pon("zarek/kit/desague", DESAG, 0.0)
 	var b := OmniLight3D.new()
 	b.light_color = Color(1.0, 0.8, 0.45)
 	b.light_energy = 0.25

@@ -95,6 +95,7 @@ func _muda(cam: Camera3D) -> void:
 func gesto_en(p: Vector3, delta: float, izq := Vector3.INF, seg := -1.0, eje := Vector3.ZERO, eje_i := Vector3.ZERO) -> void:
 	if not gesticula:
 		return
+	ev.ajuste.palma.clear()                 # (la mano que iba a apoyarse en una pared)
 	_ge["t"] = float(_ge["t"]) + delta
 	_ge["s"] = float(_ge["s"]) + delta
 	var ks := smoothstep(0.0, 0.4, float(_ge["s"]))

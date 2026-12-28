@@ -462,15 +462,16 @@ func tapa(p: Vector3, desde := 1.7, baja := 2.2) -> Vector3:
 
 ## El primer hueco de pared entre varias salas: [punto, yaw, sala].
 func pared_en(salas: Array, ancho: float, prof: float, alto: float) -> Array:
-	for q in salas:
-		var r := pared(q, ancho, prof, alto)
-		if not r.is_empty():
-			return r + [q]
+	for si in [true, false]:
+		for q in salas:
+			var r := pared(q, ancho, prof, alto, Vector3.INF, si, not si)
+			if not r.is_empty():
+				return r + [q]
 	return []
 
 ## Un trozo de pared libre en una sala: [punto en el suelo, pegado a la pared; hacia dónde mira (yaw)]. `cerca`: el más próximo a ese punto.
 var _paredes: Array = []
-func pared(sala: String, ancho: float, prof: float, alto: float, cerca := Vector3.INF) -> Array:
+func pared(sala: String, ancho: float, prof: float, alto: float, cerca := Vector3.INF, con_orden := true, ultima := true) -> Array:
 	var s := {}
 	for x in juego.datos["suelos"]:
 		if String(x["n"]) == sala:
@@ -521,6 +522,11 @@ func pared(sala: String, ancho: float, prof: float, alto: float, cerca := Vector
 					no["choca"] = int(no.get("choca", 0)) + 1
 				if not ch.is_empty() or GwEscaleras.reservado(p - dir * 0.4):
 					continue
+				# ni detrás de una cortina, un esqueleto o lo que sea que no choca
+				var ca := AABB(-bs.size * 0.5, bs.size)
+				if con_orden and juego.orden and not juego.orden.choca_con({"t": pq.transform, "c": ca, "m": pq.transform * ca, "nodo": self}, 0.03, true).is_empty():
+					no["orden"] = int(no.get("orden", 0)) + 1
+					continue
 				if juego.lleno and juego.lleno.ocupado(p - dir * prof * 0.5, maxf(0.12, ancho * 0.4)):
 					no["ocupado"] = int(no.get("ocupado", 0)) + 1
 					continue
@@ -533,10 +539,14 @@ func pared(sala: String, ancho: float, prof: float, alto: float, cerca := Vector
 				if d < bd:
 					bd = d
 					mejor = [p, atan2(-dir.x, -dir.z)]
+	if mejor.is_empty() and con_orden and ultima:
+		return pared(sala, ancho, prof, alto, cerca, false)
 	if mejor.is_empty():
 		push_warning("GwMisiones: sin pared libre en %s (%.1f) %s" % [sala, ancho, no])
 		return []
 	_paredes.append([mejor[0], ancho])
+	if OS.get_environment("VER_PAREDES") != "":
+		print("PARED %s %.1f en %s%s" % [sala, ancho, (mejor[0] as Vector3).snapped(Vector3.ONE * 0.01), "" if con_orden else " · con algo delante"])
 	return mejor
 
 static var _vent: Array = []
