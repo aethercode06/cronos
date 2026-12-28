@@ -106,6 +106,7 @@ func _va() -> void:
 		get_tree().quit()
 		return
 	dice(v.velas.size() == 5 and v.velas.all(func(x): return x["on"]), "cinco velas encendidas en una partida nueva")
+	dice(v.velas.all(func(x): return x["cera"] != null), "cada vela con su cera")
 	dice(get_viewport().get_camera_3d() == v.cam, "la cámara es la de la mesa")
 	await espera(4.6)
 	await foto("titulo")
@@ -178,6 +179,8 @@ func _va() -> void:
 			await foto("ella_cerca")
 	dice(vista > 60 and cerca, "ella se deja ver y llega a la última vela")
 	dice(menos == 0, "se apagan todas")
+	var nc: int = gw.interior.find_children("Grupo_cirio*", "MultiMeshInstance3D", true, false).filter(func(g): return v._es_cera(g.material_override if g.material_override else g.multimesh.mesh.surface_get_material(0))).size()
+	dice(nc > 0, "y la cera del centro, apagada (%d grupos)" % nc)
 	await espera(1.0)
 	dice(not v._guion and v.velas.all(func(x): return x["on"]) and not v.madre.visible, "y vuelven a prender, y ya no está (%.0f s)" % t)
 	# ---- empezar

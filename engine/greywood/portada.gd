@@ -9,7 +9,7 @@ extends Node3D
 const OJO := Vector3(11.75, 2.12, 6.45)
 const PIES := Vector3(11.6, 0.8, 6.3)
 const MIRA := Vector3(3.0, 1.62, 7.35)        # la puerta del vestíbulo queda a la derecha de las letras
-const MIRA_ELLA := Vector3(5.0, 1.75, 4.6)
+const MIRA_ELLA := Vector3(5.8, 1.78, 3.5)
 # [dónde, alto]: la segunda es la de Evan y no se apaga nunca sola
 const VELAS := [[Vector3(10.05, 1.573, 5.78), 1.0], [Vector3(9.0, 1.573, 5.22), 0.86], [Vector3(8.55, 1.573, 5.8), 1.06], [Vector3(7.3, 1.573, 5.24), 0.78], [Vector3(6.15, 1.573, 5.74), 0.95]]
 const DE_QUIEN := [4, 3, 2, 0]                 # Tomás, Nora, Abel, Inés
@@ -147,6 +147,14 @@ func _vela(p: Vector3, alto: float, on: bool) -> Dictionary:
 	var c := _pieza("cirio", p + Vector3(0, 0.004, 0), Vector3(1.0, alto, 1.0))
 	if juego.luz and juego.luz.hay:
 		juego.luz.pasa(c)
+	# cada una con su cera: se enciende por dentro solo mientras arde
+	var ce: Material = null
+	for mi: MeshInstance3D in c.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var mt := mi.get_active_material(i)
+			if _es_cera(mt):
+				ce = mt.duplicate()
+				mi.set_surface_override_material(i, ce)
 	var top := p + Vector3(0, 0.004 + 0.226 * alto, 0)
 	var ll := _pieza("llama", top)
 	var l := OmniLight3D.new()
@@ -173,10 +181,25 @@ func _vela(p: Vector3, alto: float, on: bool) -> Dictionary:
 	h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(h)
 	h.global_position = top + Vector3(0, 0.03, 0)
-	return {"llama": ll, "luz": l, "halo": m, "k": 1.0 if on else 0.0, "on": on, "siempre": on, "p": top, "f": randf() * 9.0, "incl": 0.0}
+	return {"cera": ce, "llama": ll, "luz": l, "halo": m, "k": 1.0 if on else 0.0, "on": on, "siempre": on, "p": top, "f": randf() * 9.0, "incl": 0.0}
+
+func _es_cera(m: Material) -> bool:
+	var c: Material = juego.interior._mat_kit("cera")
+	return m != null and (m == c or juego.luz != null and juego.luz._mats.get(c) == m)
+
+## Lo que brilla la cera por dentro (interior.gd, «cera»).
+func _brasa(m: Material, k: float) -> void:
+	if m is ShaderMaterial:
+		(m as ShaderMaterial).set_shader_parameter("emision", Color(0.85, 0.42, 0.16) * 0.35 * k)
+	elif m is StandardMaterial3D:
+		(m as StandardMaterial3D).emission_energy_multiplier = 0.35 * k
 
 ## Las tres velas de la bandeja del centro no arden en esta pantalla: aquí mandan las cinco.
 func _del_centro(si: bool) -> void:
+	for g in juego.interior.find_children("Grupo_cirio*", "MultiMeshInstance3D", true, false):
+		var gm: Material = g.material_override if g.material_override else g.multimesh.mesh.surface_get_material(0)
+		if _es_cera(gm):
+			_brasa(gm, 1.0 if si else 0.0)
 	for g in juego.interior._llamas_mm:
 		for k in (g["base"] as Array).size():
 			var t: Transform3D = g["base"][k]
@@ -241,6 +264,9 @@ func _llamas(delta: float) -> void:
 		var ll: Node3D = v["llama"]
 		ll.visible = k > 0.03
 		(v["luz"] as OmniLight3D).visible = k > 0.03
+		if v["cera"] and not is_equal_approx(float(v.get("ck", -1.0)), k):
+			v["ck"] = k
+			_brasa(v["cera"], k)
 		if k <= 0.03:
 			(v["halo"] as StandardMaterial3D).albedo_color.a = 0.0
 			continue
