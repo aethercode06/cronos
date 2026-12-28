@@ -81,7 +81,10 @@ func build_buttons() -> void:
 			btn.texture_pressed = _circle_tex(r, Color(1, 0.8, 0.5, 0.35))
 		var off: Vector2 = b[2]
 		off *= escala
-		btn.position = Vector2((-off.x if zurdo else vs.x + off.x) - r, vs.y + off.y - r)
+		var x := -off.x if zurdo else vs.x + off.x
+		if off.x > 0.0:                    # contado desde el otro lado (el de la mano que lleva el mando)
+			x = vs.x - off.x if zurdo else off.x
+		btn.position = Vector2(x - r, vs.y + off.y - r)
 		var l := Label.new()
 		l.text = b[1]
 		l.size = Vector2(r * 2, r * 2)

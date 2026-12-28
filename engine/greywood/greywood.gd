@@ -1925,11 +1925,11 @@ func _miedo_tick(delta: float) -> void:
 	var ojo := EXP_FUERA
 	if cubierto:
 		var de_ojos := player.camera.global_position if player else Vector3.ZERO
-		if partida and partida.relato and partida.relato.gesto and partida.relato.gesto.abierto and not partida.relato.gesto._g.is_empty():
+		if partida and partida.relato and partida.relato.gesto and partida.relato.gesto.abierto and partida.relato.gesto.atr < 0.35 and not partida.relato.gesto._g.is_empty():
 			de_ojos = partida.relato.gesto._g["mira"] + Vector3(0, 0.25, 0)
 		var luz := (interior.luz_en(de_ojos) if interior and player else 1.0) + (1.2 if flash and flash.visible else 0.0)
 		ojo = EXP_DENTRO * lerpf(1.85 if self.luz and self.luz.hay else 1.45, 0.92, smoothstep(0.0, 1.0, luz / 2.4))
-		if partida and partida.relato and partida.relato.gesto and partida.relato.gesto.abierto:      # la cara a un palmo de una mesa debajo de la lámpara
+		if partida and partida.relato and partida.relato.gesto and partida.relato.gesto.abierto and partida.relato.gesto.atr < 0.35:      # la cara a un palmo de una mesa debajo de la lámpara
 			ojo *= lerpf(1.0, 0.6, smoothstep(1.1, 2.1, luz - (1.2 if flash and flash.visible else 0.0)))
 	env.tonemap_exposure = move_toward(env.tonemap_exposure, ojo, delta * (0.22 if ojo > env.tonemap_exposure else 1.1))
 	if OS.get_environment("GW_FOTOS") != "":
@@ -2024,7 +2024,7 @@ func _miedo_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- jugador, linterna y controles
 func _inputs() -> void:
-	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R], "aliento": [KEY_SPACE], "curar": [KEY_H], "flash": [KEY_V], "extra": [KEY_X], "poner": [KEY_T], "cambiar": [KEY_1], "campanilla": [KEY_G], "cerilla": [KEY_B], "proteger": [KEY_B], "foto": [KEY_N], "empujar": [KEY_Z], "quemar": [KEY_K]}
+	var map := {"linterna": [KEY_F], "pausa": [KEY_ESCAPE, KEY_P], "agachar": [KEY_C, KEY_CTRL], "usar": [KEY_E], "lanzar": [KEY_Q], "examinar": [KEY_R], "aliento": [KEY_SPACE], "curar": [KEY_H], "flash": [KEY_V], "extra": [KEY_X], "poner": [KEY_T], "cambiar": [KEY_1], "campanilla": [KEY_G], "cerilla": [KEY_B], "proteger": [KEY_B], "foto": [KEY_N], "empujar": [KEY_Z], "quemar": [KEY_K], "atras": [KEY_Q]}
 	for a in map:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
@@ -2095,12 +2095,12 @@ func _jugador() -> void:
 		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0], ["aliento", "SUJETAR", Vector2(-320, -300), 74.0],
 		["curar", "VENDAR", Vector2(-250, -420), 46.0], ["flash", "FLASH", Vector2(-120, -455), 46.0], 
 		["extra", "BLOQUEAR", Vector2(-320, -300), 60.0], ["poner", "PONER", Vector2(-470, -290), 54.0], ["cambiar", "OTRA", Vector2(-370, -430), 44.0],
-		["campanilla", "CAMPANILLA", Vector2(-250, -540), 46.0], ["cerilla", "CERILLA", Vector2(-120, -585), 46.0], ["proteger", "PROTEGER", Vector2(-485, -160), 68.0], ["foto", "FOTO", Vector2(-380, -560), 40.0], ["empujar", "EMPUJAR", Vector2(-330, -160), 84.0], ["quemar", "QUEMAR LA MARCA", Vector2(-540, -310), 62.0]]
+		["campanilla", "CAMPANILLA", Vector2(-250, -540), 46.0], ["cerilla", "CERILLA", Vector2(-120, -585), 46.0], ["proteger", "PROTEGER", Vector2(-485, -160), 68.0], ["foto", "FOTO", Vector2(-380, -560), 40.0], ["empujar", "EMPUJAR", Vector2(-330, -160), 84.0], ["quemar", "QUEMAR LA MARCA", Vector2(-540, -310), 62.0], ["atras", "MIRAR ATRÁS", Vector2(170, -190), 74.0]]
 	add_child(touch)
 	touch.set_visible_button("usar", false)
 	touch.set_visible_button("lanzar", false)
 	touch.set_visible_button("examinar", false)
-	for b in ["aliento", "curar", "flash", "extra", "poner", "cambiar", "campanilla", "cerilla", "proteger", "foto", "empujar", "quemar"]:
+	for b in ["aliento", "curar", "flash", "extra", "poner", "cambiar", "campanilla", "cerilla", "proteger", "foto", "empujar", "quemar", "atras"]:
 		touch.set_visible_button(b, false)
 
 func _ui() -> void:
@@ -2518,7 +2518,7 @@ func _linterna_tick() -> void:
 	# el ojo se acostumbra a lo que tiene delante: pegada a una pared no la quema, a partir de unos metros va entera
 	var k := clampf(pow(_d_haz / 6.0, 0.85), 0.2, 1.0)
 	var ge: GwGesto = partida.relato.gesto if partida and partida.relato else null
-	if ge and ge.abierto and not ge._g.is_empty():         # las manos en algo: la luz está a dos palmos de ello
+	if ge and ge.abierto and ge.atr < 0.35 and not ge._g.is_empty():         # las manos en algo: la luz está a dos palmos de ello
 		k = clampf(pow(flash.global_position.distance_to(ge._g["mira"]) / 5.0, 1.15) * 0.72, 0.035 if ge.apoyada else 0.075, 1.0)
 		if interior and _dentro:                             # con la lámpara dada, la linterna sobra
 			k *= lerpf(1.0, 0.25, clampf(interior.luz_en(ge._g["mira"] + Vector3(0, 0.25, 0)) / 1.8, 0.0, 1.0))

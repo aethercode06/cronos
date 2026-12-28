@@ -1617,6 +1617,7 @@ func _acciones(delta: float) -> void:
 				inventos.hacer(op)
 		elif ops.size() > 1 and Input.is_action_just_pressed("cambiar"):
 			inventos.otra()
+	to.set_visible_button("atras", relato.gesto.puede_atras())
 	_guia_tick(delta)
 
 # ---- con un pulgar en el mando, los botones de arriba (DIARIO, pausa) no notan el otro dedo: Godot solo hace de ratón con el primero

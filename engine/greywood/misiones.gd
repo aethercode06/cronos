@@ -21,6 +21,10 @@ var sigue := ""                # la misión de aparte que se está siguiendo
 var nodos := {}                # "id_i" → lo que se coge
 var a: GwMisA
 var b: GwMisB
+var ac: GwAcoso
+var haciendo := ""             # la misión que se está haciendo con las manos, qué paso y por qué gesto de la cadena va (acoso.gd)
+var paso_ := -1
+var etapa := -1
 var _rng := RandomNumberGenerator.new()
 var _t := 0.0
 var _montado := false
@@ -38,6 +42,10 @@ func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 	b.name = "B"
 	add_child(b)
 	b.construir(self)
+	ac = GwAcoso.new()
+	ac.name = "Acoso"
+	add_child(ac)
+	ac.construir(self)
 	for id in lista:
 		orden.append(id)
 		var l := []
@@ -85,6 +93,7 @@ func cumple(id: String, i: int) -> void:
 		(q["al"] as Callable).call()
 	if q.has("dice"):
 		dice(q["dice"])
+	ac.al_cumplir(id, i)
 	if hecha(id):
 		partida.vibrar(90, 0.8)
 		if lista[id].has("fin"):
@@ -199,6 +208,9 @@ func usar(o: Dictionary) -> bool:
 			partida.nota("coge")
 			cumple(id, i)
 		"hace":
+			haciendo = id
+			paso_ = i
+			etapa = -1
 			(q["abre"] as Callable).call(func(): cumple(id, i))
 	return true
 
@@ -224,6 +236,7 @@ func tick(delta: float) -> void:
 						return
 	a.tick(delta)
 	b.tick(delta)
+	ac.tick(delta)
 
 ## Pone lo que hay que coger la primera vez que hace falta (y siempre en el mismo sitio si se carga la partida).
 func _saca(id: String, i: int) -> void:
@@ -262,7 +275,7 @@ func _quita(id: String) -> void:
 			nodos.erase(k)
 
 func estado() -> Dictionary:
-	return {"h": hecho_.duplicate(true), "s": sitios.duplicate(), "sigue": sigue, "a": a.estado(), "b": b.estado()}
+	return {"h": hecho_.duplicate(true), "s": sitios.duplicate(), "sigue": sigue, "a": a.estado(), "b": b.estado(), "ac": ac.estado()}
 
 func aplicar(s: Dictionary) -> void:
 	if s.is_empty():
@@ -279,6 +292,7 @@ func aplicar(s: Dictionary) -> void:
 	sigue = String(s.get("sigue", ""))
 	a.aplicar(s.get("a", {}))
 	b.aplicar(s.get("b", {}))
+	ac.aplicar(s.get("ac", {}))
 	for id in orden:
 		if hecha(id) and lista[id].has("salta"):
 			(lista[id]["salta"] as Callable).call()

@@ -1062,7 +1062,8 @@ func _morse(fin: Callable) -> void:
 				for i in 3:
 					ms.luego(i * 0.5, func(): ms.son("gw_clic", k, 4.0, 12.0, 1.3))
 				partida.vibrar(200, 0.9)
-				juego.aviso("Y ahora, tres toques. No. No es nadie de fuera. Es él. Y sabe dónde está esta emisora."))
+				ms.ac.llaman_pared()
+				juego.aviso("Tres toques. No en la emisora: en la pared. Es él. Siempre ha sido él."))
 			ms.luego(17.0, func():
 				juego.damian.llamar(GwVecinos.SITIO + Vector3(2.0, 0, 3.5)) if juego.damian.planta == "ext" else null
 				juego.aviso("Tengo que salir de aquí. Ya.")

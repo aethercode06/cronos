@@ -46,6 +46,14 @@ var k := 0.0
 var apoya := false
 var v := 0.0                   # velocidad del gesto, alturas de pantalla por segundo
 var _g := {}
+## MIRAR ATRÁS sin soltar lo que se tiene entre manos (acción «atras», dejándola puesta): 0 = a lo suyo, 1 = vuelto. Mientras, no se avanza.
+var atr := 0.0
+var atr_ya := false            # se ha vuelto al menos una vez en este gesto
+var lado_atras := 1.0          # por qué hombro
+var mira_arriba := 0.0         # acoso.gd: lo que hay que ver está en el techo
+var traba := 0.0               # segundos en los que no se puede avanzar (algo tira, algo empuja)
+var _ayaw := 0.0
+var _bate := 0.0
 var _pide := Vector2.ZERO
 var _t := 0.0
 var _hecho := 0.0
@@ -133,7 +141,7 @@ func abrir(g: Dictionary) -> void:
 	_snd = 0.0
 	apoya = false
 	_lbl.text = String(g.get("txt", ""))
-	_pie.text = "" if tactil() else String(g.get("pie", PIE.get(String(g["tipo"]), ""))) + " · Clic derecho: dejarlo"
+	_pie.text = "" if tactil() else String(g.get("pie", PIE.get(String(g["tipo"]), ""))) + (" · Q: mirar atrás" if puede_atras() else "") + " · Clic derecho: dejarlo"
 	_cur = get_viewport().get_visible_rect().size * 0.5
 	_pos = _cur
 	_raton = false
@@ -189,6 +197,29 @@ func abrir(g: Dictionary) -> void:
 		juego.evan.mano.ev.ajuste.codo = 0.0 if String(g.get("id", "")) in VIEJOS else 0.95
 	_letras(false)
 	_llama("al", k)
+	atr = 0.0
+	atr_ya = false
+	traba = 0.0
+	_ayaw = 0.0
+	if partida.relato.mis:
+		partida.relato.mis.etapa += 1
+
+func puede_atras() -> bool:
+	return abierto and not _g.has("camara") and not _g.get("fijo", false)
+func vuelto() -> bool:
+	return abierto and atr > 0.62
+## Un golpe en la vista (la cámara del gesto no es la del jugador: su temblor no le llega).
+func sacude(f: float) -> void:
+	_bate = maxf(_bate, f)
+	juego.player.shake(f)
+
+## La cabeza vuelta por encima del hombro: los ojos suben a su altura y la vista da media vuelta.
+func _girada(t: Transform3D) -> Transform3D:
+	var e := smoothstep(0.0, 1.0, atr)
+	var f := -t.basis.z
+	var yaw := atan2(-f.x, -f.z)
+	var ej := juego.player.camera.global_position as Vector3
+	return Transform3D(Basis.from_euler(Vector3(lerpf(asin(clampf(f.y, -1.0, 1.0)), -0.05 + mira_arriba, e), yaw + (lado_atras * 2.72 + _ayaw) * e, -0.09 * lado_atras * sin(e * PI))), t.origin.lerp(ej, e))
 
 ## Mientras hace algo con las manos sobran el nombre de lo que tiene delante y los consejos.
 func _letras(si: bool) -> void:
@@ -646,7 +677,25 @@ func tick(delta: float) -> void:
 		cerrar()
 		return
 	var tipo := String(_g["tipo"])
-	var j := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	var gira_c := puede_atras() and _t > 0.45 and Input.is_action_pressed("atras")
+	if gira_c and atr <= 0.0:
+		_ayaw = 0.0
+		ZarekSonido.en(juego, "impacto_tela", _cam.global_position + Vector3(0, -0.3, 0), -20.0, 4.0, 1.4)
+	atr = move_toward(atr, 1.0 if gira_c else 0.0, delta * (2.7 if gira_c else 3.6))
+	atr_ya = atr_ya or atr > 0.62
+	traba = maxf(0.0, traba - delta)
+	_bate = maxf(0.0, _bate - delta * 2.2)
+	var para := atr > 0.1 or traba > 0.0
+	if para:
+		if atr > 0.1:
+			_ayaw = clampf(_ayaw - _pide.x * 1.5, -0.95, 0.95)      # vuelto, el dedo mueve la vista
+			_suelta_pieza()
+			if _g.has("resiste"):                                   # lo que tira en contra sigue tirando, a medias
+				_hecho = maxf(0.0, _hecho - maxf(0.0, float((_g["resiste"] as Callable).call(k))) * delta * 0.3)
+		_pide = Vector2.ZERO
+		_ang = INF
+		tipo = "para"
+	var j := Vector2.ZERO if para else Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	if j.length() < 0.25 and InputMap.has_action("left"):
 		j = Vector2(Input.get_axis("left", "right"), Input.get_axis("up", "down"))
 	if j.length() > 0.25:
@@ -729,7 +778,7 @@ func tick(delta: float) -> void:
 	k = _hecho / float(_g["meta"])
 	_pulso = maxf(0.0, _pulso - delta * 4.0)
 	_llama("al", k)
-	_mano_va(delta, tipo)                 # después de mover la herramienta: la mano va con ella
+	_mano_va(delta, String(_g["tipo"]))                 # después de mover la herramienta: la mano va con ella
 	# ruido: cada tanto recorrido, más fuerte cuanto más deprisa
 	if tipo in ["tira", "frota", "gira"] and absf(d) > 0.0:
 		_snd += absf(d)
@@ -767,6 +816,12 @@ func tick(delta: float) -> void:
 	var arriba := Vector3.UP if absf((mira - ojo).normalized().y) < 0.97 else (-_de.basis.z).slide(Vector3.UP).normalized()
 	var hasta := Transform3D(Basis(), ojo + Vector3(sin(_t * 1.3) * 0.004, sin(_t * 1.9) * 0.003 - _pulso * 0.01, 0)).looking_at(mira, arriba)
 	_cam.global_transform = _de.interpolate_with(hasta, smoothstep(0.0, 0.55, _t))
+	if atr > 0.0:
+		_cam.global_transform = _girada(_cam.global_transform)
+	if _bate > 0.0:
+		_cam.global_transform = _cam.global_transform * Transform3D(Basis.from_euler(Vector3(sin(_t * 47.0), sin(_t * 39.0 + 1.0), sin(_t * 53.0 + 2.0)) * 0.016 * _bate), Vector3.ZERO)
+	_lbl.modulate.a = 1.0 - atr
+	_pie.modulate.a = _lbl.modulate.a
 	_dedo.queue_redraw()
 	if k >= 1.0:
 		cerrar(true)
@@ -928,6 +983,8 @@ func _ruido(f: float, toque: bool) -> void:
 
 ## Una pista del gesto: un dedo que lo hace, tenue, hasta que se ha aprendido.
 func _dibuja() -> void:
+	if atr > 0.25:
+		return
 	var r := _dedo.size
 	var c := r * 0.5 + Vector2(0, r.y * 0.16)
 	var veces := int(_usos.get(String(_g.get("id", _g.get("tipo", ""))), 0))

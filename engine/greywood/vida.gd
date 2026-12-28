@@ -122,6 +122,23 @@ func _crear_ratas() -> void:
 			ap.pause()
 		_ratas.append({"nodo": base, "anim": ap, "activa": false, "t": 0.0, "dur": 1.0, "desde": Vector3.ZERO, "hasta": Vector3.ZERO})
 
+## Una rata más, corriendo, para quien la quiera (acoso.gd): mira hacia +Z.
+func rata_suelta() -> Node3D:
+	if _ratas.is_empty():
+		return null
+	var n: Node3D = (_ratas[0]["nodo"] as Node3D).duplicate()
+	n.visible = true
+	var ap := n.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap:
+		var a := ""
+		for x in ap.get_animation_list():
+			if String(x).to_lower().contains("walk"):
+				a = x
+		if a != "":
+			ap.play(a, -1, 3.2)
+			ap.seek(randf(), true)
+	return n
+
 func _caja(mdl: Node3D) -> AABB:
 	var esq: Skeleton3D = null
 	for g in mdl.find_children("*", "Skeleton3D", true, false):

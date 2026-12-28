@@ -226,7 +226,7 @@ static func entra(l: Array, paso := 0.05, antes := 0.0, lejos := 34.0) -> void:
 			q.tween_property(c, "modulate:a", 1.0, 0.26))
 
 # ================================================================================================== dibujos de los botones
-const ICONOS := ["linterna", "agachar", "levantar", "usar", "lanzar", "examinar", "aliento", "curar", "flash", "extra", "poner", "cambiar", "campanilla", "cerilla", "proteger", "foto", "empujar", "quemar"]
+const ICONOS := ["linterna", "agachar", "levantar", "usar", "lanzar", "examinar", "aliento", "curar", "flash", "extra", "poner", "cambiar", "campanilla", "cerilla", "proteger", "foto", "empujar", "quemar", "atras"]
 static func icono(accion: String, texto: String) -> Texture2D:
 	var n := accion
 	if accion == "agachar" and texto == "LEVANTAR":

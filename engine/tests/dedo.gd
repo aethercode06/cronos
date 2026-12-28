@@ -86,6 +86,9 @@ func haz(tope := 90.0) -> float:
 var _s := 0.0
 var _obj := {}
 func _uno(d: float) -> void:
+	if g._lbl.text.contains("QUIETO") or g._lbl.text.contains("MUEVA"):      # (acoso.gd) lo que haría cualquiera: soltar
+		_suelta()
+		return
 	var vs := _vs()
 	var c := vs * 0.5
 	var h := vs.y

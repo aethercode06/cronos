@@ -114,7 +114,10 @@ def diario(c):
     for y in (94, 122, 150): c.l([(60, y), (84, y - 3), (106, y + 5)], 7); c.l([(150, y + 5), (172, y - 3), (196, y)], 7)
 def pausa(c):
     c.r([(98, 66), (96, 190)], 25); c.r([(158, 68), (160, 192)], 25)
-ICO = [linterna, agachar, levantar, usar, lanzar, examinar, aliento, curar, flash, extra, poner, cambiar, campanilla, cerilla, proteger, foto, empujar, quemar, diario, pausa]
+def atras(c):
+    c.o(118, 100, 40, 14); c.l([(46, 214), (58, 168), (96, 150), (140, 150), (180, 168), (192, 214)], 14)
+    c.l([(92, 40), (150, 26), (206, 56), (222, 112)], 13); c.r([(196, 92), (224, 122), (238, 84)], 13)
+ICO = [linterna, agachar, levantar, usar, lanzar, examinar, aliento, curar, flash, extra, poner, cambiar, campanilla, cerilla, proteger, foto, empujar, quemar, diario, pausa, atras]
 def gasta(a, seed):
     h, w = a.shape; b = cv2.GaussianBlur(a, (0, 0), 2.0)
     a = ss(b + (ruido(h, w, 13, 3, seed) - 0.5) * 0.30, 0.42, 0.60)

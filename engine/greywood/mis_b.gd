@@ -271,13 +271,16 @@ func _arregla(fin: Callable) -> void:
 			"al": func(k: float): nu.rotation.y = -k * 18.0; nu.global_position.y = enc.y + 0.028 * (1.0 - k)}],
 		func():
 			juego.aviso("A ver.")
+			var ex := [false]
 			ms.luego(1.4, func():
+				ex[0] = ms.ac.foto_prueba()
 				juego.flash_camara()
 				ms.son("camara", c, 2.0, 30.0)
 				partida.vibrar(60, 0.8))
 			ms.luego(3.2, func():
-				re.abel.usar({"id": "camara", "p": c})
-				fin.call()),
+				ms.luego(10.5 if ex[0] else 0.0, func():
+					re.abel.usar({"id": "camara", "p": c})
+					fin.call())),
 		func():
 			for x in [su, vi, nu]:
 				(x as Node3D).queue_free())
