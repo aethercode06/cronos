@@ -110,7 +110,7 @@ func _envuelve(fin: Callable) -> void:
 			juego.ambiente.callar(4.0)
 		juego.aviso("¡No! Ha sonado. Y dentro han dejado de oírse los pasos.")
 	ms.cadena([
-		{"id": "gotas", "tipo": "quieto", "meta": 2.6, "ojo": ojo - Vector3(0, 0.16, 0), "mira": c - Vector3(0, 0.08, 0), "txt": "Sujeta el badajo. Que no tiemble la mano", "snd": ""},
+		{"id": "envuelve", "tipo": "quieto", "meta": 2.6, "asas": func() -> Array: return [[c - Vector3(0, 0.088, 0), Vector3.ZERO]], "ojo": ojo - Vector3(0, 0.16, 0), "mira": c - Vector3(0, 0.08, 0), "txt": "Sujeta el badajo. Que no tiemble la mano", "snd": ""},
 		{"id": "envuelve", "tipo": "gira", "meta": 9.0, "maxv": 1.05, "pierde": 1.5, "ojo": ojo, "mira": c - Vector3(0, 0.05, 0), "txt": "Lana alrededor. Despacio: si corres, suena", "snd": "gw_cuerda", "cada": 1.0, "vol": -20.0, "brusco": suena,
 			"al": func(k: float): _lana(k)}],
 		func():
@@ -161,12 +161,23 @@ func _iza(fin: Callable) -> void:
 	var g: GwGesto = re.gesto
 	var baja := func(y: float, tuya: float):          # del gancho a la polea y de la polea a las manos
 		ga.global_position = p + b * Vector3(0, y, 0.24)
-		so[0] = ms.cable([ga.global_position + Vector3(0, 0.13, 0), polea + b * Vector3(0, 0.0, -0.03), polea + b * Vector3(0, 0.045, 0.0), polea + b * Vector3(0, 0.03, 0.05), polea + b * Vector3(0, -0.2, 0.2), polea + b * Vector3(0.0, -0.62 - tuya, 0.24)], 0.0075, "cuerda", so[0])
+		var pu := [ga.global_position + Vector3(0, 0.13, 0), polea + b * Vector3(0, 0.0, -0.03), polea + b * Vector3(0, 0.045, 0.0), polea + b * Vector3(0, 0.03, 0.05)]
+		if juego.evan and juego.evan.mano.gesticula and String(g._g.get("id", "")) == "iza" and g._t > 0.4:      # la cuerda pasa por los dos puños
+			var m1: Vector3 = juego.evan.mano.puno("Right")
+			var m2: Vector3 = juego.evan.mano.puno("Left")
+			if m2.y > m1.y:
+				var x := m1
+				m1 = m2
+				m2 = x
+			pu.append_array([m1 + (polea - m1).normalized() * 0.05, m1 + (m2 - m1).normalized() * 0.05, m2, m2 + Vector3(0, -0.25, 0), m2 + b * Vector3(0.05, -0.8, -0.05)])
+		else:
+			pu.append_array([polea + b * Vector3(0, -0.2, 0.2), polea + b * Vector3(0.0, -0.62 - tuya, 0.24)])
+		so[0] = ms.cable(pu, 0.0075, "cuerda", so[0])
 	baja.call(1.35, 0.0)
 	var ojo := p + b * Vector3(0.1, 1.62, 1.1)
 	var tiron := {"t": 0.0, "n": 0, "k": 0.0}
 	ms.cadena([
-		{"id": "pesca", "tipo": "tira", "dir": Vector2.DOWN, "meta": 1.7, "maxv": 0.6, "pierde": 0.6, "ojo": p + b * Vector3(0, 1.85, 0.85), "mira": p + b * Vector3(0, 1.1, 0.25), "txt": "Baja el gancho a tientas. Despacio", "snd": "gw_cuerda", "cada": 0.4, "vol": -14.0,
+		{"id": "cuerda", "tipo": "tira", "dir": Vector2.DOWN, "meta": 1.7, "asas": func() -> Array: return [[polea + b * Vector3(0, -0.33 - clampf(g._ma.y, -0.1, 0.1), 0.212), b * Vector3(0, 1, -0.095)]], "maxv": 0.6, "pierde": 0.6, "ojo": p + b * Vector3(0, 1.85, 0.85), "mira": p + b * Vector3(0, 1.1, 0.25), "txt": "Baja el gancho a tientas. Despacio", "snd": "gw_cuerda", "cada": 0.4, "vol": -14.0,
 			"al": func(k: float): baja.call(1.35 - k * 1.7, 0.0),
 			"brusco": func(): ms.son("impacto_metal", c - Vector3(0, 1.5, 0), -4.0, 20.0, 0.8); juego.damian.oir(c, 9.0),
 			"fin": func():
@@ -252,7 +263,7 @@ func _arregla(fin: Callable) -> void:
 	var nu := ms.pon("bombilla_flash", c + h * 0.16 + Vector3(-0.14, -ab.size.y * 0.4, 0), 0.0)
 	var enc := vi.global_position
 	ms.cadena([
-		{"id": "lente", "tipo": "frota", "meta": 8.0, "ojo": ojo, "mira": arr, "txt": "Límpiala en círculos, sin rayarla", "maxv": 2.2, "snd": "cortina", "cada": 1.2, "vol": -22.0, "tono": 1.8, "al": func(k: float): m.albedo_color.a = 1.0 - k},
+		{"id": "lente", "cara": Vector3.UP, "tipo": "frota", "meta": 8.0, "ojo": ojo, "mira": arr, "txt": "Límpiala en círculos, sin rayarla", "maxv": 2.2, "snd": "cortina", "cada": 1.2, "vol": -22.0, "tono": 1.8, "al": func(k: float): m.albedo_color.a = 1.0 - k},
 		{"id": "bombilla", "tipo": "gira", "sentido": -1.0, "meta": 3.0, "ojo": ojo, "mira": enc + Vector3(0, 0.04, 0), "txt": "Desenrosca la bombilla rota", "snd": "gw_clic", "cada": 0.4, "vol": -14.0, "tono": 1.5,
 			"al": func(k: float): vi.rotation.y = k * 18.0; vi.global_position.y = enc.y + k * 0.03, "fin": func(): vi.visible = false},
 		{"id": "bombilla", "tipo": "arrastra", "meta": 1.0, "radio": 0.02, "ojo": ojo, "mira": c, "txt": "Pon la nueva", "piezas": [{"n": nu, "a": enc + Vector3(0, 0.028, 0)}]},
@@ -372,8 +383,13 @@ func _ata_ventana(fin: Callable) -> void:
 	var ojo := c + n * 0.95 + Vector3(0, 0.1, 0) + (_ve["u"] as Vector3) * 0.15
 	_ve["ata"] = true
 	var ra := {"v": 0.0}
+	var g2: GwGesto = re.gesto
 	ms.cadena([
-		{"id": "piedras", "tipo": "tira", "dir": Vector2.UP, "meta": 3.2, "ojo": ojo, "mira": c, "txt": "Ciérrala contra el viento. Aguanta las rachas", "snd": "gw_viento_ventana", "cada": 1.0, "vol": -6.0,
+		{"id": "empuja", "tipo": "tira", "dir": Vector2.UP, "meta": 3.2, "asas": func() -> Array:
+				var pv: Node3D = _ve["piv"]
+				var w := float(_ve["w"])
+				var nn := pv.global_basis.z.normalized()
+				return [[pv.to_global(Vector3(w * 0.8, -0.05, 0.02)), nn], [pv.to_global(Vector3(w * 0.45, -0.08, 0.02)), nn]] if (pv.global_basis.x).dot(g2._cam.global_basis.x) > 0.0 else [[pv.to_global(Vector3(w * 0.45, -0.05, 0.02)), nn], [pv.to_global(Vector3(w * 0.8, -0.08, 0.02)), nn]], "ojo": ojo, "mira": c, "txt": "Ciérrala contra el viento. Aguanta las rachas", "snd": "gw_viento_ventana", "cada": 1.0, "vol": -6.0,
 			"resiste": func(k: float) -> float:
 				ra["v"] = maxf(0.0, sin(_t * 1.3) + sin(_t * 2.9) * 0.6 - 0.3)
 				if float(ra["v"]) > 0.9 and int(_t * 3.0) != int((_t - get_process_delta_time()) * 3.0):
@@ -435,11 +451,15 @@ func _fuerza(fin: Callable) -> void:
 	cu.scale = Vector3.ONE * 0.6
 	var ba := ms.pon("barra_gato", lejos + d * 0.3 + Vector3(0.2, 0.0, 0), atan2(d.x, d.z) + PI / 2)
 	ba.visible = false
+	var pi := ms.pon("mazo_piedra", lejos + d * 0.4, 0.0)
 	var bt := Basis(Vector3.UP, atan2(d.x, d.z) + PI / 2)
 	var abre := func(k: float): n.transform.basis = Basis(eje, float(pz["abre"]) * k) * base
 	var tir := func(i: int) -> Dictionary:
 		return {"id": "capo", "tipo": "tira", "dir": Vector2.DOWN, "meta": [1.4, 1.9, 2.4][i], "vuelve": 1.2, "ojo": ojo, "mira": lejos, "txt": ["Haz palanca", "Otra vez. Cruje", "¡Con todo!"][i], "snd": "gw_crujido_casa", "cada": 0.4, "vol": 0.0, "tono": 1.4, "oye": 14.0,
 			"resiste": func(k: float) -> float: return 0.12 + k * 0.2,
+			"asas": func() -> Array:
+				var l := [[ba.to_global(Vector3(-0.27, 0.012, 0)), ba.global_basis.x], [ba.to_global(Vector3(-0.12, 0.012, 0)), ba.global_basis.x]]
+				return l if ((l[0][0] as Vector3) - (l[1][0] as Vector3)).dot(re.gesto._cam.global_basis.x) > 0.0 else [l[1], l[0]],
 			"al": func(k: float):
 				ba.global_transform = Transform3D(bt * Basis(Vector3.BACK, 0.45 - k * 0.6), lejos + d * 0.22 + Vector3(0, 0.12 - k * 0.1, 0.1))
 				abre.call((i + k) * 0.018),
@@ -448,7 +468,12 @@ func _fuerza(fin: Callable) -> void:
 				partida.vibrar(140, 1.0)
 				juego.damian.oir(lejos, 22.0)}
 	ms.cadena([
-		{"id": "trepar", "tipo": "golpes", "meta": 7.0, "ojo": ojo, "mira": lejos, "txt": "Mete la cuña a golpes", "snd": "golpe_madera", "oye": 12.0, "al": func(k: float): cu.global_position = lejos + d * (0.16 - k * 0.09) - Vector3(0, 0.05 - k * 0.02, 0), "fin": func(): ba.visible = true},
+		{"id": "machaca", "tipo": "golpes", "meta": 7.0, "asas": func() -> Array: return [[pi.global_position + Vector3(0, 0.085, 0), Vector3.ZERO]], "ojo": ojo, "mira": lejos, "txt": "Mete la cuña a golpes", "snd": "golpe_madera", "oye": 12.0, "al": func(k: float):
+				cu.global_position = lejos + d * (0.16 - k * 0.09) - Vector3(0, 0.05 - k * 0.02, 0)
+				pi.global_position = cu.global_position + d * (0.19 + (1.0 - re.gesto._pulso) * 0.12) + Vector3(0, -0.03 + (1.0 - re.gesto._pulso) * 0.1, 0),
+			"fin": func():
+				ba.visible = true
+				pi.visible = false},
 		tir.bind(0), tir.bind(1), tir.bind(2)],
 		func():
 			fin.call()
@@ -457,6 +482,7 @@ func _fuerza(fin: Callable) -> void:
 		func():
 			cu.queue_free()
 			ba.queue_free()
+			pi.queue_free()
 			if not ms.paso_hecho("capo", 3):
 				abre.call(0.0))
 
@@ -489,14 +515,16 @@ func _limpia_bujia(fin: Callable) -> void:
 	var alto := b + bz * Vector3(0.05, 0.16, 0.24)
 	ms.cadena([
 		{"id": "bujia", "tipo": "gira", "sentido": -1.0, "meta": 5.0, "ojo": ojo, "mira": b, "txt": "Afloja la bujía con la llave", "snd": "gw_clic", "cada": 0.3, "vol": -8.0, "tono": 0.7, "al": func(k: float): pon_ll.call(-k, k * 0.03),
+			"asas": func() -> Array: return [[ll.to_global(Vector3(0, 0.1, 0)), Vector3.ZERO]], "gira_en": func() -> Vector3: return bas.y.normalized(),
 			"fin": func():
 				ll.visible = false
 				ce.visible = true},
 		{"id": "cepilla", "tipo": "frota", "meta": 12.0, "minv": 0.15, "ojo": alto + bz * Vector3(0.0, 0.12, 0.3), "mira": alto, "txt": "Cepilla el carbón hasta que brille", "snd": "gw_rascar", "cada": 0.35, "vol": -4.0, "tono": 1.6, "oye": 8.0,
+			"asas": func() -> Array: return [[ce.to_global(Vector3(0.05, 0.03, 0)), ce.global_basis.x], [_bj.to_global(Vector3(0, 0.04, 0)), Vector3.ZERO]],
 			"al": func(k: float):
 				_bj.global_transform = Transform3D(bz * Basis(Vector3.BACK, PI / 2) * Basis(Vector3.UP, k * 7.0), alto - bz * Vector3(0.03, 0.0, 0))
-				ce.global_transform = Transform3D(bz * Basis(Vector3.UP, 0.2), alto + bz * Vector3(-0.03 + re.gesto._ma.x, 0.006, 0.0))},
-		{"id": "bujia", "tipo": "gira", "meta": 5.0, "maxv": 1.25, "pierde": 1.0, "ojo": ojo, "mira": b, "txt": "Enróscala con cuidado: si se cruza, a empezar", "snd": "gw_clic", "cada": 0.3, "vol": -8.0, "tono": 0.8,
+				ce.global_transform = Transform3D(bz * Basis(Vector3.UP, 0.2), alto + bz * Vector3(0.03 + re.gesto._ma.x, 0.006, 0.0))},
+		{"id": "bujia", "tipo": "gira", "meta": 5.0, "maxv": 1.25, "pierde": 1.0, "ojo": ojo, "mira": b, "asas": func() -> Array: return [[ll.to_global(Vector3(0, 0.1, 0)), Vector3.ZERO]], "gira_en": func() -> Vector3: return bas.y.normalized(), "txt": "Enróscala con cuidado: si se cruza, a empezar", "snd": "gw_clic", "cada": 0.3, "vol": -8.0, "tono": 0.8,
 			"al": func(k: float):
 				ce.visible = false
 				ll.visible = true
@@ -623,9 +651,9 @@ func _cierra_valvula(fin: Callable, i: int) -> void:
 	var vu := [0.0]
 	var pl: AetherPlayerFP = juego.player
 	re.gesto.abrir({"id": "valvula", "tipo": "aguja", "meta": [3.5, 4.5, 5.5][mini(i, 2)] * [0.8, 1.0, 1.15, 1.3][partida.dif], "val": 0.93, "sube": 0.085 + i * 0.025, "da": 0.2, "zona": Vector2(0.46, 0.66), "ojo": p + b * Vector3(0.0, 0.26, 0.85), "mira": p + b * Vector3(0, 0.15, 0.1), "txt": "Cierra hasta el verde y mantén la aguja ahí",
-		"manos_en": func() -> Array:
-			var a: float = vu[0]
-			return [p + b * (Vector3(cos(a), -sin(a), 0) * 0.112 + Vector3(0, 0, 0.2))],
+		"asas": func() -> Array:
+			var a: float = fmod(vu[0], 1.7) - 0.85
+			return [[va.global_position + b * (Vector3(cos(a), -sin(a), 0) * 0.115), b * Vector3(-sin(a), -cos(a), 0)]],
 		"aguja": func(v: float):
 			if g.apoya and g._pide.length() > 0.0005:
 				vu[0] = float(vu[0]) + get_process_delta_time() * 2.6
@@ -756,7 +784,7 @@ func _baja_palanca(fin: Callable) -> void:
 	var b: Basis = _cb["b"]
 	var pal: Node3D = _cb["pal"]
 	re.gesto.abrir({"id": "valvula", "tipo": "tira", "dir": Vector2.DOWN, "meta": 1.1, "vuelve": 1.4, "resiste": func(k: float) -> float: return 0.2 + k * 0.35, "ojo": p + b * Vector3(-0.15, 0.2, 0.7), "mira": p + b * Vector3(0, 0, 0.1), "txt": "Está dura. Bájala de golpe", "snd": "gw_crujido_casa", "cada": 0.3, "tono": 1.6,
-		"manos_en": func() -> Array: return [pal.to_global(Vector3(0, 0, 0.165))],
+		"asas": func() -> Array: return [[pal.to_global(Vector3(0, 0, 0.155)), pal.global_basis.x]],
 		"al": func(k: float): pal.rotation.x = -0.6 + 1.2 * k,
 		"fin": func():
 			ms.son("gw_clac", p, 6.0, 30.0, 0.5)
@@ -798,7 +826,7 @@ func _enciende(fin: Callable) -> void:
 	for i in 3:
 		var n := ms.pon("leno" if i < 2 else "greywood/hogar/periodicos", h + Vector3(0.62, 0.0, -0.42 + i * 0.42), PI / 2 + i * 0.2)
 		le.append(n)
-		pi.append({"n": n, "a": h + [Vector3(0.02, 0.0, -0.06), Vector3(0.0, 0.08, 0.05), Vector3(0.12, 0.02, 0.0)][i], "peso": 8.0})
+		pi.append({"n": n, "a": h + [Vector3(0.02, 0.0, -0.06), Vector3(0.0, 0.08, 0.05), Vector3(0.12, 0.02, 0.0)][i], "peso": 8.0, "toca": Vector3(0, 0.09 if i < 2 else 0.05, 0)})
 	var lu := OmniLight3D.new()
 	lu.light_color = Color(1.0, 0.5, 0.18)
 	lu.omni_range = 3.0
@@ -807,7 +835,7 @@ func _enciende(fin: Callable) -> void:
 	lu.global_position = c + Vector3(0.1, 0.1, 0)
 	var m0 := ma.global_position
 	ms.cadena([
-		{"id": "arranque", "tipo": "tira", "dir": Vector2.DOWN, "meta": 1.5, "vuelve": 0.8, "resiste": func(_k: float) -> float: return 0.22, "ojo": h + Vector3(0.95, 1.05, 0.1), "mira": m0, "txt": "Abre el tiro. Está agarrotado", "snd": "gw_crujido_casa", "cada": 0.4, "tono": 1.5, "oye": 9.0,
+		{"id": "tirador", "tipo": "tira", "dir": Vector2.DOWN, "meta": 1.5, "asas": func() -> Array: return [[ma.to_global(Vector3(0, -0.073, 0.012)), ma.global_basis.x]], "vuelve": 0.8, "resiste": func(_k: float) -> float: return 0.22, "ojo": h + Vector3(0.95, 1.05, 0.1), "mira": m0, "txt": "Abre el tiro. Está agarrotado", "snd": "gw_crujido_casa", "cada": 0.4, "tono": 1.5, "oye": 9.0,
 			"al": func(k: float): ma.global_position = m0 - Vector3(0, 0.07 * k, 0),
 			"fin": func():
 				ms.son("impacto_tela", h, 4.0, 16.0, 0.7)
@@ -815,7 +843,7 @@ func _enciende(fin: Callable) -> void:
 				if juego.evan:
 					juego.evan.asustar(0.9)
 				juego.aviso("Ha caído algo por el tiro. Un pájaro. Una docena de pájaros. Llevan ahí años.")},
-		{"id": "mapa", "tipo": "arrastra", "meta": 3.0, "radio": 0.08, "ojo": ojo, "mira": h + Vector3(0.3, 0, 0), "txt": "Coloca la leña, y el papel delante", "piezas": pi, "puesta": func(_i: int): ms.son("impacto_madera", h, -4.0, 10.0, 0.9)},
+		{"id": "mapa", "tipo": "arrastra", "meta": 3.0, "radio": 0.08, "ojo": ojo, "mira": h + Vector3(0.3, 0, 0), "cara": Vector3.UP, "txt": "Coloca la leña, y el papel delante", "piezas": pi, "puesta": func(_i: int): ms.son("impacto_madera", h, -4.0, 10.0, 0.9)},
 		{"id": "hog1", "tipo": "tira", "dir": Vector2.RIGHT, "meta": 0.5, "tope": 5.0, "vuelve": 2.0, "ojo": ojo - Vector3(0.2, 0.15, 0), "mira": c + Vector3(0.1, 0, 0), "txt": "La cerilla", "snd": "cerilla", "cada": 0.25, "al": func(k: float): lu.light_energy = k * 0.5},
 		{"id": "sopla", "tipo": "quieto", "meta": 6.0, "ojo": ojo - Vector3(0.35, 0.3, 0), "mira": c, "txt": "Sopla despacio. Que no se ahogue", "snd": "aliento", "al": func(k: float): lu.light_energy = 0.4 + k * 2.4 + sin(_t * 17.0) * 0.2 * k}],
 		func():
@@ -999,7 +1027,7 @@ func _achica(fin: Callable) -> void:
 		"pos": func(v: float):
 			x[0] = lerpf(x[0], v, 0.25)
 			pa.rotation.x = float(x[0]) * 0.42,
-		"manos_en": func() -> Array: return [pa.to_global(Vector3(0.09, 0.0, 0.58)), pa.to_global(Vector3(-0.09, 0.0, 0.58))],
+		"asas": func() -> Array: return [[pa.to_global(Vector3(0.085, 0.0, 0.58)), pa.global_basis.x], [pa.to_global(Vector3(-0.085, 0.0, 0.58)), pa.global_basis.x]],
 		"al": func(k: float):
 			ag.global_position.y = y0 - 0.36 * k
 			if int(k * 34.0) % 6 == 3 and re.gesto._pulso > 0.95:
@@ -1156,9 +1184,14 @@ func _haz_antorcha(fin: Callable) -> void:
 	an.global_basis = Basis(Vector3.UP, atan2(h.x, h.z)) * Basis(Vector3.BACK, 1.1)
 	var ojo := c + h * 0.6 + Vector3(0, 0.45, 0)
 	var y0 := an.global_position
+	var m1 := GwMisiones.medio(an, 0.45)
+	var m2 := GwMisiones.medio(an, 0.17)
 	ms.cadena([
-		{"id": "envuelve", "tipo": "gira", "meta": 7.0, "ojo": ojo, "mira": c + Vector3(0, 0.1, 0), "txt": "Enrolla el trapo, bien prieto", "snd": "cortina", "cada": 1.0, "vol": -16.0},
-		{"id": "gotas", "tipo": "vaiven", "dir": Vector2.DOWN, "meta": 8.0, "ojo": ojo, "mira": c, "txt": "Mójala en la brea, varias veces", "snd": "paso_agua", "vol": -10.0, "tono": 0.6,
+		{"id": "enrolla", "tipo": "gira", "meta": 7.0, "ojo": ojo, "mira": c + Vector3(0, 0.1, 0), "txt": "Enrolla el trapo, bien prieto", "snd": "cortina", "cada": 1.0, "vol": -16.0,
+			"asas": func() -> Array:
+				var a: float = re.gesto._hecho * TAU
+				return [[an.to_global(m1 + Vector3(cos(a) * 0.045, 0, sin(a) * 0.045)), Vector3.ZERO], [an.to_global(m2), Vector3.ZERO]]},
+		{"id": "gotas", "tipo": "vaiven", "dir": Vector2.DOWN, "meta": 8.0, "ojo": ojo, "mira": c, "txt": "Mójala en la brea, varias veces", "snd": "paso_agua", "vol": -10.0, "tono": 0.6, "asas": func() -> Array: return [[an.to_global(m2), an.global_basis.y]],
 			"pos": func(v: float): an.global_position = y0 - Vector3(0, 0.1 * (v + 1.0), 0)}],
 		func():
 			_brea = 3
@@ -1280,7 +1313,7 @@ func _limpia_piedra(fin: Callable, i: int) -> void:
 	var mm: StandardMaterial3D = (q["mu"] as MeshInstance3D).material_override
 	(q["txt"] as Node3D).visible = true
 	var b: Basis = q["b"]
-	re.gesto.abrir({"id": "barre", "tipo": "frota", "meta": 16.0, "ojo": c + b * Vector3(0, 0.1, 0.95), "mira": c, "txt": "Cepilla la piedra hasta que se lea", "snd": "gw_rascar", "cada": 0.4, "vol": -6.0, "tono": 0.75, "oye": 6.0,
+	re.gesto.abrir({"id": "barre", "tipo": "frota", "meta": 16.0, "ojo": c + b * Vector3(0, 0.1, 0.95), "mira": c, "txt": "Cepilla la piedra hasta que se lea", "snd": "gw_rascar", "cada": 0.4, "vol": -6.0, "tono": 0.75, "oye": 6.0, "asas": func() -> Array: return [[ce.to_global(Vector3(0.02, 0.038, 0)), b.z]],
 		"al": func(k: float):
 			mm.albedo_color.a = 1.0 - k
 			tm.albedo_color.a = smoothstep(0.1, 1.0, k)
@@ -1334,8 +1367,8 @@ func _corta_cuerda(fin: Callable, i: int) -> void:
 	var lado := ms.ante(p, 1.0, 0.0) - p
 	var es := ms.pon("esquirla", p, 0.0)
 	var b := Basis(Vector3.UP, atan2(lado.x, lado.z))
-	re.gesto.abrir({"id": "cuerdas", "tipo": "frota", "meta": [10.0, 12.0, 9.0][i], "ojo": p + lado * 0.45 + Vector3(0, 0.42, 0), "mira": p, "txt": "Corta la cuerda. Sin hacerle daño", "maxv": 2.6, "snd": "segueta", "cada": 0.5, "vol": -14.0, "tono": 1.4,
-		"al": func(_k: float): es.global_transform = Transform3D(b * Basis(Vector3.RIGHT, 0.25), p + b * Vector3(-0.04 + re.gesto._ma.x, 0.02, 0.0)),
+	re.gesto.abrir({"id": "cuerdas", "tipo": "frota", "meta": [10.0, 12.0, 9.0][i], "ojo": p + lado * 0.45 + Vector3(0, 0.42, 0), "mira": p, "asas": func() -> Array: return [[es.to_global(Vector3(-0.03, 0.008, 0)), es.global_basis.x]], "txt": "Corta la cuerda. Sin hacerle daño", "maxv": 2.6, "snd": "segueta", "cada": 0.5, "vol": -14.0, "tono": 1.4,
+		"al": func(_k: float): es.global_transform = Transform3D(b * Basis(Vector3.BACK, -0.62) * Basis(Vector3.RIGHT, 0.2), p + b * (Basis(Vector3.BACK, -0.62) * Vector3(-0.1 + re.gesto._ma.x, 0.006, 0.0))),
 		"fin": func():
 			es.queue_free()
 			ms.son("gw_cuerda", p, 0.0, 10.0, 0.7)
@@ -1370,7 +1403,9 @@ func _palanca(fin: Callable) -> void:
 	var g: GwGesto = re.gesto
 	var tir := func(i: int) -> Dictionary:
 		return {"id": "capo", "tipo": "tira", "dir": Vector2.DOWN, "meta": 2.0 + i * 0.6, "vuelve": 1.1, "resiste": func(k: float) -> float: return 0.14 + k * 0.22, "ojo": Vector3(-0.35, c.y + 0.35, c.z + 1.25), "mira": c, "txt": ["Mete la barra y cuélgate de ella", "Se mueve. ¡Otra!", "¡La última!"][i], "snd": "gw_piedra", "cada": 0.7, "vol": 2.0, "tono": 0.7,
-			"manos_en": func() -> Array: return [ba.to_global(Vector3(-0.42, 0.02, 0)), ba.to_global(Vector3(-0.22, 0.02, 0))],
+			"asas": func() -> Array:
+				var l := [[ba.to_global(Vector3(-0.42, 0.014, 0)), ba.global_basis.x], [ba.to_global(Vector3(-0.24, 0.014, 0)), ba.global_basis.x]]
+				return l if ((l[0][0] as Vector3) - (l[1][0] as Vector3)).dot(re.gesto._cam.global_basis.x) > 0.0 else [l[1], l[0]],
 			"al": func(k: float):
 				ba.global_transform = Transform3D(Basis(Vector3.UP, PI / 2 + 0.12) * Basis(Vector3.BACK, 0.45 - 0.75 * k), c + Vector3(0.05, 0.1 - 0.18 * k, 0.52))
 				r.global_position = r0 + Vector3(sin(k * 30.0) * 0.004, (i + k) * 0.02, (i + k) * 0.075),

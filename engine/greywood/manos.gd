@@ -70,13 +70,16 @@ var gesticula := false               # los brazos van en la cámara del gesto
 var _ge := {}
 
 ## La vista de un gesto (GwGesto, GwCorte) es otra cámara: los brazos se van con ella, con la derecha en esa postura. `lleva`: lo que tiene en la mano.
+var seguido := false
+var _ulp := {}                       # dónde estaba cada mano al acabar el gesto anterior
 func al_gesto(cam: Camera3D, postura: String, lleva := "", dos := false) -> void:
 	if ev == null or not ev.datos.animaciones.has(postura):
 		return
 	suelta()
 	_acerca = {}
 	gesticula = true
-	_ge = {"p": postura, "t": 0.0, "lleva": lleva, "dos": dos}
+	_ge = {"p": postura, "t": 1.0 if seguido else 0.0, "lleva": lleva, "dos": dos, "de": _ulp.duplicate() if seguido else {}, "s": 0.0}
+	seguido = false
 	_muda(cam)
 	ev.sosten["Right"] = postura
 	if dos:
@@ -89,13 +92,25 @@ func _muda(cam: Camera3D) -> void:
 
 ## Cada fotograma del gesto: el punto del mundo donde está la mano.
 ## seg ≥ 0: la postura no corre sola, va a ese segundo (los mangos de la cizalla, según lo cerrados que estén).
-func gesto_en(p: Vector3, delta: float, izq := Vector3.INF, seg := -1.0) -> void:
+func gesto_en(p: Vector3, delta: float, izq := Vector3.INF, seg := -1.0, eje := Vector3.ZERO, eje_i := Vector3.ZERO) -> void:
 	if not gesticula:
 		return
 	_ge["t"] = float(_ge["t"]) + delta
-	ev.a_punto("Right", p, smoothstep(0.12, 0.55, float(_ge["t"])))
+	_ge["s"] = float(_ge["s"]) + delta
+	var ks := smoothstep(0.0, 0.4, float(_ge["s"]))
+	if ks < 1.0 and _ge["de"].has("Right") and p != Vector3.INF:
+		p = (_ge["de"]["Right"] as Vector3).lerp(p, ks)
+	if ks < 1.0 and _ge["de"].has("Left") and izq != Vector3.INF:
+		izq = (_ge["de"]["Left"] as Vector3).lerp(izq, ks)
+	_ulp = {}
+	if p != Vector3.INF:
+		_ulp["Right"] = p
 	if izq != Vector3.INF:
-		ev.a_punto("Left", izq, smoothstep(0.12, 0.55, float(_ge["t"])))
+		_ulp["Left"] = izq
+	if p != Vector3.INF:
+		ev.a_punto("Right", p, smoothstep(0.12, 0.55, float(_ge["t"])), eje)
+	if izq != Vector3.INF:
+		ev.a_punto("Left", izq, smoothstep(0.12, 0.55, float(_ge["t"])), eje_i)
 	if _ge["lleva"] != "" and ev._que.get("Right", "") != _ge["lleva"] and float(_ge["t"]) > 0.05:
 		ev._lleva("Right", _ge["lleva"])
 		if _ge["dos"]:
@@ -105,6 +120,14 @@ func gesto_en(p: Vector3, delta: float, izq := Vector3.INF, seg := -1.0) -> void
 			if a.current_animation == String(_ge["p"]):
 				a.speed_scale = 0.0
 				a.seek(minf(seg, a.current_animation_length - 0.03), true)
+
+## Dónde tiene cogida la cosa cada mano (el centro del puño), en el mundo.
+func puno(l: String) -> Vector3:
+	return (ev._hueco[l] as Node3D).global_position
+
+## La muñeca gira con lo que enrosca: el eje, en el mundo.
+func tuerce(l: String, eje: Vector3, a: float) -> void:
+	ev.ajuste.tuerce[l] = [(ev.esqueleto.global_basis.inverse() * eje).normalized(), a]
 
 func fin_gesto() -> void:
 	if not gesticula:
@@ -118,6 +141,9 @@ func fin_gesto() -> void:
 		ev.postura = "suelta"
 	_ge = {}
 	ev.ajuste.fija.clear()
+	ev.ajuste.modo.clear()
+	ev.ajuste.tuerce.clear()
+	ev.ajuste.eje.clear()
 	ev.sosten.erase("Right")
 	ev._lleva("Right", "")
 	_muda(juego.player.camera)

@@ -436,6 +436,19 @@ func _eslabon(l: Array, i: int, fin: Callable, limpia: Callable) -> void:
 			limpia.call()
 	re.gesto.abrir(g)
 
+## El centro de una pieza alargada a esa altura (en sus ejes): por dónde se agarra un palo que no es recto.
+static func medio(n: Node3D, y: float) -> Vector3:
+	var s := Vector3.ZERO
+	var c := 0.0
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var t := n.global_transform.affine_inverse() * mi.global_transform
+		for v in mi.mesh.get_faces():
+			var p := t * v
+			var w := exp(-absf(p.y - y) * 40.0)
+			s += p * w
+			c += w
+	return Vector3(s.x / c, y, s.z / c) if c > 0.0 else Vector3(0, y, 0)
+
 func suelo_y(sala: String) -> float:
 	for s in juego.datos["suelos"]:
 		if String(s["n"]) == sala:

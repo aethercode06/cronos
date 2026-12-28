@@ -886,7 +886,7 @@ func mision(id: String, aparte := false) -> void:
 			ms.cumple(id, i)
 			continue
 		var o: Dictionary = pa.buscar(pl.camera)
-		if q["k"] != "hace" or dir != "":
+		if (q["k"] != "hace" or dir != "") and OS.get_environment("MI_GESTOS") == "":
 			await foto("%s_%d_%s" % [id, i, q["k"]])
 		pa.usar(o)
 		await get_tree().process_frame
@@ -897,10 +897,24 @@ func mision(id: String, aparte := false) -> void:
 				n += 1
 				if re.gesto.abierto:
 					var ti := String(re.gesto._g["tipo"])
-					if dir != "":
+					if dir != "" or OS.get_environment("MI_MIDE") != "":
 						for z in 75:
 							await get_tree().process_frame
 						await foto("%s_%d_%d_%s" % [id, i, n, ti])
+						await _mide("%s_%d_%d_%s" % [id, i, n, ti])
+						if OS.get_environment("MI_MIDE") != "":       # y a media faena
+							for z in 70:
+								if re.gesto.abierto and dedo.t < 900.0:
+									dedo.t = maxf(dedo.t, 0.7) + 1.0 / 60.0
+									dedo._uno(1.0 / 60.0)
+								await get_tree().process_frame
+							if re.gesto.abierto:
+								await foto("%s_%d_%d_%s_b" % [id, i, n, ti])
+								await _mide("%s_%d_%d_%s_b" % [id, i, n, ti])
+							dedo._suelta()
+							if not re.gesto.abierto:
+								await get_tree().process_frame
+								continue
 					var g0: Dictionary = re.gesto._g
 					var s := await _haz_uno()
 					if _interrumpe():
@@ -982,3 +996,79 @@ func acerca(ms: GwMisiones, id: String, i: int) -> bool:
 	print("RE   %d sitios; aquí sale: %s" % [l.size(), pa.buscar(pl.camera).get("txt", "nada")])
 	return false
 
+## ¿Toca de verdad lo que hace? De cada mano: a cuántos milímetros están las yemas de lo más cercano, cuánto se mete algún dedo y si la
+## manga tapa la mano (ángulo entre el antebrazo y la mirada).
+func _mide(n: String) -> void:
+	var ev: GwEvanBrazos = gw.evan.mano.ev
+	var sk := ev.esqueleto
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var po := {}                          # (los huesos solo están en su sitio al acabar los modificadores)
+	var lee := func():
+		for i in sk.get_bone_count():
+			po[sk.get_bone_name(i)] = (sk.global_transform * sk.get_bone_global_pose(i)).origin
+	sk.skeleton_updated.connect(lee, CONNECT_ONE_SHOT)
+	for i in 3:
+		await get_tree().process_frame
+	if po.is_empty() or not re.gesto.abierto:
+		return
+	for l in ["Right", "Left"]:
+		if not ev.ajuste.fija.has(l) or l == "Left" and ev._que.get("Left", "") == "linterna":
+			continue
+		var hu := func(b: String) -> Vector3:
+			return po.get("mixamorig_%s%s" % [l, b], Vector3.INF)
+		var c: Vector3 = (ev._hueco[l] as Node3D).global_position
+		var tri := PackedVector3Array()
+		var caja := AABB(c - Vector3.ONE * 0.2, Vector3.ONE * 0.4)
+		for mi: MeshInstance3D in gw.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh == null or not mi.is_visible_in_tree() or ev.is_ancestor_of(mi) or not (mi.global_transform * mi.mesh.get_aabb()).intersects(caja):
+				continue
+			var f := mi.mesh.get_faces()
+			if f.size() > 240000:
+				continue
+			var t := mi.global_transform
+			for k in range(0, f.size(), 3):
+				var a := t * f[k]
+				var b := t * f[k + 1]
+				var d := t * f[k + 2]
+				if AABB(a, Vector3.ZERO).expand(b).expand(d).intersects(caja):
+					tri.append_array([a, b, d])
+		var r := []
+		var hondo := 0.0
+		var quien := ""
+		for de in ["Thumb", "Index", "Middle", "Ring", "Pinky"]:
+			for j in [2, 3, 4]:
+				var p: Vector3 = hu.call("Hand%s%d" % [de, mini(j, 3)])
+				if p == Vector3.INF:
+					continue
+				if j == 4:                # la yema: un poco más allá del último nudillo
+					p += (p - (hu.call("Hand%s2" % de) as Vector3)).normalized() * 0.018
+				var m := INF
+				var q := Vector3.ZERO
+				var no := Vector3.UP
+				for k in range(0, tri.size(), 3):
+					var z := Geometry3D.get_closest_point_to_segment(p, tri[k], tri[k + 1])
+					var pl_ := Plane(tri[k], tri[k + 1], tri[k + 2])
+					var pr := pl_.project(p)
+					if Geometry3D.segment_intersects_triangle(pr + pl_.normal * 0.01, pr - pl_.normal * 0.01, tri[k], tri[k + 1], tri[k + 2]) != null:
+						z = pr
+					else:
+						for e in [[1, 2], [2, 0]]:
+							var y := Geometry3D.get_closest_point_to_segment(p, tri[k + e[0]], tri[k + e[1]])
+							if y.distance_squared_to(p) < z.distance_squared_to(p):
+								z = y
+					var d2 := z.distance_squared_to(p)
+					if d2 < m:
+						m = d2
+						q = z
+						no = pl_.normal
+				m = minf(999.0, sqrt(m) * 1000.0)
+				if (p - q).dot(no) < 0.0 and m > hondo and m < 60.0:
+					hondo = m
+					quien = de
+				if j == 4:
+					r.append(roundi(m))
+		var co: Vector3 = hu.call("ForeArm")
+		var mu: Vector3 = hu.call("Hand")
+		var an := rad_to_deg((co - mu).angle_to(cam.global_position - mu))
+		var pan := cam.unproject_position(mu) / get_viewport().get_visible_rect().size
+		print("MIDE %-34s %-5s yemas %s mm · dentro %d %s · manga %d° · en pantalla (%.2f, %.2f)" % [n, l, str(r), roundi(hondo), quien, roundi(an), pan.x, pan.y])

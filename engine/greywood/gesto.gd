@@ -28,14 +28,15 @@ const MANO := {
 	"ganzua": ["m_pinza", Vector3(0.012, -0.012, 0.05), 0.012], "atar": ["m_tira", Vector3(0.0, 0.0, 0.05), 0.1], "mano": ["m_palma", Vector3(0.05, 0.03, 0.05), 0.0],
 	"apartar": ["m_tira", Vector3(0.08, -0.1, 0.1), 0.2], "empapar": ["m_puno", Vector3(0.06, 0.15, 0.2), 0.12, "botella"], "hog1": ["m_pinza", Vector3(0.02, 0.02, 0.05), 0.14, "cerilla"],
 	"hog2": [],
-	"empalma": ["m_hilos", Vector3(0.0, 0.0, 0.02), 0.0, "", Vector3(-0.09, -0.05, 0.02)], "mapa": ["m_palma", Vector3(0.02, 0.0, 0.03), 0.0], "afila": ["m_afila", Vector3(0.12, 0.05, 0.02), 0.09, "", Vector3(-0.07, 0.03, 0.02)],
-	"gotas": ["m_puno", Vector3(0.05, 0.12, 0.08), 0.03], "bisagra": ["m_palma", Vector3(0.0, 0.0, 0.03), 0.1], "pesca": ["m_pinza", Vector3(0.0, 0.0, 0.02), 0.03], "cava": ["m_cava", Vector3(0.1, 0.05, 0.02), 0.13, "", Vector3(-0.1, 0.05, 0.02)],
-	"dial": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.01], "tronco": ["m_equil", Vector3.ZERO, 0.0, "", Vector3.ZERO], "palo": ["sujeta", Vector3(0.14, 0.0, 0.03), 0.0, "", Vector3(-0.14, 0.0, 0.03)],
-	"rueda": ["sujeta", Vector3(0.24, 0.0, 0.04), 0.0, "", Vector3(-0.24, 0.0, 0.04)], "envuelve": ["m_pinza", Vector3(0.0, 0.0, 0.04), 0.05], "iza": ["m_iza", Vector3.ZERO, 0.0, "", Vector3.ZERO],
-	"lente": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.03], "bombilla": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.0], "capo": ["sujeta", Vector3(0.11, 0.02, 0.05), 0.16, "", Vector3(-0.11, 0.02, 0.05)],
-	"bujia": ["m_pinza", Vector3(0.0, 0.0, 0.04), 0.02], "cepilla": ["m_hilos", Vector3(0.03, 0.02, 0.03), 0.03, "", Vector3(-0.09, -0.03, 0.03)], "valvula": ["m_puno", Vector3(0.0, 0.0, 0.04), 0.07],
-	"cables": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.0], "cose": ["m_cose", Vector3(0.0, 0.0, 0.0), 0.0, "", Vector3.INF], "cuerdas": ["m_puno", Vector3(0.05, 0.06, 0.06), 0.09], "morse": ["m_pinza", Vector3(0.0, 0.02, 0.0), 0.0], "bombea": ["sujeta", Vector3(0.1, 0.0, 0.0), 0.0, "", Vector3(-0.1, 0.0, 0.0)], "disco": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.03], "lazada": ["m_hilos", Vector3(0.06, 0.0, 0.03), 0.05, "", Vector3(-0.06, 0.0, 0.03)],
-	"barre": ["m_palma", Vector3(0.0, 0.02, 0.05), 0.16], "tapa_nora": ["m_hilos", Vector3(0.22, 0.05, 0.05), 0.12, "", Vector3(-0.22, 0.05, 0.05)], "hebra": ["m_pinza", Vector3(0.0, 0.0, 0.02), 0.0], "sopla": [], "piedras": ["m_empuja2", Vector3(0.13, 0.0, 0.16), 0.0, "", Vector3(-0.13, 0.0, 0.16)]}
+	"empalma": ["m_hilos", Vector3(0.0, 0.0, 0.0), 0.0, "", Vector3(-0.09, -0.05, 0.02)], "mapa": ["m_palma", Vector3(0.0, 0.0, 0.0), 0.0], "afila": ["m_afila", Vector3(0.12, 0.05, 0.02), 0.09, "", Vector3(-0.07, 0.03, 0.02)],
+	"gotas": ["m_puno", Vector3(0.05, 0.12, 0.08), 0.03], "bisagra": ["m_palma", Vector3(0.0, 0.0, 0.0), 0.1], "pesca": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.03], "cava": ["m_cava", Vector3(0.1, 0.05, 0.02), 0.13, "", Vector3(-0.1, 0.05, 0.02)],
+	"dial": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.01], "tronco": ["m_equil", Vector3.ZERO, 0.0, "", Vector3.ZERO], "palo": ["sujeta", Vector3(0.14, 0.0, 0.03), 0.0, "", Vector3(-0.14, 0.0, 0.03)],
+	"rueda": ["sujeta", Vector3(0.24, 0.0, 0.04), 0.0, "", Vector3(-0.24, 0.0, 0.04)], "envuelve": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.05], "iza": ["m_iza", Vector3.ZERO, 0.0, "", Vector3.ZERO],
+	"lente": ["m_palma", Vector3(0.0, 0.0, 0.0), 0.03], "bombilla": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "capo": ["sujeta", Vector3(0.11, 0.02, 0.05), 0.16, "", Vector3(-0.11, 0.02, 0.05)],
+	"bujia": ["m_pinza", Vector3(0.0, 0.0, 0.04), 0.02], "cepilla": ["m_hilos", Vector3(0.03, 0.02, 0.03), 0.03, "", Vector3(-0.09, -0.03, 0.03)], "tirador": ["m_tira", Vector3.ZERO, 0.0], "cuerda": ["m_puno", Vector3.ZERO, 0.1], "dientes": ["m_cava", Vector3.ZERO, 0.0, "", Vector3.ZERO], "empuja": ["m_empuja2", Vector3.ZERO, 0.0, "", Vector3.ZERO], "valvula": ["m_puno", Vector3(0.0, 0.0, 0.04), 0.07],
+	"cables": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "cose": ["m_cose", Vector3(0.0, 0.0, 0.0), 0.0, "", Vector3.INF], "cuerdas": ["m_puno", Vector3(0.05, 0.06, 0.06), 0.09], "morse": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "bombea": ["sujeta", Vector3(0.1, 0.0, 0.0), 0.0, "", Vector3(-0.1, 0.0, 0.0)], "disco": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.03], "lazada": ["m_hilos", Vector3(0.06, 0.0, 0.03), 0.05, "", Vector3(-0.06, 0.0, 0.03)],
+	"machaca": ["m_palma", Vector3(0, 0.05, 0), 0.0], "enrolla": ["m_hilos", Vector3.ZERO, 0.0, "", Vector3.ZERO],
+	"barre": ["m_palma", Vector3(0.0, 0.02, 0.05), 0.16], "tapa_nora": ["m_hilos", Vector3(0.22, 0.05, 0.05), 0.12, "", Vector3(-0.22, 0.05, 0.05)], "hebra": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "sopla": [], "piedras": ["m_empuja2", Vector3(0.13, 0.0, 0.16), 0.0, "", Vector3(-0.13, 0.0, 0.16)]}
 
 const TINTA := Color(0.9, 0.86, 0.76)
 var juego: Node3D
@@ -157,10 +158,20 @@ func abrir(g: Dictionary) -> void:
 	_cam.cull_mask = pl.camera.cull_mask
 	_cam.environment = pl.camera.environment
 	juego.add_child(_cam)
-	_de = pl.camera.global_transform
+	var sigue := Engine.get_process_frames() - _uf <= 3      # un gesto detrás de otro: ni la vista ni las manos vuelven a empezar
+	_de = _uc if sigue else pl.camera.global_transform
 	_cam.global_transform = _de
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.seguido = sigue
 	_cam.current = true
 	_ma = Vector2.ZERO
+	_as = [[], []]
+	_toca = [Vector3.INF, Vector3.INF]
+	_incl = Vector3.ZERO
+	_gm = 0.0
+	_gv = false
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.ev.ajuste.tuerce.clear()
 	_mano = MANO.get(String(g.get("id", "")), [])
 	if juego.evan and juego.evan.mano and not g.get("manos", false):
 		if _mano.is_empty():
@@ -169,6 +180,8 @@ func abrir(g: Dictionary) -> void:
 			juego.evan.mano.al_gesto(_cam, _mano[0], _mano[3] if _mano.size() > 3 else "", _mano.size() > 4)
 	apoyada = juego.flash != null and juego.flash.visible and (_mano.size() > 4 or not _mano.is_empty() and String(_mano[0]) in DOS or g.has("manos_en"))
 	if juego.evan and juego.evan.mano:
+		var mo: Array = MODO.get(String(_mano[0]) if not _mano.is_empty() else "", ["", ""]) if not String(g.get("id", "")) in VIEJOS or g.has("asas") else ["", ""]
+		juego.evan.mano.ev.ajuste.modo = {"Right": mo[0], "Left": mo[1]}
 		juego.evan.mano.ev.ajuste.codo = 0.0 if String(g.get("id", "")) in VIEJOS else 0.95
 	_letras(false)
 	_llama("al", k)
@@ -181,6 +194,8 @@ func _letras(si: bool) -> void:
 
 ## Con las dos manos ocupadas, la linterna está apoyada a un lado y apunta a lo que hace.
 var apoyada := false
+## Por dónde toca cada mano en cada postura.
+const MODO := {"m_puno": ["puno", ""], "m_tira": ["puno", ""], "sujeta": ["puno", "puno"], "m_pinza": ["pinza", ""], "m_hilos": ["pinza", "pinza"], "m_afila": ["puno", ""], "m_cose": ["pinza", ""], "m_palma": ["palma", ""], "m_empuja2": ["palma", "palma"], "m_cava": ["palma", "palma"]}
 const DOS := ["m_hilos", "m_afila", "m_cava", "m_equil", "m_iza", "m_empuja2", "m_cose", "sujeta"]
 ## Los gestos de antes de las misiones: sus brazos ya estaban colocados.
 const VIEJOS := ["cepo", "hilo", "trepar", "abrir_cepo", "lazo", "red", "tablas", "borne", "llenar", "arranque", "tapar", "volver", "ganzua", "atar", "mano", "apartar", "empapar", "hog1", "hog2"]
@@ -227,6 +242,8 @@ func cerrar(acaba := false) -> void:
 		juego.evan.mano.fin_gesto()
 	pl.camera.current = true
 	if _cam:
+		_uc = _cam.global_transform
+		_uf = Engine.get_process_frames()
 		_cam.queue_free()
 		_cam = null
 	if juego.evan and juego.evan.mano:
@@ -266,8 +283,46 @@ func _mano_va(delta: float, tipo: String) -> void:
 		p = (_g["piezas"][_pz]["n"] as Node3D).global_position
 	elif tipo in ["arrastra", "traza"]:
 		p = _en_plano(p)
+	if String(_g.get("id", "")) in ["bombilla", "bujia", "disco", "borne"] and tipo in ["gira", "fija"]:
+		var gi := (_hecho - _gh) * TAU * float(_g.get("sentido", 1.0)) if tipo == "gira" else (disco - _gh) * TAU
+		_gh = _hecho if tipo == "gira" else disco
+		var ej: Vector3 = (_g["gira_en"] as Callable).call() if _g.has("gira_en") else Vector3.UP
+		juego.evan.mano.tuerce("Right", ej, -_muneca(delta, gi if absf(gi) < 1.0 else 0.0))
 	var izq := Vector3.INF
 	var seg := float((_g["seg"] as Callable).call()) if _g.has("seg") else -1.0
+	if _g.has("asas"):                     # dónde agarra cada mano y por dónde va el mango: [[punto, eje], [punto, eje]]; cambia de sitio sin saltos
+		var q: Array = (_g["asas"] as Callable).call()
+		for i in 2:
+			var a: Array = q[i] if i < q.size() and q[i] != null else []
+			if a.is_empty():
+				_as[i] = []
+				continue
+			var e: Vector3 = a[1] if a.size() > 1 else Vector3.ZERO
+			if (_as[i] as Array).is_empty():
+				_as[i] = [a[0], e, 0.0]
+				continue
+			var w: Array = _as[i]
+			var lej: float = (w[0] as Vector3).distance_to(a[0])
+			if lej > 0.09 and float(w[2]) <= 0.0:      # suelta y vuelve a agarrar más allá
+				w[2] = 0.22
+			w[2] = maxf(0.0, float(w[2]) - delta)
+			var s := 1.0 - exp(-delta * (13.0 if float(w[2]) > 0.0 else 60.0))
+			w[0] = (w[0] as Vector3).lerp(a[0], s)
+			if (w[1] as Vector3).dot(e) < 0.0:
+				e = -e
+			w[1] = (w[1] as Vector3).slerp(e, s) if (w[1] as Vector3).length() > 0.5 and e.length() > 0.5 else e
+		var no := [Vector3.INF, Vector3.ZERO]
+		var d1: Array = no if (_as[0] as Array).is_empty() else _as[0]
+		var d2: Array = no if (_as[1] as Array).is_empty() else _as[1]
+		var alza := _cam.global_basis.z * 0.035
+		_toca = [d1[0], d2[0]] if not String(_g.get("id", "")) in VIEJOS else _toca
+		juego.evan.mano.gesto_en(d1[0] + (alza if d1.size() > 2 and float(d1[2]) > 0.0 else Vector3.ZERO), delta, d2[0] + (alza if d2.size() > 2 and float(d2[2]) > 0.0 else Vector3.ZERO), seg, d1[1], d2[1])
+		return
+	if _g.has("util"):                     # lo que lleva en la mano manda: {n: la herramienta, ase: por dónde se coge, eje: el mango (en sus ejes)}
+		var u1 := _asa(_g["util"])
+		var u2 := _asa(_g["util_i"]) if _g.has("util_i") else [izq, Vector3.ZERO]
+		juego.evan.mano.gesto_en(u1[0], delta, u2[0], seg, u1[1], u2[1])
+		return
 	if _g.has("manos_en"):                 # las dos manos, adonde diga la misión
 		var q: Array = (_g["manos_en"] as Callable).call()
 		juego.evan.mano.gesto_en(q[0] if q[0] != null else Vector3.INF, delta, q[1] if q.size() > 1 and q[1] != null else Vector3.INF, seg)
@@ -276,7 +331,43 @@ func _mano_va(delta: float, tipo: String) -> void:
 		var u: Vector3 = _mano[4]
 		var m := _ma if tipo != "frota" or _g.get("juntas", true) else -_ma
 		izq = p + b.x * (u.x + m.x) + b.y * (u.y - m.y) + b.z * u.z
-	juego.evan.mano.gesto_en(p + b.x * (o.x + _ma.x) + b.y * (o.y - _ma.y) + b.z * (o.z - _pulso * 0.04), delta, izq, seg)
+	var pd := p + b.x * (o.x + _ma.x) + b.y * (o.y - _ma.y) + b.z * (o.z - _pulso * 0.04)
+	if tipo == "arrastra" and _pz >= 0:                    # donde se coge cada pieza (en sus ejes)
+		var q1: Dictionary = _g["piezas"][_pz]
+		if q1.has("toca"):
+			pd = (q1["n"] as Node3D).to_global(q1["toca"])
+	if not String(_g.get("id", "")) in VIEJOS:
+		_toca = [pd, izq]
+	var ca: Vector3 = _g.get("cara", Vector3.ZERO)         # la palma, plana contra esa cara
+	juego.evan.mano.gesto_en(pd, delta, izq, seg, ca, ca)
+
+var _as := [[], []]
+var _toca := [Vector3.INF, Vector3.INF]
+var _incl := Vector3.ZERO
+var _uc := Transform3D()
+var _uf := -99
+## Enroscar y girar pomos: la muñeca da un tercio de vuelta con la pieza, suelta, vuelve y sigue. Devuelve cuánto va girada.
+var _gm := 0.0
+var _gv := false
+func _muneca(delta: float, giro: float) -> float:
+	if _gv:
+		_gm = move_toward(_gm, 0.55 * -signf(_gs), delta * 5.5)
+		if absf(_gm - 0.55 * -signf(_gs)) < 0.02:
+			_gv = false
+	elif absf(giro) > 0.0001:
+		_gs = giro
+		_gm += clampf(giro, -delta * 3.2, delta * 3.2)
+		if absf(_gm) > 0.75:
+			_gv = true
+	return _gm
+var _gs := 1.0
+var _gh := 0.0
+
+func _asa(u: Dictionary) -> Array:
+	var n: Node3D = u["n"]
+	if not is_instance_valid(n):
+		return [Vector3.INF, Vector3.ZERO]
+	return [n.to_global(u.get("ase", Vector3.ZERO)), (n.global_basis * (u["eje"] as Vector3)).normalized() if u.has("eje") else Vector3.ZERO]
 
 func mover(m: Vector2) -> void:
 	_pide += m
@@ -553,7 +644,6 @@ func tick(delta: float) -> void:
 				_llama("tiembla")
 		"ganzua":
 			_ganzua(delta)
-	_mano_va(delta, tipo)
 	_pide = Vector2.ZERO
 	if not abierto:
 		return
@@ -584,6 +674,7 @@ func tick(delta: float) -> void:
 	k = _hecho / float(_g["meta"])
 	_pulso = maxf(0.0, _pulso - delta * 4.0)
 	_llama("al", k)
+	_mano_va(delta, tipo)                 # después de mover la herramienta: la mano va con ella
 	# ruido: cada tanto recorrido, más fuerte cuanto más deprisa
 	if tipo in ["tira", "frota", "gira"] and absf(d) > 0.0:
 		_snd += absf(d)
@@ -605,6 +696,16 @@ func tick(delta: float) -> void:
 		return
 	var ojo: Vector3 = _g["ojo"]
 	var mira: Vector3 = _g["mira"]
+	# si no llega con el brazo, se inclina hacia ello
+	var falta := Vector3.ZERO
+	for q in _toca:
+		if q != Vector3.INF:
+			var d3 := ojo.distance_to(q)
+			if d3 > 0.6 and (d3 - 0.6) > falta.length():
+				falta = (q - ojo).normalized() * (d3 - 0.6)
+	_incl = _incl.lerp(falta, 1.0 - exp(-delta * 6.0)) if _t > 0.1 else falta
+	ojo += _incl
+	mira += _incl * 0.35
 	var arriba := Vector3.UP if absf((mira - ojo).normalized().y) < 0.97 else (-_de.basis.z).slide(Vector3.UP).normalized()
 	var hasta := Transform3D(Basis(), ojo + Vector3(sin(_t * 1.3) * 0.004, sin(_t * 1.9) * 0.003 - _pulso * 0.01, 0)).looking_at(mira, arriba)
 	_cam.global_transform = _de.interpolate_with(hasta, smoothstep(0.0, 0.55, _t))

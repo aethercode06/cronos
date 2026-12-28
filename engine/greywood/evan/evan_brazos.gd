@@ -52,6 +52,11 @@ class Ajuste extends SkeletonModifier3D:
 	var _ult := {}                       # lado -> lo último que se vio de cada hueso
 	var palma := {}                      # lado -> [punto, normal de la pared, peso, palma, hacia dónde mira la palma]: la mano plana en una pared
 	var codo := 0.0                      # en los gestos: que el antebrazo venga de abajo y de fuera (ángulo, en radianes, con la mirada) y no tape la mano
+	var eje := {}                        # lado -> por dónde pasa el mango de lo que lleva: el puño se cierra a lo largo de él
+	var _fi := {}
+	var modo := {}                       # lado -> puno / pinza / palma: por dónde toca (en los gestos nuevos)
+	var soga := {}                       # lado -> cómo va una cuerda en ese puño (su eje es Z)
+	var tuerce := {}                     # lado -> [eje, ángulo]: la mano gira con lo que enrosca
 	var ojo := {}                        # lado -> [los ojos, abajo, afuera] en los ejes del esqueleto
 	var tiembla := 0.0                   # el miedo en las manos: 0 nada, 1 no puede tenerlas quietas
 	var t := 0.0
@@ -105,10 +110,14 @@ class Ajuste extends SkeletonModifier3D:
 				var k := tiembla * (0.55 + 0.45 * sin(t * 1.3 + o * 3.0) * sin(t * 0.47 + o)) * (1.0 if l == "Left" else 1.25)
 				q = q * Quaternion.from_euler(Vector3(sin(t * 56.0 + o) + 0.5 * sin(t * 71.0 + o * 2.0), 0.6 * sin(t * 63.0 + o * 5.0), 0.8 * sin(t * 51.0 + o * 4.0)) * 0.0125 * k)
 				v += Vector3(sin(t * 53.0 + o * 7.0), sin(t * 61.0 + o * 3.0), 0.0) * 0.0008 * k
-			if fija.has(l) and codo > 0.0 and ojo.has(l):
+			if fija.has(l) and (codo > 0.0 or eje.has(l)) and ojo.has(l):
 				_aparta_codo(sk, l)
+			if tuerce.has(l):
+				var ht := sk.find_bone("mixamorig_%sHand" % l)
+				var gt := sk.get_bone_global_pose(ht)
+				sk.set_bone_global_pose(ht, Transform3D(Basis(tuerce[l][0] as Vector3, float(tuerce[l][1])) * gt.basis, gt.origin))
 			if fija.has(l):
-				var h := sk.get_bone_global_pose(sk.find_bone("objeto_" + l)) * (fija[l][2] as Vector3)
+				var h := _centro(sk, l)
 				v = v * (1.0 - float(fija[l][1])) + ((fija[l][0] as Vector3) - h) * float(fija[l][1])
 			if v.length_squared() > 1e-9:
 				var b := sk.find_bone("mixamorig_%sArm" % l)
@@ -123,6 +132,9 @@ class Ajuste extends SkeletonModifier3D:
 	func _aparta_codo(sk: Skeleton3D, l: String) -> void:
 		var bh := sk.find_bone("mixamorig_%sHand" % l)
 		var ba := sk.find_bone("mixamorig_%sArm" % l)
+		if eje.has(l):
+			_al_mango(sk, l, bh, ba)
+			return
 		var c: Vector3 = fija[l][0]
 		var m := sk.get_bone_global_pose(bh).origin
 		var u := (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin - m).normalized()
@@ -139,6 +151,58 @@ class Ajuste extends SkeletonModifier3D:
 		var gm := sk.get_bone_global_pose(bh)
 		var q := Quaternion.IDENTITY.slerp(r.inverse(), minf(0.45, 0.6 / maxf(0.01, r.get_angle())))
 		sk.set_bone_global_pose(bh, Transform3D(Basis(q) * gm.basis, gm.origin))
+
+	## Por dónde toca la mano: el centro del puño, el sitio entre el pulgar y el índice, o las yemas (con la carne que tienen debajo).
+	func _centro(sk: Skeleton3D, l: String) -> Vector3:
+		match String(modo.get(l, "")):
+			"puno":
+				return sk.get_bone_global_pose(sk.find_bone("objeto_" + l)) * (soga[l] as Transform3D).origin
+			"pinza":
+				return (_yema(sk, l, "Thumb") + _yema(sk, l, "Index")) * 0.5
+			"palma":
+				return (_yema(sk, l, "Index") + _yema(sk, l, "Middle") + _yema(sk, l, "Ring")) / 3.0 + _palma(sk, l) * 0.009
+		return sk.get_bone_global_pose(sk.find_bone("objeto_" + l)) * (fija[l][2] as Vector3)
+	## Hacia dónde mira la palma: del dorso a las yemas, que siempre se doblan hacia ese lado.
+	func _palma(sk: Skeleton3D, l: String) -> Vector3:
+		var a := sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHand" % l)).origin
+		var i := sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHandIndex1" % l)).origin
+		var p := sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHandPinky1" % l)).origin
+		var n := (i - a).cross(p - a).normalized()
+		return n if n.dot(_yema(sk, l, "Middle") - (i + p) * 0.5) > 0.0 else -n
+	func _yema(sk: Skeleton3D, l: String, d: String) -> Vector3:
+		var a := sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHand%s2" % [l, d])).origin
+		var b := sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHand%s3" % [l, d])).origin
+		return b + (b - a).normalized() * 0.016
+
+	## El puño, a lo largo del mango; y de todas las maneras de cogerlo así, la que deja el codo abajo, fuera y sin tapar.
+	func _al_mango(sk: Skeleton3D, l: String, bh: int, ba: int) -> void:
+		var m := sk.get_bone_global_pose(bh).origin
+		var a: Vector3 = eje[l]
+		var f: Vector3
+		if String(modo.get(l, "")) == "palma":      # plana sobre algo: `eje` es hacia dónde mira la superficie
+			f = _palma(sk, l)
+			a = -a
+		else:
+			f = (sk.get_bone_global_pose(sk.find_bone("objeto_" + l)).basis * (soga[l] as Transform3D).basis.z).normalized()
+			if f.dot(a) < 0.0:
+				a = -a
+		var r := Quaternion(f, a)
+		var u := r * (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin - m).normalized()
+		var w := ((ojo[l][0] as Vector3) - (fija[l][0] as Vector3)).normalized()
+		var mejor := 0.0
+		var pm := INF
+		for i in range(-9, 10):
+			var fi := i * 0.17
+			var v := u.rotated(a, fi)
+			var c := maxf(0.0, codo - v.angle_to(w)) * 3.0 + maxf(0.0, v.angle_to(w) - 1.65) * 3.0 + absf(fi) * 0.35 - v.dot(ojo[l][1]) * 0.7 - v.dot(ojo[l][2]) * 0.45 + absf(fi - float(_fi.get(l, 0.0))) * 0.15
+			if c < pm:
+				pm = c
+				mejor = fi
+		_fi[l] = lerpf(float(_fi.get(l, mejor)), mejor, 0.12)
+		r = Quaternion(a, float(_fi[l])) * r
+		r = Quaternion.IDENTITY.slerp(r, float(fija[l][1]))
+		var g := sk.get_bone_global_pose(ba)
+		sk.set_bone_global_pose(ba, Transform3D(Basis(r) * g.basis, m + r * (g.origin - m)))
 
 func _ready() -> void:
 	datos = JSON.parse_string(FileAccess.get_file_as_string(RUTA + "piezas.json"))
@@ -165,6 +229,8 @@ func _ready() -> void:
 	_separa()
 	ajuste = Ajuste.new()
 	esqueleto.add_child(ajuste)
+	for l in ["Left", "Right"]:
+		ajuste.soga[l] = agarre("soga", l)
 	_soga = MeshInstance3D.new()
 	esqueleto.add_child(_soga)
 	_soga.visible = false
@@ -328,11 +394,15 @@ func haz(n: String, mezcla := 0.16, vel := 1.0, mundo = Vector3.INF, cosa: Node3
 			_meta[l] = [mundo, n]
 
 ## Llevar una mano a un punto del mundo y dejarla ahí (la sierra, lo que se hace con el dedo): peso 0..1. Lo llama cada fotograma quien la usa.
-func a_punto(l: String, p: Vector3, peso: float) -> void:
+func a_punto(l: String, p: Vector3, peso: float, eje := Vector3.ZERO) -> void:
 	var cam: Node3D = get_parent()
 	p = cam.global_position + (p - cam.global_position).limit_length(0.68)      # no más allá de lo que da el brazo
 	var inv := esqueleto.global_transform.affine_inverse()
 	ajuste.fija[l] = [inv * p, peso, (_hueco[l] as Node3D).position]
+	if eje != Vector3.ZERO:
+		ajuste.eje[l] = (inv.basis * eje).normalized()
+	else:
+		ajuste.eje.erase(l)
 	ajuste.ojo[l] = [inv * cam.global_position, (inv.basis * -cam.global_basis.y).normalized(), (inv.basis * cam.global_basis.x).normalized() * (1.0 if l == "Right" else -1.0)]
 
 ## Apoyar la palma en una pared: el punto y la normal en el mundo, y cuánto (0 en el aire, 1 plana en ella). La animación es «apoya».
