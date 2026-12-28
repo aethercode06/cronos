@@ -270,6 +270,8 @@ func _cita_tick(delta: float, esc: bool) -> bool:
 	ritmo *= 1.0 - 0.16 * re.rutina.enfado          # le quitaste la comida: te busca antes
 	if forzado in VISTAS or forzado == "" and (avistadas < 1 or _toca_ver):
 		if _avistar():
+			if avistadas == 0:
+				trato._libre = 16.0      # la primera vez, verla y nada más
 			avistadas += 1
 			_toca_ver = false
 			_no_se_pudo = 0
@@ -452,7 +454,7 @@ func _fondo_tick(sala: String, v: Vector3) -> void:
 	if _hito == 1 and t > 1.7:
 		_hito = 2
 		model.gesto(["sonrisa", "sonrisa", "tic"][_como], [20.0, 1.6, 14.0][_como])
-	if trato.activa() and _hito >= 1 and (avistadas >= 2 and t > 2.2 or v.length() < 4.5 or t > 0.4 and Vector2(juego.player.velocity.x, juego.player.velocity.z).length() > 3.6):
+	if trato.activa() and _hito >= 1 and (avistadas >= 2 and t > 2.2 or v.length() < 3.6 or t > 0.4 and Vector2(juego.player.velocity.x, juego.player.velocity.z).length() > 3.6):
 		activa = false          # ya no es solo verla: ahora es contigo
 		anim.speed_scale = 1.0
 		trato.entra()

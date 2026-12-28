@@ -99,6 +99,7 @@ func _parte1() -> void:
 					ma.forzado = n
 					ma.t_proxima = 0.0
 					ma._t_cita = 0.0
+					ma.avistadas = 0          # las primeras veces solo se la ve; después se encara (tests/gw_trato)
 					ma._por = {}
 					if not await espera(func(): return ma.forzado == "", 0.5):
 						if OS.get_environment("SU_VER") != "":
