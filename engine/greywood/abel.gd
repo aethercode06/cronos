@@ -431,6 +431,10 @@ func _olla_tick(delta: float) -> void:
 	if re.hechos.has("carne"):
 		return
 	_t_olla += delta
+	# si algo le distrajo por el camino (te oyó, fue a mirar), al volver a lo suyo sigue llevando la carne a la olla
+	if _echa and _t_olla > 4.0 and dm.estado == GwDamian.S.PATRULLA and String(dm._cita.get("que", "")) != "olla" and dm.tarea.is_empty() and not dm._vuelta.has("cita"):
+		_echa = false
+		_t_olla = 9.0
 	if not _echa and _t_olla > 8.0 and dm.estado == GwDamian.S.PATRULLA and juego.player.global_position.y < 3.5:
 		_echa = true
 		_t_olla = 0.0

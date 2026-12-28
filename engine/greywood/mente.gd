@@ -221,7 +221,7 @@ func _echa_en_falta() -> void:
 
 func _planea_vigilar(pj: Vector3) -> void:
 	_t_plan = 8.0            # si ahora no puede, lo piensa otra vez dentro de un rato
-	if dm.carga != "" or not dm._esc.is_empty() or dm._sosp > 0.0 or dm._pausa > 0.0 or not dm._banco.is_empty() or dm._me_buscan() or dm._vuelta.has("cita") or dm.model.arma == "motosierra":
+	if dm.carga != "" or String(dm._cita.get("que", "")) == "olla" or not dm._esc.is_empty() or dm._sosp > 0.0 or dm._pausa > 0.0 or not dm._banco.is_empty() or dm._me_buscan() or dm._vuelta.has("cita") or dm.model.arma == "motosierra":
 		return
 	var meta := dm._meta_de_evan()
 	if meta == Vector3.INF:
