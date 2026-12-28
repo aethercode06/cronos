@@ -523,7 +523,7 @@ func _escena_tick(delta: float) -> void:
 			# delante del armario
 			_t2 += delta
 			var v: Vector3 = juego.player.global_position - dm.global_position
-			dm.rotation.y = lerp_angle(dm.rotation.y, atan2(v.x, v.z) + PI, minf(1.0, delta * 1.6))
+			dm.rotation.y = dm.inercia.giro(dm.rotation.y, atan2(v.x, v.z) + PI, 1.6, delta)
 			if _t2 > 2.6 and not hechos.has("d2"):
 				hechos["d2"] = true
 				ZarekSonido.en(juego, "damian_resp", dm.global_position + Vector3(0, 1.7, 0), 2.0, 12.0, 0.85)
@@ -582,7 +582,7 @@ func _anda_escena(delta: float, v: float) -> bool:
 		_iv += 1
 		return _iv >= _via.size()
 	var dir := d.normalized()
-	dm.rotation.y = lerp_angle(dm.rotation.y, atan2(dir.x, dir.z) + PI, minf(1.0, delta * 3.0))
+	dm.rotation.y = dm.inercia.giro(dm.rotation.y, atan2(dir.x, dir.z) + PI, 3.0, delta)
 	dm.global_position += dir * minf(d.length(), v * delta)
 	dm.model.haz("anda", 0.3, v)
 	dm._cur = "anda"

@@ -349,7 +349,7 @@ func mesa() -> void:
 		dm.global_position += d.normalized() * minf(d.length(), 0.85 * dt)
 		if i < via.size() - 1:
 			dm.global_position += juego.puertas.aparta(dm.global_position).limit_length(dt * 0.7)
-		dm.rotation.y = lerp_angle(dm.rotation.y, atan2(d.x, d.z) + PI, minf(1.0, dt * 4.0))
+		dm.rotation.y = dm.inercia.giro(dm.rotation.y, atan2(d.x, d.z) + PI, 4.0, dt)
 		dm.model.haz("arrastra" if dm.model.arma == "hacha" else "anda", 0.3, 0.85)
 		pisa -= dt
 		if pisa <= 0.0:
@@ -368,7 +368,7 @@ func mesa() -> void:
 			var dt := get_process_delta_time()
 			u += dt
 			var w: Vector3 = (e["pos"] as Vector3) - dm.global_position
-			dm.rotation.y = lerp_angle(dm.rotation.y, atan2(w.x, w.z) + PI, minf(1.0, dt * 2.0))
+			dm.rotation.y = dm.inercia.giro(dm.rotation.y, atan2(w.x, w.z) + PI, 2.0, dt)
 	await gira.call(2.2)
 	ZarekSonido.en(juego, "damian_olfatea", dm.global_position + Vector3(0, 1.6, 0), 8.0, 16.0, 0.85)
 	partida.vibrar(90, 0.5)

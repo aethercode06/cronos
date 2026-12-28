@@ -79,9 +79,14 @@ func _ready() -> void:
 			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	mezcla_ = Mezcla.new()
 	esqueleto.add_child(mezcla_)
+	vivo = GwVivo.new()
+	vivo.name = "vivo"
+	esqueleto.add_child(vivo)
 	mira = GwMira.new()
 	mira.name = "mira"
 	esqueleto.add_child(mira)
+	vivo.cuerpo = self
+	vivo.mira = mira
 	choque = GwDamianChoque.new()
 	choque.name = "choque"
 	esqueleto.add_child(choque)
@@ -268,12 +273,17 @@ func suelta_mascara(suelo: float) -> void:
 ## Pone una animación; con la motosierra cambia sola a la de dos manos. v = metros por segundo a los que se mueve.
 func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
 	n = nombre(n)
-	if not anim.has_animation(n):
+	if not anim.has_animation(n) or _gir != "" and n == _gir:
 		return
+	_gir = ""
 	anim.speed_scale = v / float(PASO[n]) if v > 0.0 and PASO.has(n) else 1.0
-	if anim.current_animation != n:
+	var a := String(anim.current_animation)
+	if a != n:
 		mezcla_.empieza(mezcla)
+		var t := GwFase.fase(FASE, anim, a, n)
 		anim.play(n, 0.0)
+		if t >= 0.0:
+			anim.seek(t, true)
 
 func nombre(n: String) -> String:
 	return CON_SIERRA.get(n, n) if arma == "motosierra" else n
@@ -283,6 +293,7 @@ func otra_vez(n: String, mezcla := 0.2, vel := 1.0, t := 0.0) -> void:
 	n = nombre(n)
 	if not anim.has_animation(n):
 		return
+	_gir = ""
 	mezcla_.empieza(mezcla)
 	anim.stop(true)
 	anim.play(n, 0.0)
@@ -400,6 +411,7 @@ func _esfera(h: String, r: float, p: Vector3) -> void:
 
 func _process(d: float) -> void:
 	mezcla_.pasa(d)
+	_vivo_tick()
 	choque.que = String(anim.current_animation)
 	choque.largo = 0.0 if posada else float(LARGO.get(arma, 0.0))
 	_corre_arma(d)
@@ -409,6 +421,37 @@ func _process(d: float) -> void:
 		_cosa.global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), _izq.global_position + Vector3(0, 0.035, 0))
 	_vuela(d)
 	muelles.external_force = viento
+
+## Las animaciones que no tocan nada con las manos: encima de estas el cuerpo respira, se ladea en las curvas y no se repite.
+const SUELTAS := ["quieto", "anda", "corre", "busca", "pasea", "arrastra", "furia", "cojo", "sierra_quieto", "sierra_anda", "sierra_corre", "anda_lleva", "sube", "sube_corre", "baja",
+	"gira_izq", "gira_der", "espera_1", "espera_2", "espera_3", "ciego", "olfatea", "rasca"]
+## Un instante en que el pie izquierdo pasa junto al derecho hacia delante, en cada andar: así cambia de paso sin cruzar los pies.
+const FASE := {"anda": Vector2(0.98, 1), "anda_lleva": Vector2(0.98, 1), "pasea": Vector2(0.98, 1), "arrastra": Vector2(0.98, 1), "sierra_anda": Vector2(0.98, 1), "corre": Vector2(0.37, 1), "sierra_corre": Vector2(0.37, 1), "furia": Vector2(0.36, 1), "cojo": Vector2(0.55, 1)}
+var vivo: GwVivo
+var _gir := ""                # girando en el sitio: la animación de quieto que tenía
+func _vivo_tick() -> void:
+	var a := String(anim.current_animation)
+	vivo.k = 1.0 if a in SUELTAS else (0.35 if a in ["afila", "sentado", "descubre", "escucha", "dormido"] else 0.0)
+	vivo.brazos = 0.0 if arma == "motosierra" or a in ["anda_lleva", "pasea"] else 1.0
+	# el paso, a lo que avanza de verdad
+	if PASO.has(a) and not ESCALONES.has(a) and vivo._v > 0.12:
+		anim.speed_scale = maxf(vivo._v, 0.3) / float(PASO[a])
+	# girar en el sitio es dar pasitos, no rodar como una estatua
+	if vivo._v < 0.25 and absf(vivo._w) > 0.55 and a in ["quieto", "busca", "espera_1", "espera_2", "espera_3"]:
+		var g := "gira_izq" if vivo._w > 0.0 else "gira_der"
+		if anim.has_animation(g):
+			_gir = a
+			mezcla_.empieza(0.22)
+			anim.play(g, 0.0)
+	elif a.begins_with("gira_"):
+		if vivo._v > 0.3 or absf(vivo._w) < 0.22:
+			mezcla_.empieza(0.35)
+			anim.play(_gir if _gir != "" else "quieto", 0.0)
+			anim.speed_scale = 1.0
+			_gir = ""
+		else:
+			anim.speed_scale = clampf(absf(vivo._w) / GIRA_W, 0.45, 2.4)
+const GIRA_W := 1.6           # rad/s a los que gira la animación
 
 ## Dónde tiene una mano («Left» o «Right»), en el mundo.
 func mano_mundo(l: String) -> Vector3:

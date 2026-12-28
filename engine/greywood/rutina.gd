@@ -416,7 +416,7 @@ func _rendija(delta: float, ma: GwMadre, d: Dictionary, entra: bool) -> void:
 		_pasa("")
 		return
 	ma.global_position = ma.global_position.lerp(SITIO, minf(1.0, delta * 5.0))
-	ma.rotation.y = lerp_angle(ma.rotation.y, atan2(0.5, 0.86), minf(1.0, delta * 4.0))
+	ma.rotation.y = ma.inercia.giro(ma.rotation.y, atan2(0.5, 0.86), 4.0, delta)
 	var c: Vector3 = juego.puertas.centro(d)
 	var antes := _t - delta
 	if _h < 5:
@@ -470,7 +470,7 @@ func _come(delta: float, ma: GwMadre) -> bool:
 		ma._poner(GwMadre.C.AVISO)
 		return true
 	var hacia := (cebo.global_position if de_cebo and _h < 3 else lleno.global_position) - ma.global_position
-	ma.rotation.y = lerp_angle(ma.rotation.y, atan2(hacia.x, hacia.z) if libre else PI * 0.5, minf(1.0, delta * 5.0))
+	ma.rotation.y = ma.inercia.giro(ma.rotation.y, atan2(hacia.x, hacia.z) if libre else PI * 0.5, 5.0, delta)
 	match _h:
 		0:
 			_h = 1

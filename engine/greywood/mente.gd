@@ -400,7 +400,7 @@ func _sigue_ruta(delta: float) -> bool:
 func _espera(delta: float, t: float, modo: String) -> void:
 	dm.velocity = Vector3.ZERO
 	var m: Vector3 = plan["mira"]
-	dm.rotation.y = lerp_angle(dm.rotation.y, atan2(m.x - dm.global_position.x, m.z - dm.global_position.z) + PI, minf(1.0, delta * 3.0))
+	dm.rotation.y = dm.inercia.giro(dm.rotation.y, atan2(m.x - dm.global_position.x, m.z - dm.global_position.z) + PI, 3.0, delta)
 	dm._animar("idle")
 	plan["resp"] = float(plan.get("resp", 1.6)) - delta
 	var d: float = juego.player.global_position.distance_to(dm.global_position)
@@ -526,7 +526,7 @@ func se_vuelve(delta: float) -> bool:
 		return true
 	dm._animar("idle")
 	var meta := _yaw + PI * 0.92 * _lado if atras > 0.75 else _yaw
-	dm.rotation.y = lerp_angle(dm.rotation.y, meta, minf(1.0, delta * 7.0))
+	dm.rotation.y = dm.inercia.giro(dm.rotation.y, meta, 7.0, delta)
 	if atras <= 0.0:
 		atras = 0.0
 		dm.rotation.y = _yaw

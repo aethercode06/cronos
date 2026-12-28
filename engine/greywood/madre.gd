@@ -182,7 +182,7 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 	if _t_act >= 0.0:
 		_t_act -= delta
 		var m: Vector2 = _ci["m"] if _ci["m"] is Vector2 else Vector2(_ci["m"].x, _ci["m"].z)
-		rotation.y = lerp_angle(rotation.y, atan2(m.x - global_position.x, m.y - global_position.z), minf(1.0, delta * 2.0))
+		rotation.y = inercia.giro(rotation.y, atan2(m.x - global_position.x, m.y - global_position.z), 2.0, delta)
 		if _t_act < 0.0:
 			_sig_dom()
 		return
@@ -538,7 +538,7 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 				_fin_mo(false)
 		1:      # detrás de la puerta, hasta que él pase cerca mirando hacia ella
 			global_position = global_position.lerp(sitio, minf(1.0, delta * 5.0))
-			rotation.y = lerp_angle(rotation.y, atan2(1.0, 0.12), minf(1.0, delta * 5.0))
+			rotation.y = inercia.giro(rotation.y, atan2(1.0, 0.12), 5.0, delta)
 			var cerca_ := pj.distance_to(Vector3(-4, pj.y, 5.5))
 			if _mo["t"] > 60.0 or absf(pj.y - 4.4) > 1.5 or d["abierta"]:
 				_fin_mo(false)
@@ -557,7 +557,7 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 			global_position = sitio.lerp(hueco, smoothstep(0.8, 1.35, float(_mo["t"]))).lerp(Vector3(-4.55, 4.4, 5.33), kz)
 			_mo["pc"] = global_position
 			var v := pj - global_position
-			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 3.0))
+			rotation.y = inercia.giro(rotation.y, atan2(v.x, v.z), 3.0, delta)
 			if _mo["t"] > 1.3 and not _mo.has("ya"):
 				_mo["ya"] = true
 				model.gesto("sonrisa", 1.4)
@@ -632,7 +632,7 @@ func _ventana_tick(delta: float, pj: Vector3) -> bool:
 		_andar(q, 1.5, delta)
 		model.anda_a(1.5)
 		return true
-	rotation.y = lerp_angle(rotation.y, atan2(pj.x - global_position.x, pj.z - global_position.z), minf(1.0, delta * 2.0))
+	rotation.y = inercia.giro(rotation.y, atan2(pj.x - global_position.x, pj.z - global_position.z), 2.0, delta)
 	var fin_: bool = _mo.has("visto") and _mo["t"] - float(_mo["visto"]) > 4.2
 	_vela_v.light_energy = move_toward(_vela_v.light_energy, 0.0 if fin_ else 38.0 + sin(_mo["t"] * 11.0) * 5.0, delta * (260.0 if fin_ else 26.0))
 	global_position = global_position.lerp(q + n * 0.27, minf(1.0, delta * 1.5))      # pegada al cristal
@@ -1072,7 +1072,7 @@ func _aparicion_tick(delta: float, sala: String) -> void:
 			if t_mirada > 0.7 or t > 4.5 or v.length() < 2.2:
 				_irse(sala)
 			else:
-				rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), minf(1.0, delta * 3.0))
+				rotation.y = inercia.giro(rotation.y, atan2(d.x, d.z), 3.0, delta)
 
 ## Busca un sitio a 4-9 m delante de Evan (en la dirección en que mira, con algo de lado), con suelo y sin muro en
 ## medio, y la pone ahí mirándole.
@@ -1518,7 +1518,7 @@ func _cazar(delta: float, sala: String) -> void:
 				partida.consejo("madre", "La casa se ha callado y la linterna amarillea. Es ella. Busca una sala con luz, una llama o un escondite. El flash también la echa. Que no te toque.")
 		C.AVISO when vive and not _busco:
 			var va := pj - global_position
-			rotation.y = lerp_angle(rotation.y, atan2(va.x, va.z), minf(1.0, delta * 4.0))
+			rotation.y = inercia.giro(rotation.y, atan2(va.x, va.z), 4.0, delta)
 			if t_caza > 1.7:
 				cazas += 1
 				ZarekSonido.en(self, "madre_gime", global_position + Vector3(0, 1.5, 0), 0.0, 26.0, 0.7)
@@ -1541,7 +1541,7 @@ func _cazar(delta: float, sala: String) -> void:
 			var v := pj - global_position
 			v.y = 0.0
 			if t_caza < 0.4:
-				rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 8.0))
+				rotation.y = inercia.giro(rotation.y, atan2(v.x, v.z), 8.0, delta)
 				if v.length() > 1.0:
 					global_position += v.normalized() * delta * 1.6
 			elif not _dado:
@@ -1610,7 +1610,7 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 		if lejos < 3.4 or _en_luz(v):
 			_t_borde += delta
 			# de cara a ti, sin entrar
-			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 6.0))
+			rotation.y = inercia.giro(rotation.y, atan2(v.x, v.z), 6.0, delta)
 			if lejos < 2.4 and _libre(global_position + Vector3(0, 0.6, 0), global_position - v.normalized() * 0.7 + Vector3(0, 0.6, 0)):
 				global_position -= v.normalized() * delta * 1.2
 			if llama and not final_ and lejos < 4.0:
@@ -1648,7 +1648,7 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 			_se_va(dif, enteras)
 		return
 	if not final_ and mente.duda(delta, lejos, ve):
-		rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 6.0))
+		rotation.y = inercia.giro(rotation.y, atan2(v.x, v.z), 6.0, delta)
 		return
 	if lejos < LLEGA and ve and dy < 1.2:
 		_poner(C.ATACA)
@@ -1661,7 +1661,7 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 		return
 	if not final_ and pn and pn.quieta() and lejos > 2.6:
 		# y cuando vuelve, está ahí, quieta
-		rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 14.0))
+		rotation.y = inercia.giro(rotation.y, atan2(v.x, v.z), 14.0, delta)
 		model.haz("quieta", 0.05)
 		model.gesto("sonrisa", 14)
 		return
@@ -1669,7 +1669,7 @@ func _viene(delta: float, sala: String, dif: float, enteras: int, esc: bool) -> 
 	if not final_:
 		vel = _ritmo(delta, vel, lejos, ve, dif)
 		if vel <= 0.0:
-			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 9.0))
+			rotation.y = inercia.giro(rotation.y, atan2(v.x, v.z), 9.0, delta)
 			return
 	else:
 		if paso_lento:
@@ -1717,6 +1717,7 @@ var _t_corre := 0.0
 ## Anda; si va despacio y tiene una pared a la izquierda, se arrima y lleva los dedos por ella (se la oye rascar).
 var _t_rasca := 0.0
 var _en_muro := 0.0
+var _acerca_v := 0.0
 func _anda(v: float, delta: float, mezcla := 0.3) -> void:
 	var muro := 9.0
 	if v < 1.25:
@@ -1728,8 +1729,9 @@ func _anda(v: float, delta: float, mezcla := 0.3) -> void:
 			var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(a, a + iz * 1.2, 1, _fuera()))
 			muro = maxf(muro if k > 0.0 else 0.0, 9.0 if r.is_empty() or (r["normal"] as Vector3).dot(-iz) < 0.85 else a.distance_to(r["position"]))
 	_en_muro = move_toward(_en_muro, 1.0 if muro < 1.15 else 0.0, delta * 3.0)
-	if muro < 1.15 and muro > 0.50:
-		var q := global_position + global_basis.x * minf(muro - 0.49, delta * 0.3)
+	_acerca_v = lerpf(_acerca_v, clampf((muro - 0.49) * 1.6, 0.0, 0.3) if muro < 1.15 else 0.0, 1.0 - exp(-delta * 5.0))
+	if muro < 1.15 and _acerca_v > 0.005:
+		var q := global_position + global_basis.x * _acerca_v * delta
 		if juego.damian.camino == null or juego.damian.camino.recto(_planta, Vector2(global_position.x, global_position.z), Vector2(q.x, q.z)):
 			global_position = q
 	if _en_muro > 0.6 and muro < 0.62:
@@ -2131,7 +2133,7 @@ func _techo_tick(delta: float, esc: bool) -> void:
 				model.apoyo.patas = false
 			var v := pj - global_position
 			if t_caza > 1.9:
-				rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 2.0))
+				rotation.y = inercia.giro(rotation.y, atan2(v.x, v.z), 2.0, delta)
 			if t_caza > 3.2:
 				_poner(C.VIENE)
 				_t_arranca = 0.1
@@ -2257,7 +2259,7 @@ func _escalera_tick(delta: float, esc: bool) -> void:
 	var q: Vector3 = juego.damian.punto(k, clampf(s + dir * 0.35, 0.0, l))
 	var w := Vector3(q.x - p.x, 0, q.z - p.z)
 	if w.length() > 0.05:
-		rotation.y = lerp_angle(rotation.y, atan2(w.x, w.z), minf(1.0, delta * 6.0))
+		rotation.y = inercia.giro(rotation.y, atan2(w.x, w.z), 6.0, delta)
 	global_position = (_es["de"] as Vector3).lerp(p, minf(1.0, float(_es["t"]) * 3.0))
 	_abre_puertas()
 	if bajando:
@@ -2342,7 +2344,7 @@ func _busca_tick(delta: float, esc: bool) -> void:
 		1, 2:
 			var k := smoothstep(0.0, 0.5, t_caza)
 			global_position = (_bu["de"] as Vector3).lerp(Vector3(p.x, global_position.y, p.z), k)
-			rotation.y = lerp_angle(rotation.y, atan2(-f.x, -f.z), minf(1.0, delta * 7.0))
+			rotation.y = inercia.giro(rotation.y, atan2(-f.x, -f.z), 7.0, delta)
 			if t_caza > 2.9 and _hito == 1:
 				_hito = 2
 				model.gesto({"ojos_abiertos": 0.6, "neutra": 0.3}, 3)
@@ -2579,16 +2581,36 @@ func _andar(p: Vector3, v: float, delta: float) -> void:
 	if d.length() < 0.03:
 		return
 	var dir := d.normalized()
-	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), minf(1.0, delta * 7.0))
-	var q := aqui + dir * minf(v * delta, d.length())
+	rotation.y = inercia.giro(rotation.y, atan2(dir.x, dir.y), 7.0 if v > 2.5 else 4.5, delta)
+	var falta := absf(wrapf(atan2(dir.x, dir.y) - rotation.y, -PI, PI))
+	var fr := Engine.get_physics_frames()
+	if fr - _an_f > 12:      # venía de estar quieta
+		inercia.v = 0.0
+	_an_f = fr
+	var vm := v if v > 2.5 or _d2(p) > 1.2 else minf(v, sqrt(3.0 * _d2(p)) + 0.12)      # llega frenando
+	var vv := inercia.anda(vm * lerpf(1.0, 0.4 if v > 2.5 else 0.0, clampf((falta - 0.5) / 1.1, 0.0, 1.0)), delta, 9.0 if v > 2.5 else 2.0, 12.0 if v > 2.5 else 3.0)
+	var va := dir
+	var f3 := global_basis.z
+	if falta < 0.75 and d.length() > 0.45 and cam and cam.hay:      # las curvas, curvas
+		var q0 := Vector2(f3.x, f3.z).lerp(dir, 0.25 + falta * 0.6).normalized()
+		if cam.recto(_planta, aqui, aqui + q0 * 0.4):
+			va = q0
+	var v3 := inercia.rumbo(Vector3(va.x, 0, va.y), delta, 16.0 if v > 2.5 else 8.0)
+	va = Vector2(v3.x, v3.z)
+	var antes := global_position
+	var q := aqui + va * minf(vv * delta, d.length())
 	var y := cam.altura(_planta, q, global_position.y) if cam and cam.hay else global_position.y
 	global_position = Vector3(q.x, move_toward(global_position.y, y, delta * 3.0), q.y)
 	# el cuerpo, fuera de paredes y muebles
 	var a := GwMadreApoyo.separa(get_world_3d().direct_space_state, global_position, 0.31, [0.35, 0.95, 1.5], _fuera())
-	global_position += a.limit_length(delta * minf(1.0, v * 0.7))
-	if juego.puertas:
-		global_position += juego.puertas.aparta(global_position).limit_length(delta * 1.2)
+	_empuje = _empuje.lerp((a.limit_length(delta * minf(1.0, v * 0.7)) + (juego.puertas.aparta(global_position).limit_length(delta * (1.2 if v > 2.5 else 0.7)) if juego.puertas else Vector3.ZERO)) / maxf(delta, 0.0001), 1.0 - exp(-delta * 12.0))
+	global_position += _empuje * delta
+	_v_real = lerpf(_v_real, Vector2(global_position.x - antes.x, global_position.z - antes.z).length() / maxf(delta, 0.0001), 1.0 - exp(-delta * 12.0))
 	_abre_puertas()
+var inercia := GwInercia.new()
+var _empuje := Vector3.ZERO
+var _v_real := 0.0
+var _an_f := -99
 
 ## Las hojas abiertas no están en el mapa: rodea la punta, y si por ahí no cabe, la puerta se cierra de golpe a su paso
 ## (nunca la atraviesa).

@@ -81,13 +81,17 @@ func _ready() -> void:
 
 ## Pone una animación. v = metros por segundo a los que se mueve (0 = a su ritmo): así no patinan los pies.
 func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
-	if anim == null or not anim.has_animation(n):
+	if anim == null or not anim.has_animation(n) or _gir != "" and n == _gir:
 		return
+	_gir = ""
 	anim.speed_scale = v / float(PASO[n]) if v > 0.0 and PASO.has(n) else 1.0
 	if anim.current_animation != n:
 		if mezcla > 0.02 and anim.current_animation != "":
 			falda.empieza(maxf(mezcla, 0.25))
+		var t := GwFase.fase(FASE, anim, String(anim.current_animation), n)
 		anim.play(n, mezcla)
+		if t >= 0.0:
+			anim.seek(t, true)
 	apoyo.patas = n in PATAS
 	apoyo.que = n
 	if n in PATAS or n in ["atrapa", "derriba", "abraza", "abrazada", "sale", "aterriza"]:
@@ -218,11 +222,17 @@ func _hueso(n: String) -> int:
 
 ## Pelo: cadenas de huesos con peso, inercia y choques contra la cabeza, el cuello, los hombros y el pecho
 func _fisica() -> void:
+	vivo = GwVivo.new()
+	vivo.name = "vivo"
+	vivo.fuerza = 0.8
+	esqueleto.add_child(vivo)
 	mira = GwMira.new()
 	mira.name = "mira"
 	mira.tope = 1.5
 	mira.rapidez = 3.0
 	esqueleto.add_child(mira)
+	vivo.cuerpo = self
+	vivo.mira = mira
 	apoyo = GwMadreApoyo.new()
 	apoyo.name = "apoyo"
 	esqueleto.add_child(apoyo)
@@ -310,7 +320,37 @@ func gesto(g: Variant, rapidez := 4.0) -> void:
 	_obj = GESTOS.get(g, {}) if g is String else g
 	_rapidez = rapidez
 
+## Lo mismo que en Damian: el paso a lo que avanza, girar dando pasos y un cuerpo que respira.
+const SUELTAS := ["quieta", "quieta2", "anda", "viene", "corre", "gira_izq", "gira_der", "tapada", "borde_luz", "espera_1", "espera_2", "huele", "sube"]
+const FASE := {"anda": Vector2(0.08, 2), "lleva": Vector2(0.08, 2), "pared": Vector2(0.08, 2), "viene": Vector2(0.05, 1), "corre": Vector2(0.25, 1)}
+const GIRA_W := 1.6
+var vivo: GwVivo
+var _gir := ""
+func _vivo_tick() -> void:
+	if anim == null:
+		return
+	var a := String(anim.current_animation)
+	vivo.k = 1.0 if a in SUELTAS else (0.4 if a in ["pared", "mece", "gira_cabeza"] else 0.0)
+	vivo.brazos = 1.0 if a != "pared" else 0.0
+	if a in ["anda", "viene", "corre", "pared", "lleva"] and vivo._v > 0.12 and anim.speed_scale > 0.0:
+		anim.speed_scale = maxf(vivo._v, 0.25) / float(PASO[a])
+	if vivo._v < 0.2 and absf(vivo._w) > 0.55 and a in ["quieta", "quieta2", "espera_1", "espera_2"] and not apoyo.patas and anim.speed_scale > 0.0:
+		var g := "gira_izq" if vivo._w > 0.0 else "gira_der"
+		if anim.has_animation(g):
+			_gir = a
+			falda.empieza(0.3)
+			anim.play(g, 0.22)
+			apoyo.que = g
+	elif a.begins_with("gira_") and a != "gira_cabeza":
+		if vivo._v > 0.25 or absf(vivo._w) < 0.22:
+			var b := _gir if _gir != "" else "quieta"
+			_gir = ""
+			haz(b, 0.35)
+		else:
+			anim.speed_scale = clampf(absf(vivo._w) / GIRA_W, 0.45, 2.6)
+
 func _process(d: float) -> void:
+	_vivo_tick()
 	_parp -= d
 	if _parp < 0.0:      # parpadea muy de vez en cuando
 		_parp = randf_range(5.0, 13.0)

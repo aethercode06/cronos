@@ -15,6 +15,7 @@ func _ready() -> void:
 	for i in 5:
 		await get_tree().process_frame
 	var caza := OS.get_environment("DIA_CAZA") != ""
+	load("res://tests/nat_nodo.gd").pon(gw)
 	var pa: GwPartida = gw.partida
 	pa.explorar = not caza
 	pa._cerrar_menu()

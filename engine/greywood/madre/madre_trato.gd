@@ -224,7 +224,7 @@ func tick(delta: float, esc: bool) -> void:
 		elif t > 0.9:
 			ma.model.gesto("sonrisa", 8)
 		return
-	ma.rotation.y = lerp_angle(ma.rotation.y, atan2(v.x, v.z), minf(1.0, delta * 5.0))
+	ma.rotation.y = ma.inercia.giro(ma.rotation.y, atan2(v.x, v.z), 5.0, delta)
 	match fase:
 		"siente":
 			if t > 0.95:

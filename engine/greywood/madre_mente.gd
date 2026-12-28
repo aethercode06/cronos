@@ -283,7 +283,7 @@ func _sombra_tick(delta: float, esc: bool) -> bool:
 			som["paso"] = 0.0
 			# el último paso, de más
 			ZarekSonido.en(ma, "paso_descalzo" if ZarekSonido.hay("paso_descalzo") else "paso_madera", ma.global_position, -3.0, 19.0, 0.66)
-		ma.rotation.y = lerp_angle(ma.rotation.y, atan2(d.x, d.z), minf(1.0, delta * 5.0))
+		ma.rotation.y = ma.inercia.giro(ma.rotation.y, atan2(d.x, d.z), 5.0, delta)
 		if som["pose"] == "":
 			som["pose"] = "quieta2" if som["vistas"] == 1 and vista else "quieta"
 			ma.model.haz(som["pose"], 0.35)

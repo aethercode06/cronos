@@ -22,6 +22,7 @@ func _ready() -> void:
 	for i in 5:
 		await get_tree().process_frame
 	load("res://tests/atr_nodo.gd").pon(gw)
+	load("res://tests/nat_nodo.gd").pon(gw)
 	pa = gw.partida
 	pl = gw.player
 	re = pa.relato

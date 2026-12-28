@@ -594,7 +594,7 @@ func _anda(p: Vector3, v: float, delta: float) -> bool:
 		dm._animar("idle", 0.7)
 		return true
 	dm.global_position += d.normalized() * minf(d.length(), delta * v)
-	dm.rotation.y = lerp_angle(dm.rotation.y, atan2(d.x, d.z) + PI, minf(1.0, delta * 4.0))
+	dm.rotation.y = dm.inercia.giro(dm.rotation.y, atan2(d.x, d.z) + PI, 4.0, delta)
 	dm._andar(v)
 	dm.t_paso -= delta * v
 	if dm.t_paso <= 0.0:

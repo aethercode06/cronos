@@ -670,7 +670,7 @@ func _vida_tick(delta: float) -> void:
 		velocity = Vector3.ZERO
 		_animar(_pausa_a if carga == "" else "idle")
 		if _pausa_m != Vector3.INF and Vector2(_pausa_m.x - global_position.x, _pausa_m.z - global_position.z).length() > 0.6:
-			rotation.y = lerp_angle(rotation.y, atan2(_pausa_m.x - global_position.x, _pausa_m.z - global_position.z) + PI, minf(1.0, delta * 1.6))
+			rotation.y = inercia.giro(rotation.y, atan2(_pausa_m.x - global_position.x, _pausa_m.z - global_position.z) + PI, 1.6, delta)
 		return
 	_pausa_m = Vector3.INF
 	# las puertas suyas las vuelve a cerrar con llave
@@ -774,7 +774,7 @@ func _arrima(p: Vector2, m: Vector2, delta: float) -> bool:
 	var d := p - a
 	var hacia := m - p if d.length() < 0.22 else d
 	var yaw := atan2(hacia.x, hacia.y) + PI
-	rotation.y = lerp_angle(rotation.y, yaw, minf(1.0, delta * 5.0))
+	rotation.y = inercia.giro(rotation.y, yaw, 5.0, delta)
 	var falta := absf(wrapf(yaw - rotation.y, -PI, PI))
 	velocity = Vector3.ZERO
 	if d.length() > 0.012:
@@ -1082,7 +1082,7 @@ func _tarea_tick(delta: float) -> void:
 	var m: Vector2 = tarea["m"] if tarea.has("m") else TAREAS[int(tarea["i"])][2]
 	if mira_a != Vector3.INF:
 		m = Vector2(mira_a.x, mira_a.z)
-	rotation.y = lerp_angle(rotation.y, atan2(m.x - global_position.x, m.y - global_position.z) + PI, minf(1.0, delta * 5.0))
+	rotation.y = inercia.giro(rotation.y, atan2(m.x - global_position.x, m.y - global_position.z) + PI, 5.0, delta)
 	if not _banco.is_empty():
 		_banco_hace(delta)
 	elif float(tarea["golpe"]) <= 0.0:
@@ -1473,7 +1473,7 @@ func _physics_process(delta: float) -> void:
 			_animar("idle")
 			# primero la cabeza; el cuerpo, medio segundo después
 			if _t_escucha < 1.75:
-				rotation.y = lerp_angle(rotation.y, atan2(_escucha_p.x - global_position.x, _escucha_p.z - global_position.z) + PI, minf(1.0, delta * 2.2))
+				rotation.y = inercia.giro(rotation.y, atan2(_escucha_p.x - global_position.x, _escucha_p.z - global_position.z) + PI, 2.2, delta)
 			return
 	match estado:
 		S.PATRULLA:
@@ -1531,7 +1531,7 @@ func _physics_process(delta: float) -> void:
 				velocity = Vector3.ZERO
 				visto = pj
 				t_sin_ver = 0.0
-				rotation.y = lerp_angle(rotation.y, atan2(pj.x - global_position.x, pj.z - global_position.z) + PI, minf(1.0, delta * 7.0))
+				rotation.y = inercia.giro(rotation.y, atan2(pj.x - global_position.x, pj.z - global_position.z) + PI, 7.0, delta)
 				if pj.distance_to(global_position) > 2.6:
 					return
 				_t_desc = 0.0
@@ -1597,7 +1597,7 @@ func _physics_process(delta: float) -> void:
 			var hacia := atan2(pj.x - global_position.x, pj.z - global_position.z) + PI
 			_no_encima(pj, delta)
 			if t_estado < 0.55:
-				rotation.y = lerp_angle(rotation.y, hacia, minf(1.0, delta * 9.0))
+				rotation.y = inercia.giro(rotation.y, hacia, 9.0, delta)
 				# da un paso hacia delante con el golpe: andar hacia atrás no basta
 				if t_estado > 0.12 and not _saca and _esc.is_empty() and partida and Vector2(pj.x - global_position.x, pj.z - global_position.z).length() > 1.15:
 					var paso := Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI)) * delta * float([1.0, 1.9, 2.3, 2.6][partida.dif])
@@ -1720,6 +1720,7 @@ var _cam: PackedVector2Array = []
 var _cam_i := 0
 var _cam_p := Vector3.INF
 var _t_cam := 0.0
+var inercia := GwInercia.new()
 func _ir(p: Vector3, v: float, delta: float) -> bool:
 	var aqui := Vector2(global_position.x, global_position.z)
 	_t_cam -= delta
@@ -1753,7 +1754,7 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 	var dir := Vector3(d.x, 0, d.y).normalized()
 	var yaw := atan2(dir.x, dir.z)
 	var falta := absf(wrapf(yaw + PI - rotation.y, -PI, PI))
-	rotation.y = lerp_angle(rotation.y, yaw + PI, minf(1.0, delta * (9.0 if v >= 3.5 else 5.0)))
+	rotation.y = inercia.giro(rotation.y, yaw + PI, (9.0 if v >= 3.5 else 5.0), delta)
 	_abrir_puertas(dir)
 	if estado == S.ROMPE or not _abre.is_empty():
 		velocity = Vector3.ZERO
@@ -1768,13 +1769,30 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 		return false
 	if _t_cojo > 0.0:
 		v *= 0.6
-	# al girar mucho, frena (no patina de lado)
-	var vv := v * lerpf(1.0, 0.35, clampf((falta - 0.6) / 1.6, 0.0, 1.0))
+	var corre := v >= 3.5
+	# al girar mucho, frena; y si tiene que dar media vuelta andando, primero gira en el sitio
+	var vm := v * lerpf(1.0, 0.35 if corre else 0.0, clampf((falta - 0.5) / (1.6 if corre else 0.9), 0.0, 1.0))
+	if not corre:      # llega frenando
+		vm = minf(vm, sqrt(2.0 * 1.5 * aqui.distance_to(fin)) + 0.15)
+	if velocity == Vector3.ZERO:
+		inercia.v = 0.0
+	var vv := inercia.anda(vm, delta, 7.5 if corre else 1.9, 11.0 if corre else 2.8)
+	# las curvas, curvas: avanza hacia donde mira si por ahí hay suelo, no de lado
+	var va := dir
+	var frente := -global_basis.z
+	if falta < 0.75 and d.length() > 0.45 and camino and camino.hay:
+		var q := frente.lerp(dir, 0.25 + falta * 0.6).normalized()
+		if camino.recto(planta, aqui, aqui + Vector2(q.x, q.z) * 0.4):
+			va = q
+	va = inercia.rumbo(va, delta, 16.0 if corre else 9.0)
 	var paso := minf(vv * delta, d.length())
-	velocity = dir * vv
-	global_position += dir * paso
+	var antes := global_position
+	velocity = va * maxf(vv, 0.01)
+	global_position += va * paso
 	if juego.puertas and _t_rodeo < 3.0:
-		global_position += juego.puertas.aparta(global_position).limit_length(delta * 1.2)
+		var ap: Vector3 = juego.puertas.aparta(global_position)
+		_aparta_v = _aparta_v.lerp(ap.limit_length(delta * (1.2 if corre else 0.7)) / delta, 1.0 - exp(-delta * 10.0)) if ap != Vector3.ZERO else _aparta_v * exp(-delta * 14.0)
+		global_position += _aparta_v * delta
 	# la planta que pisa manda sobre la apuntada: si no, atravesaba el suelo
 	if _esc.is_empty() and juego.datos["niveles"].has(planta) and absf(float(juego.datos["niveles"][planta]["y"]) - global_position.y) > 0.9:
 		var de := _planta_de(global_position.y + 0.3)
@@ -1788,8 +1806,15 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 			_cam_p = Vector3.INF
 	var y := camino.altura(planta, Vector2(global_position.x, global_position.z), global_position.y) if camino else global_position.y
 	global_position.y = move_toward(global_position.y, y, delta * 2.6)
-	_andar(vv)
+	# el paso, a lo que ha avanzado de verdad
+	_v_real = lerpf(_v_real, Vector2(global_position.x - antes.x, global_position.z - antes.z).length() / maxf(delta, 0.0001), 1.0 - exp(-delta * 12.0))
+	if vv < 0.12 and _v_real < 0.2:
+		_animar("idle")
+	else:
+		_andar(_v_real)
 	return false
+var _aparta_v := Vector3.ZERO
+var _v_real := 0.0
 
 ## Una hoja abierta en medio: por la punta; y si por ahí no cabe, la cierra de un empujón y sigue.
 var _t_rodeo := 0.0
@@ -1810,6 +1835,8 @@ func _rodea(meta: Vector2, delta: float) -> Vector2:
 
 func _parar() -> void:
 	velocity = Vector3.ZERO
+	inercia.para()
+	_v_real = 0.0
 	_animar("idle")
 
 func _llego(p: Vector3) -> bool:
@@ -1882,7 +1909,7 @@ func _animar(n: String, vel := 1.0) -> void:
 			_golpea(vel)
 			_cur = n
 		_:
-			model.otra_vez(NOMBRES.get(n, n), 0.28, vel)
+			model.otra_vez(NOMBRES.get(n, n), 0.45 if n in ["idle", "buscar"] else 0.28, vel)
 
 ## Andar, trotar o cojear, según lo deprisa que vaya: cada animación a su paso para que los pies no patinen.
 func _andar(v: float) -> void:
@@ -1897,9 +1924,9 @@ func _andar(v: float) -> void:
 		n = "anda_lleva"
 	if _cur != n:
 		_cur = n
-		model.haz(n, 0.3, maxf(v, 0.3))
-	else:
-		model.anim.speed_scale = maxf(v, 0.3) / float(GwDamianModelo.PASO[model.nombre(n)])
+		model.haz(n, 0.35, maxf(v, 0.35))
+	elif model.PASO.has(model.nombre(n)):
+		model.anim.speed_scale = maxf(v, 0.35) / float(GwDamianModelo.PASO[model.nombre(n)])
 
 ## Hay una puerta aquí al lado (se mira cinco veces por segundo).
 var _t_hueco := 0.0
@@ -1932,6 +1959,25 @@ func _modo_anda() -> String:
 		_modo = "arrastra" if u < 0.36 and model.arma == "hacha" and planta != "ext" else ("pasea" if u < 0.62 else "anda")
 	return _modo
 
+## Andando por su casa no lleva la vista clavada al frente: de vez en cuando echa un ojo a un lado (más si sospecha o busca).
+var _t_ojea := 3.0
+var _ojo_p := Vector3.INF
+func _ojea(delta: float, m: GwMira) -> void:
+	_t_ojea -= delta
+	if _t_ojea > 0.0:
+		if _ojo_p != Vector3.INF:
+			m.mira(_ojo_p, 0.85)
+		else:
+			m.deja()
+		return
+	if _ojo_p != Vector3.INF:
+		_ojo_p = Vector3.INF
+		_t_ojea = _rng.randf_range(1.2, 4.0) if estado == S.INVESTIGA else _rng.randf_range(3.5, 11.0)
+		return
+	var a := _rng.randf_range(0.45, 1.15) * (1.0 if _rng.randf() < 0.5 else -1.0)
+	_ojo_p = global_position + (-global_basis.z).rotated(Vector3.UP, a) * 4.0 + Vector3(0, _rng.randf_range(0.5, 1.9), 0)
+	_t_ojea = _rng.randf_range(0.7, 2.1)
+
 ## Lo que hace con la cabeza y con el techo, haga lo que haga el cuerpo.
 var _t_dintel := 0.0
 func _cabeza_tick(delta: float, pj: Vector3) -> void:
@@ -1944,6 +1990,8 @@ func _cabeza_tick(delta: float, pj: Vector3) -> void:
 		m.mira(pj + Vector3(0, 1.4, 0))
 	elif estado == S.PERSIGUE and le_ve:
 		m.mira(pj + Vector3(0, 1.5, 0), 0.8)
+	elif estado in [S.PATRULLA, S.VUELVE, S.INVESTIGA] and carga == "":
+		_ojea(delta, m)
 	else:
 		m.deja()
 	_hueco_tick(delta)
@@ -2088,10 +2136,8 @@ func _abre_tick(delta: float) -> void:
 	else:
 		_abre["t"] = float(_abre["t"]) + delta
 	var q: Vector3 = _abre["p"]
-	var k := 1.0 - exp(-delta * 9.0)
-	var ap := Vector3(lerpf(global_position.x, q.x, k) - global_position.x, 0, lerpf(global_position.z, q.z, k) - global_position.z)
-	global_position += ap.limit_length(delta * 2.4)
-	rotation.y = lerp_angle(rotation.y, float(_abre["yaw"]), k)
+	global_position += inercia.arrimo(global_position, q, delta, 9.0 if _abre["modo"] == "patada" else 7.0, 2.4 if _abre["modo"] == "patada" else 1.4)
+	rotation.y = inercia.giro(rotation.y, float(_abre["yaw"]), 9.0, delta)
 	if not _abre["hecho"] and float(_abre["t"]) >= float(_abre["da"]):
 		_abre["hecho"] = true
 		if not d["abierta"] and not d.has("bloqueo"):
@@ -2184,7 +2230,7 @@ func _nota(ve: bool, pj: Vector3, delta: float) -> bool:
 		velocity = Vector3.ZERO
 		if _sosp > 0.12:
 			_animar("idle")
-			rotation.y = lerp_angle(rotation.y, atan2(pj.x - global_position.x, pj.z - global_position.z) + PI, minf(1.0, delta * 3.0))
+			rotation.y = inercia.giro(rotation.y, atan2(pj.x - global_position.x, pj.z - global_position.z) + PI, 3.0, delta)
 	return false
 var _sosp_p := Vector3.ZERO
 
@@ -2424,7 +2470,7 @@ func _romper_puerta(delta: float) -> void:
 	var nn := Vector3(float(_puerta["n"][0]), 0, float(_puerta["n"][1])).normalized()
 	if nn.dot(global_position - c) < 0.0:
 		nn = -nn
-	rotation.y = lerp_angle(rotation.y, atan2(-nn.x, -nn.z) + PI, minf(1.0, delta * 6.0))
+	rotation.y = inercia.giro(rotation.y, atan2(-nn.x, -nn.z) + PI, 6.0, delta)
 	if _esc.is_empty():
 		# a la distancia de la patada o del hombro, de frente
 		var q := Vector3(c.x, global_position.y, c.z) + nn * (0.92 if _porrazos % 2 == 1 else 1.18)
@@ -2636,7 +2682,7 @@ func _revisar_escondite(delta: float, escondido: bool) -> void:
 		var qd := p + fu.normalized() * (1.25 if _cur in ["escucha", "llama"] else 1.38)
 		if camino == null or not camino.hay or camino.recto(planta, Vector2(global_position.x, global_position.z), Vector2(qd.x, qd.z)):
 			global_position = global_position.lerp(Vector3(qd.x, global_position.y, qd.z), minf(1.0, delta * 4.0))
-	rotation.y = lerp_angle(rotation.y, atan2(p.x - global_position.x, p.z - global_position.z) + PI, minf(1.0, delta * 5.0))
+	rotation.y = inercia.giro(rotation.y, atan2(p.x - global_position.x, p.z - global_position.z) + PI, 5.0, delta)
 	var antes := _t_revisa
 	_t_revisa -= delta
 	# le deja un instante para reaccionar; después, cualquier aliento le delata
@@ -2869,7 +2915,7 @@ func _escalera_tick(delta: float, pj: Vector3, escondido: bool) -> void:
 		if estado == S.ROMPE:
 			velocity = Vector3.ZERO
 			return
-		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z) + PI, minf(1.0, delta * 8.0))
+		rotation.y = inercia.giro(rotation.y, atan2(dir.x, dir.z) + PI, 8.0, delta)
 	_esc["s"] = clampf(s, 0.0, l)
 	# entra en la escalera desde donde esté, sin dar un salto hasta la línea del medio
 	var pone := Vector3(p.x - antes.x, 0, p.z - antes.z).limit_length(delta * maxf(2.2, v * 1.35))
