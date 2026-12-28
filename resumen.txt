@@ -1,0 +1,30 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1752 superficies pasadas · 563 materiales
+RE empieza
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien   62.3 balancea: balancea
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  124.9 manos: manos
+RE bien  129.6 y al acabar no se queda congelada (balancea)
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  191.3 arana: arana
+RE bien  194.5 y al acabar no se queda congelada (quieta)
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  256.6 te mira quieta y ladea la cabeza (fase mide, ira 0.26)
+RE FALLO 261.4 antes de correr, algo se le mueve dentro (ataca)
+RELATO MAL 1
+ELLA trato viene · fase mide ira 1.00 furia true · a salvo false · sin verle 0.0 · total 4.1
+RE FALLO 261.4 antes de correr, algo se le mueve dentro (ataca)
+GW se suelta de ella en (2.4, 4.4, -5.6)
+GW daño: 11 de madre · quedan 89 · en (2.4, 4.4, -5.6)
+RELATO MAL 1
