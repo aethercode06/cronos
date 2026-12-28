@@ -182,6 +182,8 @@ func abrir(g: Dictionary) -> void:
 	if juego.evan and juego.evan.mano:
 		var mo: Array = MODO.get(String(_mano[0]) if not _mano.is_empty() else "", ["", ""]) if not String(g.get("id", "")) in VIEJOS or g.has("asas") else ["", ""]
 		juego.evan.mano.ev.ajuste.modo = {"Right": mo[0], "Left": mo[1]}
+		juego.evan.mano.ev.delante = g.get("delante", false)
+		juego.evan.mano.ev.ajuste.desde = g.get("codo_de", {})
 		juego.evan.mano.ev.ajuste.codo = 0.0 if String(g.get("id", "")) in VIEJOS else 0.95
 	_letras(false)
 	_llama("al", k)
@@ -195,7 +197,7 @@ func _letras(si: bool) -> void:
 ## Con las dos manos ocupadas, la linterna está apoyada a un lado y apunta a lo que hace.
 var apoyada := false
 ## Por dónde toca cada mano en cada postura.
-const MODO := {"m_puno": ["puno", ""], "m_tira": ["puno", ""], "sujeta": ["puno", "puno"], "m_pinza": ["pinza", ""], "m_hilos": ["pinza", "pinza"], "m_afila": ["puno", ""], "m_cose": ["pinza", ""], "m_palma": ["palma", ""], "m_empuja2": ["palma", "palma"], "m_cava": ["palma", "palma"]}
+const MODO := {"m_puno": ["puno", ""], "m_tira": ["puno", ""], "sujeta": ["puno", "puno"], "m_pinza": ["pinza", ""], "m_hilos": ["pinza", "pinza"], "m_afila": ["puno", ""], "m_cose": ["pinza", "palma"], "m_palma": ["palma", ""], "m_empuja2": ["palma", "palma"], "m_cava": ["palma", "palma"]}
 const DOS := ["m_hilos", "m_afila", "m_cava", "m_equil", "m_iza", "m_empuja2", "m_cose", "sujeta"]
 ## Los gestos de antes de las misiones: sus brazos ya estaban colocados.
 const VIEJOS := ["cepo", "hilo", "trepar", "abrir_cepo", "lazo", "red", "tablas", "borne", "llenar", "arranque", "tapar", "volver", "ganzua", "atar", "mano", "apartar", "empapar", "hog1", "hog2"]
@@ -310,7 +312,7 @@ func _mano_va(delta: float, tipo: String) -> void:
 			w[0] = (w[0] as Vector3).lerp(a[0], s)
 			if (w[1] as Vector3).dot(e) < 0.0:
 				e = -e
-			w[1] = (w[1] as Vector3).slerp(e, s) if (w[1] as Vector3).length() > 0.5 and e.length() > 0.5 else e
+			w[1] = (w[1] as Vector3).lerp(e, s).normalized() if (w[1] as Vector3).length() > 0.5 and e.length() > 0.5 else e
 		var no := [Vector3.INF, Vector3.ZERO]
 		var d1: Array = no if (_as[0] as Array).is_empty() else _as[0]
 		var d2: Array = no if (_as[1] as Array).is_empty() else _as[1]

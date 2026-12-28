@@ -372,7 +372,7 @@ func _ventana() -> void:
 			"dice": ["El pestillo está arrancado. Con este viento no para. Por eso sube él.", "Si la ato bien, se callará. Una cuerda."]},
 		{"g": 1, "k": "coge", "txt": "COGER LA CUERDA", "t": "Busca algo para atar la contraventana", "d": "Buhardilla", "sala": "Buhardilla", "m": "zarek/objetos/s_cuerda", "largo": 0.3},
 		{"g": 2, "k": "hace", "txt": "ATAR LA CONTRAVENTANA", "t": "Ata la contraventana", "d": "Torre", "p": c, "abre": _ata_ventana}],
-		"salta": func(): piv.rotation = Vector3.ZERO}
+		"salta": func(): _abre_v(0.0)}
 
 func _abre_v(k: float) -> void:
 	(_ve["piv"] as Node3D).global_basis = Basis(_ve["u"], Vector3.UP, _ve["n"]) * Basis(Vector3.UP, -k * 1.25)
@@ -384,7 +384,7 @@ func _ata_ventana(fin: Callable) -> void:
 	_ve["ata"] = true
 	var ra := {"v": 0.0}
 	# de la última tablilla al clavo del marco, dando vueltas
-	var nudo := c + (_ve["u"] as Vector3) * (float(_ve["w"]) * 0.5 - 0.075) + n * 0.045
+	var nudo := c + (_ve["u"] as Vector3) * 0.03 + n * 0.05 - Vector3(0, 0.02, 0)
 	var lazo := func(t: float) -> Vector3:
 		return nudo + (_ve["u"] as Vector3) * cos(t * TAU) * 0.062 + n * sin(t * TAU) * 0.034 + Vector3(0, -0.02 + t * 0.014, 0)
 	var g2: GwGesto = re.gesto
@@ -400,8 +400,9 @@ func _ata_ventana(fin: Callable) -> void:
 					partida.vibrar(50, 0.7)
 				return (0.12 + float(ra["v"]) * 0.75) * [0.7, 1.0, 1.15, 1.3][partida.dif] * (1.0 if re.gesto.apoya else 1.8) * (1.0 - k * 0.3),
 			"al": func(k: float): _abre_v(1.0 - k)},
-		{"id": "lazada", "tipo": "gira", "meta": 5.0, "ojo": ojo, "mira": nudo, "txt": "Dos vueltas al gozne y un nudo", "snd": "gw_cuerda", "cada": 0.9, "vol": -10.0,
-			"mano_en": func() -> Vector3: return lazo.call(re.gesto.k * 2.6) + n * 0.02,
+		{"id": "lazada", "delante": true, "tipo": "gira", "meta": 5.0, "ojo": ojo, "mira": nudo, "txt": "Dos vueltas al travesaño y un nudo", "snd": "gw_cuerda", "cada": 0.9, "vol": -10.0,
+			"asas": func() -> Array: return [[lazo.call(re.gesto.k * 2.6) + n * 0.02, Vector3.ZERO], [nudo - re.gesto._cam.global_basis.x * 0.12 + n * 0.012 - Vector3(0, 0.03, 0), Vector3.ZERO]],
+			"fin": func(): _ve["lista"] = true,
 			"al": func(k: float):
 				var l := []
 				for i in int(6 + k * 62):
@@ -414,6 +415,9 @@ func _ata_ventana(fin: Callable) -> void:
 			ms.dice(["Cállate ya.", "Silencio. Ahora, si oigo pasos en la escalera, sé que son suyos."])
 			fin.call(),
 		func():
+			if _ve.get("lista", false):       # atada: ya no se mueve
+				_abre_v(0.0)
+				return
 			_ve.erase("ata")
 			if not ms.hecha("ventana") and re.gesto.k < 1.0 and _ve.get("soga"):
 				(_ve["soga"] as Node3D).queue_free()
@@ -468,6 +472,7 @@ func _fuerza(fin: Callable) -> void:
 	d.y = 0.0
 	d = d.normalized()
 	var ojo: Vector3 = lejos + d * 0.75 + Vector3(0, 0.62, 0)
+	var ojo_l: Vector3 = lejos + d * 0.92 + d.cross(Vector3.UP) * -0.1 + Vector3(0, 0.66, 0)      # un poco de lado y más arriba, para ver la barra entera
 	var cu := ms.pon("cuna", lejos + d * 0.16 - Vector3(0, 0.05, 0), atan2(d.x, d.z) + PI / 2)
 	cu.scale = Vector3.ONE * 0.6
 	var ba := ms.pon("barra_gato", lejos + d * 0.3 + Vector3(0.2, 0.0, 0), atan2(d.x, d.z) + PI / 2)
@@ -476,7 +481,7 @@ func _fuerza(fin: Callable) -> void:
 	var bt := Basis(Vector3.UP, atan2(d.x, d.z) + PI / 2)
 	var abre := func(k: float): n.transform.basis = Basis(eje, float(pz["abre"]) * k) * base
 	var tir := func(i: int) -> Dictionary:
-		return {"id": "capo", "tipo": "tira", "dir": Vector2.DOWN, "meta": [1.4, 1.9, 2.4][i], "vuelve": 1.2, "ojo": ojo, "mira": lejos, "txt": ["Haz palanca", "Otra vez. Cruje", "¡Con todo!"][i], "snd": "gw_crujido_casa", "cada": 0.4, "vol": 0.0, "tono": 1.4, "oye": 14.0,
+		return {"id": "capo", "tipo": "tira", "dir": Vector2.DOWN, "meta": [1.4, 1.9, 2.4][i], "vuelve": 1.2, "ojo": ojo_l, "mira": lejos + d * 0.12 + d.cross(Vector3.UP) * -0.08 + Vector3(0, 0.06, 0), "txt": ["Haz palanca", "Otra vez. Cruje", "¡Con todo!"][i], "snd": "gw_crujido_casa", "cada": 0.4, "vol": 0.0, "tono": 1.4, "oye": 14.0,
 			"resiste": func(k: float) -> float: return 0.12 + k * 0.2,
 			"asas": func() -> Array:
 				var l := [[ba.to_global(Vector3(-0.27, 0.012, 0)), ba.global_basis.x], [ba.to_global(Vector3(-0.12, 0.012, 0)), ba.global_basis.x]]
@@ -492,7 +497,7 @@ func _fuerza(fin: Callable) -> void:
 				partida.vibrar(140, 1.0)
 				juego.damian.oir(lejos, 22.0)}
 	ms.cadena([
-		{"id": "machaca", "tipo": "golpes", "meta": 7.0, "asas": func() -> Array: return [[pi.global_position + Vector3(0, 0.085, 0), Vector3.ZERO]], "ojo": ojo, "mira": lejos, "txt": "Mete la cuña a golpes", "snd": "golpe_madera", "oye": 12.0, "al": func(k: float):
+		{"id": "machaca", "tipo": "golpes", "meta": 7.0, "asas": func() -> Array: return [[pi.global_position + Vector3(0, 0.085, 0), Vector3.ZERO]], "ojo": ojo, "mira": lejos + d * 0.2 - Vector3(0, 0.05, 0), "txt": "Mete la cuña a golpes", "snd": "golpe_madera", "oye": 12.0, "al": func(k: float):
 				cu.global_position = lejos + d * (0.16 - k * 0.09) - Vector3(0, 0.05 - k * 0.02, 0)
 				pi.global_position = cu.global_position + d * (0.19 + (1.0 - re.gesto._pulso) * 0.12) + Vector3(0, -0.03 + (1.0 - re.gesto._pulso) * 0.1, 0),
 			"fin": func():
@@ -859,17 +864,22 @@ func _enciende(fin: Callable) -> void:
 	var le := []
 	var pi := []
 	for i in 3:
-		var n := ms.pon("leno" if i < 2 else "greywood/hogar/periodicos", h + Vector3(0.62, 0.0, -0.42 + i * 0.42), PI / 2 + i * 0.2)
-		if i == 2:                       # unas hojas, no el montón entero
-			n.scale = Vector3(0.62, 0.22, 0.62)
+		var n := ms.pon("leno" if i < 2 else "papel_arrugado", h + Vector3(0.62, 0.0, -0.42 + i * 0.42), PI / 2 + i * 0.2)
 		le.append(n)
-		pi.append({"n": n, "a": h + [Vector3(-0.03, 0.2, -0.05), Vector3(0.03, 0.25, 0.05), Vector3(0.0, 0.2, 0.0)][i], "peso": 8.0, "toca": Vector3(0, 0.09 if i < 2 else 0.17, 0)})
+		pi.append({"n": n, "a": h + [Vector3(-0.03, 0.2, -0.05), Vector3(0.03, 0.25, 0.05), Vector3(0.0, 0.2, 0.0)][i], "peso": 8.0, "toca": Vector3(0, 0.09 if i < 2 else 0.07, 0)})
 	var lu := OmniLight3D.new()
 	lu.light_color = Color(1.0, 0.5, 0.18)
 	lu.omni_range = 3.0
 	lu.light_energy = 0.0
 	ms.add_child(lu)
-	lu.global_position = c + Vector3(0.1, 0.1, 0)
+	lu.global_position = c + Vector3(0.42, 0.35, 0)
+	var fu := []
+	for i in 3:                            # las llamas que van prendiendo en el papel
+		var f := llama_chica([1.2, 1.7, 1.4][i])
+		ms.add_child(f)
+		f.global_position = h + Vector3(0.06, 0.24, -0.09 + i * 0.09)
+		f.emitting = false
+		fu.append(f)
 	var m0 := ma.global_position
 	ms.cadena([
 		{"id": "tirador", "tipo": "tira", "dir": Vector2.DOWN, "meta": 1.5, "asas": func() -> Array: return [[ma.to_global(Vector3(0, -0.073, 0.012)), ma.global_basis.x]], "vuelve": 0.8, "resiste": func(_k: float) -> float: return 0.22, "ojo": h + Vector3(0.95, 1.05, 0.1), "mira": m0, "txt": "Abre el tiro. Está agarrotado", "snd": "gw_crujido_casa", "cada": 0.4, "tono": 1.5, "oye": 9.0,
@@ -881,8 +891,11 @@ func _enciende(fin: Callable) -> void:
 					juego.evan.asustar(0.9)
 				juego.aviso("Ha caído algo por el tiro. Un pájaro. Una docena de pájaros. Llevan ahí años.")},
 		{"id": "mapa", "tipo": "arrastra", "meta": 3.0, "radio": 0.08, "ojo": ojo, "mira": h + Vector3(0.3, 0, 0), "cara": Vector3.UP, "txt": "Coloca la leña, y el papel delante", "piezas": pi, "puesta": func(_i: int): ms.son("impacto_madera", h, -4.0, 10.0, 0.9)},
-		{"id": "hog1", "tipo": "tira", "dir": Vector2.RIGHT, "meta": 0.5, "tope": 5.0, "vuelve": 2.0, "ojo": ojo - Vector3(0.2, 0.15, 0), "mira": c + Vector3(0.1, 0, 0), "txt": "La cerilla", "snd": "cerilla", "cada": 0.25, "al": func(k: float): lu.light_energy = k * 0.5},
-		{"id": "sopla", "tipo": "quieto", "meta": 6.0, "ojo": ojo - Vector3(0.35, 0.3, 0), "mira": c, "txt": "Sopla despacio. Que no se ahogue", "snd": "aliento", "al": func(k: float): lu.light_energy = 0.4 + k * 2.4 + sin(_t * 17.0) * 0.2 * k}],
+		{"id": "hog1", "tipo": "tira", "dir": Vector2.RIGHT, "meta": 0.5, "tope": 5.0, "vuelve": 2.0, "ojo": ojo - Vector3(0.2, 0.15, 0), "mira": c + Vector3(0.1, 0, 0), "txt": "La cerilla", "snd": "cerilla", "cada": 0.25, "al": func(k: float): lu.light_energy = k * 0.2},
+		{"id": "sopla", "tipo": "quieto", "meta": 6.0, "ojo": ojo - Vector3(0.35, 0.3, 0), "mira": c, "txt": "Sopla despacio. Que no se ahogue", "snd": "aliento", "al": func(k: float):
+				lu.light_energy = 0.2 + k * 1.0 + sin(_t * 17.0) * 0.12 * k
+				for i in 3:
+					(fu[i] as CPUParticles3D).emitting = k > [0.02, 0.3, 0.6][i]}],
 		func():
 			_ch["viva"] = true
 			ms.son("gw_fuego", h, 4.0, 20.0)
@@ -890,6 +903,8 @@ func _enciende(fin: Callable) -> void:
 			fin.call(),
 		func():
 			lu.queue_free()
+			for f in fu:
+				(f as Node3D).queue_free()
 			for n in le:
 				(n as Node3D).queue_free()
 			ma.global_position = m0)
@@ -913,6 +928,9 @@ func _fuego_tick(_d: float) -> void:
 							mm = mm.duplicate()
 							mm.set_meta("em0", em)
 							(mm as ShaderMaterial).set_shader_parameter("emision", Color(0, 0, 0) if off else em)
+							if not mm.has_meta("col0"):
+								mm.set_meta("col0", (mm as ShaderMaterial).get_shader_parameter("color"))
+							(mm as ShaderMaterial).set_shader_parameter("color", Color(0.06, 0.055, 0.05) if off else mm.get_meta("col0"))
 							g.set_surface_override_material(i, mm)
 							if g.material_override:
 								g.material_override = mm
@@ -928,10 +946,17 @@ func _lampara() -> void:
 	if q.is_empty():
 		return
 	var p: Vector3 = (q[0] as Vector3) + Basis(Vector3.UP, float(q[1])) * Vector3(0, 0, 0.24)
-	ms.pon("zarek/kit/lampara_pie", p, float(q[1]))
+	var pie := ms.pon("zarek/kit/lampara_pie", p, float(q[1]))
+	var pan := _parte(pie, ["pantalla", "tela", "baquelita"], true)
+	var rota := _parte(pie, ["bombilla"], true)
+	ms.add_child(pan)
+	pan.global_transform = Transform3D(Basis(Vector3.UP, float(q[1]) + 0.5) * Basis(Vector3.BACK, 1.83), p + Basis(Vector3.UP, float(q[1])) * Vector3(0.45, 0.235, 0.1)) * Transform3D(Basis(), Vector3(0, -1.54, 0))
+	ms.add_child(rota)
+	rota.global_transform = Transform3D(Basis().scaled(Vector3(1.0, 0.42, 1.0)), p + Vector3(0, 1.455 * 0.58, 0))
+	(rota as MeshInstance3D).material_override = ms.mat("vidrio_c")
 	juego._caja(p + Vector3(0, 0.8, 0), Vector3(0.24, 1.6, 0.24))
-	var bo := p + Vector3(0, 1.47, 0)
-	_lam = {"p": p, "bo": bo, "b": Basis(Vector3.UP, float(q[1]))}
+	var bo := p + Vector3(0, 1.46, 0)
+	_lam = {"rota": rota, "p": p, "bo": bo, "b": Basis(Vector3.UP, float(q[1]))}
 	var sal := Vector3(-9.2, -2.0, 2.6)
 	ms.lista["lampara"] = {"n": "Una luz arriba", "por": "Solo hay corriente en el sótano. Con cable suficiente, la subo hasta el pasillo: un sitio donde ella no pise.", "de": F.HUYE, "a": F.PREPARA, "da": "El pasillo de arriba, con luz: la madre no se acerca a esa lámpara", "pasos": [
 		{"g": 0, "k": "mira", "txt": "MIRAR LA LÁMPARA", "t": "Mira la lámpara del pasillo de arriba", "d": "Segunda planta", "p": bo - Vector3(0, 0.2, 0), "snd": "interruptor",
@@ -963,21 +988,60 @@ func _enchufa(fin: Callable) -> void:
 
 func _bombilla(fin: Callable) -> void:
 	var bo: Vector3 = _lam["bo"]
-	var ojo := bo + (_lam["b"] as Basis) * Vector3(0.05, 0.16, 0.56)
+	var ojo := bo + (_lam["b"] as Basis) * Vector3(0.05, 0.2, 0.52)
+	var rota: Node3D = _lam["rota"]
+	var r0 := rota.global_position
 	var n := ms.pon("zarek/objetos/e_bombilla_edison", bo + Vector3(0, 0.1, 0), 0.0)
 	var cj := GwPuertas._caja(n)
 	n.scale *= 0.12 / maxf(cj.size.x, maxf(cj.size.y, cj.size.z))
+	cj = GwPuertas._caja(n)
+	var pie := Vector3(cj.get_center().x, cj.position.y + 0.012, cj.get_center().z) * n.scale      # del origen a la rosca
 	n.visible = false
 	ms.cadena([
 		{"id": "bombilla", "tipo": "gira", "sentido": -1.0, "meta": 4.0, "maxv": 1.5, "pierde": 0.8, "ojo": ojo, "mira": bo, "txt": "Saca la rota. Con cuidado: corta", "snd": "gw_clic", "cada": 0.4, "vol": -16.0, "tono": 1.7,
-			"brusco": func(): partida.danar(2.0, "casa"); juego.aviso("¡Au! El cristal."), "fin": func(): n.visible = true},
-		{"id": "bombilla", "tipo": "gira", "meta": 4.0, "ojo": ojo, "mira": bo, "txt": "Enrosca la nueva", "snd": "gw_clic", "cada": 0.4, "vol": -16.0, "tono": 1.8, "al": func(k: float): n.global_position = bo + Vector3(0, 0.08 * (1.0 - k), 0)}],
+			"brusco": func(): partida.danar(2.0, "casa"); juego.aviso("¡Au! El cristal."), "al": func(k: float): rota.global_position = r0 + Vector3(0, k * 0.03, 0),
+			"fin": func():
+				n.visible = true
+				rota.visible = false},
+		{"id": "bombilla", "tipo": "gira", "meta": 4.0, "ojo": ojo, "mira": bo, "txt": "Enrosca la nueva", "snd": "gw_clic", "cada": 0.4, "vol": -16.0, "tono": 1.8, "asas": func() -> Array: return [[n.global_position + pie + Vector3(0, 0.05, 0), Vector3.ZERO]],
+			"al": func(k: float): n.global_position = bo - pie + Vector3(0, 0.03 * (1.0 - k), 0)}],
 		func():
 			_da_luz()
 			ms.son("interruptor", bo, 0.0, 14.0)
 			ms.dice(["Luz. En esta casa. Arriba.", "Al fondo del pasillo algo se ha echado hacia atrás. Bien."])
 			fin.call(),
-		func(): n.queue_free())
+		func():
+			if not _lam.has("on") and re.gesto.k < 1.0:
+				n.queue_free()
+				rota.visible = true
+				rota.global_position = r0)
+
+## Unas superficies de un modelo, sueltas en su propio nodo (y quitadas del modelo). Los materiales, los que ya tenía puestos.
+func _parte(n: Node3D, cuales: Array, quita: bool) -> MeshInstance3D:
+	var r := MeshInstance3D.new()
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var a := ArrayMesh.new()
+		var b := ArrayMesh.new()
+		var ma := []
+		var mb := []
+		for i in mi.mesh.get_surface_count():
+			var m0 := mi.mesh.surface_get_material(i)
+			var nom := m0.resource_name if m0 else ""
+			var mio: bool = cuales.has(nom)
+			(a if mio else b).add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mi.mesh.surface_get_arrays(i))
+			var t := mio and nom in ["pantalla", "tela"]
+			(a if mio else b).surface_set_material((a if mio else b).get_surface_count() - 1, m0)
+			(ma if mio else mb).append(ms.mat("trapo_c") if t else mi.get_active_material(i))
+		if a.get_surface_count() == 0:
+			continue
+		r.mesh = a
+		for i in ma.size():
+			r.set_surface_override_material(i, ma[i])
+		if quita:
+			mi.mesh = b
+			for i in mb.size():
+				mi.set_surface_override_material(i, mb[i])
+	return r
 
 func _da_luz() -> void:
 	if _lam.has("on") or not _lam.has("bo"):
@@ -1111,10 +1175,11 @@ func _cose_tick(delta: float) -> void:
 
 func _puntadas(fin: Callable) -> void:
 	var c := ms.tapa(Vector3(7.2, 4.4, 10.0))
+	c += (ms.ante(c, 1.0, 0.0) - c) * 0.1
 	var g: GwGesto = re.gesto
 	var ev = juego.evan.mano.ev if juego.evan and juego.evan.mano else null
 	var h := ms.ante(c, 1.0, 0.0) - c
-	var ojo := c + h * 0.22 + Vector3(0, 0.50, 0)
+	var ojo := c + h * 0.24 + Vector3(0, 0.40, 0)
 	var he := MeshInstance3D.new()
 	var qm := PlaneMesh.new()
 	qm.size = Vector2(0.074, 0.037)
@@ -1136,10 +1201,9 @@ func _puntadas(fin: Callable) -> void:
 	var marco := func() -> Transform3D:
 		if ev == null:
 			return Transform3D(Basis(), c)
-		var sk: Skeleton3D = ev.esqueleto
-		var a := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_LeftHand")).origin
-		var i1 := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_LeftHandIndex1")).origin
-		var m1 := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_LeftHandPinky1")).origin
+		var a: Vector3 = ev.hueso("mixamorig_LeftHand")
+		var i1: Vector3 = ev.hueso("mixamorig_LeftHandIndex1")
+		var m1: Vector3 = ev.hueso("mixamorig_LeftHandPinky1")
 		var x := (i1 - m1).normalized()
 		var y := ((i1 + m1) * 0.5 - a).normalized()
 		var z := x.cross(y).normalized()
@@ -1162,7 +1226,8 @@ func _puntadas(fin: Callable) -> void:
 			(hilo[0] as MeshInstance3D).layers = 1 << 19
 	var al := {"n": 0.0}
 	ms.cadena([
-		{"id": "cose", "tipo": "quieto", "meta": 3.2, "ojo": ojo, "mira": c + h * 0.05, "txt": "El alcohol. No grites. Aguanta", "snd": "",
+		{"id": "cose", "tipo": "quieto", "meta": 3.2, "ojo": ojo, "mira": c + h * 0.02, "codo_de": {"Right": Vector2(-0.25, 1.0)}, "txt": "El alcohol. No grites. Aguanta", "snd": "",
+			"asas": func() -> Array: return [[(marco.call() as Transform3D).origin + Vector3(0, 0.05, 0), Vector3.ZERO], [c - h * 0.10 - g._cam.global_basis.x * 0.03, Vector3.UP]],
 			"al": func(k: float):
 				pinta.call(0)
 				if k > 0.12 and float(al["n"]) < 1.0:
@@ -1176,14 +1241,16 @@ func _puntadas(fin: Callable) -> void:
 					ms.son("victima_grito", c, -16.0, 14.0, 1.2)
 					juego.damian.oir(c, 11.0)
 					juego.aviso("Se me ha escapado un grito.")},
-		{"id": "cose", "tipo": "traza", "meta": float(N), "puntos": range(N).map(func(_i): return c), "tino": 0.05, "sale": 0.16, "ojo": ojo, "mira": c + h * 0.05, "txt": "De un lado al otro, sin salirte",
+		{"id": "cose", "tipo": "traza", "meta": float(N), "puntos": range(N).map(func(_i): return c), "tino": 0.05, "sale": 0.16, "ojo": ojo, "mira": c + h * 0.02, "codo_de": {"Right": Vector2(-0.25, 1.0)}, "txt": "De un lado al otro, sin salirte",
 			"al": func(_k: float):
 				for i in N:
 					(g._g["puntos"] as Array)[i] = donde.call(i)
 				pinta.call(g._i),
-			"manos_en": func() -> Array:
-				var q: Vector3 = g._en_plano(donde.call(mini(g._i, N - 1)))
-				return [q + g._cam.global_basis.z * 0.02 + g._cam.global_basis.x * 0.012],
+			"asas": func() -> Array:
+				var q: Vector3 = donde.call(mini(g._i, N - 1))
+				if g.apoya:
+					q = g._en_plano(q)
+				return [[q + Vector3(0, 0.006, 0), Vector3.ZERO], [c - h * 0.10 - g._cam.global_basis.x * 0.03, Vector3.UP]],
 			"punto": func(i: int):
 				ms.son("impacto_tela", c, -20.0, 4.0, 2.0)
 				if i % 2 == 0:
@@ -1276,6 +1343,50 @@ func _haz_antorcha(fin: Callable) -> void:
 			if tira[0]:
 				(tira[0] as Node3D).queue_free())
 
+## Una llama pequeña (`e` = tamaño).
+func llama_chica(e: float) -> CPUParticles3D:
+	# una llama de antorcha: pequeña, pegada al trapo, que se echa hacia atrás al andar
+	var f := CPUParticles3D.new()
+	f.amount = 11
+	f.lifetime = 0.42
+	f.preprocess = 0.5
+	f.local_coords = false
+	f.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	f.emission_sphere_radius = 0.016
+	f.direction = Vector3.UP
+	f.spread = 9.0
+	f.initial_velocity_min = 0.18
+	f.initial_velocity_max = 0.34
+	f.gravity = Vector3(0, 0.7, 0)
+	f.scale_amount_min = 0.65
+	f.scale_amount_max = 1.1
+	f.angle_min = -10.0
+	f.angle_max = 10.0
+	var cu := Curve.new()
+	cu.add_point(Vector2(0, 0.7))
+	cu.add_point(Vector2(0.3, 1.0))
+	cu.add_point(Vector2(1, 0.25))
+	f.scale_amount_curve = cu
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 0.95, 0.75, 0.0))
+	gr.set_color(1, Color(0.9, 0.3, 0.12, 0.0))
+	gr.add_point(0.15, Color(1, 0.9, 0.7, 0.9))
+	gr.add_point(0.6, Color(1, 0.62, 0.35, 0.6))
+	f.color_ramp = gr
+	var mf := GwFuego._mat_humo(Color(0.95, 0.8, 0.62))
+	mf.albedo_texture = load("res://greywood/texturas/llama_hoja.png")
+	mf.particles_anim_h_frames = 4
+	mf.particles_anim_v_frames = 1
+	f.anim_offset_max = 1.0
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.085, 0.15)
+	qm.center_offset = Vector3(0, 0.05, 0)
+	qm.material = mf
+	f.mesh = qm
+	f.emission_sphere_radius *= e
+	qm.size *= e
+	return f
+
 func _prende_antorcha() -> void:
 	if _brea <= 0:
 		return
@@ -1288,44 +1399,7 @@ func _prende_antorcha() -> void:
 		for mi in n.find_children("*", "GeometryInstance3D", true, false):
 			(mi as GeometryInstance3D).ignore_occlusion_culling = true
 			(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		# una llama de antorcha: pequeña, pegada al trapo, que se echa hacia atrás al andar
-		var f := CPUParticles3D.new()
-		f.amount = 11
-		f.lifetime = 0.42
-		f.preprocess = 0.5
-		f.local_coords = false
-		f.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-		f.emission_sphere_radius = 0.016
-		f.direction = Vector3.UP
-		f.spread = 9.0
-		f.initial_velocity_min = 0.18
-		f.initial_velocity_max = 0.34
-		f.gravity = Vector3(0, 0.7, 0)
-		f.scale_amount_min = 0.65
-		f.scale_amount_max = 1.1
-		f.angle_min = -10.0
-		f.angle_max = 10.0
-		var cu := Curve.new()
-		cu.add_point(Vector2(0, 0.7))
-		cu.add_point(Vector2(0.3, 1.0))
-		cu.add_point(Vector2(1, 0.25))
-		f.scale_amount_curve = cu
-		var gr := Gradient.new()
-		gr.set_color(0, Color(1, 0.95, 0.75, 0.0))
-		gr.set_color(1, Color(0.9, 0.3, 0.12, 0.0))
-		gr.add_point(0.15, Color(1, 0.9, 0.7, 0.9))
-		gr.add_point(0.6, Color(1, 0.62, 0.35, 0.6))
-		f.color_ramp = gr
-		var mf := GwFuego._mat_humo(Color(0.95, 0.8, 0.62))
-		mf.albedo_texture = load("res://greywood/texturas/llama_hoja.png")
-		mf.particles_anim_h_frames = 4
-		mf.particles_anim_v_frames = 1
-		f.anim_offset_max = 1.0
-		var qm := QuadMesh.new()
-		qm.size = Vector2(0.085, 0.15)
-		qm.center_offset = Vector3(0, 0.05, 0)
-		qm.material = mf
-		f.mesh = qm
+		var f := llama_chica(1.0)
 		n.add_child(f)
 		f.position = GwMisiones.medio(n, 0.49)
 		var l := OmniLight3D.new()

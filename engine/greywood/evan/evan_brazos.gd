@@ -56,6 +56,7 @@ class Ajuste extends SkeletonModifier3D:
 	var _fi := {}
 	var modo := {}                       # lado -> puno / pinza / palma: por dónde toca (en los gestos nuevos)
 	var soga := {}                       # lado -> cómo va una cuerda en ese puño (su eje es Z)
+	var desde := {}                      # lado -> de dónde viene el antebrazo al coger con dos dedos (cuánto de abajo, cuánto de fuera)
 	var tuerce := {}                     # lado -> [eje, ángulo]: la mano gira con lo que enrosca
 	var ojo := {}                        # lado -> [los ojos, abajo, afuera] en los ejes del esqueleto
 	var tiembla := 0.0                   # el miedo en las manos: 0 nada, 1 no puede tenerlas quietas
@@ -241,7 +242,8 @@ class Ajuste extends SkeletonModifier3D:
 		var m := sk.get_bone_global_pose(bh).origin
 		var w := ((ojo[l][0] as Vector3) - (fija[l][0] as Vector3)).normalized()
 		var u := (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin - m).normalized()
-		var lado := (ojo[l][1] as Vector3) * 0.9 + (ojo[l][2] as Vector3) * 0.75
+		var de: Vector2 = desde.get(l, Vector2(0.9, 0.75))
+		var lado := (ojo[l][1] as Vector3) * de.x + (ojo[l][2] as Vector3) * de.y
 		lado = (lado - w * lado.dot(w)).normalized()
 		var q := Quaternion.IDENTITY.slerp(Quaternion(u, (w * cos(PINZA_A) + lado * sin(PINZA_A)).normalized()), pe)
 		var g := sk.get_bone_global_pose(ba)
@@ -314,6 +316,7 @@ func _capa(n: Node) -> void:
 ## Las manos se dibujan delante de paredes, puertas y muebles (su profundidad encogida hacia la cámara), así nunca se ven cortadas por ellos.
 ## Al tocar algo de verdad (un pomo, una llave en la mesa) vuelven a su profundidad: los dedos rodean la cosa.
 const Z_DELANTE := 0.28
+var delante := false        # en un hueco estrecho (una ventana), el brazo no se corta con el marco
 var _mats := {"Left": [], "Right": []}      # los del brazo
 var _mats_cosa := {"Left": [], "Right": []} # los de lo que lleva
 var _z := {"Left": 1.0, "Right": 1.0}
@@ -350,7 +353,7 @@ func _z_tick(delta: float) -> void:
 	var q := {}
 	for l: String in _z:
 		var mia: bool = _cosa.has(l) and (_mats_cosa[l] as Array).is_empty()      # lleva la cosa de verdad: los dos a la misma profundidad
-		q[l] = 1.0 if _meta.has(l) or mia or ancla != null or ajuste.palma.has(l) or ajuste.fija.has(l) else Z_DELANTE
+		q[l] = Z_DELANTE if delante and ajuste.fija.has(l) else 1.0 if _meta.has(l) or mia or ancla != null or ajuste.palma.has(l) or ajuste.fija.has(l) else Z_DELANTE
 	if _soga.visible:
 		q = {"Left": 1.0, "Right": 1.0}
 	elif gesto.has("Left") and gesto.get("Left") == gesto.get("Right"):
@@ -444,6 +447,18 @@ func haz(n: String, mezcla := 0.16, vel := 1.0, mundo = Vector3.INF, cosa: Node3
 			_meta[l] = [mundo, n]
 
 ## Llevar una mano a un punto del mundo y dejarla ahí (la sierra, lo que se hace con el dedo): peso 0..1. Lo llama cada fotograma quien la usa.
+## Dónde está de verdad un hueso (en el mundo), después de todos los ajustes: preguntarlo fuera del modificador da el sitio de antes.
+var _vis := {}
+func hueso(n: String) -> Vector3:
+	if not _vis.has(n):
+		_vis[n] = esqueleto.get_bone_global_pose(esqueleto.find_bone(n)).origin
+		if not esqueleto.skeleton_updated.is_connected(_mira_huesos):
+			esqueleto.skeleton_updated.connect(_mira_huesos)
+	return esqueleto.global_transform * (_vis[n] as Vector3)
+func _mira_huesos() -> void:
+	for n: String in _vis:
+		_vis[n] = esqueleto.get_bone_global_pose(esqueleto.find_bone(n)).origin
+
 func a_punto(l: String, p: Vector3, peso: float, eje := Vector3.ZERO) -> void:
 	var cam: Node3D = get_parent()
 	p = cam.global_position + (p - cam.global_position).limit_length(0.68)      # no más allá de lo que da el brazo

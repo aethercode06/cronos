@@ -64,6 +64,14 @@ def manivela():
 @pieza
 def lata_grasa(): torno([(.048, 0), (.05, .003), (.05, .062), (.052, .064), (.052, .068), (.047, .068), (.047, .055)], "oxido", 24); torno([(.046, .05), (.03, .056), (.012, .052)], "grasa", 16, rug=.1)
 @pieza
+def papel_arrugado():
+    """hojas de periódico hechas bolas"""
+    for s, (x, y, z, r) in enumerate(((-.075, .01, .04, .042), (.02, -.03, .038, .04), (.085, .02, .035, .038), (-.01, .035, .078, .036), (.05, -.005, .083, .03))):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1); o = bpy.context.object; vs = []
+        for v in o.data.vertices:
+            p = Vector(v.co); k = 1 - .55 * abs(noise.noise(p * 2.1 + Vector((s * 9, 0, 0)))) - .3 * abs(noise.noise(p * 4.6 + Vector((0, s * 5, 0)))); vs.append((x + p.x * r * k * 1.25, y + p.y * r * k * 1.25, z + p.z * r * k * 1.15))
+        fs = [tuple(p.vertices) for p in o.data.polygons]; bpy.data.objects.remove(o); alta(vs, fs, "papel")
+@pieza
 def cubo_brea():
     """cubo de cinc viejo con brea dura dentro (a 0,2 m) y chorreones por fuera"""
     torno([(.11, .004), (.112, 0), (.116, .004), (.116, .02), (.113, .022), (.142, .255), (.149, .257), (.149, .266), (.142, .268), (.138, .262), (.11, .03)], "oxido", 30)

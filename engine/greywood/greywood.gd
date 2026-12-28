@@ -1035,7 +1035,7 @@ func material(clave: String) -> Material:
 			# hierro forjado comido por el óxido (verja, barandillas)
 			m = _pbr("Rust009", 1.0, Color(0.42, 0.4, 0.38), 0.8, 0.45)
 		"oxido":
-			m = _pbr("Rust009", 1.2, Color(0.62, 0.55, 0.5), 0.9, 0.3)
+			m = _pbr("Rust009", 1.2, Color(0.4, 0.42, 0.45), 0.95, 0.25)
 		"oro":
 			m = _liso(Color(0.5, 0.42, 0.24), 0.35, 0.8)
 		"marmol":
