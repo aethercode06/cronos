@@ -50,6 +50,10 @@ func construir(j: Node3D) -> void:
 	var mitad := an * al * 4
 	var colores := ImageTexture.create_from_image(Image.create_from_data(an, al, false, Image.FORMAT_RGBE9995, crudo.slice(0, mitad)))
 	var rumbos := ImageTexture.create_from_image(Image.create_from_data(an, al, false, Image.FORMAT_RGBA8, crudo.slice(mitad)))
+	if OS.get_environment("GW_LUZ_VER") != "":
+		for par in [["colores", colores, crudo.slice(0, mitad)], ["rumbos", rumbos, crudo.slice(mitad)]]:
+			var im: Image = RenderingServer.texture_2d_get((par[1] as Texture2D).get_rid())
+			print("GREYWOOD luz: ", par[0], " igual ", im.get_data() == par[2], " formato ", im.get_format(), " ", im.get_size(), " max ", RenderingServer.get_video_adapter_name())
 	capas = d["capas"]
 	fuerza["amb"] = 0
 	for c in capas:
@@ -64,7 +68,6 @@ func construir(j: Node3D) -> void:
 	var tam := Vector2(float(d["tam"][0]), float(d["tam"][1]))
 	var v := PackedVector2Array()
 	var uv := PackedVector2Array()
-	var col := PackedColorArray()
 	var orden: Array = range(capas.size())
 	orden.sort_custom(func(a, b): return int(fuerza[_clave(capas[a])]) < int(fuerza[_clave(capas[b])]))      # «amb» la primera (pone el alfa)
 	for n in orden:
@@ -79,13 +82,12 @@ func construir(j: Node3D) -> void:
 				var u := Vector2(float(c["u"]) + y * w, float(c["v"]))
 				for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
 					v.append(o + Vector2(q[0] * w, q[1] * h))
-					uv.append((u + Vector2(q[0] * w, q[1] * h)) / Vector2(an, al))
-					col.append(Color8(i % 256, i / 256, 255 * parte, 255))
+					# el número del mando y la parte van dentro de la UV (en el teléfono el color de los vértices de una malla 2D no llega bien)
+					uv.append(Vector2(u.x + q[0] * w + 4096.0 * i, u.y + q[1] * h + 8192.0 * parte))
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
 	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_COLOR] = col
 	var malla := ArrayMesh.new()
 	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	_sv = SubViewport.new()
@@ -137,7 +139,7 @@ func _abierta(i: int) -> float:
 func tick() -> void:
 	if not hay:
 		return
-	var it: GwInterior = juego.interior
+	var it = juego.interior
 	var pu := {}
 	var cambia := false
 	for k: String in fuerza:
