@@ -1,0 +1,1 @@
+guion gw_sitios RE_HASTA=1 RE_LIMPIA= SI_FASE=6 GW_SIN=bosque,veg SI_PUNTOS=pasillo2,0.8,4.45,7.8,0,5.8,-2;padres,-5,4.45,3,-11,5.4,7;damianh,-6,4.45,-3.6,-11,5.4,-8;dorm,8.5,4.45,-4.4,12,5.4,-8.4;bano,6.5,4.45,1.5,4,5.4,-1;pasillo3,-0.4,7.95,-1,-0.4,9.3,-8 · ejecución 45 · bca90be07995ae8c061f77a163f308b4daec1c76 · Mon Dec 28 00:32:09 UTC 2026
