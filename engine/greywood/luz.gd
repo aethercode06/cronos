@@ -5,9 +5,9 @@ class_name GwLuz
 ## y personajes (gi.gdshaderinc). Lo que pasa por una puerta vale lo que esté abierta. Las lámparas ya no son luces del motor (sin sombra
 ## atravesaban las paredes); solo queda un foco con sombras de verdad para la que cuelga más cerca. GW_LUZ_VIEJA=1 vuelve a lo de antes.
 const R := "res://greywood/luz/"
-var LUNA := 2.2
-var CIELO := 0.32
-var AMB := 0.04
+var LUNA := 3.0
+var CIELO := 0.5
+var AMB := 0.085
 var LAMPARA := 1.35
 var juego: Node3D
 var hay := false
@@ -24,10 +24,12 @@ var nivel := 1.0
 static func activa() -> bool:
 	return OS.get_environment("GW_LUZ_VIEJA") == "" and FileAccess.file_exists(R + "luz.json") and not "interior" in OS.get_environment("GW_SIN").split(",")
 
+static var _lista := false
 ## Antes de cargar ningún sombreado que la use.
 static func prepara() -> void:
-	if "gi_atlas" in RenderingServer.global_shader_parameter_get_list():
+	if _lista:
 		return
+	_lista = true
 	RenderingServer.global_shader_parameter_add("gi_atlas", RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D, null)
 	RenderingServer.global_shader_parameter_add("gi_cuerpo0", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, -99, 0, 0))
 	RenderingServer.global_shader_parameter_add("gi_cuerpo1", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, -99, 0, 0))

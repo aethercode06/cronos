@@ -471,6 +471,10 @@ func tick(delta: float) -> void:
 	_cerilla_tick(delta)
 	gestos.tick(delta)
 	ev.exposicion = juego.env.tonemap_exposure if juego.env else 1.35
+	var cl := 1.0
+	if juego.luz and juego.luz.hay and juego._dentro and not juego.flash.visible:
+		cl = clampf(0.16 + juego.interior.luz_en(juego.player.camera.global_position) * 0.75 + _luz.light_energy, 0.16, 1.0)
+	ev.claro = lerpf(ev.claro, cl, 0.08)
 	ev.guardada = not juego.flash.visible and not gesticula
 	ev.oculta_izq = gestos.tapando
 	ev.tick(delta, pl)

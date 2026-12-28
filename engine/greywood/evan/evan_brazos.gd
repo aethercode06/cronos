@@ -40,6 +40,7 @@ var oculta_izq := false                # escondido con la mano en la boca: la iz
 var libres := false                    # sin linterna en la mano: las dos delante, tanteando
 var _guarda := 0.0
 var _a_oscuras := 0.0
+var claro := 1.0            # la luz que hay donde está Evan: a oscuras y sin linterna las manos apenas se adivinan
 var _recoge := 0.0                     # cuánto se recoge la linterna porque hay algo delante
 
 ## Lo último que se le hace al esqueleto cada fotograma: llevar una mano al sitio de verdad de lo que toca y el vaivén de la que sostiene algo.
@@ -367,7 +368,7 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 	_a_oscuras = move_toward(_a_oscuras, 1.0 if libres else 0.0, delta * 1.5)
 	# la vista se acostumbra a la oscuridad (sube la exposición): su luz baja a la vez para que las manos no se quemen
 	for i in luces.size():
-		luces[i].light_energy = [0.50, 0.11][i] * pow(1.35 / maxf(0.4, exposicion), 0.9) * lerpf(1.0, 0.62, minf(1.0, _a_oscuras))
+		luces[i].light_energy = [0.50, 0.11][i] * pow(1.35 / maxf(0.4, exposicion), 0.9) * lerpf(1.0, 0.62, minf(1.0, _a_oscuras)) * claro
 	for l in _desde.keys():
 		_desde[l][1] += delta
 		var w := smoothstep(0.0, 0.22, float(_desde[l][1]))
