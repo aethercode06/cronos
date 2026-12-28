@@ -118,7 +118,6 @@ func construir(j: Node3D) -> void:
 	print("GREYWOOD luz: %d recortes · %d mandos · rejilla de %d×%d" % [capas.size(), fuerza.size(), int(tam.x), int(tam.y)])
 
 var _t := 0.0
-var _pend := false
 var _plantas := {}             # mando → plantas a las que llega
 func _se_ve(i: int) -> bool:
 	var v: Dictionary = juego.interior._vistas
@@ -197,6 +196,11 @@ func _abierta(i: int) -> float:
 func tick() -> void:
 	if not hay:
 		return
+	_cuerpos()
+	_t -= get_process_delta_time()      # las velas tiemblan: con veinte veces por segundo sobra (con rayo, siempre)
+	if _t > 0.0 and rayo <= 0.0 and OS.get_environment("GW_FOTOS") == "":
+		return
+	_t = 0.05
 	var it = juego.interior
 	var pu := {}
 	var cambia := false
@@ -237,14 +241,11 @@ func tick() -> void:
 			_antes[i * 3 + 1] = f.y
 			_antes[i * 3 + 2] = f.z
 			_img.set_pixel(i, 0, Color(f.x, f.y, f.z, 1.0 if f.x > 0.0 else 0.0))
-	_t -= get_process_delta_time()
-	cambia = cambia or _pend
-	_pend = cambia
-	if cambia and (_t <= 0.0 or OS.get_environment("GW_FOTOS") != ""):      # las velas tiemblan: con quince veces por segundo sobra
-		_t = 0.066
-		_pend = false
+	if cambia:
 		_tex.update(_img)
 		_sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func _cuerpos() -> void:
 	var n := 0
 	for q: Node3D in [juego.damian, juego.madre]:
 		var si: bool = q != null and q.visible
