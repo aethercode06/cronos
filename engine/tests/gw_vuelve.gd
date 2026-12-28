@@ -12,7 +12,7 @@ func _va() -> void:
 		var g: Node = arbol.current_scene
 		while g.get("partida") == null or g._carga != null or g.partida.menu == null:
 			await arbol.process_frame
-		g.partida._empezar("relato")
+		await g.partida._empezar("relato")
 		for i in 120:
 			await arbol.process_frame
 		print("VUELVE %d · %s · memoria %d MB · nodos %d" % [v, g.partida.jugando, OS.get_static_memory_usage() / 1048576, Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])

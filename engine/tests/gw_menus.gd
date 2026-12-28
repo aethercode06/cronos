@@ -89,6 +89,11 @@ func _parte1() -> void:
 				dice(al <= GwHistoria.HUECO_PAPEL.y + 2.0, "papel «%s»: letra %d, alto %.0f" % [id, tam, al])
 		h.cerrar_nota()
 	if _quiere("diario"):
+		for k in ["aceite", "cerillas", "cuerda", "vela", "clavos"]:
+			pa.inventos.llevo[k] = 5 if k == "cerillas" else 1
+		pa.vendas = 2
+		gw.historia.llevo.append("llave de la torre")
+		gw.historia.llevo.append("cámara de Abel")
 		pa.diario.abrir()
 		for p in ["mision", "mapa", "notas", "trampas", "cosas"]:
 			pa.diario.mostrar(p)

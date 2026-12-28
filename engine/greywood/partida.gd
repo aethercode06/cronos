@@ -1622,6 +1622,13 @@ func _acciones(delta: float) -> void:
 # ---- con un pulgar en el mando, los botones de arriba (DIARIO, pausa) no notan el otro dedo: Godot solo hace de ratón con el primero
 var _puestos := {}
 func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE and menu != null:
+		get_viewport().set_input_as_handled()
+		if ajustes._hay():
+			ajustes._atras()
+		elif get_tree().paused and jugando:
+			_seguir()
+		return
 	if not e is InputEventScreenTouch or not jugando:
 		return
 	var otro := false
@@ -2046,6 +2053,11 @@ func _entra_menu(de: Control, portada_ := false) -> void:
 		_titulo_visto = true
 	else:
 		GwArte.entra(l, 0.045)
+	if not DisplayServer.is_touchscreen_available():      # con teclado o mando, el primero ya está elegido
+		for c in l:
+			if c is Button and not c.disabled:
+				c.grab_focus()
+				break
 
 func _texto_menu(txt: String, tam: int, col: Color, a_mano := false) -> void:
 	var l := _etiqueta(tam, col)

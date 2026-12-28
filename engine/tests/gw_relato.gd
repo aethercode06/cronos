@@ -29,7 +29,7 @@ func _ready() -> void:
 	if dir != "":
 		RenderingServer.render_loop_enabled = false
 	pa.dif = 1
-	pa._empezar("relato")
+	await pa._empezar("relato")
 	print("RE empieza")
 	if OS.get_environment("RE_VER") != "":
 		await _ver(OS.get_environment("RE_VER"))

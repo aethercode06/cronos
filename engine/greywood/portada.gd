@@ -70,6 +70,7 @@ func _monta() -> void:
 	_antes = juego.interior.atenua
 	juego.interior.atenua = _atenua
 	_del_centro(false)
+	juego.env.tonemap_exposure = juego.EXP_DENTRO * 1.25
 	var hay := _vivas()
 	for i in VELAS.size():
 		velas.append(_vela(VELAS[i][0], float(VELAS[i][1]), i in hay))
@@ -123,7 +124,7 @@ func _vela(p: Vector3, alto: float, on: bool) -> Dictionary:
 	var ll := _pieza("llama", top)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.6, 0.29)
-	l.omni_range = 3.0
+	l.omni_range = 4.4
 	l.omni_attenuation = 1.3
 	l.light_specular = 0.25
 	l.shadow_enabled = false
@@ -131,7 +132,7 @@ func _vela(p: Vector3, alto: float, on: bool) -> Dictionary:
 	l.global_position = top + Vector3(0, 0.09, 0)
 	var h := MeshInstance3D.new()
 	var q := QuadMesh.new()
-	q.size = Vector2(0.62, 0.62)
+	q.size = Vector2(0.8, 0.8)
 	h.mesh = q
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -155,6 +156,10 @@ func _del_centro(si: bool) -> void:
 			if Vector2(t.origin.x - 8.0, t.origin.z - 5.5).length() < 0.3 and absf(t.origin.y - (1.8 if not si else -48.2)) < 1.0:
 				t.origin.y += 50.0 if si else -50.0
 				g["base"][k] = t
+	for e in juego.interior.luces:
+		var o: Vector3 = (e["luz"] as Node3D).global_position
+		if e.has("halo") and Vector2(o.x - 8.0, o.z - 5.5).length() < 0.6 and not e["elec"]:
+			(e["halo"] as Node3D).position.y += 50.0 if si else -50.0
 
 ## La luz calculada de esas velas (el rebote en las paredes) sigue a las que arden.
 func _atenua(q: Vector3, electrica: bool) -> float:
@@ -214,10 +219,10 @@ func _llamas(delta: float) -> void:
 			continue
 		var tiembla := 0.88 + 0.07 * sin(t * 7.3) + 0.05 * sin(t * 12.7 + 1.0) + 0.04 * sin(t * 23.0)
 		var inc: float = v["incl"]
-		ll.scale = Vector3(0.95 + 0.06 * sin(t * 9.0), (0.9 + 0.16 * sin(t * 6.1) * sin(t * 2.3)) * k * (1.0 - 0.35 * absf(inc)), 0.95)
+		ll.scale = Vector3(1.55 + 0.1 * sin(t * 9.0), 1.7 * (0.9 + 0.16 * sin(t * 6.1) * sin(t * 2.3)) * k * (1.0 - 0.35 * absf(inc)), 1.55)
 		ll.rotation = Vector3(0.05 * sin(t * 4.0), 0, 0.06 * sin(t * 3.1) + inc)
-		(v["luz"] as OmniLight3D).light_energy = 0.95 * tiembla * k
-		(v["halo"] as StandardMaterial3D).albedo_color.a = 0.20 * tiembla * k
+		(v["luz"] as OmniLight3D).light_energy = 2.3 * tiembla * k
+		(v["halo"] as StandardMaterial3D).albedo_color.a = 0.26 * tiembla * k
 
 func apaga(i: int) -> void:
 	if i >= velas.size() or not velas[i]["on"]:

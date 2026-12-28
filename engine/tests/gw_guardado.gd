@@ -24,7 +24,7 @@ func _uno(n: String, d: Dictionary) -> void:
 	var pa: GwPartida = gw.partida
 	Aether.save.set_value(GwPartida.CLAVE, d["s"])
 	gw.damian.set_meta("no_ve", true)
-	pa._continuar()
+	await pa._continuar()
 	pa.prueba = true
 	for i in 150:
 		await get_tree().process_frame

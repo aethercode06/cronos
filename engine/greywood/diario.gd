@@ -121,8 +121,14 @@ func abrir() -> void:
 	nota = ""
 	_raiz.visible = true
 	juego.touch.visible = false
+	juego.ui.visible = false      # el nombre de la sala asomaba entre las pestañas
 	ZarekSonido.en(juego, "pagina", juego.player.camera.global_position, -10.0, 5.0)
+	_pasa = 2
 	mostrar("mision")
+
+## Cómo entra la página: 2 = el cuaderno sube desde abajo; 1 / -1 = se pasa la hoja hacia un lado; 0 = quieta (algo cambió en ella).
+var _pasa := 0
+const ORDEN_P := ["mision", "mapa", "notas", "trampas", "fotos", "ellos", "cosas"]
 
 var trampa := ""
 func cerrar() -> void:
@@ -133,6 +139,7 @@ func cerrar() -> void:
 	_raiz.visible = false
 	get_tree().paused = false
 	juego.touch.visible = true
+	juego.ui.visible = true
 
 func _planta_de_evan() -> String:
 	return juego.damian.planta_p(juego.player.global_position) if juego.damian else "0"
@@ -180,7 +187,14 @@ func mostrar(p: String) -> void:
 	_raiz.add_child(fila)
 	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["notas", "NOTAS"], ["trampas", "TRAMPAS"], ["fotos", "FOTOS"], ["ellos", "ELLOS"], ["cosas", "COSAS"]]:
 		var b := _pest(q[1], q[0] == p)
-		b.pressed.connect(func(): nota = ""; trampa = ""; foto = null; mostrar(q[0]))
+		b.pressed.connect(func():
+			nota = ""
+			trampa = ""
+			foto = null
+			if q[0] != pestana:
+				_pasa = signi(ORDEN_P.find(q[0]) - ORDEN_P.find(pestana))
+				ZarekSonido.en(juego, "pagina", juego.player.camera.global_position, -12.0, 5.0)
+			mostrar(q[0]))
 		fila.add_child(b)
 	var hueco := Control.new()
 	hueco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -211,6 +225,33 @@ func mostrar(p: String) -> void:
 			_ellos()
 		"cosas":
 			_cosas()
+	var modo := _pasa
+	_pasa = 0
+	if modo == 0 or partida.prueba and not partida.viva_en_prueba:
+		return
+	if modo == 2:
+		_raiz.modulate.a = 0.0
+		var w := GwArte._tw(_raiz)
+		w.tween_property(_raiz, "modulate:a", 1.0, 0.16)
+		for c: Control in [papel, fila]:
+			var y := c.offset_top
+			var y2 := c.offset_bottom
+			c.offset_top = y + 90.0
+			c.offset_bottom = y2 + 90.0
+			var q := GwArte._tw(c).set_parallel()
+			q.tween_property(c, "offset_top", y, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			q.tween_property(c, "offset_bottom", y2, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		return
+	# la hoja que pasa: una sombra que cruza el papel y lo escrito que llega detrás
+	_cuerpo.modulate.a = 0.0
+	var x0 := _cuerpo.offset_left
+	var x1 := _cuerpo.offset_right
+	_cuerpo.offset_left = x0 + 60.0 * modo
+	_cuerpo.offset_right = x1 + 60.0 * modo
+	var t := GwArte._tw(_cuerpo).set_parallel()
+	t.tween_property(_cuerpo, "offset_left", x0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(_cuerpo, "offset_right", x1, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(_cuerpo, "modulate:a", 1.0, 0.2)
 
 func _pest(t: String, activa: bool, tam := 24) -> Button:
 	var b := Button.new()
@@ -439,45 +480,139 @@ const USOS := {
 	"senuelo": "De lejos, soy yo.",
 }
 
-func _cosas() -> void:
-	var v := _lista()
-	if partida.relato.activa:
-		_txt(v, "Bolsillos: %d de %d" % [partida.inventos.ocupa(), partida.inventos.huecos()], 16, Color(0.27, 0.18, 0.11))
-	var h: GwHistoria = juego.historia
-	for c in h.llevo:
-		_txt(v, "%s: %s." % [String(c).left(1).to_upper() + String(c).substr(1), PARA_QUE.get(c, "algo abrirá")], 20)
-	if partida.vendas > 0:
-		_txt(v, "Vendas: %d. Paran la sangre y curan." % partida.vendas, 20)
-	var t: GwTrampas = partida.trampas
-	if int(t.llevo["cepo"]) > 0:
-		_txt(v, "Cepos: %d. Mira al suelo y toca PONER." % int(t.llevo["cepo"]), 20)
-	if int(t.llevo["latas"]) > 0:
-		_txt(v, "Latas con cordel: %d. Se atan en una puerta abierta." % int(t.llevo["latas"]), 20)
+## Lo que llevas, dibujado: [clave, dibujo, nombre, cuántos, para qué, se puede dejar]
+func _lista_cosas() -> Array:
+	var r := []
 	var inv: GwInventos = partida.inventos
 	for k in GwInventos.PIEZAS:
-		var n := int(inv.llevo[k])
-		if n > 0:
-			var nom := String(GwInventos.PIEZAS[k]["n"])
-			if not partida.relato.activa:
-				_txt(v, "%s: %d." % [nom.left(1).to_upper() + nom.substr(1), n], 20)
-				continue
-			var fi := HBoxContainer.new()
-			fi.add_theme_constant_override("separation", 18)
-			v.add_child(fi)
-			_txt(fi, "%s: %d. %s" % [nom.left(1).to_upper() + nom.substr(1), n, USOS.get(k, "")], 19)
-			var bd := _pest("DEJAR", false, 16)
-			bd.custom_minimum_size = Vector2(104, 44)
-			bd.size_flags_horizontal = Control.SIZE_SHRINK_END
-			bd.pressed.connect(func(): inv.dejar(String(k)); mostrar("cosas"))
-			fi.add_child(bd)
-	if h.tiene("cámara de Abel"):
-		_txt(v, "Fotos en el cartucho: %d." % partida.bombillas, 20)
-	if v.get_child_count() == 0:
-		_txt(v, "Nada en los bolsillos.", 20)
-	_txt(v, "", 6)
-	if partida.recuerda:
-		_txt(v, "Contra ella", 16, Color(0.27, 0.18, 0.11))
-		_txt(v, "Mata de un toque. No entra donde hay una lámpara encendida, no se acerca a una llama, y el flash la echa. La linterna no la para. Escondido no te encuentra.", 18, Color(0.25, 0.19, 0.13))
+		if int(inv.llevo[k]) > 0:
+			r.append([k, k, String(GwInventos.PIEZAS[k]["n"]), int(inv.llevo[k]), String(USOS.get(k, "")), true])
+	var t: GwTrampas = partida.trampas
+	if int(t.llevo["cepo"]) > 0:
+		r.append(["cepo", "cepo", "cepo", int(t.llevo["cepo"]), "Mira al suelo por donde vaya a pisar y toca PONER.", false])
+	if int(t.llevo["latas"]) > 0:
+		r.append(["latas", "latas", "latas con cordel", int(t.llevo["latas"]), "Se atan en una puerta abierta. Suenan en toda la casa.", false])
+	return r
+
+func _lista_encima() -> Array:
+	var r := []
+	var h: GwHistoria = juego.historia
+	if partida.relato.activa and partida.relato.tiene_radio:
+		r.append(["radio", "radio", "mi radio", 1, "Tres toques: es Inés. Cuanto más fuerte suena, más cerca.", false])
+	if partida.vendas > 0:
+		r.append(["venda", "venda", "vendas", partida.vendas, "Paran la sangre y curan. Él sabe seguir las gotas.", false])
+	for c in h.llevo:
+		var s := String(c)
+		var d := "llave"
+		for q in [["cámara", "camara"], ["zapato", "zapato"], ["fusible", "fusible"], ["cizalla", "cizalla"], ["batería", "bateria"]]:
+			if s.begins_with(q[0]):
+				d = q[1]
+		var uso := String(PARA_QUE.get(c, "algo abrirá"))
+		if d == "camara":
+			uso += ". Fotos en el cartucho: %d" % partida.bombillas
+		r.append([s, d, s, 1, uso.left(1).to_upper() + uso.substr(1) + ("" if uso.ends_with(".") else "."), false])
+	return r
+
+var cosa := ""
+func _cosas() -> void:
+	var l := _lista_cosas()
+	var e := _lista_encima()
+	var todo := l + e
+	if todo.is_empty():
+		var v0 := _lista()
+		_txt(v0, "Nada en los bolsillos.", 24)
+		return
+	if not todo.any(func(x): return x[0] == cosa):
+		cosa = String(todo[0][0])
+	var v := _lista()
+	(v.get_parent() as Control).anchor_right = 0.63
+	_txt(v, "En los bolsillos: %d de %d" % [partida.inventos.ocupa(), partida.inventos.huecos()] if partida.relato.activa else "En los bolsillos", 19, ROJO)
+	_casillas(v, l, maxi(0, partida.inventos.huecos() - partida.inventos.ocupa()) if partida.relato.activa else 0)
+	if not e.is_empty():
+		_txt(v, "Siempre encima", 19, ROJO)
+		_casillas(v, e, 0)
+	# a la derecha, la que has tocado
+	var x: Array = todo.filter(func(q): return q[0] == cosa)[0]
+	var d := VBoxContainer.new()
+	d.set_anchors_preset(Control.PRESET_FULL_RECT)
+	d.anchor_left = 0.66
+	d.offset_right = -46
+	d.offset_top = 6
+	d.add_theme_constant_override("separation", 8)
+	_cuerpo.add_child(d)
+	var g := _dibujo_cosa(String(x[1]), 236.0)
+	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	d.add_child(g)
+	_txt(d, String(x[2]).left(1).to_upper() + String(x[2]).substr(1) + ("  ×%d" % x[3] if int(x[3]) > 1 else ""), 25)
+	_txt(d, String(x[4]), 19, Color(0.25, 0.19, 0.13))
+	if x[5]:
+		var b := _pest("DEJARLO AQUÍ", false, 20)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.pressed.connect(func(): partida.inventos.dejar(String(x[0])); mostrar("cosas"))
+		d.add_child(b)
+
+func _dibujo_cosa(n: String, tam: float) -> TextureRect:
+	var r := TextureRect.new()
+	var f := "res://greywood/dibujos/cosas/%s.png" % n
+	if ResourceLoader.exists(f):
+		r.texture = load(f)
+	r.modulate = Color(0.13, 0.09, 0.07, 0.95)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(tam, tam)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+func _casillas(v: Control, l: Array, vacios: int) -> void:
+	var g := GridContainer.new()
+	g.columns = 5
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 10)
+	v.add_child(g)
+	for i in l.size() + mini(vacios, 6):
+		var hay_ := i < l.size()
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(150, 164 if hay_ else 110)
+		b.mouse_filter = Control.MOUSE_FILTER_PASS if hay_ else Control.MOUSE_FILTER_IGNORE
+		b.focus_mode = Control.FOCUS_ALL if hay_ else Control.FOCUS_NONE
+		var si: bool = hay_ and l[i][0] == cosa
+		for e in ["normal", "hover", "pressed", "focus"]:
+			var s := StyleBoxFlat.new()
+			s.bg_color = Color(0.36, 0.22, 0.12, 0.17 if si else (0.06 if hay_ else 0.02))
+			s.border_color = Color(ROJO, 0.9) if si else Color(0.2, 0.13, 0.08, 0.34 if hay_ else 0.18)
+			s.set_border_width_all(2 if si else 1)
+			s.set_corner_radius_all(3)
+			b.add_theme_stylebox_override(e, s)
+		g.add_child(b)
+		if not hay_:
+			continue
+		var d := _dibujo_cosa(String(l[i][1]), 112.0)
+		d.position = Vector2(19, 6)
+		d.size = Vector2(112, 112)
+		b.add_child(d)
+		var t := Label.new()
+		t.text = String(l[i][2])
+		t.add_theme_font_override("font", GwArte.mano())
+		var tm := 26
+		while tm > 17 and GwArte.mano().get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tm).x > 142.0:
+			tm -= 1
+		t.add_theme_font_size_override("font_size", tm)
+		t.add_theme_color_override("font_color", ROJO if si else TINTA)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		t.position = Vector2(0, 122)
+		t.size = Vector2(150, 36)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(t)
+		if int(l[i][3]) > 1:
+			var c := Label.new()
+			c.text = "×%d" % l[i][3]
+			c.add_theme_font_override("font", GwArte.mano())
+			c.add_theme_font_size_override("font_size", 30)
+			c.add_theme_color_override("font_color", ROJO)
+			c.position = Vector2(112, 2)
+			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(c)
+		b.pressed.connect(func(): cosa = String(l[i][0]); mostrar("cosas"))
 
 ## Un cuaderno de dibujos: lo que sabes hacer, y huecos por llenar.
 func _trampas() -> void:
