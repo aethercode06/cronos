@@ -459,22 +459,10 @@ func _pantalla_carga() -> void:
 	var ll := ColorRect.new()
 	ll.position = Vector2(-26, -78)
 	ll.size = Vector2(52, 84)
-	var sh := Shader.new()
-	sh.code = """shader_type canvas_item;
-uniform float s = 0.0;
-void fragment() {
-	vec2 p = vec2((UV.x - 0.5) * 2.0, 1.0 - UV.y);
-	p.x += (sin(p.y * 4.0 + s * 5.3) * 0.10 + sin(p.y * 9.0 - s * 8.1) * 0.05) * p.y;
-	float an = 0.56 * pow(max(p.y, 0.0), 0.42) * pow(max(1.0 - p.y, 0.0), 0.75) * 1.5;
-	float d = abs(p.x) / max(an, 0.001);
-	float a = (1.0 - smoothstep(0.55, 1.0, d)) * smoothstep(0.0, 0.07, p.y);
-	float n = 1.0 - smoothstep(0.0, 0.75, d + abs(p.y - 0.34) * 0.9);
-	vec3 c = mix(vec3(0.95, 0.32, 0.07), vec3(1.0, 0.93, 0.68), n);
-	c = mix(vec3(0.16, 0.22, 0.6), c, smoothstep(0.03, 0.2, p.y));
-	COLOR = vec4(c, a * mix(0.55, 1.0, smoothstep(0.05, 0.25, p.y)));
-}"""
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = Shader.new()
+	m.shader.code = GwArte.SH_LLAMA
+	m.set_shader_parameter("lineal", GwArte.lineal(self))
 	ll.material = m
 	_carga_llama.add_child(ll)
 	_carga_llama.set_meta("mat", m)

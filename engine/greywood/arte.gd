@@ -174,6 +174,7 @@ const SH_TITULO := """shader_type canvas_item;
 uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
 uniform float k = 1.0;
 uniform float luz = 1.0;
+uniform float lineal = 0.0;
 void fragment() {
 	float n = texture(ruido, UV * vec2(2.6, 1.0)).r * 0.55 + texture(ruido, UV * vec2(9.0, 3.4)).r * 0.25;
 	float m = n * 0.5 + abs(UV.y - 0.66) * 1.15 + abs(UV.x - 0.5) * 0.25;
@@ -181,13 +182,20 @@ void fragment() {
 	float a = smoothstep(m, m + 0.05, f);
 	float fresca = 1.0 - smoothstep(m + 0.04, m + 0.34, f);
 	vec4 c = texture(TEXTURE, UV);
-	COLOR = vec4(mix(c.rgb * COLOR.rgb * luz, vec3(0.52, 0.05, 0.035), fresca), c.a * a * COLOR.a);
+	vec3 roja = vec3(0.52, 0.05, 0.035);
+	roja = mix(roja, pow(roja, vec3(2.2)), lineal);
+	COLOR = vec4(mix(c.rgb * COLOR.rgb * luz, roja, fresca), c.a * a * COLOR.a);
 }"""
+## En el teléfono (Vulkan con HDR 2D) los colores escritos en un sombreado van en lineal; en opengl3, tal cual.
+static func lineal(_n: Node) -> float:
+	return 1.0 if RenderingServer.get_current_rendering_method() != "gl_compatibility" and bool(ProjectSettings.get_setting("rendering/viewport/hdr_2d", false)) else 0.0
+
 static func revela(r: TextureRect, dura := 2.6) -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = SH_TITULO
 	var m := ShaderMaterial.new()
 	m.shader = sh
+	m.set_shader_parameter("lineal", lineal(r))
 	m.set_shader_parameter("ruido", load("res://greywood/texturas/ruido.png"))
 	r.material = m
 	if dura > 0.0:
@@ -243,3 +251,20 @@ static func barras(si := true) -> void:
 		s.content_margin_right = 4
 		s.bg_color = Color(0.3, 0.2, 0.12, 0.14) if e.begins_with("scroll") else (Color(0.5, 0.09, 0.06, 0.95) if e == "grabber_pressed" else Color(0.38, 0.27, 0.18, 0.7))
 		t.set_stylebox(e, "VScrollBar", s)
+
+## La llama de la vela de la carga.
+const SH_LLAMA := """shader_type canvas_item;
+uniform float s = 0.0;
+uniform float lineal = 0.0;
+void fragment() {
+	vec2 p = vec2((UV.x - 0.5) * 2.0, 1.0 - UV.y);
+	p.x += (sin(p.y * 4.0 + s * 5.3) * 0.10 + sin(p.y * 9.0 - s * 8.1) * 0.05) * p.y;
+	float an = 0.56 * pow(max(p.y, 0.0), 0.42) * pow(max(1.0 - p.y, 0.0), 0.75) * 1.5;
+	float d = abs(p.x) / max(an, 0.001);
+	float a = (1.0 - smoothstep(0.55, 1.0, d)) * smoothstep(0.0, 0.07, p.y);
+	float n = 1.0 - smoothstep(0.0, 0.75, d + abs(p.y - 0.34) * 0.9);
+	vec3 c = mix(vec3(0.95, 0.32, 0.07), vec3(1.0, 0.93, 0.68), n);
+	c = mix(vec3(0.16, 0.22, 0.6), c, smoothstep(0.03, 0.2, p.y));
+	c = mix(c, pow(c, vec3(2.2)), lineal);
+	COLOR = vec4(c, a * mix(0.55, 1.0, smoothstep(0.05, 0.25, p.y)));
+}"""
