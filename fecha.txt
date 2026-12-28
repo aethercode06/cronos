@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=nora AC_MIRA=1 AC_T=destapada:0.7,2.6 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=hiedra · ejecución 87 · 0b51e3102e82be76b6ea5aeece25673c95c8282f · Mon Dec 28 23:55:58 UTC 2026
