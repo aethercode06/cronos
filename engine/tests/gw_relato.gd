@@ -577,7 +577,13 @@ func _parte4() -> void:
 	await pon(Vector3(4.4, 0.82, 0.5))
 	await espera(func(): return ab._echa, 20.0)
 	await pon(Vector3(9.0, 0.82, -3.4))
-	dice(await espera(func(): mira(GwRelato.OLLA + Vector3(0, 0.6, 0)); return re.hechos.has("carne"), 90.0), "ve a Damian echar carne en la olla")
+	var tm := [0.0]
+	dice(await espera(func():
+		mira(GwRelato.OLLA + Vector3(0, 0.6, 0))
+		tm[0] += 1.0 / 60.0
+		if fmod(tm[0], 8.0) < 0.017 and OS.get_environment("VER_OLLA") != "":
+			print("OLLA ", int(tm[0]), " echa=", ab._echa, " t=", ab._t_olla, " ", gw.damian.estado, " ", gw.damian.planta, " ", gw.damian.global_position, " ", gw.damian.anim if "anim" in gw.damian else "", " tarea ", gw.damian.get("_tarea"), " fase ", re.fase, " salud ", pa.salud)
+		return re.hechos.has("carne"), 90.0), "ve a Damian echar carne en la olla")
 	await foto("olla")
 	await mision("montaplatos")
 	await mision("campanilla", true)

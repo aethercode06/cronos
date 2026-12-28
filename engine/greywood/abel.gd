@@ -435,6 +435,7 @@ func _olla_tick(delta: float) -> void:
 		_echa = true
 		_t_olla = 0.0
 		dm._cita = {"lv": "0", "p": Vector3(7.7, 0.8, -7.7), "m": Vector2(7.0, -8.42), "que": "olla", "t": 26.0}
+		dm._t_cita = 0.0          # (si llevaba rato con lo de antes, lo dejaba a medio camino: se iba al sótano sin echar nada)
 		dm.tarea = {}
 		dm._cur = ""
 	if _echa and _t_olla > 90.0:
