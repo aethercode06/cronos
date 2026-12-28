@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=tronco,cuerdas RE_HASTA=1 MI_MODO=dedo MI_MIDE=1 MI_GESTOS=1 GW_SIN=bosque,veg,hiedra,lleno,detalle · ejecución 70 · fb7f4ef30ee19bef64d3854877eacd662b8f213d · Mon Dec 28 16:57:11 UTC 2026
