@@ -5,6 +5,7 @@ shader_type spatial;
 // que bajan del techo con su cerco marrón, moho negro en los rincones, mugre junto al suelo, hollín bajo el techo,
 // y los rincones y lo que queda detrás de los muebles más oscuros (oclusión ambiental sacada del mapa).
 render_mode cull_disabled;
+#include "res://greywood/luz/gi.gdshaderinc"
 
 uniform sampler2DArray capas_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray capas_normal : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -207,4 +208,11 @@ void fragment() {
 	tn.xy *= relieve;
 	vec3 nw = normalize(T * tn.x + B * tn.y + n * max(tn.z, 0.05));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+	// la luz calculada de la casa
+	vec3 gi_ha;
+	float gi_fu;
+	vec4 gi_e = gi_luz(p_mundo, nw, gi_ha, gi_fu);
+	IRRADIANCE = gi_e;
+	RADIANCE = vec4(gi_e.rgb * 0.5, gi_e.a);
+	EMISSION += gi_brillo(gi_e.rgb, gi_ha, gi_fu, nw, normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), ROUGHNESS) * 0.03 * gi_e.a;
 }

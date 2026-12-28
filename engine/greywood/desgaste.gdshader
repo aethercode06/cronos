@@ -4,6 +4,7 @@ shader_type spatial;
 // (dentro), musgo en lo que mira hacia arriba y en la parte baja, y manchas grandes que rompen la repetición.
 // En los suelos, la cara de abajo es el techo de la planta de abajo: con «usar_techo» lleva yeso con manchas de agua.
 render_mode cull_disabled;
+#include "res://greywood/luz/gi.gdshaderinc"
 
 uniform sampler2D tex_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -224,4 +225,11 @@ void fragment() {
 	AO = ao * ao_mapa;
 	AO_LIGHT_AFFECT = usar_mapa ? 0.45 : 0.35;
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+	// la luz calculada de la casa
+	vec3 gi_ha;
+	float gi_fu;
+	vec4 gi_e = gi_luz(p_mundo, nw, gi_ha, gi_fu);
+	IRRADIANCE = gi_e;
+	RADIANCE = vec4(gi_e.rgb * 0.5, gi_e.a);
+	EMISSION += gi_brillo(gi_e.rgb, gi_ha, gi_fu, nw, normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), ROUGHNESS) * 0.03 * gi_e.a;
 }

@@ -101,6 +101,7 @@ func _ready() -> void:
 	oido_cuerpo.collision_layer = GwOido.CAPA
 	oido_cuerpo.collision_mask = 0
 	add_child(oido_cuerpo)
+	GwLuz.prepara()
 	var sin := OS.get_environment("GW_SIN").split(",")   # para pruebas: partes que no se cargan
 	bosque_viejo = OS.get_environment("GW_BOSQUE_VIEJO") == "1"
 	_suelo_unico = not "suelo" in sin and ResourceLoader.exists(MASCARA_SUELO) and OS.get_environment("GW_SUELO_VIEJO") == ""
@@ -352,6 +353,20 @@ func _ready() -> void:
 			partida.jugando = true
 		elif OS.get_environment("GW_FOTOS") == "":
 			partida.portada()
+	# la luz calculada: al final, con todo puesto (luz.gd)
+	if interior and puertas and GwLuz.activa():
+		luz = GwLuz.new()
+		luz.name = "Luz"
+		add_child(luz)
+		luz.construir(self)
+		if luz.hay:
+			luz._mats[material("vidrio")] = null
+			var nl := 0
+			for q in get_children():
+				if q is Node and not q in [bosque, player, luz, cuerpo, clima, coches, niebla] and not q is CanvasLayer:
+					nl += luz.pasa(q)
+			print("GREYWOOD luz: %d superficies pasadas · %d materiales" % [nl, luz._mats.size()])
+		_t("luz")
 	await _fin_carga()
 	_t("impostores")
 	if OS.get_environment("GW_FOTOS") != "":
@@ -1677,6 +1692,8 @@ func _entorno() -> void:
 	luna.shadow_normal_bias = 2.5
 	luna.shadow_blur = 1.5
 	add_child(luna)
+	if ZarekJuego.movil():      # bordes sin sierra: en la gráfica de un teléfono cuesta muy poco
+		get_viewport().msaa_3d = Viewport.MSAA_2X
 	# sombras de la linterna y las lámparas: la linterna, sola en un cuarto del mapa (como en Zarek)
 	var vp := get_viewport()
 	vp.positional_shadow_atlas_size = 4096 if OS.get_processor_count() >= 6 or not ZarekJuego.movil() else 2048
@@ -1810,7 +1827,9 @@ func _miedo_tick(delta: float) -> void:
 	if niebla:
 		niebla.fuerza = move_toward(niebla.fuerza, 0.0 if _dentro else 1.0, delta * 1.5)
 	var amb_dentro := AMB_DENTRO
-	if interior:
+	if luz and luz.hay:
+		amb_dentro = 0.12      # la luz de dentro está calculada; esto es para lo poco que no la lleva
+	elif interior:
 		amb_dentro *= interior.ambiente_de(lbl_sala.text.get_slice(" · ", 0))
 	_amb = move_toward(_amb, (amb_dentro * (1.0 + 0.9 * alba)) if cubierto else AMB_E * (1.0 + 1.3 * alba), delta * (4.0 if absf(_amb - amb_dentro) > 0.5 else 0.6))
 	# dentro, el ojo se acostumbra: la exposición sube y las lámparas y la linterna se ven de verdad
@@ -1856,6 +1875,8 @@ func _miedo_tick(delta: float) -> void:
 		if _rayo > 0.37 or (_rayo > 0.22 and _rayo < 0.27) or _rayo_fijo:
 			k = destellos()
 		luna.light_energy = lerpf(LUNA_E, 4.5, k)
+		if luz:
+			luz.rayo = k
 		env.ambient_light_energy = lerpf(_amb, _amb * (1.5 if cubierto else 3.0), k)
 		if atmosfera:
 			atmosfera.actualizar(k)
@@ -1864,6 +1885,8 @@ func _miedo_tick(delta: float) -> void:
 			cielo_mat.set_shader_parameter("rayo", k)
 	else:
 		luna.light_energy = LUNA_E * (1.0 + 0.9 * alba)
+		if luz:
+			luz.rayo = 0.0
 		luna.visible = player == null or player.global_position.y > -3.6      # en las cámaras no hay luna
 		env.ambient_light_energy = _amb
 		env.fog_light_color = niebla_c
@@ -1931,8 +1954,8 @@ func _jugador() -> void:
 	flash.spot_range = 45.0
 	# un haz de linterna de verdad: centro fuerte que se va apagando hacia el borde (antes un disco plano que lo
 	# alumbraba todo igual) y que pierde fuerza con la distancia
-	flash.spot_angle = 27.0
-	flash.spot_angle_attenuation = 1.15
+	flash.spot_angle = 33.0
+	flash.spot_angle_attenuation = 0.6
 	flash.spot_attenuation = 0.8
 	flash.light_specular = 0.35
 	flash.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "1"
@@ -1947,8 +1970,8 @@ func _jugador() -> void:
 	flash_halo.light_color = Color(1.0, 0.93, 0.82)
 	flash_halo.light_energy = HALO_E
 	flash_halo.spot_range = 30.0
-	flash_halo.spot_angle = 58.0
-	flash_halo.spot_angle_attenuation = 1.1
+	flash_halo.spot_angle = 64.0
+	flash_halo.spot_angle_attenuation = 0.75
 	flash_halo.spot_attenuation = 1.0
 	flash_halo.light_specular = 0.1
 	flash_halo.shadow_enabled = false
@@ -2108,6 +2131,7 @@ func _rendimiento(delta: float) -> void:
 			_fps[2] = 0.0
 
 var partida: GwPartida
+var luz: GwLuz
 var musica: GwMusica
 var calidad := 0           # ajustes: 0 automática, 1 baja, 2 media, 3 alta
 var bloqueos: GwBloqueos
@@ -2162,6 +2186,8 @@ func _process(delta: float) -> void:
 		bosque.actualizar(player.global_position, delta, OS.get_environment("GW_FOTOS") != "")
 	if interior and player:
 		interior.actualizar(player.global_position, _dentro, delta, OS.get_environment("GW_FOTOS") != "", lbl_sala.text.get_slice(" · ", 0))
+		if luz:
+			luz.tick()
 	if vida and player:
 		vida.tick(player.global_position, player.camera, _dentro, lbl_sala.text.get_slice(" · ", 0), delta)
 	var viva := partida == null or partida.activa()
@@ -2370,9 +2396,9 @@ func flash_camara() -> void:
 	tw.tween_property(l, "light_energy", 0.0, 0.35)
 	tw.tween_callback(l.queue_free)
 
-const FLASH_E := 9.0
+const FLASH_E := 11.5
 const HALO_E := 1.6
-const REBOTE_E := 0.55
+const REBOTE_E := 0.38
 ## fuera la linterna tiene que atravesar la niebla y competir con la luz del cielo
 const FLASH_FUERA := 1.9
 var _d_haz := 10.0

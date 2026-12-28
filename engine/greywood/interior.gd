@@ -515,6 +515,10 @@ func _mat_kit(nom: String) -> Material:
 		"cera":
 			m.albedo_color = Color(0.78, 0.73, 0.6)
 			m.roughness = 0.55
+			# la cera se enciende por dentro con su propia llama
+			m.emission_enabled = true
+			m.emission = Color(0.85, 0.42, 0.16)
+			m.emission_energy_multiplier = 0.35
 		"negro", "oscuro":
 			m.albedo_color = Color(0.05, 0.045, 0.04)
 		"tela":
@@ -888,6 +892,11 @@ func luz_en(p: Vector3) -> float:
 	var t := 0.0
 	for e in luces:
 		var o: OmniLight3D = e["luz"]
+		if e.has("gi") and float(e["gi"]) > 0.0 and e["lv"] == planta_de(p.y - 1.5):
+			var dg := o.global_position.distance_to(p)
+			if dg < o.omni_range * 1.4:
+				t += float(e["base"]) * float(e["gi"]) / (1.0 + dg * dg * 0.22)
+			continue
 		if o.visible and e["lv"] == planta_de(p.y - 1.5):
 			var d := o.global_position.distance_to(p)
 			if d < o.omni_range * 1.4:
@@ -908,6 +917,7 @@ func planta_de(y: float) -> String:
 var _vistas := {}
 ## Cada fotograma: qué plantas se ven, qué luces van encendidas (las más cercanas) y cómo tiemblan.
 func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala := "") -> void:
+	var gi: bool = get_parent().get("luz") != null and get_parent().luz.hay
 	_sala_jugador = sala
 	_t += delta
 	_t_sel -= delta
@@ -975,7 +985,7 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 		var objetivo := 1.0 if e.get("quiere", false) else 0.0
 		e["k"] = objetivo if foto else move_toward(float(e["k"]), objetivo, delta * (2.0 if not e["elec"] else 6.0))
 		var k: float = e["k"]
-		o.visible = k > 0.01
+		o.visible = k > 0.01 and not gi
 		var f := _parpadeo(e, delta)
 		if e.has("arranque"):
 			# al dar la luz: un par de parpadeos y luego fija
@@ -997,7 +1007,18 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 		if e.has("cuelga"):
 			_mecer_tick(e, delta)
 		o.light_energy = float(e["base"]) * f * k
-		if e.has("foco_i"):
+		if gi:
+			# la da la luz calculada (luz.gd); aquí, solo el foco con sombras de la que cuelga más cerca
+			e["gi"] = f
+			if e.has("foco_i"):
+				var fg: Dictionary = focos[int(e["foco_i"])]
+				fg["k"] = 1.0 if foto else move_toward(float(fg["k"]), 1.0, delta * 2.0)
+				var sg: SpotLight3D = fg["sp"]
+				sg.visible = f > 0.005
+				sg.position = o.position + Vector3(0, 0.05, 0)
+				sg.spot_attenuation = 2.0
+				sg.light_energy = float(e["base"]) * f * float(fg["k"]) * get_parent().luz.LAMPARA
+		elif e.has("foco_i"):
 			# con su foco debajo, la luz de alrededor baja (si no, taparía las sombras)
 			var fo: Dictionary = focos[int(e["foco_i"])]
 			var sp: SpotLight3D = fo["sp"]

@@ -4,6 +4,7 @@ shader_type spatial;
 // arriba, mugre y humedad que suben desde el suelo y chorretes secos. Sustituye al material importado del modelo
 // (GwInterior._ensuciar), así que no cuesta ni una llamada de dibujo más.
 render_mode cull_back;
+#include "res://greywood/luz/gi.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(1.0);
 uniform sampler2D t_color : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -79,6 +80,15 @@ void fragment() {
 	ROUGHNESS = clamp(orm.g * rugoso * va + man * 0.12 + pv * 0.45, 0.26, 1.0);
 	METALLIC = orm.b * metal * (1.0 - pv * 0.8) * (1.0 - man * 0.4);
 	SPECULAR = 0.4;
-	NORMAL_MAP = texture(t_normal, UV).rgb;
-	NORMAL_MAP_DEPTH = normal_k;
+	vec2 tn = (texture(t_normal, UV).rg * 2.0 - 1.0) * normal_k;
+	NORMAL = normalize(TANGENT * tn.x + BINORMAL * tn.y + NORMAL * sqrt(max(1.0 - dot(tn, tn), 0.05)));
+	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	// la luz calculada de la casa
+	vec3 gi_ha;
+	float gi_fu;
+	vec4 gi_e = gi_luz(pm, nw, gi_ha, gi_fu);
+	IRRADIANCE = gi_e;
+	RADIANCE = vec4(gi_e.rgb * 0.5, gi_e.a);
+	EMISSION += gi_brillo(gi_e.rgb, gi_ha, gi_fu, nw, normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), ROUGHNESS) * 0.03 * gi_e.a;
 }
+
