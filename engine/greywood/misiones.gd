@@ -473,9 +473,16 @@ func tapa(p: Vector3, desde := 1.7, baja := 2.2) -> Vector3:
 
 ## Un hueco sin trastos en esa mesa, lo más cerca posible de quien mira (la mano tiene que apoyarse en algo). `r` = medio lado del hueco.
 func libre(c: Vector3, r := 0.13) -> Vector3:
+	for k in [1.0, 0.8, 0.6]:            # con la mesa llena, un hueco más pequeño (lo que estorbe se aparta: gesto «despeja»)
+		var p := _libre(c, r * k)
+		if p != Vector3.INF:
+			return p
+	return c
+
+func _libre(c: Vector3, r: float) -> Vector3:
 	var o: GwOrden = juego.orden
 	var w := juego.get_world_3d().direct_space_state
-	var mejor := c
+	var mejor := Vector3.INF
 	var md := INF
 	var a := ante(c, 0.25, 0.0)
 	for i in range(-8, 9):

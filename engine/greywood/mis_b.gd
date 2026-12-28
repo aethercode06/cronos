@@ -1238,7 +1238,7 @@ func _puntadas(fin: Callable) -> void:
 			(hilo[0] as MeshInstance3D).layers = 1 << 19
 	var al := {"n": 0.0}
 	ms.cadena([
-		{"id": "cose", "tipo": "quieto", "meta": 3.2, "ojo": ojo, "mira": c + h * 0.02, "sigue": func() -> Vector3:            # la vista se queda en la herida, en cuanto la mano está en su sitio
+		{"id": "cose", "despeja": 0.12, "tipo": "quieto", "meta": 3.2, "ojo": ojo, "mira": c + h * 0.02, "sigue": func() -> Vector3:            # la vista se queda en la herida, en cuanto la mano está en su sitio
 				if g._t > 0.7 and fijo[0] == Vector3.INF:
 					fijo[0] = (marco.call() as Transform3D).origin
 				return c if fijo[0] == Vector3.INF else c.lerp(fijo[0], 1.6), "codo_de": {"Right": Vector3(0.1, 1.0, 1.4)}, "rueda": {"Right": 1.0}, "txt": "El alcohol. No grites. Aguanta", "snd": "",
@@ -1256,7 +1256,7 @@ func _puntadas(fin: Callable) -> void:
 					ms.son("victima_grito", c, -16.0, 14.0, 1.2)
 					juego.damian.oir(c, 11.0)
 					juego.aviso("Se me ha escapado un grito.")},
-		{"id": "cose", "tipo": "traza", "meta": float(N), "puntos": range(N).map(func(_i): return c), "tino": 0.05, "sale": 0.16, "ojo": ojo, "mira": c + h * 0.02, "sigue": func() -> Vector3:            # la vista se queda en la herida, en cuanto la mano está en su sitio
+		{"id": "cose", "despeja": 0.12, "tipo": "traza", "meta": float(N), "puntos": range(N).map(func(_i): return c), "tino": 0.05, "sale": 0.16, "ojo": ojo, "mira": c + h * 0.02, "sigue": func() -> Vector3:            # la vista se queda en la herida, en cuanto la mano está en su sitio
 				if g._t > 0.7 and fijo[0] == Vector3.INF:
 					fijo[0] = (marco.call() as Transform3D).origin
 				return c if fijo[0] == Vector3.INF else c.lerp(fijo[0], 1.6), "codo_de": {"Right": Vector3(0.1, 1.0, 1.4)}, "rueda": {"Right": 1.0}, "txt": "De un lado al otro, sin salirte",

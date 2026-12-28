@@ -266,7 +266,7 @@ func _afila_abre(fin: Callable) -> void:
 	var ojo := p + bas * Vector3(0, 0.5, 0.52)
 	var x := [0.0]
 	var pasada := func(txt: String, meta: float, lo: float, hi: float, snd: String, tono: float) -> Dictionary:
-		return {"id": "afila", "tipo": "frota", "meta": meta, "minv": lo, "maxv": hi, "pierde": 0.5, "ojo": ojo, "mira": p + Vector3(0, 0.05, 0), "txt": txt, "snd": snd, "cada": 0.34, "vol": -5.0, "tono": tono, "oye": 12.0,
+		return {"id": "afila", "tipo": "frota", "despeja": 0.12, "meta": meta, "minv": lo, "maxv": hi, "pierde": 0.5, "ojo": ojo, "mira": p + Vector3(0, 0.05, 0), "txt": txt, "snd": snd, "cada": 0.34, "vol": -5.0, "tono": tono, "oye": 12.0,
 			"al": func(_k: float):
 				x[0] = lerpf(x[0], clampf(re.gesto._ma.x / 0.09, -1.0, 1.0), 0.3)
 				hoja.call(x[0], 0.0),
@@ -490,7 +490,7 @@ func _desmonta(fin: Callable, i: int) -> void:
 			if alto > -9.0:
 				s.y = alto
 		l.append(s + Vector3(0, 0.012, 0))
-	re.gesto.abrir({"id": "hebra", "tipo": "traza", "meta": 9.0, "puntos": l, "tino": 0.05, "sale": 0.085, "ojo": o, "mira": c, "txt": "Sigue la cuerda, lata a lata, sin rozarlas", "mano_en": func() -> Vector3: return l[clampi(re.gesto._i, 0, l.size() - 1)], "sigue": func() -> Vector3: return l[clampi(re.gesto._i, 0, l.size() - 1)],
+	re.gesto.abrir({"id": "hebra", "delante": true, "tipo": "traza", "meta": 9.0, "puntos": l, "tino": 0.05, "sale": 0.085, "ojo": o, "mira": c, "txt": "Sigue la cuerda, lata a lata, sin rozarlas", "mano_en": func() -> Vector3: return l[clampi(re.gesto._i, 0, l.size() - 1)], "sigue": func() -> Vector3: return l[clampi(re.gesto._i, 0, l.size() - 1)],
 		"punto": func(_k: int): ms.son("gw_clic", c, -14.0, 5.0, 1.6),
 		"duele": func():
 			ms.son("tintineo", c, 4.0, 30.0, 0.9)
