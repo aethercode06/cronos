@@ -1829,7 +1829,8 @@ func _abrir_puertas(dir: Vector3) -> void:
 			continue
 		var v := c - global_position
 		v.y = 0.0
-		if v.length() < 1.35 and v.normalized().dot(dir) > 0.3:
+		# sin pararse a abrirla (con prisa, en una escena), la empuja antes: si no, llegaba con la hoja a medio girar y la cruzaba
+		if v.length() < (2.0 if prisa > 1.0 or escena else 1.35) and v.normalized().dot(dir) > (0.75 if v.length() > 1.35 else 0.3):
 			# bloqueada con un mueble: hay que tirarla (paseando, da media vuelta)
 			if dd.has("bloqueo"):
 				if estado == S.RETIRA:
@@ -1843,7 +1844,7 @@ func _abrir_puertas(dir: Vector3) -> void:
 			if not dd.get("suya", false):
 				dd["libre"] = true
 			if prisa > 1.0 or not _esc.is_empty() or escena:
-				juego.puertas.abrir(dd, true, global_position, 0.0, estado == S.PERSIGUE)
+				juego.puertas.abrir(dd, true, global_position, 0.0, estado == S.PERSIGUE, 0.0 if estado == S.PERSIGUE else 0.6)
 				if estado == S.PERSIGUE:
 					ZarekSonido.en(self, "portazo", c, 0.0, 26.0)
 				return

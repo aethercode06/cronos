@@ -325,6 +325,10 @@ func mesa() -> void:
 	dm.escena = true
 	dm._abre = {}
 	dm.velocity = Vector3.ZERO
+	var pu0: Dictionary = juego.puertas.por_id("0:8:2")      # por donde entra: de par en par (entornada, la cruzaba)
+	if not pu0.is_empty() and not pu0["abierta"]:
+		juego.puertas.abrir(pu0, true, dm.global_position, 0.0, false, 0.5)
+		await get_tree().create_timer(0.55, false).timeout
 	partida.mision.urgente("Quieto. No salgas", "Está dentro. Si se agacha, arrástrate con el mando al otro lado", Vector3.INF, 60.0)
 	var e: Dictionary = h.escondido
 	var fu: Vector3 = (e["salida"] as Vector3) - (e["pos"] as Vector3)
@@ -343,6 +347,8 @@ func mesa() -> void:
 			i += 1
 			continue
 		dm.global_position += d.normalized() * minf(d.length(), 0.85 * dt)
+		if i < via.size() - 1:
+			dm.global_position += juego.puertas.aparta(dm.global_position).limit_length(dt * 0.7)
 		dm.rotation.y = lerp_angle(dm.rotation.y, atan2(d.x, d.z) + PI, minf(1.0, dt * 4.0))
 		dm.model.haz("arrastra" if dm.model.arma == "hacha" else "anda", 0.3, 0.85)
 		pisa -= dt
