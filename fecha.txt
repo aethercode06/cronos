@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=olla,cofre RE_HASTA=1 MI_MODO=dedo MI_MIDE=1 MI_GESTOS=1 GW_SIN=bosque,veg,hiedra,lleno,detalle · ejecución 69 · f3e259357bf318ad7a15c3fce87ba3b34d4d79be · Mon Dec 28 16:22:49 UTC 2026
