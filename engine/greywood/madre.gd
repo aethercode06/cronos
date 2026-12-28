@@ -551,8 +551,10 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 				ZarekSonido.en(self, "puerta_crujido", c, -2.0, 16.0, 0.7)
 		2:      # se abre un palmo, lo que da la cadena
 			var k := smoothstep(0.0, 1.1, float(_mo["t"]))
-			juego.puertas._poner(d, 0.85 * k * _dentro_ang(d))
-			global_position = sitio.lerp(hueco, smoothstep(0.8, 1.35, float(_mo["t"])))
+			# al echarse encima, la cadena cede unos dedos más: si no, el cuerpo se metía en el marco
+			var kz := smoothstep(0.0, 0.12, float(_mo["t"]) - float(_mo["zarpa"])) if _mo.has("zarpa") else 0.0
+			juego.puertas._poner(d, lerpf(0.85, 1.2, kz) * k * _dentro_ang(d))
+			global_position = sitio.lerp(hueco, smoothstep(0.8, 1.35, float(_mo["t"]))) + Vector3(-0.16, 0, 0.22) * kz
 			var v := pj - global_position
 			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 3.0))
 			if _mo["t"] > 1.3 and not _mo.has("ya"):
@@ -588,7 +590,7 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 				partida.vibrar(200, 1.0)
 		3:
 			global_position = hueco.lerp(sitio, smoothstep(0.0, 0.1, float(_mo["t"])))
-			juego.puertas._poner(d, 0.85 * (1.0 - smoothstep(0.03, 0.2, float(_mo["t"]))) * _dentro_ang(d))
+			juego.puertas._poner(d, (1.2 if _mo.has("zarpa") else 0.85) * (1.0 - smoothstep(0.03, 0.2, float(_mo["t"]))) * _dentro_ang(d))
 			if _mo["t"] > 0.3:
 				juego.puertas._poner(d, 0.0)
 				if int(_cuenta.get("rendija", 0)) == 0 and not _mo.has("zarpa"):
