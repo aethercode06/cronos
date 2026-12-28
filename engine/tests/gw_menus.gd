@@ -30,6 +30,7 @@ func _parte1() -> void:
 			pa._titulo_visto = true
 			pa.portada()
 			pa.viva.foto = q
+			await _para(1.2)
 			await _para(1.6)
 			await foto("viva_" + q)
 	if _quiere("portada"):

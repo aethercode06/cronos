@@ -2123,6 +2123,7 @@ func portada() -> void:
 		viva.construir(juego, self)
 		_negro.color.a = 1.0
 		_titulo_visto = false
+		return              # lo escrito llega cuando la vela de la carga ya se ha apagado (GwPortada._monta)
 	if juego.evan and juego.evan.mano:
 		juego.evan.mano.raiz.visible = false
 	var hay := not (Aether.save.get_value(CLAVE, {}) as Dictionary).is_empty()

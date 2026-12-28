@@ -85,12 +85,14 @@ func _monta() -> void:
 	add_child(_pal)
 	if foto != "":
 		_posa()
-	# y la mesa sale de lo negro
+	# y la mesa sale de lo negro, y con ella lo escrito
 	if partida.prueba:
 		partida._negro.color.a = 0.0
+		partida.portada()
 	else:
 		var w := create_tween()
-		w.tween_interval(0.5)
+		w.tween_interval(0.9)
+		w.tween_callback(partida.portada)
 		w.tween_property(partida._negro, "color:a", 0.0, 2.8)
 
 ## Qué velas siguen encendidas en la partida guardada.
