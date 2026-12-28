@@ -21,7 +21,7 @@ var anim: AnimationPlayer
 var cara: MeshInstance3D
 var muelles: SpringBoneSimulator3D
 ## Animaciones (tools/madre3d/animar.py) y metros por segundo al natural de las que avanzan
-const LAZO := ["lleva", "come", "pared", "abrazada", "baja", "quieta2", "quieta", "anda", "viene", "corre", "sube", "techo", "techo_quieta", "trepa", "tapada", "borde_luz", "clavada", "arde", "calma", "mece"]
+const LAZO := ["lleva", "come", "pared", "abrazada", "baja", "quieta2", "quieta", "anda", "viene", "corre", "sube", "techo", "techo_quieta", "trepa", "tapada", "borde_luz", "clavada", "arde", "calma", "mece", "gira_izq", "gira_der", "balancea"]
 const PASO := {"anda": 0.60, "lleva": 0.60, "pared": 0.60, "viene": 1.41, "corre": 3.82, "sube": 0.47, "techo": 0.59, "trepa": 0.65, "baja": 0.49}
 const PATAS := ["techo", "techo_quieta", "trepa", "baja", "sale"]      # manos y pies en la superficie
 ## «baja»: peldaños con los que se hizo (huella, alto) y a qué distancia de la raíz cae el centro de uno en el fotograma 0
@@ -321,9 +321,9 @@ func gesto(g: Variant, rapidez := 4.0) -> void:
 	_rapidez = rapidez
 
 ## Lo mismo que en Damian: el paso a lo que avanza, girar dando pasos y un cuerpo que respira.
-const SUELTAS := ["quieta", "quieta2", "anda", "viene", "corre", "gira_izq", "gira_der", "tapada", "borde_luz", "espera_1", "espera_2", "huele", "sube"]
+const SUELTAS := ["quieta", "quieta2", "anda", "viene", "corre", "gira_izq", "gira_der", "tapada", "borde_luz", "huele", "sube", "balancea", "ladea"]
 const FASE := {"anda": Vector2(0.08, 2), "lleva": Vector2(0.08, 2), "pared": Vector2(0.08, 2), "viene": Vector2(0.05, 1), "corre": Vector2(0.25, 1)}
-const GIRA_W := 1.6
+const GIRA_W := {"gira_izq": 0.77, "gira_der": 1.0}
 var vivo: GwVivo
 var _gir := ""
 func _vivo_tick() -> void:
@@ -334,7 +334,7 @@ func _vivo_tick() -> void:
 	vivo.brazos = 1.0 if a != "pared" else 0.0
 	if a in ["anda", "viene", "corre", "pared", "lleva"] and vivo._v > 0.12 and anim.speed_scale > 0.0:
 		anim.speed_scale = maxf(vivo._v, 0.25) / float(PASO[a])
-	if vivo._v < 0.2 and absf(vivo._w) > 0.55 and a in ["quieta", "quieta2", "espera_1", "espera_2"] and not apoyo.patas and anim.speed_scale > 0.0:
+	if vivo._v < 0.2 and absf(vivo._w) > 0.55 and a in ["quieta", "quieta2", "balancea"] and not apoyo.patas and anim.speed_scale > 0.0:
 		var g := "gira_izq" if vivo._w > 0.0 else "gira_der"
 		if anim.has_animation(g):
 			_gir = a
@@ -347,7 +347,7 @@ func _vivo_tick() -> void:
 			_gir = ""
 			haz(b, 0.35)
 		else:
-			anim.speed_scale = clampf(absf(vivo._w) / GIRA_W, 0.45, 2.6)
+			anim.speed_scale = clampf(absf(vivo._w) / float(GIRA_W[a]), 0.6, 2.8)
 
 func _process(d: float) -> void:
 	_vivo_tick()

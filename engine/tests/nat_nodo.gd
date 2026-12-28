@@ -3,6 +3,7 @@ extends Node
 ## cuánto patinan los pies (el pie que menos se mueve debería estar clavado) y cuánto rato repite la misma animación quieto.
 var gw: Node3D
 var _u := {}
+var _fin := {}
 var m := {}
 static func pon(g: Node3D) -> void:
 	if OS.get_environment("NAT") == "":
@@ -18,13 +19,21 @@ func _physics_process(delta: float) -> void:
 			continue
 		var sk: Skeleton3D = n.model.esqueleto
 		var a := String(n.model.anim.current_animation)
+		if not _fin.has(sk):
+			_fin[sk] = {}
+			sk.skeleton_updated.connect(func():
+				for l in ["LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase"]:
+					var b := sk.find_bone("mixamorig:" + l)
+					if b < 0:
+						b = sk.find_bone("mixamorig_" + l)
+					_fin[sk][b] = sk.get_bone_global_pose(b))
 		var p := n.global_position
 		var pies := []
 		for l in ["LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase"]:
 			var b := sk.find_bone("mixamorig:" + l)
 			if b < 0:
 				b = sk.find_bone("mixamorig_" + l)
-			pies.append(sk.global_transform * sk.get_bone_global_pose(b).origin)
+			pies.append(sk.global_transform * ((_fin.get(sk, {}) as Dictionary).get(b, sk.get_bone_global_pose(b)) as Transform3D).origin)
 		if _u.has(q[0]):
 			var u: Dictionary = _u[q[0]]
 			var v := Vector2(p.x - u["p"].x, p.z - u["p"].z) / delta

@@ -30,6 +30,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			for l: String in LADOS:
 				_codo(sk, esp, l, delta)
 		return
+	_clava_pies(sk, delta)
 	_cuerpo(sk, esp, delta)
 	if dos_manos:
 		_a_dos_manos(sk, esp, delta)

@@ -29,6 +29,7 @@ var _sin := 0.0
 var _t_ges := 0.0
 var _aviso := 0
 var _fuego := false
+var _t_lad := 0.0
 const D := [0.7, 1.0, 1.35, 1.7]
 const FALLOS := [1, 1, 2, 3]
 const LUZ_T := [9.5, 7.5, 6.0, 4.8]      # lo que aguanta una lámpara con ella en la puerta
@@ -148,6 +149,7 @@ func entra(harta := false) -> void:
 	_tapadas = 0
 	_aviso = 0
 	_t_ges = 0.0
+	_t_lad = 0.0
 	veces += 1
 	ira = clampf(0.04 + 0.2 * ma.mente.miedo + minf(0.2, 0.04 * veces) + (0.12 if pa.salud < 45.0 else 0.0) + 0.1 * pa.marca.v, 0.0, 0.45)
 	_pon("harta" if harta else "siente")
@@ -367,6 +369,16 @@ func _mide(delta: float, v: Vector3, l: float, vel: float) -> void:
 		_apunta("espalda")
 		ataca(false)
 		return
+	# quieto y mirándola: ladea la cabeza, y sigue ladeándola
+	if ma.gestos and _t_lad <= 0.0 and t > 0.3 and vel < 0.4 and not de_espaldas and l > 3.0 and l < 8.5 and ira < 0.6 and ma.gestos.toca("ladea", 60.0):
+		_t_lad = 5.6
+		ma.model.haz("ladea", 0.35)
+	if _t_lad > 0.0:
+		_t_lad -= delta
+		if vel > 1.4 or de_espaldas or l < 2.8:
+			_t_lad = 0.0
+		else:
+			return
 	if paso > 0.0 and l > 1.9:
 		var de := ma.global_position
 		ma._andar(pl.global_position, paso, delta)
@@ -392,9 +404,10 @@ func ataca(ya: bool) -> void:
 	if d.length() < 1.6:
 		return
 	ma._corre = ya
-	ma._t_arranca = -1.0 if ya else 0.4
+	var sac: bool = not ya and pa.dif < 3 and ma.gestos != null and ma.gestos.toca("convulsion", 40.0)      # algo se le mueve dentro, y sale corriendo
+	ma._t_arranca = -1.0 if ya else (0.85 if sac else 0.4)
 	if not ya:
-		ma.model.haz("quieta", 0.1)
+		ma.model.haz("convulsion" if sac else "quieta", 0.1)
 		ma.model.gesto("grito", 18)
 
 func _viene(furia: bool) -> void:

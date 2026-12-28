@@ -278,7 +278,8 @@ func _sombra_tick(delta: float, esc: bool) -> bool:
 			som["paso"] = 0.78
 			ZarekSonido.en(ma, "paso_descalzo" if ZarekSonido.hay("paso_descalzo") else "paso_madera", ma.global_position, -5.0, 19.0, 0.72)
 	else:
-		if som.get("andando", false):
+		var paraba: bool = som.get("andando", false)
+		if paraba:
 			som["andando"] = false
 			som["paso"] = 0.0
 			# el último paso, de más
@@ -286,6 +287,8 @@ func _sombra_tick(delta: float, esc: bool) -> bool:
 		ma.rotation.y = ma.inercia.giro(ma.rotation.y, atan2(d.x, d.z), 5.0, delta)
 		if som["pose"] == "":
 			som["pose"] = "quieta2" if som["vistas"] == 1 and vista else "quieta"
+			if paraba and ma.gestos.toca("a_medias", 25.0):
+				som["pose"] = "a_medias"      # con el pie en el aire, donde le ha pillado
 			ma.model.haz(som["pose"], 0.35)
 			ma.model.gesto("seria", 3)
 	return true

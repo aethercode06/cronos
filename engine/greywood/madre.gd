@@ -179,6 +179,8 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 		return
 	if _t_act >= 0.0 and not _ci.has("m"):
 		_t_act = -1.0
+	if gestos.puerta_tick(delta):
+		return
 	if _t_act >= 0.0:
 		_t_act -= delta
 		var m: Vector2 = _ci["m"] if _ci["m"] is Vector2 else Vector2(_ci["m"].x, _ci["m"].z)
@@ -227,7 +229,7 @@ func _vaga_tick(delta: float, esc: bool) -> void:
 		ZarekSonido.en(self, "gw_tension", global_position + Vector3(0, 1.5, 0), -4.0, 26.0, 0.7)
 	if _d2(_ci["p"]) < 0.4:
 		_t_act = float(_ci["t"])
-		model.haz(String(_ci["que"]), 0.5)
+		model.haz(gestos.pose(String(_ci["que"])), 0.5)
 		model.gesto("pena" if _ci["que"] == "mece" else "seria", 2)
 		return
 	_andar(_ci["p"], v, delta)
@@ -297,7 +299,8 @@ func _cita_tick(delta: float, esc: bool) -> bool:
 	return true
 
 # ---------------------------------------------------------------- se la ve (y nada más)
-const VISTAS := ["cruza", "fondo", "marco"]
+const VISTAS := ["cruza", "fondo", "marco", "puerta"]
+var gestos: GwMadreGestos
 var avistadas := 0
 var _toca_ver := true
 var _no_se_pudo := 0
@@ -318,6 +321,7 @@ func _avistar() -> bool:
 			"cruza": ok = _cruza()
 			"fondo": ok = _fondo()
 			"marco": ok = _asoma()
+			"puerta": ok = gestos.tras_la_puerta()
 		if ok:
 			forzado = ""
 			_ult_vista = q
@@ -690,6 +694,7 @@ func construir(datos: Dictionary, j: Node) -> void:
 	mata.name = "mata"
 	add_child(mata)
 	_crea_palidez()
+	gestos = GwMadreGestos.new(self)
 	mente = GwMadreMente.new()
 	mente.name = "mente"
 	add_child(mente)
@@ -842,6 +847,8 @@ func _fuera() -> Array[RID]:
 func _process(delta: float) -> void:
 	_reloj += delta
 	if _ret < 0.0:
+		if gestos and vive and visible and anim:
+			gestos.tick(delta)
 		return
 	_ret += delta
 	global_position = _ret_de - global_basis.z * GwMadreModelo.retro(_ret, _ret_l)
@@ -1719,6 +1726,8 @@ var _t_rasca := 0.0
 var _en_muro := 0.0
 var _acerca_v := 0.0
 func _anda(v: float, delta: float, mezcla := 0.3) -> void:
+	if v < 0.01 and _t_arranca >= 0.0 and String(anim.current_animation) == "convulsion":
+		return          # la sacudida es el aviso: que se vea entera
 	var muro := 9.0
 	if v < 1.25:
 		var iz := global_basis.x

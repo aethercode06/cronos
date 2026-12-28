@@ -745,9 +745,101 @@ TODAS = {'quieto': (quieto, 1), 'anda': (anda, 1), 'corre': (corre, 1), 'busca':
     'pasea': (pasea, 1), 'arrastra': (arrastra, 1), 'furia': (furia, 1), 'rasca': (rasca, 0), 'olfatea': (olfatea, 0), 'rabia': (rabia, 0),
     'anda_lleva': (anda_lleva, 1), 'sube_lleva': (sube_lleva, 1), 'baja_lleva': (baja_lleva, 1), 'llama': (llama, 0), 'cena': (cena, 1),
     'corta': (corta, 1), 'posa': (posa, 0), 'friega': (friega, 1), 'llena': (llena, 1), 'recoge': (recoge_, 0), 'apaga': (apaga, 0), 'cierra': (cierra_p, 0), 'jala': (jala, 0)}
-GRUESO = {'anda': .78, 'pasea': .78, 'arrastra': .78, 'anda_lleva': .78}                                                      # la manga cede contra el costado al caminar
+GRUESO = {'anda': .78, 'anda_2': .78, 'anda_3': .78, 'pasea': .78, 'arrastra': .78, 'anda_lleva': .78}                                                      # la manga cede contra el costado al caminar
 DOS_MANOS = ('golpe_2', 'sierra_quieto', 'sierra_anda', 'sierra_corre', 'sierra_corta')
 LIBRES = ('patada', 'agacha', 'hombro', 'sube', 'sube_corre', 'baja', 'descubre', 'cae', 'levanta', 'cepo', 'chispa', 'ciego', 'sentado', 'dormido', 'sirve', 'afila', 'deja', 'mascara', 'abraza', 'abrazado', 'rasca', 'olfatea', 'rabia', 'sube_lleva', 'baja_lleva', 'llama', 'cena', 'corta', 'posa', 'friega', 'llena', 'recoge', 'apaga', 'cierra', 'jala')      # aquí el tobillo ya va puesto a mano
+# ================================================================================================= que no parezca una máquina (28 dic 2026)
+def _yaw(c):
+    G, _ = c.fk(); i = p.b('Hips'); f = (G[:, i]@p.R0[i].T)@V([0, -1., 0]); return np.unwrap(np.arctan2(f[:, 0], -f[:, 1]))
+def _sin_yaw(c, an):
+    """le quita al cuerpo entero el giro an (radianes, curva) alrededor de su eje"""
+    i = p.b('Hips'); G, _ = c.fk(); R = rot([0, 0, 1.], -an); c.L[:, i] = np.swapaxes(p.R0[i][None], 1, 2)@R@G[:, i]; d = c.h-[*p.H[i][:2], 0]; d[:, 2] = c.h[:, 2]; c.h[:, :2] = p.H[i][:2]+np.einsum('fij,fj->fi', R, d*[1, 1, 0])[:, :2]; return c
+GIRO_W = {}
+def _gira_sitio(nom, a, b):
+    """dar la vuelta en el sitio (CMU 69, una persona que gira a pasitos): un trozo que encaje consigo mismo, con el giro quitado; lo pone el juego"""
+    c = p.captura(nom, a, b, 1., gira=0.); an = _yaw(c); c.h[:, :2] -= np.linspace(0, 1, len(c))[:, None]*(c.h[-1, :2]-c.h[0, :2]); an0 = an.copy(); from scipy.ndimage import gaussian_filter1d as gf
+    c = _sin_yaw(c, gf(an, 11, mode='nearest')); G, X = c.fk(); k = [p.b(q) for q in ('LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase', 'LeftLeg', 'RightLeg', 'LeftHand', 'RightHand')]; Y = X[:, k]-c.h[:, None]; m = 6
+    mej = min(((np.abs(Y[u:u+m]-Y[u+T:u+T+m]).mean()+.35*abs(abs(an0[u+T]-an0[u])-np.pi/2), u, T) for T in range(26, 62) for u in range(0, len(c)-T-m)), key=lambda q: q[0]); _, u, T = mej; w = (an0[u+T]-an0[u])/(T/30.); GIRO_W[nom] = w; print('   GIRO', nom, 'trozo', u, T, 'rad/s %.2f' % w, 'error %.3f' % mej[0])
+    c = c.recorta(u, u+T+m).bucle(m); c.lazo = True; estira_codo(c, .45); [c.gira(q+'Arm', 'y', -SG[q]*3) for q in SG]; botas(c); suelo(c); c.gira('Spine1', 'x', 2); c.gira('Spine2', 'x', 3); cabeza(c, 9, 0, np.sign(w)*13, .75); suelta(c, 'Left', .40); calma_brazo(c, 'Right', .6); mano_baja(c); return coge(c, 'Right', MANGO)
+def gira_izq(): return _gira_sitio('69_16', 30, 215)
+def gira_der(): return _gira_sitio('69_18', 36, 200)
+def _de_pie(nom, a, b, n=None):
+    """alguien esperando de pie (captura), con el arma colgando"""
+    c = p.captura(nom, a, b, 1.); c.h[:, :2] = p.H[p.b('Hips')][:2]+(c.h[:, :2]-c.h[:, :2].mean(0)); an = _yaw(c); from scipy.ndimage import gaussian_filter1d as gf; _sin_yaw(c, gf(an, 40, mode='nearest')); estira_codo(c, .5); botas(c); suelo(c); return c
+def _acaba(c):
+    suelta(c, 'Left', .38) if not hasattr(c, 'izq') else None; mano_baja(c); return coge(c, 'Right', MANGO)
+def espera_1():
+    """cambia el peso de una pierna a otra (CMU 113_21), rueda los hombros y se cruje el cuello a un lado y a otro"""
+    c = _de_pie('113_21', 66, 226); n = len(c); t = np.arange(n)/30.; T_ = n/30.; l = C(n, (0, 0.), (1.0, 0.), (1.7, 24.), (1.95, 31.), (2.3, 22.), (2.9, -20.), (3.2, -30.), (3.6, -18.), (4.3, 0.), (T_, 0.))
+    for s, f in zip(SG, (0., .25)): h = C(n, (0, 0.), (.6+f, 0.), (1.2+f, 1.), (1.9+f, -.35), (2.6+f, 0.), (T_, 0.)); c.gira(s+'Shoulder', 'y', -SG[s]*h*11); c.gira(s+'Shoulder', 'z', SG[s]*np.gradient(h)*60)
+    respira(c, 2, .9); cabeza(c, 9+np.abs(l)*.10, l, l*-.25, .92); return _acaba(c)
+def espera_2():
+    """algo detrás: se queda quieto, gira la cabeza, luego los hombros, aguanta la mirada y vuelve (CMU 77_02 de base)"""
+    c = _de_pie('77_02', 40, 190); n = len(c); T_ = n/30.; g = C(n, (0, 0.), (.45, 0.), (.95, 58.), (1.5, 64.), (2.0, 82.), (3.2, 86.), (3.7, 40.), (4.3, 0.), (T_, 0.)); q = C(n, (0, 0.), (1.1, 0.), (1.9, 1.), (3.2, 1.), (4.1, 0.), (T_, 0.))
+    cuerpo(c, 0, (1, 2, 2), q*34, q*3); respira(c, 2, C(n, (0, 1.), (.9, .15), (3.0, .15), (3.6, 1.6), (T_, 1.))); cabeza(c, 8-q*3, q*6, g*.62, .95); return _acaba(c)
+def espera_3():
+    """entra y se planta: recorre la sala de un lado a otro, primero los ojos, luego la cabeza y el pecho detrás"""
+    c = _de_pie('113_21', 190, 340); n = len(c); T_ = n/30.; g = C(n, (0, 0.), (.35, 0.), (1.05, 46.), (1.75, 50.), (2.05, 34.), (2.35, 38.), (3.2, -44.), (3.95, -52.), (4.3, -47.), (4.85, 0.), (T_, 0.)); r = C(n, (0, 0.), (.6, 0.), (1.5, 1.), (2.2, .8), (3.6, -1.), (4.2, -.9), (4.95, 0.), (T_, 0.))
+    cuerpo(c, 1, (2, 3, 3), r*15, 0); respira(c, 2); cabeza(c, 7+C(n, (0, 0.), (1.8, 0.), (2.1, 9.), (2.5, 2.), (T_, 0.)), g*.10, g*.78, .95); return _acaba(c)
+def jadea():
+    """se le ha escapado: se dobla con la mano en la rodilla, tres bocanadas, escupe y se endereza"""
+    n = 168; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); m = C(n, (0, 0.), (.12, 0.), (.95, 1.), (4.1, 1.), (5.2, 0.), (T_, 0.)); r = np.sin(t*TAU*(1/1.06)-.6)*C(n, (0, .5), (1., 1.), (3.4, .8), (T_, .35)); es = C(n, (0, 0.), (3.25, 0.), (3.42, 1.), (3.6, 0.), (T_, 0.)); hk = p.H[p.b('Hips')]
+    c.h[:, 2] = hk[2]-.022-m*.085-r*.006; c.h[:, 1] = hk[1]+m*.075; cuerpo(c, 2+m*15, (3+m*11-r*2, 5+m*11-r*3.2, 6+m*7-r*3.6), m*7, m*-4); cabeza(c, 8+m*30-r*6-es*8, m*-5, m*-6+es*14, .9)
+    for s in SG: c.gira(s+'Shoulder', 'y', -SG[s]*(r*4.5+m*3))
+    pie_a(c, 'Left', .06, -.10*np.ones(n)); pie_a(c, 'Right', .06, .07); cuelgan(c, True, False); G, X = c.fk(); rod = X[:, p.b('LeftLeg')]
+    lleva(c, 'Left', m, rod+V([.03, -.055, .115]), V([-.25, -.80, -.55]), V([-.15, .35, -.92]), (.95, .35, .1), (.05, -.05, .02)); g = .38*(1-m)+m*.34; c.dedos('Left', {'Index': g, 'Middle': g*1.05, 'Ring': g*1.1, 'Pinky': g*1.1, 'Thumb': .3*m+.3*(1-m)}, 5+m*8); limita(c, 'Left', 62.)
+    empuna(c, 1., pil([-.36+0*t, .05-m*.26, .88-m*.17-r*.01]), N(V([-.32, -.80, -.45])*(1-m[:, None])+V([-.16, -.62, -.77])*m[:, None]), (-.6, .85, .1)); return fin(c)
+def seca_cara():
+    """se seca la frente y la barba con el antebrazo, despacio, y se mira la manga"""
+    n = 126; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); m = C(n, (0, 0.), (.15, 0.), (.85, 1.), (2.15, 1.), (3.6, 0.), (T_, 0.)); z = C(n, (0, 0.), (.85, 0.), (1.75, 1.), (T_, 1.)); mi = C(n, (0, 0.), (2.0, 0.), (2.5, 1.), (3.1, 1.), (3.7, 0.), (T_, 0.))
+    c.h[:, 2] -= .022; cuerpo(c, 2+m*2, (3, 5+m*2, 6+m*2), m*4-mi*5, m*3); cabeza(c, 10+m*7+mi*12, m*-6, -14*m+z*m*26+mi*15, .95); pie_a(c, 'Left', .04, -.05); pie_a(c, 'Right', .04, .05); cuelgan(c)
+    Z = z[:, None]; f = cara_mano(c, -.17+z*.20, -.115+.0*t, .035-z*.05); bj = V([.17, -.33, 1.16])+0*f; K = mi[:, None]; lleva(c, 'Left', np.maximum(m, mi*.95), f*(1-K)+bj*K, N(V([-.95, .02, .20])*(1-K)+V([-.62, -.72, .30])*K), N(V([.05, -.95, .05])*(1-K)+V([-.15, .25, .95])*K), (.95, -.25, -.2), (.06, -.08, .0)); g = .38*(1-m)+.55*m; _mano_sola(c, 'Left', g, .8); limita(c, 'Left', 50.); return fin(c)
+def limpia_arma():
+    """pasa la hoja por el delantal, por un lado y por el otro, y la mira a la altura de la cara"""
+    n = 150; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); m = C(n, (0, 0.), (.1, 0.), (.75, 1.), (2.75, 1.), (3.9, 0.), (T_, 0.)); d = C(n, (0, 0.), (.75, 0.), (1.45, 1.), (1.75, 0.), (2.45, 1.), (T_, 1.)); mi = C(n, (0, 0.), (2.45, 0.), (3.05, 1.), (3.7, 1.), (4.6, 0.), (T_, 0.)); K = mi[:, None]
+    c.h[:, 2] -= .022; cuerpo(c, 3+m*2, (3+m*2, 5+m*4, 6+m*4), -m*5+mi*4, 0.); cabeza(c, 9+m*24-mi*22, mi*7, -m*8+mi*5, .95); pie_a(c, 'Left', .04, -.05); pie_a(c, 'Right', .05, .06); cuelgan(c)
+    q = pil([-.45+d*.11, -.30+0*t, .99-d*.11])*(1-K)+(V([-.27, -.36, 1.24])+0*pil([t, t, t]))*K; e = N(N(V([.80, .06, .35])+0*pil([t, t, t]))*(1-K)+V([.18, -.30, .94])*K); k = np.maximum(m, mi); b0 = pil([-.355+0*t, .05+0*t, .90+0*t]); empuna(c, k, q, e, (-.85, .55, -.25)); limita(c, 'Right', 50.)
+    lleva(c, 'Left', m*(1-mi), pil([.02-d*.07, -.27+0*t, .90+0*t]), V([-.72, -.35, -.55]), V([-.15, .95, .1]), (.9, .5, -.3), (.05, -.06, 0)); g = C(n, (0, .38), (.6, .30), (.9, .72), (2.4, .72), (2.9, .38), (T_, .38)); _mano_sola(c, 'Left', g); limita(c, 'Left', 55.); coge(c, 'Right', MANGO); return cae_arma(c, 'Right', 30*(1-k))
+SACUDE_T = (.52, .98)
+def sacude():
+    """dos latigazos secos hacia el suelo para que escurra la sangre del arma, y sigue"""
+    n = 60; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); A, B2 = SACUDE_T; e = C(n, (0, 0.), (A-.20, .75), (A, -1.), (A+.12, -.55), (B2-.18, .65), (B2, -1.), (B2+.14, -.4), (1.6, 0.), (T_, 0.)); u = np.clip(e, 0, 1); b = np.clip(-e, 0, 1)
+    c.h[:, 2] -= .022+b*.008; cuerpo(c, 2+b*2, (3+b*2, 5+b*2, 6+b*2-u*2), -u*9+b*7, -b*3); cabeza(c, 13+b*5, -5, -11, .9); pie_a(c, 'Left', .04, -.06); pie_a(c, 'Right', .05, .06); cuelgan(c, True, False)
+    q = pil([-.40-b*.04, .02-u*.26-b*.10, .92+u*.20-b*.02]); empuna(c, 1., q, N(V([-.32, -.80, -.45])+u[:, None]*V([.05, -.45, 1.05])+b[:, None]*V([-.28, .35, -.45])), (-.6, .85, .1)); return fin(c, u*.8)
+def truena():
+    """cierra el puño contra la palma del arma hasta que truenan los nudillos, y luego el cuello"""
+    n = 111; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); m = C(n, (0, 0.), (.1, 0.), (.75, 1.), (1.75, 1.), (2.5, 0.), (T_, 0.)); ap = C(n, (0, 0.), (.8, 0.), (1.15, 1.), (1.6, .8), (1.9, 0.), (T_, 0.)); l = C(n, (0, 0.), (1.9, 0.), (2.35, 27.), (2.5, 33.), (3.0, 0.), (T_, 0.))
+    c.h[:, 2] -= .022; cuerpo(c, 2, (3, 5+m*2+ap*2, 6+m*3+ap*2), 0, l*.08); cabeza(c, 10+m*9-l*.1, l, -l*.3, .95)
+    for s in SG: c.gira(s+'Shoulder', 'y', -SG[s]*(ap*6))
+    pie_a(c, 'Left', .05, -.03); pie_a(c, 'Right', .05, .04); cuelgan(c); empuna(c, m, V([-.075, -.385, 1.13]), N(V([.30, -.55, -.78])), (-.95, .3, -.35)); limita(c, 'Right', 48.)
+    lleva(c, 'Left', m, pil([.075-ap*.012, -.40+0*t, 1.165+0*t]), V([-.72, -.62, .10]), V([-.62, .72, -.10]), (.95, .3, -.35), (.04, -.05, 0)); puno(c, 'Left', .38+(.62*m)); limita(c, 'Left', 45.); coge(c, 'Right', MANGO); return cae_arma(c, 'Right', 30*(1-m))
+def asoma_d():
+    """antes de entrar: se para, mete la cabeza y un hombro por la izquierda del hueco, escucha y se retira"""
+    n = 108; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); m = C(n, (0, 0.), (.2, 0.), (1.0, 1.), (2.4, 1.), (3.2, 0.), (T_, 0.)); g = C(n, (0, 0.), (1.0, 0.), (1.45, 30.), (1.85, 24.), (2.3, -16.), (3.0, 0.), (T_, 0.)); hk = p.H[p.b('Hips')]
+    c.h[:, 0] = hk[0]+m*.10; c.h[:, 1] = hk[1]-m*.07; c.h[:, 2] = hk[2]-.022-m*.03; cuerpo(c, 2+m*8, (3+m*6, 5+m*7, 6+m*5), m*10, m*22); cabeza(c, 6-m*2, m*4, g+m*4, .95); pie_a(c, 'Left', .06, -.13*np.ones(n)); pie_a(c, 'Right', .05, .10, 0., m*10); cuelgan(c); return fin(c)
+def rie():
+    """se ríe solo, sin ruido: los hombros le botan, echa la cabeza atrás y la baja despacio"""
+    n = 135; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); a = C(n, (0, 0.), (.35, 0.), (.9, .7), (1.6, 1.), (2.3, .55), (2.8, .9), (3.6, .15), (T_, 0.)); s_ = np.sin(TAU*np.cumsum(4.4+.9*np.sin(t*2.1))/30.)*a; at = C(n, (0, 0.), (.8, 0.), (1.5, 1.), (2.3, .7), (3.2, -.5), (T_, 0.))
+    c.h[:, 2] += -.022+s_*.004; cuerpo(c, 2-at*2.5, (3-at*3+s_*1.6, 5-at*4+s_*2.5, 6-at*4+s_*2.8), at*7, at*-4); cabeza(c, 10-at*27+s_*3.8, at*12, at*9, .94)
+    for s in SG: c.gira(s+'Shoulder', 'y', -SG[s]*(s_*9.5+a*5))
+    pie_a(c, 'Left', .04, -.05); pie_a(c, 'Right', .05, .06); cuelgan(c, w=s_); return fin(c)
+def escalofrio():
+    """ella anda cerca: se le encogen los hombros, se queda clavado y mira al techo, muy despacio"""
+    n = 120; t = np.arange(n)/30.; T_ = n/30.; c = p.quieto(n); a = C(n, (0, 0.), (.2, 0.), (.42, 1.), (.9, .75), (2.9, .5), (3.7, 0.), (T_, 0.)); tb = np.sin(t*TAU*9.)*np.exp(-np.maximum(t-.3, 0)*3.2)*(t > .25); mi = C(n, (0, 0.), (.9, 0.), (1.9, 1.), (2.9, 1.), (3.7, 0.), (T_, 0.))
+    c.h[:, 2] += -.022-a*.012; cuerpo(c, 2+a*2, (3+a*2+tb, 5+a*3+tb*1.5, 6+a*2-mi*5+tb*1.6), mi*7+tb*2, 0.); cabeza(c, 9+a*6-mi*46, mi*7+tb*3, mi*16, .95)
+    for s in SG: c.gira(s+'Shoulder', 'y', -SG[s]*(a*12+tb*2))
+    pie_a(c, 'Left', .03, -.05-a*.03); pie_a(c, 'Right', .04, .06+a*.03); cuelgan(c); dedos_a(c, 'Left', (0, .38), (.42, .85), (1.4, .7), (3.6, .38), (T_, .38)); return fin(c)
+def abre_pies(c, k):
+    """los pies un poco más separados (que no se pisen)"""
+    for s in SG: G, X = c.fk(); f = p.b(s+'Foot'); g = G[:, f].copy(); c.ik(s, 'pie', X[:, f]+V([SG[s]*k, 0, 0]), 1., orienta=g)
+    return c
+def _otro_andar(nom, a, b, vel, lo, hi, largo, cab, enc):
+    c = recto(nom, a, b, vel); c = dos_pasos(c, lo, hi); c.lazo = True; estira_codo(c, .45); sin_vaiven(c, .75, .55); [c.gira(q+'Arm', 'y', -SG[q]*3) for q in SG]; botas(c); suelo(c); alarga(c, largo); abre_pies(c, .035); suelo(c); zancada(c); pisa(c); v = c.vel; cuerpo(c, 0, enc, 0, 0); cabeza(c, *cab(len(c)), .85); suelta(c, 'Left', .42); calma_brazo(c, 'Right', .6); mano_baja(c); coge(c, 'Right', MANGO); c.vel = v; return c
+def anda_2(): """cansado: los hombros caídos, la cabeza baja, los pies casi a rastras (CMU 91_14)"""; return _otro_andar('91_14', 402, 540, 1., 14, 26, 1.0, lambda n: (17, onda(n, 1, .4)*2.5, onda(n, 1, .1)*2), (2, 4, 5))
+def anda_3(): """con cuidado, escuchando la casa (CMU 91_18)"""; return _otro_andar('91_18', 585, 690, 1., 14, 28, 1.0, lambda n: (5, -4, onda(n, 1, .7)*5), (2, 2, 2))
+NUEVAS = {'gira_izq': (gira_izq, 1), 'gira_der': (gira_der, 1), 'espera_1': (espera_1, 0), 'espera_2': (espera_2, 0), 'espera_3': (espera_3, 0), 'jadea': (jadea, 0), 'seca_cara': (seca_cara, 0), 'limpia_arma': (limpia_arma, 0),
+    'sacude': (sacude, 0), 'truena': (truena, 0), 'asoma_d': (asoma_d, 0), 'rie': (rie, 0), 'escalofrio': (escalofrio, 0), 'anda_2': (anda_2, 1), 'anda_3': (anda_3, 1)}
+TODAS.update(NUEVAS); LIBRES += ('jadea', 'seca_cara', 'limpia_arma', 'sacude', 'truena', 'asoma_d', 'rie', 'escalofrio', 'espera_1', 'espera_2', 'espera_3', 'gira_izq', 'gira_der')
 def empalma(c, antes, dur):
     """el abrigo y el delantal salen de donde los dejó la animación de antes y resbalan a su sitio (mezclarlo en Godot hacía girar el arma)"""
     r = hace(antes); n = len(c); k = 1-sua(np.arange(n)/30./dur); I = [i for i, b in enumerate(p.n) if 'mixamorig' not in b and 'pelo' not in b.lower() and 'arma' not in b and b != 'Root']; print('EMPALMA', len(I), 'huesos')
@@ -755,7 +847,7 @@ def empalma(c, antes, dur):
     return c
 def hace(k):
     """la animación entera, tal como se exporta"""
-    f, lz = TODAS[k]; c = f(); botas(c, 1. if k in ('cojo', 'anda', 'anda_lleva', 'corre', 'pasea', 'arrastra', 'furia', 'sierra_anda', 'sierra_corre') else .25); c.lazo = bool(lz); None if k in LIBRES else tobillo(c, 17 if k in ('anda', 'anda_lleva', 'sierra_anda', 'pasea', 'arrastra') else 26); punta(c) if getattr(c, 'vel', 0.) and not hasattr(c, 'rampa') else None; v = getattr(c, 'vel', 0.); separa(c, solo_codo=k in DOS_MANOS, grueso=GRUESO.get(k, 1.)); recoge(c); rh = getattr(c, 'rehaz', None); c = ropa(c, bool(lz), False); c.rehaz = rh; c.lazo = bool(lz); separa(c, solo_codo=k in DOS_MANOS, vueltas=2, grueso=GRUESO.get(k, 1.)); recoge(c); limita(c, 'Left', 40. if k == 'levanta' else 52.) if k in ('levanta', 'cena', 'llama') else None; c.vel = v; c.medios(); return empalma(c, 'cae', .6) if k == 'levanta' else c
+    f, lz = TODAS[k]; c = f(); botas(c, 1. if k in ('cojo', 'anda', 'anda_2', 'anda_3', 'anda_lleva', 'corre', 'pasea', 'arrastra', 'furia', 'sierra_anda', 'sierra_corre') else .25); c.lazo = bool(lz); None if k in LIBRES else tobillo(c, 17 if k in ('anda', 'anda_2', 'anda_3', 'anda_lleva', 'sierra_anda', 'pasea', 'arrastra') else 26); punta(c) if getattr(c, 'vel', 0.) and not hasattr(c, 'rampa') else None; v = getattr(c, 'vel', 0.); separa(c, solo_codo=k in DOS_MANOS, grueso=GRUESO.get(k, 1.)); recoge(c); rh = getattr(c, 'rehaz', None); c = ropa(c, bool(lz), False); c.rehaz = rh; c.lazo = bool(lz); separa(c, solo_codo=k in DOS_MANOS, vueltas=2, grueso=GRUESO.get(k, 1.)); recoge(c); limita(c, 'Left', 40. if k == 'levanta' else 52.) if k in ('levanta', 'cena', 'llama') else None; c.vel = v; c.medios(); return empalma(c, 'cae', .6) if k == 'levanta' else c
 if __name__ == '__main__':
     from visor import Cuerpo; CU = Cuerpo(p, sys.argv[1].replace('.blend', '_tiras.npz'), '/tmp/dg/tx')
     solo = [a[5:].split(',') for a in sys.argv if a.startswith('solo=')]; solo = solo[0] if solo else list(TODAS)

@@ -170,6 +170,7 @@ func construir(datos: Dictionary, j: Node) -> void:
 	_negro.color = Color(0, 0, 0, 0)
 	_negro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa.add_child(_negro)
+	gestos = GwDamianGestos.new(self)
 	mente = GwMente.new()
 	mente.name = "Mente"
 	add_child(mente)
@@ -419,6 +420,8 @@ func _parte_lejos() -> int:
 
 ## Lo siguiente de su día. En el respiro no sigue: se busca otro sitio donde no estorbe y se queda.
 func _siguiente() -> void:
+	if gestos and not dia.is_empty():
+		gestos.acaba(String(dia[i_dia % dia.size()][3]))
 	if _tras_falta:
 		_tras_falta = false
 		_vuelta = {}
@@ -537,6 +540,7 @@ func oye_a_su_madre(p: Vector3) -> void:
 	manda(4)
 
 var mente: GwMente
+var gestos: GwDamianGestos
 var _t_rabia := false        # le han engañado: en cuanto vuelva a lo suyo, la paga con la pared
 var _tras_falta := false     # la carne no está donde la dejó
 ## Se para, mira hacia p y piensa: olfatea, se rasca, busca con la mirada.
@@ -1139,15 +1143,16 @@ func _tarea_tick(delta: float) -> void:
 			# se para, levanta la cabeza y olfatea
 			tarea["n"] = int(tarea.get("n", 0)) + 1
 			tarea["golpe"] = _rng.randf_range(2.6, 3.8)
-			var que: String = ["buscar", "olfatea", "rasca"][_rng.randi() % 3] if int(tarea["n"]) % 2 == 1 else "idle"
+			var que: String = ["buscar", "olfatea", "rasca", "espera_1", "espera_3", "seca_cara"][_rng.randi() % 6] if int(tarea["n"]) % 2 == 1 else "idle"
 			_animar(que)
 			if que == "rasca":
 				tarea["golpe"] = 5.1
 				for i in 3:
 					get_tree().create_timer(1.2 + i * 0.75, false).timeout.connect(func(): ZarekSonido.en(self, "gw_rascar", global_position + Vector3(0, 1.75, 0), -4.0, 14.0, 1.3))
 			elif que != "idle":
-				tarea["golpe"] = maxf(float(tarea["golpe"]), 4.7 if que == "olfatea" else 0.0)
-				ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.7, 0), -4.0, 20.0)
+				tarea["golpe"] = maxf(float(tarea["golpe"]), model.dura(NOMBRES.get(que, que)) - 0.1 if que != "buscar" else 0.0)
+				if que in ["olfatea", "buscar", "espera_3"]:
+					ZarekSonido.en(self, "damian_olfatea", global_position + Vector3(0, 1.7, 0), -4.0, 20.0)
 		elif tarea["que"] == "falta":
 			# la mesa vacía: mira, no lo entiende, se rasca la cabeza… y lo entiende
 			tarea["n"] = int(tarea.get("n", 0)) + 1
@@ -1475,6 +1480,8 @@ func _physics_process(delta: float) -> void:
 			if _t_escucha < 1.75:
 				rotation.y = inercia.giro(rotation.y, atan2(_escucha_p.x - global_position.x, _escucha_p.z - global_position.z) + PI, 2.2, delta)
 			return
+	if gestos and gestos.tick(delta, pj):
+		return
 	match estado:
 		S.PATRULLA:
 			if le_ve:
@@ -1769,6 +1776,8 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 		return false
 	if _t_cojo > 0.0:
 		v *= 0.6
+	elif gestos:
+		v *= gestos.paso(v)
 	var corre := v >= 3.5
 	# al girar mucho, frena; y si tiene que dar media vuelta andando, primero gira en el sitio
 	var vm := v * lerpf(1.0, 0.35 if corre else 0.0, clampf((falta - 0.5) / (1.6 if corre else 0.9), 0.0, 1.0))
@@ -1914,12 +1923,15 @@ func _animar(n: String, vel := 1.0) -> void:
 ## Andar, trotar o cojear, según lo deprisa que vaya: cada animación a su paso para que los pies no patinen.
 func _andar(v: float) -> void:
 	var n := "corre" if v > 1.75 else ("cojo" if _t_cojo > 0.0 else "anda")
+	var suyo := gestos.andar(v) if gestos and n == "anda" else ""
 	if estado == S.INVESTIGA and prisa <= 1.0 and _t_cojo <= 0.0 and v > 1.45 and v < 2.6:
 		n = "furia"          # ya no busca: va
 	elif n == "anda" and estado in [S.PATRULLA, S.VUELVE] and prisa <= 1.0 and model.arma != "":
 		n = _modo_anda()
 		if n != "anda" and _t_hueco > 0.0:      # por una puerta, los brazos recogidos: con el arma al hombro el codo no cabía
 			n = "anda"
+	if suyo != "" and n in ["anda", "pasea", "arrastra"] and model.anim.has_animation(suyo):
+		n = suyo
 	if carga != "" and n in ["anda", "pasea", "arrastra"] and model.arma != "motosierra":
 		n = "anda_lleva"
 	if _cur != n:
@@ -1982,7 +1994,7 @@ func _ojea(delta: float, m: GwMira) -> void:
 var _t_dintel := 0.0
 func _cabeza_tick(delta: float, pj: Vector3) -> void:
 	var m: GwMira = model.mira
-	if escena or estado in [S.FUERA, S.CIEGO, S.GOLPE, S.REVISA, S.RETIRA] or not tarea.is_empty():
+	if escena or estado in [S.FUERA, S.CIEGO, S.GOLPE, S.REVISA, S.RETIRA] or not tarea.is_empty() or gestos and gestos.que != "":
 		m.deja()
 	elif _t_escucha > 0.0 and estado in [S.PATRULLA, S.VUELVE]:
 		m.mira(_escucha_p + Vector3(0, 1.3, 0))
@@ -2190,6 +2202,8 @@ func _ve_a_evan() -> bool:
 		return false
 	# el cuerpo mira a su −Z (rotation.y = rumbo + PI)
 	var frente := Vector3(sin(rotation.y + PI), 0, cos(rotation.y + PI))
+	if gestos and gestos.mira_atras():
+		frente = frente.rotated(Vector3.UP, 2.3)      # por encima del hombro
 	var vh := Vector3(v.x, 0, v.z).normalized()
 	if frente.dot(vh) < (0.62 if distraido() else 0.34):
 		return false
@@ -2313,6 +2327,8 @@ var _escucha_p := Vector3.ZERO
 ## El hacha da: la salud la lleva partida.gd.
 func _dar() -> void:
 	atrapadas += 1
+	if gestos:
+		gestos.mancho = true
 	ZarekSonido.en(self, "damian_hacha", global_position + Vector3(0, 1.5, 0), 4.0, 20.0)
 	if partida:
 		partida.danar(36.0, "damian")

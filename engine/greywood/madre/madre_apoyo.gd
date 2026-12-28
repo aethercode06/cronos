@@ -21,7 +21,7 @@ var ancho := 0.33              # el radio del cuerpo
 var _cad := -1
 var _pecho := -1
 ## Aquí el propio movimiento es estar pegada a algo o metida en un hueco: el cuerpo no se aparta (los brazos y las piernas, sí).
-const PEGADA := ["asoma", "mete", "saca", "golpea", "golpea_alza", "come", "come_baja", "come_pone", "sale", "busca", "abraza", "abrazada", "atrapa", "derriba", "cae", "calma", "clavada", "arde", "vacia"]
+const PEGADA := ["asoma", "mete", "saca", "golpea", "golpea_alza", "come", "come_baja", "come_pone", "sale", "busca", "abraza", "abrazada", "atrapa", "derriba", "cae", "calma", "clavada", "arde", "vacia", "frente"]
 var _i := {}
 var _suave := {}
 
@@ -65,6 +65,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var arriba := raiz.global_transform.basis.y.normalized()
 	var base := raiz.global_position
 	medida.clear()
+	if not patas:
+		_clava_pies(sk, delta)
 	if not patas and not que in ["sube", "atrapa", "derriba", "abraza", "abrazada"]:
 		if not que in PEGADA:
 			_cuerpo(sk, esp, delta)
@@ -221,6 +223,58 @@ func _pierna(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: f
 		_codo(sk, esp, l, delta, "pie")          # agachada, lo que entra es la rodilla: se abre o se cierra
 	elif _giro.get(l + "pie", 0.0) != 0.0:
 		_codo(sk, esp, l, delta, "pie")
+
+## Los pies que pisan, clavados donde pisaron hasta que se levantan: en las curvas y al girar en el sitio el cuerpo pasa por encima del pie,
+## no lo arrastra. Lo pisado se sabe por la animación: el tobillo está abajo y va hacia atrás (respecto al cuerpo).
+const CLAVA := ["anda", "anda_lleva", "pasea", "arrastra", "furia", "cojo", "sierra_anda", "viene", "pared", "lleva", "quieto", "quieta", "quieta2", "sierra_quieto", "gira_izq", "gira_der",
+	"espera_1", "espera_2", "espera_3", "busca", "anda_2", "anda_3", "jadea", "seca_cara", "limpia_arma", "sacude", "truena", "asoma_d", "rie", "escalofrio", "balancea", "ladea", "manos", "arana", "convulsion", "frente"]
+const SUELTA := 0.17         # más lejos que esto de su sitio, se levanta
+var _pie := {}
+func _clava_pies(sk: Skeleton3D, delta: float) -> void:
+	if not que in CLAVA:
+		_pie.clear()
+		return
+	var suelo := (sk.get_parent_node_3d() as Node3D).global_position.y
+	for l: String in LADOS:
+		var h: Array = _i[l + "pie"]
+		var g := _mundo(sk, h[2])
+		var P := g.origin
+		var e: Dictionary = _pie.get_or_add(l, {"clavado": false, "k": 0.0, "p": P, "y": 0.0, "u": P, "zm": 9.0, "o": Vector3.ZERO, "w": 0.0})
+		var z := P.y - suelo
+		e["zm"] = minf(float(e["zm"]) + delta * 0.01, z)          # lo más bajo que llega este tobillo
+		var va: Vector3 = (P - (e["u"] as Vector3)) / maxf(delta, 0.0001)
+		if va.length() > 12.0:                                      # le han cambiado de sitio
+			e["clavado"] = false
+			e["o"] = Vector3.ZERO
+			va = Vector3.ZERO
+		e["u"] = P
+		var q := _mundo(sk, h[2]).basis.get_rotation_quaternion()
+		var abajo := z < float(e["zm"]) + 0.035
+		var lento := Vector2(va.x, va.z).length() < 0.75
+		var otro: Dictionary = _pie.get("Right" if l == "Left" else "Left", {})
+		if not e["clavado"] and abajo and lento:
+			e["clavado"] = true
+			e["p"] = P + (e["o"] as Vector3)
+			e["q"] = q
+		elif e["clavado"]:
+			var lejos_ := Vector2(e["p"].x - P.x, e["p"].z - P.z).length()
+			if not abajo or not lento and z > float(e["zm"]) + 0.02 or lejos_ > SUELTA and (otro.is_empty() or otro.get("clavado", false)) or lejos_ > SUELTA * 1.5:
+				e["clavado"] = false
+		if e["clavado"]:
+			e["o"] = Vector3(e["p"].x - P.x, 0, e["p"].z - P.z)
+		else:                                                       # en el aire vuelve a lo que dice la animación
+			e["o"] = (e["o"] as Vector3) * exp(-delta * 11.0)
+		var o: Vector3 = e["o"]
+		if o.length() > 0.003:
+			# si acaba de pisar lejos de donde tocaba, el paso lo da en el aire, no a rastras
+			_ik(sk, h, P + o + Vector3(0, 0.0 if e["clavado"] else minf(0.05, o.length() * 0.35), 0))
+		if e["clavado"] and e.has("q"):                             # y la punta, mirando a donde pisó
+			var gi := wrapf((Basis(e["q"]) * Basis(q).inverse()).get_euler().y, -PI, PI)
+			e["w"] = clampf(gi, -0.5, 0.5)
+		else:
+			e["w"] = float(e["w"]) * exp(-delta * 11.0)
+		if absf(float(e["w"])) > 0.01:
+			_gira(sk, h[2], Quaternion(Vector3.UP, float(e["w"])))
 
 ## Subiendo: el pie nunca por dentro del peldaño ni del rellano.
 func _planta_pie(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: float) -> void:

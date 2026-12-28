@@ -4,9 +4,9 @@ extends Node3D
 ## Se hace con tools/damian_gw (hacer.sh). Mira a +Z.
 
 const RUTA := "res://greywood/damian/"
-const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "dormido", "sirve", "afila", "abrazado", "pasea", "arrastra", "furia", "anda_lleva", "sube_lleva", "baja_lleva", "cena", "corta", "friega", "llena"]
+const LAZO := ["quieto", "anda", "corre", "busca", "sierra_quieto", "sierra_anda", "sierra_corre", "sube", "sube_corre", "baja", "cepo", "chispa", "ciego", "cojo", "sentado", "dormido", "sirve", "afila", "abrazado", "pasea", "arrastra", "furia", "anda_lleva", "sube_lleva", "baja_lleva", "cena", "corta", "friega", "llena", "gira_izq", "gira_der", "anda_2", "anda_3"]
 ## Metros por segundo al natural de las que avanzan (los imprime animar.py)
-const PASO := {"anda": 0.98, "anda_lleva": 0.98, "corre": 3.23, "cojo": 0.417, "pasea": 0.98, "arrastra": 0.98, "furia": 1.87, "sierra_anda": 0.98, "sierra_corre": 3.23}
+const PASO := {"anda": 0.98, "anda_lleva": 0.98, "corre": 3.23, "cojo": 0.417, "pasea": 0.98, "arrastra": 0.98, "furia": 1.87, "sierra_anda": 0.98, "sierra_corre": 3.23, "anda_2": 0.73, "anda_3": 0.62}
 ## Escaleras: metros por segundo en horizontal y en vertical (peldaños de 28 × 18 cm) y, al empezar el ciclo, dónde está el canto del peldaño
 ## que pisa el pie izquierdo (hacia atrás de Damian) y su altura
 const ESCALONES := {"sube": [0.3818, 0.2455, -0.222, 0.105], "sube_corre": [1.5273, 0.9818, -0.252, 0.150], "baja": [0.42, -0.27, -0.162, -0.075], "sube_lleva": [0.3818, 0.2455, -0.222, 0.105], "baja_lleva": [0.42, -0.27, -0.162, -0.075]}
@@ -424,9 +424,9 @@ func _process(d: float) -> void:
 
 ## Las animaciones que no tocan nada con las manos: encima de estas el cuerpo respira, se ladea en las curvas y no se repite.
 const SUELTAS := ["quieto", "anda", "corre", "busca", "pasea", "arrastra", "furia", "cojo", "sierra_quieto", "sierra_anda", "sierra_corre", "anda_lleva", "sube", "sube_corre", "baja",
-	"gira_izq", "gira_der", "espera_1", "espera_2", "espera_3", "ciego", "olfatea", "rasca"]
+	"gira_izq", "gira_der", "espera_1", "espera_2", "espera_3", "ciego", "olfatea", "rasca", "anda_2", "anda_3"]
 ## Un instante en que el pie izquierdo pasa junto al derecho hacia delante, en cada andar: así cambia de paso sin cruzar los pies.
-const FASE := {"anda": Vector2(0.98, 1), "anda_lleva": Vector2(0.98, 1), "pasea": Vector2(0.98, 1), "arrastra": Vector2(0.98, 1), "sierra_anda": Vector2(0.98, 1), "corre": Vector2(0.37, 1), "sierra_corre": Vector2(0.37, 1), "furia": Vector2(0.36, 1), "cojo": Vector2(0.55, 1)}
+const FASE := {"anda": Vector2(0.98, 1), "anda_lleva": Vector2(0.98, 1), "pasea": Vector2(0.98, 1), "arrastra": Vector2(0.98, 1), "sierra_anda": Vector2(0.98, 1), "corre": Vector2(0.37, 1), "sierra_corre": Vector2(0.37, 1), "furia": Vector2(0.36, 1), "cojo": Vector2(0.55, 1), "anda_2": Vector2(0.13, 1), "anda_3": Vector2(1.51, 1)}
 var vivo: GwVivo
 var _gir := ""                # girando en el sitio: la animación de quieto que tenía
 func _vivo_tick() -> void:
@@ -450,8 +450,8 @@ func _vivo_tick() -> void:
 			anim.speed_scale = 1.0
 			_gir = ""
 		else:
-			anim.speed_scale = clampf(absf(vivo._w) / GIRA_W, 0.45, 2.4)
-const GIRA_W := 1.6           # rad/s a los que gira la animación
+			anim.speed_scale = clampf(absf(vivo._w) / float(GIRA_W[a]), 0.6, 2.6)
+const GIRA_W := {"gira_izq": 0.77, "gira_der": 1.0}           # rad/s a los que gira cada animación
 
 ## Dónde tiene una mano («Left» o «Right»), en el mundo.
 func mano_mundo(l: String) -> Vector3:
