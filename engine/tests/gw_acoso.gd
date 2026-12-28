@@ -20,15 +20,20 @@ func _una(ms: GwMisiones, id: String) -> void:
 		print("AC libre ella: ", ms.ac._ma_libre(), " caza ", gw.madre.caza, " vive ", gw.madre.vive, " mansa ", gw.madre.mansa, " en ", gw.madre.global_position, " · él: ", ms.ac._dm_libre(), " ", gw.damian.planta)
 	await super(ms, id)
 	var u := 0.0
-	while u < 24.0 and (ms.ac.acto != "" or u < 1.0):
+	while u < 24.0 and (ms.ac.acto != "" or u < 1.0 or OS.get_environment("AC_MIRA") != "" and not ms.ac._pend.is_empty()):
 		await get_tree().process_frame
 		u += 1.0 / 60.0
-		if ms.ac.acto != "" and OS.get_environment("AC_MIRA") != "":
+		if OS.get_environment("AC_MIRA") != "":
 			_mira_a(ms)
 	dice(ms.ac.acto == "" or u >= 24.0 and ms.ac.acto in ["en_la_nube"], "%s: el acto acaba (%s)" % [id, ms.ac.acto])
 
 func _mira_a(ms: GwMisiones) -> void:
-	match ms.ac.acto:
+	match ms.ac.acto if ms.ac.acto != "" or ms.ac._pend.is_empty() else String(ms.ac._pend.keys()[0]):
+		"en_la_nube":
+			var p: Vector3 = ms.ac._p_nube()
+			if ms.ac.acto == "":
+				pl.global_position = p + Vector3(-0.6, 0.05, -3.6)
+			mira(p + Vector3(0, 1.4, 0))
 		"bajo_la_puerta":
 			mira(gw.puertas.centro(gw.puertas.por_id(GwMadre.PUERTA_M)) - Vector3(0, 1.0, 0))
 		"respira_manta":
@@ -39,7 +44,7 @@ func _ojo(ms: GwMisiones, id: String) -> void:
 	var atras := OS.get_environment("AC_ATRAS") != ""
 	var ta := 0.0
 	var boton := OS.get_environment("AC_BOTON") != ""
-	while not ms.hecha(id) or ms.ac.acto != "":
+	while not ms.hecha(id) or ms.ac.acto != "" or not ms.ac._pend.is_empty():
 		await get_tree().process_frame
 		if boton and re.gesto.abierto and re.gesto._t > 1.2:      # el botón, con otro dedo
 			boton = false
