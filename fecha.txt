@@ -1,0 +1,1 @@
+guion gw_trato F=2 RE_HASTA=1 RE_SIN_HUD=1 SU_SOLO=agachado,linterna · ejecución 56 · 27f9bfc6da3bade773eee3f5a9bfb1ce98d1b340 · Mon Dec 28 03:23:26 UTC 2026
