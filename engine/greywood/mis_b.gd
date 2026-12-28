@@ -1299,6 +1299,7 @@ func _puntadas(fin: Callable) -> void:
 var _brea := 0
 var _t_antorcha := 0.0
 var _caldero := Vector3.INF
+var _alza := 0.0              # la antorcha, fuera del cubo (acoso.gd)
 var _an := {}
 func _antorcha() -> void:
 	var c := Vector3(0.0, -2.6, -9.6)
@@ -1315,6 +1316,7 @@ func _antorcha() -> void:
 		{"g": 2, "k": "hace", "txt": "HACER LA ANTORCHA", "t": "Haz la antorcha", "d": "Junto al cubo de brea", "p": _caldero, "abre": _haz_antorcha}]}
 
 func _haz_antorcha(fin: Callable) -> void:
+	_alza = 0.0
 	var c := _caldero
 	var h := ms.ante(c, 1.0, 0.0) - c
 	var bh := Basis(Vector3.UP, atan2(h.x, h.z))
@@ -1354,7 +1356,7 @@ func _haz_antorcha(fin: Callable) -> void:
 			"al": func(_k: float):              # cabeza abajo, dentro del cubo
 				var q := smoothstep(0.0, 0.7, g._t)
 				var de := Transform3D(Basis(bp * Vector3(0, 0, -1), bp * Vector3(1, 0, 0), bp * Vector3(0, -1, 0)), alto - bp * Vector3(0.24, 0, 0))
-				var a := Transform3D(baja, c + Vector3(0, -0.02 - 0.05 * (float(hx[0]) + 1.0), 0) - baja.y * 0.5)
+				var a := Transform3D(baja, c + Vector3(0, -0.02 - 0.05 * (float(hx[0]) + 1.0) * (1.0 - _alza) + 0.24 * _alza, 0) + bh * Vector3(0.12, 0, -0.10) * _alza - baja.y * 0.5)
 				an.global_transform = de.orthonormalized().interpolate_with(a.orthonormalized(), q)}],
 		func():
 			_brea = 3

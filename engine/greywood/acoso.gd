@@ -31,7 +31,7 @@ const ACTOS := {
 	"lampara": [[4, 1, 0.35, "respira_cerca"]],
 	"bomba": [[4, 0, 0.1, "burbujas"]],
 	"cose": [[3, 1, 0.12, "pomo"]],
-	"antorcha": [[3, 1, 0.0, "reflejo"]],
+	"antorcha": [[3, 1, 0.3, "reflejo"]],
 	"estelas": [[4, 0, 0.35, "tu_nombre"]],
 	"cuerdas": [[-1, 0, 0.08, "no_te_gires"]],
 	"derrumbe": [[3, 0, 0.12, "techo"]],
@@ -136,7 +136,7 @@ func _pend_tick(delta: float) -> void:
 			continue
 		if f == "bajo_la_puerta" and fmod(float(_pend[f]), 3.0) < delta and float(_pend[f]) < 22.0:      # para que se vuelva a mirar
 			ms.son("gw_rascar", _pie_puerta(), 4.0, 12.0, 0.75)
-		if acto == "" and float(_pend[f]) < float(ESPERAN[f]) - (4.0 if f != "en_la_nube" else 0.5) and not re.ocupado() and not _persiguen() and _cuando(f):
+		if acto == "" and float(_pend[f]) < float(ESPERAN[f]) - (4.0 if f != "en_la_nube" else 0.5) and not re.ocupado() and not _persiguen() and not (partida.mision and partida.mision.en_cartel()) and _cuando(f):
 			_pend.erase(f)
 			_empieza(f)
 
@@ -1658,33 +1658,54 @@ func _pomo() -> void:
 
 ## La brea, negra y quieta, hace de espejo. Encima de su cara hay otra. Boca abajo.
 func _reflejo() -> void:
-	var c: Vector3 = ms.b._caldero
+	var ge: GwGesto = re.gesto
+	var c: Vector3 = ms.b._caldero + Vector3(0, -0.026, 0)
 	var h := _atras()
-	var q := _lamina("res://greywood/misiones/reflejo_ella.jpg", Vector2(0.2, 0.2), Transform3D(Basis(Vector3.UP, atan2(h.x, h.z)) * Basis(Vector3.RIGHT, -PI / 2), c + Vector3(0, -0.035, 0)), true)
+	var q := _lamina("res://greywood/misiones/reflejo_ella.jpg", Vector2(0.25, 0.25), Transform3D(Basis(Vector3.UP, atan2(h.x, h.z)) * Basis(Vector3.RIGHT, -PI / 2), c + h * 0.034), true)
 	_cosas.append(q)
 	var m := q.material_override as StandardMaterial3D
 	var y0 := q.global_position
+	# levanta la antorcha para que escurra y se asoma al cubo: la brea quieta es un espejo
+	var g0: Dictionary = ge._g
+	var ojo: Vector3 = g0["ojo"]
+	var mira: Vector3 = g0["mira"]
 	_calla(12.0)
-	var st := {"a": 0.0, "ya": false}
+	ge.traba = 6.4
+	var st := {"a": 0.0, "u": 0.0, "va": 1.0}
 	_tic = func(delta: float):
-		var ge: GwGesto = re.gesto
 		if not ge.abierto or not is_instance_valid(q):
+			ms.b._alza = 0.0
 			return
-		var on := ge.k < 0.92 and ge.atr < 0.05
-		if ge.k > 0.7 and _t - _t0 < 4.2:
-			ge.traba = maxf(ge.traba, 0.12)
-		st["a"] = move_toward(float(st["a"]), 0.95 if on else 0.0, delta * (0.5 if on else 4.0))
-		var onda := 0.03 * ge._pulso + 0.012
-		q.scale = Vector3(1.0 + onda * sin(_t * 9.0), 1.0 + onda * cos(_t * 7.3), 1.0)
+		st["u"] = clampf(float(st["u"]) + delta * (0.75 if float(st["va"]) > 0.0 else -1.8), 0.0, 1.0)
+		var e := smoothstep(0.0, 1.0, float(st["u"]))
+		ms.b._alza = e
+		g0["ojo"] = ojo.lerp(c + h * 0.24 + Vector3(0, 0.37, 0), e)
+		g0["mira"] = mira.lerp(c, e)
+		var on := float(st["va"]) > 0.0 and e > 0.8 and ge.atr < 0.05
+		st["a"] = move_toward(float(st["a"]), 1.0 if on else 0.0, delta * (0.42 if on else 5.0))
+		var onda := 0.012 + 0.03 * (1.0 - float(st["a"]))
+		q.scale = Vector3(1.0 + onda * sin(_t * 5.0), 1.0 + onda * cos(_t * 4.3), 1.0)
 		q.global_position = y0 + Vector3(sin(_t * 1.1) * 0.003, 0, cos(_t * 0.9) * 0.003)
-		var v := float(st["a"]) * (0.86 + 0.14 * sin(_t * 5.0))
+		var v := float(st["a"]) * (0.95 + 0.1 * sin(_t * 5.0))
 		m.albedo_color = Color(v, v, v, 1.0)
-		if float(st["a"]) > 0.55 and not st["ya"]:
-			st["ya"] = true
-			ms.son("gw_ella_lejos", _ojos().origin, 0.0, 20.0)
-			_susto(1.8)
-			partida.vibrar(400, 0.9)
-			ms.luego(1.3, func(): _dice("En la brea. Mi cara. Y encima… hay otra."))
+	if not await _d(1.5):
+		return
+	_dice("Se ve mi cara, ahí dentro.")
+	if not await _d(2.0):
+		return
+	ms.son("gw_ella", _ojos().origin, 0.0, 20.0)
+	_susto(2.0)
+	partida.vibrar(450, 1.0)
+	_dice("Esa cara no es la mía. Está encima.")
+	if not await _d(1.7):
+		return
+	st["va"] = -1.0
+	if not await _d(1.0):
+		return
+	g0["ojo"] = ojo
+	g0["mira"] = mira
+	ms.b._alza = 0.0
+	_acaba()
 
 func _por_el_techo() -> void:
 	if not vistos.has("reflejo"):

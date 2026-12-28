@@ -433,7 +433,7 @@ func _process(delta: float) -> void:
 	_flecha.scale = Vector2.ONE * (1.0 + 0.09 * la * maxf(0.0, sin(_late)))
 	_flecha.modulate.a = 1.0 if la > 0.0 or _abre > 0.0 else 0.8
 	# el cartel grande
-	if not _cola.is_empty() and libre and not oculta and (juego.madre == null or juego.madre.cerca() < 0.45) and partida._negro.color.a < 0.4 and partida._lbl_cap.get_parent().modulate.a < 0.05:
+	if not _cola.is_empty() and libre and not oculta and not _susto() and (juego.madre == null or juego.madre.cerca() < 0.45) and partida._negro.color.a < 0.4 and partida._lbl_cap.get_parent().modulate.a < 0.05:
 		_ct.text = _cola["t"]
 		_cd.text = _cola["d"]
 		_cd.visible = _cd.text != ""
@@ -506,6 +506,12 @@ func urgente(t: String, d: String, p: Vector3, dura: float) -> void:
 	_t_urg = dura
 	_t_meta = 0.0
 
+## Con alguien delante, la misión nueva espera: el cartel tapaba justo lo que hay que ver.
+func _susto() -> bool:
+	var mi: GwMisiones = partida.relato.mis
+	return mi != null and mi.ac != null and mi.ac.acto != ""
+func en_cartel() -> bool:
+	return _t_cartel >= 0.0 and _t_cartel < DURA
 func _mira() -> void:
 	var m := meta()
 	if not _urg.is_empty() and _t_urg > 0.0 and not m.is_empty():

@@ -3,6 +3,7 @@ extends "res://tests/gw_mis.gd"
 ## AC_ATRAS=1: a ratos mira atrás, con el botón. AC_MANOS=1: después de la misión espera a lo que venga con las manos libres.
 var _fotos := {}
 var _hechas := {}
+var _t_at := 0.0
 
 func _una(ms: GwMisiones, id: String) -> void:
 	ms.ac.en_prueba = true
@@ -32,7 +33,7 @@ func _mira_a(ms: GwMisiones) -> void:
 		"en_la_nube":
 			var p: Vector3 = ms.ac._p_nube()
 			if ms.ac.acto == "":
-				pl.global_position = p + Vector3(-0.6, 0.05, -3.6)
+				pl.global_position = _ante_nube(ms, p)
 			mira(p + Vector3(0, 1.4, 0))
 		"bajo_la_puerta":
 			mira(gw.puertas.centro(gw.puertas.por_id(GwMadre.PUERTA_M)) - Vector3(0, 1.0, 0))
@@ -43,6 +44,15 @@ func _mira_a(ms: GwMisiones) -> void:
 				mira(pl.global_position + re.nora_d * 5.0)
 			else:
 				mira(c)
+
+func _ante_nube(ms: GwMisiones, p: Vector3) -> Vector3:      # un sitio andable desde donde se la ve
+	var w := gw.get_world_3d().direct_space_state
+	for r in [4.2, 3.4, 2.7]:
+		for k in 16:
+			var q: Vector3 = p + Vector3(sin(k * PI / 8), 0, cos(k * PI / 8)) * r
+			if gw.madre._pisa(q) and w.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, 1.5, 0), p + Vector3(0, 1.3, 0), 1)).is_empty():
+				return q + Vector3(0, 0.05, 0)
+	return p + Vector3(-0.6, 0.05, -3.6)
 
 func _ojo(ms: GwMisiones, id: String) -> void:
 	var n := 0
@@ -80,6 +90,11 @@ func _ojo(ms: GwMisiones, id: String) -> void:
 			if i < (_fotos[a] as Array).size() and ms.ac._t - ms.ac._t0 >= float(_fotos[a][i]):
 				_hechas[a] = i + 1
 				await foto("%s_%s_%.1f" % [id, a, ms.ac._t - ms.ac._t0])
+		if atras and dir != "" and a != "" and re.gesto.abierto and re.gesto.vuelto() and re.gesto.atr > 0.97 and _t_at > 0.7 and n < 4:      # lo que se ve al volverse
+			_t_at = -3.0
+			n += 1
+			await foto("%s_%s_atras_%d" % [id, a, n])
+		_t_at += 1.0 / 60.0 if re.gesto.vuelto() else 0.0
 		if atras and re.gesto.abierto:
 			ta += 1.0 / 60.0
 			if fmod(ta, 6.0) > 4.4:
