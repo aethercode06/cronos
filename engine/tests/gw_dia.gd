@@ -44,6 +44,7 @@ func _ready() -> void:
 	for n in gw.find_children("*", "RigidBody3D", true, false):
 		fuera.append((n as CollisionObject3D).get_rid())
 	_q.exclude = fuera
+	var atr = load("res://tests/atraviesa.gd").new()
 	var dur := OS.get_environment("DIA_S").to_float()
 	if dur <= 0.0:
 		dur = 420.0
@@ -66,11 +67,14 @@ func _ready() -> void:
 		else:
 			ma.tick(d, "")
 		_mira("DAMIAN", dm, t, d, dm.planta, String(dm.tarea.get("que", "")) if not dm.tarea.is_empty() else GwDamian.S.keys()[dm.estado], not dm._abre.is_empty() or dm.escena)
+		atr.mira("Damian", dm.model.esqueleto, fuera, "%s · e%d" % [dm.model.anim.current_animation, dm.estado], dm.model._nodo_arma, 0.55)
+		atr.mira("Madre", ma.model.esqueleto, fuera, "%s · %s" % [ma.model.anim.current_animation, GwMadre.C.keys()[ma.caza]])
 		var techo: bool = ma.caza in [GwMadre.C.TECHO, GwMadre.C.CAMA]
 		_mira("MADRE", ma, t, d, ma._planta, GwMadre.C.keys()[ma.caza] + ("·" + String(ma._ci.get("que", "")) if ma._t_act >= 0.0 else ""), techo)
 	for k in _u:
 		var u: Dictionary = _u[k]
 		print("DIA %s %s · saltos %d · dentro de algo %d fotogramas · invisible %d · parado %d" % [k, "OK" if u["saltos"] + u["bor"] + u["parado"] == 0 and u["muros"] < 30 else "MAL", u["saltos"], u["muros"], u["bor"], u["parado"]])
+	atr.dice()
 	if caza:
 		print("DIA atrapado por Damian %d · cacerías de la madre %d · tocado %d" % [dm.atrapadas, ma.cazas, pa.muertes_ella])
 	get_tree().quit()

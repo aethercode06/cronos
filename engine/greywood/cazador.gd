@@ -1775,6 +1775,17 @@ func _ir(p: Vector3, v: float, delta: float) -> bool:
 	global_position += dir * paso
 	if juego.puertas and _t_rodeo < 3.0:
 		global_position += juego.puertas.aparta(global_position).limit_length(delta * 1.2)
+	# la planta que pisa manda sobre la apuntada: si no, atravesaba el suelo
+	if _esc.is_empty() and juego.datos["niveles"].has(planta) and absf(float(juego.datos["niveles"][planta]["y"]) - global_position.y) > 0.9:
+		var de := _planta_de(global_position.y + 0.3)
+		if de != planta and rutas.has(de):
+			if partida and partida.prueba:
+				print("GW Damian: estaba en %s y creía estar en %s (%s)" % [de, planta, global_position])
+			planta = de
+			ruta = rutas[de]
+			i_ruta = _punto_ruta_cercano()
+			_cam = PackedVector2Array()
+			_cam_p = Vector3.INF
 	var y := camino.altura(planta, Vector2(global_position.x, global_position.z), global_position.y) if camino else global_position.y
 	global_position.y = move_toward(global_position.y, y, delta * 2.6)
 	_andar(vv)
@@ -1879,6 +1890,8 @@ func _andar(v: float) -> void:
 		n = "furia"          # ya no busca: va
 	elif n == "anda" and estado in [S.PATRULLA, S.VUELVE] and prisa <= 1.0 and model.arma != "":
 		n = _modo_anda()
+		if n != "anda" and _t_hueco > 0.0:      # por una puerta, los brazos recogidos: con el arma al hombro el codo no cabía
+			n = "anda"
 	if carga != "" and n in ["anda", "pasea", "arrastra"] and model.arma != "motosierra":
 		n = "anda_lleva"
 	if _cur != n:
@@ -1886,6 +1899,21 @@ func _andar(v: float) -> void:
 		model.haz(n, 0.3, maxf(v, 0.3))
 	else:
 		model.anim.speed_scale = maxf(v, 0.3) / float(GwDamianModelo.PASO[model.nombre(n)])
+
+## Hay una puerta aquí al lado (se mira cinco veces por segundo).
+var _t_hueco := 0.0
+var _t_mhueco := 0.0
+func _hueco_tick(delta: float) -> void:
+	_t_hueco -= delta
+	_t_mhueco -= delta
+	if _t_mhueco > 0.0 or juego.puertas == null:
+		return
+	_t_mhueco = 0.2
+	for d in juego.puertas.puertas:
+		var c: Vector3 = juego.puertas.centro(d)
+		if absf(c.y - global_position.y - 1.1) < 1.2 and Vector2(c.x - global_position.x, c.z - global_position.z).length() < 1.5:
+			_t_hueco = 0.7
+			return
 
 ## Cada vez que cambia de sitio, un andar: como siempre, con el arma al hombro o arrastrándola (el hacha araña el suelo y se le oye venir).
 var _modo := "anda"
@@ -1917,6 +1945,7 @@ func _cabeza_tick(delta: float, pj: Vector3) -> void:
 		m.mira(pj + Vector3(0, 1.5, 0), 0.8)
 	else:
 		m.deja()
+	_hueco_tick(delta)
 	_t_dintel -= delta
 	if _t_dintel <= 0.0:
 		_t_dintel = 0.12

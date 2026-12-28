@@ -523,7 +523,7 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 	var c: Vector3 = juego.puertas.centro(d)
 	# con la puerta cerrada, a un lado (la hoja abre hacia dentro); luego, un paso hasta el hueco
 	var sitio := Vector3(-4.42, 4.4, 4.76)
-	var hueco := Vector3(-4.42, 4.4, 5.13)
+	var hueco := Vector3(-4.48, 4.4, 5.14)
 	match int(_mo["h"]):
 		0:      # va hasta la puerta (se oyen sus pasos dentro)
 			if _d2(sitio) < 0.35:
@@ -554,7 +554,8 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 			# al echarse encima, la cadena cede unos dedos más: si no, el cuerpo se metía en el marco
 			var kz := smoothstep(0.0, 0.12, float(_mo["t"]) - float(_mo["zarpa"])) if _mo.has("zarpa") else 0.0
 			juego.puertas._poner(d, lerpf(0.85, 1.2, kz) * k * _dentro_ang(d))
-			global_position = sitio.lerp(hueco, smoothstep(0.8, 1.35, float(_mo["t"]))) + Vector3(-0.16, 0, 0.22) * kz
+			global_position = sitio.lerp(hueco, smoothstep(0.8, 1.35, float(_mo["t"]))).lerp(Vector3(-4.55, 4.4, 5.33), kz)
+			_mo["pc"] = global_position
 			var v := pj - global_position
 			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), minf(1.0, delta * 3.0))
 			if _mo["t"] > 1.3 and not _mo.has("ya"):
@@ -589,7 +590,7 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 				juego.evan.asustar(1.0)
 				partida.vibrar(200, 1.0)
 		3:
-			global_position = hueco.lerp(sitio, smoothstep(0.0, 0.1, float(_mo["t"])))
+			global_position = (_mo.get("pc", hueco) as Vector3).lerp(sitio, smoothstep(0.0, 0.1, float(_mo["t"])))
 			juego.puertas._poner(d, (1.2 if _mo.has("zarpa") else 0.85) * (1.0 - smoothstep(0.03, 0.2, float(_mo["t"]))) * _dentro_ang(d))
 			if _mo["t"] > 0.3:
 				juego.puertas._poner(d, 0.0)
@@ -2455,9 +2456,44 @@ func _fuera_de_casa(p: Vector3) -> bool:
 func _libre(a: Vector3, b: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)).is_empty()
 
+## Se ha quedado en mitad de una escalera (la interrumpieron subiendo o bajando): primero la acaba. Antes seguía hacia su sitio en línea recta y
+## se metía por dentro de los peldaños y del suelo.
+func _media_escalera(p: Vector3) -> bool:
+	var dm: GwDamian = juego.damian
+	if dm == null or not _es.is_empty() and caza == C.ESCALERA and _es.get("en", false) or not juego.datos["niveles"].has(_planta):
+		return false
+	var y0 := global_position.y
+	for lv: String in juego.datos["niveles"]:
+		if absf(float(juego.datos["niveles"][lv]["y"]) - y0) < 0.4:
+			return false
+	var e := dm.escalera_cerca(global_position)
+	if e.is_empty() or float(e["d"]) > 0.9 or GwDamian.ESCALERAS[int(e["k"])].get("llano", false):
+		return false
+	var k := int(e["k"])
+	var vaga: bool = caza == C.VAGA or caza == C.ESCALERA and _es.get("vaga", false)
+	var alto: float = float(juego.datos["niveles"][String(_ci["lv"])]["y"]) if vaga and _ci.has("lv") and juego.datos["niveles"].has(String(_ci["lv"])) else p.y
+	var ci := _ci
+	if caza != C.ESCALERA:
+		_poner(C.ESCALERA)
+	_ci = ci
+	_es = {"k": k, "s": float(e["s"]), "dir": 1.0 if alto > y0 else -1.0, "en": true, "vaga": vaga, "de": global_position, "t": 0.0}
+	if partida.prueba:
+		print("GW madre: a media escalera %d (%s), la acaba" % [k, global_position])
+	return true
+
 func _andar(p: Vector3, v: float, delta: float) -> void:
 	var cam: GwCamino = juego.damian.camino if juego.damian else null
 	var aqui := Vector2(global_position.x, global_position.z)
+	if _media_escalera(p):
+		return
+	# si la planta apuntada no es la que pisa, manda la que pisa (si no, bajaba o subía por dentro del suelo)
+	if juego.datos["niveles"].has(_planta) and absf(float(juego.datos["niveles"][_planta]["y"]) - global_position.y) > 0.9:
+		var de := juego.damian._planta_de(global_position.y + 0.3) as String
+		if de != _planta:
+			if partida.prueba:
+				print("GW madre: estaba en %s y creía estar en %s (%s, %s)" % [de, _planta, C.keys()[caza], global_position])
+			_planta = de
+			_t_cam = 0.0
 	_t_cam -= delta
 	if _t_cam <= 0.0:
 		_t_cam = 0.4

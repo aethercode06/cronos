@@ -41,6 +41,7 @@ var libres := false                    # sin linterna en la mano: las dos delant
 var _guarda := 0.0
 var _a_oscuras := 0.0
 var claro := 1.0            # la luz que hay donde está Evan: a oscuras y sin linterna las manos apenas se adivinan
+var _recoge_l := {}
 var _recoge := 0.0                     # cuánto se recoge la linterna porque hay algo delante
 
 ## Lo último que se le hace al esqueleto cada fotograma: llevar una mano al sitio de verdad de lo que toca y el vaivén de la que sostiene algo.
@@ -144,6 +145,9 @@ func _ready() -> void:
 	_soga.visible = false
 	esqueleto.skeleton_updated.connect(_dibuja_soga)
 	_capa(g)
+	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		var l := "Left" if m.name.contains("izq") else "Right"
+		(_mats[l] as Array).append(m.get_surface_override_material(0))
 	# su luz: la que rebota de donde da la linterna (de delante y de arriba) y un resto frío del otro lado
 	for q in [[Vector3(-48, 28, 0), Color(1.0, 0.89, 0.76), 0.55], [Vector3(-20, -115, 0), Color(0.62, 0.72, 0.9), 0.12]]:
 		var l := DirectionalLight3D.new()
@@ -163,6 +167,58 @@ func _capa(n: Node) -> void:
 		g.extra_cull_margin = 16384.0
 		g.ignore_occlusion_culling = true      # pegada a una puerta, la llave la tapaba el muro
 		g.lod_bias = 128.0        # nunca simplificado: en el teléfono la llave desaparecía
+
+## Las manos se dibujan delante de paredes, puertas y muebles (su profundidad encogida hacia la cámara), así nunca se ven cortadas por ellos.
+## Al tocar algo de verdad (un pomo, una llave en la mesa) vuelven a su profundidad: los dedos rodean la cosa.
+const Z_DELANTE := 0.28
+var _mats := {"Left": [], "Right": []}      # los del brazo
+var _mats_cosa := {"Left": [], "Right": []} # los de lo que lleva
+var _z := {"Left": 1.0, "Right": 1.0}
+func _pon_z(m: Material, z: float) -> void:
+	if m is BaseMaterial3D:
+		(m as BaseMaterial3D).use_z_clip_scale = true
+		(m as BaseMaterial3D).z_clip_scale = z
+	elif m is ShaderMaterial:
+		(m as ShaderMaterial).set_shader_parameter("z_delante", z)
+
+## Los materiales de una pieza son de la casa: los de la mano van en copia.
+func _suyos(l: String, c: Node3D) -> void:
+	_mats_cosa[l] = []
+	var ya := {}
+	for m: MeshInstance3D in c.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null:
+			continue
+		if m.material_override is BaseMaterial3D:
+			m.material_override = _copia(m.material_override, ya, l)
+			continue
+		for i in m.mesh.get_surface_count():
+			var o := m.get_active_material(i)
+			if o is BaseMaterial3D:
+				m.set_surface_override_material(i, _copia(o, ya, l))
+
+func _copia(o: Material, ya: Dictionary, l: String) -> Material:
+	if not ya.has(o):
+		ya[o] = o.duplicate()
+		_pon_z(ya[o], _z[l])
+		(_mats_cosa[l] as Array).append(ya[o])
+	return ya[o]
+
+func _z_tick(delta: float) -> void:
+	var q := {}
+	for l: String in _z:
+		var mia: bool = _cosa.has(l) and (_mats_cosa[l] as Array).is_empty()      # lleva la cosa de verdad: los dos a la misma profundidad
+		q[l] = 1.0 if _meta.has(l) or mia or ancla != null or ajuste.palma.has(l) or ajuste.fija.has(l) else Z_DELANTE
+	if gesto.has("Left") and gesto.get("Left") == gesto.get("Right") or _soga.visible:
+		q["Left"] = maxf(q["Left"], q["Right"])
+		q["Right"] = q["Left"]
+	for l: String in _z:
+		if is_equal_approx(_z[l], q[l]):
+			continue
+		_z[l] = move_toward(_z[l], q[l], delta * 5.0)
+		for m: Material in _mats[l]:
+			_pon_z(m, _z[l])
+		for m: Material in _mats_cosa[l]:
+			_pon_z(m, _z[l])
 
 var piel := {}                         # lado -> su piel (la sangre, el agua)
 func _material(f: String) -> Material:
@@ -308,6 +364,7 @@ func _lleva(l: String, k: String) -> void:
 	if _cosa.has(l):
 		_cosa[l].queue_free()
 		_cosa.erase(l)
+	_mats_cosa[l] = []
 	if datos.agarres.has(k):
 		_hueco[l].transform = agarre(k, l)
 	if k == "" or not datos.piezas.has(k):
@@ -332,6 +389,7 @@ func _lleva(l: String, k: String) -> void:
 	_hueco[l].add_child(c)
 	_cosa[l] = c
 	_capa(c)
+	_suyos(l, c)
 
 ## Cada fotograma: respirar, andar o correr al mismo compás que la cabeza y los pasos de Evan, y los brazos con su peso al girar la vista.
 func tick(delta: float, pl: AetherPlayerFP) -> void:
@@ -406,6 +464,28 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 	if _recoge > 0.002:
 		var atras := cam.global_basis * Vector3(-0.08, -0.62, 0.72) * _recoge
 		ajuste.mueve["Left"] = ajuste.mueve["Left"] + esqueleto.global_basis.inverse() * atras
+	# la mano que no lleva la linterna: igual, hacia el pecho antes de tocar la pared o la puerta
+	for l: String in _hueco:
+		var fa := 0.0
+		if ancla == null and not gesto.has(l) and not _meta.has(l) and not ajuste.palma.has(l) and not ajuste.fija.has(l) and _que.get(l, "") != "linterna":
+			for b: String in ["HandMiddle3", "HandThumb3", "Hand", "ForeArm"]:
+				var i := esqueleto.find_bone("mixamorig_" + l + b)
+				if i < 0:
+					continue
+				var p := cam.global_transform.affine_inverse() * (esqueleto.global_transform * esqueleto.get_bone_global_pose(i).origin)      # la de la animación, sin apartar
+				if p.z > -0.12:
+					continue
+				var largo := p.length()
+				var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + cam.global_basis * p.normalized() * (largo + 0.2), 1 | GwOido.CAPA, [pl.get_rid()]))
+				if not r.is_empty():
+					fa = maxf(fa, clampf(largo + 0.06 - cam.global_position.distance_to(r["position"]), 0.0, 0.32))
+		var re: float = _recoge_l.get(l, 0.0)
+		re = lerpf(re, fa, 1.0 - exp(-delta * (13.0 if fa > re else 4.0)))
+		_recoge_l[l] = re
+		if re > 0.002:
+			var at := cam.global_basis * Vector3(-0.10 if l == "Left" else 0.10, -0.55, 0.80) * re
+			ajuste.mueve[l] = ajuste.mueve[l] + esqueleto.global_basis.inverse() * at
+	_z_tick(delta)
 	# apagada, se la guarda: el brazo baja y la linterna se queda en el bolsillo hasta que la vuelve a encender
 	_guarda = move_toward(_guarda, 1.0 if (guardada != libres or oculta_izq) and not gesto.has("Left") and not sosten.has("Left") and ancla == null else 0.0, delta * 3.2)
 	if _guarda > 0.001:

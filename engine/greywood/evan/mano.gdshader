@@ -16,6 +16,12 @@ uniform sampler2D t_marca : hint_default_black, filter_linear_mipmap_anisotropic
 uniform float marca = 0.0;
 uniform float ascua = 0.0;       // quemándose: las venas se encienden
 
+uniform float z_delante = 1.0;   // las manos, dibujadas delante de paredes y muebles
+
+void vertex() {
+	Z_CLIP_SCALE = z_delante;
+}
+
 void fragment() {
 	vec3 c = texture(t_color, UV).rgb * color.rgb;
 	float r = texture(t_rug, UV).r;

@@ -401,7 +401,7 @@ func _esfera(h: String, r: float, p: Vector3) -> void:
 func _process(d: float) -> void:
 	mezcla_.pasa(d)
 	choque.que = String(anim.current_animation)
-	choque.largo = 0.0 if choque.que == "arrastra" else 0.0 if posada else float(LARGO.get(arma, 0.0))
+	choque.largo = 0.0 if posada else float(LARGO.get(arma, 0.0))
 	_corre_arma(d)
 	_coge_tick(d)
 	choque.piernas = not choque.que in ["sube", "sube_corre", "baja", "cae", "levanta", "cepo"]

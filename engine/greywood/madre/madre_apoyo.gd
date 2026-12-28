@@ -16,6 +16,12 @@ var activo := true
 var excluye: Array[RID] = []
 var toca := {}                 # limbo → {p, n} donde se apoya (para sonidos y pruebas)
 var medida := {}               # para las pruebas: lo más hondo que entra un dedo
+var que := ""                  # la animación (la pone el modelo)
+var ancho := 0.33              # el radio del cuerpo
+var _cad := -1
+var _pecho := -1
+## Aquí el propio movimiento es estar pegada a algo o metida en un hueco: el cuerpo no se aparta (los brazos y las piernas, sí).
+const PEGADA := ["asoma", "mete", "saca", "golpea", "golpea_alza", "come", "come_baja", "come_pone", "sale", "busca", "abraza", "abrazada", "atrapa", "derriba", "cae", "calma", "clavada", "arde", "vacia"]
 var _i := {}
 var _suave := {}
 
@@ -26,6 +32,8 @@ func _hueso(sk: Skeleton3D, n: String) -> int:
 func _ensure(sk: Skeleton3D) -> bool:
 	if not _i.is_empty():
 		return true
+	_cad = _hueso(sk, "Hips")
+	_pecho = _hueso(sk, "Spine2")
 	for l: String in LADOS:
 		_i[l + "mano"] = [_hueso(sk, l + "Arm"), _hueso(sk, l + "ForeArm"), _hueso(sk, l + "Hand")]
 		_i[l + "pie"] = [_hueso(sk, l + "UpLeg"), _hueso(sk, l + "Leg"), _hueso(sk, l + "Foot")]
@@ -57,12 +65,22 @@ func _process_modification_with_delta(delta: float) -> void:
 	var arriba := raiz.global_transform.basis.y.normalized()
 	var base := raiz.global_position
 	medida.clear()
+	if not patas and not que in ["sube", "atrapa", "derriba", "abraza", "abrazada"]:
+		if not que in PEGADA:
+			_cuerpo(sk, esp, delta)
+		if not que in ["cae", "calma", "vacia", "arde", "clavada"]:
+			for l: String in LADOS:
+				_pierna(sk, esp, l, delta)
+	if que == "sube":
+		for l: String in LADOS:
+			_planta_pie(sk, esp, l, delta)
 	for l: String in LADOS:
 		if patas:
 			_pata(sk, esp, l, "mano", arriba, base, delta)
 			_pata(sk, esp, l, "pie", arriba, base, delta)
 		else:
 			_brazo(sk, esp, l, delta)
+			_codo(sk, esp, l, delta)
 
 func _mundo(sk: Skeleton3D, b: int) -> Transform3D:
 	return sk.global_transform * sk.get_bone_global_pose(b)
@@ -161,6 +179,105 @@ func _brazo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: fl
 	if not r.is_empty():
 		_dedos(sk, l, r["position"], r["normal"], 0.6)
 		toca[l + "mano"] = {"p": r["position"], "n": r["normal"], "k": 1.0}
+
+# ---- el cuerpo, los codos y las piernas
+func _cuerpo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, delta: float) -> void:
+	var g := _mundo(sk, _pecho).origin
+	var y := sk.global_position.y
+	var alto := clampf(g.y - y, 0.5, 1.45)
+	var ap := separa(esp, Vector3(g.x, y, g.z), ancho, [alto * 0.62, alto], excluye)
+	ap = _suaviza("cuerpo", ap.limit_length(0.24), delta, 16.0 if ap.length() > 0.01 else 5.0)
+	if ap.length() < 0.003:
+		return
+	var c := sk.get_bone_global_pose(_cad)
+	c.origin += sk.global_transform.basis.inverse() * ap
+	sk.set_bone_global_pose(_cad, c)
+
+## Lo que entra una punta (desde o hasta p): hacia dónde y cuánto hay que sacarla.
+func _entra(esp: PhysicsDirectSpaceState3D, o: Vector3, p: Vector3, margen: float) -> Vector3:
+	var r := _rayo(esp, o, p)
+	if r.is_empty():
+		return Vector3.ZERO
+	var n: Vector3 = r["normal"]
+	return n * maxf(0.0, ((r["position"] as Vector3) - p).dot(n) + margen)
+
+func _pierna(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: float) -> void:
+	var h: Array = _i[l + "pie"]
+	var o := _mundo(sk, _cad).origin
+	var R := _mundo(sk, h[1]).origin
+	var P := _mundo(sk, h[2]).origin
+	var T := _mundo(sk, _i[l + "punta"]).origin
+	var q := Vector3.ZERO
+	for x in [[o, R, 0.07], [R, P, 0.06], [Vector3(o.x, P.y + 0.05, o.z), T + Vector3(0, 0.05, 0), 0.07]]:
+		var e := _entra(esp, x[0], x[1], x[2])
+		if absf(e.y) > e.length() * 0.6:       # el suelo no cuenta
+			continue
+		e.y = 0.0
+		if e.length() > q.length():
+			q = e
+	q = _suaviza(l + "pierna", q.limit_length(0.42), delta, 24.0 if q.length() > 0.01 else 8.0)
+	if q.length() > 0.004:
+		_ik(sk, h, P + q)
+
+## Subiendo: el pie nunca por dentro del peldaño ni del rellano.
+func _planta_pie(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: float) -> void:
+	var h: Array = _i[l + "pie"]
+	var P := _mundo(sk, h[2]).origin
+	var r := _rayo(esp, P + Vector3(0, 0.42, 0), P - Vector3(0, 0.07, 0))
+	var q := 0.0
+	if not r.is_empty() and (r["normal"] as Vector3).y > 0.7:
+		q = maxf(0.0, (r["position"] as Vector3).y + 0.075 - P.y)
+	var v := _suaviza(l + "planta", Vector3(0, minf(q, 0.3), 0), delta, 30.0 if q > 0.005 else 8.0)
+	if v.y > 0.003:
+		_ik(sk, h, P + v)
+
+## El codo: la mano ya está bien, pero doblado el brazo puede meterlo en la pared o en el marco. Se gira el brazo alrededor de la línea
+## hombro-mano hasta que el codo quede fuera; si no cabe por ningún lado, se queda en el que menos entra.
+func _codo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: float) -> void:
+	var h: Array = _i[l + "mano"]
+	var A := _mundo(sk, h[0]).origin
+	var B := _mundo(sk, h[1]).origin
+	var C := _mundo(sk, h[2]).origin
+	var u := C - A
+	var meta := 0.0
+	if u.length() > 0.05:
+		u = u.normalized()
+		var w := (B - A) - u * (B - A).dot(u)
+		if w.length() > 0.03:
+			var o := A + u * (B - A).dot(u)
+			var m := 0.055
+			var hondo := func(g: float) -> float:
+				var p := o + w.rotated(u, g)
+				var x := 0.0
+				for t: Array in [[A, p + (p - A).normalized() * m], [_mundo(sk, _pecho).origin, p + w.rotated(u, g).normalized() * m], [p, C]]:
+					var r := _rayo(esp, t[0], t[1])
+					if not r.is_empty():
+						x = maxf(x, (r["position"] as Vector3).distance_to(t[1]))
+				return x
+			var peor: float = hondo.call(0.0)
+			if peor > 0.005:
+				var mejor := peor
+				for g: float in [0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.5, -1.5, 2.0, -2.0]:
+					var x: float = hondo.call(g)
+					if x < mejor - 0.01:
+						mejor = x
+						meta = g
+					if x < 0.005:
+						break
+	var g: float = _giro.get(l, 0.0)
+	g = lerpf(g, meta, 1.0 - exp(-delta * (22.0 if meta != 0.0 else 6.0)))
+	_giro[l] = g
+	if absf(g) < 0.01:
+		return
+	var w2 := (B - A) - u * (B - A).dot(u)
+	var B2 := A + u * (B - A).dot(u) + w2.rotated(u, g)
+	var gc := sk.get_bone_global_pose(h[2])
+	_gira(sk, h[0], Quaternion((B - A).normalized(), (B2 - A).normalized()))
+	var B3 := _mundo(sk, h[1]).origin
+	var C3 := _mundo(sk, h[2]).origin
+	_gira(sk, h[1], Quaternion((C3 - B3).normalized(), (C - B3).normalized()))
+	sk.set_bone_global_pose(h[2], Transform3D(gc.basis, sk.get_bone_global_pose(h[2]).origin))
+var _giro := {}
 
 # ---- cada falange, contra el plano donde está la mano: si entra, se levanta; si queda en el aire, se cierra
 func _dedos(sk: Skeleton3D, l: String, P: Vector3, N: Vector3, apoya: float) -> void:

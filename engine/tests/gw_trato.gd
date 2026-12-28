@@ -46,6 +46,31 @@ func _parte1() -> void:
 	gw.damian.set_meta("no_ve", true)
 	pa.explorar = false
 	pa.sin_linterna = false
+	if _toca("media"):
+		# la interrumpen en mitad de cada escalera, paseando y cazando: la acaba, sin meterse en el suelo
+		carga(GwRelato.F.CASA, {"nora": true, "hoja": true})
+		for k in 3:
+			var l: float = ma._linea(k)["l"]
+			for vez in 4:
+				_pon_t(B)
+				var s0: float = l * [0.35, 0.65, 0.5, 0.45][vez]
+				var q: Vector3 = gw.damian.punto(k, s0)
+				q.y = float(ma._en_linea(k, s0)[0])
+				pl.global_position = Vector3(11.0, 8.0, -6.0) if vez % 2 == 0 else Vector3(-9.0, 0.95, 5.2)
+				ma.global_position = q
+				ma._planta = gw.damian._planta_de(q.y + 0.2)
+				if vez < 2:
+					ma._sig_dom()
+				else:
+					ma._poner(GwMadre.C.VIENE)
+				var peor := 0.0
+				var t := 0.0
+				while t < 14.0 and ma.caza in [GwMadre.C.VAGA, GwMadre.C.ESCALERA, GwMadre.C.VIENE] and not (t > 1.5 and ma._es.get("en", false) == false):
+					await get_tree().physics_frame
+					t += get_physics_process_delta_time()
+					var su: float = ma._suelo(ma.global_position)
+					peor = maxf(peor, absf(su - ma.global_position.y))
+				dice(peor < 0.35, "a media escalera %d, vez %d: la acaba (%.1f s, separada del suelo %.2f m, %s en %s, a %s)" % [k, vez, t, peor, GwMadre.C.keys()[ma.caza], ma._planta, ma.global_position.snapped(Vector3.ONE * 0.1)])
 	if _toca("puerta"):
 		carga(GwRelato.F.CASA, {"nora": true, "hoja": true})
 		pa.recuerda = false

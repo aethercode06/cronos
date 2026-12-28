@@ -89,6 +89,7 @@ func haz(n: String, mezcla := 0.25, v := 0.0) -> void:
 			falda.empieza(maxf(mezcla, 0.25))
 		anim.play(n, mezcla)
 	apoyo.patas = n in PATAS
+	apoyo.que = n
 	if n in PATAS or n in ["atrapa", "derriba", "abraza", "abrazada", "sale", "aterriza"]:
 		mira.deja()
 	apoyo.peldanos = {}
