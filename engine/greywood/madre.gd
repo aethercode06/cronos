@@ -1143,8 +1143,18 @@ func _irse(sala: String) -> void:
 	if _cual == "asoma":
 		_tras_asomarse()
 		# se mete otra vez detrás del marco
+		var cabe := 0.62
+		var bola := PhysicsShapeQueryParameters3D.new()
+		bola.shape = SphereShape3D.new()
+		bola.shape.radius = 0.1
+		bola.collision_mask = 1
+		bola.exclude = _fuera()
+		bola.motion = -global_basis.x.normalized() * 0.8
+		for y in [0.35, 0.9, 1.4]:
+			bola.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, y, 0) - global_basis.z.normalized() * 0.12)
+			cabe = minf(cabe, 0.8 * get_world_3d().direct_space_state.cast_motion(bola)[0] - 0.30)
 		var tw := create_tween()
-		tw.tween_property(self, "global_position", global_position - global_basis.x * 0.62, 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(self, "global_position", global_position - global_basis.x * maxf(0.26, cabe), 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		tw.tween_callback(func(): visible = vive)
 		ZarekSonido.en(self, "gw_sabana", global_position + Vector3(0, 1.0, 0), -4.0, 12.0, 1.2)
 		return
@@ -1195,6 +1205,17 @@ func _asoma() -> bool:
 		for y in [0.4, 1.0, 1.5]:
 			for q in [-f * 0.45, -x * 0.35, x * 0.3]:
 				libre = libre and sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, y, 0), p + Vector3(0, y, 0) + q, 1)).is_empty()
+		# un mueble arrimado a esa pared (los rayos que empiezan dentro no lo ven)
+		if libre:
+			var bola := PhysicsShapeQueryParameters3D.new()
+			bola.shape = SphereShape3D.new()
+			bola.shape.radius = 0.09
+			bola.collision_mask = 1
+			bola.exclude = _fuera()
+			for y in [0.35, 0.8, 1.25]:
+				for q in [-f * 0.12, -f * 0.32, -f * 0.2 - x * 0.22]:
+					bola.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, y, 0) + q)
+					libre = libre and sp.intersect_shape(bola, 1).is_empty()
 		# que la hoja no la tape: se tiene que ver el sitio donde saca la cara
 		if not libre or not _libre(cam.global_position, p + x * 0.18 + f * 0.05 + Vector3(0, 1.5, 0)) or not _libre(cam.global_position, borde + x * 0.3 + Vector3(0, 1.3, 0)):
 			continue
