@@ -187,13 +187,19 @@ func montar() -> void:
 	rutina.name = "Rutina"
 	add_child(rutina)
 	rutina.construir(juego, partida, self)
-	# la casa, a oscuras salvo las velas del comedor
+	# la casa no está muerta: aquí vive alguien. Unas pocas luces dadas, islas en medio de lo negro; lo demás, a oscuras
+	# (hasta la actualización 16 estaban todas apagadas y solo se veía el círculo de la linterna)
+	var luz_nueva: bool = GwLuz.activa()
 	for cid in juego.elec.circuitos:
-		juego.elec.circuitos[cid]["on"] = false
-		juego.interior.circ_on[cid] = false
+		var si: bool = luz_nueva and cid in DADAS
+		juego.elec.circuitos[cid]["on"] = si
+		juego.interior.circ_on[cid] = si
 	for it in juego.elec.interruptores:
-		juego.elec._poner_palanca(it, false)
+		juego.elec._poner_palanca(it, luz_nueva and String(it["c"]) in DADAS)
 	juego.interior.aplicar_estado()
+
+const DADAS := ["0|Cocina", "0|Vestíbulo y escalera principal", "1|Pasillo de la segunda planta", "1|Baño", "-1|Pasillo del sótano", "-1|Taller de Damian", "2|Buhardilla",
+	"lampara2", "lampara5", "lampara6", "lampara9"]
 
 func _cierra(id: String, con: Dictionary) -> void:
 	var d: Dictionary = juego.puertas.por_id(id)

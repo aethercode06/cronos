@@ -246,7 +246,7 @@ func con_luz(m: Material) -> Material:
 			r.set_shader_parameter("t_met", b.metallic_texture)
 			r.set_shader_parameter("c_met", _canal(b.metallic_texture_channel))
 	r.set_shader_parameter("rugoso", b.roughness)
-	r.set_shader_parameter("metal", b.metallic)
+	r.set_shader_parameter("metal", 0.0 if b.resource_name in ["RootNode", "blinn1SG", "1001"] else b.metallic)      # (las hojas de las puertas venían como si fueran de metal: negras)
 	r.set_shader_parameter("especular", b.metallic_specular)
 	r.set_shader_parameter("uv_esc", b.uv1_scale)
 	r.set_shader_parameter("uv_mov", b.uv1_offset)
