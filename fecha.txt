@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=vapor AC_MIRA=1 AC_T=en_la_nube:0.9,1.9,2.6 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=bosque,veg,hiedra · ejecución 86 · 951c83119366f9497a1cbc1b65888abf56cd918f · Mon Dec 28 23:41:08 UTC 2026
