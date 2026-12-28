@@ -266,6 +266,13 @@ def estela():
     for y in (-.09, .09): vs += [(Vector((x, y, z)) + noise.noise_vector(Vector((x * 4, y * 4, z * 4))) * .018)[:] for x, z in per]
     alta(vs, [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))] + [(i, m + i, m + (i + 1) % m, (i + 1) % m) for i in range(m)], "piedra_cripta")
 @pieza
+def bisagra():
+    """la pala del marco (hacia −X) con sus tornillos, y los nudillos; el eje en el origen"""
+    caja((.05, .003, .1), (-.03, .004, 0), m="oxido", vive=.0006); [torno([(.0045, 0), (.0042, -.0012), (.0, -.0014)], "metal", 10, (-.032 - .008 * (i % 2), .0025, z), "Y") for i, z in enumerate((-.036, 0, .036))]
+    [torno([(.0055, z), (.0068, z + .001), (.0068, z + .0175), (.0055, z + .0185)], "oxido", 14) for z in (-.05, -.0302, -.0104, .0094, .0292)]; torno([(.0055, .049), (.0062, .053), (.003, .058), (.0, .0585)], "oxido", 12); torno([(.0, -.0585), (.003, -.058), (.0062, -.053), (.0055, -.049)], "oxido", 12)
+@pieza
+def bisagra_hoja(): caja((.05, .003, .1), (.03, .004, 0), m="oxido", vive=.0006); [torno([(.0045, 0), (.0042, -.0012), (.0, -.0014)], "metal", 10, (.032 + .008 * (i % 2), .0025, z), "Y") for i, z in enumerate((-.036, 0, .036))]
+@pieza
 def leno(): tronco((-.2, 0, .045), (.2, 0, .045), .043, n=10, k=5, comba=.05)
 @pieza
 def manilla_tiro(): torno([(.012, 0), (.012, .01)], "oxido", 10, eje="Y"); aro(.034, .0055, "oxido", (0, -.012, -.045)); tubo([(0, -.01, 0), (0, -.012, -.012)], .005, "oxido", 8)

@@ -332,7 +332,7 @@ const COLOR := {"laton": [Color(0.42, 0.3, 0.12), 0.42, 0.75], "piedra_f": [Colo
 ## Lo pintado, la tela, la tierra y la madera: con su textura (los colores lisos parecen de plástico). [textura, metros que ocupa, tinte, rugosidad]
 const TEX := {"lata_v": ["PaintedPlaster015", 0.45, Color(0.33, 0.5, 0.44), 0.75], "gris_e": ["PaintedPlaster015", 0.6, Color(0.6, 0.64, 0.62), 0.8], "verde_m": ["PaintedPlaster015", 0.5, Color(0.38, 0.45, 0.29), 0.85],
 	"rojo_o": ["PaintedPlaster015", 0.4, Color(0.66, 0.2, 0.15), 0.85], "piedra_f": ["Concrete047A", 0.4, Color(0.6, 0.7, 0.88), 0.9], "lana": ["lino", 0.12, Color(0.62, 0.54, 0.45), 1.0], "manta_v": ["Fabric028", 0.42, Color(0.3, 0.2, 0.16), 1.0], "cuerda": ["lino", 0.035, Color(0.42, 0.31, 0.19), 1.0], "trapo_c": ["lino", 0.12, Color(0.62, 0.52, 0.38), 1.0], "trapo_s": ["lino", 0.2, Color(0.34, 0.23, 0.18), 1.0],
-	"tierra_m": ["Ground085", 0.55, Color(0.5, 0.48, 0.5), 1.0], "corteza": ["Bark016", 0.5, Color(0.68, 0.56, 0.7), 1.0], "madera": ["Planks037A", 0.7, Color(0.95, 0.9, 0.85), 0.95], "roca": ["Rock030", 0.5, Color(0.9, 0.88, 0.84), 1.0],
+	"tierra_m": ["Ground085", 0.55, Color(0.5, 0.48, 0.5), 1.0], "corteza": ["Bark016", 0.5, Color(0.68, 0.56, 0.7), 1.0], "madera": ["Planks037A", 0.7, Color(0.95, 0.9, 0.85), 0.95], "hollin": ["Concrete047A", 0.6, Color(0.16, 0.14, 0.13), 1.0], "roca": ["Rock030", 0.5, Color(0.9, 0.88, 0.84), 1.0],
 	"esfera": ["PaintedPlaster015", 0.5, Color(0.95, 0.9, 0.72), 0.7]}
 var _mats := {}
 func mat(k: String) -> Material:
@@ -470,6 +470,30 @@ func suelo_y(sala: String) -> float:
 func tapa(p: Vector3, desde := 1.7, baja := 2.2) -> Vector3:
 	var h := juego.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, desde, 0), p + Vector3(0, desde - baja, 0), 1))
 	return h["position"] if not h.is_empty() else p
+
+## Un hueco sin trastos en esa mesa, lo más cerca posible de quien mira (la mano tiene que apoyarse en algo). `r` = medio lado del hueco.
+func libre(c: Vector3, r := 0.13) -> Vector3:
+	var o: GwOrden = juego.orden
+	var w := juego.get_world_3d().direct_space_state
+	var mejor := c
+	var md := INF
+	var a := ante(c, 0.25, 0.0)
+	for i in range(-8, 9):
+		for j in range(-8, 9):
+			var q := c + Vector3(i * 0.07, 0, j * 0.07)
+			var d := q.distance_to(a)
+			if d >= md:
+				continue
+			var ok := true
+			for x in [-r, 0.0, r]:
+				for z in [-r, 0.0, r]:
+					var h := w.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(x, 0.5, z), q + Vector3(x, -0.2, z), 1))
+					if h.is_empty() or absf(float(h["position"].y) - c.y) > 0.02:
+						ok = false
+			if ok and (o == null or o.hueco(q, r + 0.01, 0.2)):
+				md = d
+				mejor = q
+	return mejor
 
 ## El primer hueco de pared entre varias salas: [punto, yaw, sala].
 func pared_en(salas: Array, ancho: float, prof: float, alto: float) -> Array:

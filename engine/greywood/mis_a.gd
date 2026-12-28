@@ -254,7 +254,7 @@ func _afila() -> void:
 		{"g": 2, "k": "hace", "txt": "AFILAR LA CIZALLA", "t": "Afila la cizalla en la mesa", "d": "Mesa de la cocina. Se oye: mira antes si está cerca", "p": func(): return ms.tapa(MESA_C) + Vector3(0, 0.05, 0), "r": 2.4, "abre": _afila_abre}]}
 
 func _afila_abre(fin: Callable) -> void:
-	var p := ms.tapa(MESA_C)
+	var p := ms.libre(ms.tapa(MESA_C), 0.15)
 	var h := ms.ante(p, 1.0, 0.0) - p
 	var yaw := atan2(h.x, h.z)
 	var pi := ms.pon("piedra_afilar", p, yaw)
@@ -287,6 +287,15 @@ func _bisagras() -> void:
 	var d: Dictionary = juego.puertas.por_id(GwRelato.P_TALLER)
 	var piv: Node3D = d["nodos"][0]["piv"]
 	var b := Vector3(piv.global_position.x - 0.1, -2.6, piv.global_position.z)
+	var hz := signf(float((d["nodos"][0]["dir"] as Vector3).z))
+	var cerrada: Transform3D = (piv.get_parent() as Node3D).global_transform * Transform3D(d["nodos"][0]["base"] as Basis, piv.position)
+	for y in [1.8, 1.05, 0.3]:            # la pala del marco, quieta; la de la hoja, con la puerta
+		var t := Transform3D(Basis(Vector3.UP, PI / 2 * hz), Vector3(piv.global_position.x - 0.05, -2.6 + y, piv.global_position.z))
+		var m0 := ms.pon("bisagra", t.origin, 0.0)
+		var m1 := ms.pon("bisagra_hoja", t.origin, 0.0)
+		m0.global_transform = t
+		m1.reparent(piv, false)
+		m1.transform = cerrada.affine_inverse() * t
 	ms.lista["bisagras"] = {"n": "Las bisagras", "por": "Cada puerta de aquí abajo chilla como un animal. Él las oye.", "de": F.TALLER, "a": F.HUYE, "da": "Las puertas del sótano ya no suenan", "pasos": [
 		{"g": 0, "k": "mira", "txt": "MIRAR LAS BISAGRAS", "t": "Mira las bisagras del taller", "d": "Pasillo del sótano", "p": b + Vector3(0, 1.15, 0), "snd": "puerta_crujido",
 			"dice": ["Secas. Llevan años sin una gota. Por eso me oye cada vez.", "Un poco de aceite de máquina y ni se enteraría."]},
@@ -300,7 +309,7 @@ func _aceita(fin: Callable) -> void:
 	var h0: Dictionary = d["nodos"][0]
 	var piv: Node3D = h0["piv"]
 	var b := Vector3(piv.global_position.x, -2.6, piv.global_position.z)
-	var lado := signf(juego.player.global_position.x - b.x)
+	var lado := -1.0            # las bisagras dan al pasillo
 	var ac := ms.pon("aceitera", b, 0.0)
 	var gota := func(y: float, n: String) -> Dictionary:
 		var c := b + Vector3(0.05 * lado, y, 0)
@@ -371,7 +380,7 @@ func _pesca(fin: Callable) -> void:
 	al.visible = false
 	var co := {"n": null, "w": 0.0}
 	var sube := func(txt: String, meta: float, hi: float) -> Dictionary:
-		return {"id": "pesca", "tipo": "tira", "dir": Vector2.UP, "meta": meta, "maxv": hi, "pierde": meta * 0.45, "ojo": ojo, "mira": c + Vector3(0, 0.05, 0), "txt": txt, "snd": "gw_rascar", "cada": 0.3, "vol": -16.0, "oye": 4.0, "asas": func() -> Array: return [[al.global_position + Vector3(0, 0.45, 0), Vector3.UP]],
+		return {"id": "pesca", "tipo": "tira", "dir": Vector2.UP, "meta": meta, "maxv": hi, "pierde": meta * 0.45, "ojo": ojo, "mira": c + Vector3(0, 0.05, 0), "txt": txt, "snd": "gw_rascar", "cada": 0.3, "vol": -16.0, "oye": 4.0, "codo_de": {"Right": Vector3(0.75, 0.8, 1.25)}, "asas": func() -> Array: return [[al.global_position + Vector3(0, 0.45, 0), Vector3.ZERO]],
 			"al": func(k: float):
 				co["w"] = float(co["w"]) + 0.05
 				al.global_position = c + Vector3(sin(co["w"]) * 0.006, -0.34 + k * 0.4, cos(co["w"] * 0.7) * 0.004)
@@ -799,11 +808,11 @@ func _calza(fin: Callable) -> void:
 	var lado := func(i: int) -> Dictionary:
 		var s := -1.0 if i == 0 else 1.0
 		var c := GwMundo.PUENTE + Vector3(-4.35, 0.12, s * 0.62)
-		return {"id": "machaca", "tipo": "golpes", "meta": 9.0, "ojo": c + Vector3(-0.55, 0.85, s * 0.75), "mira": c, "txt": ["Clava la cuña. Golpes secos", "Ahora la del otro lado"][i], "snd": "golpe_madera", "vol": 2.0, "oye": 11.0, "asas": func() -> Array: return [[pi.global_position, pi.global_basis.x]],
+		return {"id": "machaca", "tipo": "golpes", "meta": 9.0, "ojo": c + Vector3(-0.12, 0.8, s * 0.95), "mira": c + Vector3(0, 0, s * 0.1), "txt": ["Clava la cuña. Golpes secos", "Ahora la del otro lado"][i], "snd": "golpe_madera", "vol": 2.0, "oye": 11.0, "asas": func() -> Array: return [[pi.global_position, pi.global_basis.x]],
 			"al": func(k: float):
 				kk[i] = k
 				_cunas(kk[0], kk[1])
-				ms.mazo(pi, c + Vector3(0, -0.01, s * (0.155 - k * 0.2)), Vector3(0, 0, -s), Vector3(-0.3, 0.75, s * 0.35), 1.0 - re.gesto._pulso)}
+				ms.mazo(pi, c + Vector3(0, -0.01, s * (0.155 - k * 0.2)), Vector3(0, 0, -s), Vector3(s * 0.75, 0.55, s * 0.4), 1.0 - re.gesto._pulso)}
 	ms.cadena([lado.bind(0), lado.bind(1)], func():
 		_cunas()
 		juego.aviso("No se mueve. Ahora, los brazos abiertos y sin mirar abajo.")
@@ -981,7 +990,7 @@ func _conecta(fin: Callable) -> void:
 		n.global_position = c + b * Vector3([0.13, -0.12, 0.0][i], [-0.0, 0.0, 0.03][i], [0.1, 0.08, 0.13][i])
 		hi.append(ms.cable(ms.comba(de[i], n.global_position, 0.04, 8), 0.0035, co[i]))
 		l.append({"n": n, "a": bornes[i], "mal": bornes.filter(func(q): return q != bornes[i])})
-	re.gesto.abrir({"id": "cables", "tipo": "arrastra", "meta": 3.0, "radio": 0.026, "sin_pista": true, "ojo": p + b * Vector3(0, 0.42, 0.62), "mira": p + b * Vector3(0, 0.12, 0.08), "txt": "En la tapa: rojo a la izquierda, negro al centro, antena a la derecha", "piezas": l,
+	re.gesto.abrir({"id": "cables", "tipo": "arrastra", "meta": 3.0, "radio": 0.026, "sin_pista": true, "ojo": p + b * Vector3(0, 0.42, 0.62), "mira": p + b * Vector3(0, 0.12, 0.08), "txt": "De izquierda a derecha: rojo, negro, antena", "piezas": l,
 		"mueve": func(i: int, n: Node3D): ms.cable(ms.comba(de[i], n.global_position, 0.04, 8), 0.0035, "", hi[i]),
 		"puesta": func(_i: int): ms.son("gw_clic", p, -6.0),
 		"mal": func(i: int):

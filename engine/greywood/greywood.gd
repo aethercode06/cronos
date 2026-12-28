@@ -1853,7 +1853,10 @@ func _miedo_tick(delta: float) -> void:
 	# y como un ojo de verdad: a oscuras se abre despacio (se van adivinando las cosas) y con luz se cierra deprisa
 	var ojo := EXP_FUERA
 	if cubierto:
-		var luz := (interior.luz_en(player.camera.global_position) if interior and player else 1.0) + (1.2 if flash and flash.visible else 0.0)
+		var de_ojos := player.camera.global_position if player else Vector3.ZERO
+		if partida and partida.relato and partida.relato.gesto and partida.relato.gesto.abierto and not partida.relato.gesto._g.is_empty():
+			de_ojos = partida.relato.gesto._g["mira"] + Vector3(0, 0.25, 0)
+		var luz := (interior.luz_en(de_ojos) if interior and player else 1.0) + (1.2 if flash and flash.visible else 0.0)
 		ojo = EXP_DENTRO * lerpf(1.85 if self.luz and self.luz.hay else 1.45, 0.92, smoothstep(0.0, 1.0, luz / 2.4))
 	env.tonemap_exposure = move_toward(env.tonemap_exposure, ojo, delta * (0.22 if ojo > env.tonemap_exposure else 1.1))
 	if OS.get_environment("GW_FOTOS") != "":
@@ -2443,6 +2446,8 @@ func _linterna_tick() -> void:
 	var ge: GwGesto = partida.relato.gesto if partida and partida.relato else null
 	if ge and ge.abierto and not ge._g.is_empty():         # las manos en algo: la luz está a dos palmos de ello
 		k = clampf(pow(flash.global_position.distance_to(ge._g["mira"]) / 5.0, 1.15) * 0.72, 0.075, 1.0)
+		if interior and _dentro:                             # con la lámpara dada, la linterna sobra
+			k *= lerpf(1.0, 0.25, clampf(interior.luz_en(ge._g["mira"] + Vector3(0, 0.25, 0)) / 1.8, 0.0, 1.0))
 	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k * (partida.relato.miedo.linterna_k() if partida and partida.relato.miedo else 1.0) * (evan.mano.linterna if evan else 1.0) * (1.0 - 0.62 * amarilla) * (partida.relato.luz_pilas() if partida else 1.0)
 	var tono := Color(1.0, 0.95, 0.86).lerp(Color(1.0, 0.6, 0.16), minf(1.0, amarilla * 1.25))
 	flash.light_color = tono

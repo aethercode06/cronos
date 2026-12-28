@@ -174,7 +174,7 @@ func _iza(fin: Callable) -> void:
 			pu.append_array([polea + b * Vector3(0, -0.2, 0.2), polea + b * Vector3(0.0, -0.62 - tuya, 0.24)])
 		so[0] = ms.cable(pu, 0.0075, "cuerda", so[0])
 	baja.call(1.35, 0.0)
-	var ojo := p + b * Vector3(0.1, 1.62, 1.1)
+	var ojo := p + b * Vector3(0.14, 1.62, 1.3)
 	var tiron := {"t": 0.0, "n": 0, "k": 0.0}
 	ms.cadena([
 		{"id": "cuerda", "tipo": "tira", "dir": Vector2.DOWN, "meta": 1.7, "asas": func() -> Array: return [[polea + b * Vector3(0, -0.33 - clampf(g._ma.y, -0.1, 0.1), 0.212), b * Vector3(0, 1, -0.095)]], "maxv": 0.6, "pierde": 0.6, "ojo": p + b * Vector3(0, 1.85, 0.85), "mira": p + b * Vector3(0, 1.1, 0.25), "txt": "Baja el gancho a tientas. Despacio", "snd": "gw_cuerda", "cada": 0.4, "vol": -14.0,
@@ -472,7 +472,7 @@ func _fuerza(fin: Callable) -> void:
 	d.y = 0.0
 	d = d.normalized()
 	var ojo: Vector3 = lejos + d * 0.75 + Vector3(0, 0.62, 0)
-	var ojo_l: Vector3 = lejos + d * 0.92 + d.cross(Vector3.UP) * -0.1 + Vector3(0, 0.66, 0)      # un poco de lado y más arriba, para ver la barra entera
+	var ojo_l: Vector3 = lejos + d * 0.95 - Vector3.UP.cross(d) * 0.42 + Vector3(0, 0.6, 0)      # de lado, para ver la barra entera (de frente la tapaban los puños)
 	var cu := ms.pon("cuna", lejos + d * 0.16 - Vector3(0, 0.05, 0), atan2(d.x, d.z) + PI / 2)
 	cu.scale = Vector3.ONE * 0.6
 	var ba := ms.pon("barra_gato", lejos + d * 0.3 + Vector3(0.2, 0.0, 0), atan2(d.x, d.z) + PI / 2)
@@ -847,6 +847,18 @@ func _chimenea() -> void:
 	var c := h + Vector3(0.35, 0.3, 0)
 	var ma := ms.pon("manilla_tiro", h + Vector3(0.12, 1.0, 0.0), PI / 2)
 	_ch["ma"] = ma
+	# el fondo del hogar, negro de hollín (se veía el papel de la pared)
+	var w := juego.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(h + Vector3(0.9, 0.35, 0), h + Vector3(-1.2, 0.35, 0), GwOido.CAPA))
+	var xf: float = (w["position"] as Vector3).x + 0.012 if not w.is_empty() else h.x - 0.28
+	print("GW hogar ", xf, " ", w.get("position"))
+	for q in [[Vector3(0.02, 1.0, 1.0), Vector3(xf, h.y + 0.45, h.z)]]:
+		var mi := MeshInstance3D.new()
+		var bx := BoxMesh.new()
+		bx.size = q[0]
+		mi.mesh = bx
+		mi.material_override = ms.mat("hollin")
+		ms.add_child(mi)
+		mi.global_position = q[1]
 	ms.lista["chimenea"] = {"n": "El fuego del salón", "por": "Se ha apagado. Y a la madre lo único que la para es una llama.", "de": F.INES, "a": F.PREPARA, "da": "El salón, a salvo de la madre mientras arda", "pasos": [
 		{"g": 0, "k": "mira", "txt": "MIRAR LA CHIMENEA", "t": "Mira la chimenea del salón", "d": "Salón", "p": c, "sin_mano": true,
 			"dice": ["Fría. Alguien ha echado agua dentro. Ella, seguro: es lista.", "Con este fuego dado, en el salón no entraría. Leña seca, papel, y que tire."]},
@@ -860,7 +872,7 @@ func _enciende(fin: Callable) -> void:
 	var h: Vector3 = _ch["p"]
 	var ma: Node3D = _ch["ma"]
 	var c := h + Vector3(0.1, 0.12, 0)
-	var ojo := h + Vector3(1.22, 0.95, 0.0)
+	var ojo := h + Vector3(1.4, 1.0, 0.0)
 	var le := []
 	var pi := []
 	for i in 3:
@@ -890,7 +902,7 @@ func _enciende(fin: Callable) -> void:
 				if juego.evan:
 					juego.evan.asustar(0.9)
 				juego.aviso("Ha caído algo por el tiro. Un pájaro. Una docena de pájaros. Llevan ahí años.")},
-		{"id": "mapa", "tipo": "arrastra", "meta": 3.0, "radio": 0.08, "ojo": ojo, "mira": h + Vector3(0.3, 0, 0), "cara": Vector3.UP, "txt": "Coloca la leña, y el papel delante", "piezas": pi, "puesta": func(_i: int): ms.son("impacto_madera", h, -4.0, 10.0, 0.9)},
+		{"id": "mapa", "tipo": "arrastra", "meta": 3.0, "radio": 0.08, "ojo": ojo, "mira": h + Vector3(0.34, 0, 0), "cara": Vector3.UP, "txt": "Coloca la leña, y el papel delante", "piezas": pi, "puesta": func(_i: int): ms.son("impacto_madera", h, -4.0, 10.0, 0.9)},
 		{"id": "hog1", "tipo": "tira", "dir": Vector2.RIGHT, "meta": 0.5, "tope": 5.0, "vuelve": 2.0, "ojo": h + Vector3(0.95, 0.6, 0.1), "mira": c + Vector3(0.1, 0.1, 0), "txt": "La cerilla", "snd": "cerilla", "cada": 0.25, "al": func(k: float): lu.light_energy = k * 0.2},
 		{"id": "sopla", "tipo": "quieto", "meta": 6.0, "ojo": h + Vector3(0.8, 0.45, 0.1), "mira": c + Vector3(0, 0.08, 0), "txt": "Sopla despacio. Que no se ahogue", "snd": "aliento", "al": func(k: float):
 				lu.light_energy = 0.2 + k * 1.0 + sin(_t * 17.0) * 0.12 * k
@@ -1173,31 +1185,8 @@ func _cose_tick(delta: float) -> void:
 		_t_gotea = randf_range(14.0, 26.0)
 		partida._gota(juego.player.global_position)
 
-## Un hueco sin trastos en esa mesa, lo más cerca posible de quien mira (la mano tiene que apoyarse en algo).
-func _mesa_libre(c: Vector3) -> Vector3:
-	var o: GwOrden = juego.orden
-	var w := juego.get_world_3d().direct_space_state
-	var mejor := c
-	var md := INF
-	for i in range(-7, 8):
-		for j in range(-7, 8):
-			var q := c + Vector3(i * 0.07, 0, j * 0.07)
-			var d := q.distance_to(ms.ante(c, 0.25, 0.0))
-			if d >= md:
-				continue
-			var ok := true
-			for x in [-0.13, 0.0, 0.13]:
-				for z in [-0.13, 0.0, 0.13]:
-					var h := w.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(x, 0.5, z), q + Vector3(x, -0.2, z), 1))
-					if h.is_empty() or absf(float(h["position"].y) - c.y) > 0.02:
-						ok = false
-			if ok and (o == null or o.hueco(q, 0.14, 0.2)):
-				md = d
-				mejor = q
-	return mejor
-
 func _puntadas(fin: Callable) -> void:
-	var c := _mesa_libre(ms.tapa(Vector3(7.2, 4.4, 10.0)))
+	var c := ms.libre(ms.tapa(Vector3(7.2, 4.4, 10.0)))
 	var g: GwGesto = re.gesto
 	var ev = juego.evan.mano.ev if juego.evan and juego.evan.mano else null
 	var h := ms.ante(c, 1.0, 0.0) - c
@@ -1355,7 +1344,7 @@ func _haz_antorcha(fin: Callable) -> void:
 				if tira[0]:
 					(tira[0] as Node3D).visible = false
 				an.visible = true},
-		{"id": "gotas", "tipo": "vaiven", "dir": Vector2.DOWN, "meta": 8.0, "codo_de": {"Right": Vector2(0.6, 1.0)}, "ojo": c + h * 0.7 + Vector3(0, 0.5, 0), "mira": c + Vector3(0, 0.1, 0), "txt": "Mójala en la brea, varias veces", "snd": "paso_agua", "vol": -10.0, "tono": 0.6, "asas": func() -> Array: return [[an.to_global(m2), an.global_basis.y]],
+		{"id": "gotas", "tipo": "vaiven", "dir": Vector2.DOWN, "meta": 8.0, "codo_de": {"Right": Vector2(0.4, 1.0)}, "ojo": c + h * 0.72 - Vector3.UP.cross(h) * 0.3 + Vector3(0, 0.55, 0), "mira": c + Vector3(0, 0.14, 0), "txt": "Mójala en la brea, varias veces", "snd": "paso_agua", "vol": -10.0, "tono": 0.6, "asas": func() -> Array: return [[an.to_global(m2), an.global_basis.y]],
 			"pos": func(v: float): hx[0] = lerpf(hx[0], v, 0.2),
 			"al": func(_k: float):              # cabeza abajo, dentro del cubo
 				var q := smoothstep(0.0, 0.7, g._t)
@@ -1527,11 +1516,12 @@ func _limpia_piedra(fin: Callable, i: int) -> void:
 	var mm: StandardMaterial3D = (q["mu"] as MeshInstance3D).material_override
 	(q["txt"] as Node3D).visible = true
 	var b: Basis = q["b"]
-	re.gesto.abrir({"id": "barre", "tipo": "frota", "meta": 16.0, "ojo": c + b * Vector3(0, 0.1, 0.95), "mira": c, "txt": "Cepilla la piedra hasta que se lea", "snd": "gw_rascar", "cada": 0.4, "vol": -6.0, "tono": 0.75, "oye": 6.0, "asas": func() -> Array: return [[ce.to_global(Vector3(-0.035, 0.04, 0)), b.z]],
+	re.gesto.abrir({"id": "cepillo", "tipo": "frota", "meta": 16.0, "ojo": c + b * Vector3(0, 0.1, 0.95), "mira": c, "txt": "Cepilla la piedra hasta que se lea", "snd": "gw_rascar", "cada": 0.4, "vol": -6.0, "tono": 0.75, "oye": 6.0, "asas": func() -> Array: return [[ce.to_global(Vector3(-0.05, 0.03, 0)), ce.global_basis.x]],
 		"al": func(k: float):
 			mm.albedo_color.a = 1.0 - k
 			tm.albedo_color.a = smoothstep(0.1, 1.0, k)
-			ce.global_transform = Transform3D(b * Basis(Vector3.RIGHT, PI / 2), c + b * Vector3(re.gesto._ma.x, -re.gesto._ma.y, 0.03)),
+			var gi := b * Basis(Vector3.BACK, 2.55) * Basis(Vector3.RIGHT, PI / 2)          # el mango hacia abajo y a la derecha, las púas contra la piedra
+			ce.global_transform = Transform3D(gi, c + b * Vector3(re.gesto._ma.x, -re.gesto._ma.y, 0.004) - gi * Vector3(0.06, 0, 0)),
 		"fin": func():
 			ce.queue_free()
 			(q["mu"] as Node3D).visible = false

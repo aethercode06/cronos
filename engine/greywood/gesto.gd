@@ -35,7 +35,7 @@ const MANO := {
 	"lente": ["m_palma", Vector3(0.0, 0.0, 0.0), 0.03], "bombilla": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "capo": ["sujeta", Vector3(0.11, 0.02, 0.05), 0.16, "", Vector3(-0.11, 0.02, 0.05)],
 	"bujia": ["m_pinza", Vector3(0.0, 0.0, 0.04), 0.02], "cepilla": ["m_hilos", Vector3(0.03, 0.02, 0.03), 0.03, "", Vector3(-0.09, -0.03, 0.03)], "tirador": ["m_tira", Vector3.ZERO, 0.0], "cuerda": ["m_puno", Vector3.ZERO, 0.1], "dientes": ["m_cava", Vector3.ZERO, 0.0, "", Vector3.ZERO], "empuja": ["m_empuja2", Vector3.ZERO, 0.0, "", Vector3.ZERO], "valvula": ["m_puno", Vector3(0.0, 0.0, 0.04), 0.07],
 	"cables": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "cose": ["m_cose", Vector3(0.0, 0.0, 0.0), 0.0, "", Vector3.INF], "cuerdas": ["m_puno", Vector3(0.05, 0.06, 0.06), 0.09], "morse": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "bombea": ["sujeta", Vector3(0.1, 0.0, 0.0), 0.0, "", Vector3(-0.1, 0.0, 0.0)], "disco": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.03], "lazada": ["m_hilos", Vector3(0.06, 0.0, 0.03), 0.05, "", Vector3(-0.06, 0.0, 0.03)],
-	"machaca": ["m_puno", Vector3.ZERO, 0.0], "enrolla": ["m_hilos", Vector3.ZERO, 0.0, "", Vector3.ZERO],
+	"machaca": ["m_puno", Vector3.ZERO, 0.0], "cepillo": ["m_puno", Vector3.ZERO, 0.0], "enrolla": ["m_hilos", Vector3.ZERO, 0.0, "", Vector3.ZERO],
 	"canto": ["sujeta", Vector3.ZERO, 0.0, "", Vector3.ZERO], "parpados": ["m_palma", Vector3.ZERO, 0.0], "barre": ["m_palma", Vector3(0.0, 0.02, 0.05), 0.16], "tapa_nora": ["m_hilos", Vector3(0.22, 0.05, 0.05), 0.12, "", Vector3(-0.22, 0.05, 0.05)], "hebra": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "sopla": [], "piedras": ["m_empuja2", Vector3(0.13, 0.0, 0.16), 0.0, "", Vector3(-0.13, 0.0, 0.16)]}
 
 const TINTA := Color(0.9, 0.86, 0.76)
@@ -122,6 +122,7 @@ func abrir(g: Dictionary) -> void:
 	_vv = 0.0
 	_vl = 1.0
 	abierto = true
+	_aparta(g.get("ojo", Vector3.INF))
 	visible = true
 	k = clampf(float(g.get("k", 0.0)), 0.0, 1.0)
 	_hecho = k * float(g["meta"])
@@ -222,6 +223,20 @@ static func suelta_mando(j: Node3D) -> void:
 	j.player.move_override = Vector2.ZERO
 	j.player.run_override = false
 
+## Lo que quedaría pegado a los ojos (una botella en la mesa donde se agacha a trabajar): no se ve mientras tanto.
+var _apartado: Array = []
+func _aparta(ojo: Variant) -> void:
+	if not ojo is Vector3 or ojo == Vector3.INF or juego.orden == null:
+		return
+	for q in (juego.orden as GwOrden).cosas:
+		var n: Variant = q["nodo"]
+		if n == null or not is_instance_valid(n) or not n is Node3D or not (n as Node3D).visible:
+			continue
+		var m: AABB = q["m"]
+		if m.size.length() < 0.6 and m.grow(0.3).has_point(ojo):
+			(n as Node3D).visible = false
+			_apartado.append(n)
+
 func _llama(que: String, arg: Variant = null) -> void:
 	var c: Variant = _g.get(que)
 	if c is Callable and (c as Callable).is_valid():
@@ -233,6 +248,10 @@ func _llama(que: String, arg: Variant = null) -> void:
 func cerrar(acaba := false) -> void:
 	if not abierto:
 		return
+	for n in _apartado:
+		if is_instance_valid(n):
+			(n as Node3D).visible = true
+	_apartado.clear()
 	abierto = false
 	visible = false
 	apoyada = false
@@ -951,7 +970,7 @@ func _dibuja() -> void:
 			var cl := String(_g["clave"])
 			var x := r.x * 0.5 - cl.length() * 13.0
 			for i in cl.length():
-				var q := Vector2(x + i * 26.0, r.y - 150.0)
+				var q := Vector2(x + i * 26.0, r.y * 0.62)
 				var ya := i < int(_rt.get("i", 0))
 				var cc := Color(0.8, 0.2, 0.12) if float(_rt.get("mal", 0.0)) > 0.0 and not ya else (Color(TINTA, 0.95) if ya else Color(TINTA, 0.38))
 				if cl[i] == ".":
