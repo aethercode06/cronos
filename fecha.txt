@@ -1,0 +1,1 @@
+guion gw_sitios V1=1 RE_HASTA=1 SI_LUZ=1 SI_FASE=6 RE_SIN_HUD=1 GW_LUZ_VIEJA=1 GW_SIN=bosque,veg SI_PUNTOS=oficina,-6,0.85,0.5,-12,1.6,-0.8,x/pasillo2,0.8,4.45,7.8,0,5.8,-2,x/padres,-6,4.45,4.5,-11,5.4,7.5/damianh,-7,4.45,-3,-11,5.4,-8/dorm,8.5,4.45,-4.4,12,5.4,-8.4,x · ejecución 52 · 7d83a4d9066f7cf43fdb26715bea24b8a9c840f4 · Mon Dec 28 01:40:44 UTC 2026
