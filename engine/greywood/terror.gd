@@ -189,7 +189,7 @@ func _encima_de_algo(sala: String) -> Vector3:
 	cands.shuffle()
 	for n in cands:
 		var ab := _caja_mundo(n)
-		if ab.size.y < 0.4 or ab.size.y > 1.25:
+		if ab.size.y < 0.4 or ab.size.y > 1.25 or sala == "Comedor" and "dining_table" in String(n.name).to_lower() + String(n.scene_file_path):      # la mesa de la cena ya está puesta: lo de más se metía entre los platos
 			continue
 		for k in 10:
 			var p := ab.get_center() + Vector3(_rng.randf_range(-0.35, 0.35) * ab.size.x, 0.0, _rng.randf_range(-0.35, 0.35) * ab.size.z)

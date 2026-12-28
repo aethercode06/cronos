@@ -14,7 +14,7 @@ const MIRA_ELLA := Vector3(5.0, 1.75, 4.6)
 const VELAS := [[Vector3(10.05, 1.573, 5.78), 1.0], [Vector3(9.0, 1.573, 5.22), 0.86], [Vector3(8.55, 1.573, 5.8), 1.06], [Vector3(7.3, 1.573, 5.24), 0.78], [Vector3(6.15, 1.573, 5.74), 0.95]]
 const DE_QUIEN := [4, 3, 2, 0]                 # Tomás, Nora, Abel, Inés
 const EVAN := 1
-const ELLA := [Vector3(2.5, 0.8, 5.45), Vector3(4.35, 0.8, 5.15), Vector3(6.75, 0.8, 3.85), Vector3(8.25, 0.8, 4.1)]
+const ELLA := [Vector3(2.5, 0.8, 5.45), Vector3(4.35, 0.8, 5.15), Vector3(6.5, 0.8, 7.45), Vector3(8.25, 0.8, 4.1)]
 
 var juego: Node3D
 var partida: GwPartida
@@ -74,6 +74,9 @@ func _monta() -> void:
 	var hay := _vivas()
 	for i in VELAS.size():
 		velas.append(_vela(VELAS[i][0], float(VELAS[i][1]), i in hay))
+	# la sombra de contacto de lo que hay sobre el mantel (las velas no dan sombra: sin esto, la calavera parecía flotar)
+	for q in [[8.62, 5.42, 0.30], [6.6, 5.5, 0.34], [9.4, 5.5, 0.34], [8.0, 5.5, 0.72], [7.45, 5.55, 0.5]] + VELAS.map(func(x): return [x[0].x, x[0].z, 0.27]):
+		_sombra(Vector3(q[0], 1.5752, q[1]), q[2])
 	_pal = OmniLight3D.new()
 	_pal.light_color = Color(0.66, 0.78, 0.92)
 	_pal.omni_range = 2.6
@@ -115,6 +118,23 @@ func _pieza(m: String, p: Vector3, s := Vector3.ONE) -> Node3D:
 	n.global_position = p
 	n.scale = s
 	return n
+
+func _sombra(p: Vector3, tam: float) -> void:
+	var h := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam)
+	q.orientation = PlaneMesh.FACE_Y
+	h.mesh = q
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.disable_fog = true
+	m.albedo_texture = juego.interior._halo_tex()
+	m.albedo_color = Color(0.0, 0.0, 0.0, 0.8)
+	h.material_override = m
+	h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(h)
+	h.global_position = p
 
 func _vela(p: Vector3, alto: float, on: bool) -> Dictionary:
 	var c := _pieza("cirio", p + Vector3(0, 0.004, 0), Vector3(1.0, alto, 1.0))
@@ -440,6 +460,7 @@ func deja() -> void:
 func _posa() -> void:
 	if foto == "damian":
 		_haz_damian()
+		damian.visible = true
 		damian.rotation.y = PI
 		damian.global_position = Vector3(PASA_X, 0.8, 5.6)
 		damian.haz("quieto", 0.0)

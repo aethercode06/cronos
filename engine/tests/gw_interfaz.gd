@@ -110,6 +110,16 @@ func _va() -> void:
 	await espera(4.6)
 	await foto("titulo")
 	dice(pa._negro.color.a < 0.05, "la mesa ha salido de lo negro")
+	if OS.get_environment("IF_MESA") != "":      # a qué altura está todo lo que hay sobre la mesa (el mantel, a 1,573)
+		for mi: MeshInstance3D in gw.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh == null or not mi.is_visible_in_tree():
+				continue
+			var b := mi.global_transform * mi.get_aabb()
+			var ce := b.get_center()
+			if ce.x > 4.9 and ce.x < 11.1 and ce.z > 4.6 and ce.z < 6.4 and b.position.y > 1.3 and b.position.y < 1.9:
+				print("MESA %.3f %.2f %.2f %s %s" % [b.position.y, ce.x, ce.z, b.size.snapped(Vector3.ONE * 0.01), mi.get_parent().get_parent().scene_file_path.get_file() + "/" + mi.name + "/" + String(mi.owner.scene_file_path if mi.owner else "")])
+		get_tree().quit()
+		return
 	# ---- ajustes con el dedo
 	await pulsa(pa.menu, "Ajustes")
 	dice(pa.ajustes._hay(), "se abren los ajustes")

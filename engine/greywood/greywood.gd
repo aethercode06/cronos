@@ -445,8 +445,6 @@ func _pantalla_carga() -> void:
 	fondo.add_child(_carga_halo)
 	var t := GwArte.pinta("titulo", Color(0.86, 0.79, 0.66), fondo)
 	_centrado(t, -300, -330, 600, 226)
-	var pm := GwArte.pinta("palmatoria", Color.WHITE, fondo)
-	_centrado(pm, -102, 134, 225, 82)
 	_carga_vela = NinePatchRect.new()
 	_carga_vela.texture = GwArte.tex("vela")
 	_carga_vela.patch_margin_top = 120
@@ -454,6 +452,8 @@ func _pantalla_carga() -> void:
 	_carga_vela.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_carga_vela.scale = Vector2(0.62, 0.62)
 	fondo.add_child(_carga_vela)
+	var pm := GwArte.pinta("palmatoria", Color.WHITE, fondo)
+	_centrado(pm, -102, 134, 225, 82)
 	_carga_llama = Control.new()
 	fondo.add_child(_carga_llama)
 	var ll := ColorRect.new()
@@ -512,7 +512,7 @@ func _carga_pinta() -> void:
 	var al := lerpf(VELA_ALTO, 46.0, clampf(_carga_f, 0.0, 1.0))
 	_carga_vela.size = Vector2(104, maxf(al / 0.62, 74.0))
 	_carga_vela.patch_margin_top = int(minf(120.0, _carga_vela.size.y - 12.0))
-	_carga_vela.position = Vector2(c.x - 32.0, c.y + 150.0 - _carga_vela.size.y * 0.62)
+	_carga_vela.position = Vector2(c.x - 32.0, c.y + 158.0 - _carga_vela.size.y * 0.62)
 	var arriba := _carga_vela.position + Vector2(31.0, 15.0)
 	_carga_llama.position = arriba
 	_carga_llama.scale = Vector2(1.0, 0.95 + 0.07 * sin(s * 6.3) + 0.04 * sin(s * 11.0))
