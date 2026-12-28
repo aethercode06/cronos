@@ -289,25 +289,15 @@ func _bisagras() -> void:
 	var b := Vector3(piv.global_position.x - 0.1, -2.6, piv.global_position.z)
 	var hz := signf(float((d["nodos"][0]["dir"] as Vector3).z))
 	var cerrada: Transform3D = (piv.get_parent() as Node3D).global_transform * Transform3D(d["nodos"][0]["base"] as Basis, piv.position)
-	var cx := piv.global_position.x - 0.06          # la cara de la puerta que da al pasillo, medida en la propia hoja
-	var pz: float = piv.global_position.z + 0.12 * hz
-	for mi: MeshInstance3D in piv.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null or mi.get_aabb().size.y < 1.5:
-			continue
-		var tg := cerrada * piv.global_transform.affine_inverse() * mi.global_transform
-		for v in mi.mesh.get_faces():
-			var q: Vector3 = tg * v
-			if absf(q.z - pz) < 0.1:
-				cx = minf(cx, q.x)
-	cx -= 0.004
+	var cx := piv.global_position.x - 0.1          # la cara del marco que da al pasillo (el marco sobresale de la hoja)
 	_bisx = cx
+	_bisz = piv.global_position.z + 0.04 * hz
 	for y in [1.8, 1.05, 0.3]:            # la pala del marco, quieta; la de la hoja, con la puerta
-		var o := Vector3(cx, -2.6 + y, piv.global_position.z + 0.006 * hz)
+		var o := Vector3(cx, -2.6 + y, piv.global_position.z + 0.04 * hz)
 		var t := Transform3D(Basis(Vector3(0, 0, hz), Vector3(0, hz, 0), Vector3(-1, 0, 0)), o)          # la pala de la hoja, plana en ella
-		var t0 := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, hz, 0), Vector3(0, 0, hz)), o)          # y la otra, en el canto del marco
 		var m0 := ms.pon("bisagra", o, 0.0)
 		var m1 := ms.pon("bisagra_hoja", o, 0.0)
-		m0.global_transform = t0
+		m0.global_transform = t
 		m1.reparent(piv, false)
 		m1.transform = cerrada.affine_inverse() * t
 	ms.lista["bisagras"] = {"n": "Las bisagras", "por": "Cada puerta de aquí abajo chilla como un animal. Él las oye.", "de": F.TALLER, "a": F.HUYE, "da": "Las puertas del sótano ya no suenan", "pasos": [
@@ -319,6 +309,7 @@ func _bisagras() -> void:
 		"salta": func(): juego.puertas.set_meta("mudas", ["-1"])}
 
 var _bisx := 0.0
+var _bisz := 0.0
 func _aceita(fin: Callable) -> void:
 	var d: Dictionary = juego.puertas.por_id(GwRelato.P_TALLER)
 	var h0: Dictionary = d["nodos"][0]
@@ -327,10 +318,10 @@ func _aceita(fin: Callable) -> void:
 	var lado := -1.0            # las bisagras dan al pasillo
 	var ac := ms.pon("aceitera", b, 0.0)
 	var gota := func(y: float, n: String) -> Dictionary:
-		var c := Vector3(_bisx - 0.006, b.y + y + 0.062, b.z)
+		var c := Vector3(_bisx - 0.006, b.y + y + 0.062, _bisz)
 		var oj := c + Vector3(0.62 * lado, 0.14, 0.3)
 		var de := (c - oj).cross(Vector3.UP).normalized()              # la derecha de quien mira: el pico va hacia la bisagra y el asa queda a este lado
-		var ti := Transform3D(Basis(-de, Vector3.UP, (-de).cross(Vector3.UP)), c + de * 0.13 + Vector3(0, -0.15, 0) + (oj - c).normalized() * 0.03)
+		var ti := Transform3D(Basis(-de, Vector3.UP, (-de).cross(Vector3.UP)), c + de * 0.092 + Vector3(0, -0.185, 0) + (oj - c).normalized() * 0.03)
 		return {"id": "gotas", "tipo": "quieto", "meta": 2.6, "ojo": oj, "mira": c + de * 0.05, "txt": n, "snd": "goteo", "codo_de": {"Right": Vector2(0.25, 1.25)}, "asas": func() -> Array: return [[ac.to_global(Vector3(-0.078, 0.052, 0)), ac.global_basis.y]],
 			"al": func(k: float):
 				ac.global_transform = ti * Transform3D(Basis(Vector3.BACK, -0.75 * smoothstep(0.0, 0.25, k)), Vector3(0, 0.06 * smoothstep(0.0, 0.25, k), 0))
