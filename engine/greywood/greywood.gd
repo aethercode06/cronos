@@ -2456,13 +2456,14 @@ func _linterna_tick() -> void:
 		var on := falla_linterna > 0.5 and fmod(tt * 9.0 + sin(tt * 23.0) * 2.0, 2.0) > 0.8
 		f *= 1.0 if on else 0.03
 	flash.light_energy = FLASH_E * k * f
-	flash_halo.light_energy = HALO_E * (0.35 + 0.65 * k) * f
+	var de_cerca := ge != null and ge.abierto and not ge._g.is_empty()
+	flash_halo.light_energy = HALO_E * ((0.35 + 0.65 * k) if not de_cerca else 0.16) * f
 	# el rebote sale de donde da el haz: cerca de una pared es fuerte y pequeño; lejos, reparte por toda la sala
 	var p := o + dir * maxf(0.3, minf(_d_haz, 7.0) - 0.7)
 	if not hit.is_empty() and d < 7.7:
 		p = (hit["position"] as Vector3) + (hit["normal"] as Vector3) * 0.7
 	flash_rebote.global_position = p if foto else flash_rebote.global_position.lerp(p, 0.2)
-	flash_rebote.light_energy = REBOTE_E * f * (1.0 if _dentro else 0.35) * clampf(1.25 - _d_haz * 0.06, 0.4, 1.0)
+	flash_rebote.light_energy = REBOTE_E * f * (1.0 if _dentro else 0.35) * clampf(1.25 - _d_haz * 0.06, 0.4, 1.0) * (0.6 if de_cerca else 1.0)
 
 ## Fotos para revisar a ojo (GW_FOTOS=carpeta; GW_VISTAS="nombre,x,y,z,yaw,pitch,luz;…").
 func _fotos(dir: String) -> void:

@@ -860,11 +860,11 @@ func _enciende(fin: Callable) -> void:
 	var h: Vector3 = _ch["p"]
 	var ma: Node3D = _ch["ma"]
 	var c := h + Vector3(0.1, 0.12, 0)
-	var ojo := h + Vector3(1.15, 0.75, 0.1)
+	var ojo := h + Vector3(1.22, 0.95, 0.0)
 	var le := []
 	var pi := []
 	for i in 3:
-		var n := ms.pon("leno" if i < 2 else "papel_arrugado", h + Vector3(0.62, 0.0, -0.42 + i * 0.42), PI / 2 + i * 0.2)
+		var n := ms.pon("leno" if i < 2 else "papel_arrugado", h + Vector3(0.52, 0.0, -0.4 + i * 0.4), PI / 2 + i * 0.2)
 		le.append(n)
 		pi.append({"n": n, "a": h + [Vector3(-0.03, 0.2, -0.05), Vector3(0.03, 0.25, 0.05), Vector3(0.0, 0.2, 0.0)][i], "peso": 8.0, "toca": Vector3(0, 0.09 if i < 2 else 0.07, 0)})
 	var lu := OmniLight3D.new()
@@ -891,8 +891,8 @@ func _enciende(fin: Callable) -> void:
 					juego.evan.asustar(0.9)
 				juego.aviso("Ha caído algo por el tiro. Un pájaro. Una docena de pájaros. Llevan ahí años.")},
 		{"id": "mapa", "tipo": "arrastra", "meta": 3.0, "radio": 0.08, "ojo": ojo, "mira": h + Vector3(0.3, 0, 0), "cara": Vector3.UP, "txt": "Coloca la leña, y el papel delante", "piezas": pi, "puesta": func(_i: int): ms.son("impacto_madera", h, -4.0, 10.0, 0.9)},
-		{"id": "hog1", "tipo": "tira", "dir": Vector2.RIGHT, "meta": 0.5, "tope": 5.0, "vuelve": 2.0, "ojo": ojo - Vector3(0.2, 0.15, 0), "mira": c + Vector3(0.1, 0, 0), "txt": "La cerilla", "snd": "cerilla", "cada": 0.25, "al": func(k: float): lu.light_energy = k * 0.2},
-		{"id": "sopla", "tipo": "quieto", "meta": 6.0, "ojo": ojo - Vector3(0.35, 0.3, 0), "mira": c, "txt": "Sopla despacio. Que no se ahogue", "snd": "aliento", "al": func(k: float):
+		{"id": "hog1", "tipo": "tira", "dir": Vector2.RIGHT, "meta": 0.5, "tope": 5.0, "vuelve": 2.0, "ojo": h + Vector3(0.95, 0.6, 0.1), "mira": c + Vector3(0.1, 0.1, 0), "txt": "La cerilla", "snd": "cerilla", "cada": 0.25, "al": func(k: float): lu.light_energy = k * 0.2},
+		{"id": "sopla", "tipo": "quieto", "meta": 6.0, "ojo": h + Vector3(0.8, 0.45, 0.1), "mira": c + Vector3(0, 0.08, 0), "txt": "Sopla despacio. Que no se ahogue", "snd": "aliento", "al": func(k: float):
 				lu.light_energy = 0.2 + k * 1.0 + sin(_t * 17.0) * 0.12 * k
 				for i in 3:
 					(fu[i] as CPUParticles3D).emitting = k > [0.02, 0.3, 0.6][i]}],
@@ -1173,12 +1173,36 @@ func _cose_tick(delta: float) -> void:
 		_t_gotea = randf_range(14.0, 26.0)
 		partida._gota(juego.player.global_position)
 
+## Un hueco sin trastos en esa mesa, lo más cerca posible de quien mira (la mano tiene que apoyarse en algo).
+func _mesa_libre(c: Vector3) -> Vector3:
+	var o: GwOrden = juego.orden
+	var w := juego.get_world_3d().direct_space_state
+	var mejor := c
+	var md := INF
+	for i in range(-7, 8):
+		for j in range(-7, 8):
+			var q := c + Vector3(i * 0.07, 0, j * 0.07)
+			var d := q.distance_to(ms.ante(c, 0.25, 0.0))
+			if d >= md:
+				continue
+			var ok := true
+			for x in [-0.13, 0.0, 0.13]:
+				for z in [-0.13, 0.0, 0.13]:
+					var h := w.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(x, 0.5, z), q + Vector3(x, -0.2, z), 1))
+					if h.is_empty() or absf(float(h["position"].y) - c.y) > 0.02:
+						ok = false
+			if ok and (o == null or o.hueco(q, 0.14, 0.2)):
+				md = d
+				mejor = q
+	return mejor
+
 func _puntadas(fin: Callable) -> void:
-	var c := ms.tapa(Vector3(7.2, 4.4, 10.0))
-	c += (ms.ante(c, 1.0, 0.0) - c) * 0.1
+	var c := _mesa_libre(ms.tapa(Vector3(7.2, 4.4, 10.0)))
 	var g: GwGesto = re.gesto
 	var ev = juego.evan.mano.ev if juego.evan and juego.evan.mano else null
 	var h := ms.ante(c, 1.0, 0.0) - c
+	var xh := Vector3.UP.cross(h).normalized()                  # la derecha de quien mira, siempre la misma (con la cámara, la mano se perseguía a sí misma)
+	var fijo := [Vector3.INF]
 	var ojo := c + h * 0.24 + Vector3(0, 0.40, 0)
 	var he := MeshInstance3D.new()
 	var qm := PlaneMesh.new()
@@ -1226,8 +1250,11 @@ func _puntadas(fin: Callable) -> void:
 			(hilo[0] as MeshInstance3D).layers = 1 << 19
 	var al := {"n": 0.0}
 	ms.cadena([
-		{"id": "cose", "tipo": "quieto", "meta": 3.2, "ojo": ojo, "mira": c + h * 0.02, "codo_de": {"Right": Vector2(-0.25, 1.0)}, "txt": "El alcohol. No grites. Aguanta", "snd": "",
-			"asas": func() -> Array: return [[(marco.call() as Transform3D).origin + Vector3(0, 0.05, 0), Vector3.ZERO], [c - h * 0.10 - g._cam.global_basis.x * 0.03, Vector3.UP]],
+		{"id": "cose", "tipo": "quieto", "meta": 3.2, "ojo": ojo, "mira": c + h * 0.02, "sigue": func() -> Vector3:            # la vista se queda en la herida, en cuanto la mano está en su sitio
+				if g._t > 0.7 and fijo[0] == Vector3.INF:
+					fijo[0] = (marco.call() as Transform3D).origin
+				return c if fijo[0] == Vector3.INF else c.lerp(fijo[0], 1.6), "codo_de": {"Right": Vector2(-0.25, 1.0)}, "txt": "El alcohol. No grites. Aguanta", "snd": "",
+			"asas": func() -> Array: return [[(marco.call() as Transform3D).origin + Vector3(0, 0.05, 0), Vector3.ZERO], [c - h * 0.10 - xh * 0.03, Vector3.UP]],
 			"al": func(k: float):
 				pinta.call(0)
 				if k > 0.12 and float(al["n"]) < 1.0:
@@ -1241,7 +1268,10 @@ func _puntadas(fin: Callable) -> void:
 					ms.son("victima_grito", c, -16.0, 14.0, 1.2)
 					juego.damian.oir(c, 11.0)
 					juego.aviso("Se me ha escapado un grito.")},
-		{"id": "cose", "tipo": "traza", "meta": float(N), "puntos": range(N).map(func(_i): return c), "tino": 0.05, "sale": 0.16, "ojo": ojo, "mira": c + h * 0.02, "codo_de": {"Right": Vector2(-0.25, 1.0)}, "txt": "De un lado al otro, sin salirte",
+		{"id": "cose", "tipo": "traza", "meta": float(N), "puntos": range(N).map(func(_i): return c), "tino": 0.05, "sale": 0.16, "ojo": ojo, "mira": c + h * 0.02, "sigue": func() -> Vector3:            # la vista se queda en la herida, en cuanto la mano está en su sitio
+				if g._t > 0.7 and fijo[0] == Vector3.INF:
+					fijo[0] = (marco.call() as Transform3D).origin
+				return c if fijo[0] == Vector3.INF else c.lerp(fijo[0], 1.6), "codo_de": {"Right": Vector2(-0.25, 1.0)}, "txt": "De un lado al otro, sin salirte",
 			"al": func(_k: float):
 				for i in N:
 					(g._g["puntos"] as Array)[i] = donde.call(i)
@@ -1250,7 +1280,7 @@ func _puntadas(fin: Callable) -> void:
 				var q: Vector3 = donde.call(mini(g._i, N - 1))
 				if g.apoya:
 					q = g._en_plano(q)
-				return [[q + Vector3(0, 0.006, 0), Vector3.ZERO], [c - h * 0.10 - g._cam.global_basis.x * 0.03, Vector3.UP]],
+				return [[q + Vector3(0, 0.006, 0), Vector3.ZERO], [c - h * 0.10 - xh * 0.03, Vector3.UP]],
 			"punto": func(i: int):
 				ms.son("impacto_tela", c, -20.0, 4.0, 2.0)
 				if i % 2 == 0:
@@ -1325,7 +1355,7 @@ func _haz_antorcha(fin: Callable) -> void:
 				if tira[0]:
 					(tira[0] as Node3D).visible = false
 				an.visible = true},
-		{"id": "gotas", "tipo": "vaiven", "dir": Vector2.DOWN, "meta": 8.0, "ojo": c + h * 0.62 + Vector3(0, 0.62, 0), "mira": c + Vector3(0, 0.12, 0), "txt": "Mójala en la brea, varias veces", "snd": "paso_agua", "vol": -10.0, "tono": 0.6, "asas": func() -> Array: return [[an.to_global(m2), an.global_basis.y]],
+		{"id": "gotas", "tipo": "vaiven", "dir": Vector2.DOWN, "meta": 8.0, "codo_de": {"Right": Vector2(-0.1, 1.2)}, "ojo": c + h * 0.7 + Vector3(0, 0.5, 0), "mira": c + Vector3(0, 0.1, 0), "txt": "Mójala en la brea, varias veces", "snd": "paso_agua", "vol": -10.0, "tono": 0.6, "asas": func() -> Array: return [[an.to_global(m2), an.global_basis.y]],
 			"pos": func(v: float): hx[0] = lerpf(hx[0], v, 0.2),
 			"al": func(_k: float):              # cabeza abajo, dentro del cubo
 				var q := smoothstep(0.0, 0.7, g._t)
@@ -1497,7 +1527,7 @@ func _limpia_piedra(fin: Callable, i: int) -> void:
 	var mm: StandardMaterial3D = (q["mu"] as MeshInstance3D).material_override
 	(q["txt"] as Node3D).visible = true
 	var b: Basis = q["b"]
-	re.gesto.abrir({"id": "barre", "tipo": "frota", "meta": 16.0, "ojo": c + b * Vector3(0, 0.1, 0.95), "mira": c, "txt": "Cepilla la piedra hasta que se lea", "snd": "gw_rascar", "cada": 0.4, "vol": -6.0, "tono": 0.75, "oye": 6.0, "asas": func() -> Array: return [[ce.to_global(Vector3(0.02, 0.038, 0)), b.z]],
+	re.gesto.abrir({"id": "barre", "tipo": "frota", "meta": 16.0, "ojo": c + b * Vector3(0, 0.1, 0.95), "mira": c, "txt": "Cepilla la piedra hasta que se lea", "snd": "gw_rascar", "cada": 0.4, "vol": -6.0, "tono": 0.75, "oye": 6.0, "asas": func() -> Array: return [[ce.to_global(Vector3(-0.035, 0.04, 0)), b.z]],
 		"al": func(k: float):
 			mm.albedo_color.a = 1.0 - k
 			tm.albedo_color.a = smoothstep(0.1, 1.0, k)
@@ -1552,7 +1582,7 @@ func _corta_cuerda(fin: Callable, i: int) -> void:
 	var es := ms.pon("esquirla", p, 0.0)
 	var b := Basis(Vector3.UP, atan2(lado.x, lado.z))
 	re.gesto.abrir({"id": "cuerdas", "tipo": "frota", "meta": [10.0, 12.0, 9.0][i], "ojo": p + lado * 0.45 + Vector3(0, 0.42, 0), "mira": p, "asas": func() -> Array: return [[es.to_global(Vector3(-0.03, 0.008, 0)), es.global_basis.x]], "txt": "Corta la cuerda. Sin hacerle daño", "maxv": 2.6, "snd": "segueta", "cada": 0.5, "vol": -14.0, "tono": 1.4,
-		"al": func(_k: float): es.global_transform = Transform3D(b * Basis(Vector3.BACK, -0.62) * Basis(Vector3.RIGHT, 0.2), p + b * (Basis(Vector3.BACK, -0.62) * Vector3(-0.1 + re.gesto._ma.x, 0.006, 0.0))),
+		"al": func(_k: float): es.global_transform = Transform3D(b * Basis(Vector3.UP, PI) * Basis(Vector3.BACK, -0.5) * Basis(Vector3.RIGHT, 0.2), p + b * (Basis(Vector3.UP, PI) * Basis(Vector3.BACK, -0.5) * Vector3(-0.1 - re.gesto._ma.x, 0.006, 0.0))),
 		"fin": func():
 			es.queue_free()
 			ms.son("gw_cuerda", p, 0.0, 10.0, 0.7)

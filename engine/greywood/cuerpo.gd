@@ -107,6 +107,10 @@ func tick(delta: float, escondido: bool) -> void:
 	var ge: GwGesto = juego.partida.relato.gesto if juego.get("partida") != null and juego.partida.relato else null
 	if ge and ge.abierto and ge.apoyada:      # hacen falta las dos manos: la linterna, apoyada al lado, alumbrando lo que hace
 		l0 = ge.luz_apoyada()
+	elif ge and ge.abierto and not ge._g.is_empty() and not ge._g.has("camara"):      # en la mano: apunta a lo que está haciendo la otra
+		var hacia: Vector3 = ge._g["mira"]
+		if hacia.distance_to(l0.origin) > 0.15 and absf((hacia - l0.origin).normalized().y) < 0.98:
+			l0 = l0.looking_at(hacia, Vector3.UP)
 	var pos := l0.origin
 	var ojos: Node3D = mano.ev.get_parent()      # la vista del jugador o la del gesto
 	# pegada a una pared o a una puerta, la linterna (que va por delante de los ojos) quedaba al otro lado

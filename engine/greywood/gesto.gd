@@ -340,7 +340,9 @@ func _mano_va(delta: float, tipo: String) -> void:
 			pd = (q1["n"] as Node3D).to_global(q1["toca"])
 	if not String(_g.get("id", "")) in VIEJOS:
 		_toca = [pd, izq]
-	var ca: Vector3 = _g.get("cara", Vector3.ZERO)         # la palma, plana contra esa cara
+	var ca: Vector3 = _g.get("cara", Vector3.ZERO)         # la palma, plana contra esa cara (si no se dice: el suelo o lo que se tenga delante)
+	if ca == Vector3.ZERO and not String(_g.get("id", "")) in VIEJOS and String(MODO.get(String(_mano[0]), ["", ""])[0]) == "palma":
+		ca = Vector3.UP if b.z.y > 0.45 else (b.z + Vector3.UP * 0.2).normalized()
 	juego.evan.mano.gesto_en(pd, delta, izq, seg, ca, ca)
 
 var _as := [[], []]

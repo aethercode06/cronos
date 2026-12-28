@@ -192,6 +192,7 @@ class Ajuste extends SkeletonModifier3D:
 		var w := ((ojo[l][0] as Vector3) - (fija[l][0] as Vector3)).normalized()
 		var ab: Vector3 = ojo[l][1]
 		var fu: Vector3 = ojo[l][2]
+		var de: Vector2 = desde.get(l, Vector2(0.95, 0.75) if plana else Vector2(0.7, 0.45))
 		var pm := INF
 		var mejor := Quaternion.IDENTITY
 		var antes: Array = _fi.get(l, [])
@@ -201,7 +202,7 @@ class Ajuste extends SkeletonModifier3D:
 				var r := Quaternion(a, TAU * i / 24.0) * r0
 				var v := r * co
 				var an := v.angle_to(w)
-				var c := maxf(0.0, (codo if plana else codo * 0.72) - an) * 3.0 + maxf(0.0, an - 1.25) * (0.0 if plana else 2.2) + maxf(0.0, an - 1.75) * 4.0 - v.dot(ab) * (0.95 if plana else 0.7) - v.dot(fu) * (0.75 if plana else 0.45) + maxf(0.0, 0.1 - v.dot(ab)) * 2.5 + maxf(0.0, 0.1 - v.dot(fu)) * 2.5 + maxf(0.0, (r * np).dot(w) + 0.05) * 1.6
+				var c := maxf(0.0, (codo if plana else codo * 0.72) - an) * 3.0 + maxf(0.0, an - 1.25) * (0.0 if plana else 2.2) + maxf(0.0, an - 1.75) * 4.0 - v.dot(ab) * de.x - v.dot(fu) * de.y + (0.0 if desde.has(l) else maxf(0.0, 0.1 - v.dot(ab)) * 2.5) + maxf(0.0, 0.1 - v.dot(fu)) * 2.5 + maxf(0.0, (r * np).dot(w) + 0.05) * 1.6
 				if not antes.is_empty():
 					c += (antes[0] as Quaternion).angle_to(r) * 0.12
 				if c < pm:

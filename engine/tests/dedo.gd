@@ -241,6 +241,8 @@ func _uno(d: float) -> void:
 			if g._i >= l.size():
 				return
 			var a := g._cam.unproject_position(l[g._i])
+			if OS.get_environment("VER_DEDO") != "" and Engine.get_process_frames() % 120 == 0:
+				print("DEDO traza ", g._i, " ", a, " cursor ", g._cur, " tino ", q.get("tino"), " cam ", g._cam.global_position, " punto ", l[g._i])
 			if te:
 				if g._i == 0 and not bool(_k.get(KEY_E, false)):
 					if _lleva(a):
