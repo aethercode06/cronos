@@ -83,6 +83,11 @@ func _monta() -> void:
 	_pal.light_cull_mask = 1 << 14
 	_pal.light_energy = 0.0
 	add_child(_pal)
+	# los dos, ya hechos y escondidos mientras está negro (al crearlos a mitad se notaba un tirón)
+	_haz_damian()
+	_haz_madre()
+	damian.visible = false
+	madre.visible = false
 	if foto != "":
 		_posa()
 	# y la mesa sale de lo negro, y con ella lo escrito
