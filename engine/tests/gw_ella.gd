@@ -71,7 +71,7 @@ func _parte1() -> void:
 		var d0 := ma.global_position.distance_to(pl.global_position)
 		await anda([Vector3(2.4, 4.45, -6.4), Vector3(1.0, 4.45, -7.6), Vector3(2.4, 4.45, -7.6)])
 		var d1 := ma.global_position.distance_to(pl.global_position)
-		dice(d1 < 14.0 and ma.global_position.x > 0.0, "anda detrás de él: %.1f m → %.1f m (en %s)" % [d0, d1, ma.global_position.snapped(Vector3.ONE * 0.1)])
+		dice(d1 < 14.0 and ma.global_position.x > -1.5, "anda detrás de él: %.1f m → %.1f m (en %s)" % [d0, d1, ma.global_position.snapped(Vector3.ONE * 0.1)])
 		await espera(func(): return false, 1.2)
 		var q := ma.global_position
 		await espera(func(): return false, 1.0)

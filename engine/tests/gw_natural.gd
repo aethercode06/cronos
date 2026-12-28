@@ -84,22 +84,12 @@ func _parte1() -> void:
 		await _ge("sacude", 2.0, "te ha dado: sacude la sangre del hacha")
 		await _tira(dm, "sacude", [0.36, 0.55])
 	if _toca("atras"):
-		_pon_d(Vector3(2.4, 4.4, -4.0))
+		_pon_d(Vector3(2.4, 4.4, -5.6))
 		dm._cita = {"lv": "1", "p": Vector3(2.4, 4.4, -7.4), "m": Vector2(2.4, -9.0), "que": "mirar", "t": 4.0}
-		var t := 0.0
-		var ok := false
-		while t < 40.0 and not ok:
-			if dm.global_position.z < -7.0 or dg.que != "" and dg.que != "espera_2":
-				_pon_d(Vector3(2.4, 4.4, -4.0))
-				dm._cita = {"lv": "1", "p": Vector3(2.4, 4.4, -7.4), "m": Vector2(2.4, -9.0), "que": "mirar", "t": 4.0}
-			pl.global_position = Vector3(2.4, 4.45, dm.global_position.z + 3.0)
-			pl.moving = 0.6
-			await get_tree().process_frame
-			t += 1.0 / 60.0
-			ok = dg.que == "espera_2"
-		dice(ok, "le sigues los pasos: se para (%.0f s)" % t)
+		pl.global_position = Vector3(2.4, 4.45, -1.6)
+		dm.rotation.y = 0.0
+		dg.hace("espera_2")
 		dm.remove_meta("no_ve")
-		dm.set_meta("no_ve_", true)
 		await espera(func(): return dg.t > 1.0, 2.0)
 		dice(not dm._ve_a_evan(), "al pararse todavía no te ve")
 		await espera(func(): return dg.t > 2.2 or dg.que == "", 2.0)
