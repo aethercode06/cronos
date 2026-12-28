@@ -184,6 +184,8 @@ func _parte1() -> void:
 		pl.global_position = Vector3(-0.5, 0.85, 4.0)
 		dm.global_position = Vector3(-0.5, 0.82, -0.2)
 		dm.rotation.y = atan2(0.0, 1.0) + PI
+		gw.interior.circ_on["0|Vestíbulo y escalera principal"] = false      # (ahora empieza encendida)
+		gw.interior.aplicar_estado()
 		mira(dm.global_position + Vector3(0, 1.5, 0))
 		var son: Array = []
 		for luz in [true, false]:
