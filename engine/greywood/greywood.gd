@@ -502,6 +502,8 @@ func _precargar() -> void:
 	for f in ["damian", "arma_hacha", "arma_machete", "arma_motosierra"]:
 		lista.append("res://greywood/damian/%s.glb" % f)
 	lista.append("res://greywood/madre/madre.glb")
+	for r: String in BRILLAN_SOLOS:
+		lista.append(r)
 	for r in lista:
 		if not vistas.has(r):
 			vistas[r] = true
@@ -519,10 +521,25 @@ func _precargar() -> void:
 		var res = load(r)
 		if res:
 			_precarga.append(res)
+			if r in BRILLAN_SOLOS:
+				_apaga(res)
 		if OS.get_environment("GW_TIEMPOS") != "":
 			print("GW carga %d/%d %s %d ms" % [i + 1, n, r.get_file(), Time.get_ticks_msec() - t0])
 	if _carga_archivo:
 		_carga_archivo.text = ""
+
+## Escaneos que venían «sin luz» (se veían igual a oscuras: una estatua blanca y la carne encendidas en una sala negra).
+const BRILLAN_SOLOS := ["res://greywood/objetos/g_ruina_pickup.glb", "res://greywood/objetos/g_ruina_plymouth.glb", "res://zarek/objetos/s_jamon.glb",
+	"res://zarek/objetos/t_angel_reza.glb", "res://zarek/objetos/terr_creepy_lady_bust_statue_scan.glb", "res://zarek/objetos/x_carne_meat.glb"]
+func _apaga(esc: PackedScene) -> void:
+	var n := esc.instantiate()
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if m:
+				m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+				m.roughness = 0.75 if not esc.resource_path.contains("carne") else 0.4
+	n.free()
 
 func _fin_carga() -> void:
 	await _paso("Ya", 1.0)
