@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=reja AC_T=ratas:0.3,0.6,1.0 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=bosque,veg,hiedra · ejecución 87 · 0b51e3102e82be76b6ea5aeece25673c95c8282f · Mon Dec 28 23:56:33 UTC 2026
