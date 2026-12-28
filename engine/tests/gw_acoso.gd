@@ -36,8 +36,13 @@ func _mira_a(ms: GwMisiones) -> void:
 			mira(p + Vector3(0, 1.4, 0))
 		"bajo_la_puerta":
 			mira(gw.puertas.centro(gw.puertas.por_id(GwMadre.PUERTA_M)) - Vector3(0, 1.0, 0))
-		"respira_manta":
-			mira(re.nora_p + Vector3(0, 0.6, 0))
+		"destapada":
+			var c: Vector3 = ms.ac._cara_nora()
+			if ms.ac.acto == "" and not ms.ac._nora_ya:
+				pl.global_position = re.nora_p + re.nora_d * 3.2 + Vector3(0, 0.05, 0)
+				mira(pl.global_position + re.nora_d * 5.0)
+			else:
+				mira(c)
 
 func _ojo(ms: GwMisiones, id: String) -> void:
 	var n := 0

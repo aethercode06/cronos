@@ -740,6 +740,10 @@ func _cierra_ojos() -> void:
 			m.albedo_color = Color(0.4, 0.33, 0.31)
 			m.roughness = 0.75
 			mi.material_override = m
+func _abre_ojos() -> void:
+	for mi: MeshInstance3D in re._nora.find_children("*", "MeshInstance3D", true, false):
+		if String(mi.name).contains("high") or String(mi.get_parent().name).contains("high"):
+			mi.material_override = null
 
 func _tapa_nora(fin: Callable) -> void:
 	var b := Basis(Vector3.UP, atan2(re.nora_d.x, re.nora_d.z))

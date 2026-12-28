@@ -25,7 +25,8 @@ func _init(oscura := 0.5) -> void:
 	m.normal_enabled = true
 	m.normal_texture = load("res://greywood/madre/cuerpo_n.webp")
 	m.normal_scale = 0.8
-	m.roughness = 0.5
+	m.roughness = 0.8
+	m.metallic_specular = 0.25
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		mi.material_override = m
 		mi.ignore_occlusion_culling = true

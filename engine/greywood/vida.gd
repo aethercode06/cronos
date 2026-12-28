@@ -117,6 +117,14 @@ func _crear_ratas() -> void:
 		for mi in mdl.find_children("*", "MeshInstance3D", true, false):
 			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			(mi as MeshInstance3D).layers = GwInterior.CAPA_MUEBLES
+			for i in (mi as MeshInstance3D).mesh.get_surface_count():      # rata de alcantarilla, no de jaula (venía blanca y rosa)
+				var m0 := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
+				if m0:
+					m0 = m0.duplicate()
+					m0.albedo_color = Color(0.19, 0.155, 0.125)
+					m0.roughness = 0.85
+					m0.metallic = 0.0
+					(mi as MeshInstance3D).set_surface_override_material(i, m0)
 		base.visible = false
 		if ap:
 			ap.pause()

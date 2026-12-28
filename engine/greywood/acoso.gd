@@ -36,7 +36,7 @@ const ACTOS := {
 	"cuerdas": [[-1, 0, 0.08, "no_te_gires"]],
 	"derrumbe": [[3, 0, 0.12, "techo"]],
 }
-const AL_ACABAR := {"telefono_4": "cuelga", "afila_3": "una_mas", "nora_3": "respira_manta", "tronco_5": "nadie", "radio_3": "debajo", "campanilla_3": "bajo_la_puerta",
+const AL_ACABAR := {"telefono_4": "cuelga", "afila_3": "una_mas", "nora_3": "destapada", "tronco_5": "nadie", "radio_3": "debajo", "campanilla_3": "bajo_la_puerta",
 	"montaplatos_3": "rie_abajo", "vapor_f": "en_la_nube", "lampara_4": "en_la_luz", "bomba_5": "costillas", "antorcha_3": "por_el_techo", "estelas_4": "evan"}
 
 var ms: GwMisiones
@@ -104,7 +104,7 @@ func tick(delta: float) -> void:
 		return
 
 ## Los que no empiezan hasta que lo tiene delante.
-const ESPERAN := {"en_la_nube": 180.0, "bajo_la_puerta": 26.0, "respira_manta": 40.0}
+const ESPERAN := {"en_la_nube": 180.0, "bajo_la_puerta": 26.0, "destapada": 40.0}
 func _cuando(f: String) -> bool:
 	var pj: Vector3 = juego.player.global_position
 	match f:
@@ -117,9 +117,16 @@ func _cuando(f: String) -> bool:
 				return false
 			var q := _pie_puerta()
 			return pj.distance_to(q) < 5.5 and _se_ve(q + Vector3(0.35, 0.12, 0), 0.74)
-		"respira_manta":
+		"destapada":            # primero deja de mirarla; mientras no la ve, pasa; y cuando se vuelve…
 			var c := _cara_nora()
-			return pj.distance_to(c) < 5.0 and _se_ve(c + (pj - c).normalized() * 0.3 + Vector3(0, 0.1, 0), 0.8)
+			var ve := _se_ve(c, 0.55)
+			if not _nora_ya:
+				if not ve and pj.distance_to(c) > 2.6:
+					_nora_ya = true
+					ms.a._manta_nora(0.36)
+					ms.a._abre_ojos()
+				return false
+			return pj.distance_to(c) < 11.0 and _se_ve(c, 0.86)
 	return true
 func _pend_tick(delta: float) -> void:
 	for f: String in _pend.keys():
@@ -155,7 +162,7 @@ func _empieza(f: String) -> void:
 	call("_" + f)
 
 ## Los que siguen después de soltar las manos.
-const SIGUEN := ["cuelga", "una_mas", "respira_manta", "nadie", "debajo", "bajo_la_puerta", "rie_abajo", "en_la_nube", "en_la_luz", "costillas", "por_el_techo", "evan", "claxon", "foto_prueba", "coge", "sopla_ella", "gotea", "tiemblan", "ratas", "flota", "timbrazo", "empujon", "dedos"]
+const SIGUEN := ["cuelga", "una_mas", "destapada", "nadie", "debajo", "bajo_la_puerta", "rie_abajo", "en_la_nube", "en_la_luz", "costillas", "por_el_techo", "evan", "claxon", "foto_prueba", "coge", "sopla_ella", "gotea", "tiemblan", "ratas", "flota", "timbrazo", "empujon", "dedos"]
 
 func _toca(f: String) -> bool:
 	match f:
@@ -515,7 +522,7 @@ func _cuelga() -> void:
 ## Agachado sobre el plano: cae una gota. Y otra. De arriba.
 func _gotea() -> void:
 	var o := GwMisA.MAPA_P
-	var l := [[Vector2(0.06, -0.02), 0.045], [Vector2(-0.05, 0.05), 0.06], [Vector2(0.01, 0.01), 0.10]]
+	var l := [[Vector2(0.06, -0.02), 0.07], [Vector2(-0.07, 0.05), 0.09], [Vector2(0.01, 0.01), 0.16]]
 	for i in 3:
 		ms.son("goteo", o, -2.0, 8.0, 0.7 - i * 0.06)
 		var q := _lamina("res://zarek/terror/sangre_charco_%d.png" % (i + 1), Vector2.ONE * float(l[i][1]), Transform3D(Basis(Vector3.RIGHT, -PI / 2), o + Vector3((l[i][0] as Vector2).x, 0.009 + i * 0.001, (l[i][0] as Vector2).y)))
@@ -636,7 +643,21 @@ func _dedos() -> void:
 	var c := GwMisA.DESAG
 	var ge: GwGesto = re.gesto
 	var h := _atras()
-	var n := GwManoElla.new(0.42)
+	var fo := MeshInstance3D.new()          # debajo de la rejilla, lo hondo (se veía el suelo)
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.17
+	cm.bottom_radius = 0.17
+	cm.height = 0.002
+	fo.mesh = cm
+	var mn := StandardMaterial3D.new()
+	mn.albedo_color = Color(0.004, 0.004, 0.004)
+	mn.roughness = 1.0
+	mn.metallic_specular = 0.0
+	fo.material_override = mn
+	fo.set_meta("sin_luz", true)
+	add_child(fo)
+	fo.global_position = c + Vector3(0, -0.009, 0)
+	var n := GwManoElla.new(0.85)
 	add_child(n)
 	_cosas.append(n)
 	var b := Basis(Vector3.UP, atan2(-h.x, -h.z) + 0.5)
@@ -646,7 +667,7 @@ func _dedos() -> void:
 	n.tiembla = 1.0
 	_calla(8.0)
 	var tw := create_tween()
-	tw.tween_property(n, "global_position:y", c.y - 0.052, 1.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(n, "global_position:y", c.y - 0.018, 1.5).set_trans(Tween.TRANS_SINE)
 	_tic = func(_delta: float):
 		if is_instance_valid(n):
 			for i in 4:
@@ -760,43 +781,23 @@ func _luz_lejos() -> void:
 		return
 	_dice("Había una luz entre los árboles. La ha apagado al volverme.")
 
-## Ya tapada. La tela, sobre la cara, se hunde un poco. Como cuando alguien toma aire.
+## La ha tapado y le ha cerrado los ojos. Se vuelve un momento… y la manta está en el suelo, y los ojos, abiertos.
+var _nora_ya := false
 func _cara_nora() -> Vector3:
 	return re.nora_p + Basis(Vector3.UP, atan2(re.nora_d.x, re.nora_d.z)) * Vector3(0, 0.62, 0.02)
-func _respira_manta() -> void:
-	var cara := _cara_nora()
-	var ti: Array = ms.a._tiras
-	if ti.is_empty():
-		_acaba()
+func _destapada() -> void:
+	_calla(12.0)
+	if not await _d(0.5, false):
 		return
-	var cual := ti.size() - 3
-	var bd := INF
-	for i in ti.size():
-		var q: Vector3 = ms.a._borde(float(i) / ti.size())
-		if q.distance_to(cara) < bd:
-			bd = q.distance_to(cara)
-			cual = i
-	_calla(9.0)
-	var hunde := func(x: float):
-		for i in ti.size():
-			if is_instance_valid(ti[i]):
-				(ti[i] as Node3D).position = (Vector3(0, -0.55, -1.0).normalized() * 0.03 * x) * exp(-pow((i - cual) / 3.2, 2.0))
+	ms.son("gw_ella_lejos", juego.player.camera.global_position, 0.0, 20.0)
+	_susto(1.7)
+	partida.vibrar(450, 1.0)
 	if not await _d(1.4, false):
 		return
-	ms.son("aliento", cara, -9.0, 7.0, 0.7)
-	var tw := create_tween()
-	tw.tween_method(hunde, 0.0, 1.0, 1.0).set_trans(Tween.TRANS_SINE)
-	tw.tween_interval(0.35)
-	tw.tween_method(hunde, 1.0, -0.25, 1.3).set_trans(Tween.TRANS_SINE)
-	tw.tween_method(hunde, -0.25, 0.0, 0.8).set_trans(Tween.TRANS_SINE)
-	partida.vibrar(120, 0.4)
-	if not await _d(3.4, false):
-		return
-	_susto(0.8)
-	_dice("La manta. Se ha…")
+	_dice("La manta. Se la he subido hasta el cuello.")
 	if not await _d(3.6, false):
 		return
-	_dice("Ha sido el viento. Ha sido el viento.")
+	_dice("Y los ojos. Se los he cerrado. Se los he cerrado yo.")
 	_acaba()
 
 ## A mitad del tronco, alguien más se sube.
@@ -901,8 +902,12 @@ func _flota() -> void:
 		_acaba()
 		return
 	_cosas.append(n)
+	var tela := juego._pbr("lino", 0.35, Color(0.36, 0.34, 0.28), 0.5, 0.0) as StandardMaterial3D      # la sábana, empapada
+	tela.uv1_world_triplanar = false
+	tela.normal_scale = 1.6
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		mi.ignore_occlusion_culling = true
+		mi.set_surface_override_material(0, tela)
 	var ej: Transform3D = ge._cam.global_transform
 	var x := Vector3(ej.basis.x.x, 0, ej.basis.x.z).normalized()
 	var f := Vector3.UP.cross(x).normalized()
@@ -917,8 +922,8 @@ func _flota() -> void:
 			return
 		u += get_process_delta_time() / 6.4
 		var s := u + 0.06 * sin(u * TAU)
-		n.global_transform = Transform3D(Basis(Vector3.UP, atan2(x.x, x.z) + PI / 2 + 0.25 * sin(u * 4.0)) * Basis(Vector3.FORWARD, 0.10 * sin(_t * 1.7)), \
-			Vector3(ej.origin.x, ag.global_position.y + 0.03 + 0.012 * sin(_t * 2.0), ej.origin.z) + x * lerpf(-2.3, 2.6, s) + f * 0.40)
+		n.global_transform = Transform3D(Basis(Vector3.UP, 0.22 * sin(u * 4.0)) * Basis(Vector3(-f.x, 0, -f.z), -x, Vector3.UP).orthonormalized() * Basis(Vector3.UP, 0.25 * sin(_t * 1.1)), \
+			Vector3(ej.origin.x, ag.global_position.y - 0.02 + 0.012 * sin(_t * 2.0), ej.origin.z) + x * lerpf(-2.6, 2.9, s) + f * 0.52)
 		if not toco and s > 0.38:
 			toco = true
 			_susto(2.0)
@@ -1354,14 +1359,20 @@ func _en_la_nube() -> void:
 func _dos_sombras() -> void:
 	var p: Vector3 = ms.b._cb["p"]
 	var b: Basis = ms.b._cb["b"]
-	var de := p + b * Vector3(-0.62, 0.0, 0.10)
-	var q := _lamina("res://greywood/misiones/sombra_ella_0.png", Vector2(0.85, 0.85), Transform3D(b, de))
+	var de := p + b * Vector3(-0.72, -0.20, 0.15)
+	var q := _lamina("res://greywood/misiones/sombra_ella_0.png", Vector2(0.95, 0.95), Transform3D(b, de))
 	_cosas.append(q)
 	var m := q.material_override as StandardMaterial3D
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(0, 0, 0, 0)
-	m.no_depth_test = true
-	m.render_priority = -1
+	var lz := OmniLight3D.new()          # la bombilla del pasillo, a su espalda, que se enciende sola: la sombra la hace ella
+	lz.light_color = Color(1.0, 0.74, 0.42)
+	lz.light_energy = 0.0
+	lz.omni_range = 5.0
+	lz.shadow_enabled = false
+	add_child(lz)
+	_cosas.append(lz)
+	lz.global_position = p + b * Vector3(0.35, 0.75, 1.9)
 	var st := {"a": 0.0, "dicho": false, "brazo": false, "fin": false}
 	_calla(14.0)
 	_tic = func(delta: float):
@@ -1369,13 +1380,14 @@ func _dos_sombras() -> void:
 		if not ge.abierto or st["fin"]:
 			return
 		var u := clampf((ge.k - 0.1) / 0.65, 0.0, 1.0)
-		st["a"] = move_toward(float(st["a"]), 0.0 if ge.atr > 0.05 else 0.62, delta * (3.0 if ge.atr > 0.05 else 0.16))
+		st["a"] = move_toward(float(st["a"]), 0.0 if ge.atr > 0.05 else 0.78, delta * (3.0 if ge.atr > 0.05 else 0.26))
+		lz.light_energy = 1.5 * minf(1.0, _t * 2.0) * (0.92 + 0.08 * sin(_t * 31.0) * sin(_t * 7.3))
 		m.albedo_color.a = float(st["a"])
-		q.global_position = de + b * Vector3(0.30 * u + 0.012 * sin(_t * 0.9), 0.02 * sin(_t * 1.3), 0)
+		q.global_position = de + b * Vector3(0.62 * u + 0.012 * sin(_t * 0.9), 0.02 * sin(_t * 1.3), 0)
 		q.scale = Vector3.ONE * (1.0 + 0.22 * u)
 		if float(st["a"]) > 0.4 and not st["dicho"]:
 			st["dicho"] = true
-			_dice("En la pared hay dos sombras.")
+			_dice("Esa sombra… no es la mía.")
 			partida.vibrar(120, 0.6)
 		if u > 0.55 and not st["brazo"]:
 			st["brazo"] = true
@@ -1701,7 +1713,7 @@ func _por_el_techo() -> void:
 func _tu_nombre() -> void:
 	var q: Dictionary = ms.b._es[2]
 	var b: Basis = q["b"]
-	var l := _lamina("res://greywood/misiones/evan_grabado.png", Vector2(0.40, 0.133), Transform3D(b * Basis(Vector3.BACK, 0.05), (q["p"] as Vector3) + b * Vector3(0.0, 0.245, 0.121)))
+	var l := _lamina("res://greywood/misiones/evan_grabado.png", Vector2(0.40, 0.133), Transform3D(b * Basis(Vector3.BACK, 0.05), (q["p"] as Vector3) + b * Vector3(0.0, 0.39, 0.121)))
 	l.set_meta("evan", true)
 	var m := l.material_override as StandardMaterial3D
 	_tic = func(_delta: float):
