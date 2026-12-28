@@ -67,6 +67,19 @@ func mira(quien: String, sk: Skeleton3D, fuera: Array[RID], que_hace: String, ar
 func apunta(quien: String, parte: String, c: Node, hondo: float, p: Vector3, que_hace: String) -> void:
 	if hondo < 0.03:
 		return
+	if OS.get_environment("ATR_PUERTAS") != "" and hondo > 0.25 and quien == "Damian" and parte in ["pie", "rodilla"] and nombre(c).begins_with("Puertas"):
+		var g: Node = c
+		while g and g.get("damian") == null:
+			g = g.get_parent()
+		var pu = g.puertas
+		for d in pu.puertas:
+			for h in d["nodos"]:
+				if (h["piv"] as Node).is_ancestor_of(c):
+					var dm = g.damian
+					var dd: Dictionary = d.duplicate()
+					dd.erase("nodos")
+					print("PUD ", dd, " prisa ", dm.prisa, " esc ", dm._esc, " escena ", dm.escena, " carga ", dm.carga)
+					print("PU %d %s ang %.2f abierta %s abre %s · %s nodo %s vel %s estado %d %s rodeo %.1f cam %s" % [Engine.get_physics_frames(), d["id"], h["ang"], d["abierta"], dm._abre.get("k", dm._abre.keys()), que_hace, dm.global_position.snapped(Vector3.ONE*0.01), dm.velocity.snapped(Vector3.ONE*0.1), dm.estado, String(dm.tarea.get("que","")), dm._t_rodeo, dm._cita.get("que","-") ])
 	var k := "%s|%s|%s" % [quien, parte, nombre(c)]
 	if not tabla.has(k):
 		tabla[k] = {"n": 0, "hondo": 0.0, "p": p, "anim": que_hace}

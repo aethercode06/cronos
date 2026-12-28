@@ -457,7 +457,27 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 
 ## `espera`: segundos hasta que la mano la mueve.
 ## `golpe`: de una patada: va de golpe, da en el tope y rebota.
+## ¿Hay alguien en el hueco? Una puerta no se cierra a través de nadie.
+func alguien_en(d: Dictionary) -> bool:
+	var c := centro(d)
+	var n := Vector3(float(d["n"][0]), 0.0, float(d["n"][1])).normalized()
+	for q in [juego.get("damian"), juego.get("madre"), juego.player]:
+		if q == null or not (q as Node3D).visible:
+			continue
+		var v: Vector3 = (q as Node3D).global_position - c
+		if absf(v.y + 1.1) > 1.3:
+			continue
+		if absf(v.dot(n)) < 0.46 and absf(v.dot(n.cross(Vector3.UP))) < float(d["w"]) * 0.5 + 0.15:
+			return true
+	return false
+
 func abrir(d: Dictionary, si: bool, quien := Vector3.INF, espera := 0.0, golpe := false, dura := 0.0) -> void:
+	if not si and d["abierta"] and espera <= 0.0 and String(d["k"]) != "secreta" and alguien_en(d):
+		if juego.partida and juego.partida.prueba or OS.get_environment("ATR") != "":
+			print("GW puerta %s: no se cierra, hay alguien en el hueco" % d["id"])
+			if OS.get_environment("ATR_PUERTAS") != "":
+				print_stack()
+		return
 	var ang := 0.0
 	if si:
 		# hacia el lado contrario de quien abre

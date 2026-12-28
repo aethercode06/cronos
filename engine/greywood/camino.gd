@@ -107,10 +107,10 @@ func cargar(juego: Node3D) -> void:
 			_sin_bolsas(g)
 		_rejas[lv] = g
 		_altos[lv] = [nz, d["alto"]]
-	# las puertas con llave cierran el paso mientras no se abran
+	# las puertas con llave, atrancadas o con cadena cierran el paso mientras no se abran (las de la despensa no llevan cerrojo: él las cruzaba cerradas)
 	if juego.puertas:
 		for p in juego.puertas.puertas:
-			if (p["cerrojo"] as Dictionary).is_empty() or not _rejas.has(String(p["lv"])):
+			if String(p["k"]) == "secreta" and (p["cerrojo"] as Dictionary).is_empty() or not _rejas.has(String(p["lv"])):
 				continue
 			var cs: Array = []
 			var g: AStarGrid2D = _rejas[String(p["lv"])]
@@ -186,7 +186,8 @@ func ruta(lv: String, a: Vector3, b: Vector3) -> PackedVector2Array:
 	if not _rejas.has(lv):
 		return PackedVector2Array()
 	for p in _puertas:
-		var cerrada: bool = not bool(p["p"].get("libre", false)) and not bool(p["p"]["abierta"])
+		var pu: Dictionary = p["p"]
+		var cerrada: bool = not bool(pu["abierta"]) and (not (pu["cerrojo"] as Dictionary).is_empty() and not bool(pu.get("libre", false)) or bool(pu.get("atrancada", false)) or bool(pu.get("cadena", false)) or bool(pu.get("sellada", false)))
 		if cerrada != bool(p["cerrada"]):
 			p["cerrada"] = cerrada
 			for id in p["c"]:
