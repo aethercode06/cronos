@@ -113,6 +113,25 @@ func _parte1() -> void:
 		mm.urgente("¡ESCÓNDETE DEBAJO DE LA MESA!", "Acércate a la mesa y toca USAR", Vector3(8.4, 0.8, 5.6), 20.0)
 		await espera(func(): return false, 1.0)
 		await foto("urgente")
+	if _quiere("botones"):          # los botones de la pantalla, casi todos a la vez
+		for b in ["linterna", "agachar", "usar", "extra", "poner", "campanilla", "cerilla", "foto", "curar", "flash", "cambiar"]:
+			gw.touch.set_visible_button(b, true)
+		gw.touch.set_label("extra", "BLOQUEAR")
+		gw.touch.set_label("poner", "ACEITE EN LA\nESCALERA")
+		pa.salud = 38.0
+		pl.stamina = pl.stamina_max * 0.5
+		pa._barra.queue_redraw()
+		get_tree().paused = true
+		await foto("botones1")
+		get_tree().paused = false
+		for b in ["extra", "poner", "campanilla", "foto", "curar", "cambiar", "usar"]:
+			gw.touch.set_visible_button(b, false)
+		for b in ["lanzar", "examinar", "empujar", "proteger", "quemar"]:
+			gw.touch.set_visible_button(b, true)
+		gw.touch.set_label("agachar", "METERSE DEBAJO")
+		get_tree().paused = true
+		await foto("botones2")
+		get_tree().paused = false
 	if _quiere("otras") and not _quiere("rotulo"):
 		pa.ajustes._logros()
 		await _para()

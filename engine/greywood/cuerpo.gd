@@ -100,6 +100,7 @@ func tick(delta: float, escondido: bool) -> void:
 	var pl: AetherPlayerFP = juego.player
 	var cam := pl.camera
 	mano.tick(delta)
+	punto.visible = juego.get("partida") == null or juego.partida.menu == null
 	var v := Vector2(pl.velocity.x, pl.velocity.z).length()
 	var corre := pl.running and v > 3.0
 	var mov := clampf(v / 3.0, 0.0, 1.0)
