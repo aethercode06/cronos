@@ -7,6 +7,8 @@ func _para(t := 0.5) -> void:
 	await get_tree().create_timer(t, true).timeout
 
 func _parte1() -> void:
+	if OS.get_environment("ME_2D") != "":          # solo lo escrito, sin la casa detrás: cabe en la memoria de aquí
+		get_viewport().disable_3d = true
 	await _prepara()
 	pa.explorar = false
 	pa.dif = 1
@@ -16,6 +18,20 @@ func _parte1() -> void:
 	carga(F.LLAVE, {})
 	Aether.save.set_value("gw_aviso", true)
 	await _para(0.2)
+	pa.viva_en_prueba = OS.get_environment("ME_VIVA") != ""
+	if _quiere("viva"):            # la mesa de la portada: ME_POSE=,damian,ella0,ella3…
+		for q in OS.get_environment("ME_POSE").split(","):
+			Aether.save.set_value(GwPartida.CLAVE, {} if q != "medio" else {"relato": {"fase": F.POZO}, "dif": 1})
+			pa.viva_en_prueba = true
+			if pa.viva:
+				pa.viva.deja()
+				pa.viva = null
+				await _para(0.2)
+			pa._titulo_visto = true
+			pa.portada()
+			pa.viva.foto = q
+			await _para(1.6)
+			await foto("viva_" + q)
 	if _quiere("portada"):
 		pa._negro.color.a = 0.0
 		Aether.save.set_value(GwPartida.CLAVE, {"relato": {"fase": F.CORTAR}, "dif": 1})
@@ -34,12 +50,10 @@ func _parte1() -> void:
 		await _para()
 		await foto("dificultad")
 	if _quiere("ajustes"):
-		pa.ajustes.abrir(pa.portada)
-		await _para()
-		await foto("ajustes")
-		pa.ajustes._controles()
-		await _para()
-		await foto("controles")
+		for q in GwAjustes.SECCIONES:
+			pa.ajustes.abrir(pa.portada, q[0])
+			await _para(0.7)
+			await foto("aj_" + String(q[0]).to_lower().replace("é", "e"))
 	pa._cerrar_menu()
 	pa.jugando = true
 	pl.frozen = false

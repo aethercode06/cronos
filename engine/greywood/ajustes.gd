@@ -89,101 +89,232 @@ func _calidad() -> void:
 	get_viewport().mesh_lod_threshold = [1.5, 4.0, 2.0, 1.0][q]
 
 # ================================================================================================== el menú
-func abrir(volver: Callable) -> void:
-	_volver = volver
-	partida._menu_nuevo("AJUSTES", "", "", 0.78)
-	partida._boton("CONTROLES", _controles)
-	partida._boton("IMAGEN", _imagen)
-	partida._boton("SONIDO Y TEXTO", _sonido)
-	partida._boton("LOGROS", _logros, "%d de %d" % [juego.partida.logros.cuantos(), GwLogros.LISTA.size()])
-	partida._boton("CRÉDITOS", _creditos)
-	partida._boton("ATRÁS", func(): _volver.call())
+## Una sola pantalla: a la izquierda las secciones; a la derecha, lo que hay en cada una, con todo a la vista (los números se
+## arrastran, lo demás se elige tocándolo). No hay que ir pasando valores a ciegas ni entrar y salir de páginas.
+const SECCIONES := [["CONTROLES", "Controles"], ["IMAGEN", "Imagen"], ["SONIDO", "Sonido y texto"], ["LOGROS", "Logros"], ["CRÉDITOS", "Créditos"]]
+var seccion := ""
+var _lado: Control              # lo de la derecha
+var _bot := {}
+var _raya: TextureRect
+var _fondo_im: Control
 
-func _pagina(t: String, filas: Array) -> void:
-	partida._menu_nuevo(t, "", "", 0.6 if t == "IMAGEN" else 0.78)
-	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 14)
-	g.add_theme_constant_override("v_separation", 10)
-	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	partida._col.add_child(g)
-	for f in filas:
-		var b: Button = partida._boton(String(f[0]), func():
-			(f[1] as Callable).call()
+func abrir(volver: Callable, cual := "CONTROLES") -> void:
+	_volver = volver
+	partida._menu_nuevo("AJUSTES", "", "", 0.70)
+	var m: Control = partida.menu
+	var la := m.get_child(1) as Control
+	la.anchor_right = 2.3
+	_bot = {}
+	for q in SECCIONES:
+		var b: Button = partida._boton(String(q[1]).to_upper(), func(): _pon(q[0]))
+		b.custom_minimum_size = Vector2(270, 56)
+		_bot[q[0]] = b
+	partida._boton("ATRÁS", _atras)
+	_raya = GwArte.pinta("trazo_1", Color(0.70, 0.10, 0.07), m)
+	_raya.size = Vector2(20, 30)
+	_raya.modulate.a = 0.0
+	_lado = Control.new()
+	_lado.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lado.offset_left = 452
+	_lado.offset_right = -64
+	_lado.offset_top = 40
+	_lado.offset_bottom = -30
+	_lado.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(_lado)
+	_fondo_im = m
+	seccion = ""
+	_pon(cual)
+
+func _atras() -> void:
+	seccion = ""
+	_volver.call()
+
+func _hay() -> bool:
+	return partida.menu != null and _lado != null and is_instance_valid(_lado) and _lado.is_inside_tree() and not _lado.is_queued_for_deletion() and _fondo_im == partida.menu
+
+func _pon(s: String) -> void:
+	if s == seccion:
+		return
+	seccion = s
+	for c in _lado.get_children():
+		c.queue_free()
+	# en Imagen se deja ver la mesa de detrás: es lo que cambia al mover el brillo
+	partida.menu.get_child(0).color.a = 0.12 if s == "IMAGEN" else 0.50
+	partida.menu.get_child(1).modulate.a = 0.80 if s == "IMAGEN" else 0.93
+	_raya_a(s)
+	match s:
+		"CONTROLES":
+			_filas([
+				["Velocidad de la cámara", _desliza("sens", 0.4, 2.0, 0.05)],
+				["Arriba y abajo", _elige("invertir", [[false, "normal"], [true, "al revés"]])],
+				["Botones", _elige("botones", [[0.85, "pequeños"], [1.0, "normales"], [1.2, "grandes"]])],
+				["Mando", _elige("zurdo", [[false, "diestro"], [true, "zurdo"]])],
+				["Vibración", _elige_f([["fuerte", v["vibra"] and float(v["vib_k"]) > 0.8, func(): v["vibra"] = true; v["vib_k"] = 1.0],
+					["suave", v["vibra"] and float(v["vib_k"]) <= 0.8, func(): v["vibra"] = true; v["vib_k"] = 0.55],
+					["no", not v["vibra"], func(): v["vibra"] = false]])],
+				["Pasos en el borde", _elige("pasos", [[true, "sí"], [false, "no"]]), "Por dónde viene Damian"],
+				["Marca del camino", _elige("guia", [[0, "siempre"], [1, "si me pierdo"], [2, "nunca"]])],
+				["Para soltarse", _elige("mantener", [[false, "tocar deprisa"], [true, "mantener"]])],
+			])
+		"IMAGEN":
+			_filas([
+				["Brillo", _desliza("brillo", 0.7, 1.6, 0.05), "Lo justo para adivinar las sillas del fondo"],
+				["Calidad", _elige("calidad", [[0, "automática"], [1, "baja"], [2, "media"], [3, "alta"]])],
+				["Destellos fuertes", _elige("destellos", [[true, "sí"], [false, "no"]]), "Relámpagos y luces que parpadean"],
+				["Fotogramas a la vista", _elige("fps", [[true, "sí"], [false, "no"]])],
+			])
+		"SONIDO":
+			_filas([
+				["Volumen", _desliza("vol", 0.0, 1.0, 0.05)],
+				["Música", _desliza("musica", 0.0, 1.0, 0.05)],
+				["Escribir los sonidos", _elige("subt", [[true, "sí"], [false, "no"]]), "Lo que se oye, escrito, y de qué lado viene"],
+				["Letra", _elige("letra", [[1.0, "normal"], [1.2, "grande"], [1.4, "muy grande"]])],
+			])
+		"LOGROS":
+			_pon_logros()
+		_:
+			_pon_creditos()
+
+## La pincelada roja salta a la sección elegida.
+func _raya_a(s: String) -> void:
+	for k in _bot:
+		(_bot[k] as Button).add_theme_color_override("font_color", Color(1.0, 0.95, 0.85) if k == s else GwArte.APAGADO)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not _hay() or seccion != s:
+		return
+	var b: Button = _bot[s]
+	var an := GwArte.letra().get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x + 34.0
+	var p := Vector2(partida._col.position.x - 10.0, partida._col.position.y + b.position.y + b.size.y - 22.0)
+	if _raya.modulate.a < 0.5:
+		_raya.position = p
+		_raya.size = Vector2(0.0, 24)
+		_raya.modulate.a = 1.0
+	var w := GwArte._tw(_raya).set_parallel()
+	w.tween_property(_raya, "position", p, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	w.tween_property(_raya, "size", Vector2(an, 24), 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+## [nombre, mando, qué es]
+func _filas(l: Array) -> void:
+	var c := VBoxContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.alignment = BoxContainer.ALIGNMENT_CENTER
+	c.add_theme_constant_override("separation", 3 if l.size() > 6 else 20)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lado.add_child(c)
+	for f in l:
+		var h := HBoxContainer.new()
+		h.custom_minimum_size.y = 62
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_theme_constant_override("separation", 16)
+		c.add_child(h)
+		var n := VBoxContainer.new()
+		n.custom_minimum_size.x = 300
+		n.alignment = BoxContainer.ALIGNMENT_CENTER
+		n.add_theme_constant_override("separation", -6)
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(n)
+		var t := partida._etiqueta(29, GwArte.HUESO)
+		t.text = f[0]
+		n.add_child(t)
+		if f.size() > 2:
+			var d := partida._etiqueta(23, GwArte.APAGADO)
+			d.add_theme_font_override("font", GwArte.mano())
+			d.text = f[2]
+			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			n.add_child(d)
+		var m: Control = f[1]
+		m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(m)
+	if not partida.prueba or partida.viva_en_prueba:
+		GwArte.entra(c.get_children(), 0.03)
+
+func _desliza(k: String, de: float, a: float, paso: float) -> Control:
+	var d := GwDeslizador.crea(de, a, paso, float(v[k]), func(x: float): return str(int(round(x * 100.0))))
+	d.custom_minimum_size = Vector2(300, 60)
+	d.set_meta("clave", k)
+	d.cambia.connect(func(x: float):
+		v[k] = x
+		aplicar()
+		partida._vibra(18, 0.5))
+	return d
+
+func _igual(x: Variant, y: Variant) -> bool:
+	return bool(x) == bool(y) if x is bool or y is bool else is_equal_approx(float(x), float(y))
+
+func _elige(k: String, l: Array) -> Control:
+	var e := _elige_f(l.map(func(q): return [q[1], _igual(v[k], q[0]), func(): v[k] = q[0]]))
+	e.set_meta("clave", k)
+	return e
+
+## Las opciones, todas a la vista; la elegida, subrayada en rojo. [palabra, elegida, qué hace]
+func _elige_f(l: Array) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rayas: Array = []
+	for i in l.size():
+		var b := Button.new()
+		b.text = l[i][0]
+		for e in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+			var s := StyleBoxEmpty.new()
+			s.content_margin_left = 13
+			s.content_margin_right = 13
+			b.add_theme_stylebox_override(e, s)
+		b.custom_minimum_size = Vector2(74, 60)
+		b.add_theme_font_size_override("font_size", 28)
+		b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+		b.add_theme_constant_override("outline_size", 5)
+		var r := GwArte.pinta("trazo_%d" % (i % 4), Color(0.72, 0.10, 0.07), b)
+		r.show_behind_parent = true
+		r.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		r.offset_top = -25
+		r.offset_bottom = -3
+		rayas.append([b, r])
+		var marca := func(cual: int, ya: bool):
+			for j in rayas.size():
+				var si := j == cual
+				for e in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+					(rayas[j][0] as Button).add_theme_color_override(e, Color(1.0, 0.95, 0.85) if si else Color(0.60, 0.56, 0.48))
+				var q: TextureRect = rayas[j][1]
+				if ya:
+					q.anchor_right = 1.0 if si else 0.0
+					q.visible = si
+				elif si:
+					q.visible = true
+					q.anchor_right = 0.0
+					GwArte._tw(q).tween_property(q, "anchor_right", 1.0, 0.2).set_trans(Tween.TRANS_SINE)
+				else:
+					q.visible = false
+		b.pressed.connect(func():
+			(l[i][2] as Callable).call()
+			marca.call(i, false)
 			aplicar()
 			partida._vibra(70, 0.9)
-			_pagina_de(t))
-		b.get_parent().remove_child(b)
-		g.add_child(b)
-	partida._boton("ATRÁS", func(): abrir(_volver))
+			ZarekSonido.en(juego, "interruptor", juego.player.camera.global_position, -18.0, 4.0, 1.1))
+		h.add_child(b)
+		if i == l.size() - 1:
+			var ele := 0
+			for j in l.size():
+				if l[j][1]:
+					ele = j
+			marca.call(ele, true)
+	return h
 
-func _pagina_de(t: String) -> void:
-	match t:
-		"CONTROLES": _controles()
-		"IMAGEN": _imagen()
-		_: _sonido()
-
-func _rueda(k: String, l: Array) -> void:
-	var i := 0
-	for x in l.size():
-		if is_equal_approx(float(l[x]), float(v[k])):
-			i = x + 1
-	v[k] = l[i % l.size()]
-
-func _no(k: String) -> void:
-	v[k] = not bool(v[k])
-
-func _vibra_cambia() -> void:      # fuerte → suave → no
-	if not v["vibra"]:
-		v["vibra"] = true
-		v["vib_k"] = 1.0
-	elif float(v["vib_k"]) > 0.8:
-		v["vib_k"] = 0.55
-	else:
-		v["vibra"] = false
-
-func _si(k: String) -> String:
-	return "SÍ" if v[k] else "NO"
-
-func _controles() -> void:
-	_pagina("CONTROLES", [
-		["CÁMARA: %d %%" % int(round(float(v["sens"]) * 100.0)), _rueda.bind("sens", [0.6, 0.8, 1.0, 1.2, 1.4, 1.7, 2.0])],
-		["ARRIBA Y ABAJO AL REVÉS: %s" % _si("invertir"), _no.bind("invertir")],
-		["BOTONES: %s" % {0.85: "PEQUEÑOS", 1.0: "NORMALES", 1.2: "GRANDES"}.get(float(v["botones"]), "NORMALES"), _rueda.bind("botones", [0.85, 1.0, 1.2])],
-		["PARA ZURDOS: %s" % _si("zurdo"), _no.bind("zurdo")],
-		["VIBRACIÓN: %s" % ("NO" if not v["vibra"] else ("FUERTE" if float(v["vib_k"]) > 0.8 else "SUAVE")), _vibra_cambia],
-		["PASOS EN EL BORDE: %s" % _si("pasos"), _no.bind("pasos")],
-		["MARCA DEL CAMINO: %s" % ["SIEMPRE", "SI ME PIERDO", "NUNCA"][int(v["guia"])], func(): v["guia"] = (int(v["guia"]) + 1) % 3],
-		["SOLTARSE: %s" % ("MANTENER PULSADO" if v["mantener"] else "TOCAR DEPRISA"), _no.bind("mantener")],
-	])
-
-func _imagen() -> void:
-	_pagina("IMAGEN", [
-		["BRILLO: %d %%" % int(round(float(v["brillo"]) * 100.0)), _rueda.bind("brillo", [0.85, 1.0, 1.15, 1.3, 1.5])],
-		["CALIDAD: %s" % CALIDAD[int(v["calidad"])], func(): v["calidad"] = (int(v["calidad"]) + 1) % 4],
-		["DESTELLOS FUERTES: %s" % _si("destellos"), _no.bind("destellos")],
-		["FOTOGRAMAS A LA VISTA: %s" % _si("fps"), _no.bind("fps")],
-	])
-
-func _sonido() -> void:
-	_pagina("SONIDO Y TEXTO", [
-		["VOLUMEN: %d %%" % int(round(float(v["vol"]) * 100.0)), _rueda.bind("vol", [0.25, 0.5, 0.75, 1.0])],
-		["MÚSICA: %s" % ("NO" if float(v["musica"]) == 0.0 else "%d %%" % int(round(float(v["musica"]) * 100.0))), _rueda.bind("musica", [0.0, 0.35, 0.7, 1.0])],
-		["ESCRIBIR LOS SONIDOS: %s" % _si("subt"), _no.bind("subt")],
-		["LETRA: %s" % {1.0: "NORMAL", 1.2: "GRANDE", 1.4: "MUY GRANDE"}.get(float(v["letra"]), "NORMAL"), _rueda.bind("letra", [1.0, 1.2, 1.4])],
-	])
-
-func _lista_menu(t: String) -> VBoxContainer:
-	partida._menu_nuevo(t, "", "", 0.85)
+func _lista_menu(t: String, sub := "") -> VBoxContainer:
 	var s := ScrollContainer.new()
-	s.custom_minimum_size = Vector2(820, minf(430.0, get_viewport().get_visible_rect().size.y - 230.0))
+	s.set_anchors_preset(Control.PRESET_FULL_RECT)
+	s.offset_top = 18
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	partida._col.add_child(s)
+	s.set_meta("lista", t)
+	_lado.add_child(s)
 	var c := VBoxContainer.new()
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.add_theme_constant_override("separation", 6)
+	c.add_theme_constant_override("separation", 5)
 	s.add_child(c)
-	partida._boton("ATRÁS", func(): abrir(_volver))
+	if sub != "":
+		_linea(c, sub, 31, Color(0.78, 0.18, 0.13), true)
 	return c
 
 func _linea(c: Control, t: String, tam: int, col: Color, a_mano := false) -> void:
@@ -196,15 +327,38 @@ func _linea(c: Control, t: String, tam: int, col: Color, a_mano := false) -> voi
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	c.add_child(l)
 
-func _logros() -> void:
-	var c := _lista_menu("LOGROS")
+func _logros() -> void: abrir(_volver, "LOGROS")
+func _creditos() -> void: abrir(_volver, "CRÉDITOS")
+func _controles() -> void: abrir(_volver, "CONTROLES")
+
+func _pon_logros() -> void:
+	var c := _lista_menu("LOGROS", "%d de %d" % [juego.partida.logros.cuantos(), GwLogros.LISTA.size()])
 	for id in GwLogros.LISTA:
 		var q: Array = GwLogros.LISTA[id]
 		var si: bool = partida.logros.tiene(id)
-		_linea(c, ("✓ " if si else "· ") + (String(q[0]) if si or not q[2] else "???"), 31, GwPartida.TINTA if si else Color(0.55, 0.53, 0.48))
-		_linea(c, String(q[1]) if si or not q[2] else "Todavía no.", 26, Color(0.7, 0.66, 0.57) if si else Color(0.52, 0.5, 0.45), true)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 18)
+		h.mouse_filter = Control.MOUSE_FILTER_PASS
+		c.add_child(h)
+		var m := GwArte.pinta("aro_%d" % (hash(id) % 4), Color(0.72, 0.12, 0.08) if si else Color(0.42, 0.39, 0.34, 0.6), h)
+		m.custom_minimum_size = Vector2(44, 44)
+		m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if si:
+			var dd := GwArte.pinta("aguada", Color(0.72, 0.12, 0.08), m)
+			dd.set_anchors_preset(Control.PRESET_FULL_RECT)
+			dd.offset_left = 9
+			dd.offset_top = 9
+			dd.offset_right = -9
+			dd.offset_bottom = -9
+		var t := VBoxContainer.new()
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.add_theme_constant_override("separation", -4)
+		t.mouse_filter = Control.MOUSE_FILTER_PASS
+		h.add_child(t)
+		_linea(t, String(q[0]) if si or not q[2] else "???", 30, GwPartida.TINTA if si else Color(0.55, 0.53, 0.48))
+		_linea(t, String(q[1]) if si or not q[2] else "Todavía no.", 25, Color(0.7, 0.66, 0.57) if si else Color(0.52, 0.5, 0.45), true)
 
-func _creditos() -> void:
+func _pon_creditos() -> void:
 	var c := _lista_menu("CRÉDITOS")
 	var f := FileAccess.open("res://greywood/creditos.json", FileAccess.READ)
 	if f == null:

@@ -29,6 +29,9 @@ var zurdo := false
 ## Aspecto propio del juego (si no, círculos lisos): func(radio, número, tocado) -> Texture2D, y la letra de los botones.
 var pinta := Callable()
 var letra: Font
+## Dibujo de cada botón (si no, solo la palabra): func(acción, texto) -> Texture2D. Con dibujo, la palabra va debajo, sobre el aro.
+var icono := Callable()
+var _iconos := {}
 ## Lo que se toca por encima de los mandos (burbujas, tarjetas): func(p: Vector2) -> bool. Ahí no sale el mando ni gira la vista.
 var tapa := Callable()
 ## Al tocar un botón: func(acción: String). El juego hace vibrar el teléfono.
@@ -61,6 +64,7 @@ func build_buttons() -> void:
 		b.queue_free()
 	_btns.clear()
 	_labels.clear()
+	_iconos.clear()
 	var vs := get_viewport().get_visible_rect().size
 	for b in buttons:
 		var btn := TouchScreenButton.new()
@@ -92,6 +96,24 @@ func build_buttons() -> void:
 			l.add_theme_constant_override("line_spacing", -6)
 			_encaja(l)
 		l.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8, 0.95 if letra else 0.75))
+		var di: Texture2D = icono.call(b[0], b[1]) if icono.is_valid() else null
+		if di:
+			var ic := TextureRect.new()
+			ic.texture = di
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ic.modulate = Color(0.95, 0.9, 0.8, 0.92)
+			ic.size = Vector2(r, r) * 1.16
+			ic.position = Vector2(r, r * 0.9) - ic.size * 0.5
+			btn.add_child(ic)
+			_iconos[b[0]] = ic
+			l.size = Vector2(r * 2.9, r * 0.7)
+			l.position = Vector2(r - l.size.x * 0.5, r * 1.5)
+			l.autowrap_mode = TextServer.AUTOWRAP_OFF
+			l.add_theme_constant_override("outline_size", 9)
+			l.add_theme_color_override("font_outline_color", Color(0.01, 0.01, 0.012, 0.92))
+			l.set_meta("bajo", r)
+			_encaja(l)
 		btn.add_child(l)
 		_labels[b[0]] = l
 		add_child(btn)
@@ -128,11 +150,23 @@ func set_label(action: String, text: String) -> void:
 	if _labels.has(action):
 		if _labels[action].text != text:
 			_labels[action].text = text
+			if _iconos.has(action):
+				_iconos[action].texture = icono.call(action, text)
 			if letra:
 				_encaja(_labels[action])
 
 ## La palabra más larga cabe dentro del aro.
 func _encaja(l: Label) -> void:
+	if l.has_meta("bajo"):
+		var r: float = l.get_meta("bajo")
+		var f := clampi(int(r * 0.36), 18, 25)
+		var t2 := ""
+		for q in l.text.split("\n"):
+			t2 = q if q.length() > t2.length() else t2
+		while f > 14 and letra.get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x > r * 2.9:
+			f -= 1
+		l.add_theme_font_size_override("font_size", f)
+		return
 	var t := int(l.size.x * 0.19)
 	for w in l.text.split(" "):
 		while t > 15 and letra.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > l.size.x * 0.86:

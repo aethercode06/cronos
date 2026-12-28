@@ -109,7 +109,8 @@ var _cuerdas: Node3D
 var _aviso_vuelve := false
 var _entro := false
 var _t_toque := 0.0
-var _luz_menu: SpotLight3D
+var viva: GwPortada            # la primera pantalla, con la mesa detrás
+var viva_en_prueba := false
 var _rng := RandomNumberGenerator.new()
 
 # interfaz
@@ -1768,6 +1769,9 @@ func _guia_tick(delta: float) -> void:
 			Aether.save.set_value("gw_guia", true)
 
 func _velo_tick(delta: float) -> void:
+	if viva and _mat_titulo:
+		_mat_titulo.set_shader_parameter("luz", 0.93 + 0.05 * sin(tiempo_menu * 5.1) * sin(tiempo_menu * 1.7) + (0.5 if juego._rayo > 0.37 or juego._rayo > 0.22 and juego._rayo < 0.27 else 0.0) * juego.destellos())
+		tiempo_menu += delta
 	_rojo = maxf(0.0, _rojo - delta * 0.9)
 	var bajo := clampf((55.0 - salud) / 55.0, 0.0, 1.0) if jugando else 0.0
 	var lat := 0.5 + 0.5 * sin(tiempo * 5.2)
@@ -1905,23 +1909,26 @@ func _etiqueta(tam: int, col: Color) -> Label:
 func _dibujar_barra() -> void:
 	if not jugando or explorar:
 		return
-	var x := 26.0
-	var y := -30.0
+	var y := -34.0
 	if salud < 99.0:
-		_barra.draw_rect(Rect2(x, y, 200, 5), Color(0, 0, 0, 0.55))
-		_barra.draw_rect(Rect2(x, y, 2.0 * salud, 5), Color(0.72, 0.16, 0.12, 0.95) if salud < 45.0 else Color(0.78, 0.66, 0.5, 0.9))
-		y -= 14.0
+		_trazo_vida(y, salud / 100.0, Color(0.70, 0.11, 0.08) if salud < 45.0 else Color(0.80, 0.68, 0.5), 21.0, salud < 45.0)
+		y -= 22.0
 	var pl: AetherPlayerFP = juego.player
 	if pl.stamina < pl.stamina_max * 0.97:
-		_barra.draw_rect(Rect2(x, y, 200, 3), Color(0, 0, 0, 0.5))
-		_barra.draw_rect(Rect2(x, y, 200.0 * pl.stamina / pl.stamina_max, 3), Color(0.6, 0.72, 0.76, 0.8))
-		y -= 12.0
+		_trazo_vida(y, pl.stamina / pl.stamina_max, Color(0.60, 0.70, 0.74), 13.0)
+		y -= 20.0
 	if preso:
-		_barra.draw_rect(Rect2(x, y, 200, 5), Color(0, 0, 0, 0.55))
-		_barra.draw_rect(Rect2(x, y, 200.0 * clampf(cuerda, 0.0, 1.0), 5), Color(0.86, 0.78, 0.55, 0.9))
+		_trazo_vida(y, clampf(cuerda, 0.0, 1.0), Color(0.86, 0.78, 0.55), 21.0)
 	elif not juego.historia.escondido.is_empty() and aire < 0.99:
-		_barra.draw_rect(Rect2(x, y, 200, 5), Color(0, 0, 0, 0.55))
-		_barra.draw_rect(Rect2(x, y, 200.0 * aire, 5), Color(0.62, 0.78, 0.86, 0.9))
+		_trazo_vida(y, aire, Color(0.62, 0.78, 0.86), 21.0)
+
+## Lo que queda de algo: una pincelada que se va borrando por la derecha.
+func _trazo_vida(y: float, k: float, col: Color, alto: float, late := false) -> void:
+	var t := GwArte.tex("barra")
+	var tam := Vector2(230, alto * (1.0 + (0.10 * sin(tiempo * 7.0) if late else 0.0)))
+	var r := Rect2(Vector2(22, y - tam.y * 0.5), tam)
+	_barra.draw_texture_rect(t, r.grow_individual(3, 3, 3, 3), false, Color(0, 0, 0, 0.62))
+	_barra.draw_texture_rect_region(t, Rect2(r.position, Vector2(tam.x * k, tam.y)), Rect2(0, 0, t.get_width() * k, t.get_height()), Color(col, 0.95))
 
 # ---- menús: un fondo oscuro, un título, un texto y una columna de botones
 var _col: VBoxContainer
@@ -1953,14 +1960,27 @@ func _menu_nuevo(titulo: String, txt := "", pie := "", fondo := 0.8) -> void:
 		var ti := GwArte.pinta("titulo", Color(0.90, 0.85, 0.74), _col)
 		ti.custom_minimum_size = Vector2(604, 227)
 		ti.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_mat_titulo = GwArte.revela(ti, 3.2 if not _titulo_visto and not prueba else 0.0)
 		if txt != "":
 			var lc := _etiqueta(46, Color(0.72, 0.13, 0.09))
 			lc.add_theme_font_override("font", GwArte.mano())
 			lc.text = txt.to_lower().capitalize().replace("Cena", "cena")
-			lc.rotation = -0.045
-			lc.position = Vector2(388, 176)
-			ti.add_child(lc)
+			# escrito a mano, de izquierda a derecha, cuando el título ya está
+			var hu := Control.new()
+			hu.clip_contents = true
+			hu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			hu.rotation = -0.045
+			hu.position = Vector2(380, 172)
+			hu.size = Vector2(230, 70)
+			ti.add_child(hu)
+			lc.position = Vector2(8, 4)
+			hu.add_child(lc)
 			lc.modulate = Color(1.0 / 0.90, 1.0 / 0.85, 1.0 / 0.74)
+			if not _titulo_visto and not prueba:
+				hu.size.x = 0.0
+				var we := GwArte._tw(hu)
+				we.tween_interval(2.3)
+				we.tween_property(hu, "size:x", 230.0, 1.1)
 	else:
 		var t := _etiqueta(58, GwArte.HUESO)
 		t.text = titulo.substr(0, 1) + titulo.substr(1).to_lower() if titulo.length() < 22 else titulo
@@ -2008,6 +2028,24 @@ func _menu_nuevo(titulo: String, txt := "", pie := "", fondo := 0.8) -> void:
 	_btn_pausa.visible = false
 	diario.boton(false)
 	bloqueos.dejar_de_mirar()
+	if not _sin_entrada:
+		_entra_menu.call_deferred(menu, titulo == "GREYWOOD")
+
+## Lo escrito entra renglón a renglón. La primera vez, después del título.
+var _titulo_visto := false
+var tiempo_menu := 0.0
+var _mat_titulo: ShaderMaterial
+var _sin_entrada := false
+func _entra_menu(de: Control, portada_ := false) -> void:
+	if de != menu or not is_instance_valid(_col) or prueba and not viva_en_prueba:
+		return
+	var l: Array = _col.get_children().filter(func(c): return c is Control and (c is Button or c is Label or c is TextureRect))
+	if portada_:
+		l = l.slice(1)
+		GwArte.entra(l, 0.09, 0.05 if _titulo_visto else 2.7)
+		_titulo_visto = true
+	else:
+		GwArte.entra(l, 0.045)
 
 func _texto_menu(txt: String, tam: int, col: Color, a_mano := false) -> void:
 	var l := _etiqueta(tam, col)
@@ -2064,23 +2102,15 @@ func _notification(q: int) -> void:
 
 func portada() -> void:
 	jugando = false
-	var pl: AetherPlayerFP = juego.player
-	pl.frozen = true
-	pl.global_position = Vector3(-2.2, 0.4, 28.5)
-	pl.set_look(0.17, 0.12)      # la casa, a la derecha del título
+	juego.player.frozen = true
 	juego.flash.visible = false
-	if _luz_menu == null:
-		# un claro de luna para que la casa se vea detrás del menú
-		_luz_menu = SpotLight3D.new()
-		_luz_menu.light_color = Color(0.62, 0.74, 1.0)
-		_luz_menu.light_energy = 9.0
-		_luz_menu.spot_range = 60.0
-		_luz_menu.spot_angle = 48.0
-		_luz_menu.spot_attenuation = 0.5
-		_luz_menu.shadow_enabled = false
-		juego.add_child(_luz_menu)
-		_luz_menu.global_position = Vector3(-12.0, 9.0, 34.0)
-		_luz_menu.look_at(Vector3(0.0, 5.0, 6.0))
+	if viva == null and (not prueba or viva_en_prueba):
+		viva = GwPortada.new()
+		viva.name = "Portada"
+		juego.add_child(viva)
+		viva.construir(juego, self)
+		_negro.color.a = 1.0
+		_titulo_visto = false
 	if juego.evan and juego.evan.mano:
 		juego.evan.mano.raiz.visible = false
 	var hay := not (Aether.save.get_value(CLAVE, {}) as Dictionary).is_empty()
@@ -2132,13 +2162,24 @@ func _arrancar() -> void:
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = false
 	juego.flash.visible = true
-	if _luz_menu:
-		_luz_menu.queue_free()
-		_luz_menu = null
+	if viva:
+		viva.deja()
+		viva = null
 	jugando = true
 	create_tween().tween_property(_negro, "color:a", 0.0, 1.6)
 
+## De la mesa a la partida: lo escrito se va y las velas se apagan de un soplo. En las pruebas, sin esperar.
+func _se_apaga() -> void:
+	if menu:
+		menu.mouse_filter = Control.MOUSE_FILTER_STOP
+		for b in menu.find_children("*", "Button", true, false):
+			(b as Button).disabled = true
+		create_tween().tween_property(menu, "modulate:a", 0.0, 0.5)
+	await viva.sale(_negro)
+
 func _empezar(_cual := "relato") -> void:
+	if viva and not prueba:
+		await _se_apaga()
 	_negro.color.a = 1.0
 	_punto = {}
 	Aether.save.set_value(CLAVE, {})
@@ -2149,6 +2190,8 @@ func _empezar(_cual := "relato") -> void:
 		_gv = {}
 
 func _continuar() -> void:
+	if viva and not prueba:
+		await _se_apaga()
 	var s: Dictionary = Aether.save.get_value(CLAVE, {})
 	dif = int(s.get("dif", 1))
 	_negro.color.a = 1.0
@@ -2157,6 +2200,8 @@ func _continuar() -> void:
 	_t_obj = 10.0
 
 func _explorar() -> void:
+	if viva and not prueba:
+		await _se_apaga()
 	explorar = true
 	for p in juego.puertas.puertas:
 		p["libre"] = true
@@ -2175,10 +2220,60 @@ func pausa() -> void:
 	var lleva := "Llevas: " + ", ".join(PackedStringArray(h.llevo.map(func(x): return String(x)))) if not h.llevo.is_empty() else ""
 	if vendas > 0:
 		lleva += ("\n" if lleva != "" else "") + "Vendas: %d" % vendas
-	_menu_nuevo("PAUSA", objetivo(), lleva, 0.72)
+	_menu_nuevo("PAUSA", "", "", 0.62)
+	_hoja_pausa(lleva)
 	_boton("SEGUIR", _seguir)
+	if not explorar:
+		_boton("DIARIO", func(): _seguir(); diario.abrir())
 	_boton("AJUSTES", func(): ajustes.abrir(_repausa))
 	_boton("SALIR AL MENÚ", func(): get_tree().paused = false; get_tree().reload_current_scene(), "" if explorar else "Se vuelve al último «Guardado»")
+
+## La hoja de la pausa: por dónde vas, qué toca y qué llevas encima.
+func _hoja_pausa(lleva: String) -> void:
+	var vp := get_viewport().get_visible_rect().size
+	var h := GwArte.pinta("hoja", Color(0.84, 0.82, 0.78), menu)
+	h.size = Vector2(minf(700.0, vp.x * 0.52), 440)
+	h.pivot_offset = h.size * 0.5
+	h.position = Vector2(vp.x - h.size.x - 70.0, (vp.y - h.size.y) * 0.5 + 6.0)
+	h.rotation = 0.022
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 62
+	v.offset_right = -54
+	v.offset_top = 44
+	v.offset_bottom = -34
+	v.add_theme_constant_override("separation", 7)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	var sitio: String = juego.lbl_sala.text.get_slice(" · ", 0)
+	var r: Array = []
+	if explorar:
+		r = [["Explorando la casa", 38, GwArte.TINTA], [sitio, 28, GwArte.TINTA_ROJA]]
+	else:
+		var q: Array = relato.info() if relato and relato.activa else []
+		r = [["%s  ·  %s" % [GwRelato.donde(relato.fase), sitio], 27, GwArte.TINTA_ROJA], [objetivo(), 39, GwArte.TINTA]]
+		if q.size() > 1 and String(q[1]) != "":
+			r.append([String(q[1]), 27, Color(0.25, 0.18, 0.13)])
+	if lleva != "":
+		r.append(["", 8, GwArte.TINTA])
+		r.append([lleva, 27, GwArte.TINTA])
+	for x in r:
+		var l := _etiqueta(int(x[1]), x[2])
+		l.add_theme_constant_override("outline_size", 0)
+		l.add_theme_font_override("font", GwArte.mano())
+		l.text = String(x[0])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+	if prueba and not viva_en_prueba:
+		return
+	var p := h.position
+	h.position = p + Vector2(130, 40)
+	h.rotation = 0.10
+	h.modulate.a = 0.0
+	var w := GwArte._tw(h).set_parallel()
+	w.tween_property(h, "position", p, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	w.tween_property(h, "rotation", 0.022, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	w.tween_property(h, "modulate:a", 1.0, 0.25)
 
 func _repausa() -> void:
 	_cerrar_menu()

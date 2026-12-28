@@ -403,7 +403,6 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- pantalla de carga
 var _carga: CanvasLayer
-var _carga_barra: Control
 var _carga_txt: Label
 var _carga_archivo: Label
 var _precarga: Array = []    # lo cargado en hilos se guarda aquí hasta que la escena lo usa
@@ -411,48 +410,124 @@ const FRASES := ["Hay un hombre en la casa. No hagas ruido.", "Correr se oye. Ag
 	"Las cintas rojas las ató Nora. El otro nudo, no.", "Los retratos miran. Se pueden volver contra la pared.", "Cuando la casa se calla, busca una luz.",
 	"Ella no entra donde hay una lámpara encendida.", "Tres toques. Silencio. Tres toques.", "Un trueno lo tapa todo.", "Lo que se deja preparado, sigue preparado."]
 
+## Una vela en su palmatoria: se gasta según se va cargando. La casa sale de lo negro cuando se acaba.
+var _carga_vela: NinePatchRect
+var _carga_llama: Control
+var _carga_halo: TextureRect
+var _carga_frase: Label
+var _carga_f := 0.0
+var _carga_i := 0
+var _carga_t := 0
+const VELA_ALTO := 250.0
 func _pantalla_carga() -> void:
 	_carga = CanvasLayer.new()
 	_carga.layer = 120
 	add_child(_carga)
 	var fondo := ColorRect.new()
-	fondo.color = Color(0.02, 0.025, 0.03)
+	fondo.color = Color(0.012, 0.011, 0.012)
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_carga.add_child(fondo)
-	var t := GwArte.pinta("titulo", Color(0.80, 0.75, 0.64), fondo)
-	_centrado(t, -330, -262, 660, 248)
-	var f := Label.new()
-	f.text = FRASES[randi() % FRASES.size()]
-	f.add_theme_font_override("font", GwArte.mano())
-	f.add_theme_font_size_override("font_size", 34)
-	f.add_theme_color_override("font_color", Color(0.66, 0.62, 0.54))
-	f.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_centrado(f, -560, 2, 1120, 48)
-	fondo.add_child(f)
-	# la barra: un trazo de pincel que se va pintando
-	var marco := Control.new()
-	_centrado(marco, -260, 66, 520, 34)
-	fondo.add_child(marco)
-	var pa := GwArte.pinta("barra", Color(0.16, 0.15, 0.14), marco)
-	pa.size = Vector2(520, 34)
-	_carga_barra = Control.new()
-	_carga_barra.clip_contents = true
-	_carga_barra.size = Vector2(0, 34)
-	marco.add_child(_carga_barra)
-	var pb := GwArte.pinta("barra", Color(0.56, 0.08, 0.055), _carga_barra)
-	pb.size = Vector2(520, 34)
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1.0, 0.56, 0.24, 0.34))
+	gr.set_color(1, Color(0.5, 0.16, 0.05, 0.0))
+	gr.add_point(0.35, Color(0.8, 0.34, 0.12, 0.12))
+	var gt := GradientTexture2D.new()
+	gt.gradient = gr
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 256
+	gt.height = 256
+	_carga_halo = TextureRect.new()
+	_carga_halo.texture = gt
+	_carga_halo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_carga_halo.pivot_offset = Vector2(430, 430)
+	fondo.add_child(_carga_halo)
+	var t := GwArte.pinta("titulo", Color(0.86, 0.79, 0.66), fondo)
+	_centrado(t, -300, -330, 600, 226)
+	var pm := GwArte.pinta("palmatoria", Color.WHITE, fondo)
+	_centrado(pm, -102, 134, 225, 82)
+	_carga_vela = NinePatchRect.new()
+	_carga_vela.texture = GwArte.tex("vela")
+	_carga_vela.patch_margin_top = 120
+	_carga_vela.patch_margin_bottom = 8
+	_carga_vela.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_carga_vela.scale = Vector2(0.62, 0.62)
+	fondo.add_child(_carga_vela)
+	_carga_llama = Control.new()
+	fondo.add_child(_carga_llama)
+	var ll := ColorRect.new()
+	ll.position = Vector2(-26, -78)
+	ll.size = Vector2(52, 84)
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float s = 0.0;
+void fragment() {
+	vec2 p = vec2((UV.x - 0.5) * 2.0, 1.0 - UV.y);
+	p.x += (sin(p.y * 4.0 + s * 5.3) * 0.10 + sin(p.y * 9.0 - s * 8.1) * 0.05) * p.y;
+	float an = 0.56 * pow(max(p.y, 0.0), 0.42) * pow(max(1.0 - p.y, 0.0), 0.75) * 1.5;
+	float d = abs(p.x) / max(an, 0.001);
+	float a = (1.0 - smoothstep(0.55, 1.0, d)) * smoothstep(0.0, 0.07, p.y);
+	float n = 1.0 - smoothstep(0.0, 0.75, d + abs(p.y - 0.34) * 0.9);
+	vec3 c = mix(vec3(0.95, 0.32, 0.07), vec3(1.0, 0.93, 0.68), n);
+	c = mix(vec3(0.16, 0.22, 0.6), c, smoothstep(0.03, 0.2, p.y));
+	COLOR = vec4(c, a * mix(0.55, 1.0, smoothstep(0.05, 0.25, p.y)));
+}"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	ll.material = m
+	_carga_llama.add_child(ll)
+	_carga_llama.set_meta("mat", m)
+	_carga_i = randi() % FRASES.size()
+	_carga_frase = Label.new()
+	_carga_frase.text = FRASES[_carga_i]
+	_carga_frase.add_theme_font_override("font", GwArte.mano())
+	_carga_frase.add_theme_font_size_override("font_size", 36)
+	_carga_frase.add_theme_color_override("font_color", Color(0.82, 0.76, 0.65))
+	_carga_frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_centrado(_carga_frase, -560, 236, 1120, 48)
+	fondo.add_child(_carga_frase)
 	_carga_txt = Label.new()
 	_carga_txt.add_theme_font_size_override("font_size", 20)
-	_carga_txt.add_theme_color_override("font_color", Color(0.45, 0.45, 0.44))
+	_carga_txt.add_theme_color_override("font_color", Color(0.45, 0.42, 0.38))
 	_carga_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_centrado(_carga_txt, -300, 104, 600, 30)
+	_centrado(_carga_txt, -300, 292, 600, 30)
 	fondo.add_child(_carga_txt)
 	_carga_archivo = Label.new()
 	_carga_archivo.add_theme_font_size_override("font_size", 14)
-	_carga_archivo.add_theme_color_override("font_color", Color(0.32, 0.32, 0.32))
+	_carga_archivo.add_theme_color_override("font_color", Color(0.26, 0.25, 0.24))
 	_carga_archivo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_centrado(_carga_archivo, -300, 138, 600, 22)
+	_centrado(_carga_archivo, -300, 320, 600, 22)
 	fondo.add_child(_carga_archivo)
+	_carga_t = Time.get_ticks_msec()
+	get_tree().process_frame.connect(_carga_pinta)
+	_carga_pinta()
+
+## La vela, tal como va. La llama se mueve con el reloj de verdad: la carga da pocos fotogramas y muy desiguales.
+func _carga_pinta() -> void:
+	if _carga_vela == null or not is_instance_valid(_carga_vela):
+		return
+	var c := get_viewport().get_visible_rect().size * 0.5
+	var s := Time.get_ticks_msec() / 1000.0
+	var al := lerpf(VELA_ALTO, 46.0, clampf(_carga_f, 0.0, 1.0))
+	_carga_vela.size = Vector2(104, maxf(al / 0.62, 74.0))
+	_carga_vela.patch_margin_top = int(minf(120.0, _carga_vela.size.y - 12.0))
+	_carga_vela.position = Vector2(c.x - 32.0, c.y + 150.0 - _carga_vela.size.y * 0.62)
+	var arriba := _carga_vela.position + Vector2(31.0, 15.0)
+	_carga_llama.position = arriba
+	_carga_llama.scale = Vector2(1.0, 0.95 + 0.07 * sin(s * 6.3) + 0.04 * sin(s * 11.0))
+	(_carga_llama.get_meta("mat") as ShaderMaterial).set_shader_parameter("s", fmod(s, 600.0))
+	_carga_halo.size = Vector2(860, 860)
+	_carga_halo.position = arriba + Vector2(-430, -470)
+	_carga_halo.scale = Vector2.ONE * (1.0 + 0.03 * sin(s * 5.1) + 0.02 * sin(s * 8.7))
+	# cada seis segundos, otra frase
+	var q := float(Time.get_ticks_msec() - _carga_t) / 1000.0
+	if q > 6.0:
+		_carga_t = Time.get_ticks_msec()
+		q = 0.0
+		_carga_i = (_carga_i + 1 + randi() % 3) % FRASES.size()
+		_carga_frase.text = FRASES[_carga_i]
+	_carga_frase.modulate.a = minf(clampf(q / 0.6, 0.0, 1.0), clampf((6.0 - q) / 0.5, 0.0, 1.0))
 
 ## Un control colocado respecto al centro de la pantalla.
 func _centrado(c: Control, x: float, y: float, w: float, h: float) -> void:
@@ -469,7 +544,8 @@ func _centrado(c: Control, x: float, y: float, w: float, h: float) -> void:
 func _paso(txt: String, f: float, fotogramas := 2) -> void:
 	if _carga_txt:
 		_carga_txt.text = txt + "…"
-		_carga_barra.size.x = 520.0 * clampf(f, 0.0, 1.0)
+		_carga_f = maxf(_carga_f, f)
+		_carga_pinta()
 	if OS.get_environment("GW_TIEMPOS") != "" and fotogramas > 1:
 		print("GW paso: %s" % txt)
 	for i in fotogramas:
@@ -543,12 +619,19 @@ func _apaga(esc: PackedScene) -> void:
 
 func _fin_carga() -> void:
 	await _paso("Ya", 1.0)
+	if get_tree().process_frame.is_connected(_carga_pinta):
+		get_tree().process_frame.disconnect(_carga_pinta)
 	if _carga and (autotest or OS.get_environment("GW_FOTOS") != ""):
 		_carga.queue_free()
 		_carga = null
 	if _carga:
+		# la vela se acaba: se apaga la llama y, detrás, está la mesa
 		var tw := create_tween()
-		tw.tween_property(_carga.get_child(0), "modulate:a", 0.0, 0.8)
+		_carga_frase.visible = false
+		_carga_txt.visible = false
+		tw.tween_property(_carga_llama, "scale", Vector2(0.3, 0.0), 0.28)
+		tw.parallel().tween_property(_carga_halo, "modulate:a", 0.0, 0.3)
+		tw.tween_property(_carga.get_child(0), "modulate:a", 0.0, 0.7)
 		tw.tween_callback(_carga.queue_free)
 		_carga = null
 
@@ -2018,6 +2101,7 @@ func _jugador() -> void:
 		if partida:
 			partida.boton_tocado(a)
 	touch.letra = GwArte.letra()
+	touch.icono = GwArte.icono
 	touch.buttons = [["linterna", "LUZ", Vector2(-150, -175), 80.0], ["agachar", "AGACHAR", Vector2(-120, -330), 58.0],
 		["usar", "USAR", Vector2(-320, -150), 70.0], ["lanzar", "LANZAR", Vector2(-320, -300), 58.0],
 		["examinar", "EXAMINAR", Vector2(-470, -300), 58.0], ["aliento", "SUJETAR", Vector2(-320, -300), 74.0],
@@ -2189,7 +2273,7 @@ func _process(delta: float) -> void:
 			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second() if _ms_g <= 0.0 else "%d FPS · G%d C%d · %d%%" % [Engine.get_frames_per_second(), int(_ms_g), int(_ms_c), int(get_viewport().scaling_3d_scale * 100.0)]
 		_dentro = not lbl_sala.text.begins_with("Fuera")
 		# la primera vez que entra de verdad: a los pocos segundos la puerta principal se cierra de golpe detrás
-		if _t_bienvenida < 0.0 and _dentro and not GwLugares.es(donde.get_slice(" · ", 0)) and not lbl_sala.text.begins_with("Porche") and not autotest and OS.get_environment("GW_FOTOS") == "":
+		if _t_bienvenida < 0.0 and _dentro and (partida == null or partida.jugando) and not GwLugares.es(donde.get_slice(" · ", 0)) and not lbl_sala.text.begins_with("Porche") and not autotest and OS.get_environment("GW_FOTOS") == "":
 			_t_bienvenida = 3.5
 	# lo escrito en la pantalla se va solo: el nombre de la sala sale al entrar y se apaga (estás dentro de una casa,
 	# no mirando un plano)

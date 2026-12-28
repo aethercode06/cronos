@@ -39,9 +39,11 @@ static func viste(si := true) -> void:
 			_antes = ThemeDB.fallback_font
 		ThemeDB.fallback_font = letra()
 		t.default_font = letra()
+		barras()
 	elif _antes:
 		ThemeDB.fallback_font = _antes
 		t.default_font = _antes
+		barras(false)
 
 static func pinta(n: String, col: Color, en: Control) -> TextureRect:
 	var r := TextureRect.new()
@@ -165,3 +167,79 @@ static func redondo(r: float, k: int, tocado: bool) -> Texture2D:
 	var s := maxi(8, int(r * 2.0))
 	m.resize(s, s, Image.INTERPOLATE_CUBIC)
 	return ImageTexture.create_from_image(m)
+
+# ================================================================================================== que se mueva
+## El título se escribe solo: la tinta sale de las letras y crece por las ramas. `k` 0-1; `luz`, lo que le da el relámpago o las velas.
+const SH_TITULO := """shader_type canvas_item;
+uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
+uniform float k = 1.0;
+uniform float luz = 1.0;
+void fragment() {
+	float n = texture(ruido, UV * vec2(2.6, 1.0)).r * 0.55 + texture(ruido, UV * vec2(9.0, 3.4)).r * 0.25;
+	float m = n * 0.5 + abs(UV.y - 0.66) * 1.15 + abs(UV.x - 0.5) * 0.25;
+	float f = k * 1.35;
+	float a = smoothstep(m, m + 0.05, f);
+	float fresca = 1.0 - smoothstep(m + 0.04, m + 0.34, f);
+	vec4 c = texture(TEXTURE, UV);
+	COLOR = vec4(mix(c.rgb * COLOR.rgb * luz, vec3(0.52, 0.05, 0.035), fresca), c.a * a * COLOR.a);
+}"""
+static func revela(r: TextureRect, dura := 2.6) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = SH_TITULO
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("ruido", load("res://greywood/texturas/ruido.png"))
+	r.material = m
+	if dura > 0.0:
+		m.set_shader_parameter("k", 0.0)
+		var w := _tw(r)
+		w.tween_method(func(v: float): m.set_shader_parameter("k", v), 0.0, 1.0, dura).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	return m
+
+static func _tw(n: Node) -> Tween:
+	var w := n.create_tween()
+	w.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	return w
+
+## Lo que hay en una columna entra uno detrás de otro, desde la izquierda.
+static func entra(l: Array, paso := 0.05, antes := 0.0, lejos := 34.0) -> void:
+	var i := 0
+	for c: Control in l:
+		c.modulate.a = 0.0
+		var t := antes + paso * i
+		i += 1
+		var w := _tw(c)
+		w.tween_interval(t + 0.001)
+		w.tween_callback(func():
+			var x := c.position.x
+			c.position.x = x - lejos
+			var q := _tw(c).set_parallel()
+			q.tween_property(c, "position:x", x, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			q.tween_property(c, "modulate:a", 1.0, 0.26))
+
+# ================================================================================================== dibujos de los botones
+const ICONOS := ["linterna", "agachar", "levantar", "usar", "lanzar", "examinar", "aliento", "curar", "flash", "extra", "poner", "cambiar", "campanilla", "cerilla", "proteger", "foto", "empujar", "quemar"]
+static func icono(accion: String, texto: String) -> Texture2D:
+	var n := accion
+	if accion == "agachar" and texto == "LEVANTAR":
+		n = "levantar"
+	elif accion == "extra" and not texto.begins_with("BLOQUEAR"):
+		n = "examinar" if texto.begins_with("MIRAR") or texto.begins_with("DEJAR") else "usar"
+	return tex("ico_" + n) if n in ICONOS else null
+
+## La barra de desplazamiento: una raya de tinta fina, no la gris de fábrica.
+static func barras(si := true) -> void:
+	var t := ThemeDB.get_default_theme()
+	for e in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
+		if not si:
+			if _c.has("sb_" + e):
+				t.set_stylebox(e, "VScrollBar", _c["sb_" + e])
+			continue
+		if not _c.has("sb_" + e) and t.has_stylebox(e, "VScrollBar"):
+			_c["sb_" + e] = t.get_stylebox(e, "VScrollBar")
+		var s := StyleBoxFlat.new()
+		s.set_corner_radius_all(4)
+		s.content_margin_left = 4
+		s.content_margin_right = 4
+		s.bg_color = Color(0.3, 0.2, 0.12, 0.14) if e.begins_with("scroll") else (Color(0.5, 0.09, 0.06, 0.95) if e == "grabber_pressed" else Color(0.38, 0.27, 0.18, 0.7))
+		t.set_stylebox(e, "VScrollBar", s)
