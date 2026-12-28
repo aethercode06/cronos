@@ -57,6 +57,9 @@ func construir(j: Node3D) -> void:
 			var im: Image = RenderingServer.texture_2d_get((par[1] as Texture2D).get_rid())
 			print("GREYWOOD luz: ", par[0], " igual ", im.get_data() == par[2], " formato ", im.get_format(), " ", im.get_size(), " max ", RenderingServer.get_video_adapter_name())
 	capas = d["capas"]
+	_crudo = crudo.slice(0, mitad)
+	_ancho = an
+	_suelos = d["plantas"]
 	fuerza["amb"] = 0
 	for c in capas:
 		var k := _clave(c)
@@ -66,6 +69,7 @@ func construir(j: Node3D) -> void:
 	_img = Image.create(fuerza.size(), 1, false, Image.FORMAT_RGBAF)
 	_tex = ImageTexture.create_from_image(_img)
 	_antes.resize(fuerza.size() * 3)
+	_real.resize(fuerza.size() * 3)
 	# todos los recortes en una malla: una sola llamada de dibujo
 	var tam := Vector2(float(d["tam"][0]), float(d["tam"][1]))
 	var v := PackedVector2Array()
@@ -125,6 +129,58 @@ func _se_ve(i: int) -> bool:
 			return true
 	return false
 
+var _crudo := PackedByteArray()
+var _ancho := 0
+var _suelos: Array = []
+var _en_p := Vector3(0, -99, 0)
+var _en_v := 0.0
+var _en_t := 0
+var _real := PackedFloat32Array()      # la fuerza de cada mando sin descontar lo que ya da el foco con sombras
+## La luz que de verdad llega a un punto (`p` = los ojos de alguien de pie): con paredes, puertas y rebotes. La usan los ojos (la exposición),
+## las manos y esconderse en la sombra.
+func en(p: Vector3) -> float:
+	var ahora := Time.get_ticks_msec()
+	if p.distance_squared_to(_en_p) < 0.02 and ahora - _en_t < 120:
+		return _en_v
+	_en_p = p
+	_en_t = ahora
+	var q := p - Vector3(0, 0.6, 0)
+	var k := 0 if q.y < -3.6 else (1 if q.y < 0.7 else (2 if q.y < 4.38 else (3 if q.y < 7.88 else 4)))
+	var s: Dictionary = _suelos[k]
+	var gx := int(floor((q.x - float(s["o"][0])) / float(s["paso"])))
+	var gz := int(floor((q.z - float(s["o"][2])) / float(s["paso"])))
+	var t := _suma_en(k, gx, gz, q.y)
+	if t < 0.0:      # dentro de un mueble: lo que haya al lado
+		for d in [[3, 0], [-3, 0], [0, 3], [0, -3]]:
+			t = maxf(t, _suma_en(k, gx + d[0], gz + d[1], q.y))
+	t = maxf(t, 0.0)
+	_en_v = 2.4 * t / (t + 0.1)      # como lo nota un ojo: 0 a oscuras, 0,85 el borde de la sombra, ~2 debajo de una lámpara
+	return _en_v
+
+func _suma_en(k: int, gx: int, gz: int, alto: float) -> float:
+	var s: Dictionary = _suelos[k]
+	var gy := clampi(int((alto - float(s["o"][1])) / float(s["alto"])), 0, int(s["ny"]) - 1)
+	var t := 0.0
+	var aire := false
+	for c: Dictionary in capas:
+		if int(c["p"]) != k:
+			continue
+		var x := gx - int(c["x"])
+		var z := gz - int(c["z"])
+		if x < 0 or z < 0 or x >= int(c["w"]) or z >= int(c["h"]):
+			continue
+		var i := int(fuerza[_clave(c)]) * 3
+		var am := i == 0
+		if _real[i] <= 0.0 and not am:
+			continue
+		var b := _crudo.decode_u32(((int(c["v"]) + z) * _ancho + int(c["u"]) + gy * int(c["w"]) + x) * 4)
+		var e := pow(2.0, float(b >> 27) - 24.0)
+		if am:      # la penumbra de fondo no cuenta como luz, pero dice si ahí hay aire
+			aire = b & 0x7FFFFFF != 0
+			continue
+		t += (_real[i] * 0.3 * float(b & 511) + _real[i + 1] * 0.59 * float((b >> 9) & 511) + _real[i + 2] * 0.11 * float((b >> 18) & 511)) * e
+	return t if aire else -1.0
+
 static func _clave(c: Dictionary) -> String:
 	return "%s:%d" % [c["k"], int(c["d"])] if int(c["d"]) >= 0 else String(c["k"])
 
@@ -148,6 +204,7 @@ func tick() -> void:
 		var i: int = fuerza[k]
 		var base := k.get_slice(":", 0)
 		var f := Vector3.ZERO
+		var sin_foco := 1.0
 		if base == "amb":
 			f = Vector3(0.62, 0.8, 1.0) * AMB
 		elif base == "cielo":
@@ -160,15 +217,19 @@ func tick() -> void:
 			var e: Dictionary = it.luces[n] if n < it.luces.size() else {}
 			var g := float(e.get("gi", 0.0))
 			if directa and e.has("foco_i"):
-				g *= 1.0 - float(it.focos[int(e["foco_i"])]["k"])
+				sin_foco = 1.0 - float(it.focos[int(e["foco_i"])]["k"])
 			f = Vector3.ONE * g * LAMPARA
-		if f.x > 0.0 and not _se_ve(i):
-			f = Vector3.ZERO
 		if ":" in k and f.x > 0.0:
 			var q := int(k.get_slice(":", 1))
 			if not pu.has(q):
 				pu[q] = _abierta(q)
 			f *= float(pu[q])
+		_real[i * 3] = f.x
+		_real[i * 3 + 1] = f.y
+		_real[i * 3 + 2] = f.z
+		f *= sin_foco
+		if f.x > 0.0 and not _se_ve(i):
+			f = Vector3.ZERO
 		var viejo := Vector3(_antes[i * 3], _antes[i * 3 + 1], _antes[i * 3 + 2])
 		if absf(f.x - viejo.x) > 0.035 * maxf(0.02, viejo.x) or (f.x == 0.0) != (viejo.x == 0.0):
 			cambia = true

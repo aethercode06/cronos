@@ -1837,7 +1837,7 @@ func _miedo_tick(delta: float) -> void:
 	var ojo := EXP_FUERA
 	if cubierto:
 		var luz := (interior.luz_en(player.camera.global_position) if interior and player else 1.0) + (1.2 if flash and flash.visible else 0.0)
-		ojo = EXP_DENTRO * lerpf(1.85 if self.luz and self.luz.hay else 1.45, 0.92, smoothstep(0.0, 1.0, sqrt(luz / 2.4)))
+		ojo = EXP_DENTRO * lerpf(1.85 if self.luz and self.luz.hay else 1.45, 0.92, smoothstep(0.0, 1.0, luz / 2.4))
 	env.tonemap_exposure = move_toward(env.tonemap_exposure, ojo, delta * (0.22 if ojo > env.tonemap_exposure else 1.1))
 	if OS.get_environment("GW_FOTOS") != "":
 		env.tonemap_exposure = ojo

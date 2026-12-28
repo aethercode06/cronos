@@ -889,6 +889,9 @@ func llama_en(p: Vector3, r: float) -> bool:
 
 ## Cuánta luz de lámparas llega a un punto (para la adaptación del ojo).
 func luz_en(p: Vector3) -> float:
+	var gl = get_parent().get("luz")
+	if gl != null and gl.hay:
+		return gl.en(p)
 	var t := 0.0
 	for e in luces:
 		var o: OmniLight3D = e["luz"]
