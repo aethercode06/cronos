@@ -1,0 +1,1 @@
+seco tests/gw_persona PE_DIF=2 PE_SEMILLA=6 PE_EXPLORA=2 RE_MIS=todas RE_MODO=raton · ejecución 74 · c4e910456ef2e83dc4ecf71bbbeaaa5ba7bf889d · Mon Dec 28 18:07:10 UTC 2026
