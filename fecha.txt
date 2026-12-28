@@ -1,0 +1,1 @@
+guion gw_interfaz IF_POSE=ella2,ella3 RES=1560x720 · ejecución 80 · f0f2c699b4ce148e9debfe76ba134674546b20a2 · Mon Dec 28 20:57:08 UTC 2026
