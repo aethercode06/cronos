@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=derrumbe,bisagras RE_HASTA=1 MI_MODO=dedo MI_MIDE=1 MI_GESTOS=1 GW_SIN=nada · ejecución 75 · 11e4d4bde93c58b326746eb369001260693bb8b8 · Mon Dec 28 18:16:43 UTC 2026
