@@ -1265,7 +1265,13 @@ func _claxon() -> void:
 	var hay: bool = _dm_libre() and juego.damian.planta == "ext"
 	var p: Vector3 = juego.player.global_position + d * 12.0
 	p.y = 0.05
-	if hay:
+	var ella := not hay and _ma_libre()      # él está en la casa: en la luz, quien está es ella
+	if ella:
+		p = juego.player.global_position + d * 9.0
+		p.y = 0.05
+		_toma_ma(p, o)
+		juego.madre.model.gesto("sonrisa", 3)
+	elif hay:
 		_toma_dm(p, o)
 	_tic = func(_delta: float):
 		for l in fo:
@@ -1275,12 +1281,12 @@ func _claxon() -> void:
 	if not await _d(1.0, false):
 		return
 	_dice("¡El claxon! ¡Los faros! ¡Se oye en todo el bosque!")
-	if hay:                        # algo respira detrás, en plena luz: hasta que se vuelve
+	if hay or ella:                # algo respira detrás, en plena luz: hasta que se vuelve
 		var u := 0.0
 		var visto := false
 		while u < 6.0 and not visto:
 			if roundi(u * 10.0) == 9:
-				ms.son("damian_resp", _detras(2.2, 0, 1.6), 8.0, 24.0, 0.8)
+				ms.son("damian_resp" if hay else "madre_gime", _detras(2.2, 0, 1.6), 8.0, 24.0, 0.8)
 			if roundi(u * 10.0) == 14:
 				_dice("Hay alguien detrás de mí, en la luz.")
 			if not await _d(0.1, false):
@@ -1303,7 +1309,7 @@ func _claxon() -> void:
 	if juego.damian.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE, GwDamian.S.INVESTIGA]:
 		juego.damian.llamar(o)
 	partida.mision.urgente("¡ESCÓNDETE!", "Viene derecho al coche", Vector3.INF, 16.0)
-	_dice("Se han apagado. Y viene derecho." if hay else "Viene. Viene seguro.")
+	_dice("Se han apagado. Y viene derecho." if hay else ("Se han apagado. Ya no está ahí. Y él lo ha oído todo." if ella else "Viene. Viene seguro."))
 	_acaba()
 var t0_claxon := 0.0
 
