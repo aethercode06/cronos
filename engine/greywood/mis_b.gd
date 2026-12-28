@@ -1543,15 +1543,45 @@ func _cuerdas() -> void:
 	var ab: AABB = juego.terror._caja_mundo(n)
 	var alz := ab.size.z > ab.size.x
 	var c := ab.get_center()
+	var vs := PackedVector3Array()          # el cuerpo, punto a punto: la cuerda va tensa por encima, no por dentro
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for k in mi.mesh.get_surface_count():
+			vs.append_array(mi.global_transform * (mi.mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+	var u := Vector3.RIGHT if alz else Vector3.BACK
+	var ej := Vector3.BACK if alz else Vector3.RIGHT
+	var y0 := ab.position.y
 	for f in [0.24, 0.5, 0.78]:
+		var a0: float = ab.position.dot(ej) + (ab.size.z if alz else ab.size.x) * f
+		var alto := {}
+		for v in vs:
+			if absf(v.dot(ej) - a0) < 0.022:
+				var k := roundi(v.dot(u) * 100.0)
+				alto[k] = maxf(float(alto.get(k, -99.0)), v.y)
+		var ks := alto.keys()
+		ks.sort()
+		var pts := [Vector2(float(ks[0]) / 100.0 - 0.13, y0)]
+		for k in ks:
+			pts.append(Vector2(k / 100.0, float(alto[k]) + 0.012))
+		pts.append(Vector2(float(ks[-1]) / 100.0 + 0.13, y0))
+		var ca := []                          # la cuerda tirante: el borde de arriba
+		for q in pts:
+			while ca.size() >= 2 and ((ca[-1] as Vector2) - (ca[-2] as Vector2)).cross((q as Vector2) - (ca[-2] as Vector2)) >= 0.0:
+				ca.pop_back()
+			ca.append(q)
 		var l := []
-		var o := Vector3(c.x, 0, ab.position.z + ab.size.z * f) if alz else Vector3(ab.position.x + ab.size.x * f, 0, c.z)
-		var u := Vector3.RIGHT if alz else Vector3.BACK
-		var medio := (ab.size.x if alz else ab.size.z) * 0.5 + 0.16
-		for i in 17:
-			var a := lerpf(0.0, PI, i / 16.0)
-			l.append(o + u * cos(a) * medio + Vector3(0, ab.position.y + 0.01 + pow(sin(a), 0.6) * (ab.size.y * 0.78), 0))
-		_cu.append({"n": ms.cable(l, 0.011, "cuerda"), "l": l, "p": o + Vector3(0, ab.position.y + ab.size.y * 0.8, 0), "u": u})
+		for k in ca.size() - 1:
+			var m := maxi(1, int((ca[k + 1] as Vector2).distance_to(ca[k]) / 0.04))
+			for h in m:
+				var w: Vector2 = (ca[k] as Vector2).lerp(ca[k + 1], float(h) / m)
+				l.append(u * w.x + ej * a0 + Vector3(0, w.y, 0))
+		var w1: Vector2 = ca[-1]
+		l.append(u * w1.x + ej * a0 + Vector3(0, w1.y, 0))
+		var cu: float = (float(ks[0]) + float(ks[-1])) / 200.0
+		var p: Vector3 = l[0]
+		for q in l:
+			if absf((q as Vector3).dot(u) - cu) < absf(p.dot(u) - cu):
+				p = q
+		_cu.append({"n": ms.cable(l, 0.009, "cuerda"), "l": l, "p": p + Vector3(0, 0.012, 0), "u": u})
 	for q in _cu:
 		(q["n"] as Node3D).visible = false
 	var pasos := [{"g": 0, "k": "mira", "txt": "MIRAR LAS CUERDAS", "t": "Saca a Inés de la piedra", "d": "", "p": (_cu[1]["p"] as Vector3), "r": 2.7, "snd": "gw_cuerda",

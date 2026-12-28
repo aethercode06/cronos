@@ -1753,9 +1753,11 @@ func _no_te_gires() -> void:
 	_dice("Está detrás. No te gires. Pase lo que pase, no te gires.")
 	var ma2 := []
 	for s in [-1.0, 1.0]:
-		var n := GwManoElla.new(0.55)
+		var n := GwManoElla.new(0.8)
 		add_child(n)
 		_cosas.append(n)
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			mi.layers = 1 << 19              # tan cerca de los ojos la alumbra la luz de los brazos, no la de la casa
 		n.cierra = 0.1
 		n.tiembla = 1.0
 		ma2.append(n)
@@ -1783,7 +1785,7 @@ func _no_te_gires() -> void:
 			var bx := by.cross(bz)
 			if s < 0.0:                       # la otra mano: del espejo
 				bx = -bx
-			var o := Vector3(s * lerpf(0.52, 0.215, e), lerpf(-0.16, -0.045, e) + 0.004 * sin(_t * 2.1 + i), lerpf(0.10, -0.235, e))
+			var o := Vector3(s * lerpf(0.52, 0.20, e), lerpf(-0.10, 0.045, e) + 0.004 * sin(_t * 2.1 + i), lerpf(0.10, -0.27, e))
 			n.global_transform = ge._cam.global_transform * Transform3D(Basis(bx, by, bz), o)
 			(n as GwManoElla).cierra = lerpf(0.05, 0.32, e)
 			n.visible = ge.atr < 0.05

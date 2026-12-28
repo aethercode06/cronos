@@ -166,7 +166,7 @@ func montar_fase() -> void:
 	if f >= F.DECIDE:
 		_abre_principal(false)
 		juego.historia.marcas["sello"] = true
-	if f >= F.PREPARA:
+	if f > F.PREPARA or (f == F.PREPARA and re.hechos.has("apartada")):      # al cargar antes de sacarla, seguía faltando de la piedra
 		ines.global_position = APARTE
 		ines.rotation.y = 0.4
 	_echado = int(re.hechos.get("regueros", 0))
