@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=mapa AC_T=gotea:1.2,5.6 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=bosque,veg,hiedra · ejecución 85 · 292bf4796ed37b4c7c7b257a1d405dbbf8756e5b · Mon Dec 28 23:30:40 UTC 2026
