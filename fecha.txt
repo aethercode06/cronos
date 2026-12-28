@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=chimenea,vapor RE_HASTA=1 MI_MODO=dedo MI_MIDE=1 MI_GESTOS=1 GW_SIN=bosque,veg,hiedra,lleno,detalle · ejecución 68 · e0d70421729120386d80c7619cdf0777e1002509 · Mon Dec 28 15:57:15 UTC 2026
