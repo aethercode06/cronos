@@ -453,7 +453,8 @@ func usar(obj: Dictionary, quien: Vector3) -> void:
 	# Damian oye las puertas
 	if juego.get("damian") != null:
 		var pl: AetherPlayerFP = juego.player
-		juego.damian.oir(centro(d), 2.0 if pl.crouching else (10.0 if pl.running else 7.0))
+		var mudas: Array = get_meta("mudas", [])      # aceitadas (misiones.gd)
+		juego.damian.oir(centro(d), 1.0 if String(d["lv"]) in mudas else (2.0 if pl.crouching else (10.0 if pl.running else 7.0)))
 
 ## `espera`: segundos hasta que la mano la mueve.
 ## `golpe`: de una patada: va de golpe, da en el tope y rebota.

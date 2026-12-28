@@ -155,6 +155,8 @@ func puntos() -> Array:
 			r.append({"k": "acertijo", "id": q[0], "p": sitios[q[0]], "txt": q[1], "r": q[2], "peso": q[3]})
 	if ab.vale("fusible"):
 		for f in fusibles:
+			if int(f["a"]) == 10 and partida.relato.mis and not partida.relato.mis.hecha("montaplatos"):      # está en el montaplatos
+				continue
 			r.append({"k": "acertijo", "id": "fusible", "f": f, "p": f["p"], "txt": "COGER EL FUSIBLE", "r": 1.9, "peso": 0.4})
 	return r
 
@@ -203,7 +205,7 @@ func abrir(id: String) -> void:
 			_txt = "Gira la rueda. Toca una ventanilla para cambiar de número. Luego tira de la manija."
 		"fusibles":
 			_puestos = ["", "", ""]
-			_txt = "Arrastra cada fusible a su sitio." if _tengo().size() == 3 else "Faltan fusibles. En la tapa: «Repuestos: uno en la cocina, otro en el almacén»."
+			_txt = "Arrastra cada fusible a su sitio." if _tengo().size() == 3 else "Faltan fusibles. En la tapa: «Repuestos: uno en el montaplatos, otro en el almacén»."
 			if _tengo().size() < 3:
 				marca("fusibles_vistos")
 		"revelado":

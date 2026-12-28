@@ -199,9 +199,9 @@ func puntos() -> Array:
 		F.INES_S:
 			r.append(re._pt("mano", ines.global_position + Vector3(0.3, 0.15, 0.2), "COGERLE LA MANO", 2.6, 0.3))
 		F.PREPARA:
-			if not re.hechos.has("apartada"):
+			if not re.hechos.has("apartada") and re.mis.hecha("cuerdas"):
 				r.append(re._pt("apartar", ines.global_position + Vector3(0, 0.2, 0.4), "SACARLA DE AQUÍ", 2.6, 0.3))
-			elif _echado < 3:
+			elif _echado < 3 and re.hechos.has("apartada"):
 				for i in 3:
 					if not re.hechos.has("reg%d" % i):
 						r.append(re._pt("reg%d" % i, C + (REGUEROS[i] as Vector3) + Vector3(0, 0.1, 0), "EMPAPAR LA PIEDRA" if int(partida.inventos.llevo["gasolina"]) > 0 or re.hechos.has("abierto") else "HACE FALTA GASOLINA", 2.3, 0.4))
@@ -751,9 +751,10 @@ func _arde_hoguera() -> void:
 	get_tree().create_timer(5.0, false).timeout.connect(func():
 		ZarekSonido.en(juego, "gw_trueno_cerca" if ZarekSonido.hay("gw_trueno_cerca") else "portazo", Vector3(-0.5, -7.0, -48.0), 4.0, 60.0, 0.7)
 		juego.player.shake(3.0)
-		m.abrir_cueva()
+		if re.mis.hecha("derrumbe"):
+			m.abrir_cueva()
 		juego.amanece = true
-		juego.aviso("El humo se va por el túnel del fondo. Se han caído las piedras. Entra aire. Aire de la calle."))
+		juego.aviso("El humo se va por el túnel del fondo, entre las piedras. Hay salida."))
 
 func _cueva_tick(p: Vector3) -> void:
 	if not _hoguera.is_empty():
@@ -770,6 +771,7 @@ func _cueva_tick(p: Vector3) -> void:
 func tick(delta: float) -> void:
 	_t += delta
 	var p: Vector3 = juego.player.global_position
+	re.mis.b.ver_cuerdas()
 	match re.fase:
 		F.DESPENSA:
 			if not re.hechos.has("desp"):

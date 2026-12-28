@@ -176,6 +176,8 @@ func _encima_de_algo(sala: String) -> Vector3:
 	var esp := get_world_3d().direct_space_state
 	var cands: Array = []
 	for par in juego.interior.piezas_nodos:
+		if not is_instance_valid(par[0]):
+			continue
 		var n: Node3D = par[0]
 		if not is_instance_valid(n) or String(par[1].get("sala", "")) != sala:
 			continue

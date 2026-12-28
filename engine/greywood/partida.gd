@@ -906,6 +906,8 @@ func llama_cerca(p: Vector3, r: float) -> bool:
 			return true
 	if inventos and inventos.arde(p):
 		return true
+	if relato and relato.mis and relato.mis.b.llama_en(p, r):
+		return true
 	return juego.interior != null and juego.interior.llama_en(p, r)
 
 func a_salvo_de_ella() -> bool:

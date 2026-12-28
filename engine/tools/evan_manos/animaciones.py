@@ -316,7 +316,38 @@ def todas(e, AG):
         la = corre_(gira_(LI, 16, -14, 0), (.045, -.020, .105)); lb = corre_(gira_(LI, 30, -26, 0), (.115, .050, -.075))
         camino(e, L, 'Left', [(0, LI, xl), (.13, la, xl), (.17, la, xl), (.27, lb, xl), (.36, corre_(lb, (-.004, -.010, .028)), xl), (.66, corre_(la, (-.02, .0, -.03)), xl), (1.15, LI, xl), (1.4, LI, xl)], n)
         return L, [], dict(manos=['Left', 'Right'], lleva={'Left': 'linterna'}, eventos=[[.26, '', 'empuja']])
-    T_ = dict(quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta, m_puno=m_puno, m_tira=m_tira, m_palma=m_palma, m_pinza=m_pinza, m_sierra=m_sierra, m_ciz=m_ciz, venda=venda, come=come, bebe=bebe, lanza=lanza, protege=protege, sujeta=sujeta, palmada=palmada, boca=boca, aparta=aparta, seca=seca, mira_mano=mira_mano, apoya=apoya, tropieza=tropieza, prueba=prueba, t_quieto=t_quieto, t_anda=t_anda, t_corre=t_corre, empellon=empellon)
+    # ================================================================= las misiones que se hacen con el dedo (misiones.gd): las dos manos a la vez
+    def dos(iz, de, xi, xd, sem, n=90, am=1.):      # las dos quietas y vivas; GwGesto las lleva adonde toca
+        L = e.reposo(n)
+        for l, b, x, s0 in (('Left', iz, xi, sem), ('Right', de, xd, sem+7)):
+            q = [onda(n, [(1, .6), (2, .4), (5, .2), (9, .12)], s0+j) for j in range(6)]; mueve(e, L, l, b, n, d=(.0008*q[0]*am, .0010*q[1]*am, .0006*q[2]), g=(.4*q[3], .3*q[4], .3*q[5]), muñeca=(.5*q[4], .4*q[5], .5*q[3]))
+            e.dedos(L, l, np.tile(x, (n, 1))+.8*np.stack([np.roll(q[0], j*3) for j in range(len(x))], 1))
+        return L, [], dict(lazo=1, manos=['Left', 'Right'])
+    cava_x = ang(dict(Index=(16, 4, 30, 18), Middle=(16, 0, 32, 20), Ring=(18, -4, 32, 20), Pinky=(22, -9, 32, 20), Thumb=(8, -8, 4, 12, 16)))
+    def m_cava():       # los dedos hechos garra, hacia abajo y hacia él: arrancar tierra
+        b = lambda l: manoz(l, (.095, -.085, -.44), (-.10, -.70, -.70), (.16, .66, -.72), (-.30, .52, -.80)); return dos(b('Left'), b('Right'), cava_x, cava_x, 101)
+    def m_afila():      # la derecha lleva la hoja por el mango; la izquierda la aprieta contra la piedra con las yemas
+        iz = manoz('Left', (.115, -.075, -.400), (-.50, -.16, -.85), (.05, .97, -.22), (-.26, .48, -.84)); de = con('soga', (.135, -.105, -.45), (-1., .10, -.12), f=(.22, .50, -.83), dorso=(-.1, .95, .3), tope=58); return dos(iz, de, pal_x*.7, AG['soga'].x, 111)
+    def m_hilos():      # un cabo en cada mano, entre dos dedos
+        d_ = lambda l: con('llave', (.055 if l == 'Right' else -.055, -.10, -.46), (-.62 if l == 'Right' else .62, .10, -.78), lado=l, f=(.70, .44, -.56), dorso=(-.40, .88, .25), tope=58); return dos(d_('Left'), d_('Right'), AG['llave'].x, AG['llave'].x, 121)
+    def m_empuja2():    # las dos palmas contra algo pesado
+        b = lambda l: manoz(l, (.13, -.085, -.46), (-.18, .90, -.38), (.10, .36, .93), (-.16, .56, -.81)); return dos(b('Left'), b('Right'), pla, pla, 131)
+    def m_equil():      # los brazos abiertos sobre el tronco. No tiene su tiempo: el segundo 0 es caerse a la izquierda, 1,5 derecho y 3 a la derecha (gesto.gd la lleva)
+        n = 91; L = e.reposo(n); x = pla*.8+ab*.2
+        for l, s_ in (('Left', -1.), ('Right', 1.)):
+            b = lambda u: manoz(l, (.335-.035*abs(u), -.150+.115*u*s_, -.46+.05*u*s_), (.52, .10+.30*u*s_, -.84), (-.05, .97, .12), (.36, .30+.22*u*s_, -.88))
+            camino(e, L, l, [(1.5+1.5*u, b(u), x) for u in (-1., -.5, 0., .5, 1.)], n, vivo=1.)
+        return L, [], dict(lazo=1, manos=['Left', 'Right'])
+    def m_iza():        # mano sobre mano por una cuerda que cae: una vuelta entera son 3 segundos (gesto.gd la lleva con lo que baja la cuerda)
+        n = 91; L = e.reposo(n); x = AG['soga'].x; op = x*.45+ab*.55
+        for l, s_, f0 in (('Left', -1., 0.), ('Right', 1., 1.5)):
+            g = lambda y, sep=0., z=0.: con('soga', (.004*s_+sep*s_, y, -.47+z), (0, 1., .04), lado=l, f=(.40, .46, -.79), dorso=(-.80, .15, .55), tope=60)
+            k = [(0, g(.07), x), (1.45, g(-.20), x), (1.62, g(-.205, .035, .01), op), (2.2, g(-.06, .085, .05), op), (2.8, g(.07, .035, .01), op), (3.0, g(.07), x)]
+            c = [(t-f0+3*m_, b, d) for m_ in (0, 1) for t, b, d in k[:-1] if -.4 < t-f0+3*m_ < 3.4]; camino(e, L, l, sorted(c, key=lambda q: q[0]), n, vivo=.4)
+        return L, [], dict(lazo=1, manos=['Left', 'Right'])
+    def m_cose():       # la izquierda, delante y con el dorso arriba; la derecha con la aguja encima
+        iz = manoz('Left', (.105, -.125, -.345), (-.66, .16, -.73), (.02, .93, .37), (-.46, .34, -.82)); de = con('llave', (.045, -.060, -.40), (-.45, -.62, -.62), f=(.40, .52, -.75), dorso=(-.25, .85, .45), tope=62); return dos(iz, de, pla*.9+.1*xpu, AG['llave'].x, 141, am=1.6)
+    T_ = dict(m_cava=m_cava, m_afila=m_afila, m_hilos=m_hilos, m_empuja2=m_empuja2, m_equil=m_equil, m_iza=m_iza, m_cose=m_cose, quieto=quieto, anda=anda, corre=corre, coge=coge, coge_grande=coge_grande, abre=abre, empuja=empuja, cerilla=cerilla, cerilla_quieta=cerilla_quieta, cerilla_apaga=cerilla_apaga, camara=camara, llave_usa=llave_usa, campanilla=campanilla, vierte=vierte, coloca=coloca, ata=ata, atado=atado, tira=tira, se_suelta=se_suelta, m_puno=m_puno, m_tira=m_tira, m_palma=m_palma, m_pinza=m_pinza, m_sierra=m_sierra, m_ciz=m_ciz, venda=venda, come=come, bebe=bebe, lanza=lanza, protege=protege, sujeta=sujeta, palmada=palmada, boca=boca, aparta=aparta, seca=seca, mira_mano=mira_mano, apoya=apoya, tropieza=tropieza, prueba=prueba, t_quieto=t_quieto, t_anda=t_anda, t_corre=t_corre, empellon=empellon)
     def con_nombre(k, f):
         def g():
             AHORA[0] = k; q = f(); AHORA[0] = None; return q

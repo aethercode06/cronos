@@ -375,7 +375,23 @@ func _mision() -> void:
 			v.add_child(b)
 		elif String(datos(paso)[4]) != "":
 			_txt(v, "Está marcado en el mapa.", 17, Color(0.27, 0.18, 0.11))
+	var mis: GwMisiones = partida.relato.mis
+	if mis and not mis.abiertas().is_empty():
+		_txt(v, "", 8)
+		_txt(v, "Otras cosas que tengo a medias (toca una para seguirla)", 17, Color(0.27, 0.18, 0.11))
+		for id in mis.abiertas():
+			var q: Dictionary = mis.lista[id]
+			var bo := _pest(("▸ " if mis.sigue == id else "") + String(q["n"]), mis.sigue == id, 20)
+			bo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			bo.pressed.connect(func():
+				mis.sigue = "" if mis.sigue == id else String(id)
+				partida._obj = "-"
+				mostrar("mision"))
+			v.add_child(bo)
+			_txt(v, String(q["por"]), 17, Color(0.25, 0.19, 0.13))
 	var l: Array = partida.relato.hecho_ya()
+	if mis:
+		l = l + mis.acabadas().map(func(id): return String(mis.lista[id]["n"]))
 	if not l.is_empty():
 		_txt(v, "", 8)
 		_txt(v, "Hecho", 16, Color(0.27, 0.18, 0.11))

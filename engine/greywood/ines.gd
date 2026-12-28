@@ -108,6 +108,11 @@ func montar_fase() -> void:
 		_bat.visible = true
 	if f >= F.JUEGA:
 		_en_marcha(false)
+	if f <= F.JUEGA and not re.mis.hecha("cables"):
+		var d: Dictionary = juego.puertas.por_id(HIERRO)
+		d["atrancada"] = true
+		d["mis"] = true
+		d["por"] = "El cerrojo es eléctrico. Sin corriente no hay nada que hacer." if f < F.JUEGA else "El cerrojo no responde. En la caja de al lado cuelgan los cables."
 	if f >= F.ZAPATO:
 		_tras_el()
 
@@ -269,6 +274,9 @@ func _llena() -> void:
 
 var _tirones := 0
 func _arranca() -> void:
+	if re.hechos.has("tose") and not re.mis.hecha("bujia"):
+		juego.aviso("Sin chispa no arranca. Hay que limpiar la bujía.")
+		return
 	var a := gen.to_global(Vector3(0.22, 0.4, 0.3))
 	var z := gen.global_basis.z
 	re.gesto.abrir({"id": "arranque", "tipo": "tira", "dir": Vector2.DOWN, "meta": 0.75, "tope": 4.0, "vuelve": 1.6, "ojo": a + z * 0.95 + Vector3(0, 0.55, 0), "mira": a, "txt": "¡Tira fuerte!", "snd": "gw_traqueteo", "cada": 0.3, "vol": 0.0, "oye": 10.0,
@@ -278,6 +286,11 @@ func _arranca() -> void:
 			create_tween().tween_method(_tira, 1.0, 0.0, 0.25)
 			ZarekSonido.en(juego, "gw_motosierra_arranca", a, -2.0, 30.0, 0.55 + _tirones * 0.05)
 			partida.vibrar(160, 0.8)
+			if _tirones == 1 and not re.mis.hecha("bujia"):
+				re.hechos["tose"] = true
+				partida._obj = "-"
+				juego.aviso("Tose. Y nada. Huele a gasolina, pero no enciende.")
+				return
 			if _tirones < 3:
 				juego.aviso(["", "Tose. Otra vez.", "Casi. ¡Otra!"][_tirones])
 				return
@@ -289,7 +302,8 @@ func _enciende() -> void:
 	_en_marcha(true)
 	juego.historia.marcas["corriente"] = true
 	re._a(F.JUEGA)
-	juego.aviso("¡Vamos! La luz… solo aquí abajo. Y la puerta de hierro ha hecho un ruido.")
+	montar_fase.call_deferred()
+	juego.aviso("¡Vamos! La luz… solo aquí abajo. Y algo ha reventado en el pasillo.")
 	partida.consejo("zonas", "Hay luz sala a sala: enciéndela al entrar. Ella no pisa lo iluminado, pero apaga lo que dejas atrás.")
 	var ma: GwMadre = juego.madre
 	ma.cambia_dominio(GwMadre.ABAJO)

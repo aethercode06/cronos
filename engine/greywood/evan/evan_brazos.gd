@@ -366,7 +366,8 @@ func _lleva(l: String, k: String) -> void:
 		return
 	_que[l] = k
 	if _cosa.has(l):
-		_cosa[l].queue_free()
+		if is_instance_valid(_cosa[l]):        # coger dos cosas seguidas dejaba aquí una ya borrada, y el juego se cerraba
+			_cosa[l].queue_free()
 		_cosa.erase(l)
 	_mats_cosa[l] = []
 	if datos.agarres.has(k):

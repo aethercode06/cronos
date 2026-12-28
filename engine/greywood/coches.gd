@@ -184,6 +184,11 @@ func usar(o: Dictionary) -> void:
 		registrar(o["c"], String(o["sitio"]))
 
 func mover(pz: Dictionary, abrir: bool) -> void:
+	var pa = juego.get("partida")
+	if abrir and pa != null and pa.relato and pa.relato.mis and pa.relato.activa and String(pz["tipo"]) == "capo" and pz == pa.relato.parte5.capo() and not pa.relato.mis.hecha("capo"):
+		ZarekSonido.en(juego, "impacto_metal", _centro(pz), -4.0, 18.0, 0.8)
+		juego.aviso("El capó no abre. El óxido lo tiene pegado.")
+		return
 	pz["abierta"] = abrir
 	var p: Node3D = pz["nodo"]
 	var desde := float(pz["ang"])

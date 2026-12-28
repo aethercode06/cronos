@@ -1,0 +1,529 @@
+extends Node3D
+class_name GwMisiones
+## LAS TREINTA MISIONES que se hacen con las manos. Cada una: se descubre, se buscan sus cosas, se prepara, se hace (gesto.gd: con el dedo, con el
+## ratón o con el teclado) y algo cambia. Unas cierran el paso de la historia (`frena`), otras son aparte y dan una ventaja; las de aparte se
+## siguen tocándolas en el DIARIO. Lo que hace cada una está en mis_a.gd (partes 1-3) y mis_b.gd (4-6); aquí, lo común.
+##
+## lista[id] = {n: nombre, por: por qué, de: fase, a: fase, frena: bool, da: lo que se gana, pasos: [paso…], [fin: Callable]}
+## paso = {g: grupo (los del mismo grupo, en cualquier orden), k: "mira" | "coge" | "hace" | "ve", t: qué hay que hacer, d: dónde, txt: botón,
+##   p: Vector3 o Callable, sala: (coge) en qué sala sale, m: modelo, alto: metros, dice: [frases], al: Callable al acabar, abre: Callable (hace),
+##   r: alcance, si: Callable → bool (si no, no se ofrece todavía)}
+
+const F := GwRelato.F
+var juego: Node3D
+var partida: GwPartida
+var re: GwRelato
+var lista := {}
+var orden: Array = []
+var hecho_ := {}               # id → [bool…]
+var sitios := {}               # "id_i" → Vector3 (dónde salió lo que hay que coger)
+var sigue := ""                # la misión de aparte que se está siguiendo
+var nodos := {}                # "id_i" → lo que se coge
+var a: GwMisA
+var b: GwMisB
+var _rng := RandomNumberGenerator.new()
+var _t := 0.0
+var _montado := false
+
+func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
+	juego = j
+	partida = p
+	re = r
+	_rng.randomize()
+	a = GwMisA.new()
+	a.name = "A"
+	add_child(a)
+	a.construir(self)
+	b = GwMisB.new()
+	b.name = "B"
+	add_child(b)
+	b.construir(self)
+	for id in lista:
+		orden.append(id)
+		var l := []
+		for q in lista[id]["pasos"]:
+			l.append(false)
+		hecho_[id] = l
+	orden.sort_custom(func(x, y): return int(lista[x]["de"]) < int(lista[y]["de"]))
+	print("GW misiones: %d · %d pasos" % [lista.size(), orden.reduce(func(s, id): return s + (lista[id]["pasos"] as Array).size(), 0)])
+
+# ================================================================================================== en qué va cada una
+func hecha(id: String) -> bool:
+	return not hecho_.has(id) or not false in hecho_[id]
+func empezada(id: String) -> bool:
+	return hecho_.has(id) and true in hecho_[id]
+func paso_hecho(id: String, i: int) -> bool:
+	return bool(hecho_[id][i])
+
+## Se puede hacer ahora.
+func viva(id: String) -> bool:
+	var m: Dictionary = lista[id]
+	if hecha(id) or re.fase < int(m["de"]) or re.fase > int(m["a"]):
+		return false
+	return not m.has("si") or bool((m["si"] as Callable).call())
+
+## Lo que falta del grupo en el que va.
+func activos(id: String) -> Array:
+	var l: Array = lista[id]["pasos"]
+	var g := 1 << 20
+	for i in l.size():
+		if not hecho_[id][i]:
+			g = mini(g, int(l[i]["g"]))
+	var r := []
+	for i in l.size():
+		if not hecho_[id][i] and int(l[i]["g"]) == g:
+			r.append(i)
+	return r
+
+func cumple(id: String, i: int) -> void:
+	if hecho_[id][i]:
+		return
+	var antes := activos(id)
+	hecho_[id][i] = true
+	var q: Dictionary = lista[id]["pasos"][i]
+	if q.has("al"):
+		(q["al"] as Callable).call()
+	if q.has("dice"):
+		dice(q["dice"])
+	if hecha(id):
+		partida.vibrar(90, 0.8)
+		if lista[id].has("fin"):
+			(lista[id]["fin"] as Callable).call()
+		if sigue == id:
+			sigue = ""
+		if not lista[id].get("frena", false) and String(lista[id].get("da", "")) != "":
+			get_tree().create_timer(5.0, false).timeout.connect(func(): partida.renglon("%s · %s" % [lista[id]["n"], lista[id]["da"]], 5.0))
+	elif antes.size() <= 1 and not lista[id].get("frena", false) and i == 0:
+		sigue = id
+		partida.consejo("misiones", "Misión de aparte. En el DIARIO eliges cuál seguir; la flecha te lleva.")
+	partida._obj = "-"
+	partida.guardar()
+
+## Todo dado por hecho, sin contarlo (las pruebas, y las partidas de antes de que existieran).
+func salta(id: String) -> void:
+	for i in (hecho_[id] as Array).size():
+		hecho_[id][i] = true
+	_quita(id)
+	if lista[id].has("salta"):
+		(lista[id]["salta"] as Callable).call()
+
+## La que ahora mismo cierra el paso de la historia.
+func frena() -> String:
+	for id in orden:
+		if lista[id].get("frena", false) and viva(id) and (empezada(id) or not lista[id].has("calla")):
+			return id
+	return ""
+
+## (mision.gd) Lo que toca, si manda una misión: {t, d, p}.
+func meta() -> Dictionary:
+	var id := frena()
+	if id == "":
+		if sigue == "" or not viva(sigue):
+			sigue = ""
+			return {}
+		id = sigue
+	var l := activos(id)
+	if l.is_empty():
+		return {}
+	# lo más cercano de lo que falta
+	var pl: Vector3 = juego.player.global_position
+	var m: int = l[0]
+	var bd := INF
+	for i in l:
+		var p := donde(id, i)
+		var d := pl.distance_to(p) + absf(pl.y - p.y) * 4.0 if p != Vector3.INF else 1e6
+		if d < bd:
+			bd = d
+			m = i
+	var q: Dictionary = lista[id]["pasos"][m]
+	var t := String(q["t"])
+	if l.size() > 1:
+		t += " · faltan %d" % l.size()
+	return {"t": t, "d": String(q.get("d", "")), "p": donde(id, m)}
+
+func donde(id: String, i: int) -> Vector3:
+	var q: Dictionary = lista[id]["pasos"][i]
+	if q["k"] == "coge" and nodos.has("%s_%d" % [id, i]):
+		return (nodos["%s_%d" % [id, i]] as Node3D).global_position
+	var p: Variant = q.get("p", Vector3.INF)
+	return (p as Callable).call() if p is Callable else p
+
+## Las de aparte que se pueden seguir, para el diario.
+func abiertas() -> Array:
+	return orden.filter(func(id): return viva(id) and empezada(id) and not lista[id].get("frena", false))
+func acabadas() -> Array:
+	return orden.filter(func(id): return hecha(id) and not _saltadas.has(id))
+var _saltadas := {}
+
+# ================================================================================================== lo que se toca
+func puntos() -> Array:
+	var r := []
+	var o: Vector3 = juego.player.camera.global_position
+	for id in orden:
+		if not viva(id):
+			continue
+		for i in activos(id):
+			var q: Dictionary = lista[id]["pasos"][i]
+			if q["k"] == "ve" or q.has("si") and not bool((q["si"] as Callable).call()):
+				continue
+			var p := donde(id, i)
+			if p == Vector3.INF or p.distance_to(o) > 4.5:
+				continue
+			r.append({"k": "relato", "id": "mis_%s_%d" % [id, i], "p": p + Vector3(0, 0.04 if q["k"] == "coge" else 0.0, 0), "txt": String(q["txt"]), "r": float(q.get("r", 2.2)), "peso": float(q.get("peso", 0.35))})
+	return r + a.puntos() + b.puntos()
+
+func usar(o: Dictionary) -> bool:
+	var s := String(o["id"])
+	if not s.begins_with("mis_"):
+		return a.usar(o) or b.usar(o)
+	s = s.trim_prefix("mis_")
+	var c := s.rfind("_")
+	var id := s.left(c)
+	var i := int(s.substr(c + 1))
+	var q: Dictionary = lista[id]["pasos"][i]
+	match String(q["k"]):
+		"mira":
+			if juego.evan and not q.get("sin_mano", false):
+				juego.evan.mano.toca(o["p"], 1.4)
+			if q.has("snd"):
+				ZarekSonido.en(juego, String(q["snd"]), o["p"], -8.0, 8.0)
+			cumple(id, i)
+		"coge":
+			var n: Node3D = nodos.get("%s_%d" % [id, i])
+			if n:
+				if juego.evan:
+					juego.evan.mano.coger(n)
+				n.queue_free()
+				nodos.erase("%s_%d" % [id, i])
+			ZarekSonido.en(juego, String(q.get("snd", "impacto_tela")), o["p"], -12.0, 7.0, 1.1)
+			partida.nota("coge")
+			cumple(id, i)
+		"hace":
+			(q["abre"] as Callable).call(func(): cumple(id, i))
+	return true
+
+# ================================================================================================== cada fotograma
+func tick(delta: float) -> void:
+	_t -= delta
+	if _t <= 0.0:
+		_t = 0.4
+		var pl: Vector3 = juego.player.global_position
+		for id in orden:
+			if not viva(id):
+				if not _saltadas.has(id) and re.fase > int(lista[id]["a"]):
+					_quita(id)
+				continue
+			for i in activos(id):
+				var q: Dictionary = lista[id]["pasos"][i]
+				if q["k"] == "coge":
+					_saca(id, i)
+				elif q["k"] == "ve":
+					var p := donde(id, i)
+					if p != Vector3.INF and pl.distance_to(p) < float(q.get("r", 2.0)):
+						cumple(id, i)
+						return
+	a.tick(delta)
+	b.tick(delta)
+
+## Pone lo que hay que coger la primera vez que hace falta (y siempre en el mismo sitio si se carga la partida).
+func _saca(id: String, i: int) -> void:
+	var k := "%s_%d" % [id, i]
+	if nodos.has(k):
+		return
+	var q: Dictionary = lista[id]["pasos"][i]
+	var p := Vector3.INF
+	if sitios.has(k):
+		p = sitios[k]
+	elif q.has("sala"):
+		p = partida.armas.sitio(String(q["sala"]))
+	else:
+		p = donde(id, i)
+	if p == Vector3.INF:
+		push_warning("GwMisiones: sin sitio para %s" % k)
+		return
+	sitios[k] = p
+	var n := pon(String(q["m"]), p, float(q.get("yaw", _rng.randf() * TAU)), self)
+	if n == null:
+		return
+	if q.has("alto") or q.has("largo"):
+		var c := GwPuertas._caja(n)
+		n.scale *= (float(q["alto"]) / c.size.y if q.has("alto") else float(q["largo"]) / maxf(c.size.x, maxf(c.size.y, c.size.z)))
+	if q.has("tumba"):
+		n.basis = n.basis * Basis.from_euler(q["tumba"])
+		n.global_position.y += p.y - (juego.terror._caja_mundo(n) as AABB).position.y
+	nodos[k] = n
+
+func _quita(id: String) -> void:
+	_saltadas[id] = true
+	for i in (lista[id]["pasos"] as Array).size():
+		var k := "%s_%d" % [id, i]
+		if nodos.has(k):
+			(nodos[k] as Node3D).queue_free()
+			nodos.erase(k)
+
+func estado() -> Dictionary:
+	return {"h": hecho_.duplicate(true), "s": sitios.duplicate(), "sigue": sigue, "a": a.estado(), "b": b.estado()}
+
+func aplicar(s: Dictionary) -> void:
+	if s.is_empty():
+		# una partida de antes: lo que ya quedó atrás, dado por hecho
+		for id in orden:
+			if re.fase > int(lista[id]["de"]):
+				salta(id)
+				_saltadas[id] = true
+		return
+	for id in s.get("h", {}):
+		if hecho_.has(id) and (s["h"][id] as Array).size() == (hecho_[id] as Array).size():
+			hecho_[id] = (s["h"][id] as Array).duplicate()
+	sitios = (s.get("s", {}) as Dictionary).duplicate()
+	sigue = String(s.get("sigue", ""))
+	a.aplicar(s.get("a", {}))
+	b.aplicar(s.get("b", {}))
+	for id in orden:
+		if hecha(id) and lista[id].has("salta"):
+			(lista[id]["salta"] as Callable).call()
+
+# ================================================================================================== herramientas
+func dice(l: Array, espera := 0.0) -> void:
+	for i in l.size():
+		var t := espera + i * 4.3
+		if t <= 0.0:
+			juego.aviso(l[i])
+		else:
+			get_tree().create_timer(t, false).timeout.connect(func(): juego.aviso(l[i]))
+
+func luego(t: float, f: Callable) -> void:
+	get_tree().create_timer(t, false).timeout.connect(f)
+
+func son(n: String, p: Vector3, db := -6.0, lejos := 14.0, tono := 1.0) -> Node:
+	return ZarekSonido.en(juego, n, p, db, lejos, tono)
+
+## Un modelo: «misiones/x» (con sus materiales por nombre) o cualquier otro del juego.
+func pon(m: String, p: Vector3, yaw := 0.0, padre: Node3D = self) -> Node3D:
+	if m.contains("/"):
+		return re._pon(m, p, yaw, Vector3.ZERO, padre)
+	var ruta := "res://greywood/misiones/%s.glb" % m
+	if not ResourceLoader.exists(ruta):
+		push_warning("GwMisiones: falta %s" % m)
+		return null
+	var n: Node3D = (load(ruta) as PackedScene).instantiate()
+	padre.add_child(n)
+	n.global_position = p
+	n.rotation.y = yaw
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var g := mi as MeshInstance3D
+		g.lod_bias = 4.0
+		for i in g.mesh.get_surface_count():
+			var mm := g.mesh.surface_get_material(i)
+			g.set_surface_override_material(i, mat(mm.resource_name if mm else "metal"))
+	return n
+
+const COLOR := {"laton": [Color(0.42, 0.3, 0.12), 0.42, 0.75], "piedra_f": [Color(0.23, 0.24, 0.26), 0.7, 0.0], "negro": [Color(0.015, 0.015, 0.015), 0.6, 0.0], "negro_h": [Color(0.022, 0.021, 0.02), 0.75, 0.0], "rojo_v": [Color(0.33, 0.03, 0.022), 0.55, 0.0],
+	"rojo_o": [Color(0.25, 0.05, 0.03), 0.72, 0.2], "lana": [Color(0.32, 0.27, 0.22), 1.0, 0.0], "baquelita": [Color(0.032, 0.02, 0.015), 0.38, 0.0], "gris_e": [Color(0.19, 0.21, 0.2), 0.62, 0.3], "esfera": [Color(0.52, 0.48, 0.36), 0.6, 0.0], "goma": [Color(0.035, 0.034, 0.03), 0.85, 0.0],
+	"loza_b": [Color(0.55, 0.53, 0.48), 0.35, 0.0], "lata_v": [Color(0.075, 0.15, 0.12), 0.5, 0.35], "verde_m": [Color(0.085, 0.11, 0.06), 0.66, 0.15], "grasa": [Color(0.07, 0.05, 0.015), 0.3, 0.0], "vidrio_c": [Color(0.4, 0.5, 0.55, 0.5), 0.08, 0.1], "obsidiana": [Color(0.02, 0.02, 0.025), 0.12, 0.2],
+	"trapo_s": [Color(0.2, 0.085, 0.06), 1.0, 0.0], "tierra_m": [Color(0.055, 0.04, 0.028), 1.0, 0.0], "cobre": [Color(0.45, 0.19, 0.09), 0.35, 0.8], "azul_v": [Color(0.03, 0.06, 0.25), 0.55, 0.0], "ama_v": [Color(0.42, 0.3, 0.03), 0.55, 0.0], "verde_v": [Color(0.03, 0.17, 0.05), 0.55, 0.0], "hilo": [Color(0.05, 0.05, 0.06), 0.8, 0.0]}
+var _mats := {}
+func mat(k: String) -> Material:
+	if _mats.has(k):
+		return _mats[k]
+	var m: Material
+	if k == "metal":
+		m = juego._pbr("Rust009", 2.6, Color(0.5, 0.49, 0.47), 0.6, 0.6)
+	elif k == "oxido":
+		m = juego._pbr("Rust009", 1.6, Color(0.6, 0.5, 0.44), 0.85, 0.35)
+	elif COLOR.has(k):
+		var s := StandardMaterial3D.new()
+		var c: Array = COLOR[k]
+		s.albedo_color = c[0]
+		s.roughness = c[1]
+		s.metallic = c[2]
+		if (c[0] as Color).a < 1.0:
+			s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m = s
+		if juego.get("luz") != null and juego.luz and juego.luz.has_method("con_luz"):
+			var l: Variant = juego.luz.con_luz(s)
+			if l is Material:
+				m = l
+	else:
+		m = partida.lugares.mundo.mat(k)
+	_mats[k] = m
+	return m
+
+## Un cable o una cuerda por esos puntos (en el mundo). Con `mi`, se rehace la misma.
+func cable(pts: Array, r: float, m: String, mi: MeshInstance3D = null) -> MeshInstance3D:
+	if mi == null:
+		mi = MeshInstance3D.new()
+		mi.top_level = true
+		add_child(mi)
+		mi.material_override = mat(m)
+		mi.ignore_occlusion_culling = true
+	mi.global_transform = Transform3D.IDENTITY
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 7
+	var ref := Vector3.UP
+	var an := []
+	for i in pts.size():
+		var d: Vector3 = ((pts[mini(i + 1, pts.size() - 1)] as Vector3) - (pts[maxi(i - 1, 0)] as Vector3))
+		d = d.normalized() if d.length() > 1e-6 else Vector3.RIGHT
+		if i == 0 and absf(d.y) > 0.9:
+			ref = Vector3.RIGHT
+		var u := (ref - d * ref.dot(d)).normalized()
+		ref = u
+		var w := d.cross(u)
+		var l := []
+		for k in n:
+			var t := TAU * k / n
+			l.append([(pts[i] as Vector3) + (u * cos(t) + w * sin(t)) * r, u * cos(t) + w * sin(t)])
+		an.append(l)
+	for i in an.size() - 1:
+		for k in n:
+			var q := (k + 1) % n
+			for v in [an[i][k], an[i + 1][q], an[i + 1][k], an[i][k], an[i][q], an[i + 1][q]]:
+				st.set_normal(v[1])
+				st.add_vertex(v[0])
+	mi.mesh = st.commit()
+	return mi
+
+## Una curva que cuelga entre dos puntos.
+func comba(p: Vector3, q: Vector3, baja: float, n := 14) -> Array:
+	var r := []
+	for i in n + 1:
+		var u := float(i) / n
+		r.append(p.lerp(q, u) - Vector3(0, sin(u * PI) * baja, 0))
+	return r
+
+## Desde dónde se mira p: `d` metros hacia Evan y `h` por encima.
+func ante(p: Vector3, d: float, h: float) -> Vector3:
+	var v: Vector3 = juego.player.global_position - p
+	v.y = 0.0
+	return p + (v.normalized() if v.length() > 0.05 else Vector3.BACK) * d + Vector3(0, h, 0)
+
+## Un gesto detrás de otro. Si se deja a medias, `limpia`.
+func cadena(l: Array, fin: Callable, limpia := Callable()) -> void:
+	_eslabon(l, 0, fin, limpia)
+
+func _eslabon(l: Array, i: int, fin: Callable, limpia: Callable) -> void:
+	if i >= l.size():
+		if limpia.is_valid():
+			limpia.call()
+		fin.call()
+		return
+	var g: Dictionary = (l[i] as Callable).call() if l[i] is Callable else l[i]
+	g = g.duplicate()
+	var f: Variant = g.get("fin")
+	var d: Variant = g.get("deja")
+	g["fin"] = func():
+		if f is Callable:
+			f.call()
+		_eslabon.call_deferred(l, i + 1, fin, limpia)
+	g["deja"] = func():
+		if d is Callable:
+			d.call()
+		if limpia.is_valid():
+			limpia.call()
+	re.gesto.abrir(g)
+
+func suelo_y(sala: String) -> float:
+	for s in juego.datos["suelos"]:
+		if String(s["n"]) == sala:
+			return float(s["y"])
+	return 0.0
+
+## Lo que hay debajo de p (la tapa de una mesa).
+func tapa(p: Vector3, desde := 1.7, baja := 2.2) -> Vector3:
+	var h := juego.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, desde, 0), p + Vector3(0, desde - baja, 0), 1))
+	return h["position"] if not h.is_empty() else p
+
+## El primer hueco de pared entre varias salas: [punto, yaw, sala].
+func pared_en(salas: Array, ancho: float, prof: float, alto: float) -> Array:
+	for q in salas:
+		var r := pared(q, ancho, prof, alto)
+		if not r.is_empty():
+			return r + [q]
+	return []
+
+## Un trozo de pared libre en una sala: [punto en el suelo, pegado a la pared; hacia dónde mira (yaw)]. `cerca`: el más próximo a ese punto.
+var _paredes: Array = []
+func pared(sala: String, ancho: float, prof: float, alto: float, cerca := Vector3.INF) -> Array:
+	var s := {}
+	for x in juego.datos["suelos"]:
+		if String(x["n"]) == sala:
+			s = x
+	if s.is_empty():
+		return []
+	var y := float(s["y"])
+	var ab := Rect2(float(s["p"][0][0]), float(s["p"][0][1]), 0, 0)
+	for q in s["p"]:
+		ab = ab.expand(Vector2(q[0], q[1]))
+	var c := ab.get_center()
+	var w := juego.get_world_3d().direct_space_state
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(ancho, alto - 0.12, prof)
+	var mejor := []
+	var bd := INF
+	var no := {}
+	for eje in 2:
+		for sg in [-1.0, 1.0]:
+			var dir := Vector3(sg, 0, 0) if eje == 0 else Vector3(0, 0, sg)
+			var lado := Vector3(0, 0, 1) if eje == 0 else Vector3(1, 0, 0)
+			var m := (ab.size.y if eje == 0 else ab.size.x) * 0.5
+			var u := -m + ancho * 0.5 + 0.1
+			while u < m - ancho * 0.5 - 0.1:
+				var o := Vector3(c.x, y + 1.3, c.y) + lado * u
+				u += 0.22
+				var ds := []
+				var bien := true
+				for k in [-0.5, 0.0, 0.5]:
+					for h in [-1.0, 0.0, minf(0.9, alto - 1.5)]:
+						var o2: Vector3 = o + lado * (k * (ancho + 0.1)) + Vector3(0, h, 0)
+						var r := w.intersect_ray(PhysicsRayQueryParameters3D.create(o2, o2 + dir * 12.0, GwOido.CAPA))
+						if r.is_empty() or absf((r["normal"] as Vector3).dot(dir)) < 0.97:
+							bien = false
+							break
+						ds.append(o2.distance_to(r["position"]))
+				if not bien or ds.max() - ds.min() > 0.05:
+					no["pared"] = int(no.get("pared", 0)) + 1
+					continue
+				var p := Vector3(o.x, y, o.z) + dir * float(ds[4])
+				var cen := p - dir * (prof * 0.5 + 0.04) + Vector3(0, alto * 0.5 + 0.08, 0)
+				var pq := PhysicsShapeQueryParameters3D.new()
+				pq.shape = bs
+				pq.collision_mask = 1 | 8
+				pq.transform = Transform3D(Basis(Vector3.UP, atan2(-dir.x, -dir.z)), cen)
+				var ch := w.intersect_shape(pq, 1)
+				if not ch.is_empty():
+					no["choca"] = int(no.get("choca", 0)) + 1
+				if not ch.is_empty() or GwEscaleras.reservado(p - dir * 0.4):
+					continue
+				if juego.lleno and juego.lleno.ocupado(p - dir * prof * 0.5, maxf(0.12, ancho * 0.4)):
+					no["ocupado"] = int(no.get("ocupado", 0)) + 1
+					continue
+				if juego.puertas.puertas.any(func(d): return absf(float(d["m"][0]) - p.x) + absf(float(d["m"][1]) - p.z) < ancho * 0.5 + 1.0 and absf(juego.puertas.centro(d).y - y - 1.1) < 1.0):
+					no["puerta"] = int(no.get("puerta", 0)) + 1
+					continue
+				if _ventana_en(p, ancho) or _paredes.any(func(q): return p.distance_to(q[0]) < (ancho + float(q[1])) * 0.5 + 0.3):
+					continue
+				var d := p.distance_to(cerca) if cerca != Vector3.INF else p.distance_to(Vector3(c.x, y, c.y)) + _rng.randf() * 0.01
+				if d < bd:
+					bd = d
+					mejor = [p, atan2(-dir.x, -dir.z)]
+	if mejor.is_empty():
+		push_warning("GwMisiones: sin pared libre en %s (%.1f) %s" % [sala, ancho, no])
+		return []
+	_paredes.append([mejor[0], ancho])
+	return mejor
+
+static var _vent: Array = []
+func _ventana_en(p: Vector3, ancho: float) -> bool:
+	if _vent.is_empty():
+		var f := FileAccess.get_file_as_string("res://greywood/ventanas.json")
+		var d: Variant = JSON.parse_string(f)
+		_vent = d if d is Array else (d.get("ventanas", [{}]) if d is Dictionary else [{}])
+	for v in _vent:
+		if not v is Dictionary or not v.has("c"):
+			continue
+		var q := Vector3(v["c"][0], v["c"][1], v["c"][2])
+		if absf(q.y - p.y - 1.4) < 1.4 and Vector2(q.x - p.x, q.z - p.z).length() < ancho * 0.5 + 0.6:
+			return true
+	return false

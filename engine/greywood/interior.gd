@@ -796,7 +796,7 @@ func _brillos(e: Dictionary, nodos: Array) -> void:
 var solo_lv := ""      # con el generador, solo hay corriente en el sótano
 func encendida(e: Dictionary) -> bool:
 	if not e["elec"]:
-		return true
+		return not e.get("apagada", false)
 	return corriente and (solo_lv == "" or String(e["lv"]) == solo_lv) and bool(circ_on.get(e["circ"], false)) and not e["fundida"]
 
 ## Las luces de una sala fallan unos segundos (suceso de GwVida). Devuelve si había alguna encendida.
@@ -881,7 +881,7 @@ func sala_con_luz(sala: String) -> bool:
 ## ¿Hay una llama (vela, lámpara de aceite, chimenea) a menos de r metros?
 func llama_en(p: Vector3, r: float) -> bool:
 	for e in luces:
-		if not e["elec"] and String(e["tipo"]) in ["fuego", "vela", "lampara"]:
+		if not e["elec"] and String(e["tipo"]) in ["fuego", "vela", "lampara"] and not e.get("apagada", false):
 			var q: Vector3 = (e["luz"] as OmniLight3D).global_position
 			if absf(q.y - p.y - 1.2) < 1.8 and Vector2(q.x - p.x, q.z - p.z).length() < r:
 				return true

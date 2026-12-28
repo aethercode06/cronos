@@ -45,7 +45,7 @@ const PASOS := {
 	F.CUNA: ["Lee la fecha de la cuna, en el cuarto de la madre", "«Día, mes y año del niño». Sin eso la caja no se abre.", "«La segunda planta, la puerta del oeste. Es de donde salen los pasos: hay alguien dentro».", "«Agachado, a oscuras y por detrás de ella. La cuna está al fondo».", "1", "Habitación de los padres"],
 	F.ABRIR: ["Vuelve a la caja fuerte: 14 · 7 · 24", "La llave de la torre está dentro.", "«Tres números, uno en cada ventanilla. Y la manija».", "«14, 7 y 24».", "0", "Oficina del padre"],
 	F.TORRE: ["Entra en la torre", "Abel. Contéstame.", "«Por la buhardilla».", "«Tercera planta, al oeste, y la puerta del sur».", "2", "Habitación cerrada de la torre"],
-	F.LUZ: ["Lleva corriente a la torre", "En el carrete de Abel está toda la noche. Con el farol rojo encendido puedo revelarlo.", "«El cuadro de fusibles está en el sótano, en Instalaciones. Le faltan dos».", "«En la tapa lo pone: uno en la cocina y otro en el almacén del sótano. Cada línea, con el que aguante lo que gasta».", "-1", "Instalaciones"],
+	F.LUZ: ["Lleva corriente a la torre", "En el carrete de Abel está toda la noche. Con el farol rojo encendido puedo revelarlo.", "«El cuadro de fusibles está en el sótano, en Instalaciones. Le faltan dos».", "«En la tapa lo pone: uno en el montaplatos y otro en el almacén del sótano. Cada línea, con el que aguante lo que gasta».", "-1", "Instalaciones"],
 	F.REVELAR: ["Revela el carrete en la torre", "Si Abel la vio, estará en las fotos.", "«La hoja del baúl dice el orden de las bandejas».", "«Metol hasta que salgan las caras, vinagre y sal».", "2", "Habitación cerrada de la torre"],
 	F.INES: ["Baja al sótano: Inés está abajo", "Las tres y diez. Bajó a por Tomás. Y su radio suena ahí abajo.", "«Escucho la radio: cuando suene fuerte, estaré cerca».", "«Al fondo del pasillo del sótano hay una puerta de hierro, al sur».", "-1", "Pasillo del sótano"],
 	F.GENERADOR: ["Dale corriente a la puerta de hierro", "Inés está al otro lado y no contesta. El cerrojo es eléctrico.", "«En la sala de la caldera había un generador».", "«Instalaciones, al oeste del sótano».", "-1", "Instalaciones"],
@@ -86,6 +86,7 @@ var caza: GwCaza
 var abel: GwAbel
 var parte5: GwInes
 var parte6: GwSeis
+var mis: GwMisiones
 var miedo: GwMiedo
 var rutina: GwRutina
 var sierra: GwSierra
@@ -175,6 +176,10 @@ func montar() -> void:
 	parte6.name = "Seis"
 	add_child(parte6)
 	parte6.construir(juego, partida, self)
+	mis = GwMisiones.new()
+	mis.name = "Misiones"
+	add_child(mis)
+	mis.construir(juego, partida, self)
 	miedo = GwMiedo.new()
 	miedo.name = "Miedo"
 	add_child(miedo)
@@ -354,7 +359,7 @@ func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])
 
 func estado() -> Dictionary:
-	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "miedo": miedo.estado() if miedo else {}, "sierra": sierra.estado() if sierra else {}, "rutina": rutina.estado() if rutina else {}, "mente": juego.damian.mente.estado() if juego.damian and juego.damian.mente else {}}
+	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "mis": mis.estado(), "miedo": miedo.estado() if miedo else {}, "sierra": sierra.estado() if sierra else {}, "rutina": rutina.estado() if rutina else {}, "mente": juego.damian.mente.estado() if juego.damian and juego.damian.mente else {}}
 
 func aplicar(s: Dictionary) -> void:
 	montar()
@@ -390,6 +395,7 @@ func aplicar(s: Dictionary) -> void:
 		_gasolina.visible = false
 	if fase >= F.TALLER:
 		juego.puertas.por_id(P_TALLER)["libre"] = true
+	mis.aplicar(s.get("mis", {}))
 	abel.montar_fase()
 	parte5.montar_fase()
 	parte6.montar_fase()
@@ -655,6 +661,7 @@ func tick(delta: float) -> void:
 	abel.tick(delta)
 	parte5.tick(delta)
 	parte6.tick(delta)
+	mis.tick(delta)
 	miedo.tick(delta)
 	sierra.tick(delta)
 	rutina.tick(delta)
@@ -809,6 +816,7 @@ func puntos() -> Array:
 	r += parte6.puntos()
 	r += ojos.puntos()
 	r += rutina.puntos()
+	r += mis.puntos()
 	return r
 
 ## Agua de los grifos: quita poca cosa (hasta la mitad de la salud), pero no es carne. Hace ruido, y cada uno tarda en volver a servir.
@@ -830,6 +838,8 @@ func _beber(i: int) -> void:
 func usar(o: Dictionary) -> void:
 	if String(o["id"]).begins_with("grifo_"):
 		_beber(int(String(o["id"]).trim_prefix("grifo_")))
+		return
+	if String(o["id"]).begins_with("mi") and mis.usar(o):
 		return
 	if String(o["id"]).begins_with("rut_"):
 		rutina.usar(o)
@@ -882,6 +892,9 @@ func usar(o: Dictionary) -> void:
 			get_tree().create_timer(5.5, false).timeout.connect(func(): juego.aviso("Falta la cizalla. Y hay sangre. Se han llevado algo a rastras hacia el sótano."))
 			_a(F.LLAVE)
 		"cortar":
+			if corte.i >= 1 and not mis.hecha("afila") and fase == F.CORTAR:
+				juego.aviso("Resbala. La hoja está mellada: así no corta ni un alambre.")
+				return
 			corte.abrir()
 		"sin_perno":
 			juego.aviso("Queda un eslabón, pero a la cizalla se le ha partido el perno: no corta. Alguien ha salido por la ventana del lavadero. Hay que ir por ahí." if fase == F.ROTA else "Queda un eslabón. Con otro perno en la cizalla, saldría de aquí.")

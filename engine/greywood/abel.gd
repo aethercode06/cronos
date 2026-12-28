@@ -175,7 +175,7 @@ func _luz(p: Vector3, e: float) -> void:
 func puntos() -> Array:
 	var r := []
 	var h: GwHistoria = juego.historia
-	if re.fase == F.TORRE and re.hechos.has("abel") and not h.tiene("cámara de Abel"):
+	if re.fase == F.TORRE and re.hechos.has("abel") and not h.tiene("cámara de Abel") and re.mis.hecha("camara"):
 		r.append(re._pt("camara", _cam_n.global_position + Vector3(0, 0.05, 0), "COGER LA CÁMARA", 2.2, 0.3))
 	return r
 
@@ -409,14 +409,15 @@ func _cuarto_tick(delta: float, p: Vector3) -> void:
 		_aviso_ella = false
 	if _oye_ella >= 1.0:
 		_oye_ella = 0.3
-		juego.aviso("La campanilla. ¡Fuera!")
+		juego.aviso("Tira del cordón. No suena. Pero ella sabe que estoy aquí. ¡Fuera!" if re.hechos.has("muda") else "La campanilla. ¡Fuera!")
 		for i in 4:
-			get_tree().create_timer(i * 0.5, false).timeout.connect(func(): ZarekSonido.en(juego, "gw_campanilla_sola", ma.global_position + Vector3(0, 1.2, 0), 8.0, 60.0, 0.95))
+			get_tree().create_timer(i * 0.5, false).timeout.connect(func(): ZarekSonido.en(juego, "impacto_tela" if re.hechos.has("muda") else "gw_campanilla_sola", ma.global_position + Vector3(0, 1.2, 0), 0.0 if re.hechos.has("muda") else 8.0, 60.0, 0.95))
 		partida.vibrar(250, 1.0)
 		ma.mansa = false
 		ma.t_proxima = 0.0
 		ma._nota = 2.0
-		juego.damian.llamar(Vector3(-2.4, 4.43, 5.5))
+		if not re.hechos.has("muda"):          # con la campanilla envuelta (mis_b.gd) no se entera nadie
+			juego.damian.llamar(Vector3(-2.4, 4.43, 5.5))
 		get_tree().create_timer(14.0, false).timeout.connect(func():
 			if not partida.recuerda:
 				ma.mansa = true)

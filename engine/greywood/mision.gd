@@ -163,6 +163,9 @@ func meta() -> Dictionary:
 	var ac: GwAcertijos = partida.acertijos
 	var pl: Vector3 = juego.player.global_position
 	var fuera := _lv(pl) == "ext"
+	var mi: Dictionary = re.mis.meta() if re.mis else {}
+	if not mi.is_empty():
+		return mi
 	match re.fase:
 		F.ARMARIO:
 			return _m("No hagas ruido", "Estás dentro de un armario. Espera a que se vaya")
@@ -215,6 +218,8 @@ func meta() -> Dictionary:
 			return _m("Abre la torre y busca a Abel", "Ya tienes la llave", _tras("2:-8.5:2", GwAbel.TORRE_Q))
 		F.LUZ:
 			for f in ac.fusibles:
+				if int(f["a"]) == 10 and not re.mis.hecha("montaplatos"):
+					continue
 				return _m("Busca el fusible de %d" % int(f["a"]), "%s. Hacen falta dos para dar luz a la torre" % _sala(f["p"]), f["p"])
 			return _m("Pon los fusibles en el cuadro eléctrico", "Instalaciones", ac.sitios.get("fusibles", GwInes.GEN))
 		F.REVELAR:

@@ -10,6 +10,13 @@ class_name GwGesto
 ##         lados hasta donde más vibra y suena, y ahí se aguanta; `ang`: Callable(-1..1) mueve la horquilla)
 ##   meta: alturas de pantalla que hay que recorrer (o segundos, o toques) · al: Callable(k 0..1) cada fotograma
 ##   fin: Callable() al acabar · deja: Callable() si se suelta a medias · vuelve: cuánto retrocede por segundo al soltar
+##   "arrastra" (`piezas`: [{n, a, [mal: [Vector3…]]}] cada una a su sitio; `radio`, en metros; `lejos`: en vez de a un sitio, apartarla
+##         tantos metros) · "equilibrio" (`meta` segundos de camino; `th` -1..1 es cuánto se vence; `cae`: Callable) · "aguja"
+##         (dar vueltas baja la presión `val`; hay que dejarla `meta` segundos entre `zona`.x e y; `sube`, `da`, `revienta`) ·
+##         "traza" (`puntos`: el dedo pasa por ellos en orden; `duele`: Callable si se sale)
+##   maxv / brusco: por encima de esa velocidad se llama a `brusco` y se pierde `pierde` · minv: por debajo no cuenta ·
+##   resiste: Callable(k) → lo que algo tira en contra por segundo
+##   Todo se hace igual con el dedo, con el ratón (dejando pulsado) o con el teclado (WASD o flechas; E = dejar puesto).
 ##   snd / cada: sonido y cada cuánto recorrido · oye: metros a los que se oye a toda prisa (0 = nada) · txt: qué hacer
 
 ## La mano que lo hace: [postura, desplazamiento respecto a `mira` (derecha, arriba, hacia los ojos), metros que recorre, lo que lleva]
@@ -20,7 +27,15 @@ const MANO := {
 	"arranque": ["m_tira", Vector3(0.04, 0.1, 0.12), 0.26], "tapar": ["m_pinza", Vector3(0.12, 0.2, 0.05), 0.24], "volver": ["m_palma", Vector3(-0.1, 0.0, 0.05), 0.2],
 	"ganzua": ["m_pinza", Vector3(0.012, -0.012, 0.05), 0.012], "atar": ["m_tira", Vector3(0.0, 0.0, 0.05), 0.1], "mano": ["m_palma", Vector3(0.05, 0.03, 0.05), 0.0],
 	"apartar": ["m_tira", Vector3(0.08, -0.1, 0.1), 0.2], "empapar": ["m_puno", Vector3(0.06, 0.15, 0.2), 0.12, "botella"], "hog1": ["m_pinza", Vector3(0.02, 0.02, 0.05), 0.14, "cerilla"],
-	"hog2": []}
+	"hog2": [],
+	"empalma": ["m_hilos", Vector3(0.0, 0.0, 0.02), 0.0, "", Vector3(-0.09, -0.05, 0.02)], "mapa": ["m_palma", Vector3(0.02, 0.0, 0.03), 0.0], "afila": ["m_afila", Vector3(0.12, 0.05, 0.02), 0.09, "", Vector3(-0.07, 0.03, 0.02)],
+	"gotas": ["m_puno", Vector3(0.05, 0.12, 0.08), 0.03], "bisagra": ["m_palma", Vector3(0.0, 0.0, 0.03), 0.1], "pesca": ["m_pinza", Vector3(0.0, 0.0, 0.02), 0.03], "cava": ["m_cava", Vector3(0.1, 0.05, 0.02), 0.13, "", Vector3(-0.1, 0.05, 0.02)],
+	"dial": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.01], "tronco": ["m_equil", Vector3.ZERO, 0.0, "", Vector3.ZERO], "palo": ["sujeta", Vector3(0.14, 0.0, 0.03), 0.0, "", Vector3(-0.14, 0.0, 0.03)],
+	"rueda": ["sujeta", Vector3(0.24, 0.0, 0.04), 0.0, "", Vector3(-0.24, 0.0, 0.04)], "envuelve": ["m_pinza", Vector3(0.0, 0.0, 0.04), 0.05], "iza": ["m_iza", Vector3.ZERO, 0.0, "", Vector3.ZERO],
+	"lente": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.03], "bombilla": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.0], "capo": ["sujeta", Vector3(0.11, 0.02, 0.05), 0.16, "", Vector3(-0.11, 0.02, 0.05)],
+	"bujia": ["m_pinza", Vector3(0.0, 0.0, 0.04), 0.02], "cepilla": ["m_hilos", Vector3(0.03, 0.02, 0.03), 0.03, "", Vector3(-0.09, -0.03, 0.03)], "valvula": ["m_puno", Vector3(0.0, 0.0, 0.04), 0.07],
+	"cables": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.0], "cose": ["m_cose", Vector3(0.0, 0.0, 0.0), 0.0, "", Vector3.INF], "cuerdas": ["m_puno", Vector3(0.05, 0.06, 0.06), 0.09], "morse": ["m_pinza", Vector3(0.0, 0.02, 0.0), 0.0], "bombea": ["sujeta", Vector3(0.1, 0.0, 0.0), 0.0, "", Vector3(-0.1, 0.0, 0.0)], "disco": ["m_pinza", Vector3(0.0, 0.0, 0.03), 0.03], "lazada": ["m_hilos", Vector3(0.06, 0.0, 0.03), 0.05, "", Vector3(-0.06, 0.0, 0.03)],
+	"barre": ["m_palma", Vector3(0.0, 0.02, 0.05), 0.16], "tapa_nora": ["m_hilos", Vector3(0.22, 0.05, 0.05), 0.12, "", Vector3(-0.22, 0.05, 0.05)], "hebra": ["m_pinza", Vector3(0.0, 0.0, 0.02), 0.0], "sopla": [], "piedras": ["m_empuja2", Vector3(0.13, 0.0, 0.16), 0.0, "", Vector3(-0.13, 0.0, 0.16)]}
 
 const TINTA := Color(0.9, 0.86, 0.76)
 var juego: Node3D
@@ -65,13 +80,45 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_lbl.add_theme_constant_override("outline_size", 5)
 	_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	add_child(_lbl)
+	_pie = _lbl.duplicate()
+	_pie.offset_top = -48
+	_pie.offset_bottom = -18
+	_pie.add_theme_font_size_override("font_size", 21)
+	_pie.add_theme_color_override("font_color", Color(TINTA, 0.75))
+	add_child(_pie)
 	visible = false
+
+## Teléfono o PC: solo cambia con qué se hace.
+static func tactil() -> bool:
+	return DisplayServer.is_touchscreen_available() or OS.get_environment("GW_TACTIL") != ""
+const PIE := {"tira": "Ratón: mantén pulsado y arrastra · Teclado: mantén la flecha", "frota": "Ratón: mantén pulsado y muévelo de un lado a otro · Teclado: A y D", "gira": "Ratón: mantén pulsado y da vueltas · Teclado: D",
+	"quieto": "Ratón: mantén pulsado, sin moverlo · Teclado: mantén E", "golpes": "Ratón: haz clic · Teclado: E", "ganzua": "Ratón: mantén pulsado y muévelo a los lados · Teclado: A y D, y suelta", "busca": "Ratón: mantén pulsado y muévelo a los lados · Teclado: A y D, y suelta",
+	"arrastra": "Ratón: agárrala y llévala · Teclado: WASD para mover, E para agarrar", "equilibrio": "Ratón: muévelo al lado contrario · Teclado: A y D", "aguja": "Ratón: mantén pulsado y da vueltas · Teclado: D", "traza": "Ratón: mantén pulsado y sigue los puntos · Teclado: WASD con E pulsada",
+	"fija": "Ratón: mantén pulsado y da vueltas · Teclado: A y D",
+	"ritmo": "Ratón o tecla E: toque corto = punto, dejar pulsado = raya", "vaiven": "Ratón: mantén pulsado y muévelo arriba y abajo · Teclado: W y S"}
+var _pie: Label
+var th := 0.0                  # equilibrio: cuánto se vence (-1..1)
+var _vth := 0.0
+var val := 0.0                 # aguja: la presión (0..1)
+var _cur := Vector2.ZERO       # el dedo, o el cursor propio en PC
+var _raton := false            # el ratón manda en `_cur`
+var _pz := -1                  # pieza agarrada
+var _pz_s := Vector2.ZERO       # dónde está la pieza respecto al dedo, en pantalla
+var _i := 0                    # punto de «traza»
+var _t_mal := 0.0
+var _bruta := 0.0
+var _tecla_e := false
 
 func abrir(g: Dictionary) -> void:
 	if abierto:
 		return
 	_g = g
 	_gz = {}
+	_rt = {}
+	disco = float(g.get("desde", 0.0))
+	_fj = 0.0
+	_vv = 0.0
+	_vl = 1.0
 	abierto = true
 	visible = true
 	k = clampf(float(g.get("k", 0.0)), 0.0, 1.0)
@@ -83,6 +130,20 @@ func abrir(g: Dictionary) -> void:
 	_snd = 0.0
 	apoya = false
 	_lbl.text = String(g.get("txt", ""))
+	_pie.text = "" if tactil() else String(g.get("pie", PIE.get(String(g["tipo"]), ""))) + " · Clic derecho: dejarlo"
+	_cur = get_viewport().get_visible_rect().size * 0.5
+	_pos = _cur
+	_raton = false
+	_pz = -1
+	_i = 0
+	th = 0.0
+	_vth = 0.0
+	_t_mal = 0.0
+	val = float(g.get("val", 0.0))
+	_tecla_e = false
+	for q in g.get("piezas", []):
+		q["o"] = (q["n"] as Node3D).global_position
+		q["puesta"] = bool(q.get("puesta", false))
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = true
 	pl.velocity = Vector3.ZERO
@@ -104,7 +165,7 @@ func abrir(g: Dictionary) -> void:
 		if _mano.is_empty():
 			juego.evan.mano.raiz.visible = false
 		else:
-			juego.evan.mano.al_gesto(_cam, _mano[0], _mano[3] if _mano.size() > 3 else "")
+			juego.evan.mano.al_gesto(_cam, _mano[0], _mano[3] if _mano.size() > 3 else "", _mano.size() > 4)
 	_llama("al", k)
 
 ## El joystick que estuviera apretado se suelta (si no, al volver Evan seguiría andando solo).
@@ -160,7 +221,7 @@ func _mano_va(delta: float, tipo: String) -> void:
 		"gira":
 			if _ang != INF:
 				_ma = _ma.lerp(Vector2.from_angle(_ang) * l, minf(1.0, delta * 14.0))
-		"ganzua":
+		"ganzua", "busca":
 			_ma = Vector2(float(_gz.get("a", 0.0)) * l, 0.0)
 		_:
 			_ma = (_ma + _pide * 0.55).limit_length(l)
@@ -173,7 +234,21 @@ func _mano_va(delta: float, tipo: String) -> void:
 		p = _cam.global_position
 	if _g.has("mano_en"):
 		p = (_g["mano_en"] as Callable).call()
-	juego.evan.mano.gesto_en(p + b.x * (o.x + _ma.x) + b.y * (o.y - _ma.y) + b.z * (o.z - _pulso * 0.04), delta)
+	if tipo == "arrastra" and _pz >= 0:
+		p = (_g["piezas"][_pz]["n"] as Node3D).global_position
+	elif tipo in ["arrastra", "traza"]:
+		p = _en_plano(p)
+	var izq := Vector3.INF
+	var seg := float((_g["seg"] as Callable).call()) if _g.has("seg") else -1.0
+	if _g.has("manos_en"):                 # las dos manos, adonde diga la misión
+		var q: Array = (_g["manos_en"] as Callable).call()
+		juego.evan.mano.gesto_en(q[0] if q[0] != null else Vector3.INF, delta, q[1] if q.size() > 1 and q[1] != null else Vector3.INF, seg)
+		return
+	if _mano.size() > 4 and (_mano[4] as Vector3) != Vector3.INF:
+		var u: Vector3 = _mano[4]
+		var m := _ma if tipo != "frota" or _g.get("juntas", true) else -_ma
+		izq = p + b.x * (u.x + m.x) + b.y * (u.y - m.y) + b.z * u.z
+	juego.evan.mano.gesto_en(p + b.x * (o.x + _ma.x) + b.y * (o.y - _ma.y) + b.z * (o.z - _pulso * 0.04), delta, izq, seg)
 
 func mover(m: Vector2) -> void:
 	_pide += m
@@ -192,28 +267,197 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventScreenDrag:
 		var e := ev as InputEventScreenDrag
 		_pos = e.position
+		_cur = e.position
 		mover(e.relative / alto)
 		get_viewport().set_input_as_handled()
 	elif ev is InputEventScreenTouch:
 		var e := ev as InputEventScreenTouch
 		if _boton(e.position):
 			return
-		apoya = e.pressed
-		_pos = e.position
-		_ang = INF
-		if e.pressed:
-			golpe()
+		_pon_apoyo(e.pressed, e.position)
+		get_viewport().set_input_as_handled()
+	elif ev is InputEventKey and (ev as InputEventKey).physical_keycode in [KEY_E, KEY_SPACE]:
+		var e := ev as InputEventKey
+		if not e.echo:
+			_tecla_e = e.pressed
+			_pon_apoyo(e.pressed, _cur)
 		get_viewport().set_input_as_handled()
 	elif not DisplayServer.is_touchscreen_available():
-		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			apoya = ev.pressed
-			_pos = (ev as InputEventMouseButton).position
-			_ang = INF
-			if ev.pressed:
-				golpe()
-		elif ev is InputEventMouseMotion and (ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
-			_pos = (ev as InputEventMouseMotion).position
-			mover((ev as InputEventMouseMotion).relative / alto)
+		var presa := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		if ev is InputEventMouseButton:
+			var e := ev as InputEventMouseButton
+			if e.button_index == MOUSE_BUTTON_LEFT:
+				_raton = true
+				_pon_apoyo(e.pressed, _cur if presa else e.position)
+				get_viewport().set_input_as_handled()
+			elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed and not _g.get("fijo", false):
+				get_viewport().set_input_as_handled()
+				cerrar()
+		elif ev is InputEventMouseMotion:
+			var e := ev as InputEventMouseMotion
+			_raton = true
+			_cur = (_cur + e.relative).clamp(Vector2.ZERO, get_viewport().get_visible_rect().size) if presa else e.position
+			if apoya:
+				_pos = _cur
+				mover(e.relative / alto)
+			get_viewport().set_input_as_handled()
+
+func _pon_apoyo(si: bool, p: Vector2) -> void:
+	apoya = si
+	_pos = p
+	_cur = p
+	_ang = INF
+	if si:
+		golpe()
+		_agarra()
+	else:
+		_suelta_pieza()
+
+# ================================================================================================== arrastrar piezas
+## Lo que hay bajo el dedo, a la profundidad de `p`.
+func _en_plano(p: Vector3, mas := Vector2.ZERO) -> Vector3:
+	var n := -_cam.global_basis.z
+	var o := _cam.project_ray_origin(_cur + mas)
+	var d := _cam.project_ray_normal(_cur + mas)
+	var q: float = d.dot(n)
+	return o + d * ((p - o).dot(n) / q) if absf(q) > 0.01 else p
+
+func _agarra() -> void:
+	if not abierto or String(_g["tipo"]) != "arrastra" or _t < 0.4:
+		return
+	var alto := float(get_viewport().get_visible_rect().size.y)
+	var bd := alto * float(_g.get("tino", 0.17))
+	_pz = -1
+	var l: Array = _g["piezas"]
+	for i in l.size():
+		if l[i]["puesta"] or _cam.is_position_behind((l[i]["n"] as Node3D).global_position):
+			continue
+		var d := _cam.unproject_position((l[i]["n"] as Node3D).global_position).distance_to(_cur)
+		if d < bd:
+			bd = d
+			_pz = i
+	if _pz >= 0:
+		_pz_s = _cam.unproject_position((l[_pz]["n"] as Node3D).global_position) - _cur
+		partida.vibrar(22, 0.5)
+		_llama("coge", _pz)
+
+func _suelta_pieza() -> void:
+	if _pz < 0:
+		return
+	var q: Dictionary = _g["piezas"][_pz]
+	var i := _pz
+	_pz = -1
+	var n: Node3D = q["n"]
+	if not abierto or q["puesta"]:
+		return
+	for m in q.get("mal", []):
+		if n.global_position.distance_to(m) < float(_g.get("radio", 0.05)):
+			n.global_position = q["o"]
+			partida.vibrar(120, 1.0)
+			_llama("mal", i)
+			return
+	if _g.has("lejos") or q.get("vuelve", _g.get("vuelven", false)):
+		n.global_position = q["o"]
+
+func _arrastra(delta: float) -> void:
+	var l: Array = _g["piezas"]
+	if _pz >= 0:
+		var q: Dictionary = l[_pz]
+		var n: Node3D = q["n"]
+		# va a la profundidad de su sitio (si no, algo que está más lejos o más cerca nunca encajaría)
+		var hasta := _en_plano(n.global_position if _g.has("lejos") else q["a"], _pz_s)
+		var antes := n.global_position
+		n.global_position = n.global_position.lerp(hasta, minf(1.0, delta * float(q.get("peso", 16.0))))
+		if _g.has("mueve"):
+			(_g["mueve"] as Callable).call(_pz, n)
+		v = lerpf(v, antes.distance_to(n.global_position) / maxf(delta, 0.001), 0.3)
+		var ya := false
+		if _g.has("lejos"):
+			ya = n.global_position.distance_to(q["o"]) > float(q.get("lejos", _g["lejos"]))
+		else:
+			ya = n.global_position.distance_to(q["a"]) < float(_g.get("radio", 0.05))
+			if ya:
+				n.global_position = q["a"]
+		if ya:
+			q["puesta"] = true
+			var i := _pz
+			_pz = -1
+			_pulso = 1.0
+			_ruido(1.0, true)
+			_llama("puesta", i)
+	_hecho = float(l.filter(func(x): return x["puesta"]).size())
+
+# ================================================================================================== equilibrio, aguja y trazo
+func _equilibrio(delta: float) -> void:
+	var w := float(get_viewport().get_visible_rect().size.x)
+	var u := Input.get_axis("left", "right") if InputMap.has_action("left") else 0.0
+	if absf(u) < 0.2:
+		u = Input.get_axis("ui_left", "ui_right")
+	if absf(u) < 0.2:
+		u = clampf((_cur.x / w - 0.5) * 3.2, -1.0, 1.0) if apoya or _raton else 0.0
+	var dif := float(_g.get("dif", 1.0))
+	var viento := (sin(_t * 0.9) + sin(_t * 1.73 + 1.0) * 0.8 + sin(_t * 0.37 + 2.0) * 0.7) * 0.42 * dif
+	_vth += (th * 1.5 * dif + viento + u * 2.5) * delta
+	_vth *= exp(-delta * 1.1)
+	th += _vth * delta
+	if _t < 1.2:                                  # el primer paso, sin sustos
+		th *= 0.96
+	var anda := smoothstep(0.6, 1.2, _t) * clampf(1.15 - absf(th) * 1.1, 0.12, 1.0)
+	_hecho = minf(_hecho + delta * anda, float(_g["meta"]))
+	if absf(th) > 0.62 and _t_oye <= 0.0:
+		_t_oye = 0.5
+		partida.vibrar(40, 0.5 + absf(th) * 0.4)
+		if _g.has("snd"):
+			ZarekSonido.en(juego, String(_g["snd"]), _cam.global_position + Vector3(0, -1.4, 0), -6.0, 14.0, randf_range(0.8, 1.1))
+	if absf(th) >= 1.0:
+		var c: Variant = _g.get("cae")
+		cerrar()
+		if c is Callable:
+			(c as Callable).call()
+
+func _aguja(delta: float, vuelta: float) -> void:
+	var z: Vector2 = _g.get("zona", Vector2(0.3, 0.5))
+	val = clampf(val + (float(_g.get("sube", 0.07)) + sin(_t * 2.3) * 0.02) * delta - vuelta * float(_g.get("da", 0.22)), 0.0, 1.08)
+	_llama("aguja", val)
+	if val > z.x and val < z.y:
+		_hecho += delta
+		if _t_oye <= 0.0:
+			_t_oye = 0.35
+			partida.vibrar(14, 0.35)
+	else:
+		_hecho = maxf(0.0, _hecho - delta * 0.5)
+	if val > 1.0:
+		_t_mal += delta
+		if _t_mal > 1.6:
+			_t_mal = 0.0
+			val = 0.72
+			partida.vibrar(200, 1.0)
+			_llama("revienta")
+	else:
+		_t_mal = maxf(0.0, _t_mal - delta)
+
+func _traza(delta: float) -> void:
+	var l: Array = _g["puntos"]
+	if _i >= l.size():
+		_hecho = float(_g["meta"])
+		return
+	var alto := float(get_viewport().get_visible_rect().size.y)
+	var q := _cam.unproject_position(l[_i])
+	_t_mal = maxf(0.0, _t_mal - delta)
+	if not apoya:
+		return
+	if _cur.distance_to(q) < alto * float(_g.get("tino", 0.045)):
+		_i += 1
+		_pulso = 1.0
+		_llama("punto", _i - 1)
+		partida.vibrar(26, 0.6)
+	elif _i > 0 and _t_mal <= 0.0:
+		var a := _cam.unproject_position(l[_i - 1])
+		var c := Geometry2D.get_closest_point_to_segment(_cur, a, q)
+		if c.distance_to(_cur) > alto * float(_g.get("sale", 0.12)):
+			_t_mal = 1.2
+			_llama("duele")
+	_hecho = float(_i) / l.size() * float(_g["meta"])
 
 ## Los botones de la derecha (SOLTAR) siguen siendo botones.
 func _boton(p: Vector2) -> bool:
@@ -224,14 +468,27 @@ func tick(delta: float) -> void:
 		return
 	_t += delta
 	var dm: GwDamian = juego.damian
-	if partida.preso or partida.matando or dm.estado == GwDamian.S.GOLPE or Input.is_action_just_pressed("usar") and _t > 0.5 and not _g.get("fijo", false):
+	if partida.preso or partida.matando or dm.estado == GwDamian.S.GOLPE or Input.is_action_just_pressed("usar") and _t > 0.5 and not _tecla_e and not _g.get("fijo", false):
 		cerrar()
 		return
 	var tipo := String(_g["tipo"])
 	var j := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	if j.length() < 0.25 and InputMap.has_action("left"):
+		j = Vector2(Input.get_axis("left", "right"), Input.get_axis("up", "down"))
 	if j.length() > 0.25:
+		_con_teclas = true
 		mover(j * delta * 0.9)
-		apoya = true
+		if tipo in ["ritmo", "fija"]:
+			pass
+		elif tipo in ["arrastra", "traza"]:       # las teclas mueven el cursor; E agarra
+			var vs := get_viewport().get_visible_rect().size
+			_cur = (_cur + j * delta * vs.y * 0.55).clamp(Vector2.ZERO, vs)
+		else:
+			apoya = true
+	elif _con_teclas:
+		_con_teclas = false
+		if not tipo in ["arrastra", "traza"] and not _tecla_e:
+			apoya = false
 	var d := 0.0
 	match tipo:
 		"tira":
@@ -242,14 +499,23 @@ func tick(delta: float) -> void:
 		"frota":
 			d = _pide.length()
 		"gira":
-			if apoya and _pide.length() > 0.0005:
-				var a := (_pos - get_viewport().get_visible_rect().size * 0.5).angle()
-				if j.length() > 0.25:
-					a = j.angle()
-				if _ang != INF:
-					var dd := wrapf(a - _ang, -PI, PI) * float(_g.get("sentido", 1.0))
-					d = maxf(0.0, dd) / TAU
-				_ang = a
+			d = _vuelta(j)
+		"aguja":
+			_aguja(delta, minf(_vuelta(j), delta * 1.4))
+		"arrastra":
+			_arrastra(delta)
+		"equilibrio":
+			_equilibrio(delta)
+		"traza":
+			_traza(delta)
+		"busca":
+			_busca(delta)
+		"ritmo":
+			_ritmo(delta)
+		"vaiven":
+			d = _vaiven(delta)
+		"fija":
+			_fija(delta)
 		"quieto":
 			var firme := apoya and _pide.length() < delta * 0.5
 			d = delta if firme else -delta * 2.0
@@ -259,11 +525,30 @@ func tick(delta: float) -> void:
 			_ganzua(delta)
 	_mano_va(delta, tipo)
 	_pide = Vector2.ZERO
+	if not abierto:
+		return
 	var tope := float(_g.get("tope", 1.6)) * delta
 	if tipo in ["tira", "frota", "gira"]:
 		d = clampf(d, -tope, tope)
+		var ve := absf(d) / maxf(delta, 0.0001)
+		_bruta = ve
+		_t_mal = maxf(0.0, _t_mal - delta)
+		if _g.has("minv") and v < float(_g["minv"]):
+			d *= 0.15
+		if _g.has("maxv") and v > float(_g["maxv"]) and ve > float(_g["maxv"]) * 0.8:
+			d *= 0.2
+			if _t_mal <= 0.0:
+				_t_mal = 0.9
+				_hecho = maxf(0.0, _hecho - float(_g.get("pierde", 0.0)))
+				partida.vibrar(70, 0.9)
+				_llama("brusco")
+		if _g.has("resiste"):
+			d -= float((_g["resiste"] as Callable).call(k)) * delta
 	_hecho = clampf(_hecho + d, 0.0, float(_g["meta"]))
-	v = lerpf(v, absf(d) / maxf(delta, 0.0001), minf(1.0, delta * 10.0))
+	if tipo == "aguja" and _hecho >= float(_g["meta"]) - 0.001:
+		_hecho = float(_g["meta"])
+	if tipo != "arrastra":
+		v = lerpf(v, _bruta if tipo in ["tira", "frota", "gira"] else absf(d) / maxf(delta, 0.0001), minf(1.0, delta * 10.0))
 	if not apoya and float(_g.get("vuelve", 0.0)) > 0.0:
 		_hecho = maxf(0.0, _hecho - float(_g["vuelve"]) * delta)
 	k = _hecho / float(_g["meta"])
@@ -291,6 +576,117 @@ func tick(delta: float) -> void:
 	_dedo.queue_redraw()
 	if k >= 1.0:
 		cerrar(true)
+
+## Morse: `clave` = "... --- ..."; corto o largo según lo que se deja puesto. Si una letra sale mal, se repite. `tecla`: Callable(bool).
+var _rt := {}
+func _ritmo(delta: float) -> void:
+	var cl := String(_g["clave"])
+	if _rt.is_empty():
+		_rt = {"i": 0, "t": 0.0, "ab": false, "mal": 0.0}
+	_rt["mal"] = maxf(0.0, float(_rt["mal"]) - delta)
+	if apoya and not _rt["ab"] and _t > 0.6:
+		_rt["ab"] = true
+		_rt["t"] = 0.0
+		_llama("tecla", true)
+		partida.vibrar(20, 0.5)
+	elif apoya and _rt["ab"]:
+		_rt["t"] = float(_rt["t"]) + delta
+	elif not apoya and _rt["ab"]:
+		_rt["ab"] = false
+		_llama("tecla", false)
+		var que := "-" if float(_rt["t"]) > 0.3 else "."
+		var i := int(_rt["i"])
+		if que == cl[i]:
+			i += 1
+			while i < cl.length() and cl[i] == " ":
+				i += 1
+		else:
+			_rt["mal"] = 0.6
+			partida.vibrar(80, 0.9)
+			while i > 0 and cl[i - 1] != " ":
+				i -= 1
+		_rt["i"] = i
+	_hecho = float(_rt["i"]) / cl.length() * float(_g["meta"])
+
+## Arriba y abajo hasta los topes (una bomba, un fuelle): cuenta cada tope. `pos`: Callable(-1..1).
+var _vv := 0.0
+var _vl := 1.0
+func _vaiven(delta: float) -> float:
+	var x := _pide.dot((_g.get("dir", Vector2.DOWN) as Vector2).normalized())
+	_vv = clampf(_vv + clampf(x * 4.2, -delta * 5.0, delta * 5.0), -1.0, 1.0)
+	_llama("pos", _vv)
+	if _vv * _vl > 0.94:
+		_vl = -_vl
+		_pulso = 1.0
+		_ruido(0.8, true)
+		_hecho += 1.0
+	return 0.0
+
+## Un disco que se gira a un lado y a otro y hay que dejar en su marca (`bien`, 0..1 de vuelta; `pasos` marcas). `disco`: Callable(vuelta).
+var disco := 0.0
+var _fj := 0.0
+func _fija(delta: float) -> void:
+	var a0 := disco
+	var j := Input.get_axis("ui_left", "ui_right")
+	if absf(j) < 0.25 and InputMap.has_action("left"):
+		j = Input.get_axis("left", "right")
+	if absf(j) > 0.25 and not _raton_gira():
+		disco += j * delta * 0.22
+	elif apoya and _pide.length() > 0.0005:
+		var a := (_pos - get_viewport().get_visible_rect().size * 0.5).angle()
+		if _ang != INF:
+			disco += clampf(wrapf(a - _ang, -PI, PI) / TAU, -delta * 1.2, delta * 1.2)
+		_ang = a
+	var n := float(_g.get("pasos", 12))
+	if roundf(disco * n) != roundf(a0 * n):
+		_ruido(0.4, true)
+	if absf(disco - a0) < 0.0004:                # al soltarlo cae en la marca más cercana
+		disco = lerpf(disco, roundf(disco * n) / n, minf(1.0, delta * 9.0))
+	_llama("disco", disco)
+	var bien := absf(wrapf(disco - float(_g["bien"]), -0.5, 0.5)) < 0.35 / n
+	_fj = _fj + delta if bien and absf(disco - a0) < 0.0006 else 0.0
+	_hecho = clampf(_fj / 0.9, 0.0, 1.0) * float(_g["meta"])
+
+var _con_teclas := false
+## Vueltas que da el dedo alrededor del centro (las teclas dan vueltas solas).
+func _vuelta(j: Vector2) -> float:
+	var d := 0.0
+	if j.length() > 0.25 and not _raton_gira():
+		return j.length() * get_process_delta_time() * 0.8
+	if apoya and _pide.length() > 0.0005:
+		var a := (_pos - get_viewport().get_visible_rect().size * 0.5).angle()
+		if _ang != INF:
+			d = maxf(0.0, wrapf(a - _ang, -PI, PI) * float(_g.get("sentido", 1.0))) / TAU
+		_ang = a
+	return d
+func _raton_gira() -> bool:
+	return _raton and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+## Sintonizar: como la ganzúa, pero sin nada que se escape. `senal`: Callable([cerca 0..1, a -1..1]); `paso`: Callable(n).
+func _busca(delta: float) -> void:
+	if _gz.is_empty():
+		_gz = {"n": 0, "a": -0.95, "bien": randf_range(0.15, 0.8), "t": 0.0}
+	_gz["a"] = clampf(float(_gz["a"]) + clampf(_pide.x * 1.1, -delta * 1.6, delta * 1.6), -1.0, 1.0)
+	var lejos := absf(float(_gz["a"]) - float(_gz["bien"]))
+	var cerca := clampf(1.0 - lejos / 0.3, 0.0, 1.0)
+	_llama("senal", [cerca, float(_gz["a"])])
+	if lejos < 0.075:
+		_gz["t"] = float(_gz["t"]) + delta
+		if Engine.get_process_frames() % 12 == 0:
+			partida.vibrar(12, 0.3)
+	else:
+		_gz["t"] = maxf(0.0, float(_gz["t"]) - delta)
+	if float(_gz["t"]) > float(_g.get("aguanta", 1.3)):
+		_gz["n"] = int(_gz["n"]) + 1
+		_gz["t"] = 0.0
+		var b: float = float(_gz["bien"])
+		while absf(b - float(_gz["bien"])) < 0.5:
+			b = randf_range(-0.85, 0.85)
+		_gz["bien"] = b
+		_pulso = 1.0
+		partida.vibrar(60, 0.8)
+		_llama("paso", int(_gz["n"]))
+	_hecho = float(_gz["n"])
 
 var _gz := {}
 func _ganzua(delta: float) -> void:
@@ -346,7 +742,7 @@ func _dibuja() -> void:
 	var f := fmod(_t * 0.75, 1.0)
 	var e := r.y * 0.17
 	match String(_g.get("tipo", "")):
-		"tira":
+		"tira" when not _g.get("sin_dedo", false):
 			var d: Vector2 = (_g.get("dir", Vector2.RIGHT) as Vector2).normalized()
 			_dedo.draw_line(c - d * e, c + d * e, Color(col, al * 0.4), 3.0, true)
 			_dedo.draw_line(c + d * e, c + d * e - d.rotated(0.6) * 16.0, Color(col, al * 0.6), 3.0, true)
@@ -355,7 +751,7 @@ func _dibuja() -> void:
 		"frota":
 			_dedo.draw_line(c - Vector2(e, 0), c + Vector2(e, 0), Color(col, al * 0.4), 3.0, true)
 			_punta(c + Vector2(sin(f * TAU) * e, 0), col)
-		"gira":
+		"gira", "fija":
 			_dedo.draw_arc(r * 0.5, e, 0, TAU, 48, Color(col, al * 0.4), 3.0, true)
 			_punta(r * 0.5 + Vector2.from_angle(f * TAU * float(_g.get("sentido", 1.0))) * e, col)
 		"quieto":
@@ -373,6 +769,56 @@ func _dibuja() -> void:
 					_dedo.draw_arc(q, 7.0, 0, TAU, 20, Color(TINTA, 0.6), 2.0, true)
 		"golpes":
 			_punta(c, Color(col, al * (1.0 if f < 0.4 else 0.35)))
+		"busca":
+			_dedo.draw_line(c - Vector2(e * 1.4, 0), c + Vector2(e * 1.4, 0), Color(col, al * 0.4), 3.0, true)
+			_punta(c + Vector2(sin(f * TAU) * e, 0), col)
+		"arrastra":
+			var l: Array = _g["piezas"]
+			for q in l:                       # de dónde a dónde, hasta que se aprende
+				if not q["puesta"] and _pz < 0:
+					var a := _cam.unproject_position((q["n"] as Node3D).global_position)
+					_dedo.draw_arc(a, 26.0, 0, TAU, 28, Color(TINTA, 0.28 + 0.2 * sin(_t * 3.0)), 2.0, true)
+					if veces < 2 and q.has("a") and not _g.get("sin_pista", false):
+						var b := _cam.unproject_position(q["a"])
+						_punta(a.lerp(b, smoothstep(0.0, 1.0, f)), Color(TINTA, 0.35))
+					break
+		"equilibrio":
+			var m := Vector2(r.x * 0.5, r.y - 150.0)
+			_dedo.draw_arc(m + Vector2(0, 120), 170.0, -PI * 0.5 - 0.75, -PI * 0.5 + 0.75, 40, Color(TINTA, 0.35), 3.0, true)
+			for s in [-1.0, 1.0]:
+				_dedo.draw_arc(m + Vector2(0, 120), 170.0, -PI * 0.5 + s * 0.52, -PI * 0.5 + s * 0.75, 12, Color(0.75, 0.16, 0.1, 0.8), 5.0, true)
+			var an := -PI * 0.5 + clampf(th, -1.0, 1.0) * 0.75
+			var pu := m + Vector2(0, 120) + Vector2.from_angle(an) * 170.0
+			_dedo.draw_line(m + Vector2(0, 120) + Vector2.from_angle(an) * 140.0, pu, Color(TINTA, 0.95), 5.0, true)
+			_dedo.draw_line(Vector2(r.x * 0.5 - 130, r.y - 100), Vector2(r.x * 0.5 - 130 + 260 * k, r.y - 100), Color(TINTA, 0.6), 3.0, true)
+		"aguja":
+			_dedo.draw_arc(r * 0.5, e * 1.25, -PI / 2, -PI / 2 + TAU * k, 48, Color(TINTA, 0.8), 4.0, true)
+			_dedo.draw_arc(r * 0.5, e, 0, TAU, 48, Color(col, al * 0.4), 3.0, true)
+			_punta(r * 0.5 + Vector2.from_angle(f * TAU * float(_g.get("sentido", 1.0))) * e, col)
+		"vaiven":
+			var d: Vector2 = (_g.get("dir", Vector2.DOWN) as Vector2).normalized()
+			_dedo.draw_line(c - d * e, c + d * e, Color(col, al * 0.4), 3.0, true)
+			_punta(c + d * _vl * lerpf(-e, e, smoothstep(0.0, 1.0, f)), col)
+		"ritmo":
+			var cl := String(_g["clave"])
+			var x := r.x * 0.5 - cl.length() * 13.0
+			for i in cl.length():
+				var q := Vector2(x + i * 26.0, r.y - 150.0)
+				var ya := i < int(_rt.get("i", 0))
+				var cc := Color(0.8, 0.2, 0.12) if float(_rt.get("mal", 0.0)) > 0.0 and not ya else (Color(TINTA, 0.95) if ya else Color(TINTA, 0.38))
+				if cl[i] == ".":
+					_dedo.draw_circle(q, 6.0, cc, true, -1.0, true)
+				elif cl[i] == "-":
+					_dedo.draw_line(q - Vector2(10, 0), q + Vector2(10, 0), cc, 7.0, true)
+		"traza":
+			var l: Array = _g["puntos"]
+			for i in l.size():
+				var q := _cam.unproject_position(l[i])
+				if i < _i:
+					continue
+				_dedo.draw_arc(q, 9.0 if i > _i else 15.0 + sin(_t * 5.0) * 3.0, 0, TAU, 24, Color(TINTA, 0.9 if i == _i else 0.35), 2.5, true)
+	if not tactil() and String(_g.get("tipo", "")) in ["arrastra", "traza"]:
+		_dedo.draw_circle(_cur, 5.0, Color(TINTA, 0.9), true, -1.0, true)
 
 func _punta(p: Vector2, col: Color) -> void:
 	_dedo.draw_circle(p, 17.0, Color(col, col.a * 0.5), true, -1.0, true)
