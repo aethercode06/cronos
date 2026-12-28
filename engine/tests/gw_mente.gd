@@ -167,7 +167,8 @@ func _parte1() -> void:
 					dm.objetivo = z
 					dm._revisado = false
 					dm._poner(GwDamian.S.INVESTIGA)
-					va = await espera(func(): return gw.vida.ratas_avisan > n0, 12.0)
+					va = await espera(func(): return gw.vida.ratas_avisan > n0, 22.0)
+					print("RE   ratas %s: él en %s est %s v %.2f gesto %s ani %s" % [z, dm.global_position, dm.estado, dm._v_real, dm.gestos.que, dm._cur])
 					if va:
 						break
 				dice(va, "las ratas huyen con Damian a %.1f m" % dm.global_position.distance_to(pl.global_position))

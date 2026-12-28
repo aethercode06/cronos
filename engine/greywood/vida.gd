@@ -260,7 +260,7 @@ func _aviso_ratas(pos: Vector3, delta: float) -> void:
 		var d := p.distance_to(pos)
 		var antes: float = _dist_ellos.get(k, d)
 		_dist_ellos[k] = d
-		if absf(p.y - pos.y) > 1.6 or d < 4.5 or d > 12.0 or antes - d < 0.35:
+		if absf(p.y - pos.y) > 1.6 or d < 4.5 or d > 12.0 or antes - d < 0.2:
 			continue
 		if k == "damian" and n.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]:
 			continue

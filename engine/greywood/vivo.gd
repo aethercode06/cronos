@@ -92,6 +92,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var cz := _onda(5, 0.05) * 0.035 * z
 	for q: Array in [["Neck", 0.45], ["Head", 0.55]]:
 		_gira(sk, q[0], Basis(Vector3.UP, cy * float(q[1])) * Basis(Vector3(0, 0, 1), (la * 0.6 + cz) * float(q[1])) * Basis(Vector3(1, 0, 0), cx * float(q[1])))
+	var cam := get_viewport().get_camera_3d()
+	var cerca := cam != null and cam.global_position.distance_squared_to(p) < 64.0          # los dedos, de lejos, no se ven
 	# hombros y brazos: cada braceo, un poco distinto
 	for i in 2:
 		var l: String = ["Left", "Right"][i]
@@ -100,7 +102,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		if brazos > 0.0:
 			_gira(sk, l + "Arm", Basis(Vector3(1, 0, 0), _onda(8 + i, 0.21) * (0.022 + 0.055 * minf(_v, 1.5)) * z * brazos) * Basis(Vector3(0, 0, 1), s * (0.5 + 0.5 * _onda(10 + i, 0.10)) * 0.03 * z * brazos))
 		var de := float(dedos.get(l, 0.0)) * z
-		if de > 0.01:
+		if de > 0.01 and cerca:
 			var a := _hueso(sk, l + "HandIndex1")
 			var b := _hueso(sk, l + "HandPinky1")
 			if a >= 0 and b >= 0:
