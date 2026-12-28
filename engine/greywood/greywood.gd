@@ -1858,6 +1858,8 @@ func _miedo_tick(delta: float) -> void:
 			de_ojos = partida.relato.gesto._g["mira"] + Vector3(0, 0.25, 0)
 		var luz := (interior.luz_en(de_ojos) if interior and player else 1.0) + (1.2 if flash and flash.visible else 0.0)
 		ojo = EXP_DENTRO * lerpf(1.85 if self.luz and self.luz.hay else 1.45, 0.92, smoothstep(0.0, 1.0, luz / 2.4))
+		if partida and partida.relato and partida.relato.gesto and partida.relato.gesto.abierto:      # la cara a un palmo de una mesa debajo de la lámpara
+			ojo *= lerpf(1.0, 0.6, smoothstep(1.1, 2.1, luz - (1.2 if flash and flash.visible else 0.0)))
 	env.tonemap_exposure = move_toward(env.tonemap_exposure, ojo, delta * (0.22 if ojo > env.tonemap_exposure else 1.1))
 	if OS.get_environment("GW_FOTOS") != "":
 		env.tonemap_exposure = ojo

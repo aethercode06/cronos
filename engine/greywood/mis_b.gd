@@ -186,7 +186,7 @@ func _iza(fin: Callable) -> void:
 				ca.visible = true
 				ca.global_position = p + b * Vector3(0, -0.92, 0.235)
 				juego.aviso("Enganchado. Pesa.")},
-		{"id": "iza", "tipo": "tira", "dir": Vector2.DOWN, "meta": 8.0, "tope": 1.5, "ojo": ojo, "mira": p + b * Vector3(0, 1.32, 0.4), "txt": "Tira de la cuerda, mano sobre mano", "snd": "gw_traqueteo", "cada": 0.7, "vol": -8.0, "oye": 10.0,
+		{"id": "iza", "tipo": "tira", "dir": Vector2.DOWN, "meta": 8.0, "tope": 1.5, "ojo": ojo, "mira": p + b * Vector3(0, 1.32, 0.4), "codo_de": {"Left": Vector2(1.3, 0.35), "Right": Vector2(1.3, 0.35)}, "txt": "Tira de la cuerda, mano sobre mano", "snd": "gw_traqueteo", "cada": 0.7, "vol": -8.0, "oye": 10.0,
 			"seg": func() -> float: return fmod(g._hecho * 1.5, 2.97), "manos_en": func() -> Array: return [null, null],
 			"resiste": func(k: float) -> float:
 				var d := get_process_delta_time()
@@ -850,7 +850,6 @@ func _chimenea() -> void:
 	# el fondo del hogar, negro de hollín (se veía el papel de la pared)
 	var w := juego.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(h + Vector3(0.9, 0.35, 0), h + Vector3(-1.2, 0.35, 0), GwOido.CAPA))
 	var xf: float = (w["position"] as Vector3).x + 0.012 if not w.is_empty() else h.x - 0.28
-	print("GW hogar ", xf, " ", w.get("position"))
 	for q in [[Vector3(0.02, 1.0, 1.0), Vector3(xf, h.y + 0.45, h.z)]]:
 		var mi := MeshInstance3D.new()
 		var bx := BoxMesh.new()

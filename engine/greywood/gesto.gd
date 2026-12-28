@@ -122,7 +122,7 @@ func abrir(g: Dictionary) -> void:
 	_vv = 0.0
 	_vl = 1.0
 	abierto = true
-	_aparta(g.get("ojo", Vector3.INF))
+	_aparta(g.get("ojo", Vector3.INF), g.get("mira", Vector3.INF))
 	visible = true
 	k = clampf(float(g.get("k", 0.0)), 0.0, 1.0)
 	_hecho = k * float(g["meta"])
@@ -225,17 +225,42 @@ static func suelta_mando(j: Node3D) -> void:
 
 ## Lo que quedaría pegado a los ojos (una botella en la mesa donde se agacha a trabajar): no se ve mientras tanto.
 var _apartado: Array = []
-func _aparta(ojo: Variant) -> void:
-	if not ojo is Vector3 or ojo == Vector3.INF or juego.orden == null:
+func _aparta(ojo: Variant, mira: Variant) -> void:
+	if not ojo is Vector3 or ojo == Vector3.INF or not mira is Vector3 or juego.orden == null:
 		return
+	var l := []             # por donde se mira, y por donde pasan los brazos
+	var a: Vector3 = (ojo as Vector3) - (mira as Vector3)
+	var x := a.cross(Vector3.UP).normalized() * 0.16
+	if a.length() < 1.2:
+		for t in [0.3, 0.5, 0.7]:
+			l.append((mira as Vector3) + a * t)
+		var h := Vector3(a.x, 0, a.z)
+		for t in [0.35, 0.6, 0.85]:
+			for s in [-1.0, 1.0]:
+				l.append((mira as Vector3) + h * t + x * s + Vector3(0, 0.1, 0))
 	for q in (juego.orden as GwOrden).cosas:
 		var n: Variant = q["nodo"]
 		if n == null or not is_instance_valid(n) or not n is Node3D or not (n as Node3D).visible:
 			continue
 		var m: AABB = q["m"]
-		if m.size.length() < 0.6 and m.grow(0.3).has_point(ojo):
+		if m.size.length() < 0.6 and not m.grow(0.03).has_point(mira) and (m.grow(0.3).has_point(ojo) or l.any(func(p): return m.grow(0.07).has_point(p))):
 			(n as Node3D).visible = false
 			_apartado.append(n)
+	# y lo suelto con física (una botella)
+	var w := juego.get_world_3d().direct_space_state
+	var qs := PhysicsShapeQueryParameters3D.new()
+	var sp := SphereShape3D.new()
+	sp.radius = 0.08
+	qs.shape = sp
+	qs.collision_mask = 8
+	l.append(ojo)
+	for p in l:
+		qs.transform = Transform3D(Basis(), p)
+		for r in w.intersect_shape(qs, 8):
+			var b: Variant = r["collider"]
+			if b is RigidBody3D and (b as Node3D).visible and (b as Node3D).global_position.distance_to(mira) > 0.12:
+				(b as Node3D).visible = false
+				_apartado.append(b)
 
 func _llama(que: String, arg: Variant = null) -> void:
 	var c: Variant = _g.get(que)
