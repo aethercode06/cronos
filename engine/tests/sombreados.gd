@@ -1,6 +1,7 @@
 extends Node3D
 ## Compila en el dibujo del teléfono (Vulkan móvil) los sombreados que cambian: tests/sombreados.tscn con lavapipe. «SOMBREADOS OK» si no hay errores en el registro.
 func _ready() -> void:
+	GwLuz.prepara()
 	RenderingServer.global_shader_parameter_add("evan_pos", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, -99, 0, 0.7))
 	var c := Camera3D.new()
 	add_child(c)
@@ -9,7 +10,7 @@ func _ready() -> void:
 	add_child(l)
 	l.position = Vector3(1, 1, 3)
 	var ms: Array = []
-	for r in ["res://greywood/evan/mano.gdshader", "res://greywood/vegetacion.gdshader", "res://greywood/mugre.gdshader"]:
+	for r in ["res://greywood/evan/mano.gdshader", "res://greywood/vegetacion.gdshader", "res://greywood/mugre.gdshader", "res://greywood/pelo/pelo.gdshader", "res://greywood/paredes.gdshader", "res://greywood/desgaste.gdshader"]:
 		var m := ShaderMaterial.new()
 		m.shader = load(r)
 		ms.append(m)
@@ -26,11 +27,11 @@ func _ready() -> void:
 	pm.subdivide_depth = 8
 	t.pon("abrigo", pm, Transform3D(Basis.IDENTITY, Vector3(-1.4, 0, 0)), b, self)
 	t.telaranas([{"p": Vector3(1.4, -1, 0), "d": Vector3(0, 0, 1), "w": 1.2, "h": 1.6}])
-	for i in 2:
+	for i in ms.size():
 		var g := MeshInstance3D.new()
 		g.mesh = pm
 		g.material_override = ms[i]
-		g.position = Vector3(-0.35 + i * 0.9, 0.9, 0)
+		g.position = Vector3(-1.35 + i * 0.7, 0.9, 0)
 		add_child(g)
 	for i in 6:
 		await get_tree().process_frame

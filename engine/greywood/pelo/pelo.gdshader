@@ -2,6 +2,7 @@ shader_type spatial;
 // El pelo de los dos: láminas de hebras finas (hebras.webp, tools/pelo). El brillo va a lo largo de cada hebra, como en el pelo de verdad:
 // uno blanco y estrecho hacia la raíz y otro ancho, del color del pelo, hacia la punta; y a contraluz, el borde se enciende.
 render_mode cull_disabled, specular_disabled;
+#include "res://greywood/luz/gi.gdshaderinc"
 uniform sampler2D hebras : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;   // R hondura, G número del pelo, B luz, A pelo
 uniform vec3 oscuro : source_color = vec3(0.10, 0.095, 0.10);
 uniform vec3 cana : source_color = vec3(0.55, 0.55, 0.56);
@@ -11,11 +12,13 @@ uniform vec3 tinte = vec3(1.0);
 uniform float gl = 0.0;             // 1 en opengl3
 uniform vec2 tam = vec2(2048.0, 2048.0);
 varying vec3 v_t;
+varying vec3 v_pm;
 varying float v_id;
 varying float v_som;
 
 void vertex() {
 	v_t = (MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz;
+	v_pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
@@ -40,6 +43,21 @@ void fragment() {
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;      // la normal es la de la melena, no la de la lámina: igual por los dos lados
 	ROUGHNESS = 0.6;
 	v_id = c.g;
+	// las lámparas de la casa van calculadas (luz.gd): su parte difusa y el brillo a lo largo de la hebra
+	vec3 ha;
+	float fu;
+	vec4 e = gi_luz(v_pm, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), ha, fu);
+	IRRADIANCE = e;
+	RADIANCE = vec4(0.0, 0.0, 0.0, e.a);
+	vec3 lv = (VIEW_MATRIX * vec4(ha, 0.0)).xyz;
+	vec3 t = normalize(v_t + NORMAL * 0.0001);
+	float th = dot(t, normalize(lv + VIEW));
+	float corre = (c.g - 0.5) * 0.40;
+	float q = th + 0.07 + corre;
+	float r = pow(max(0.0, 1.0 - q * q), 110.0);
+	q = th - 0.13 + corre * 1.4;
+	float trt = pow(max(0.0, 1.0 - q * q), 26.0);
+	EMISSION = e.rgb * e.a * fu * 3.0 * (vec3(0.011) * r * (1.0 - 0.6 * mugre) + (ALBEDO * 0.16 + 0.0012) * trt) * mix(0.4, 1.4, c.g) * smoothstep(-0.15, 0.45, dot(NORMAL, lv)) * v_som * brillo;
 }
 
 void light() {

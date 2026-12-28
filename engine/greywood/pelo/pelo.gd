@@ -12,6 +12,7 @@ static func pon(m: MeshInstance3D, quien: String, oscura := false) -> bool:
 		return false
 	m.mesh = load(RUTA + quien + ".res")
 	var s := ShaderMaterial.new()
+	GwLuz.prepara()
 	s.shader = load(RUTA + "pelo.gdshader")
 	s.set_shader_parameter("hebras", load(RUTA + "hebras.webp"))
 	var c: Dictionary = COLOR[quien]
