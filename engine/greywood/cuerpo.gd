@@ -104,6 +104,9 @@ func tick(delta: float, escondido: bool) -> void:
 	var corre := pl.running and v > 3.0
 	var mov := clampf(v / 3.0, 0.0, 1.0)
 	var l0 := mano.ev.luz_linterna()
+	var ge: GwGesto = juego.partida.relato.gesto if juego.get("partida") != null and juego.partida.relato else null
+	if ge and ge.abierto and ge.apoyada:      # hacen falta las dos manos: la linterna, apoyada al lado, alumbrando lo que hace
+		l0 = ge.luz_apoyada()
 	var pos := l0.origin
 	var ojos: Node3D = mano.ev.get_parent()      # la vista del jugador o la del gesto
 	# pegada a una pared o a una puerta, la linterna (que va por delante de los ojos) quedaba al otro lado

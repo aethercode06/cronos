@@ -108,6 +108,7 @@ var _i := 0                    # punto de «traza»
 var _t_mal := 0.0
 var _bruta := 0.0
 var _tecla_e := false
+var _t_cur := 0.0
 
 func abrir(g: Dictionary) -> void:
 	if abierto:
@@ -166,7 +167,30 @@ func abrir(g: Dictionary) -> void:
 			juego.evan.mano.raiz.visible = false
 		else:
 			juego.evan.mano.al_gesto(_cam, _mano[0], _mano[3] if _mano.size() > 3 else "", _mano.size() > 4)
+	apoyada = juego.flash != null and juego.flash.visible and (_mano.size() > 4 or not _mano.is_empty() and String(_mano[0]) in DOS or g.has("manos_en"))
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.ev.ajuste.codo = 0.0 if String(g.get("id", "")) in VIEJOS else 0.95
+	_letras(false)
 	_llama("al", k)
+
+## Mientras hace algo con las manos sobran el nombre de lo que tiene delante y los consejos.
+func _letras(si: bool) -> void:
+	for l in [juego.lbl_usar, partida._lbl_guia]:
+		if l:
+			l.visible = si
+
+## Con las dos manos ocupadas, la linterna está apoyada a un lado y apunta a lo que hace.
+var apoyada := false
+const DOS := ["m_hilos", "m_afila", "m_cava", "m_equil", "m_iza", "m_empuja2", "m_cose", "sujeta"]
+## Los gestos de antes de las misiones: sus brazos ya estaban colocados.
+const VIEJOS := ["cepo", "hilo", "trepar", "abrir_cepo", "lazo", "red", "tablas", "borne", "llenar", "arranque", "tapar", "volver", "ganzua", "atar", "mano", "apartar", "empapar", "hog1", "hog2"]
+func luz_apoyada() -> Transform3D:
+	var m: Vector3 = _g["mira"]
+	var b := _cam.global_basis
+	var o := _cam.global_position - b.x * 0.34 + b.y * 0.2 + b.z * 0.1
+	if _g.has("camara") or o.distance_to(m) > 3.0:
+		m = _cam.global_position - b.z * 1.6 - b.y * 0.2
+	return Transform3D(Basis(), o).looking_at(m, Vector3.UP if absf((m - o).normalized().y) < 0.97 else b.y)
 
 ## El joystick que estuviera apretado se suelta (si no, al volver Evan seguiría andando solo).
 static func suelta_mando(j: Node3D) -> void:
@@ -193,6 +217,10 @@ func cerrar(acaba := false) -> void:
 		return
 	abierto = false
 	visible = false
+	apoyada = false
+	_letras(true)
+	if juego.evan and juego.evan.mano:
+		juego.evan.mano.ev.ajuste.codo = 0.0
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = false
 	if juego.evan and juego.evan.mano:
@@ -482,11 +510,13 @@ func tick(delta: float) -> void:
 			pass
 		elif tipo in ["arrastra", "traza"]:       # las teclas mueven el cursor; E agarra
 			var vs := get_viewport().get_visible_rect().size
-			_cur = (_cur + j * delta * vs.y * 0.55).clamp(Vector2.ZERO, vs)
+			_t_cur = minf(_t_cur + delta, 0.6)      # un toque la mueve un pelo; mantenida, corre
+			_cur = (_cur + j * delta * vs.y * lerpf(0.1, 0.62, _t_cur / 0.6)).clamp(Vector2.ZERO, vs)
 		else:
 			apoya = true
 	elif _con_teclas:
 		_con_teclas = false
+		_t_cur = 0.0
 		if not tipo in ["arrastra", "traza"] and not _tecla_e:
 			apoya = false
 	var d := 0.0
@@ -561,6 +591,11 @@ func tick(delta: float) -> void:
 			_snd = 0.0
 			_ruido(clampf(v / 1.1, 0.0, 1.0), false)
 	_t_oye -= delta
+	# lo que hay que hacer, encima de lo que se esté diciendo
+	var av: Label = juego.elec.lbl if juego.elec else null
+	var sube := av != null and av.visible and av.modulate.a > 0.05 and av.text != ""
+	_lbl.offset_bottom = move_toward(_lbl.offset_bottom, (av.position.y - get_viewport().get_visible_rect().size.y + 2.0) if sube else -52.0, delta * 700.0)
+	_lbl.offset_top = _lbl.offset_bottom - 40.0
 	# la vista
 	if _g.has("camara"):
 		_cam.global_transform = _de.interpolate_with((_g["camara"] as Callable).call(), smoothstep(0.0, 0.4, _t))

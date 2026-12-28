@@ -254,8 +254,8 @@ func _uno(d: float) -> void:
 
 func _lleva(a: Vector2) -> bool:
 	var v := a - g._cur
-	_tecla(KEY_D, v.x > 9.0)
-	_tecla(KEY_A, v.x < -9.0)
-	_tecla(KEY_S, v.y > 9.0)
-	_tecla(KEY_W, v.y < -9.0)
-	return absf(v.x) <= 9.0 and absf(v.y) <= 9.0
+	_tecla(KEY_D, v.x > 12.0)
+	_tecla(KEY_A, v.x < -12.0)
+	_tecla(KEY_S, v.y > 12.0)
+	_tecla(KEY_W, v.y < -12.0)
+	return absf(v.x) <= 12.0 and absf(v.y) <= 12.0

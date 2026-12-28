@@ -10,6 +10,7 @@ uniform sampler2D t_normal : hint_normal, filter_linear_mipmap_anisotropic, repe
 uniform sampler2D t_rug : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform sampler2D t_met : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform sampler2D t_emision : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float fuera_k = 1.0;      // fuera de la casa la linterna pega más: lo claro se quemaría
 uniform vec4 c_rug = vec4(0.0, 1.0, 0.0, 0.0);
 uniform vec4 c_met = vec4(0.0, 0.0, 1.0, 0.0);
 uniform vec4 emision : source_color = vec4(0.0);
@@ -25,13 +26,16 @@ varying vec3 pm;
 varying vec4 vc;
 #ifdef TRIPLANAR
 varying vec3 nm;
+varying vec3 qm;
+uniform bool tri_local = false;      // la textura va pegada a la pieza (si se mueve, no resbala)
 #endif
 
 void vertex() {
 	pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vc = usa_vertice ? COLOR : vec4(1.0);
 #ifdef TRIPLANAR
-	nm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	nm = tri_local ? NORMAL : normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	qm = tri_local ? VERTEX : pm;
 #else
 	UV = UV * uv_esc.xy + uv_mov.xy;
 #endif
@@ -41,7 +45,7 @@ void fragment() {
 #ifdef TRIPLANAR
 	vec3 w = pow(abs(nm), vec3(6.0));
 	w /= w.x + w.y + w.z;
-	vec3 q = pm * uv_esc;
+	vec3 q = qm * uv_esc;
 	vec4 c = texture(t_color, q.zy) * w.x + texture(t_color, q.xz) * w.y + texture(t_color, q.xy) * w.z;
 	vec2 u = w.y > 0.5 ? q.xz : (w.x > w.z ? q.zy : q.xy);
 #else
@@ -66,6 +70,8 @@ void fragment() {
 	vec3 ha;
 	float fu;
 	vec4 e = gi_luz(pm, n, ha, fu);
+	ALBEDO *= mix(fuera_k, 1.0, e.a);
+	SPECULAR *= mix(fuera_k, 1.0, e.a);
 	IRRADIANCE = e;
 	RADIANCE = vec4(e.rgb * 0.5, e.a);
 	vec3 v = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);

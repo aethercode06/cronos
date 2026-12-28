@@ -51,6 +51,8 @@ class Ajuste extends SkeletonModifier3D:
 	var _huesos := {}
 	var _ult := {}                       # lado -> lo último que se vio de cada hueso
 	var palma := {}                      # lado -> [punto, normal de la pared, peso, palma, hacia dónde mira la palma]: la mano plana en una pared
+	var codo := 0.0                      # en los gestos: que el antebrazo venga de abajo y de fuera (ángulo, en radianes, con la mirada) y no tape la mano
+	var ojo := {}                        # lado -> [los ojos, abajo, afuera] en los ejes del esqueleto
 	var tiembla := 0.0                   # el miedo en las manos: 0 nada, 1 no puede tenerlas quietas
 	var t := 0.0
 	var _de := {}                        # lado -> [cómo estaba al cambiar de animación, segundos que lleva, lo que dura]
@@ -103,6 +105,8 @@ class Ajuste extends SkeletonModifier3D:
 				var k := tiembla * (0.55 + 0.45 * sin(t * 1.3 + o * 3.0) * sin(t * 0.47 + o)) * (1.0 if l == "Left" else 1.25)
 				q = q * Quaternion.from_euler(Vector3(sin(t * 56.0 + o) + 0.5 * sin(t * 71.0 + o * 2.0), 0.6 * sin(t * 63.0 + o * 5.0), 0.8 * sin(t * 51.0 + o * 4.0)) * 0.0125 * k)
 				v += Vector3(sin(t * 53.0 + o * 7.0), sin(t * 61.0 + o * 3.0), 0.0) * 0.0008 * k
+			if fija.has(l) and codo > 0.0 and ojo.has(l):
+				_aparta_codo(sk, l)
 			if fija.has(l):
 				var h := sk.get_bone_global_pose(sk.find_bone("objeto_" + l)) * (fija[l][2] as Vector3)
 				v = v * (1.0 - float(fija[l][1])) + ((fija[l][0] as Vector3) - h) * float(fija[l][1])
@@ -114,6 +118,27 @@ class Ajuste extends SkeletonModifier3D:
 				var hm := sk.find_bone("mixamorig_%sHand" % l)
 				var gm := sk.get_bone_global_pose(hm)
 				sk.set_bone_global_pose(hm, Transform3D(Basis(q) * gm.basis, gm.origin))
+
+	## Gira el brazo entero alrededor de lo que toca hasta que el codo salga de delante de los ojos; la muñeca deshace parte del giro.
+	func _aparta_codo(sk: Skeleton3D, l: String) -> void:
+		var bh := sk.find_bone("mixamorig_%sHand" % l)
+		var ba := sk.find_bone("mixamorig_%sArm" % l)
+		var c: Vector3 = fija[l][0]
+		var m := sk.get_bone_global_pose(bh).origin
+		var u := (sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % l)).origin - m).normalized()
+		var w := ((ojo[l][0] as Vector3) - c).normalized()
+		var a := u.angle_to(w)
+		if a >= codo:
+			return
+		var lado := (u - w * u.dot(w)) * 0.8 + (ojo[l][1] as Vector3) * 0.75 + (ojo[l][2] as Vector3) * 0.55
+		lado = (lado - w * lado.dot(w)).normalized()
+		var r := Quaternion(u, (w * cos(codo) + lado * sin(codo)).normalized())
+		r = Quaternion.IDENTITY.slerp(r, float(fija[l][1]))
+		var g := sk.get_bone_global_pose(ba)
+		sk.set_bone_global_pose(ba, Transform3D(Basis(r) * g.basis, m + r * (g.origin - m)))
+		var gm := sk.get_bone_global_pose(bh)
+		var q := Quaternion.IDENTITY.slerp(r.inverse(), minf(0.45, 0.6 / maxf(0.01, r.get_angle())))
+		sk.set_bone_global_pose(bh, Transform3D(Basis(q) * gm.basis, gm.origin))
 
 func _ready() -> void:
 	datos = JSON.parse_string(FileAccess.get_file_as_string(RUTA + "piezas.json"))
@@ -306,7 +331,9 @@ func haz(n: String, mezcla := 0.16, vel := 1.0, mundo = Vector3.INF, cosa: Node3
 func a_punto(l: String, p: Vector3, peso: float) -> void:
 	var cam: Node3D = get_parent()
 	p = cam.global_position + (p - cam.global_position).limit_length(0.68)      # no más allá de lo que da el brazo
-	ajuste.fija[l] = [esqueleto.global_transform.affine_inverse() * p, peso, (_hueco[l] as Node3D).position]
+	var inv := esqueleto.global_transform.affine_inverse()
+	ajuste.fija[l] = [inv * p, peso, (_hueco[l] as Node3D).position]
+	ajuste.ojo[l] = [inv * cam.global_position, (inv.basis * -cam.global_basis.y).normalized(), (inv.basis * cam.global_basis.x).normalized() * (1.0 if l == "Right" else -1.0)]
 
 ## Apoyar la palma en una pared: el punto y la normal en el mundo, y cuánto (0 en el aire, 1 plana en ella). La animación es «apoya».
 func en_pared(l: String, p: Vector3, n: Vector3, peso: float) -> void:

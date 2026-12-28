@@ -812,6 +812,7 @@ func _conecta(fin: Callable) -> void:
 	var c := p + b * Vector3(-0.02, 0.02, 0.2)
 	var a0 := p + b * Vector3(-0.3, 0.01, 0.05)
 	var ba := ms.pon("zarek/objetos/s_bateria", a0, _em["yaw"])
+	partida.lugares._apagar(ba, Color(0.55, 0.55, 0.56))
 	var bornes := [p + b * Vector3(-0.09, 0.2, 0.1), p + b * Vector3(0.0, 0.2, 0.1), p + b * Vector3(0.09, 0.2, 0.1)]
 	var de := [a0 + b * Vector3(-0.04, 0.17, 0.0), a0 + b * Vector3(0.05, 0.17, 0.0), p + b * Vector3(0.32, 0.45, 0.0)]
 	var co := ["rojo_v", "negro_h", "cobre"]

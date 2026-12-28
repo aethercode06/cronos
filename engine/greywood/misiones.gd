@@ -322,15 +322,23 @@ const COLOR := {"laton": [Color(0.42, 0.3, 0.12), 0.42, 0.75], "piedra_f": [Colo
 	"rojo_o": [Color(0.25, 0.05, 0.03), 0.72, 0.2], "lana": [Color(0.32, 0.27, 0.22), 1.0, 0.0], "baquelita": [Color(0.032, 0.02, 0.015), 0.38, 0.0], "gris_e": [Color(0.19, 0.21, 0.2), 0.62, 0.3], "esfera": [Color(0.52, 0.48, 0.36), 0.6, 0.0], "goma": [Color(0.035, 0.034, 0.03), 0.85, 0.0],
 	"loza_b": [Color(0.55, 0.53, 0.48), 0.35, 0.0], "lata_v": [Color(0.075, 0.15, 0.12), 0.5, 0.35], "verde_m": [Color(0.085, 0.11, 0.06), 0.66, 0.15], "grasa": [Color(0.07, 0.05, 0.015), 0.3, 0.0], "vidrio_c": [Color(0.4, 0.5, 0.55, 0.5), 0.08, 0.1], "obsidiana": [Color(0.02, 0.02, 0.025), 0.12, 0.2],
 	"trapo_s": [Color(0.2, 0.085, 0.06), 1.0, 0.0], "tierra_m": [Color(0.055, 0.04, 0.028), 1.0, 0.0], "cobre": [Color(0.45, 0.19, 0.09), 0.35, 0.8], "azul_v": [Color(0.03, 0.06, 0.25), 0.55, 0.0], "ama_v": [Color(0.42, 0.3, 0.03), 0.55, 0.0], "verde_v": [Color(0.03, 0.17, 0.05), 0.55, 0.0], "hilo": [Color(0.05, 0.05, 0.06), 0.8, 0.0]}
+## Lo pintado, la tela, la tierra y la madera: con su textura (los colores lisos parecen de plástico). [textura, metros que ocupa, tinte, rugosidad]
+const TEX := {"lata_v": ["PaintedPlaster015", 0.45, Color(0.33, 0.5, 0.44), 0.75], "gris_e": ["PaintedPlaster015", 0.6, Color(0.6, 0.64, 0.62), 0.8], "verde_m": ["PaintedPlaster015", 0.5, Color(0.38, 0.45, 0.29), 0.85],
+	"rojo_o": ["PaintedPlaster015", 0.4, Color(0.66, 0.2, 0.15), 0.85], "piedra_f": ["Concrete047A", 0.4, Color(0.6, 0.7, 0.88), 0.9], "lana": ["lino", 0.12, Color(0.62, 0.54, 0.45), 1.0], "trapo_s": ["lino", 0.2, Color(0.46, 0.27, 0.22), 1.0],
+	"tierra_m": ["Ground085", 0.55, Color(0.5, 0.48, 0.5), 1.0], "corteza": ["Bark016", 0.5, Color(0.68, 0.56, 0.7), 1.0], "madera": ["Planks037A", 0.7, Color(0.95, 0.9, 0.85), 0.95], "roca": ["Rock030", 0.5, Color(0.9, 0.88, 0.84), 1.0],
+	"esfera": ["PaintedPlaster015", 0.5, Color(0.95, 0.9, 0.72), 0.7]}
 var _mats := {}
 func mat(k: String) -> Material:
 	if _mats.has(k):
 		return _mats[k]
 	var m: Material
 	if k == "metal":
-		m = juego._pbr("Rust009", 2.6, Color(0.5, 0.49, 0.47), 0.6, 0.6)
-	elif k == "oxido":
-		m = juego._pbr("Rust009", 1.6, Color(0.6, 0.5, 0.44), 0.85, 0.35)
+		m = _hierro(juego._pbr("Metal063", 0.5, Color(0.78, 0.76, 0.72), 0.8, 0.5))
+	elif k == "oxido":              # hierro viejo: casi negro, con el óxido asomando (tal cual, la textura es naranja viva)
+		m = _hierro(juego._pbr("Rust009", 0.7, Color(0.42, 0.5, 0.66), 1.0, 0.2))
+	elif TEX.has(k):
+		var t: Array = TEX[k]
+		m = _hierro(juego._pbr(t[0], t[1], t[2], t[3], 0.0))
 	elif COLOR.has(k):
 		var s := StandardMaterial3D.new()
 		var c: Array = COLOR[k]
@@ -339,15 +347,19 @@ func mat(k: String) -> Material:
 		s.metallic = c[2]
 		if (c[0] as Color).a < 1.0:
 			s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m = s
-		if juego.get("luz") != null and juego.luz and juego.luz.has_method("con_luz"):
-			var l: Variant = juego.luz.con_luz(s)
-			if l is Material:
-				m = l
+		m = _hierro(s)
 	else:
 		m = partida.lugares.mundo.mat(k)
 	_mats[k] = m
 	return m
+
+## Pegado a la pieza (al girar una rueda, la textura gira con ella) y con la luz de la casa.
+func _hierro(m: StandardMaterial3D) -> Material:
+	m.uv1_world_triplanar = false
+	var l: Variant = juego.luz.con_luz(m) if juego.get("luz") != null and juego.luz else null
+	if l is ShaderMaterial:
+		l.set_shader_parameter("fuera_k", 0.42)
+	return l if l is Material else m
 
 ## Un cable o una cuerda por esos puntos (en el mundo). Con `mi`, se rehace la misma.
 func cable(pts: Array, r: float, m: String, mi: MeshInstance3D = null) -> MeshInstance3D:

@@ -425,6 +425,13 @@ func usa(id: String, desde: Vector3) -> bool:
 			return false
 	return false
 
+func _interrumpe() -> bool:
+	return _peligro() or pa.preso or not pa.jugando
+func _a_salvo() -> void:
+	await _si_cae()
+	if _peligro():
+		await _huye()
+
 func gesto(seg := 30.0) -> bool:
 	for i in 5:
 		var t := 0.0

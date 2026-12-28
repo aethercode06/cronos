@@ -157,6 +157,18 @@ func coger(n: Node3D, p := Vector3.INF) -> void:
 	var vel := TIEMPO_COGER * (1.35 if _prisa() else 1.0)
 	ev.gesto.erase("Right")
 	ev.propia["Right"] = _copia if float(c["l"]) < 0.75 else null
+	if float(c["l"]) > 0.3 and float(c["l"]) < 0.75:      # lo largo o ancho, al acercárselo, no le tapa la vista
+		var k0 := {}
+		for h: Node3D in _copia.get_children():
+			k0[h] = h.transform
+		var f := clampf(0.3 / float(c["l"]), 0.45, 1.0)
+		var de := _copia
+		var tw := _copia.create_tween()
+		tw.tween_interval(0.35)
+		tw.tween_method(func(x: float):
+			if is_instance_valid(de):
+				for h in k0:
+					(h as Node3D).transform = Transform3D(Basis.from_scale(Vector3.ONE * x), Vector3.ZERO) * (k0[h] as Transform3D), 1.0, f, 0.4)
 	if float(c["l"]) >= 0.75:      # demasiado grande para la mano: se toca y ya está
 		_copia.queue_free()
 		_copia = null
@@ -478,7 +490,7 @@ func tick(delta: float) -> void:
 	ev.guardada = not juego.flash.visible and not gesticula
 	ev.oculta_izq = gestos.tapando
 	ev.tick(delta, pl)
-	var q := 1.0 if ev._que.get("Left", "") == "linterna" else 0.0
+	var q := 1.0 if ev._que.get("Left", "") == "linterna" or juego.partida and juego.partida.relato and juego.partida.relato.gesto and juego.partida.relato.gesto.apoyada else 0.0
 	linterna = move_toward(linterna, q, delta * 7.0)
 	_dibuja_chorro(delta)
 	if _t_venda > 0.0:
