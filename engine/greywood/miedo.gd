@@ -786,7 +786,7 @@ func al_esconderse(e: Dictionary) -> void:
 	if not dm.estado in [GwDamian.S.PERSIGUE, GwDamian.S.INVESTIGA, GwDamian.S.REVISA] or dm.estado == GwDamian.S.INVESTIGA and dm.global_position.distance_to(e["pos"]) > 14.0:
 		return
 	# nadie la ve entrar: si Evan la tiene a la vista, no puede estar aquí dentro
-	if ma.caza != GwMadre.C.VAGA or ma.activa or ma._en_pantalla() or ma._ret >= 0.0:
+	if partida.matando or ma.caza != GwMadre.C.VAGA or ma.activa or ma._en_pantalla() or ma._ret >= 0.0:
 		return
 	hechos["m5"] = 1
 	_dentro(e)

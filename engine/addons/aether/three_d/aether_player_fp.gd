@@ -51,6 +51,22 @@ var _t_resp := 0.0
 var base_fov := 72.0
 ## Cuánto se mueve la vista al andar (1 = suave; con más, se notan el peso y los pasos).
 var balanceo := 1.0
+## Un cuerpo de verdad (0 = apagado): tarda en arrancar y en parar, la vista cabecea al frenar y al caer, da los pasos según lo que avanza y
+## ninguno es igual al anterior; y al pasar pegado a un marco o a un mueble mete el hombro.
+var peso := 0.0
+signal roza(lado: float)           # -1 izquierda, 1 derecha: el hombro ha rozado algo
+var _mu := Vector3.ZERO            # muelle de la cabeza: cabeceo, ladeo, altura
+var _muv := Vector3.ZERO
+var _v_antes := Vector3.ZERO
+var _cae := 0.0
+var _paso_k := 1.0
+var _paso_l := 0.0
+var _lado := 0.0
+var _amp_k := 1.0
+var _hombro := 0.0
+var _t_hombro := 0.0
+var _hombro_m := 0.0
+var _t_roza := 0.0
 ## Multiplicador de sensibilidad elegido por el jugador (opciones).
 var sens_mult := 1.0
 var invertir_y := false
@@ -211,8 +227,9 @@ func _physics_process(delta: float) -> void:
 	var dir := (global_transform.basis * Vector3(inp.x, 0, inp.y))
 	dir.y = 0.0
 	var target := dir * spd
-	velocity.x = lerpf(velocity.x, target.x, minf(1.0, delta * 12.0))
-	velocity.z = lerpf(velocity.z, target.z, minf(1.0, delta * 12.0))
+	var resp_v := 12.0 if peso <= 0.0 else lerpf(12.0, 7.5 if target.length() > Vector2(velocity.x, velocity.z).length() else 9.5, peso)
+	velocity.x = lerpf(velocity.x, target.x, minf(1.0, delta * resp_v))
+	velocity.z = lerpf(velocity.z, target.z, minf(1.0, delta * resp_v))
 	if altura_fija:
 		# escondida (armario, bajo la cama) o en el suelo tras el hachazo: el cuerpo no se mueve ni cae
 		# (en el escondite la cápsula está desactivada; sin esto caería atravesando el suelo)
@@ -231,14 +248,22 @@ func _physics_process(delta: float) -> void:
 	# Balanceo de cabeza y pasos.
 	if hv > 0.4:
 		var f := 1.9 if running else 1.35
+		if peso > 0.0:      # la zancada crece con la velocidad: despacio, pasos cortos y lentos
+			f = clampf(hv / (0.45 + 0.17 * hv) * 0.5, 0.5, 2.1)
 		_bob += delta * TAU * f
 		_step_acc += delta * f * 2.0
 		if _step_acc >= 1.0:
 			_step_acc -= 1.0
+			_paso_k = randf_range(0.82, 1.18)
+			_paso_l = randf_range(-1.0, 1.0)
 			step.emit(12.0 if running else (0.9 if crouching else 3.5))
 	else:
 		_bob = lerpf(_bob, round(_bob / PI) * PI, delta * 4.0)
 	var amp := (0.055 if running else (0.018 if crouching else 0.03)) * balanceo
+	if peso > 0.0:
+		_amp_k = lerpf(_amp_k, clampf(hv / walk_speed, 0.3, 1.0) * _paso_k, minf(1.0, delta * 6.0))
+		amp *= lerpf(1.0, _amp_k, peso)
+		_cuerpo_tick(delta, hv)
 	# altura de los ojos y de la cápsula al agacharse (no mientras está escondido: lo controla el juego)
 	# bajo un techo bajo (una gatera) no se puede poner de pie
 	if not crouching and _shape and (_shape.shape as CapsuleShape3D).height < 1.6 and _techo_bajo():
@@ -270,7 +295,48 @@ func _physics_process(delta: float) -> void:
 	if balanceo > 1.0:
 		# la cabeza cae un poco con cada pie
 		camera.rotation.x = -absf(cos(_bob)) * 0.0035 * balanceo * clampf(moving, 0.0, 1.0) - caida_giro
+	if peso > 0.0:
+		camera.rotation.x = (camera.rotation.x if balanceo > 1.0 else 0.0) + _mu.x
+		camera.rotation.z += _mu.y - _hombro * 0.055 + _lado * 0.0035
+		camera.position += Vector3(-_hombro * 0.055 + _lado * 0.008, _mu.z, 0)
 
+
+func _cuerpo_tick(delta: float, hv: float) -> void:
+	var d := minf(delta, 0.05)
+	var b := global_transform.basis.inverse()
+	var a := b * ((Vector3(velocity.x, 0, velocity.z) - _v_antes) / maxf(d, 0.001))
+	_v_antes = Vector3(velocity.x, 0, velocity.z)
+	# al caer, lo que llevaba de caída se lo comen las rodillas
+	if is_on_floor():
+		if _cae < -1.2:
+			_muv.z += clampf(_cae * 0.11, -0.9, 0.0)
+			_muv.x += clampf(_cae * 0.06, -0.5, 0.0)
+		_cae = 0.0
+	else:
+		_cae = velocity.y
+	# arrancar echa la cabeza atrás; frenar, adelante
+	var m := Vector3(clampf(-a.z * 0.0024, -0.045, 0.03), clampf(-a.x * 0.0016, -0.02, 0.02), -absf(clampf(a.z, 0.0, 12.0)) * 0.0011) * peso
+	var ac := (m - _mu) * 130.0 - _muv * 13.5
+	_muv += ac * d
+	_mu += _muv * d
+	# el hombro: algo sólido a menos de 45 cm a un lado, andando
+	_lado = lerpf(_lado, _paso_l * clampf(hv, 0.0, 1.0), minf(1.0, d * 3.5))
+	_t_hombro -= d
+	_t_roza -= d
+	if _t_hombro <= 0.0:
+		_t_hombro = 0.09
+		_hombro_m = 0.0
+		if hv > 0.7 and not crouching and not altura_fija:
+			var sp := get_world_3d().direct_space_state
+			var o := global_position + Vector3(0, 1.32, 0) + Vector3(velocity.x, 0, velocity.z).normalized() * 0.16
+			for l in [-1.0, 1.0]:
+				var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + global_transform.basis.x * l * 0.5, 1, [get_rid()]))
+				if not r.is_empty():
+					_hombro_m += l * clampf((0.5 - o.distance_to(r["position"])) / 0.18, 0.0, 1.0)
+	_hombro = lerpf(_hombro, _hombro_m * peso, minf(1.0, d * 6.0))
+	if absf(_hombro) > 0.6 and _t_roza <= 0.0:
+		_t_roza = 2.5
+		roza.emit(signf(_hombro))
 
 ## ¿Hay algo encima de la cabeza a menos de 1,8 m (no cabe de pie)?
 func _techo_bajo() -> bool:

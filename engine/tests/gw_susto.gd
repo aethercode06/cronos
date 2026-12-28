@@ -247,6 +247,9 @@ func _parte1() -> void:
 		await _sigue(4.0)
 		dice(not ma.activa and pa.fin == "", "y sigue")
 	if _toca("m5"):
+		await espera(func(): return not pa.matando and ma.caza == GwMadre.C.VAGA and ma._ret < 0.0, 25.0)
+		if not gw.historia.escondido.is_empty():
+			gw.historia.salir()
 		for e in gw.historia.escondites:
 			if String(e["tipo"]) != "armario" or absf((e["pos"] as Vector3).y - 0.82) > 2.0 and absf((e["pos"] as Vector3).y - 4.4) > 0.5:
 				continue
@@ -297,7 +300,7 @@ func _parte1() -> void:
 				t += 1.0 / 60.0
 			await _sigue(0.25)
 			await foto("m5_fuera")
-			dice(gw.historia.escondido.is_empty() and not pl.frozen and pa.salud > 0.0, "fuera, vivo (salud %.0f)" % pa.salud)
+			dice(gw.historia.escondido.is_empty() and not pl.frozen and pa.salud > 0.0, "fuera, vivo (salud %.0f · escondido %s · quieto %s)" % [pa.salud, gw.historia.escondido.get("t", ""), pl.frozen])
 			dice(gw.damian.estado != GwDamian.S.PERSIGUE, "Damian se va")
 			dice(mi.cerrado(e["pos"]) and not ma.visible, "ella sigue dentro, y ahí no se vuelve")
 			pl.global_position = Vector3(9.0, 0.85, 4.0) if q.x < 0.0 else Vector3(-9.0, 0.85, 5.0)

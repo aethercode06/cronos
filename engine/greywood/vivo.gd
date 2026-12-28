@@ -5,6 +5,7 @@ extends SkeletonModifier3D
 ## - la cabeza entra en el giro antes que el pecho;
 ## - respira, más hondo y más deprisa cuanto más ha corrido, y tarda en recuperarse;
 ## - ningún paso ni ningún rato quieto es igual al anterior (deriva lenta de la espalda, los hombros, los brazos y la cabeza).
+## - los dedos que no sujetan nada no están quietos (`dedos`);
 ## Lo mide solo del movimiento del nodo `cuerpo`. `k` = cuánto se nota (0 cuando las manos tocan algo de verdad).
 ## Va después de la animación y antes de GwMira.
 
@@ -13,6 +14,7 @@ var mira: GwMira
 var k := 1.0
 var brazos := 1.0             # 0 con las dos manos en la motosierra
 var fuerza := 1.0
+var dedos := {"Left": 1.0}
 var esfuerzo := 0.0           # 0-1: lo cansado que está
 var _k := 0.0
 var _p := Vector3.INF
@@ -26,7 +28,7 @@ var _f := PackedFloat32Array()
 var _b := {}
 
 func _ready() -> void:
-	for i in 24:
+	for i in 32:
 		_f.append(randf() * 100.0)
 
 func _hueso(sk: Skeleton3D, n: String) -> int:
@@ -97,3 +99,13 @@ func _process_modification_with_delta(delta: float) -> void:
 		_gira(sk, l + "Shoulder", Basis(Vector3(0, 0, 1), s * (re * ho * 0.9 + _onda(6 + i, 0.07) * 0.012 * z)))
 		if brazos > 0.0:
 			_gira(sk, l + "Arm", Basis(Vector3(1, 0, 0), _onda(8 + i, 0.21) * (0.022 + 0.055 * minf(_v, 1.5)) * z * brazos) * Basis(Vector3(0, 0, 1), s * (0.5 + 0.5 * _onda(10 + i, 0.10)) * 0.03 * z * brazos))
+		var de := float(dedos.get(l, 0.0)) * z
+		if de > 0.01:
+			var a := _hueso(sk, l + "HandIndex1")
+			var b := _hueso(sk, l + "HandPinky1")
+			if a >= 0 and b >= 0:
+				var eje := (sk.get_bone_global_pose(a).origin - sk.get_bone_global_pose(b).origin).normalized()
+				for j in 5:
+					var q := (_onda(14 + i * 5 + j, 0.13 + j * 0.017) * 0.10 + sin(_t * 2.1 - j * 0.55) * maxf(0.0, _onda(24 + i, 0.05)) * 0.12) * de
+					for h in ["1", "2"]:
+						_gira(sk, l + "Hand" + ["Index", "Middle", "Ring", "Pinky", "Thumb"][j] + h, Basis(eje, q * (1.0 if j < 4 else 0.4)))

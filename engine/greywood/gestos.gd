@@ -20,6 +20,7 @@ var _t_seca := 50.0
 var _t_aparta := 0.0
 var _t_mira := 0.0
 var _t_ramas := 0.0
+var _t_marco := 0.0
 var _t_apoya := 0.0             # descanso entre dos veces
 var _pared := {}                # {p, n, yaw, k}
 var _herida := false            # ya se ha mirado esta
@@ -181,6 +182,20 @@ func tick(delta: float) -> void:
 		_haz("seca", 1.0)
 		return
 	# ---- se para sin aire o con miedo junto a una pared
+	# ---- entra despacio en otra sala: la mano, un momento en el marco
+	_t_marco -= delta
+	if _t_marco <= 0.0 and v > 0.2 and v < 1.75 and not pl.crouching and juego.lbl_usar.text == "":
+		_t_marco = 0.08
+		for d in juego.puertas.puertas:
+			var c: Vector3 = juego.puertas.centro(d)
+			if d["abierta"] and absf(c.y - pl.global_position.y - 1.1) < 1.0 and Vector2(c.x - pl.global_position.x, c.z - pl.global_position.z).length() < 1.15:
+				_busca_pared(pl, true)
+				if apoyado:
+					_pared["marco"] = true
+					_t_marco = _rng.randf_range(8.0, 22.0)
+					_hecho("marco")
+				_t_apoya = maxf(_t_apoya, 0.0)
+				break
 	if _t_apoya <= 0.0 and _quieto > (0.5 if _jadeo > 0.4 else 1.4) and juego.lbl_usar.text == "" and (_jadeo > 0.4 or _miedo > 0.25 or forzar == "apoya" or _rng.randf() < delta * 0.35):
 		_busca_pared(pl)
 
@@ -203,22 +218,22 @@ func _piel_tick(delta: float, pa: GwPartida) -> void:
 
 # ================================================================================================== la mano en la pared
 ## Una pared (o el marco de una puerta) delante y algo a la derecha, a la distancia del brazo.
-func _busca_pared(pl: AetherPlayerFP) -> void:
+func _busca_pared(pl: AetherPlayerFP, marco := false) -> void:
 	_t_apoya = 0.35
 	var o := pl.camera.global_position
 	var f := (-pl.camera.global_basis.z).slide(Vector3.UP).normalized()
 	var sp := (juego as Node3D).get_world_3d().direct_space_state
 	var mejor := {}
 	var bs := 99.0
-	for g in [-10.0, -20.0, -32.0, -46.0]:
+	for g in ([-34.0, -42.0, -50.0, -57.0] if marco else [-10.0, -20.0, -32.0, -46.0]):
 		var d := f.rotated(Vector3.UP, deg_to_rad(g))
-		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3(0, -0.06, 0), o + Vector3(0, -0.06, 0) + d * 0.75, GwOido.CAPA, [pl.get_rid()]))
+		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3(0, -0.06, 0), o + Vector3(0, -0.06, 0) + d * (0.85 if marco else 0.75), GwOido.CAPA, [pl.get_rid()]))
 		if r.is_empty():
 			continue
 		var l := o.distance_to(r["position"])
 		var n: Vector3 = r["normal"]
 		# de frente a la palma y al alcance; si hay un mueble entre medias, no
-		if l < 0.43 or l > 0.68 or absf(n.y) > 0.2 or n.dot(-d) < 0.62 or n.dot(-f) < 0.78 or (o - (r["position"] as Vector3)).dot(n) < 0.39:
+		if l < 0.43 or l > (0.76 if marco else 0.68) or absf(n.y) > 0.2 or n.dot(-d) < (0.45 if marco else 0.62) or n.dot(-f) < 0.78 or (o - (r["position"] as Vector3)).dot(n) < (0.36 if marco else 0.39):
 			continue
 		var q := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, (r["position"] as Vector3) + n * 0.03, 1, [pl.get_rid()]))
 		if not q.is_empty():
@@ -246,7 +261,14 @@ func _suelta_pared() -> void:
 func _pared_tick(delta: float, pl: AetherPlayerFP, v: float) -> void:
 	if _pared.is_empty():
 		return
-	if apoyado and (v > 0.5 or absf(wrapf(pl._yaw - float(_pared["yaw"]), -PI, PI)) > 0.5 or absf(pl._pitch - float(_pared["pitch"])) > 0.45 or pl.crouching or ev.gesto.has("Right") or mano.gesticula or ev.sosten.get("Right", "") != "apoya" or not mano.raiz.visible):
+	var de_paso: bool = _pared.get("marco", false)
+	if de_paso and apoyado:
+		# al cruzar: la mano se queda en el marco mientras el cuerpo pasa, y lo suelta cuando queda atrás
+		var o: Vector3 = pl.camera.global_position - (_pared["p"] as Vector3)
+		_pared["t"] = float(_pared.get("t", 0.0)) + delta
+		if v > 1.9 or o.length() > 0.74 or o.dot(_pared["n"]) < 0.30 or float(_pared["t"]) > 2.2 or v < 0.1 and float(_pared["t"]) > 1.2:
+			_suelta_pared()
+	if apoyado and (v > (1.9 if de_paso else 0.5) or absf(wrapf(pl._yaw - float(_pared["yaw"]), -PI, PI)) > 0.5 or absf(pl._pitch - float(_pared["pitch"])) > 0.45 or pl.crouching or ev.gesto.has("Right") or mano.gesticula or ev.sosten.get("Right", "") != "apoya" or not mano.raiz.visible):
 		_suelta_pared()
 	var k := move_toward(float(_pared["k"]), 1.0 if apoyado else 0.0, delta * (2.6 if apoyado else 4.5))
 	_pared["k"] = k

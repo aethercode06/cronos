@@ -847,6 +847,8 @@ func _fuera() -> Array[RID]:
 func _process(delta: float) -> void:
 	_reloj += delta
 	if _ret < 0.0:
+		if vive and not visible and caza in [C.ESCALERA, C.VIENE]:
+			visible = true          # andando por la casa, siempre se la puede ver
 		if gestos and vive and visible and anim:
 			gestos.tick(delta)
 		return

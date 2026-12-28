@@ -43,6 +43,8 @@ func construir(j: Node, amu: Dictionary) -> void:
 	pl.walk_speed = 2.25
 	pl.run_speed = 4.9
 	pl.balanceo = 1.7
+	pl.peso = 1.0
+	pl.roza.connect(func(l: float): ZarekSonido.en(juego, "impacto_tela", pl.camera.global_position + pl.global_basis.x * l * 0.35 - Vector3(0, 0.3, 0), -17.0, 5.0, randf_range(0.85, 1.1)))
 	# la linterna en la mano: la luz sale de su cristal
 	mano = GwManos.new()
 	mano.name = "Manos"

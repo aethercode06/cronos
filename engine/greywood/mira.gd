@@ -10,6 +10,9 @@ var tope := 1.25              # cuánto puede girar respecto al pecho
 var rapidez := 5.0            # lo deprisa que llega (cuánto le falta por segundo)
 var encorva := 0.0
 var tics := 0.0
+var ojos := Vector2.ZERO      # los ojos, en radianes respecto a la cara (lado, arriba): llegan antes que la cabeza
+var _oj := Vector2.ZERO
+var _t_oj := 0.0
 var _punto := Vector3.ZERO
 var _peso := 0.0
 var _meta := 0.0
@@ -74,6 +77,9 @@ func _process_modification_with_delta(delta: float) -> void:
 			var yo := yp + clampf(wrapf(atan2(v.x, v.z) - yp, -PI, PI), -tope, tope)
 			q = Vector2(wrapf(yo - yc, -PI, PI), clampf(asin(clampf(v.y, -1.0, 1.0)), -0.7, 0.6) - asin(clampf(c.y, -1.0, 1.0))) * _meta
 		_gi = _gi.lerp(q, 1.0 - exp(-delta * rapidez))
+		if _meta > 0.0:
+			_oj = (q - _gi).clamp(Vector2(-0.45, -0.3), Vector2(0.45, 0.3))      # lo que a la cabeza le falta
+			_t_oj = 0.15
 		# repartido por el cuello; la cabeza, lo que falte
 		var partes: Array = [["Spine2", 0.12], ["Neck", 0.28], ["Neck1", 0.25], ["Head", 0.35]] if _hueso(sk, "Neck1") >= 0 else [["Spine2", 0.15], ["Neck", 0.35], ["Head", 0.5]]
 		for w: Array in partes:
@@ -84,6 +90,12 @@ func _process_modification_with_delta(delta: float) -> void:
 			if eje.length() > 0.05:
 				r = r * Basis(eje.normalized(), _gi.y * float(w[1]))
 			_gira(sk, _hueso(sk, w[0]), r)
+	# sin nada que mirar, saltan de un sitio a otro
+	_t_oj -= delta
+	if _t_oj <= 0.0:
+		_t_oj = _rng.randf_range(0.35, 2.6)
+		_oj = Vector2(_rng.randf_range(-0.32, 0.32), _rng.randf_range(-0.16, 0.10))
+	ojos = ojos.lerp(_oj, 1.0 - exp(-delta * 32.0))
 	if tics > 0.01:
 		_tics(sk, delta)
 

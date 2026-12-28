@@ -73,6 +73,8 @@ func _ready() -> void:
 			continue
 		for i in m.mesh.get_surface_count():
 			m.set_surface_override_material(i, _material(str(m.mesh.surface_get_material(i).resource_name)))
+			if str(m.mesh.surface_get_material(i).resource_name) == "damian_ojos":
+				_s_ojos = [m, i]
 		m.extra_cull_margin = 1.0
 	for n: String in LAZO:
 		if anim.has_animation(n):
@@ -429,8 +431,17 @@ const SUELTAS := ["quieto", "anda", "corre", "busca", "pasea", "arrastra", "furi
 const FASE := {"anda": Vector2(0.98, 1), "anda_lleva": Vector2(0.98, 1), "pasea": Vector2(0.98, 1), "arrastra": Vector2(0.98, 1), "sierra_anda": Vector2(0.98, 1), "corre": Vector2(0.37, 1), "sierra_corre": Vector2(0.37, 1), "furia": Vector2(0.36, 1), "cojo": Vector2(0.55, 1), "anda_2": Vector2(0.13, 1), "anda_3": Vector2(1.51, 1)}
 var vivo: GwVivo
 var _gir := ""                # girando en el sitio: la animación de quieto que tenía
+var _s_ojos := []
 func _vivo_tick() -> void:
 	var a := String(anim.current_animation)
+	if not _s_ojos.is_empty():
+		var mo: Material = (_s_ojos[0] as MeshInstance3D).get_surface_override_material(_s_ojos[1])
+		var de := Vector3(-mira.ojos.x * 0.10, mira.ojos.y * 0.107, 0)
+		if mo is ShaderMaterial:
+			(mo as ShaderMaterial).set_shader_parameter("uv_mov", de)
+		elif mo is BaseMaterial3D:
+			(mo as BaseMaterial3D).uv1_offset = de
+	vivo.dedos["Left"] = 0.0 if a in ["anda_lleva", "jadea", "limpia_arma", "truena"] or arma == "motosierra" else 1.0
 	vivo.k = 1.0 if a in SUELTAS else (0.35 if a in ["afila", "sentado", "descubre", "escucha", "dormido"] else 0.0)
 	vivo.brazos = 0.0 if arma == "motosierra" or a in ["anda_lleva", "pasea"] else 1.0
 	# el paso, a lo que avanza de verdad

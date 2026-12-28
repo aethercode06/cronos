@@ -158,6 +158,64 @@ func _parte1() -> void:
 			dm.rotation.y = 0.0
 			dg.hace(q[0])
 			await _tira(dm, q[0], q[1])
+	if _toca("evan"):
+		dm.set_physics_process(false)
+		dm.global_position = Vector3(9.0, -2.57, -7.6)
+		var cam := pl.camera
+		var ge: GwGestos = gw.evan.mano.gestos
+		pl.global_position = VEST + Vector3(0, 0.06, 0)
+		pl.set_look(0.0, 0.0)
+		await espera(func(): return false, 0.6)
+		var y0 := cam.position.y
+		# arranca, corre un poco y para
+		var baja := 0.0
+		var cab := 0.0
+		var t2 := 0.0
+		var v1 := 0.0
+		while t2 < 2.4:
+			pl.move_override = Vector2(0, -1) if t2 < 1.1 else Vector2.ZERO
+			await get_tree().physics_frame
+			t2 += get_physics_process_delta_time()
+			if t2 < 0.12:
+				v1 = Vector2(pl.velocity.x, pl.velocity.z).length()
+			cab = maxf(cab, absf(cam.rotation.x))
+			baja = maxf(baja, absf(cam.position.y - y0))
+		dice(v1 < pl.walk_speed * 0.75, "tarda en arrancar (a 0,1 s va a %.2f m/s)" % v1)
+		dice(cab > 0.006 and cab < 0.08 and baja < 0.12, "la vista cabecea sin marear (%.3f rad, %.0f mm)" % [cab, baja * 1000.0])
+		# cruza despacio varias puertas: la mano en el marco
+		var manos_ := 0
+		var rozes := [0]
+		pl.roza.connect(func(_l): rozes[0] += 1)
+		for d in gw.puertas.puertas:
+			if String(d["k"]) != "puerta" or not d["abierta"]:
+				continue
+			var c3: Vector3 = gw.puertas.centro(d) - Vector3(0, 1.05, 0)
+			var n3 := Vector3(float(d["n"][0]), 0, float(d["n"][1])).normalized()
+			pl.global_position = c3 + n3 * 1.5 + n3.cross(Vector3.UP) * 0.12
+			pl.velocity = Vector3.ZERO
+			mira(c3 - n3 * 3.0 + Vector3(0, 1.4, 0))
+			ge._t_marco = 0.0
+			ge._t_apoya = 9.0
+			ge.hechos.erase("marco")
+			var t3 := 0.0
+			var hubo := false
+			while t3 < 3.2:
+				pl.move_override = Vector2(0, -0.5)
+				await get_tree().physics_frame
+				t3 += get_physics_process_delta_time()
+				if ge.apoyado and not hubo:
+					hubo = true
+					manos_ += 1
+					if dir != "" and manos_ <= 3:
+						await _sigue(0.35)
+						await foto("marco_%d" % manos_)
+						await _sigue(0.3)
+						await foto("marco_%db" % manos_)
+			pl.move_override = Vector2.ZERO
+			if manos_ >= 4:
+				break
+		print("RE   mano en el marco: %d puertas · hombro %d" % [manos_, rozes[0]])
+		dice(rozes[0] > 0, "el hombro roza los marcos")
 	# ------------------------------------------------------------ ella
 	dm.set_physics_process(false)
 	dm.global_position = Vector3(9.0, -2.57, -7.6)

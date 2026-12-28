@@ -332,6 +332,7 @@ func _vivo_tick() -> void:
 	var a := String(anim.current_animation)
 	vivo.k = 1.0 if a in SUELTAS else (0.4 if a in ["pared", "mece", "gira_cabeza"] else 0.0)
 	vivo.brazos = 1.0 if a != "pared" else 0.0
+	vivo.dedos = {"Left": 0.0 if a in ["pared", "lleva"] else 1.3, "Right": 0.0 if a == "lleva" else 1.3}
 	if a in ["anda", "viene", "corre", "pared", "lleva"] and vivo._v > 0.12 and anim.speed_scale > 0.0:
 		anim.speed_scale = maxf(vivo._v, 0.25) / float(PASO[a])
 	if vivo._v < 0.2 and absf(vivo._w) > 0.55 and a in ["quieta", "quieta2", "balancea"] and not apoyo.patas and anim.speed_scale > 0.0:
