@@ -1438,7 +1438,14 @@ func buscar(cam: Camera3D) -> Dictionary:
 func _a_mano(o: Vector3, p: Vector3) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(o, p, GwOido.CAPA)
 	var r := juego.get_world_3d().direct_space_state.intersect_ray(q)
-	return r.is_empty() or (r["position"] as Vector3).distance_to(p) < 0.45
+	if r.is_empty():
+		return true
+	if (r["position"] as Vector3).distance_to(p) >= 0.45:
+		return false
+	# pegado a una pared vale; al otro lado de ella, no: visto desde la cosa también habría pared en medio
+	var v := PhysicsRayQueryParameters3D.create(p, o, GwOido.CAPA)
+	var s := juego.get_world_3d().direct_space_state.intersect_ray(v)
+	return s.is_empty() or (s["position"] as Vector3).distance_to(o) < 0.3 or (s["normal"] as Vector3).dot(o - p) > 0.0
 
 func texto(o: Dictionary) -> String:
 	return "TIRAR DE LA CUERDA" if o.get("k", "") == "tirar" else String(o.get("txt", ""))
