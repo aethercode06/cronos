@@ -254,7 +254,10 @@ func _afila() -> void:
 		{"g": 2, "k": "hace", "txt": "AFILAR LA CIZALLA", "t": "Afila la cizalla en la mesa", "d": "Mesa de la cocina. Se oye: mira antes si está cerca", "p": func(): return ms.tapa(MESA_C) + Vector3(0, 0.05, 0), "r": 2.4, "abre": _afila_abre}]}
 
 func _afila_abre(fin: Callable) -> void:
-	var p := ms.libre(ms.tapa(MESA_C), 0.15)
+	var p0 := ms.tapa(MESA_C)
+	var h0 := ms.ante(p0, 1.0, 0.0) - p0
+	var x0 := Vector3.UP.cross(h0).normalized()
+	var p := ms.libre(p0, 0.15, [h0 * 0.22 - x0 * 0.16, h0 * 0.22 + x0 * 0.16, h0 * 0.36 - x0 * 0.2, h0 * 0.36 + x0 * 0.2])
 	var h := ms.ante(p, 1.0, 0.0) - p
 	var yaw := atan2(h.x, h.z)
 	var pi := ms.pon("piedra_afilar", p, yaw)

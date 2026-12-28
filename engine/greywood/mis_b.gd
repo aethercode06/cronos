@@ -1185,7 +1185,10 @@ func _cose_tick(delta: float) -> void:
 		partida._gota(juego.player.global_position)
 
 func _puntadas(fin: Callable) -> void:
-	var c := ms.libre(ms.tapa(Vector3(7.2, 4.4, 10.0)))
+	var c0 := ms.tapa(Vector3(7.2, 4.4, 10.0))
+	var h0 := ms.ante(c0, 1.0, 0.0) - c0
+	var x0 := Vector3.UP.cross(h0).normalized()
+	var c := ms.libre(c0, 0.13, [h0 * 0.2 - x0 * 0.14, h0 * 0.28 - x0 * 0.26, x0 * 0.2])
 	var g: GwGesto = re.gesto
 	var ev = juego.evan.mano.ev if juego.evan and juego.evan.mano else null
 	var h := ms.ante(c, 1.0, 0.0) - c

@@ -2447,7 +2447,7 @@ func _linterna_tick() -> void:
 	var k := clampf(pow(_d_haz / 6.0, 0.85), 0.2, 1.0)
 	var ge: GwGesto = partida.relato.gesto if partida and partida.relato else null
 	if ge and ge.abierto and not ge._g.is_empty():         # las manos en algo: la luz está a dos palmos de ello
-		k = clampf(pow(flash.global_position.distance_to(ge._g["mira"]) / 5.0, 1.15) * 0.72, 0.075, 1.0)
+		k = clampf(pow(flash.global_position.distance_to(ge._g["mira"]) / 5.0, 1.15) * 0.72, 0.035 if ge.apoyada else 0.075, 1.0)
 		if interior and _dentro:                             # con la lámpara dada, la linterna sobra
 			k *= lerpf(1.0, 0.25, clampf(interior.luz_en(ge._g["mira"] + Vector3(0, 0.25, 0)) / 1.8, 0.0, 1.0))
 	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k * (partida.relato.miedo.linterna_k() if partida and partida.relato.miedo else 1.0) * (evan.mano.linterna if evan else 1.0) * (1.0 - 0.62 * amarilla) * (partida.relato.luz_pilas() if partida else 1.0)

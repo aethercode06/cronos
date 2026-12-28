@@ -472,14 +472,19 @@ func tapa(p: Vector3, desde := 1.7, baja := 2.2) -> Vector3:
 	return h["position"] if not h.is_empty() else p
 
 ## Un hueco sin trastos en esa mesa, lo más cerca posible de quien mira (la mano tiene que apoyarse en algo). `r` = medio lado del hueco.
-func libre(c: Vector3, r := 0.13) -> Vector3:
+## `brazos` = por dónde pasan los antebrazos, respecto al hueco: ahí tampoco puede haber nada.
+func libre(c: Vector3, r := 0.13, brazos := []) -> Vector3:
+	for k in [1.0, 0.8]:
+		var p := _libre(c, r * k, brazos)
+		if p != Vector3.INF:
+			return p
 	for k in [1.0, 0.8, 0.6]:            # con la mesa llena, un hueco más pequeño (lo que estorbe se aparta: gesto «despeja»)
 		var p := _libre(c, r * k)
 		if p != Vector3.INF:
 			return p
 	return c
 
-func _libre(c: Vector3, r: float) -> Vector3:
+func _libre(c: Vector3, r: float, brazos := []) -> Vector3:
 	var o: GwOrden = juego.orden
 	var w := juego.get_world_3d().direct_space_state
 	var mejor := Vector3.INF
@@ -497,7 +502,7 @@ func _libre(c: Vector3, r: float) -> Vector3:
 					var h := w.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(x, 0.5, z), q + Vector3(x, -0.2, z), 1 | 8))      # (8: lo suelto con física)
 					if h.is_empty() or absf(float(h["position"].y) - c.y) > 0.02:
 						ok = false
-			if ok and (o == null or o.hueco(q, r + 0.01, 0.2)):
+			if ok and (o == null or o.hueco(q, r + 0.01, 0.2) and brazos.all(func(b): return o.hueco(q + b, 0.07, 0.25))):
 				md = d
 				mejor = q
 	return mejor
