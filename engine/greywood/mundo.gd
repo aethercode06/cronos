@@ -647,9 +647,19 @@ func _cueva() -> void:
 	# el derrumbe que cierra el paso hasta el final
 	derrumbe = Node3D.new()
 	add_child(derrumbe)
-	for i in 11:
-		var q := Vector3(-0.5 + _rng.randf_range(-0.8, 0.8), -8.1 + (i / 3) * 0.55, -49.4 - _rng.randf_range(0.0, 0.5))
-		_pon("zarek/muebles/boulder_01", q, _rng.randf() * TAU, _rng.randf_range(0.6, 0.95), derrumbe)
+	# detrás, las grandes, apoyadas unas en otras hasta el techo: [x, y (base), z, altura, giro]
+	for q in [[-1.15, -8.12, -49.75, 0.95, 0.4], [-0.05, -8.12, -49.85, 0.85, 1.9], [-0.6, -7.42, -49.95, 0.85, 1.2], [0.25, -7.45, -49.8, 0.75, 2.9], [-1.35, -7.3, -49.8, 0.8, 2.2],
+			[-1.0, -6.75, -49.9, 0.8, 0.2], [0.0, -6.8, -49.9, 0.8, 1.5], [-0.55, -6.1, -49.95, 0.85, 2.6], [-1.3, -6.1, -49.85, 0.7, 1.0], [0.3, -6.1, -49.85, 0.7, 0.3]]:
+		var g := _pon("zarek/muebles/boulder_01", Vector3(q[0], q[1], q[2]), q[4], q[3], derrumbe)
+		g.set_meta("fondo", true)
+	# la que hace de tapón, y delante las que se pueden coger con las manos
+	_pon("zarek/muebles/boulder_01", Vector3(-0.5, -6.88, -49.35), 1.35, 0.55, derrumbe).set_meta("tapon", true)
+	var i := 0
+	for q in [[-0.82, -7.05, -48.98, 1, 0.3], [-0.2, -7.06, -48.96, 3, 1.1], [-0.52, -7.36, -48.84, 2, 0.1], [-1.1, -7.42, -48.9, 4, 2.0], [0.1, -7.4, -48.86, 4, 2.4], [-0.86, -7.72, -48.72, 3, 0.4], [-0.18, -7.74, -48.68, 1, 2.7],
+			[-1.15, -8.02, -48.58, 1, 1.7], [-0.55, -8.02, -48.5, 2, 0.5], [0.08, -8.02, -48.56, 3, 2.0]]:
+		var g := _pon("greywood/misiones/roca_%d" % q[3], Vector3(q[0], q[1], q[2]), q[4], 0.0, derrumbe)
+		g.set_meta("suelta", i)
+		i += 1
 	derrumbe_col = CollisionShape3D.new()
 	var bx := BoxShape3D.new()
 	bx.size = Vector3(2.4, 3.4, 0.8)
@@ -657,8 +667,18 @@ func _cueva() -> void:
 	derrumbe_col.position = Vector3(-0.5, -6.3, -49.5)
 	juego.cuerpo.add_child(derrumbe_col)
 
-func abrir_cueva() -> void:
-	derrumbe.visible = false
+## El montón cede hacia el otro lado. `ya` = sin verlo caer (partida cargada).
+func abrir_cueva(ya := true) -> void:
+	if ya:
+		derrumbe.visible = false
+	else:
+		var tw := create_tween().set_parallel(true)
+		for n in derrumbe.get_children():
+			var q: Vector3 = (n as Node3D).position
+			var t := clampf((q.y + 8.1) * 0.18, 0.0, 0.4)
+			tw.tween_property(n, "position", Vector3(q.x + signf(q.x + 0.5) * 0.55, -8.75, q.z - 0.5), 0.5 + 0.2 * (q.y + 8.1)).set_delay(0.4 - t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_property(n, "rotation:x", (n as Node3D).rotation.x - 1.1, 0.8).set_delay(0.4 - t)
+		tw.chain().tween_callback(func(): derrumbe.visible = false)
 	derrumbe_col.disabled = true
 
 # ================================================================================================== el barranco

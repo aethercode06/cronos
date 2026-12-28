@@ -448,9 +448,13 @@ func _agarra() -> void:
 	var bd := alto * float(_g.get("tino", 0.17))
 	_pz = -1
 	var l: Array = _g["piezas"]
+	var quedan := 0
 	for i in l.size():
 		if l[i]["puesta"] or _cam.is_position_behind((l[i]["n"] as Node3D).global_position):
 			continue
+		quedan += 1
+		if quedan > int(_g.get("orden", 99)):             # primero las de encima
+			break
 		var d := _cam.unproject_position((l[i]["n"] as Node3D).global_position).distance_to(_cur)
 		if d < bd:
 			bd = d
@@ -701,8 +705,9 @@ func tick(delta: float) -> void:
 	for q in _toca:
 		if q != Vector3.INF:
 			var d3 := ojo.distance_to(q)
-			if d3 > 0.6 and (d3 - 0.6) > falta.length():
-				falta = (q - ojo).normalized() * (d3 - 0.6)
+			var alc := float(_g.get("alcance", 0.6))
+			if d3 > alc and (d3 - alc) > falta.length():
+				falta = (q - ojo).normalized() * (d3 - alc)
 	_incl = _incl.lerp(falta, 1.0 - exp(-delta * 6.0)) if _t > 0.1 else falta
 	ojo += _incl
 	mira += _incl * 0.35

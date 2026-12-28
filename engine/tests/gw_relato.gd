@@ -998,7 +998,26 @@ func acerca(ms: GwMisiones, id: String, i: int) -> bool:
 
 ## ¿Toca de verdad lo que hace? De cada mano: a cuántos milímetros están las yemas de lo más cercano, cuánto se mete algún dedo y si la
 ## manga tapa la mano (ángulo entre el antebrazo y la mirada).
+## MI_QUE=1: qué mallas envuelven los ojos (para saber qué es lo que tapa la pantalla).
+func _que_tapa(cual: String) -> void:
+	var o: Vector3 = gw.player.camera.global_position
+	for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		var v := n as VisualInstance3D
+		if not v.is_visible_in_tree() or v is GPUParticles3D or v is CPUParticles3D:
+			continue
+		var c: AABB = v.global_transform * v.get_aabb()
+		if c.grow(0.15).has_point(o) :
+			var l := 0
+			if v is MeshInstance3D and (v as MeshInstance3D).mesh:
+				var f: PackedVector3Array = (v as MeshInstance3D).mesh.get_faces()
+				for i in range(0, f.size(), 3):
+					if Geometry3D.segment_intersects_sphere(v.global_transform * f[i], v.global_transform * f[i + 1], o, 0.45).size() > 0 or (v.global_transform * ((f[i] + f[i + 1] + f[i + 2]) / 3.0)).distance_to(o) < 0.45:
+						l += 1
+			print("QUE ", cual, " cerca=", l, " ", v.get_class(), " ", str(v.get_path()).right(110), " ", str(c))
+
 func _mide(n: String) -> void:
+	if OS.get_environment("MI_QUE") != "":
+		_que_tapa(n)
 	var ev: GwEvanBrazos = gw.evan.mano.ev
 	var sk := ev.esqueleto
 	var cam: Camera3D = get_viewport().get_camera_3d()

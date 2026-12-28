@@ -1417,9 +1417,15 @@ func _corta_cuerda(fin: Callable, i: int) -> void:
 var _rocas: Array = []
 func _derrumbe() -> void:
 	var m: GwMundo = partida.lugares.mundo
+	var sueltas := []
 	for n in m.derrumbe.get_children():
-		_rocas.append(n)
-	_rocas.sort_custom(func(x, y): return (x as Node3D).position.y > (y as Node3D).position.y)
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = ms.mat("roca")
+		if n.has_meta("tapon"):
+			_rocas.append(n)
+		elif n.has_meta("suelta"):
+			sueltas.append(n)
+	_rocas.append_array(sueltas)
 	var c := Vector3(-0.5, -7.1, -49.1)
 	ms.lista["derrumbe"] = {"n": "El derrumbe", "por": "El humo se cuela entre las piedras: hay salida. Pero está cegada, y aquí dentro ya no hay aire.", "de": F.CUEVA, "a": F.CUEVA, "frena": true, "pasos": [
 		{"g": 0, "k": "mira", "txt": "MIRAR LAS PIEDRAS", "t": "Escapa por el túnel del fondo", "d": "Sigue el humo", "p": c + Vector3(0, 0, 0.35), "r": 2.8, "snd": "gw_piedra",
@@ -1461,8 +1467,9 @@ func _aparta(fin: Callable) -> void:
 	var l := []
 	for i in range(1, _rocas.size()):
 		var n: Node3D = _rocas[i]
-		if l.size() < 7 and n.visible:
-			l.append({"n": n, "lejos": 0.55, "peso": 3.4})
+		if l.size() < 7:
+			var ca := GwPuertas._caja(n)
+			l.append({"n": n, "lejos": 0.5, "peso": 3.4, "h": ca.size.y, "w": minf(ca.size.x, ca.size.z) * 0.44})
 	var c := Vector3(-0.5, -7.5, -49.2)
 	var lu := OmniLight3D.new()
 	lu.light_color = Color(0.7, 0.8, 0.95)
@@ -1470,21 +1477,36 @@ func _aparta(fin: Callable) -> void:
 	lu.light_energy = 0.0
 	ms.add_child(lu)
 	lu.global_position = Vector3(-0.5, -6.6, -50.6)
-	re.gesto.abrir({"id": "piedras", "tipo": "arrastra", "meta": float(l.size()), "lejos": 0.55, "tino": 0.3, "ojo": Vector3(-0.5, -6.55, -47.75), "mira": c, "txt": "Agarra las piedras y échalas a un lado", "piezas": l,
+	re.gesto.abrir({"id": "piedras", "tipo": "arrastra", "meta": float(l.size()), "lejos": 0.55, "tino": 0.3, "ojo": Vector3(-0.5, -6.45, -47.85), "mira": c, "txt": "Agarra las piedras y échalas a un lado", "piezas": l, "orden": 3, "alcance": 0.66,
+		"asas": func() -> Array:                     # una mano a cada lado de la piedra; sin piedra, las dos delante, abiertas
+			var x: Vector3 = re.gesto._cam.global_basis.x
+			var i: int = re.gesto._pz
+			if i < 0:
+				var q: Vector3 = re.gesto._cam.global_position + (re.gesto._en_plano(c) - re.gesto._cam.global_position).normalized() * 0.56 - re.gesto._cam.global_basis.y * 0.08
+				return [[q + x * 0.17, re.gesto._cam.global_basis.z], [q - x * 0.17, re.gesto._cam.global_basis.z]]
+			var n: Node3D = l[i]["n"]
+			var o: Vector3 = n.global_position + Vector3(0, float(l[i]["h"]) * 0.52, 0) + re.gesto._cam.global_basis.z * 0.04
+			return [[o + x * float(l[i]["w"]), (x + re.gesto._cam.global_basis.z * 0.35).normalized()], [o - x * float(l[i]["w"]), (-x + re.gesto._cam.global_basis.z * 0.35).normalized()]],
 		"coge": func(_i: int): ms.son("gw_piedra", c, -2.0, 16.0, 0.9),
 		"puesta": func(i: int):
 			var n: Node3D = l[i]["n"]
 			ms.son("impacto_mueble", n.global_position, 2.0, 24.0, 0.8)
 			partida.vibrar(110, 1.0)
+			# rueda hasta el pie de la pared y ahí se queda
 			var d := signf(n.global_position.x + 0.5)
+			if d == 0.0:
+				d = 1.0 if i % 2 else -1.0
+			n.reparent(partida.lugares.mundo)
+			var y1 := -8.02 + (0.24 if i > 3 else 0.0)
 			var tw := create_tween()
-			tw.tween_property(n, "global_position", n.global_position + Vector3((d if d != 0.0 else 1.0) * 0.7, -1.2, 0.7), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.tween_callback(func(): n.visible = false)
+			tw.tween_property(n, "global_position", Vector3(-0.5 + d * (0.72 + 0.08 * (i % 3)), y1, -48.5 + 0.12 * float(i / 2)), 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(n, "rotation:z", n.rotation.z - d * 1.7, 0.42)
+			tw.tween_callback(func(): ms.son("gw_piedra", n.global_position, 0.0, 16.0, 1.1))
 			lu.light_energy += 0.16
 			if i % 2 == 0:
 				ms.son("aliento", juego.player.camera.global_position, -4.0, 5.0, 1.1),
 		"fin": func():
-			partida.lugares.mundo.abrir_cueva()
+			partida.lugares.mundo.abrir_cueva(false)
 			ms.dice(["Ya. Ya está. Quepo.", "Hay luz. Hay luz ahí arriba."])
 			fin.call(),
 		"deja": func(): lu.queue_free()})
