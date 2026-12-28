@@ -1,0 +1,1 @@
+guion gw_sitios N2=1 RE_HASTA=1 SI_FASE=6 RE_SIN_HUD=1 GW_SIN=bosque,veg SI_PUNTOS=bano,6.5,4.45,1.5,4,5.4,-1/pasillo3,-0.4,7.95,-1,-0.4,9.3,-8/buhardilla,-4.4,7.95,-5,-12,9.2,-8/taller,5,-2.55,-4,11,-1.4,-8/pasilloS,1,-2.55,6,1,-1.2,-6 · ejecución 48 · d20d8ef017d0f2f20d22f549cb63a115c6e06917 · Mon Dec 28 00:47:45 UTC 2026
