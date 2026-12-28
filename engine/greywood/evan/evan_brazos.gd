@@ -146,6 +146,8 @@ func _ready() -> void:
 	esqueleto.skeleton_updated.connect(_dibuja_soga)
 	_capa(g)
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null or m.get_surface_override_material_count() == 0:
+			continue
 		var l := "Left" if m.name.contains("izq") else "Right"
 		(_mats[l] as Array).append(m.get_surface_override_material(0))
 	# su luz: la que rebota de donde da la linterna (de delante y de arriba) y un resto frío del otro lado
@@ -208,7 +210,9 @@ func _z_tick(delta: float) -> void:
 	for l: String in _z:
 		var mia: bool = _cosa.has(l) and (_mats_cosa[l] as Array).is_empty()      # lleva la cosa de verdad: los dos a la misma profundidad
 		q[l] = 1.0 if _meta.has(l) or mia or ancla != null or ajuste.palma.has(l) or ajuste.fija.has(l) else Z_DELANTE
-	if gesto.has("Left") and gesto.get("Left") == gesto.get("Right") or _soga.visible:
+	if _soga.visible:
+		q = {"Left": 1.0, "Right": 1.0}
+	elif gesto.has("Left") and gesto.get("Left") == gesto.get("Right"):
 		q["Left"] = maxf(q["Left"], q["Right"])
 		q["Right"] = q["Left"]
 	for l: String in _z:
