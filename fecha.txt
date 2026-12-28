@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=bisagras,chimenea RE_HASTA=1 MI_MODO=dedo MI_MIDE=1 MI_GESTOS=1 GW_SIN=bosque,veg,hiedra,lleno,detalle · ejecución 73 · 047b603e61a5714534ac302b15879059afeabbc3 · Mon Dec 28 17:53:54 UTC 2026
