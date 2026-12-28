@@ -84,7 +84,7 @@ func _decide(delta: float) -> void:
 		return
 	var dm: GwDamian = juego.damian
 	var ma: GwMadre = juego.madre
-	if ma and ma.visible and ma.suelta and not (ma.caza == GwMadre.C.ESCALERA and bool(ma._es.get("vaga", false))) and ma.caza in [GwMadre.C.AVISO, GwMadre.C.VIENE, GwMadre.C.ATACA, GwMadre.C.ESCALERA, GwMadre.C.BUSCA]:
+	if ma and ma.visible and ma.suelta and not (ma.caza == GwMadre.C.ESCALERA and bool(ma._es.get("vaga", false))) and ma.caza in [GwMadre.C.AVISO, GwMadre.C.CARA, GwMadre.C.VIENE, GwMadre.C.ATACA, GwMadre.C.ESCALERA, GwMadre.C.BUSCA]:
 		_hubo = true
 		_t_calma = 0.0
 		_pon("madre")

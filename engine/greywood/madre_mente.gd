@@ -249,6 +249,10 @@ func _sombra_tick(delta: float, esc: bool) -> bool:
 				ZarekSonido.en(ma, "gw_tension", ma.global_position + Vector3(0, 1.5, 0), -5.0, 24.0, 0.65)
 				ma.partida.vibrar(160, 0.55)
 				ma.partida.consejo("sombra", "Te está siguiendo. Siente el miedo: si corres, vendrá a por ti. Anda, respira, busca luz.")
+		# la primera vez que la descubre siguiéndole, se va hacia atrás; después, se encara con él
+		if som["mir"] > 0.45 and ma.trato.activa() and int(hechos.get("vista", 0)) > 1:
+			ma.trato.entra()
+			return true
 		if som["mir"] > (2.4 if l > 8.0 else 1.5):
 			# se va sin dejar de mirarte
 			som["mir"] = 0.0

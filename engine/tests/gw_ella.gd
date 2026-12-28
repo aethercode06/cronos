@@ -9,6 +9,9 @@ func _pon_e(evan: Vector3, ella: Vector3, miedo: float) -> void:
 	ma._poner(GwMadre.C.VAGA)
 	pl.global_position = evan
 	pl.velocity = Vector3.ZERO
+	gw.elec.corriente = false          # como en la historia después del apagón
+	gw.interior.corriente = false
+	gw.interior.aplicar_estado()
 	me.som = {}
 	me._t_som = 0.0
 	me._t_acude = 99.0
