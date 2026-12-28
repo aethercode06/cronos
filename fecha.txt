@@ -1,0 +1,1 @@
+guion gw_interfaz IF_POSE=mesa,damian RES=1560x720 · ejecución 80 · f0f2c699b4ce148e9debfe76ba134674546b20a2 · Mon Dec 28 20:54:11 UTC 2026
