@@ -218,6 +218,9 @@ func _pierna(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: f
 	q = _suaviza(l + "pierna", q.limit_length(0.42), delta, 24.0 if q.length() > 0.01 else 8.0)
 	if q.length() > 0.004:
 		_ik(sk, h, P + q)
+		_codo(sk, esp, l, delta, "pie")          # agachada, lo que entra es la rodilla: se abre o se cierra
+	elif _giro.get(l + "pie", 0.0) != 0.0:
+		_codo(sk, esp, l, delta, "pie")
 
 ## Subiendo: el pie nunca por dentro del peldaño ni del rellano.
 func _planta_pie(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: float) -> void:
@@ -233,8 +236,9 @@ func _planta_pie(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delt
 
 ## El codo: la mano ya está bien, pero doblado el brazo puede meterlo en la pared o en el marco. Se gira el brazo alrededor de la línea
 ## hombro-mano hasta que el codo quede fuera; si no cabe por ningún lado, se queda en el que menos entra.
-func _codo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: float) -> void:
-	var h: Array = _i[l + "mano"]
+func _codo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: float, que_ := "mano") -> void:
+	var h: Array = _i[l + que_]
+	var cen := _mundo(sk, _pecho if que_ == "mano" else _cad).origin
 	var A := _mundo(sk, h[0]).origin
 	var B := _mundo(sk, h[1]).origin
 	var C := _mundo(sk, h[2]).origin
@@ -242,6 +246,7 @@ func _codo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: flo
 	var meta := 0.0
 	if u.length() > 0.05:
 		u = u.normalized()
+		var giros := [0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.5, -1.5, 2.0, -2.0] if que_ == "mano" else [0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2]
 		var w := (B - A) - u * (B - A).dot(u)
 		if w.length() > 0.03:
 			var o := A + u * (B - A).dot(u)
@@ -249,7 +254,7 @@ func _codo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: flo
 			var hondo := func(g: float) -> float:
 				var p := o + w.rotated(u, g)
 				var x := 0.0
-				for t: Array in [[A, p + (p - A).normalized() * m], [_mundo(sk, _pecho).origin, p + w.rotated(u, g).normalized() * m], [p, C]]:
+				for t: Array in [[A, p + (p - A).normalized() * m], [cen, p + w.rotated(u, g).normalized() * m], [p, C]]:
 					var r := _rayo(esp, t[0], t[1])
 					if not r.is_empty():
 						x = maxf(x, (r["position"] as Vector3).distance_to(t[1]))
@@ -257,16 +262,16 @@ func _codo(sk: Skeleton3D, esp: PhysicsDirectSpaceState3D, l: String, delta: flo
 			var peor: float = hondo.call(0.0)
 			if peor > 0.005:
 				var mejor := peor
-				for g: float in [0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.5, -1.5, 2.0, -2.0]:
+				for g: float in giros:
 					var x: float = hondo.call(g)
 					if x < mejor - 0.01:
 						mejor = x
 						meta = g
 					if x < 0.005:
 						break
-	var g: float = _giro.get(l, 0.0)
+	var g: float = _giro.get(l + que_, 0.0)
 	g = lerpf(g, meta, 1.0 - exp(-delta * (22.0 if meta != 0.0 else 6.0)))
-	_giro[l] = g
+	_giro[l + que_] = g
 	if absf(g) < 0.01:
 		return
 	var w2 := (B - A) - u * (B - A).dot(u)
