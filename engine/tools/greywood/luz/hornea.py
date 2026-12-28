@@ -56,6 +56,7 @@ def prepara():
         if l['elec']:
             tipo = 1. if h > 2.15 else (2. if (l['circ'].startswith('lampara') or h < 1.35) else 3.); cono = math.cos(math.radians(FOCO)) if tipo == 1. else 0.
         I = l['e'] * {'fuego': 1.5, 'vela': .8, 'brasas': .8, 'lampara': 1.}.get(t, 1.)
+        if tipo == 2.: I *= 2.2      # las de mesa: un charco pequeño y vivo
         L.append([*l['p'], *lin(l['c']), I, 0, 0, 0, tipo, cono]); info.append(dict(i=i, clase='lampara', tipo=int(tipo)))
     v = json.load(open(E + '/greywood/ventanas.json')); v = v if isinstance(v, list) else v['ventanas']
     for clase, tipo, col in (('cielo', 4., [.55, .72, 1.]), ('luna', 5., [.6, .75, 1.])):

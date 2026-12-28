@@ -225,10 +225,7 @@ func con_luz(m: Material) -> Material:
 	r.resource_name = b.resource_name
 	r.shader = _sh[clave]
 	r.render_priority = b.render_priority
-	# nada es blanco limpio en esta casa: lo muy claro (mármol, loza) se apaga
-	var cl := b.albedo_color
-	var lc := cl.get_luminance()
-	r.set_shader_parameter("color", Color(cl.r, cl.g, cl.b, cl.a) * (Color(0.72, 0.68, 0.6, 1.0) if lc > 0.7 and not b.emission_enabled else Color(1, 1, 1, 1)))
+	r.set_shader_parameter("color", b.albedo_color)
 	if b.albedo_texture:
 		r.set_shader_parameter("t_color", b.albedo_texture)
 	r.set_shader_parameter("normal_k", b.normal_scale if b.normal_enabled and b.normal_texture else 0.0)
