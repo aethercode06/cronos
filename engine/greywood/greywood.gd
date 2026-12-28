@@ -1954,8 +1954,8 @@ func _jugador() -> void:
 	flash.spot_range = 45.0
 	# un haz de linterna de verdad: centro fuerte que se va apagando hacia el borde (antes un disco plano que lo
 	# alumbraba todo igual) y que pierde fuerza con la distancia
-	flash.spot_angle = 33.0
-	flash.spot_angle_attenuation = 0.6
+	flash.spot_angle = 35.0
+	flash.spot_angle_attenuation = 1.9      # (el motor usa 1/esto como exponente: más alto = borde más blando)
 	flash.spot_attenuation = 0.8
 	flash.light_specular = 0.35
 	flash.shadow_enabled = OS.get_environment("GW_SIN_SOMBRA") != "1"
@@ -1970,8 +1970,8 @@ func _jugador() -> void:
 	flash_halo.light_color = Color(1.0, 0.93, 0.82)
 	flash_halo.light_energy = HALO_E
 	flash_halo.spot_range = 30.0
-	flash_halo.spot_angle = 64.0
-	flash_halo.spot_angle_attenuation = 0.75
+	flash_halo.spot_angle = 66.0
+	flash_halo.spot_angle_attenuation = 1.7
 	flash_halo.spot_attenuation = 1.0
 	flash_halo.light_specular = 0.1
 	flash_halo.shadow_enabled = false

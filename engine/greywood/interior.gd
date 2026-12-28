@@ -247,7 +247,7 @@ func _crear_focos() -> void:
 		var sp := SpotLight3D.new()
 		sp.rotation.x = -PI * 0.5
 		sp.spot_angle = FOCO_ANG
-		sp.spot_angle_attenuation = 0.55
+		sp.spot_angle_attenuation = 1.3 if GwLuz.activa() else 0.55
 		sp.shadow_enabled = true
 		sp.shadow_bias = 0.04
 		sp.shadow_normal_bias = 1.6

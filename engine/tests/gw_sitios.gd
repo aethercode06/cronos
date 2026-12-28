@@ -16,6 +16,9 @@ func _parte1() -> void:
 		var q := l.split(",")
 		var p := Vector3(float(q[1]), float(q[2]), float(q[3]))
 		var m := Vector3(float(q[4]), float(q[5]), float(q[6]))
+		if OS.get_environment("SI_LUZ") != "":      # n = la linterna apagada en este sitio
+			gw.flash.visible = q.size() < 8
+			pa.linterna.set("apagada", q.size() >= 8)
 		for i in 40:
 			pl.global_position = p
 			pl.velocity = Vector3.ZERO

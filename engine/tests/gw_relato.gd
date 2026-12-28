@@ -85,6 +85,11 @@ func foto(n: String) -> void:
 	RenderingServer.render_loop_enabled = true
 	var tapado: Array = []
 	var foco: OmniLight3D = null
+	if OS.get_environment("RE_SIN_HUD") != "":           # sin letras ni botones, pero con el acabado de imagen (capa 40) y las manos
+		for c in gw.find_children("*", "CanvasLayer", true, false):
+			if c.visible and c.layer != 40:
+				c.visible = false
+				tapado.append(c)
 	if OS.get_environment("RE_LIMPIA") != "":          # para dibujar encima (tools/greywood/lapiz.py): sin letras, sin manos y con algo más de luz
 		for c in gw.find_children("*", "CanvasLayer", true, false) + get_tree().root.find_children("*", "CanvasLayer", false, false):
 			if c.visible:
