@@ -67,7 +67,9 @@ func _parte1() -> void:
 		var pu := Vector3(-3.1, 4.45, 5.0)
 		pl.global_position = pu
 		dice(await espera(func(): mira(Vector3(-4.2, 5.9, 5.1)); return ma._mo.has("zarpa"), 5.0), "encerrada: si te arrimas a la rendija, saca el brazo")
-		await _s2(0.33)
+		await _s2(0.2)
+		await foto("zarpa_0")
+		await _s2(0.12)
 		await foto("zarpa")
 		await _s2(0.3)
 		dice(pa.salud < 95.0, "y te hace daño (salud %.0f)" % pa.salud)

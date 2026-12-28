@@ -565,15 +565,13 @@ func _rendija_tick(delta: float, pj: Vector3) -> bool:
 			var ld := Vector2(pj.x - global_position.x, pj.z - global_position.z).length()
 			if _mo["t"] > 1.35 and ld < 1.75 and not _mo.has("zarpa"):
 				_mo["zarpa"] = float(_mo["t"])
-				model.haz("alcanza", 0.07)
-				anim.seek(0.35, true)
-				anim.speed_scale = 3.2
+				model.haz("ataca", 0.06)
+				anim.seek(0.1, true)
 				model.gesto("grito", 22)
 				ZarekSonido.en(self, "grito", global_position + Vector3(0, 1.5, 0), 3.0, 26.0, 1.05)
 				ZarekSonido.en(self, "cadenas", c, 4.0, 24.0, 1.3)
-			if _mo.has("zarpa") and not _mo.has("dio") and _mo["t"] - float(_mo["zarpa"]) > 0.36:
+			if _mo.has("zarpa") and not _mo.has("dio") and _mo["t"] - float(_mo["zarpa"]) > 0.3:
 				_mo["dio"] = true
-				anim.speed_scale = 1.0
 				if ld < 1.85:
 					partida.danar(12.0, "madre")
 					partida.marca.sube(0.12, 0.6)
@@ -688,6 +686,7 @@ func construir(datos: Dictionary, j: Node) -> void:
 	mata = GwMadreMata.new()
 	mata.name = "mata"
 	add_child(mata)
+	_crea_palidez()
 	mente = GwMadreMente.new()
 	mente.name = "mente"
 	add_child(mente)
@@ -871,6 +870,7 @@ var _sala_ant := ""
 ## Lo llama greywood cada fotograma.
 func tick(delta: float, sala: String) -> void:
 	_mirada_tick(delta)
+	_palidez_tick(delta)
 	if has_meta("foto"):
 		return
 	_t_huele = maxf(0.0, _t_huele - delta)
@@ -906,6 +906,45 @@ func tick(delta: float, sala: String) -> void:
 		t_espera = _rng.randf_range(110.0, 180.0)
 	else:
 		t_espera = 6.0
+
+# ---------------------------------------------------------------- su palidez
+## A oscuras no se le veía la cara, y la cara es lo que dice qué va a hacer. Una luz fría, muy corta, que solo la toca a ella (ni paredes ni manos):
+## de lado y desde arriba, para que las cuencas y la boca queden en sombra. Solo mientras hay algo entre los dos.
+const CAPA_ELLA := 1 << 14
+var _pal: OmniLight3D
+var _k_pal := 0.0
+func _crea_palidez() -> void:
+	_pal = OmniLight3D.new()
+	_pal.light_color = Color(0.66, 0.78, 0.92)
+	_pal.omni_range = 2.6
+	_pal.omni_attenuation = 1.1
+	_pal.light_specular = 0.35
+	_pal.light_cull_mask = CAPA_ELLA
+	_pal.light_energy = 0.0
+	_pal.visible = false
+	_pal.top_level = true
+	add_child(_pal)
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mi.layers |= CAPA_ELLA
+
+func _palidez_tick(delta: float) -> void:
+	var meta := 0.0
+	var pj: Vector3 = juego.player.camera.global_position
+	if visible and model.visible and not final_ and not mansa and partida and not partida.matando:
+		if caza in [C.CARA, C.VIENE, C.ATACA, C.HUYE, C.BUSCA, C.ESPALDA, C.TECHO] or activa or not mente.som.is_empty() or _ci.has("paso"):
+			meta = 1.0 - smoothstep(9.0, 14.0, global_position.distance_to(pj))
+	_k_pal = move_toward(_k_pal, meta, delta * 1.4)
+	_pal.visible = _k_pal > 0.01
+	if not _pal.visible:
+		return
+	var q := cara()
+	var d := (pj - q)
+	d.y = 0.0
+	d = d.normalized()
+	# con la linterna o una lámpara encima casi no hace falta
+	var hay: float = clampf(juego.interior.luz_en(global_position + Vector3(0, 1.6, 0)) / 1.2, 0.0, 1.0) if juego.interior else 0.0
+	_pal.global_position = q + d * 0.75 + d.cross(Vector3.UP) * 0.62 + Vector3(0, 0.55, 0)
+	_pal.light_energy = _k_pal * lerpf(1.15, 0.2, hay) * (0.45 if juego.flash.visible else 1.0) * (0.92 + 0.08 * sin(_reloj * 7.3))
 
 # ---------------------------------------------------------------- los ojos
 ## Sostenerle la mirada la provoca. De cerca y de cara, lo de alrededor se oscurece y se la oye (es el aviso: hay que bajar la vista);
@@ -1333,6 +1372,8 @@ func cerca() -> float:
 func _poner(e: C) -> void:
 	if vive and e == C.FUERA:
 		e = C.VAGA          # no se borra: se va andando a lo suyo
+	if e == C.VAGA and caza in [C.VIENE, C.ATACA, C.HUYE, C.BUSCA, C.TECHO, C.ESPALDA, C.ESCALERA, C.SE_VA] and trato and not _es.get("vaga", false):
+		trato._libre = maxf(trato._libre, [50.0, 38.0, 26.0, 16.0][partida.dif] if partida else 0.0)      # después de cazarte, un respiro
 	caza = e
 	activa = false
 	t_caza = 0.0
