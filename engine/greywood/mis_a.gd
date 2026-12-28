@@ -106,10 +106,10 @@ func _empalma(fin: Callable) -> void:
 			"al": func(k: float):              # la boca en el cabo; al tirar, resbala hacia la punta
 				ac.visible = true
 				var f := (Vector3(c.x, ojo.y, ojo.z) - ojo).normalized()
-				var lz := (Vector3(0, -0.55, 0) - f * 0.7 + Vector3(0, 0, 0.45)).normalized()
+				var lz := (Vector3(0, 0.62, 0) + f.cross(Vector3.UP).normalized() * 0.72 - f * 0.35).normalized()
 				var q: Vector3 = _tel["a" if i == 0 else "b"][i]
-				ac.global_transform = Transform3D(Basis.looking_at(-lz, Vector3.UP), q + lz * 0.05 + Vector3(0, 0, (-0.02 if i == 0 else 0.02) * k)),
-			"asas": func() -> Array: return [[ac.to_global(Vector3(0, 0.008, 0.085)), ac.global_basis.z], [(_tel["a" if i == 0 else "b"][i] as Vector3) + Vector3(0, -0.012, 0.075 if i == 0 else -0.075), Vector3.ZERO]],
+				ac.global_transform = Transform3D(Basis.looking_at(-lz, -f), q + lz * 0.05 + Vector3(0, 0, (-0.02 if i == 0 else 0.02) * k)),
+			"asas": func() -> Array: return [[ac.to_global(Vector3(0, 0.008, 0.085)), ac.global_basis.z], [(_tel["a" if i == 0 else "b"][i] as Vector3) + Vector3(0, -0.03, -0.075 if i == 0 else -0.05), Vector3.ZERO]],
 			"fin": func():
 				ac.visible = false
 				ms.son("gw_clac", c, -14.0, 6.0, 1.8)}
@@ -304,8 +304,10 @@ func _aceita(fin: Callable) -> void:
 	var ac := ms.pon("aceitera", b, 0.0)
 	var gota := func(y: float, n: String) -> Dictionary:
 		var c := b + Vector3(0.05 * lado, y, 0)
-		var ti := Transform3D(Basis(Vector3.UP, PI / 2 + (PI / 2 - PI / 2 * lado)) * Basis(Vector3.BACK, 0.0), c + Vector3(0.13 * lado, -0.13, 0))
-		return {"id": "gotas", "tipo": "quieto", "meta": 2.6, "ojo": c + Vector3(0.62 * lado, 0.14, 0.3), "mira": c, "txt": n, "snd": "goteo", "asas": func() -> Array: return [[ac.to_global(Vector3(-0.078, 0.052, 0)), ac.global_basis.y]],
+		var oj := c + Vector3(0.62 * lado, 0.14, 0.3)
+		var de := (c - oj).cross(Vector3.UP).normalized()              # la derecha de quien mira: el pico va hacia la bisagra y el asa queda a este lado
+		var ti := Transform3D(Basis(-de, Vector3.UP, (-de).cross(Vector3.UP)), c + de * 0.13 + Vector3(0, -0.15, 0) + (oj - c).normalized() * 0.03)
+		return {"id": "gotas", "tipo": "quieto", "meta": 2.6, "ojo": oj, "mira": c + de * 0.05, "txt": n, "snd": "goteo", "asas": func() -> Array: return [[ac.to_global(Vector3(-0.078, 0.052, 0)), ac.global_basis.y]],
 			"al": func(k: float):
 				ac.global_transform = ti * Transform3D(Basis(Vector3.BACK, -0.75 * smoothstep(0.0, 0.25, k)), Vector3(0, 0.06 * smoothstep(0.0, 0.25, k), 0))
 				if int(k * 5.0) != int(_ult_gota):
@@ -380,9 +382,13 @@ func _pesca(fin: Callable) -> void:
 				juego.damian.oir(c, 10.0)
 				juego.aviso("Se ha soltado. Otra vez, con más cuidado.")}
 	ms.cadena([
-		{"id": "borne", "tipo": "gira", "meta": 3.0, "ojo": ojo, "mira": c + Vector3(0, 0.3, 0), "txt": "Deshaz la percha: da vueltas al gancho", "snd": "gw_clic", "cada": 0.4, "vol": -14.0,
-			"asas": func() -> Array: return [[ga.to_global(Vector3(0, 0.11, 0)), Vector3.ZERO], [ga.to_global(Vector3(-0.13, 0.03, 0)), ga.global_basis.x]],
-			"al": func(k: float): ga.scale = Vector3(1.0 - k * 0.6, 1.0 + k * 0.8, 1.0),
+		{"id": "borne", "tipo": "gira", "meta": 3.0, "ojo": ojo, "mira": c + Vector3(0, 0.16, 0), "txt": "Deshaz la percha: da vueltas al gancho", "snd": "gw_clic", "cada": 0.4, "vol": -14.0,
+			"asas": func() -> Array: return [[ga.to_global(Vector3(0, 0.13, 0)), Vector3.ZERO], [ga.to_global(Vector3(0, 0.004, 0)), ga.global_basis.x.normalized()]],
+			"al": func(k: float):              # plana delante de los ojos, con el gancho hacia la derecha; se va estirando
+				var z := (ojo - (c + Vector3(0, 0.16, 0))).normalized()
+				var y: Vector3 = re.gesto._cam.global_basis.x
+				y = (y - z * y.dot(z)).normalized()
+				ga.global_transform = Transform3D(Basis(y.cross(z) * (1.0 - k * 0.6), y * (1.0 + k * 0.8), z), c + Vector3(0, 0.16, 0) - y * (0.07 + k * 0.06)),
 			"fin": func():
 				ga.visible = false
 				al.visible = true
@@ -461,7 +467,7 @@ func _desmonta(fin: Callable, i: int) -> void:
 			if alto > -9.0:
 				s.y = alto
 		l.append(s + Vector3(0, 0.012, 0))
-	re.gesto.abrir({"id": "hebra", "tipo": "traza", "meta": 9.0, "puntos": l, "tino": 0.05, "sale": 0.085, "ojo": o, "mira": c, "txt": "Sigue la cuerda, lata a lata, sin rozarlas",
+	re.gesto.abrir({"id": "hebra", "tipo": "traza", "meta": 9.0, "puntos": l, "tino": 0.05, "sale": 0.085, "ojo": o, "mira": c, "txt": "Sigue la cuerda, lata a lata, sin rozarlas", "mano_en": func() -> Vector3: return l[clampi(re.gesto._i, 0, l.size() - 1)],
 		"punto": func(_k: int): ms.son("gw_clic", c, -14.0, 5.0, 1.6),
 		"duele": func():
 			ms.son("tintineo", c, 4.0, 30.0, 0.9)
@@ -620,8 +626,88 @@ func _manta_nora(k: float) -> void:
 		_manta = ms.pon("manta_nora", re.nora_p, atan2(re.nora_d.x, re.nora_d.z))
 		if _manta == null:
 			return
-		GwVecinos.tela_vieja(_manta, Color(0.2, 0.1, 0.07))
-	_manta.scale = Vector3(1.0, 1.0, maxf(0.05, k))
+		_corta_manta()
+	# se ve de los pies hasta donde va; en el borde, lo que falta por subir va enrollado
+	var u := clampf(k, 0.0, 1.0) * _tiras.size()
+	for i in _tiras.size():
+		(_tiras[i] as Node3D).visible = i <= u
+	_rollo.visible = k < 0.999
+	if _rollo.visible:
+		var pf: PackedVector3Array = _perfil[clampi(int(u), 0, _perfil.size() - 1)]
+		var l := []
+		for q in pf:
+			l.append(_manta.global_transform * (q + Vector3(0, 0.03, -0.01)))
+		ms.cable(l, 0.042 * (1.0 - 0.45 * k), "", _rollo)
+
+var _tiras: Array = []
+var _perfil: Array = []
+var _rollo: MeshInstance3D
+func _borde(k: float) -> Vector3:
+	var pf: PackedVector3Array = _perfil[clampi(int(k * _tiras.size()), 0, _perfil.size() - 1)]
+	return _manta.global_transform * pf[pf.size() / 2]
+## La manta ya caída sobre ella (tela calculada), en tiras de los pies a la cabeza.
+func _corta_manta() -> void:
+	var mi: MeshInstance3D = _manta.find_children("*", "MeshInstance3D", true, false)[0]
+	var t := _manta.global_transform.affine_inverse() * mi.global_transform
+	var f := mi.mesh.get_faces()
+	for i in f.size():
+		f[i] = t * f[i]
+	var z0 := -INF
+	var z1 := INF
+	for v in f:
+		z0 = maxf(z0, v.z)
+		z1 = minf(z1, v.z)
+	const N := 44
+	var st := []
+	for i in N:
+		var s := SurfaceTool.new()
+		s.begin(Mesh.PRIMITIVE_TRIANGLES)
+		s.set_smooth_group(0)
+		st.append(s)
+		var pf := PackedVector3Array()
+		for j in 13:
+			pf.append(Vector3(0, -9, lerpf(z0, z1, (i + 0.5) / N)))
+		_perfil.append(pf)
+	var x0 := t * mi.mesh.get_aabb()
+	# normales suaves: la media de las caras que tocan cada punto
+	var no := {}
+	for i in range(0, f.size(), 3):
+		var n := (f[i + 2] - f[i]).cross(f[i + 1] - f[i])
+		for j in 3:
+			var q := f[i + j].snapped(Vector3.ONE * 0.0005)
+			no[q] = no.get(q, Vector3.ZERO) + n
+	for i in range(0, f.size(), 3):
+		var k := clampi(int((z0 - (f[i].z + f[i + 1].z + f[i + 2].z) / 3.0) / (z0 - z1) * N), 0, N - 1)
+		for j in 3:
+			(st[k] as SurfaceTool).set_normal((no[f[i + j].snapped(Vector3.ONE * 0.0005)] as Vector3).normalized())
+			(st[k] as SurfaceTool).add_vertex(f[i + j])
+			var x := clampi(int((f[i + j].x - x0.position.x) / x0.size.x * 13.0), 0, 12)
+			if f[i + j].y > _perfil[k][x].y:
+				_perfil[k][x] = Vector3(f[i + j].x, f[i + j].y, _perfil[k][x].z)
+	for i in N:
+		var a := []
+		for q in _perfil[i]:
+			if q.y > -5.0:
+				a.append(q)
+		_perfil[i] = PackedVector3Array(a)
+	mi.visible = false
+	var mt: Material = ms.mat("manta_v")
+	for i in N:
+		var m := MeshInstance3D.new()
+		m.mesh = (st[i] as SurfaceTool).commit()
+		m.material_override = mt
+		_manta.add_child(m)
+		_tiras.append(m)
+	_rollo = ms.cable([Vector3.ZERO, Vector3.RIGHT], 0.04, "manta_v")
+
+## Los párpados: los ojos se quedan del color de la piel.
+func _cierra_ojos() -> void:
+	for mi: MeshInstance3D in re._nora.find_children("*", "MeshInstance3D", true, false):
+		if String(mi.name).contains("high") or String(mi.get_parent().name).contains("high"):
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(0.4, 0.33, 0.31)
+			m.roughness = 0.75
+			mi.material_override = m
 
 func _tapa_nora(fin: Callable) -> void:
 	var b := Basis(Vector3.UP, atan2(re.nora_d.x, re.nora_d.z))
@@ -630,8 +716,16 @@ func _tapa_nora(fin: Callable) -> void:
 	if juego.ambiente:
 		juego.ambiente.callar(14.0)
 	ms.cadena([
-		{"id": "mano", "tipo": "quieto", "meta": 3.0, "ojo": re.nora_p + b * Vector3(0.05, 1.05, 0.95), "mira": re.nora_p + b * Vector3(0, 0.72, 0.15), "txt": "Ciérrale los ojos", "snd": ""},
-		{"id": "tapa_nora", "tipo": "tira", "dir": Vector2.UP, "meta": 1.6, "maxv": 1.4, "ojo": ojo, "mira": c, "txt": "Súbele la manta. Despacio", "snd": "cortina", "cada": 0.7, "vol": -14.0,
+		{"id": "parpados", "tipo": "quieto", "meta": 3.0, "ojo": re.nora_p + b * Vector3(0.1, 0.98, 0.72), "mira": re.nora_p + b * Vector3(0.01, 0.66, 0.0), "txt": "Ciérrale los ojos", "snd": "",
+			"asas": func() -> Array:             # las yemas sobre los párpados, bajando despacio
+				return [[re.nora_p + b * Vector3(0.014, 0.695 - 0.03 * re.gesto.k, 0.012), (b * Vector3(0, 0.25, 1)).normalized()]],
+			"fin": func(): _cierra_ojos()},
+		{"id": "tapa_nora", "tipo": "tira", "dir": Vector2.UP, "meta": 1.6, "maxv": 1.4, "ojo": ojo, "mira": c, "sigue": func() -> Vector3: return _borde(re.gesto.k) if _manta and not _perfil.is_empty() else c, "txt": "Súbele la manta. Despacio", "snd": "cortina", "cada": 0.7, "vol": -14.0,
+			"asas": func() -> Array:             # las dos manos en el rollo que va subiendo
+				var pf: PackedVector3Array = _perfil[clampi(int(re.gesto.k * _tiras.size()), 0, _perfil.size() - 1)] if not _perfil.is_empty() else PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
+				var a := _manta.global_transform * (pf[int(pf.size() * 0.28)] + Vector3(0, 0.055, 0))
+				var z := _manta.global_transform * (pf[int(pf.size() * 0.72)] + Vector3(0, 0.055, 0))
+				return [[z, Vector3.ZERO], [a, Vector3.ZERO]] if (z - a).dot(re.gesto._cam.global_basis.x) > 0.0 else [[a, Vector3.ZERO], [z, Vector3.ZERO]],
 			"al": func(k: float): _manta_nora(k)}],
 		func():
 			_manta_nora(1.0)
@@ -639,6 +733,9 @@ func _tapa_nora(fin: Callable) -> void:
 			fin.call(),
 		func():
 			if not ms.hecha("nora") and _manta:
+				_rollo.queue_free()
+				_tiras.clear()
+				_perfil.clear()
 				_manta.queue_free()
 				_manta = null)
 
@@ -1136,14 +1233,14 @@ func _dobla(fin: Callable, s: int) -> void:
 	var ib := 2 if s == 0 else 3
 	var Y := 1.08
 	var c := REJA + b * Vector3((BX[ia] + BX[ib]) * 0.5, Y, 0.03)
-	var ojo := c + b * Vector3(0.0, 0.2, 0.8)
+	var ojo := c + b * Vector3(-0.3 if s == 0 else 0.3, 0.24, 0.72)
 	var pa := ms.pon("palo", c, 0.0)
 	pa.visible = false
 	var so := [null, null]
 	var soga := func(tuerce: float):
 		var xa := _barrote_x(ia, Y)
 		var xb := _barrote_x(ib, Y)
-		var m := (xa + xb) * 0.5
+		var m := lerpf(xa, xb, 0.27)               # entre dos barrotes: en medio chocaría con el del centro
 		for k in 2:
 			var l := []
 			for j in 25:
@@ -1155,20 +1252,36 @@ func _dobla(fin: Callable, s: int) -> void:
 			so[k] = ms.cable(l, 0.0075, "cuerda", so[k])
 		pa.global_transform = Transform3D(b * Basis(Vector3.RIGHT, 0.0) * Basis(Vector3.BACK, 0.0) * Basis(Vector3.UP, 0.0) * Basis(Vector3.RIGHT, tuerce * TAU), REJA + b * Vector3(m, Y, 0.02)) * Transform3D(Basis(Vector3.BACK, PI / 2), Vector3.ZERO)
 	var pts := []
-	for q in [[ib, 0.05], [ib, -0.0], [ia, -0.0], [ia, 0.05], [ib, 0.05]]:
-		pts.append(REJA + b * Vector3(BX[q[0]] + (0.05 if q[0] == ib and s == 0 or q[0] == ia and s == 1 else -0.05), Y + (0.06 if pts.size() % 2 == 0 else -0.06), 0.03))
+	for q in [[ib, 0.03], [ib, 0.03], [ia, 0.03], [ia, -0.03], [ib, -0.03]]:
+		pts.append(REJA + b * Vector3(BX[q[0]] + (0.05 if q[0] == ib and s == 0 or q[0] == ia and s == 1 else -0.05), Y + (0.05 if pts.size() in [0, 3, 4] else -0.05), q[1]))
+	var pasa := [null]
 	var g: GwGesto = re.gesto
 	ms.cadena([
-		{"id": "hebra", "tipo": "traza", "meta": 5.0, "puntos": pts, "tino": 0.06, "sale": 0.4, "ojo": ojo, "mira": c, "txt": "Pasa la cuerda alrededor de los dos barrotes", "punto": func(_i: int): ms.son("gw_cuerda", c, -10.0, 7.0, 1.2),
+		{"id": "hebra", "tipo": "traza", "meta": 5.0, "puntos": pts, "tino": 0.06, "sale": 0.4, "ojo": ojo, "mira": c, "txt": "Pasa la cuerda alrededor de los dos barrotes", "mano_en": func() -> Vector3: return pts[clampi(g._i, 0, pts.size() - 1)],
+			"al": func(_k: float):               # lo ya pasado, hasta la mano, y el cabo que cuelga de ella
+				var l := [pts[0] + b * Vector3(0.0, -0.34, 0.05), pts[0] + b * Vector3(0.0, -0.1, 0.03)]
+				for i in g._i:
+					l.append(pts[i])
+				var m: Vector3 = juego.evan.mano.puno("Right") if juego.evan and juego.evan.mano else pts[0]
+				if g._i > 0:
+					l.append(m)
+					l.append(m + Vector3(0, -0.12, 0.01))
+					l.append(m + Vector3(0.01, -0.3, 0.0))
+				pasa[0] = ms.cable(l, 0.0075, "cuerda", pasa[0]),
+			"punto": func(_i: int): ms.son("gw_cuerda", c, -10.0, 7.0, 1.2),
 			"fin": func():
+				if pasa[0]:
+					(pasa[0] as Node3D).queue_free()
+					pasa[0] = null
 				soga.call(0.0)
 				pa.visible = true},
 		{"id": "palo", "tipo": "gira", "meta": 7.0, "tope": 0.8, "asas": func() -> Array:
+				# las dos manos en la mitad que queda a este lado de la reja; a cada media vuelta, a la otra punta
 				var u := pa.global_basis.x.normalized()
-				if u.dot(g._cam.global_basis.x) < 0.0:
+				if u.dot(b.z) < -0.12 or absf(u.dot(b.z)) <= 0.12 and u.y > 0.0:
 					u = -u
 				var m := pa.to_global(Vector3(0, 0.02, 0))
-				return [[m + u * 0.2, u], [m - u * 0.2, u]], "ojo": ojo, "mira": c, "txt": "Retuerce el palo. El hierro se queja", "snd": "gw_crujido_casa", "cada": 0.7, "vol": -2.0, "tono": 1.5, "oye": 0.0,
+				return [[m + u * 0.24, u], [m + u * 0.13, u]], "ojo": ojo, "mira": c, "txt": "Retuerce el palo. El hierro se queja", "snd": "gw_crujido_casa", "cada": 0.7, "vol": -2.0, "tono": 1.5, "oye": 0.0,
 			"resiste": func(k: float) -> float: return (0.02 + 0.10 * k) if g.apoya else 0.9 * [0.7, 1.0, 1.2, 1.4][partida.dif],
 			"al": func(k: float):
 				(_re["k"] as Array)[s] = smoothstep(0.15, 1.0, k)
@@ -1189,7 +1302,7 @@ func _dobla(fin: Callable, s: int) -> void:
 			fin.call(),
 		func():
 			pa.queue_free()
-			for x in so:
+			for x in so + pasa:
 				if x:
 					(x as Node3D).queue_free()
 			if not ms.paso_hecho("reja", 3 + s) and float((_re["k"] as Array)[s]) < 1.0:

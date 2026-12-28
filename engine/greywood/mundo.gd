@@ -406,7 +406,7 @@ func mat(k: String) -> Material:
 	match k:
 		"cinta":
 			var s := StandardMaterial3D.new()
-			s.albedo_color = Color(0.5, 0.03, 0.025)
+			s.albedo_color = Color(0.3, 0.018, 0.016)
 			s.roughness = 0.9
 			s.cull_mode = BaseMaterial3D.CULL_DISABLED
 			m = s

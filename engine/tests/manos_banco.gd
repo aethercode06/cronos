@@ -56,10 +56,13 @@ func _ready() -> void:
 		ev.ajuste.modo = {"Right": a[1], "Left": a[1]}
 		ev.ajuste.codo = 0.95
 		ev.ajuste._fi = {}
-		ev.anim.play("quieto")
+		var iz := float(a[8]) if a.size() > 8 else 0.0            # la izquierda, en el mismo palo a tantos metros
+		ev.anim.play(a[0] if iz != 0.0 else "quieto")
 		ev.anim_d.play(a[0])
 		for i in 14:
 			ev.a_punto("Right", p, 1.0, ej)
+			if iz != 0.0:
+				ev.a_punto("Left", p + ej * iz, 1.0, ej)
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/%02d_%s_%s.jpg" % [dir, n, a[0], a[1]], 0.9)

@@ -145,6 +145,7 @@ func fin_gesto() -> void:
 	ev.ajuste.modo.clear()
 	ev.ajuste.tuerce.clear()
 	ev.ajuste.eje.clear()
+	ev.ajuste._fi.clear()
 	ev.sosten.erase("Right")
 	ev._lleva("Right", "")
 	_muda(juego.player.camera)

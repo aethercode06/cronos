@@ -36,7 +36,7 @@ const MANO := {
 	"bujia": ["m_pinza", Vector3(0.0, 0.0, 0.04), 0.02], "cepilla": ["m_hilos", Vector3(0.03, 0.02, 0.03), 0.03, "", Vector3(-0.09, -0.03, 0.03)], "tirador": ["m_tira", Vector3.ZERO, 0.0], "cuerda": ["m_puno", Vector3.ZERO, 0.1], "dientes": ["m_cava", Vector3.ZERO, 0.0, "", Vector3.ZERO], "empuja": ["m_empuja2", Vector3.ZERO, 0.0, "", Vector3.ZERO], "valvula": ["m_puno", Vector3(0.0, 0.0, 0.04), 0.07],
 	"cables": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "cose": ["m_cose", Vector3(0.0, 0.0, 0.0), 0.0, "", Vector3.INF], "cuerdas": ["m_puno", Vector3(0.05, 0.06, 0.06), 0.09], "morse": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "bombea": ["sujeta", Vector3(0.1, 0.0, 0.0), 0.0, "", Vector3(-0.1, 0.0, 0.0)], "disco": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.03], "lazada": ["m_hilos", Vector3(0.06, 0.0, 0.03), 0.05, "", Vector3(-0.06, 0.0, 0.03)],
 	"machaca": ["m_palma", Vector3(0, 0.05, 0), 0.0], "enrolla": ["m_hilos", Vector3.ZERO, 0.0, "", Vector3.ZERO],
-	"barre": ["m_palma", Vector3(0.0, 0.02, 0.05), 0.16], "tapa_nora": ["m_hilos", Vector3(0.22, 0.05, 0.05), 0.12, "", Vector3(-0.22, 0.05, 0.05)], "hebra": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "sopla": [], "piedras": ["m_empuja2", Vector3(0.13, 0.0, 0.16), 0.0, "", Vector3(-0.13, 0.0, 0.16)]}
+	"parpados": ["m_palma", Vector3.ZERO, 0.0], "barre": ["m_palma", Vector3(0.0, 0.02, 0.05), 0.16], "tapa_nora": ["m_hilos", Vector3(0.22, 0.05, 0.05), 0.12, "", Vector3(-0.22, 0.05, 0.05)], "hebra": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "sopla": [], "piedras": ["m_empuja2", Vector3(0.13, 0.0, 0.16), 0.0, "", Vector3(-0.13, 0.0, 0.16)]}
 
 const TINTA := Color(0.9, 0.86, 0.76)
 var juego: Node3D
@@ -281,7 +281,7 @@ func _mano_va(delta: float, tipo: String) -> void:
 		p = (_g["mano_en"] as Callable).call()
 	if tipo == "arrastra" and _pz >= 0:
 		p = (_g["piezas"][_pz]["n"] as Node3D).global_position
-	elif tipo in ["arrastra", "traza"]:
+	elif tipo == "arrastra" or tipo == "traza" and (apoya or not _g.has("mano_en")):
 		p = _en_plano(p)
 	if String(_g.get("id", "")) in ["bombilla", "bujia", "disco", "borne"] and tipo in ["gira", "fija"]:
 		var gi := (_hecho - _gh) * TAU * float(_g.get("sentido", 1.0)) if tipo == "gira" else (disco - _gh) * TAU
@@ -700,6 +700,8 @@ func tick(delta: float) -> void:
 		return
 	var ojo: Vector3 = _g["ojo"]
 	var mira: Vector3 = _g["mira"]
+	if _g.has("sigue"):                    # la vista va detrás de lo que hacen las manos
+		mira = mira.lerp((_g["sigue"] as Callable).call(), 0.6)
 	# si no llega con el brazo, se inclina hacia ello
 	var falta := Vector3.ZERO
 	for q in _toca:
