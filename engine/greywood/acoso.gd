@@ -195,6 +195,7 @@ func _acaba() -> void:
 	_cosas.clear()
 	if re.gesto:
 		re.gesto.mira_arriba = 0.0
+		re.gesto.foco = Vector3.INF
 	_vuelve_dm()
 	_vuelve_ma()
 
@@ -370,6 +371,7 @@ func _toma_dm(p: Vector3, hacia: Vector3) -> void:
 	dm.rotation.y = atan2(w.x, w.z) + PI
 	dm.model.otra_vez("quieto", 0.0)
 	dm.model.mira.mira(hacia)
+	_foco(p)
 func _vuelve_dm() -> void:
 	if _dm.is_empty():
 		return
@@ -410,8 +412,13 @@ func _toma_ma(p: Vector3, hacia: Vector3, pose := "quieta") -> void:
 	ma.model.process_mode = Node.PROCESS_MODE_INHERIT
 	_mueve_ma(p, hacia)
 	ma.model.haz(pose, 0.0)
+## Al mirar atrás, la cabeza va hacia lo que hay ahí, no a media vuelta exacta (y no lo veía).
+func _foco(p: Vector3) -> void:
+	if re.gesto.abierto and (p - juego.player.global_position).normalized().dot(_atras()) > 0.2:
+		re.gesto.foco = p + Vector3(0, 1.35, 0)
 func _mueve_ma(p: Vector3, hacia: Vector3) -> void:
 	var ma: GwMadre = juego.madre
+	_foco(p)
 	ma.global_position = p
 	var w := hacia - p
 	ma.rotation.y = atan2(w.x, w.z)

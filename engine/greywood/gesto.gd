@@ -53,6 +53,7 @@ var lado_atras := 1.0          # por qué hombro
 var mira_arriba := 0.0         # acoso.gd: lo que hay que ver está en el techo
 var traba := 0.0               # segundos en los que no se puede avanzar (algo tira, algo empuja)
 var no_gira := 0.0             # segundos en los que aún no se puede volver
+var foco := Vector3.INF         # lo que hay a su espalda: hacia ahí vuelve la cabeza (si no, media vuelta sin más)
 var _ayaw := 0.0
 var _bate := 0.0
 var _pide := Vector2.ZERO
@@ -202,6 +203,7 @@ func abrir(g: Dictionary) -> void:
 	atr_ya = false
 	traba = 0.0
 	no_gira = 0.0
+	foco = Vector3.INF
 	_ayaw = 0.0
 	if partida.relato.mis:
 		partida.relato.mis.etapa += 1
@@ -221,7 +223,15 @@ func _girada(t: Transform3D) -> Transform3D:
 	var f := -t.basis.z
 	var yaw := atan2(-f.x, -f.z)
 	var ej := juego.player.camera.global_position as Vector3
-	return Transform3D(Basis.from_euler(Vector3(lerpf(asin(clampf(f.y, -1.0, 1.0)), -0.05 + mira_arriba, e), yaw + (lado_atras * 2.72 + _ayaw) * e, -0.09 * lado_atras * sin(e * PI))), t.origin.lerp(ej, e))
+	var gi := lado_atras * 2.72
+	var ca := -0.05
+	if foco != Vector3.INF:
+		var w := (foco - ej).normalized()
+		var d := wrapf(atan2(-w.x, -w.z) - yaw, -PI, PI)
+		if absf(d) > 1.1:
+			gi = d
+			ca = clampf(asin(clampf(w.y, -1.0, 1.0)), -0.4, 0.4)
+	return Transform3D(Basis.from_euler(Vector3(lerpf(asin(clampf(f.y, -1.0, 1.0)), ca + mira_arriba, e), yaw + (gi + _ayaw) * e, -0.09 * signf(gi) * sin(e * PI))), t.origin.lerp(ej, e))
 
 ## Mientras hace algo con las manos sobran el nombre de lo que tiene delante y los consejos.
 func _letras(si: bool) -> void:
