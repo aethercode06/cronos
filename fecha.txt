@@ -1,0 +1,1 @@
+guion gw_sitios N0=1 RE_HASTA=1 SI_FASE=6 GW_SIN=bosque,veg SI_PUNTOS=salon,-9,0.85,2.6,-9,1.9,9;comedor,5,0.85,2.4,9.5,1.6,8;cocina,8,0.85,-7.6,11,1.4,-2.5;biblio,-6.2,0.85,-2.6,-12,1.6,-7;vest,0.2,0.85,8,-1,2.2,-3 · ejecución 46 · 61566e35ee4d0302ef550b77b772587e3dae3602 · Mon Dec 28 00:32:08 UTC 2026
