@@ -12,7 +12,7 @@ func _parte1() -> void:
 	if OS.get_environment("SI_CUERDA") != "":
 		pa.lugares.mundo.cuerda.visible = true
 		pa.lugares.mundo.ata(1.0)
-	for l in OS.get_environment("SI_PUNTOS").split(";"):
+	for l in OS.get_environment("SI_PUNTOS").replace("/", ";").split(";"):
 		var q := l.split(",")
 		var p := Vector3(float(q[1]), float(q[2]), float(q[3]))
 		var m := Vector3(float(q[4]), float(q[5]), float(q[6]))
