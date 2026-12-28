@@ -212,6 +212,7 @@ func _cirio(p: Vector3, padre: Node3D, alto := 0.18, luz := 0.9) -> Node3D:
 		m.roughness = 0.7
 		(mi as MeshInstance3D).material_override = m
 	var ll: Node3D = (load("res://zarek/kit/llama.glb") as PackedScene).instantiate()
+	GwLlama.pon(ll)
 	n.add_child(ll)
 	ll.position.y = alto
 	_luz(p + Vector3(0, alto + 0.12, 0), luz, 4.2, n)

@@ -10,7 +10,7 @@ func _ready() -> void:
 	add_child(l)
 	l.position = Vector3(1, 1, 3)
 	var ms: Array = []
-	for r in ["res://greywood/evan/mano.gdshader", "res://greywood/vegetacion.gdshader", "res://greywood/mugre.gdshader", "res://greywood/pelo/pelo.gdshader", "res://greywood/paredes.gdshader", "res://greywood/desgaste.gdshader"]:
+	for r in ["res://greywood/evan/mano.gdshader", "res://greywood/vegetacion.gdshader", "res://greywood/mugre.gdshader", "res://greywood/pelo/pelo.gdshader", "res://greywood/paredes.gdshader", "res://greywood/desgaste.gdshader", "res://greywood/llama.gdshader"]:
 		var m := ShaderMaterial.new()
 		m.shader = load(r)
 		ms.append(m)

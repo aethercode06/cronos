@@ -540,6 +540,7 @@ func _vuela_cerilla(a: Vector3, b: Vector3) -> void:
 	add_child(l)
 	var n: Node3D = re._pon("zarek/kit/llama", a, 0.0, Vector3.ZERO, l)
 	if n:
+		GwLlama.pon(n)
 		n.scale = Vector3.ONE * 0.7
 		n.position = Vector3.ZERO
 	var tw := create_tween()

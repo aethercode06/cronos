@@ -116,6 +116,9 @@ func _pieza(m: String, p: Vector3, s := Vector3.ONE) -> Node3D:
 	var n: Node3D = (load("res://zarek/kit/%s.glb" % m) as PackedScene).instantiate()
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if GwLlama.es(mi.mesh):
+			mi.mesh = GwLlama.malla(mi.mesh)
+			continue
 		for i in mi.mesh.get_surface_count():
 			var mm := mi.mesh.surface_get_material(i)
 			var k: Material = juego.interior._mat_kit(mm.resource_name if mm else "")

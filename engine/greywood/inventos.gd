@@ -1113,6 +1113,7 @@ func _dejar_vela(p: Vector3) -> void:
 	add_child(_vela_n)
 	_vela_n.global_position = p
 	var ll: Node3D = (load("res://zarek/kit/llama.glb") as PackedScene).instantiate()
+	GwLlama.pon(ll)
 	_vela_n.add_child(ll)
 	ll.position.y = 0.2
 	var l := OmniLight3D.new()

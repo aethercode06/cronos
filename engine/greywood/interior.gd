@@ -326,11 +326,13 @@ func _preparar(n: Node3D, es_kit: bool, tag: String) -> void:
 			continue
 		var ab := g.get_aabb()
 		var esc := n.scale
+		if GwLlama.es(g.mesh):
+			g.mesh = GwLlama.malla(g.mesh)
 		var tam := maxf(ab.size.x * esc.x, maxf(ab.size.y * esc.y, ab.size.z * esc.z))
 		if es_kit:
 			for i in g.mesh.get_surface_count():
 				var mm := g.mesh.surface_get_material(i)
-				var nom := mm.resource_name if mm else ""
+				var nom := mm.resource_name if mm and not mm is ShaderMaterial else ""
 				var km := _mat_kit(nom)
 				if km:
 					g.set_surface_override_material(i, km)
@@ -416,8 +418,8 @@ func _en_grupo(ps: PackedScene, trs: Array, lv: String, es_kit: bool, tag: Strin
 		while nd != raiz and nd is Node3D:
 			local = (nd as Node3D).transform * local
 			nd = nd.get_parent()
-		var malla: Mesh = g.mesh
-		if es_kit:
+		var malla: Mesh = GwLlama.malla(g.mesh) if GwLlama.es(g.mesh) else g.mesh
+		if es_kit and malla == g.mesh:
 			malla = g.mesh.duplicate()
 			for i in malla.get_surface_count():
 				var mm0 := malla.surface_get_material(i)
@@ -1054,14 +1056,13 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 				var nd: Node3D = q["nodo"]
 				nd.position = piv + r * ((q["base"] as Vector3) - piv)
 				nd.basis = r * (q["b0"] as Basis)
-	# las llamas de las velas tiemblan
-	if fmod(_t, 0.06) < delta:
+	# las llamas tiemblan solas (llama.gdshader); aquí, solo dónde están
+	if fmod(_t, 0.3) < delta:
 		for g in _llamas_mm:
 			var mm: MultiMesh = g["mm"]
 			var base: Array = g["base"]
 			for k in base.size():
-				var t: Transform3D = base[k]
-				mm.set_instance_transform(k, Transform3D(t.basis * Basis.from_scale(Vector3(0.9 + 0.15 * randf(), 0.8 + 0.35 * randf(), 0.9 + 0.15 * randf())), t.origin))
+				mm.set_instance_transform(k, base[k])
 	if polvo:
 		polvo.emitting = dentro
 
