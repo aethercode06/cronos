@@ -1,0 +1,1 @@
+guion gw_sitios V3=1 RE_HASTA=1 SI_FASE=6 RE_SIN_HUD=1 GW_LUZ_VIEJA=1 GW_SIN=bosque,veg SI_PUNTOS=caldera,-6,-2.55,5,-12,-1.6,8/sello,-0.5,-7.95,-22,-0.5,-7,-31 · ejecución 48 · d20d8ef017d0f2f20d22f549cb63a115c6e06917 · Mon Dec 28 00:43:31 UTC 2026
