@@ -1,0 +1,86 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+     at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1028)
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (-0.76411, 0.804, -8.791069), S: (10.52627, 0.00001, 9.535054)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GW física: 136 objetos con física (sin apoyo 3, metidos 80, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 130 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 7 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3911 cosas miradas · 29 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1914 superficies pasadas · 658 materiales
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+GW misiones: 30 · 137 pasos
+RE empieza
+MI 30 misiones
+MIDE antorcha_3_1_gira                  Right yemas [26, 14, 10, 20, 31] mm · dentro 20 Ring · manga 72° · en pantalla (0.74, 0.44) m_hilos{  }{ "Right": "m_hilos", "Left": "m_hilos" }
+MIDE antorcha_3_1_gira                  Left  yemas [13, 13, 5, 11, 28] mm · dentro 13 Index · manga 72° · en pantalla (0.32, 0.65) m_hilos{  }{ "Right": "m_hilos", "Left": "m_hilos" }
+MIDE antorcha_3_2_vaiven                Right yemas [34, 2, 10, 14, 15] mm · dentro 3 Pinky · manga 76° · en pantalla (0.61, 0.44) m_puno{  }{ "Right": "m_puno" }
+RE bien   19.4 antorcha     dedo    4 pasos, 12 s de manos · 0.3 min en total · salud 100
+RE bien   23.3 antorcha: el acto acaba ()
+MI en total, 12 s con las manos puestas
+RELATO OK
