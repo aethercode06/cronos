@@ -55,6 +55,23 @@ var TOMAS_TRAMPAS := [
 	["COJEA", "cojo", "machete", 6.0, [0.55, 3.2, 1.15, 42.0], "sangre"],
 	["COJEA, DE LADO", "cojo", "hacha", 6.0, [-1.45, 3.3, 1.05, 42.0], "sangre"],
 ]
+## Las de que no parezca una máquina (DM_SOLO=nuevas)
+var TOMAS_NUEVAS := [
+	["SE VUELVE CON PASOS", "quieto", "hacha", 4.4, [0.5, 3.3, 1.25, 42.0], "gira"],
+	["SIN ALIENTO DESPUES DE PERSEGUIRTE", "jadea", "hacha", 5.4, [0.6, 3.0, 1.2, 42.0], "una"],
+	["ANDA CANSADO", "anda_2", "hacha", 4.2, [0.55, 3.2, 1.15, 42.0]],
+	["ANDA CON CUIDADO: SOSPECHA", "anda_3", "machete", 4.4, [-0.6, 3.2, 1.15, 42.0]],
+	["MIRA POR ENCIMA DEL HOMBRO", "espera_2", "hacha", 4.8, [2.6, 3.0, 1.45, 42.0], "una"],
+	["ASOMA LA CABEZA ANTES DE ENTRAR", "asoma_d", "machete", 3.5, [0.7, 2.8, 1.35, 42.0], "una"],
+	["RECORRE LA SALA CON LA VISTA", "espera_3", "hacha", 4.9, [0.2, 2.9, 1.4, 42.0], "una"],
+	["SE RIE: TE HA PERDIDO DE CERCA", "rie", "machete", 4.4, [0.35, 2.4, 1.5, 42.0], "una"],
+	["SACUDE LA SANGRE DEL HACHA", "sacude", "hacha", 2.0, [-0.7, 3.2, 1.2, 42.0], "una"],
+	["LA LIMPIA EN EL DELANTAL", "limpia_arma", "hacha", 4.9, [-0.25, 2.7, 1.3, 42.0], "una"],
+	["SE SECA LA CARA", "seca_cara", "machete", 4.1, [0.6, 2.7, 1.4, 42.0], "una"],
+	["SE TRUENA LOS NUDILLOS", "truena", "machete", 3.6, [0.3, 2.6, 1.35, 42.0], "una"],
+	["CAMBIA DE PIERNA, CUELLO", "espera_1", "hacha", 5.2, [-0.4, 2.9, 1.35, 42.0], "una"],
+	["SU MADRE ANDA CERCA: ESCALOFRIO", "escalofrio", "hacha", 3.9, [0.3, 2.7, 1.45, 42.0], "una"],
+]
 ## Al acabar una, sigue con otra
 const SIGUE := {"cae": "levanta"}
 var TOMAS := [
@@ -113,6 +130,8 @@ func _ready() -> void:
 		TOMAS = TOMAS_CAZA
 	if OS.get_environment("DM_SOLO") == "trampas":
 		TOMAS = TOMAS_TRAMPAS
+	if OS.get_environment("DM_SOLO") == "nuevas":
+		TOMAS = TOMAS_NUEVAS
 	var claro := OS.get_environment("DM_CLARO") != ""
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
@@ -183,6 +202,7 @@ func _pasa() -> void:
 	lbl.text = q[0]
 	d.toma(q[2])
 	d.position = Vector3.ZERO
+	d.rotation.y = 0.0
 	_monta(q[5] if q.size() > 5 else "", q[1])
 	d.muelles.reset()
 	d.anim.stop()
@@ -208,6 +228,8 @@ func _process(dt: float) -> void:
 			d.anim.play(d.anim.assigned_animation)
 			n = d.anim.assigned_animation
 	d.position.z += float(GwDamianModelo.PASO.get(n, 0.0)) * dt
+	if q.size() > 5 and q[5] == "gira":
+		d.rotation.y += dt * (1.35 * smoothstep(0.3, 0.7, t) * (1.0 - smoothstep(1.7, 2.1, t)) - 1.35 * smoothstep(2.5, 2.9, t) * (1.0 - smoothstep(3.8, 4.2, t)))
 	if GwDamianModelo.ESCALONES.has(n):
 		var e: Array = GwDamianModelo.ESCALONES[n]
 		d.position.z += e[0] * dt
