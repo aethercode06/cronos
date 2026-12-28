@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=reja RE_HASTA=1 MI_MODO=dedo MI_MIDE=1 MI_GESTOS=1 GW_SIN=bosque,veg,hiedra · ejecución 67 · ad0cb5c652140c71d5ae5b071e1abea57b34ddc5 · Mon Dec 28 14:31:32 UTC 2026
