@@ -279,6 +279,7 @@ func _huye() -> void:
 	pl.run_override = false
 
 ## Anda hasta p en la misma planta. `huyendo` no se para por nada.
+var _cerradas := {}
 func _camina(p: Vector3, cerca: float, huyendo := false, tope := 60.0) -> bool:
 	var dm: GwDamian = gw.damian
 	var lv := dm.planta_p(pl.global_position)
@@ -309,8 +310,11 @@ func _camina(p: Vector3, cerca: float, huyendo := false, tope := 60.0) -> bool:
 		pl.set_look(atan2(-v.x, -v.y), 0.0)
 		pl.move_override = Vector2(0, -0.98)
 		for d in gw.puertas.puertas:
-			if not d["abierta"] and gw.puertas.centro(d).distance_to(pl.global_position + Vector3(0, 1.0, 0)) < 1.5:
+			if not d["abierta"] and not _cerradas.has(d["id"]) and gw.puertas.centro(d).distance_to(pl.global_position + Vector3(0, 1.0, 0)) < 1.5:
 				gw.puertas.usar({"d": d}, pl.global_position)
+				if re.gesto.abierto:      # la que está cerrada pide la ganzúa: no iba a eso
+					_cerradas[d["id"]] = true
+					re.gesto.cerrar()
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 		quieto += 1.0 / 60.0
