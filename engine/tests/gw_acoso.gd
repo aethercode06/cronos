@@ -35,6 +35,9 @@ func _mira_a(ms: GwMisiones) -> void:
 			if ms.ac.acto == "":
 				pl.global_position = _ante_nube(ms, p)
 			mira(p + Vector3(0, 1.4, 0))
+		"claxon":
+			if ms.ac._t - ms.ac._t0 > 3.0:
+				mira(gw.damian.global_position + Vector3(0, 1.4, 0))
 		"bajo_la_puerta":
 			mira(gw.puertas.centro(gw.puertas.por_id(GwMadre.PUERTA_M)) - Vector3(0, 1.0, 0))
 		"destapada":

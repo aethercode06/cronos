@@ -13,6 +13,8 @@ var _pol: Control
 var _pol_img: TextureRect
 var _pol_velo: ColorRect
 var _pol_t := -1.0
+var acerca := false            # se la lleva a los ojos
+var _ac := 0.0
 var _grande: Control
 var _g_img: TextureRect
 var _g_txt: Label
@@ -41,6 +43,8 @@ func _visible_en_camara(p: Vector3, lejos: float) -> bool:
 func papel(tex: Texture2D) -> void:
 	_pol_img.texture = tex
 	_pol_t = 0.0
+	acerca = false
+	_ac = 0.0
 	_pol.visible = true
 
 func _polaroid_ui() -> void:
@@ -76,6 +80,10 @@ func _polaroid_tick(delta: float) -> void:
 	sube = 1.0 - pow(1.0 - sube, 3.0)
 	_pol.position = Vector2(250, get_viewport().get_visible_rect().size.y + 190.0 - 390.0 * sube)
 	_pol.rotation = -0.06 + 0.02 * sin(_pol_t * 0.7)
+	_ac = move_toward(_ac, 1.0 if acerca and _pol_t < 7.0 else 0.0, delta * 0.9)
+	var ea := smoothstep(0.0, 1.0, _ac)
+	_pol.scale = Vector2.ONE * lerpf(1.0, 1.85, ea)
+	_pol.position = _pol.position.lerp(get_viewport().get_visible_rect().size * Vector2(0.5, 0.52), ea)
 	_pol_velo.color = Color(0.09, 0.08, 0.06, clampf(1.0 - (_pol_t - 0.8) / 2.4, 0.0, 1.0))
 	if _pol_t > 7.7:
 		_pol_t = -1.0

@@ -1153,6 +1153,7 @@ func _hace_foto(p: Vector3) -> void:
 	if not await _d(3.2, false):
 		return
 	_dice("Funciona. Ha salido lo que tengo a la espalda. La pared. La puerta. Y…")
+	partida.foto.acerca = true
 	if not await _d(2.4, false):
 		return
 	_susto(1.8)
@@ -1197,11 +1198,34 @@ func _abajo() -> void:
 	ms.son("golpe_madera", c, 8.0, 40.0, 0.7)
 	_susto(1.2)
 	create_tween().tween_method(func(x: float): ge._hecho = x, ge._hecho, 0.0, 0.3)
-	var p := c - n * 25.0
-	p.y = 0.0
-	var fa := _farol(p + Vector3(0, 1.1, 0) + n * 0.4, 1.0)
+	var p := c - n * 16.0
+	for d in [13.0, 16.0, 11.0, 20.0, 25.0]:              # un sitio que se vea desde el cristal, sin un tronco delante
+		var hay := false
+		for g in [0.0, 0.14, -0.14, 0.28, -0.28]:
+			p = c - n.rotated(Vector3.UP, g) * d
+			p.y = 0.0
+			if _libre(c - n * 0.6 + Vector3(0, 0.1, 0), p + Vector3(0, 1.2, 0)):
+				hay = true
+				break
+		if hay:
+			break
+	var fa := _farol(p + Vector3(0.25, 1.1, 0) + n * 0.4, 1.2)
 	if _dm_libre():
 		_toma_dm(p, c)
+	# la racha le lleva la cara al cristal
+	var g0: Dictionary = ge._g
+	var ojo: Vector3 = g0["ojo"]
+	var mira: Vector3 = g0["mira"]
+	var o1 := c + n * 0.30 + (ms.b._ve["u"] as Vector3) * 0.16 + Vector3(0, 0.16, 0)
+	var m1 := o1 + (p + Vector3(0, 1.4, 0) - o1).normalized() * 1.0
+	var st := {"u": 0.0, "va": 1.0}
+	_tic = func(delta: float):
+		if not ge.abierto:
+			return
+		st["u"] = clampf(float(st["u"]) + delta * (0.8 if float(st["va"]) > 0.0 else -1.6), 0.0, 1.0)
+		var e := smoothstep(0.0, 1.0, float(st["u"]))
+		g0["ojo"] = ojo.lerp(o1, e)
+		g0["mira"] = mira.lerp(m1, e)
 	juego._t_rayo = 0.0
 	if not await _d(1.7):
 		return
@@ -1211,6 +1235,7 @@ func _abajo() -> void:
 	partida.vibrar(200, 0.7)
 	_apaga_farol(fa, 0.25)
 	_dice("Lo ha apagado. Me ha visto.")
+	st["va"] = -1.0
 	if not await _d(1.6):
 		return
 	_acaba()
@@ -1250,7 +1275,24 @@ func _claxon() -> void:
 	if not await _d(1.0, false):
 		return
 	_dice("¡El claxon! ¡Los faros! ¡Se oye en todo el bosque!")
-	if not await _d(2.4, false):
+	if hay:                        # algo respira detrás, en plena luz: hasta que se vuelve
+		var u := 0.0
+		var visto := false
+		while u < 6.0 and not visto:
+			if roundi(u * 10.0) == 9:
+				ms.son("damian_resp", _detras(2.2, 0, 1.6), 8.0, 24.0, 0.8)
+			if roundi(u * 10.0) == 14:
+				_dice("Hay alguien detrás de mí, en la luz.")
+			if not await _d(0.1, false):
+				return
+			u += 0.1
+			visto = _se_ve(p + Vector3(0, 1.4, 0), 0.8)
+			t0_claxon = maxf(t0_claxon, _t - 1.5)
+		if visto:
+			_susto(2.2)
+			partida.vibrar(500, 1.0)
+			ms.son("gw_ella_lejos", _ojos().origin, 0.0, 20.0)
+	if not await _d(1.4, false):
 		return
 	_tic = Callable()
 	for l in fo:
@@ -1261,7 +1303,7 @@ func _claxon() -> void:
 	if juego.damian.estado in [GwDamian.S.PATRULLA, GwDamian.S.VUELVE, GwDamian.S.INVESTIGA]:
 		juego.damian.llamar(o)
 	partida.mision.urgente("¡ESCÓNDETE!", "Viene derecho al coche", Vector3.INF, 16.0)
-	_dice("Detrás de mí, en la luz, había alguien." if hay else "Viene. Viene seguro.")
+	_dice("Se han apagado. Y viene derecho." if hay else "Viene. Viene seguro.")
 	_acaba()
 var t0_claxon := 0.0
 
