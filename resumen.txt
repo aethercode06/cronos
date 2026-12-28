@@ -1,0 +1,20 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1772 superficies pasadas · 568 materiales
+RE empieza
+RE bien   17.6 alarmas      dedo    5 pasos, 2 s de manos · 0.3 min en total · salud 100
+RELATO OK
+MIDE alarmas_4_1_traza                  Right yemas [11, 11, 3, 20, 33] mm · dentro 0  · manga 71° · en pantalla (0.75, 0.47) m_pinza{  }{ "Right": "m_pinza" }
+MIDE alarmas_4_1_traza_b                Right yemas [37, 47, 60, 64, 64] mm · dentro 0  · manga 70° · en pantalla (0.48, 0.49) m_pinza{  }{ "Right": "m_pinza" }
+RE bien   17.6 alarmas      dedo    5 pasos, 2 s de manos · 0.3 min en total · salud 100
+MI en total, 2 s con las manos puestas
+RELATO OK
