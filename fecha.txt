@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=telefono,desague MI_GESTOS=1 MI_MIDE=1 RES=1000x462 GW_SIN=bosque,veg,hiedra RE_HASTA=1 · ejecución 118 · 9864e7f554c900581eb171881fabcafa847ac0b6 · Tue Dec 29 08:46:45 UTC 2026
