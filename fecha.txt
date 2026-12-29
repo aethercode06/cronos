@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=estelas AC_T=evan:7.6 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=bosque,veg,hiedra · ejecución 94 · df67bc4c9cac627683221d09377f009401b23c97 · Tue Dec 29 00:33:35 UTC 2026
