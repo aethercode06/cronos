@@ -924,11 +924,27 @@ func planta_de(y: float) -> String:
 
 var _vistas := {}
 ## Cada fotograma: qué plantas se ven, qué luces van encendidas (las más cercanas) y cómo tiemblan.
+var _i_tapa := 0
+func _tapa(e: Dictionary, ojo: Vector3, espacio: PhysicsDirectSpaceState3D) -> void:
+	var lp := (e["luz"] as OmniLight3D).global_position
+	e["tapada"] = false
+	if ojo.distance_to(lp) > 27.0:
+		return
+	var hit := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(ojo, lp, 1))
+	e["tapada"] = not hit.is_empty() and ojo.distance_to(hit["position"]) < ojo.distance_to(lp) - 0.6
+
+var _vez := 0
+var _dt3 := [0.0, 0.0, 0.0]
 func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala := "") -> void:
 	var gi: bool = get_parent().get("luz") != null and get_parent().luz.hay
 	_sala_jugador = sala
 	_t += delta
 	_t_sel -= delta
+	# qué lámparas tapa una pared: de tres en tres, que todas a la vez se notaba
+	for k in mini(3, luces.size()):
+		_i_tapa = (_i_tapa + 1) % luces.size()
+		if luces[_i_tapa]["on"] and _vistas.has(luces[_i_tapa]["lv"]):
+			_tapa(luces[_i_tapa], pos + Vector3(0, 1.6, 0), get_world_3d().direct_space_state)
 	if _t_sel <= 0.0 or foto:
 		_t_sel = 0.3
 		var lv := planta_de(pos.y) if dentro else "0"
@@ -958,11 +974,11 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 					d += 6.0
 				if e["sala"] == sala and sala != "":
 					d -= 4.0
-				elif d < 26.0 and espacio:
+				elif d < 26.0:
 					# detrás de una pared cuenta mucho menos (por una puerta abierta sí se ve)
-					var q := PhysicsRayQueryParameters3D.create(ojo, lp, 1)
-					var hit := espacio.intersect_ray(q)
-					if not hit.is_empty() and ojo.distance_to(hit["position"]) < ojo.distance_to(lp) - 0.6:
+					if foto or not e.has("tapada"):
+						_tapa(e, ojo, espacio)
+					if e["tapada"]:
 						d += 10.0
 				cand.append([d, e])
 		cand.sort_custom(func(a, b): return a[0] < b[0])
@@ -988,7 +1004,16 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 				a.play(randf() * 2.0)
 			elif not cerca and a.playing:
 				a.stop()
-	for e in luces:
+	# de tres en tres (son ochenta, y una llama tiembla de sobra a veinte veces por segundo), salvo las que se ven moverse
+	_vez = (_vez + 1) % 3
+	_dt3 = [_dt3[1], _dt3[2], delta]
+	var de_uno := delta
+	for i_luz in luces.size():
+		var e: Dictionary = luces[i_luz]
+		var siempre: bool = foto or e.has("foco_i") or e.has("pivote") or e.has("arranque") or e.has("susto") or e.has("cuelga") and float(e["cuelga"]["amp"]) > 0.001
+		if not siempre and i_luz % 3 != _vez:
+			continue
+		delta = de_uno if siempre else float(_dt3[0]) + float(_dt3[1]) + float(_dt3[2])
 		var o: OmniLight3D = e["luz"]
 		var objetivo := 1.0 if e.get("quiere", false) else 0.0
 		e["k"] = objetivo if foto else move_toward(float(e["k"]), objetivo, delta * (2.0 if not e["elec"] else 6.0))
@@ -1060,10 +1085,14 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 				nd.position = piv + r * ((q["base"] as Vector3) - piv)
 				nd.basis = r * (q["b0"] as Basis)
 	# las llamas tiemblan solas (llama.gdshader); aquí, solo dónde están
+	delta = de_uno
 	if fmod(_t, 0.3) < delta:
 		for g in _llamas_mm:
 			var mm: MultiMesh = g["mm"]
 			var base: Array = g["base"]
+			if g.get("ult") == base:
+				continue
+			g["ult"] = base.duplicate()
 			for k in base.size():
 				mm.set_instance_transform(k, base[k])
 	if polvo:

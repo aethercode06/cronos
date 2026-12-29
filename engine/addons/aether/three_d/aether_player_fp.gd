@@ -190,7 +190,22 @@ func _subir_escalon(antes: Vector3, quiere: Vector3, delta: float) -> void:
 		if subida > 0.02 and col.get_normal().y > 0.7:
 			global_position = adelante.origin + col.get_travel()
 
+## Con `al_compas`, el cuerpo se mueve una vez por fotograma dibujado y no a los pasos de la física: si no van exactamente a la par (60 y pico de
+## uno por cada 60 del otro), de vez en cuando toca un fotograma sin paso o con dos, y andar se ve a tirones aunque sobren fotogramas.
+var al_compas := false:
+	set(q):
+		al_compas = q
+		process_priority = -500 if q else 0      # antes que nadie: la linterna, las manos y la luz van detrás de los ojos
+
+func _process(delta: float) -> void:
+	if al_compas:
+		_mueve(minf(delta, 0.05))
+
 func _physics_process(delta: float) -> void:
+	if not al_compas:
+		_mueve(delta)
+
+func _mueve(delta: float) -> void:
 	# mirar con el dedo: suavizado de un par de fotogramas y un poco de aceleración (giros rápidos llegan lejos,
 	# los pequeños son precisos); sin esto la cámara va a saltos en pantallas de 120 Hz
 	var ld := Aether.look_delta

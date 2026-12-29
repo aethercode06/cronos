@@ -13,11 +13,23 @@ const NIVELES := [
 	{"focos": 0, "luna": 14.0, "lod": 6.0, "luz": 10.0, "mapa": 1024, "fina": false, "anis": 0}]
 ## Los fotogramas por segundo que se buscan: 60, y 120 si la pantalla los da y al teléfono le sobra. Nunca entre medias: a 60 y pico en una pantalla
 ## de 120, unos fotogramas duran el doble que otros y se ve a tirones.
+## REGLA: cada cambio de aquí es un tirón (la gráfica rehace sus lienzos), así que se cambia poco y por fotogramas que de verdad llegan tarde, no por
+## lo que tarda la gráfica: parado le sobra, y si se sube entonces, al echar a andar hay que bajarlo otra vez (se notaba justo ahí).
+const ESCALONES := [1.0, 0.87, 0.75, 0.64]
 var obj := 60
 var meta := 13.0                # ms de gráfica por fotograma (con algo de margen)
-var _sobra := 0.0
-var _veto120 := 0.0
+var esc := 1                     # el escalón de resolución
+var _tarde := 0                  # fotogramas que han llegado tarde en este segundo
+var _malos := 0                  # segundos seguidos con bastantes tarde
+var _limpio := 0.0               # segundos sin ninguno tarde…
+var _andado := 0.0               # …y de ellos, andando
+var _ensaya := 0                 # veces que ha probado a subir (dos por partida)
+var _subio := -1000.0
+var _t_us := 0
+var _hz := 0.0                   # a cuánto puede ir la pantalla
 var _falla120 := 0
+var _no120 := false
+var tirones: GwTirones
 var juego: Node3D
 var nivel := 1
 var g := 0.0                    # ms de la gráfica, media suave
@@ -25,10 +37,7 @@ var c := 0.0                    # ms del procesador
 var fps := 60.0
 var _t := 0.0
 var _n := 0
-var _mal := 0
-var _bien := 0.0
 var _techo := 0.0               # la resolución de partida para esta pantalla
-var _veto := {}                 # nivel → hasta cuándo no se vuelve a probar (s)
 var _ahora := 0.0
 var midiendo := false
 
@@ -61,16 +70,41 @@ func construir(j: Node3D) -> void:
 		juego._calidad_sombra(1)
 		if juego.env.sky:
 			juego.env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL      # (el reflejo del cielo, a trozos: entero de golpe era un tirón en cada rayo)
-	elige(int(juego.calidad))
+	tirones = GwTirones.new()
+	add_child(tirones)
+	_hz = maxf(DisplayServer.screen_get_refresh_rate(), _hz_pantalla())
+	var g0: Dictionary = Aether.save.get_value("gw_cal", {})      # lo que aguantó la última vez: así no empieza cada partida probando
+	esc = clampi(int(g0.get("esc", 1)), 0, 3)
+	elige(int(juego.calidad), int(g0.get("nivel", 1)))
+
+## La pantalla dice a cuánto va AHORA, no a cuánto puede ir (con el juego a 60, decía 60 y nunca se pasaba a 120).
+func _hz_pantalla() -> float:
+	if OS.get_name() != "Android" or not Engine.has_singleton("AndroidRuntime"):
+		return 0.0
+	var act = Engine.get_singleton("AndroidRuntime").getActivity()
+	if act == null:
+		return 0.0
+	var wm = act.getWindowManager()
+	var di = wm.getDefaultDisplay() if wm else null
+	var l = di.getSupportedModes() if di else null
+	var r := 0.0
+	if l is Array:
+		for m in l:
+			if m:
+				r = maxf(r, float(m.getRefreshRate()))
+	return r
 
 ## 0 automática, 1 baja, 2 media, 3 alta (ajustes.gd).
-func elige(q: int) -> void:
+func elige(q: int, sabido := 1) -> void:
 	_techo = 0.0
-	_veto = {}
-	_mal = 0
-	_bien = 0.0
+	_malos = 0
+	_limpio = 0.0
+	_andado = 0.0
+	_ensaya = 0
+	if q > 0:
+		esc = 0
 	if movil():
-		pon([1, 3, 2, 0][q])
+		pon([sabido, 3, 2, 0][q])
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED if q == 1 else Viewport.MSAA_2X
 
 func pon(n: int) -> void:
@@ -101,71 +135,89 @@ func tick(delta: float) -> void:
 		var t := DisplayServer.screen_get_size()
 		RenderingServer.viewport_set_measure_render_time(rid, true)
 		_techo = clampf([800.0, 600.0, 760.0, 1000.0][juego.calidad] / maxf(1.0, float(mini(t.x, t.y))), 0.38, 0.95)
-		vp.scaling_3d_scale = _techo if juego.calidad > 0 else _techo * 0.85
+		_pon_esc(esc)
 	g = lerpf(g, RenderingServer.viewport_get_measured_render_time_gpu(rid), 0.05)
 	c = lerpf(c, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0 + RenderingServer.viewport_get_measured_render_time_cpu(rid), 0.05)
+	var us := Time.get_ticks_usec()
+	if (us - _t_us) > 1500000 / obj:
+		_tarde += 1
+	_t_us = us
+	var v := Vector2(juego.player.velocity.x, juego.player.velocity.z).length() if juego.player else 0.0
+	tirones.andando = v > 0.5
 	_t += delta
 	_n += 1
 	if _t < 1.0:
 		return
 	fps = _n / _t
+	var malo := _tarde > obj / 7 or fps < obj * 0.85
+	_malos = _malos + 1 if malo else maxi(0, _malos - 1)
+	_limpio = 0.0 if malo else _limpio + _t
+	_andado = 0.0 if malo else _andado + (_t if v > 0.5 else 0.0)
 	_t = 0.0
 	_n = 0
-	if get_tree().paused or not juego.interior:
+	_tarde = 0
+	if get_tree().paused or not juego.interior or juego.partida and not juego.partida.jugando:
+		_malos = 0
 		return
-	var s := vp.scaling_3d_scale
-	var piso := maxf(0.36, _techo * 0.62)
-	# la resolución, según la gráfica (si el teléfono no la mide, según los fotogramas)
-	if g > 0.8:
-		var q := clampf(s * sqrt(meta / g), piso, _techo)
-		if absf(q - s) > 0.025:
-			vp.scaling_3d_scale = clampf(q, s - 0.08, s + 0.03)
-	elif fps < obj * 0.87:
-		vp.scaling_3d_scale = maxf(piso, s - 0.05)
-	elif fps > obj * 0.96 and _bien > 8.0:
-		vp.scaling_3d_scale = minf(_techo, s + 0.03)
 	_fluidez()
-	if fps < obj * 0.92:
-		_bien = 0.0
-		# la gráfica ya va justa de resolución, o el que no llega es el procesador
-		if (g > 0.8 and g < meta * 1.05) or vp.scaling_3d_scale <= piso + 0.01:
-			_mal += 1
-		if _mal >= 3 and nivel < NIVELES.size() - 1:
-			_mal = 0
-			_veto[nivel] = _ahora + 150.0
+	if _malos >= 3:
+		_malos = 0
+		var recien := _ahora - _subio < 25.0
+		if recien:
+			_ensaya = 2      # ha probado a subir y no llega: ya no lo intenta más
+		var graf := g > meta * 0.8 or g <= 0.3
+		if graf and esc < ESCALONES.size() - 1:
+			_pon_esc(esc + 1)
+		elif nivel < NIVELES.size() - 1:
 			pon(nivel + 1)
-	else:
-		_mal = maxi(0, _mal - 1)
-		_bien += 1.0
-		if _bien > 14.0 and nivel > 0 and juego.calidad in [0, 3] and _ahora > float(_veto.get(nivel - 1, 0.0)) and g < meta * 0.72 and c < 540.0 / obj:
-			_bien = 0.0
+		elif esc < ESCALONES.size() - 1:
+			_pon_esc(esc + 1)
+		_guarda()
+	elif _limpio > 45.0 and _andado > 15.0 and _ensaya < 2 and v < 0.2 and g < meta * 0.62 and (esc > 0 or nivel > 0 and juego.calidad in [0, 3]):
+		_ensaya += 1
+		_limpio = 0.0
+		_andado = 0.0
+		_subio = _ahora
+		if esc > 0:
+			_pon_esc(esc - 1)
+		else:
 			pon(nivel - 1)
+		_guarda()
 
-## Pasa a 120 cuando sobra de verdad y vuelve a 60 en cuanto no llega (y tarda en volver a probarlo).
+func _pon_esc(k: int) -> void:
+	esc = k
+	var q := maxf(0.36, _techo * float(ESCALONES[k]))
+	if absf(get_viewport().scaling_3d_scale - q) > 0.005:
+		get_viewport().scaling_3d_scale = q
+		GwTirones.nota("resolución")
+
+func _guarda() -> void:
+	if juego.calidad == 0:
+		Aether.save.set_value("gw_cal", {"esc": esc, "nivel": nivel})
+
+## Pasa a 120 cuando sobra de verdad, también andando, y si no llega vuelve a 60 y ahí se queda. Elegido a mano en los ajustes, manda lo elegido.
 func _fluidez() -> void:
 	var quiere := int(juego.partida.ajustes.v.get("fluidez", 0)) if juego.partida and juego.partida.ajustes else 0
-	var hz := DisplayServer.screen_get_refresh_rate()
-	var puede := hz > 100.0 or hz < 0.0 and quiere == 120
+	if quiere > 0:
+		if obj != quiere:
+			objetivo(quiere)
+		return
 	if obj == 120:
-		if fps < 100.0:
-			_falla120 += 1
-		else:
-			_falla120 = maxi(0, _falla120 - 1)
-		if quiere == 60 or not puede or (_falla120 >= 4 and quiere == 0):
-			_veto120 = _ahora + (240.0 if quiere != 60 else 0.0)
+		_falla120 = _falla120 + 1 if fps < 100.0 else maxi(0, _falla120 - 1)
+		if _falla120 >= 4:
+			_no120 = true
 			objetivo(60)
-	elif puede and quiere != 60:
-		_sobra = _sobra + 1.0 if fps > 57.0 and g > 0.3 and g < 5.6 and c < 5.0 else 0.0
-		if quiere == 120 or (_sobra > 12.0 and _ahora > _veto120):
-			objetivo(120)
+	elif not _no120 and _hz > 100.0 and _limpio > 40.0 and _andado > 15.0 and g > 0.3 and g < 5.6 and c < 5.0:
+		objetivo(120)
 
 func objetivo(n: int) -> void:
 	obj = n
 	meta = 13.0 if n == 60 else 6.7
-	_sobra = 0.0
 	_falla120 = 0
-	_mal = 0
-	_bien = 0.0
+	_malos = 0
+	_limpio = 0.0
+	_andado = 0.0
+	GwTirones.nota("a %d" % n)
 	Engine.max_fps = n
 	Engine.physics_ticks_per_second = n      # andar y girar van a la par: si no, la vista iría a 120 y los pasos a 60
 	Engine.max_physics_steps_per_frame = 8 if n == 60 else 12
@@ -176,7 +228,7 @@ func _exit_tree() -> void:
 		Engine.max_fps = 60
 
 func texto() -> String:
-	return "%d FPS" % int(round(fps)) if g <= 0.0 else "%d FPS · G%d C%d · %d%% · N%d" % [Engine.get_frames_per_second(), int(g), int(c), int(get_viewport().scaling_3d_scale * 100.0), nivel]
+	return "%d FPS" % int(round(fps)) if g <= 0.0 else "%d FPS de %d · G%d C%d · %d%% · N%d" % [Engine.get_frames_per_second(), obj, int(g), int(c), int(get_viewport().scaling_3d_scale * 100.0), nivel]
 
 # ================================================================================================== medir qué frena
 ## Donde esté Evan en ese momento: todo, y luego quitando una cosa cada vez. Dos segundos cada una. Se queda en pantalla para hacerle una foto.
@@ -189,7 +241,7 @@ func medir() -> void:
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var vs := DisplayServer.window_get_vsync_mode()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 0
+	Engine.max_fps = 240      # (con 0, el teléfono lo deja en 60)
 	var cl := CanvasLayer.new()
 	cl.layer = 127
 	add_child(cl)
@@ -203,8 +255,9 @@ func medir() -> void:
 	l.add_theme_font_size_override("font_size", 19)
 	l.add_theme_font_override("font", ThemeDB.fallback_font)
 	cl.add_child(l)
-	var esc := vp.scaling_3d_scale
-	var cab := "GREYWOOD · %s · %s · %s · %d hilos · %s · N%d · %d%%\n" % [OS.get_model_name(), RenderingServer.get_video_adapter_name(), str(DisplayServer.window_get_size()), OS.get_processor_count(), juego.lbl_sala.text, nivel, int(esc * 100)]
+	var esca := vp.scaling_3d_scale
+	var cab := "GREYWOOD · %s · %s · %s · %d hilos · %s · N%d · %d%% · objetivo %d · pantalla %d (hasta %d) Hz\n" % [OS.get_model_name(), RenderingServer.get_video_adapter_name(), str(DisplayServer.window_get_size()), OS.get_processor_count(), juego.lbl_sala.text, nivel, int(esca * 100), obj, int(DisplayServer.screen_get_refresh_rate()), int(_hz)]
+	cab += tirones.texto() + "\n" if tirones else ""
 	var filas := []
 	var gw: Node3D = juego
 	var nodos := func(ns: Array) -> Array:
@@ -225,7 +278,7 @@ func medir() -> void:
 	pru.append(["sin Damian ni ella"] + nodos.call([gw.damian, gw.madre]))
 	pru.append(["sin acabado"] + nodos.call(post))
 	pru.append(["sin nada escrito"] + nodos.call(capas.filter(func(x): return x.layer != 40)))
-	pru.append(["a media resolución", func(): vp.scaling_3d_scale = esc * 0.5, func(): vp.scaling_3d_scale = esc])
+	pru.append(["a media resolución", func(): vp.scaling_3d_scale = esca * 0.5, func(): vp.scaling_3d_scale = esca])
 	pru.append(["sin nada 3D", func(): vp.disable_3d = true, func(): vp.disable_3d = false])
 	pru.append(["sin suavizar bordes", func(): vp.msaa_3d = Viewport.MSAA_DISABLED, func(): vp.msaa_3d = Viewport.MSAA_2X])
 	pru.append(["todo otra vez", func(): pass, func(): pass])
@@ -258,7 +311,8 @@ func medir() -> void:
 	DisplayServer.window_set_vsync_mode(vs)
 	Engine.max_fps = obj if movil() else 0
 	midiendo = false
-	_techo = 0.0
+	if tirones:
+		tirones.calla(60)
 	if OS.get_environment("GW_MEDIR") != "":
 		return
 	var cierra := func(e: InputEvent):

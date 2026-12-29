@@ -120,7 +120,7 @@ func _grupo(nombre: String, lista: Array, dens: float, xf_parte := Transform3D.I
 		pos.append(Vector2(x, z))
 		var b := t.basis
 		xf.append_array(PackedFloat32Array([b.x.x, b.y.x, b.z.x, t.origin.x, b.x.y, b.y.y, b.z.y, t.origin.y, b.x.z, b.y.z, b.z.z, t.origin.z]))
-	var g := {"pos": pos, "xf": xf, "celdas": celdas}
+	var g := {"id": nombre, "pos": pos, "xf": xf, "celdas": celdas}
 	_grupos[nombre] = g
 	return g
 
@@ -139,7 +139,7 @@ func maleza(p: Vector3, r: float) -> bool:
 	return false
 
 func _capa(g: Dictionary, malla: Mesh, desde: float, hasta: float, sombra: bool) -> Dictionary:
-	var c := {"g": g, "malla": malla, "desde": desde, "hasta": hasta, "mmi": []}
+	var c := {"g": g, "malla": malla, "desde": desde, "hasta": hasta, "mmi": [], "n": [0, 0, 0, 0]}
 	for q in 4:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -152,9 +152,7 @@ func _capa(g: Dictionary, malla: Mesh, desde: float, hasta: float, sombra: bool)
 	capas.append(c)
 	return c
 
-## Rehace las capas alrededor de «p» si el jugador se ha movido 2,5 m (o si «forzar»). El trabajo se reparte entre
-## fotogramas (un grupo entero cada vez, para que un árbol no salga a la vez entero y aligerado) con ~1,5 ms por
-## fotograma; con «de_golpe» se hace todo en el mismo fotograma (fotos, pruebas).
+## `actualizar` rehace las capas alrededor de «p» si el jugador se ha movido 2,5 m; con «de_golpe», todo en el mismo fotograma (fotos, pruebas).
 ## Qué hace falta dibujar: FUERA todo; DENTRO (sin una puerta a la calle abierta cerca) solo los árboles que se ven por las ventanas; ABAJO nada.
 ## Antes las 900 mallas del bosque se pedían también en la cocina y en el sótano.
 enum {FUERA, DENTRO, ABAJO}
@@ -172,42 +170,70 @@ func pon_modo(m: int) -> void:
 
 func _ve(c: Dictionary) -> void:
 	var si: bool = modo == FUERA or (modo == DENTRO and not c.g.has("planta"))
-	for m: MultiMeshInstance3D in c.mmi:
-		m.visible = si and m.multimesh.instance_count > 0
+	for q in 4:
+		(c.mmi[q] as MultiMeshInstance3D).visible = si and int(c.n[q]) > 0
 
-var _cola: Array = []
-var _centro := Vector2.ZERO
+## Quién queda en cada capa se calcula en otro hilo (son 8 ms de procesador: hechos aquí, cada dos metros y medio andados había un tirón) y luego
+## se va poniendo a ratos, un grupo entero cada vez.
+var _hilo := -1
+var _hecho: Array = []           # lo deja listo el hilo: [[capa, búferes, cuántos], …] por grupo
 func actualizar(p: Vector3, delta: float, de_golpe := false) -> void:
 	_t -= delta
 	RenderingServer.global_shader_parameter_set("evan_pos", Vector4(p.x, p.y, p.z, 0.75))
 	if modo == ABAJO:
 		return
+	if _hilo >= 0:
+		if not de_golpe and not WorkerThreadPool.is_task_completed(_hilo):
+			return
+		WorkerThreadPool.wait_for_task_completion(_hilo)
+		_hilo = -1
+	if not _hecho.is_empty():
+		var t0 := Time.get_ticks_usec()
+		while not _hecho.is_empty():
+			for x in _hecho.pop_back():
+				_llena(x)
+			if not de_golpe and Time.get_ticks_usec() - t0 > 600:
+				return
 	var d := Vector2(p.x - _ult.x, p.z - _ult.z).length()
-	if d >= (2.5 if modo == FUERA else 6.0) and (de_golpe or (_cola.is_empty() and _t <= 0.0)):
+	if d >= (2.5 if modo == FUERA else 6.0) and (de_golpe or _t <= 0.0):
 		_t = 0.25
 		_ult = p
-		_centro = Vector2(p.x, p.z)
-		_cola = []
-		var vistos := {}
+		var grupos := {}
 		for c in capas:
-			if not vistos.has(c.g) and (modo == FUERA or not c.g.has("planta")):
-				vistos[c.g] = true
-				_cola.append(c.g)
-	if _cola.is_empty():
-		return
-	var t0 := Time.get_ticks_usec()
-	var n_total := 0
-	while not _cola.is_empty():
-		var g: Dictionary = _cola.pop_back()
-		for c in capas:
-			if c.g == g:
-				n_total += _rehacer(c)
-		if not de_golpe and Time.get_ticks_usec() - t0 > 1500:
-			break
-	if OS.get_environment("GW_T_BOSQUE") == "1" and _cola.is_empty():
-		_informe(t0, n_total)
+			if modo == FUERA or not c.g.has("planta"):
+				if not grupos.has(c.g.id):
+					grupos[c.g.id] = []
+				(grupos[c.g.id] as Array).append(c)
+		var centro := Vector2(p.x, p.z)
+		if de_golpe:
+			_calcula(grupos.values(), centro)
+			while not _hecho.is_empty():
+				for x in _hecho.pop_back():
+					_llena(x)
+			if OS.get_environment("GW_T_BOSQUE") == "1":
+				_informe(Time.get_ticks_usec(), 0)
+		else:
+			_hilo = WorkerThreadPool.add_task(_calcula.bind(grupos.values(), centro))
 
-func _rehacer(c: Dictionary) -> int:
+func _exit_tree() -> void:
+	_espera_hilo()
+
+func _espera_hilo() -> void:
+	if _hilo >= 0:
+		WorkerThreadPool.wait_for_task_completion(_hilo)
+		_hilo = -1
+
+## (En el hilo: aquí solo se lee.)
+func _calcula(grupos: Array, centro: Vector2) -> void:
+	var sale := []
+	for l: Array in grupos:
+		var q := []
+		for c in l:
+			q.append(_rehacer(c, centro))
+		sale.append(q)
+	_hecho = sale
+
+func _rehacer(c: Dictionary, centro: Vector2) -> Array:
 	var g: Dictionary = c.g
 	var r0: float = c.desde
 	var r1: float = c.hasta
@@ -221,15 +247,15 @@ func _rehacer(c: Dictionary) -> int:
 	var pos: PackedVector2Array = g.pos
 	var xf: PackedFloat32Array = g.xf
 	var celdas: Dictionary = g.celdas
-	var k0 := Vector2i(floori((_centro.x - r1) / CELDA), floori((_centro.y - r1) / CELDA))
-	var k1 := Vector2i(floori((_centro.x + r1) / CELDA), floori((_centro.y + r1) / CELDA))
+	var k0 := Vector2i(floori((centro.x - r1) / CELDA), floori((centro.y - r1) / CELDA))
+	var k1 := Vector2i(floori((centro.x + r1) / CELDA), floori((centro.y + r1) / CELDA))
 	for kx in range(k0.x, k1.x + 1):
 		for kz in range(k0.y, k1.y + 1):
 			var k := Vector2i(kx, kz)
 			if not celdas.has(k):
 				continue
 			for i in celdas[k]:
-				var v: Vector2 = pos[i] - _centro
+				var v: Vector2 = pos[i] - centro
 				var dq := v.length_squared()
 				if dq < r0q or dq >= r1q:
 					continue
@@ -244,16 +270,37 @@ func _rehacer(c: Dictionary) -> int:
 				else:
 					b3.append_array(tr)
 	var bufs := [b0, b1, b2, b3]
-	var n := 0
+	var ns := []
 	for q in 4:
-		var mm: MultiMesh = (c.mmi[q] as MultiMeshInstance3D).multimesh
 		var b: PackedFloat32Array = bufs[q]
-		mm.instance_count = b.size() / 12
-		n += mm.instance_count
-		if b.size() > 0:
-			mm.buffer = b
+		var n := b.size() / 12
+		ns.append(n)
+		if n == 0:
+			continue
+		# el sitio va por tramos: así casi nunca hay que pedirle memoria nueva a la gráfica. Lo que sobra repite la última (y no se dibuja)
+		var cabe := 8
+		while cabe < n:
+			cabe = cabe * 3 / 2
+		var ult := b.slice((n - 1) * 12)
+		for i in cabe - n:
+			b.append_array(ult)
+		bufs[q] = b
+	return [c, bufs, ns]
+
+func _llena(x: Array) -> void:
+	var c: Dictionary = x[0]
+	for q in 4:
+		var n: int = x[2][q]
+		c.n[q] = n
+		if n == 0:
+			continue
+		var mm: MultiMesh = (c.mmi[q] as MultiMeshInstance3D).multimesh
+		var cabe: int = (x[1][q] as PackedFloat32Array).size() / 12
+		if mm.instance_count != cabe:
+			mm.instance_count = cabe
+		mm.visible_instance_count = n
+		mm.buffer = x[1][q]
 	_ve(c)
-	return n
 
 func _informe(t0: int, n_total: int) -> void:
 	print("GW bosque rehecho: %d sitios en %.1f ms" % [n_total, (Time.get_ticks_usec() - t0) / 1000.0])
@@ -261,14 +308,14 @@ func _informe(t0: int, n_total: int) -> void:
 	for c in capas:
 		var n := 0
 		for m in c.mmi:
-			n += (m as MultiMeshInstance3D).multimesh.instance_count
+			n += maxi(0, (m as MultiMeshInstance3D).multimesh.visible_instance_count)
 		var tri := 0
 		var me: Mesh = c.malla
 		for si in me.get_surface_count():
 			tri += (me as ArrayMesh).surface_get_array_index_len(si) / 3 if me is ArrayMesh else 0
 		var nombre := ""
 		for k in _grupos:
-			if _grupos[k] == c.g:
+			if k == c.g.id:
 				nombre = k
 		top.append([n * tri, nombre, n, tri, c.desde, c.hasta])
 	top.sort_custom(func(a, b): return a[0] > b[0])
@@ -518,14 +565,16 @@ func crear_impostores() -> void:
 		if imp == null:
 			continue
 		_imp_cache[esp] = imp
+		_espera_hilo()
 		var g: Dictionary = _grupos[esp]
 		for c in capas:
-			if c.g == g and float(c.desde) > 0.0:
+			if c.g.id == g.id and float(c.desde) > 0.0:
 				c.hasta = corte
 		_capa(g, imp, corte, fin, false)
 	print("GW impostores: %d especies en %d ms" % [_imp_cache.size(), Time.get_ticks_msec() - t0])
+	_espera_hilo()
+	_hecho = []
 	_ult = Vector3(INF, 0, INF)
-	_cola = []
 	listo.emit()
 
 func _foto_impostor(malla: Mesh, esp: String) -> Mesh:

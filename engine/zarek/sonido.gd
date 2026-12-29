@@ -20,6 +20,19 @@ static func variantes(nombre: String) -> Array:
 	_cache[nombre] = lista
 	return lista
 
+## Todos los que empiezan así, leídos de antemano (leer uno del disco en plena partida es un tirón).
+static func lee_todos() -> int:
+	var n := 0
+	for f in ResourceLoader.list_directory(CARPETA):
+		if not f.ends_with(".ogg"):
+			continue
+		var b := f.trim_suffix(".ogg")
+		if b.get_slice("_", b.get_slice_count("_") - 1).is_valid_int():
+			b = b.substr(0, b.rfind("_"))
+		if not _cache.has(b):
+			n += variantes(b).size()
+	return n
+
 static func hay(nombre: String) -> bool:
 	return not variantes(nombre).is_empty()
 

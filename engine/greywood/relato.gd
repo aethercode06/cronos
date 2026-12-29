@@ -285,6 +285,8 @@ func _pon(m: String, p: Vector3, yaw: float, gira := Vector3.ZERO, padre: Node3D
 	if not ResourceLoader.exists(ruta):
 		push_warning("GwRelato: falta %s" % m)
 		return null
+	if not ResourceLoader.has_cached(ruta):
+		GwTirones.nota("abre " + m.get_file())
 	var n: Node3D = (load(ruta) as PackedScene).instantiate()
 	padre.add_child(n)
 	n.rotation = gira
@@ -662,6 +664,10 @@ func _bulto_tick(delta: float) -> void:
 		_soga.visible = false
 		_bulto = null
 		dm._coge_arma("-1")
+		return
+	# la soga, solo si se puede ver
+	_soga.visible = juego.player.global_position.distance_to(b) < 16.0
+	if not _soga.visible:
 		return
 	var a := mano
 	var c := b + v.normalized() * 0.78 + Vector3(0, 0.06, 0)

@@ -245,6 +245,46 @@ func tick(delta: float) -> void:
 	b.tick(delta)
 	ac.tick(delta)
 
+static func v3(x) -> Vector3:
+	if x is Vector3:
+		return x
+	if x is String and (x as String).begins_with("("):
+		var v = str_to_var("Vector3" + x)
+		return v if v is Vector3 else Vector3.INF
+	return Vector3.INF
+
+## Dónde va a salir cada cosa que hay que coger, buscado de antemano en la pantalla de carga: buscar un sitio donde se llegue y se vea cuesta
+## una o dos décimas de segundo, y hecho al tocarle era un tirón de los grandes. Las piezas, también leídas ya.
+var _previos := {}
+var _piezas: Array = []
+func adelanta(paso: Callable) -> void:
+	for f in ResourceLoader.list_directory("res://greywood/misiones/"):
+		if f.ends_with(".glb"):
+			_piezas.append(load("res://greywood/misiones/" + f))
+	for f: String in [GwBichos.GATO, GwBichos.MURCI, "res://greywood/texturas/huella_barro.png", "res://greywood/misiones/sombra_ella_1.png", "res://zarek/objetos/linterna_retro.glb", "res://greywood/texturas/foto_cena.jpg"]:
+		if ResourceLoader.exists(f):
+			_piezas.append(load(f))
+	await paso.call(0.0)
+	var l := []
+	for id in orden:
+		for i in (lista[id]["pasos"] as Array).size():
+			var q: Dictionary = lista[id]["pasos"][i]
+			if q["k"] == "coge" and q.has("sala"):
+				l.append(["%s_%d" % [id, i], func(): return partida.armas.sitio(String(q["sala"]))])
+	for id in re.alma.COSAS:
+		if String(re.alma.COSAS[id][3]) != "":
+			l.append(["al_" + id, re.alma.busca_sitio.bind(id)])
+	var t0 := Time.get_ticks_msec()
+	for n in l.size():
+		if not sitios.has(l[n][0]):
+			var p: Vector3 = (l[n][1] as Callable).call()
+			if p != Vector3.INF:
+				sitios[l[n][0]] = p
+		if Time.get_ticks_msec() - t0 > 120:      # (que la barra siga moviéndose)
+			await paso.call(float(n) / l.size())
+			t0 = Time.get_ticks_msec()
+	_previos = sitios.duplicate()
+
 ## Pone lo que hay que coger la primera vez que hace falta (y siempre en el mismo sitio si se carga la partida).
 func _saca(id: String, i: int) -> void:
 	var k := "%s_%d" % [id, i]
@@ -295,7 +335,15 @@ func aplicar(s: Dictionary) -> void:
 	for id in s.get("h", {}):
 		if hecho_.has(id) and (s["h"][id] as Array).size() == (hecho_[id] as Array).size():
 			hecho_[id] = (s["h"][id] as Array).duplicate()
-	sitios = (s.get("s", {}) as Dictionary).duplicate()
+	# en el archivo los puntos se guardan como texto: sin devolverlos a puntos, lo que ya tenía sitio no volvía a salir al abrir el juego otro día
+	sitios = {}
+	for k in s.get("s", {}):
+		var v := v3(s["s"][k])
+		if v != Vector3.INF:
+			sitios[k] = v
+	for k in _previos:
+		if not sitios.has(k) and not sitios.values().any(func(q): return (q as Vector3).distance_to(_previos[k]) < 0.45):
+			sitios[k] = _previos[k]
 	sigue = String(s.get("sigue", ""))
 	a.aplicar(s.get("a", {}))
 	b.aplicar(s.get("b", {}))
@@ -327,6 +375,8 @@ func pon(m: String, p: Vector3, yaw := 0.0, padre: Node3D = self) -> Node3D:
 	if not ResourceLoader.exists(ruta):
 		push_warning("GwMisiones: falta %s" % m)
 		return null
+	if not ResourceLoader.has_cached(ruta):
+		GwTirones.nota("abre " + m)
 	var n: Node3D = (load(ruta) as PackedScene).instantiate()
 	padre.add_child(n)
 	n.global_position = p

@@ -88,21 +88,8 @@ func _pon(id: String) -> void:
 		return
 	var k := "al_" + id
 	var p: Vector3 = ms.sitios.get(k, Vector3.INF)
-	if p == Vector3.INF and JUNTO.has(id):
-		p = _sobre(JUNTO[id])
-	if p == Vector3.INF and id == "sobre" and re.abel.abel_p != Vector3.INF:
-		p = re.abel.abel_p + (GwAbel.TORRE_Q - re.abel.abel_p).normalized().rotated(Vector3.UP, 0.9) * 0.62 + Vector3(0, 0.012, 0)
-	if p == Vector3.INF:             # encima de un mueble si se puede: por el suelo parecían basura
-		for i in 40:
-			var q: Vector3 = juego.terror._encima_de_algo(String(c[2]))
-			if q == Vector3.INF:
-				break
-			if partida.armas.alcanzable(q, String(c[2])):
-				partida.armas._usados.append(q)
-				p = q
-				break
 	if p == Vector3.INF:
-		p = partida.armas.sitio(String(c[2]))
+		p = busca_sitio(id)
 	if p == Vector3.INF:
 		_sin[id] = true
 		return
@@ -115,6 +102,28 @@ func _pon(id: String) -> void:
 		var ca := GwPuertas._caja(n)
 		n.scale *= float(c[4]) / maxf(ca.size.x, maxf(ca.size.y, ca.size.z))
 	_n[id] = {"n": n, "p": p + Vector3(0, 0.05, 0)}
+
+func busca_sitio(id: String) -> Vector3:
+	var c: Array = COSAS[id]
+	var p := Vector3.INF
+	if JUNTO.has(id):
+		p = _sobre(JUNTO[id])
+	if p == Vector3.INF and id == "sobre":
+		if re.abel.abel_p == Vector3.INF:
+			return p
+		p = re.abel.abel_p + (GwAbel.TORRE_Q - re.abel.abel_p).normalized().rotated(Vector3.UP, 0.9) * 0.62 + Vector3(0, 0.012, 0)
+	if p == Vector3.INF:             # encima de un mueble si se puede: por el suelo parecían basura
+		for i in 40:
+			var q: Vector3 = juego.terror._encima_de_algo(String(c[2]))
+			if q == Vector3.INF:
+				break
+			if partida.armas.alcanzable(q, String(c[2])):
+				partida.armas._usados.append(q)
+				p = q
+				break
+	if p == Vector3.INF:
+		p = partida.armas.sitio(String(c[2]))
+	return p
 
 ## Encima de qué mueble (x, z): cada cosa donde alguien la dejaría.
 const JUNTO := {"carta": Vector3(-3.1, 1.2, 8.1), "camas": Vector3(3.47, 4.8, 7.9), "movil": Vector3(-8.0, 1.2, 5.6), "naipes": Vector3(-12.1, 1.2, 9.9), "faltan": Vector3(-9.3, 8.3, -8.3), "telegrama": Vector3(-8.5, 1.2, -6.2),

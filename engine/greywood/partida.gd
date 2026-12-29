@@ -1128,6 +1128,7 @@ func _al_titulo() -> void:
 
 # ================================================================================================== guardado
 func guardar() -> void:
+	GwTirones.nota("guarda")
 	if prueba or explorar or not jugando:
 		return
 	var dm = juego.damian
@@ -2213,11 +2214,29 @@ func _empezar(_cual := "relato") -> void:
 	_negro.color.a = 1.0
 	_punto = {}
 	Aether.save.set_value(CLAVE, {})
+	relato.montar()
+	await _prepara_casa()
 	_arrancar()
 	relato.empezar()
 	if not bool(Aether.save.get_value("gw_guia", false)):
 		_guia = 0
 		_gv = {}
+
+## Sobre el negro, antes de empezar: dónde va cada cosa y las piezas, ya leídas. Hecho durante la partida eran tirones de los que se notan.
+func _prepara_casa() -> void:
+	if relato.mis == null or not relato.mis._previos.is_empty():
+		return
+	_cerrar_menu()
+	var l := _etiqueta(24, Color(0.62, 0.57, 0.48))
+	l.add_theme_font_override("font", GwArte.letra())
+	l.set_anchors_preset(Control.PRESET_CENTER)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.text = "La casa se prepara…"
+	capa.add_child(l)
+	var t0 := Time.get_ticks_msec()
+	await relato.mis.adelanta(func(_k: float): await get_tree().process_frame)
+	print("GREYWOOD la casa se prepara: %d sitios en %d ms" % [relato.mis._previos.size(), Time.get_ticks_msec() - t0])
+	l.queue_free()
 
 func _continuar() -> void:
 	if viva and not prueba:
@@ -2228,6 +2247,7 @@ func _continuar() -> void:
 	if not prueba:
 		await _hasta_ahora(s)
 	aplicar(s)
+	await _prepara_casa()
 	_arrancar()
 	_t_obj = 10.0
 

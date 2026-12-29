@@ -22,11 +22,11 @@ func _uno(n: String, d: Dictionary) -> void:
 	while gw.get("partida") == null or gw._carga != null or gw.partida.menu == null and not gw.partida.jugando:
 		await get_tree().process_frame
 	var pa: GwPartida = gw.partida
-	Aether.save.set_value(GwPartida.CLAVE, d["s"])
+	Aether.save.set_value(GwPartida.CLAVE, JSON.parse_string(JSON.stringify(d["s"])))      # como en el teléfono: por el archivo solo pasan textos y números
 	gw.damian.set_meta("no_ve", true)
 	await pa._continuar()
 	pa.prueba = true
-	for i in 150:
+	for i in 700:
 		await get_tree().process_frame
 	var pl: AetherPlayerFP = gw.player
 	var re: GwRelato = pa.relato

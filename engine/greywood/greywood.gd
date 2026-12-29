@@ -376,6 +376,7 @@ func _ready() -> void:
 		add_child(alcance)
 		alcance.construir(self)
 		cal.pon(cal.nivel)
+	Aether.save.en_hilo = true
 	await _fin_carga()
 	_t("impostores")
 	if OS.get_environment("GW_FOTOS") != "":
@@ -598,6 +599,11 @@ func _precargar() -> void:
 				_apaga(res)
 		if OS.get_environment("GW_TIEMPOS") != "":
 			print("GW carga %d/%d %s %d ms" % [i + 1, n, r.get_file(), Time.get_ticks_msec() - t0])
+	if _carga_archivo:
+		_carga_archivo.text = "sonidos"
+	await _paso("Abriendo el camino", 0.49, 1)
+	var t1 := Time.get_ticks_msec()
+	print("GW sonidos: %d en %d ms" % [ZarekSonido.lee_todos(), Time.get_ticks_msec() - t1])
 	if _carga_archivo:
 		_carga_archivo.text = ""
 
@@ -2101,6 +2107,7 @@ func _inputs() -> void:
 func _jugador() -> void:
 	player = AetherPlayerFP.new()
 	player.name = "Evan"
+	player.al_compas = true
 	player.position = Vector3(2.0, 0.1, 49.0)   # junto al coche de Evan, delante de la verja
 	add_child(player)
 	player.set_look(0.0, -0.02)
@@ -2400,6 +2407,9 @@ func _exteriores() -> void:
 ## Lo que hay delante a mano (interruptores, lámparas, puertas, objetos, notas, escondites): gana lo más cercano y
 ## más de frente; USAR (E o el botón) lo hace.
 func _interactuar() -> void:
+	# mirar qué hay a mano es de lo que más cuesta: uno de cada tres fotogramas, salvo si se toca algo
+	if Engine.get_process_frames() % 3 != 0 and not autotest and not (fisica and fisica.llevado) and not (partida and partida.relato.ocupado()) and not Input.is_action_just_pressed("usar"):
+		return
 	if historia and historia.recien_cerrada():
 		_obj = {}
 		lbl_usar.text = ""
