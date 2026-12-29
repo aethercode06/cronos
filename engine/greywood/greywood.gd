@@ -377,6 +377,7 @@ func _ready() -> void:
 		alcance.construir(self)
 		cal.pon(cal.nivel)
 	GwGuardado.poner()
+	await GwCalienta.haz(self)
 	await _fin_carga()
 	_t("impostores")
 	if OS.get_environment("GW_FOTOS") != "":

@@ -1,17 +1,67 @@
 extends "res://tests/gw_relato.gd"
-## La pantalla de «Medir la velocidad», elegir 120 a mano y que la resolución no cambie sola parado.
+## El modo 120: en un teléfono que llega, se queda; en uno que no, vuelve a 60 con la imagen que tenía (nunca se hunde). Y «Medir la velocidad» acaba.
+## Sin --fixed-fps: aquí el tiempo tiene que ser el de verdad.
+var _lento := 0
+func _process(_d: float) -> void:
+	if _lento > 0:
+		OS.delay_msec(_lento)
+
+func _segundos(s: float) -> void:
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < s * 1000.0:
+		await get_tree().process_frame
+
+func _hasta(f: Callable, s: float) -> bool:
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < s * 1000.0:
+		if f.call():
+			return true
+		await get_tree().process_frame
+	return f.call()
+
 func _parte1() -> void:
 	await _prepara()
 	OS.set_environment("GW_MEDIR", "1")
-	var e0: int = gw.cal.esc
-	for i in 600:
-		await get_tree().process_frame
-	dice(gw.cal.esc <= e0 + 3, "resolución: escalón %d → %d" % [e0, gw.cal.esc])
+	var ca: GwCalidad = gw.cal
+	gw.autotest = false
+	pa.jugando = true
+	ca.elige(2)
+	ca.objetivo(60)
+	ca.g_prueba = 5.0
+	await _segundos(2.0)
+	var im := [ca.esc, ca.nivel]
 	pa.ajustes.v["fluidez"] = 120
-	dice(await espera(func(): return gw.cal.obj == 120, 4.0), "elegido 120, va a por 120 (%d)" % Engine.max_fps)
-	print(gw.cal.texto())
+	dice(await _hasta(func(): return ca.obj == 120, 12.0), "le sobra: prueba 120 (max %d) · %s" % [Engine.max_fps, ca.texto()])
+	await _segundos(1.0)
+	_lento = 28          # el de el vídeo: 30 y pico milisegundos por fotograma
+	ca.g_prueba = 30.0
+	var t := Time.get_ticks_msec()
+	dice(await _hasta(func(): return ca.obj == 60, 10.0), "no llega: vuelve a 60 en %.1f s" % ((Time.get_ticks_msec() - t) / 1000.0))
+	dice(ca.esc == im[0] and ca.nivel == im[1], "y con la imagen que tenía: %s → %s" % [im, [ca.esc, ca.nivel]])
+	dice(Engine.max_fps == 60 and Engine.physics_ticks_per_second == 60, "todo a 60")
+	_lento = 0
+	ca.g_prueba = 9.0
+	await _segundos(8.0)
+	dice(ca.obj == 60, "no lo vuelve a probar enseguida")
 	pa.ajustes.v["fluidez"] = 60
-	dice(await espera(func(): return gw.cal.obj == 60, 4.0), "elegido 60, vuelve a 60 (%d)" % Engine.max_fps)
+	await _segundos(1.5)
+	pa.ajustes.v["fluidez"] = 120
+	ca.g_prueba = 12.0
+	await _segundos(6.0)
+	dice(ca.obj == 60, "con la gráfica a 12 ms ni lo intenta")
 	pa.ajustes.v["fluidez"] = 0
-	await gw.cal.medir()
-	dice(not gw.cal.midiendo, "acaba de medir")
+	ca.g_prueba = -1.0
+	for q in [gw.damian, pa, pa.lugares]:
+		dice(not q._negro.visible, "lámina transparente sin dibujar")
+	gw.damian._negro.color.a = 1.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	dice(gw.damian._negro.visible, "el fundido a negro sale cuando toca")
+	gw.damian._negro.color.a = 0.0
+	dice(not pa._velo.visible, "sano: el velo no se dibuja")
+	pa._rojo = 0.8
+	await get_tree().process_frame
+	await get_tree().process_frame
+	dice(pa._velo.visible, "con un golpe, sí")
+	await ca.medir()
+	dice(not ca.midiendo, "acaba de medir")

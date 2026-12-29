@@ -29,6 +29,13 @@ var _t_us := 0
 var _hz := 0.0                   # a cuánto puede ir la pantalla
 var _falla120 := 0
 var _no120 := false
+## A 120 solo si llega de verdad. Antes, elegido a mano, lo perseguía sin fin: bajaba la resolución al 36 % y el nivel al último y aun así iba a 20
+## (vídeo del usuario, 29 dic 2026). Ahora, si en unos segundos no llega, vuelve a 60 con la imagen que tenía.
+var _antes120 := [1, 1]          # escalón y nivel de antes de probar 120
+var _otra120 := 0.0              # cuándo se puede volver a probar
+var _veces120 := 0
+var _pre := 0                    # sombreados que la gráfica lleva preparados
+var _t_pre := 0.0                # segundos que quedan sin juzgar: preparándolos va lento, y no es culpa de la calidad
 var tirones: GwTirones
 var juego: Node3D
 var nivel := 1
@@ -65,6 +72,7 @@ static func sombreado(ruta: String) -> Shader:
 func construir(j: Node3D) -> void:
 	juego = j
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 900
 	if movil():
 		RenderingServer.directional_shadow_atlas_set_size(2048, true)
 		juego._calidad_sombra(1)
@@ -125,6 +133,16 @@ func pon(n: int) -> void:
 	if juego.luz:
 		juego.luz.cada = 1.0 / float(q["luz"])
 
+var g_prueba := -1.0              # tests/gw_medir.gd: como si la gráfica tardara esto
+
+## Los fundidos a negro son láminas del tamaño de la pantalla que casi siempre están transparentes: el motor las pinta igual. Sin nada que tapar, fuera.
+## (Aquí y no en `tick`, que se para en los menús.)
+func _process(_d: float) -> void:
+	for q in [juego.get("damian"), juego.partida, juego.partida.lugares if juego.partida else null]:
+		if q and q.get("_negro") is ColorRect:
+			var r: ColorRect = q.get("_negro")
+			r.visible = r.color.a > 0.002
+
 func tick(delta: float) -> void:
 	if not movil() or OS.get_environment("GW_FOTOS") != "" or midiendo:
 		return
@@ -136,8 +154,14 @@ func tick(delta: float) -> void:
 		RenderingServer.viewport_set_measure_render_time(rid, true)
 		_techo = clampf([800.0, 600.0, 760.0, 1000.0][juego.calidad] / maxf(1.0, float(mini(t.x, t.y))), 0.38, 0.95)
 		_pon_esc(esc)
-	g = lerpf(g, RenderingServer.viewport_get_measured_render_time_gpu(rid), 0.05)
-	c = lerpf(c, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0 + RenderingServer.viewport_get_measured_render_time_cpu(rid), 0.05)
+	g = lerpf(g, RenderingServer.viewport_get_measured_render_time_gpu(rid) if g_prueba < 0.0 else g_prueba, 0.05)
+	# (TIME_PROCESS no vale: lleva dentro lo que se espera a la gráfica y a la pantalla)
+	c = lerpf(c, tirones._juego + RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu(), 0.05)
+	var pre := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))
+	if pre - _pre > 2:
+		_t_pre = 1.5
+	_pre = pre
+	_t_pre = maxf(0.0, _t_pre - delta)
 	var us := Time.get_ticks_usec()
 	if (us - _t_us) > 1500000 / obj:
 		_tarde += 1
@@ -159,7 +183,12 @@ func tick(delta: float) -> void:
 	if get_tree().paused or not juego.interior or juego.partida and not juego.partida.jugando:
 		_malos = 0
 		return
+	if _t_pre > 0.0:
+		_malos = 0
+		return
 	_fluidez()
+	if obj == 120 and (esc >= 2 or nivel >= 2):
+		return              # por debajo de aquí no se baja para llegar a 120: antes, 60 y bien
 	if _malos >= 3:
 		_malos = 0
 		var recien := _ahora - _subio < 25.0
@@ -198,18 +227,31 @@ func _guarda() -> void:
 ## Pasa a 120 cuando sobra de verdad, también andando, y si no llega vuelve a 60 y ahí se queda. Elegido a mano en los ajustes, manda lo elegido.
 func _fluidez() -> void:
 	var quiere := int(juego.partida.ajustes.v.get("fluidez", 0)) if juego.partida and juego.partida.ajustes else 0
-	if quiere > 0:
-		if obj != quiere:
-			objetivo(quiere)
-		return
+	if quiere != _quiso:
+		_quiso = quiere
+		_no120 = false
+		_veces120 = 0
+		_otra120 = 0.0
 	if obj == 120:
-		_falla120 = _falla120 + 1 if fps < 100.0 else maxi(0, _falla120 - 1)
-		if _falla120 >= 4:
-			_no120 = true
+		var lejos := fps < 75.0 or g > 11.0      # ni bajando la imagen llegaría
+		_falla120 = _falla120 + (2 if lejos else 1) if fps < 108.0 else maxi(0, _falla120 - 1)
+		if quiere == 60 or _falla120 >= (6 if quiere == 120 else 4):
+			_veces120 += 1
+			_otra120 = _ahora + 90.0 * _veces120
+			_no120 = quiere != 120 or _veces120 >= 3
 			objetivo(60)
-	elif not _no120 and _hz > 100.0 and _limpio > 40.0 and _andado > 15.0 and g > 0.3 and g < 5.6 and c < 5.0:
+			_pon_esc(_antes120[0])
+			pon(_antes120[1])
+		return
+	if quiere == 60 or _no120 or _ahora < _otra120:
+		return
+	# elegido a mano, se prueba enseguida; solo, cuando sobra de verdad y también andando
+	var sobra := g > 0.3 and g < 9.0 and c < 7.5 and _limpio > 3.0 if quiere == 120 else _hz > 100.0 and _limpio > 40.0 and _andado > 15.0 and g > 0.3 and g < 5.6 and c < 5.0
+	if sobra:
+		_antes120 = [esc, nivel]
 		objetivo(120)
 
+var _quiso := -1
 func objetivo(n: int) -> void:
 	obj = n
 	meta = 13.0 if n == 60 else 6.7
@@ -290,6 +332,7 @@ func medir() -> void:
 		var ms: Array = []
 		var sg := 0.0
 		var sc := 0.0
+		var sj := 0.0
 		var t0 := Time.get_ticks_usec()
 		var ini := t0
 		while Time.get_ticks_usec() - ini < 1500000 or ms.size() < 12:
@@ -298,14 +341,15 @@ func medir() -> void:
 			ms.append((t - t0) / 1000.0)
 			t0 = t
 			sg += RenderingServer.viewport_get_measured_render_time_gpu(rid)
-			sc += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+			sc += RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu()
+			sj += tirones._juego
 		(p[2] as Callable).call()
 		ms.sort()
 		var me := 0.0
 		for x in ms:
 			me += x
 		me /= ms.size()
-		filas.append("%-24s %5.1f ms  %3d FPS   peor %4.0f   G %4.1f   D %4.1f   L %4.1f · %d" % [p[0], me, int(1000.0 / me), ms[int(ms.size() * 0.97)], sg / ms.size(), sc / ms.size(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+		filas.append("%-24s %5.1f ms  %3d FPS   peor %4.0f   G %4.1f   D %4.1f   L %4.1f · %d" % [p[0], me, int(1000.0 / me), ms[int(ms.size() * 0.97)], sg / ms.size(), sc / ms.size(), sj / ms.size(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	l.text = cab + "\n".join(filas) + "\n\nHAZ UNA CAPTURA Y MÁNDALA · toca para cerrar"
 	print(l.text)
 	DisplayServer.window_set_vsync_mode(vs)

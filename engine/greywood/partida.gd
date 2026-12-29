@@ -1803,6 +1803,8 @@ func _velo_tick(delta: float) -> void:
 	_pulso = maxf(0.0, _pulso - delta * 2.2)
 	_mat_velo.set_shader_parameter("ojos", juego.madre.ojos if juego.madre and jugando and not matando else 0.0)
 	_mat_velo.set_shader_parameter("pulso", _pulso)
+	# sin nada que enseñar no se dibuja: a pantalla completa, y calculando ángulos en cada punto, costaba lo mismo viéndose que sin verse
+	_velo.visible = float(_mat_velo.get_shader_parameter("rojo")) > 0.004 or float(_mat_velo.get_shader_parameter("ahogo")) > 0.004 or float(_mat_velo.get_shader_parameter("ojos")) > 0.04 or _pulso > 0.004
 	_mat_velo.set_shader_parameter("pdir", _pulso_d)
 	_mat_velo.set_shader_parameter("pcol", Vector3(_pulso_c.r, _pulso_c.g, _pulso_c.b))
 	_barra.queue_redraw()

@@ -146,7 +146,7 @@ func _pon(s: String) -> void:
 			_filas([
 				["Brillo", _desliza("brillo", 0.7, 1.6, 0.05), "Lo justo para adivinar las sillas del fondo"],
 				["Calidad", _elige("calidad", [[0, "automática"], [1, "baja"], [2, "media"], [3, "alta"]])],
-				["Fluidez", _elige("fluidez", [[0, "automática"], [60, "60"], [120, "120"]]), "Fotogramas por segundo. A 120 gasta más batería"],
+				["Fluidez", _elige("fluidez", [[0, "automática"], [60, "60"], [120, "120"]]), "A 120 solo donde tu teléfono llega; si no, 60 fijos sin bajar la imagen"],
 				["Destellos fuertes", _elige("destellos", [[true, "sí"], [false, "no"]]), "Relámpagos y luces que parpadean"],
 				["Fotogramas a la vista", _elige("fps", [[true, "sí"], [false, "no"]])],
 				["Medir la velocidad", _elige_f([["empezar", false, _mide]]), "Medio minuto, donde estés. Al acabar, haz una captura"],
