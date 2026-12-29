@@ -1249,7 +1249,7 @@ func _abajo() -> void:
 		for g in [0.0, 0.14, -0.14, 0.28, -0.28]:
 			p = c - n.rotated(Vector3.UP, g) * d
 			p.y = 0.0
-			if _libre(c - n * 0.13 - (ms.b._ve["u"] as Vector3) * 0.15 + Vector3(0, 0.13, 0), p + Vector3(0, 1.2, 0)):
+			if _libre(c - n * 0.09 - (ms.b._ve["u"] as Vector3) * 0.17 + Vector3(0, 0.175, 0), p + Vector3(0, 1.2, 0)):
 				hay = true
 				break
 		if hay:
@@ -1264,7 +1264,7 @@ func _abajo() -> void:
 	var g0: Dictionary = ge._g
 	var ojo: Vector3 = g0["ojo"]
 	var mira: Vector3 = g0["mira"]
-	var o1 := c - n * 0.13 - (ms.b._ve["u"] as Vector3) * 0.15 + Vector3(0, 0.13, 0)
+	var o1 := c - n * 0.09 - (ms.b._ve["u"] as Vector3) * 0.17 + Vector3(0, 0.175, 0)
 	var m1 := o1 + (p + Vector3(0, 1.4, 0) - o1).normalized() * 1.0
 	var st := {"u": 0.0, "va": 1.0}
 	_tic = func(delta: float):
@@ -1454,7 +1454,7 @@ func _en_la_nube() -> void:
 	nu.scale_amount_max = 1.5
 	var rm := Gradient.new()
 	rm.offsets = PackedFloat32Array([0.0, 0.25, 0.6, 1.0])
-	rm.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0)])
+	rm.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.7), Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)])
 	nu.color_ramp = rm
 	var qn := QuadMesh.new()
 	qn.size = Vector2(0.9, 0.9)
@@ -1463,8 +1463,16 @@ func _en_la_nube() -> void:
 	mn.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mn.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	mn.vertex_color_use_as_albedo = true
-	mn.albedo_texture = juego.interior._halo_tex()
-	mn.albedo_color = Color(0.34, 0.35, 0.36, 1.0)
+	var gr := Gradient.new()                # un copo blando
+	gr.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	gr.colors = PackedColorArray([Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.42), Color(1, 1, 1, 0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = gr
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	mn.albedo_texture = gt
+	mn.albedo_color = Color(0.36, 0.37, 0.38, 1.0)
 	mn.disable_fog = true
 	qn.material = mn
 	nu.mesh = qn
