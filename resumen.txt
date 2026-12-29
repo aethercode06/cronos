@@ -1,0 +1,130 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1625 superficies pasadas · 520 materiales
+GREYWOOD la casa se prepara: 51 sitios en 2174 ms
+RE empieza
+RE   prueba false · autotest false
+RE bien    0.7 susto mecedora
+RE bien    2.6 susto pomo
+RE bien    4.4 susto grifo
+RE bien    6.3 susto caer
+RE bien    8.1 susto pelota
+RE bien   13.5 susto cajones
+RE bien   18.1 susto cruces
+RE bien   20.0 susto golpes
+RE bien   22.1 susto silla_ruedas
+RE bien   23.9 susto cucarachas
+RE bien   30.0 susto goteo
+RE bien   31.8 susto silla
+RE bien   33.7 susto cuadros
+RE bien   35.5 susto triciclo
+RE bien   37.4 susto huellas
+RE bien   40.6 susto sillas
+RE bien   42.5 susto puerta
+RE bien   44.3 susto platos
+RE bien   46.2 susto golpes_siguen
+RE bien   48.0 susto frio
+RE bien   49.9 susto bombilla
+RE bien   51.7 susto levitar
+RE bien   53.6 susto manos
+RE bien   55.4 susto ojos
+RE bien   57.3 susto portazo
+RE bien   59.5 susto pasos_detras
+RE bien   61.6 susto rama
+RE bien   63.6 susto bicicleta
+RE bien   66.4 antes, el silencio
+RE bien   72.8 luego pasa algo y descansa 108 s
+RE bien   76.0 cruza: nadie la ve llegar (a 11.2 m)
+RE bien   76.5 cruza: se la ve pasar
+RE bien   82.6 y sigue su camino (ESCALERA · pantalla false · t_act -1.0 prox 9.7 · ci (-8.2, 4.4, 4.2) · a 10.5 m)
+RE bien   85.2 cruza: nadie la ve llegar (a 9.5 m)
+RE bien   85.6 cruza: se la ve pasar
+RE bien   91.7 y sigue su camino (ESCALERA · pantalla false · t_act -1.0 prox 10.7 · ci (-8.2, 4.4, 4.2) · a 8.7 m)
+RE bien   96.2 cruza: nadie la ve llegar (a 7.6 m)
+RE bien   97.1 cruza: se la ve pasar
+RE bien  103.3 y sigue su camino (ESCALERA · pantalla true · t_act -1.0 prox 10.7 · ci (-8.2, 4.4, 4.2) · a 6.9 m)
+RE bien  103.3 cruza: sale 3 de 3
+RE bien  106.5 fondo: nadie la ve llegar (a 6.6 m)
+RE bien  107.9 fondo: al darse la vuelta, está
+RE bien  117.0 y se va (VAGA activa false hito 2 prox 5.4)
+RE bien  119.6 fondo: nadie la ve llegar (a 6.2 m)
+RE bien  121.0 fondo: al darse la vuelta, está
+RE bien  130.2 y se va (VAGA activa false hito 2 prox 5.4)
+RE bien  132.8 fondo: nadie la ve llegar (a 6.9 m)
+RE bien  134.2 fondo: al darse la vuelta, está
+RE bien  143.4 y se va (VAGA activa false hito 2 prox 5.4)
+RE bien  143.4 fondo: sale 3 de 3
+RE bien  156.4 marco: nadie la ve llegar (a 6.7 m)
+RE bien  164.1 se mete otra vez
+RE bien  198.1 marco: nadie la ve llegar (a 6.7 m)
+RE bien  205.7 se mete otra vez
+RE bien  205.7 marco: sale 2 de 3
+RE bien  206.3 suelta: te coge
+RE bien  209.5 te sueltas en 3.1 s
+RE bien  214.6 marca: te coge
+RE bien  221.4 marca: no se suelta (3.0 s)
+RE bien  222.0 quieto: te coge
+RE bien  234.9 quieto: no se suelta (9.0 s)
+RE bien  235.2 arriba embiste la puerta
+RE bien  245.5 acaba
+RE bien  245.5 Damian va (INVESTIGA)
+RE bien  246.4 Tomás: empieza
+RE bien  251.1 y te mira
+RE   pozo (-39.0, 0.0, -25.0) · Damian (-38.32682, 0.02, -24.56776) visible true anim quieto · cabeza (-38.42297, 1.650724, -24.61404) (del centro 0.69) · Evan (-38.80516, -7.007149, -25.00804) · en pantalla (599.9958, 601.5243)
+RE bien  263.3 tapa el pozo
+RE bien  263.3 Damian vuelve a lo suyo
+RE bien  268.3 sube a verte (a 2.7 m)
+RE bien  274.6 y sigue
+RE FALLO 281.1 armario Vestíbulo y escalera principal · primera planta: ella está dentro
+RE bien  281.2 armario Guardarropa · primera planta: ella está dentro
+RE bien  287.0 la cara (true · escondido true · caza VAGA)
+RE bien  290.9 fuera, vivo (salud 95 · escondido  · quieto false)
+RE bien  290.9 Damian se va
+RE FALLO 290.9 ella sigue dentro, y ahí no se vuelve
+RE bien  290.9 sale cuando nadie mira (ESCALERA · visible true · a 20.4 m)
+RE bien  292.0 abajo, luz en Taller de Damian (corriente true solo -1)
+RE bien  292.0 la bombilla estalla
+RE bien  292.6 a oscuras
+RE bien  292.6 solo una vez
+RE bien  297.0 se inclina hacia la cerilla (3.6 s, a 2.7 m)
+RE   ella en (-0.562065, 0.8, 7.093247) modelo (0.0, 0.0, 0.0) · Evan (-0.5, 0.801042, 4.4) cámara (-0.509165, 2.410126, 4.399172) mira (-0.019597, -0.059288, 0.998049)
+RE bien  298.1 y la sopla
+RE bien  299.7 y viene
+RE bien  301.6 fase PUERTA: hacha
+RE bien  302.1 fase BOSQUE: machete
+RE bien  302.6 fase CASA: hacha
+RE bien  303.1 fase ESLABON: machete
+RE bien  303.4 la prueba, abajo (fase 6 t 40 planta -1 estado PATRULLA a 15.3 guion false preso false hechos { "prueba": 1 })
+RE bien  307.9 arranca
+RE bien  309.3 acelera
+RE bien  317.8 y se apaga
+RE bien  318.3 vuelve el hacha
+RE bien  318.7 el apagón: empieza a buscarte
+RE bien  324.1 arranca (a 6.9 m)
+RE bien  423.7 calla el motor alguna vez
+RE bien  423.7 se acerca (0.0 m, te vio false, preso false, 100 s)
+RE bien  423.7 y se cansa
+RE bien  424.7 la tiene al lado, en el suelo (en la mano «», suelo true, estado PATRULLA, tarea jugar)
+RE bien  434.9 se levanta y la coge
+RE bien  436.1 y corre
+RE bien  436.4 te encierra
+RE bien  440.8 la hoja atraviesa la puerta
+RE bien  446.1 la otra puerta se puede abrir
+RE bien  447.2 tira la puerta y entra
+RE bien  452.6 la cabeza se vuelve ((1.252445, 0.188955))
+RE bien  452.8 SUSTO acaba
+RELATO MAL 2
+RE bien  447.2 tira la puerta y entra
+RE bien  452.6 la cabeza se vuelve ((1.252445, 0.188955))
+RE bien  452.8 SUSTO acaba
+SUSTO MAL 2
+RELATO MAL 2
