@@ -609,6 +609,11 @@ func pared(sala: String, ancho: float, prof: float, alto: float, cerca := Vector
 				if _ventana_en(p, ancho) or _paredes.any(func(q): return p.distance_to(q[0]) < (ancho + float(q[1])) * 0.5 + 0.3):
 					continue
 				var d := p.distance_to(cerca) if cerca != Vector3.INF else p.distance_to(Vector3(c.x, y, c.y)) + _rng.randf() * 0.01
+				# pegado a un armario donde uno se esconde, la cámara queda contra su costado: mejor en otro sitio
+				for e in juego.historia.escondites:
+					var de := p.distance_to(e["pos"])
+					if cerca == Vector3.INF and e.has("frente") and de < ancho * 0.5 + 1.15 and absf((e["pos"] as Vector3).y - y) < 2.2 and ab.grow(0.1).has_point(Vector2((e["pos"] as Vector3).x, (e["pos"] as Vector3).z)):
+						d += 3.0 + 5.0 * (ancho * 0.5 + 1.15 - de)
 				if d < bd:
 					bd = d
 					mejor = [p, atan2(-dir.x, -dir.z)]

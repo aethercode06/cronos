@@ -234,7 +234,7 @@ func _n_vecinos() -> void:
 		return
 	await pon(Vector3(-20.0, 0.1, 8.4))
 	dice(await _usa_v("vec_buzon", Vector3(-19.4, 0.1, 8.6)), "el buzón")
-	dice(await anda([Vector3(-20.6, 0, 11.0), Vector3(-26.0, 0, 13.8), Vector3(-32.0, 0, 19.2), v._en(-1.1, 0, 6.6), v._en(-1.08, 0, 3.6)]), "el camino hasta el porche (%s)" % pl.global_position)
+	dice(await anda([Vector3(-20.6, 0, 11.0), Vector3(-21.6, 0, 13.2), Vector3(-26.0, 0, 14.4), Vector3(-32.0, 0, 19.2), v._en(-1.1, 0, 6.6), v._en(-1.08, 0, 3.6)]), "el camino hasta el porche (%s)" % pl.global_position)
 	dice(await _usa_v("puerta", v._en(-1.08, GwVecinos.S, 3.6)), "abre la puerta")
 	await _corre(1.4)
 	dice(await anda([v._en(-1.05, 0, 1.9), en.call(-0.55, 0.2)]), "entra andando (%s)" % gw.lbl_sala.text)

@@ -415,7 +415,7 @@ func _parte3() -> void:
 	dice(await usa("cuerda_cab", pl.global_position), "coge la cuerda")
 	# Nora
 	await espera(func(): return false, 2.2)
-	pl.global_position = re.nora_p + re.nora_d * 4.6 + Vector3(0, 0.1, 0)
+	pl.global_position = re.nora_p + re.nora_d * (4.6 if gw.flash.visible else 2.3) + Vector3(0, 0.1, 0)
 	for i in 10:
 		await get_tree().physics_frame
 	mira(re.nora_p + Vector3(0, 0.6, 0))
