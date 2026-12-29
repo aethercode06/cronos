@@ -1,0 +1,1 @@
+guion gw_acoso AC_T=bajo_la_puerta:2.0,3.6 MI_SOLO=campanilla AC_MIRA=1 VER_ACOSO=1 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=bosque,veg,hiedra · ejecución 95 · 8c1401b42a74ca34ea9309d1b096607fb1a558a4 · Tue Dec 29 00:52:08 UTC 2026
