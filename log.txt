@@ -1,0 +1,252 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GW bosque: 3545 árboles, 11367 plantas, 199 capas, 796 nodos en 252 ms
+GW física: 136 objetos con física (sin apoyo 3, metidos 80, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 131 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 8 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3852 cosas miradas · 11 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1770 superficies pasadas · 569 materiales
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+GW misiones: 30 · 137 pasos
+RE empieza
+RE bien    6.5 empieza dentro del armario
+RE bien   22.3 Damian se para delante (a 2.4 m)
+RE bien   22.3 y se le ve por la rendija
+RE bien   39.8 se va arrastrando el bulto
+RE bien   39.8 tiene el papel en la mano
+RE bien   39.8 se lee
+RE bien   40.4 sale del armario
+RE bien   40.6 llega al comedor
+RE bien   42.9 abre la mochila
+RE bien   42.9 tiene linterna y radio
+RE bien   47.5 come de la olla y se cura (88)
+RE bien   49.8 prueba el teléfono
+RE bien   52.1 mira la cadena
+RE bien   52.1 empieza la parte de Tomás
+RE bien   52.1 el taller está cerrado con llave
+RE bien   71.6 Damian va a la cocina a cortar
+RE bien   72.7 se ofrece quitarle algo del cinto (QUITARLE LA LLAVE)
+RE bien   73.5 le quita la llave
+RE bien   74.7 abre el taller
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien   76.9 encuentra a Tomás
+RE bien   79.2 coge la cizalla
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien   81.5 se pone a cortar (1)
+RE bien   86.0 eslabón 1 en 4 s
+RE bien  116.9 afila        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 88
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  122.2 se pone a cortar (2)
+RE bien  126.7 eslabón 2 en 4 s
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  132.0 se pone a cortar (3)
+RE bien  135.9 eslabón 3 en 4 s
+RE bien  138.9 el perno se parte
+RE bien  141.3 abre paso por la ventana del lavadero
+RE bien  144.9 sale al bosque
+RE bien  144.9 de pie en el suelo (y -0.00)
+RE bien  154.7 sigue las primeras cintas
+RE bien  155.8 pisa: cepo
+RE bien  158.4 se suelta: cepo
+RE bien  160.0 pisa: lazo
+RE bien  163.1 se suelta: lazo
+RE bien  164.7 pisa: hoyo
+RE bien  164.7 cae al hoyo (y -2.32)
+RE bien  170.9 sale trepando (y 0.00)
+RE bien  172.9 pisa: campanas
+RE bien  176.1 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  179.9 pisa: red
+RE bien  188.0 se suelta: red
+RE bien  191.0 sube al puesto de caza
+RE bien  198.3 está arriba (y 5.20)
+RE bien  206.5 baja
+RE bien  234.3 tronco       teclas  6 pasos, 22 s de manos · 0.4 min en total · salud 90
+RE bien  234.3 cruza el barranco por el árbol ((51.2, 0.0, -40.2))
+RE bien  255.5 si cae, sale andando por el sur
+RE bien  259.1 entra en la cabaña
+RE bien  261.4 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz true fase 10
+RE bien  266.2 encuentra a Nora
+RE bien  268.5 coge la mochila y la hoja
+RE bien  268.5 tiene hoja nueva y más sitio
+RE bien  288.4 clava la ventana
+RE bien  315.4 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  318.3 y anda entre los árboles ((22.3, 0.0, -11.2))
+RE bien  320.7 la ventana está clavada
+RE bien  323.0 ata la cuerda al pozo
+RE bien  326.8 atada
+RE bien  329.1 baja por el pozo
+RE bien  342.9 está abajo (y -8.51)
+RE bien  346.1 entra en la galería
+RE bien  353.7 la sala de la compuerta
+RE bien  403.1 compuerta    teclas  5 pasos, 45 s de manos · 0.8 min en total · salud 46
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  433.9 reja         teclas  5 pasos, 27 s de manos · 0.5 min en total · salud 39
+RE bien  451.5 llega a las cámaras
+RE bien  456.8 sube la escalera antigua (y -2.60)
+RE bien  458.4 la estantería se abre desde dentro
+RE bien  460.0 está dentro de la casa
+RE bien  465.1 salta el flash y sube
+RE bien  465.1 Damian estaba en la torre (2 (-10.4, 7.9, 6.6))
+RE bien  508.0 y baja andando (1 · (2.5, 4.4, -7.3))
+RE bien  508.2 la torre está cerrada: a por la caja
+RE   forzada en 3.6 s
+RE bien  512.8 fuerza la puerta del despacho
+RE bien  515.2 abre la caja
+RE bien  515.2 pide la fecha de la cuna
+RE bien  515.2 la puerta de la madre ya no está atrancada
+RE bien  518.8 lee la cuna
+RE bien  518.8 14 · 7 · 24
+RE bien  521.2 vuelve a la caja
+RE bien  522.5 la caja se abre
+RE bien  524.7 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  527.3 encuentra a Abel
+RE bien  565.4 camara       teclas  4 pasos, 21 s de manos · 0.6 min en total · salud 18
+RE bien  565.4 coge la cámara
+RE bien  565.4 tiene la cámara; falta la luz
+RE bien  565.9 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 565 }])
+RE bien  578.4 
+RE bien  617.9 ve a Damian echar carne en la olla
+RE bien  643.0 montaplatos  teclas  5 pasos, 21 s de manos · 0.4 min en total · salud 18
+RE bien  645.4 coge el fusible de 15 ((-7.412059, -2.55, -5.884368))
+RE bien  647.8 abre el cuadro
+RE bien  649.1 la torre tiene luz
+RE bien  651.5 va al laboratorio
+RE bien  674.2 las fotos, el apagón y la radio
+RE bien  674.2 la madre anda suelta, sin luz en la casa
+RE bien  674.2 su puerta está abierta
+RE bien  674.4 la puerta de hierro no abre
+RE bien  674.4 sigue cerrada
+RE bien  676.7 mira el generador
+RE bien  676.7 falta la batería
+RE bien  684.0 arranca las tablas
+RE bien  687.6 tablas fuera
+RE bien  689.9 sale por la ventana
+RE bien  693.6 está fuera
+RE bien  710.5 capo         teclas  4 pasos, 14 s de manos · 0.3 min en total · salud 18
+RE batería en (26.73591, 0.62, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  714.4 saca la batería del coche
+RE bien  719.4 afloja los bornes
+RE bien  719.4 la lleva
+RE bien  721.7 la pone
+RE bien  721.7 falta gasolina
+RE bien  724.1 echa la gasolina
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  727.5 lleno
+RE bien  729.8 tirón 1
+RE bien  761.9 bujia        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 18
+RE bien  764.2 tirón 2
+RE bien  767.6 tirón 3
+RE bien  768.7 arranca: luz solo abajo
+RE bien  768.7 Damian está sentado en la contención ((9.0, -2.6, 6.2) · { "i": -1, "que": "jugar", "t": 99999.0, "golpe": 0.4, "m": (12.0, 7.4) })
+RE bien  814.5 vapor        teclas  5 pasos, 42 s de manos · 0.8 min en total · salud 18
+RE bien  829.8 cables       teclas  5 pasos, 11 s de manos · 0.3 min en total · salud 18
+RE bien  831.5 la puerta de hierro abre
+RE bien  836.1 ve que es él
+RE bien  843.9 se levanta y corre
+RE bien  856.0 se ha ido (1)
+RE bien  862.3 el zapato de Inés
+RE bien  862.3 sube
+RE bien  862.5 hay luz en la despensa
+RE bien  864.7 entra
+RE bien  879.6 lo entiende
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  881.9 a por el último eslabón
+RE bien  886.4 la puerta se abre (4 s)
+RE bien  891.3 se puede salir por delante
+RE bien  893.6 coge el medio bidón
+RE bien  906.6 baja a las cámaras (y -8.00)
+RE bien  906.6 sigue la radio hacia abajo
+RE bien  908.2 cruza la losa
+RE bien  910.4 encuentra a Inés
+RE bien  912.7 le coge la mano
+RE bien  918.7 no la suelta
+RE bien  929.7 lo entiende todo
+RE bien  972.3 cuerdas      teclas  5 pasos, 39 s de manos · 0.7 min en total · salud 18
+RE bien  974.6 la saca de la piedra
+RE bien  979.6 está a salvo
+RE bien  981.9 empapa 1
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  987.5 empapa 2
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  992.0 empapa 3
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  994.2 todo listo
+RE bien  997.2 la llama
+RE bien  1000.7 la clava con el flash ((-0.4, -8.0, -35.2))
+RE bien  1000.8 ¡la cerilla! (¡LA CERILLA!)
+RE bien  1002.0 arde
+RE bien  1043.8 se apaga; falta la hoguera
+RE bien  1046.1 enciende la hoguera
+RE bien  1051.3 arde
+RE bien  1088.5 derrumbe     teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 18
+RE bien  1114.2 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  1121.0 final: amanecer
+RELATO OK
