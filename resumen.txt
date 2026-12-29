@@ -1,0 +1,53 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1776 superficies pasadas · 570 materiales
+RE empieza
+RE bien   32.9 telefono     teclas  5 pasos, 12 s de manos · 0.5 min en total · salud 100
+RE bien   48.3 mesa         teclas  2 pasos, 12 s de manos · 0.2 min en total · salud 100
+RE bien   62.1 mapa         teclas  5 pasos, 8 s de manos · 0.2 min en total · salud 100
+RE bien   97.1 alarmas      teclas  5 pasos, 29 s de manos · 0.6 min en total · salud 100
+RE bien  119.9 bisagras     teclas  4 pasos, 18 s de manos · 0.4 min en total · salud 100
+RE bien  175.9 desague      teclas  4 pasos, 51 s de manos · 0.9 min en total · salud 100
+RE bien  184.1 mascaras     teclas  2 pasos, 5 s de manos · 0.1 min en total · salud 100
+RE bien  216.6 afila        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 100
+RE bien  240.9 caja_nora    teclas  4 pasos, 20 s de manos · 0.4 min en total · salud 100
+RE bien  269.4 tronco       teclas  6 pasos, 22 s de manos · 0.4 min en total · salud 100
+RE bien  289.9 radio        teclas  4 pasos, 16 s de manos · 0.3 min en total · salud 100
+RE bien  321.8 emisora      teclas  5 pasos, 9 s de manos · 0.5 min en total · salud 100
+RE bien  336.1 elias        teclas  2 pasos, 11 s de manos · 0.2 min en total · salud 100
+RE bien  354.1 nora         teclas  4 pasos, 13 s de manos · 0.3 min en total · salud 100
+RE bien  365.9 guardianas   teclas  2 pasos, 9 s de manos · 0.2 min en total · salud 100
+RE bien  400.0 reja         teclas  5 pasos, 27 s de manos · 0.5 min en total · salud 100
+RE bien  427.3 campanilla   teclas  4 pasos, 23 s de manos · 0.4 min en total · salud 100
+RE bien  445.1 cofre        teclas  5 pasos, 12 s de manos · 0.3 min en total · salud 100
+RE bien  468.0 ventana      teclas  3 pasos, 19 s de manos · 0.4 min en total · salud 100
+RE bien  507.7 camara       teclas  4 pasos, 21 s de manos · 0.6 min en total · salud 100
+RE bien  534.4 montaplatos  teclas  5 pasos, 21 s de manos · 0.4 min en total · salud 100
+RE bien  562.8 chimenea     teclas  5 pasos, 23 s de manos · 0.4 min en total · salud 100
+RE bien  595.1 bomba        teclas  6 pasos, 26 s de manos · 0.5 min en total · salud 100
+RE bien  613.7 capo         teclas  4 pasos, 14 s de manos · 0.3 min en total · salud 100
+RE bien  646.4 bujia        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 100
+RE bien  693.9 vapor        teclas  5 pasos, 42 s de manos · 0.8 min en total · salud 100
+RE bien  710.8 cables       teclas  5 pasos, 11 s de manos · 0.3 min en total · salud 100
+RE bien  717.8 palancas     teclas  2 pasos, 4 s de manos · 0.1 min en total · salud 100
+RE bien  736.8 lampara      teclas  5 pasos, 13 s de manos · 0.3 min en total · salud 72
+RE bien  754.6 cose         teclas  4 pasos, 14 s de manos · 0.3 min en total · salud 85
+RE bien  779.8 antorcha     teclas  4 pasos, 20 s de manos · 0.4 min en total · salud 100
+RE bien  840.8 estelas      teclas  5 pasos, 55 s de manos · 1.0 min en total · salud 100
+RE bien  885.0 cuerdas      teclas  5 pasos, 39 s de manos · 0.7 min en total · salud 100
+RE bien  917.8 derrumbe     teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 100
+RELATO OK
+       [6] _una (res://tests/gw_mis.gd:50)
+       [7] espera (res://tests/gw_relato.gd:83)
+RE bien  917.8 derrumbe     teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 100
+MI en total, 702 s con las manos puestas
+RELATO OK
