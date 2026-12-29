@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=radio,emisora,compuerta GW_SIN=bosque,veg,hiedra,lleno,detalle MI_GESTOS=1 MI_MIDE=1 RE_HASTA=1 MI_MODO=dedo · ejecución 111 · f630dbccb5839c684a4648ff1ced8341bc9e307d · Tue Dec 29 06:01:15 UTC 2026
