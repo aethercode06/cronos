@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=capo,ventana MI_GESTOS=1 GW_SIN=bosque,veg,hiedra RE_HASTA=1 · ejecución 115 · c82eb6d0f877cc13e87e25ec0de787fc74d2d532 · Tue Dec 29 07:57:27 UTC 2026
