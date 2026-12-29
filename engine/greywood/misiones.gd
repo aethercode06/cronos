@@ -101,6 +101,8 @@ func cumple(id: String, i: int) -> void:
 	ac.al_cumplir(id, i)
 	if hecha(id):
 		partida.vibrar(90, 0.8)
+		if not lista[id].get("frena", false):
+			ZarekSonido.en(juego, "gw_saber", juego.player.camera.global_position, -9.0, 8.0)
 		if lista[id].has("fin"):
 			(lista[id]["fin"] as Callable).call()
 		if sigue == id:

@@ -95,12 +95,23 @@ func _parte1() -> void:
 		pa.vendas = 2
 		gw.historia.llevo.append("llave de la torre")
 		gw.historia.llevo.append("cámara de Abel")
+		for k in ["al_carta", "al_libreta", "mesa_sitios", "olla", "carne", "costumbre", "contesto", "al_camas", "al_movil", "al_medidas"]:
+			re.hechos[k] = true
+		re.preguntas.contesta("dormido", 2)
 		pa.diario.abrir()
-		for p in ["mision", "mapa", "notas", "trampas", "cosas"]:
+		pa.diario.preg = "toques"
+		for p in ["preguntas", "ellos", "mision", "mapa", "notas", "trampas", "cosas"]:
 			pa.diario.mostrar(p)
 			await _para()
 			await foto("d_" + p)
 		pa.diario.cerrar()
+	if _quiere("hasta"):
+		pa._negro.color.a = 1.0
+		pa._hasta_ahora({"fase": F.FLASH})
+		await espera(func(): return false, 4.6)
+		await foto("hasta")
+		await espera(func(): return false, 7.0)
+		pa._negro.color.a = 0.0
 	if _quiere("juego"):
 		var mm: GwMision = pa.mision
 		await espera(func(): return mm._t_cartel > 1.0, 9.0)

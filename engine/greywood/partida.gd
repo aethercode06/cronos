@@ -123,6 +123,7 @@ var _lbl_obj: Label
 var mision: GwMision
 var _lbl_cap: Label
 var _lbl_cap2: Label
+var _lbl_cap3: Label
 var _lbl_guardado: Label
 var _barra: Control
 var _velo: ColorRect
@@ -264,12 +265,14 @@ func capitulo(n: int) -> void:
 	cap = n
 	cambio_capitulo.emit(n)
 
-func titulo(arriba: String, abajo: String) -> void:
+## Cada parte empieza con una pregunta que se queda en el aire.
+func titulo(arriba: String, abajo: String, pregunta := "") -> void:
+	_lbl_cap3.text = pregunta
 	_lbl_cap.text = arriba
 	_lbl_cap2.text = abajo
 	var tw := create_tween()
 	tw.tween_property(_lbl_cap.get_parent(), "modulate:a", 1.0, 0.8)
-	tw.tween_interval(2.8)
+	tw.tween_interval(2.8 if pregunta == "" else 4.4)
 	tw.tween_property(_lbl_cap.get_parent(), "modulate:a", 0.0, 1.4)
 
 ## En qué paso está (los textos y las pistas, en diario.gd). Dice dónde mirar, no con una flecha: el juego es encontrarlo.
@@ -889,10 +892,21 @@ func final(id: String) -> void:
 	tw.tween_callback(func():
 		var f: Array = FINALES[id]
 		var m := int(tiempo / 60.0)
-		_menu_nuevo(String(f[0]), String(f[1]), "Tiempo %d:%02d · te atrapó %d %s · finales %d de %d" % [m, int(tiempo) % 60, capturas, "vez" if capturas == 1 else "veces", vistos.size(), FINALES.size()])
+		_menu_nuevo(String(f[0]), String(f[1]), "Tiempo %d:%02d · te atrapó %d %s · finales %d de %d%s" % [m, int(tiempo) % 60, capturas, "vez" if capturas == 1 else "veces", vistos.size(), FINALES.size(), _lo_que_queda(vistos)])
 		_lamina("final_" + id, 0.8)
 		_boton("JUGAR OTRA VEZ", func(): get_tree().paused = false; get_tree().reload_current_scene())
 		_boton("SALIR AL TÍTULO", _al_titulo))
+
+## Lo que has llegado a saber, y una pregunta por cada final que no has visto (una sola: la primera que falte).
+const Y_SI := {"amanecer": "¿Y si no hubieras probado la olla?", "cena": "¿Y si hubieras tenido hambre?", "huida": "La puerta estuvo abierta. Podías haberte ido.", "sello": "¿Y si la hoguera se hubiera apagado?"}
+func _lo_que_queda(vistos: Array) -> String:
+	var t := ""
+	if relato.alma and relato.preguntas:
+		t = "\nRecuerdos %d de %d · preguntas contestadas %d de %d" % (relato.alma.todos() + [relato.preguntas.hechas.size(), GwPreguntas.LISTA.size()])
+	for k in Y_SI:
+		if not k in vistos:
+			return t + "\n" + String(Y_SI[k])
+	return t
 
 # ================================================================================================== ella: avisos, luz y fuego
 func cerca_de_ella() -> float:
@@ -1863,7 +1877,9 @@ void fragment() {
 	_lbl_cap = _etiqueta(26, Color(0.86, 0.80, 0.68))
 	_lbl_cap.add_theme_font_override("font", GwArte.mano())
 	_lbl_cap2 = _etiqueta(54, GwArte.HUESO)
-	for par in [[_lbl_cap, -72.0, 32.0], [_lbl_cap2, -42.0, 66.0]]:
+	_lbl_cap3 = _etiqueta(23, Color(0.9, 0.83, 0.7))
+	_lbl_cap3.add_theme_font_override("font", GwArte.mano())
+	for par in [[_lbl_cap, -72.0, 32.0], [_lbl_cap2, -42.0, 66.0], [_lbl_cap3, 48.0, 32.0]]:
 		var l: Label = par[0]
 		l.set_anchors_preset(Control.PRESET_CENTER)
 		l.offset_left = -500
@@ -2209,9 +2225,47 @@ func _continuar() -> void:
 	var s: Dictionary = Aether.save.get_value(CLAVE, {})
 	dif = int(s.get("dif", 1))
 	_negro.color.a = 1.0
+	if not prueba:
+		await _hasta_ahora(s)
 	aplicar(s)
 	_arrancar()
 	_t_obj = 10.0
+
+## Al volver a jugar: tres renglones sobre el negro. Qué había pasado, y la pregunta con la que lo dejaste. Se pasa tocando.
+func _hasta_ahora(s: Dictionary) -> void:
+	var l := GwRelato.hasta_ahora(s.get("relato", {}))
+	if l.is_empty():
+		return
+	_cerrar_menu()
+	var c := VBoxContainer.new()
+	c.set_anchors_preset(Control.PRESET_CENTER)
+	c.offset_left = -330
+	c.offset_right = 330
+	c.grow_vertical = Control.GROW_DIRECTION_BOTH
+	c.add_theme_constant_override("separation", 14)
+	capa.add_child(c)
+	for i in l.size():
+		var e := _etiqueta(27 if i < l.size() - 1 else 30, Color(0.86, 0.80, 0.68) if i < l.size() - 1 else Color(0.78, 0.2, 0.14))
+		e.add_theme_font_override("font", GwArte.mano())
+		e.text = l[i]
+		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		e.modulate.a = 0.0
+		c.add_child(e)
+		create_tween().tween_property(e, "modulate:a", 1.0, 0.7).set_delay(0.25 + 0.9 * i)
+	var t := 0.0
+	var suelta := false
+	while t < 4.2 + 1.6 * l.size() and is_inside_tree():
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		var pulsa := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_pressed("ui_accept")
+		suelta = suelta or not pulsa
+		if t > 0.7 and suelta and pulsa:
+			break
+	var w := create_tween()
+	w.tween_property(c, "modulate:a", 0.0, 0.35)
+	await w.finished
+	c.queue_free()
 
 func _explorar() -> void:
 	if viva and not prueba:

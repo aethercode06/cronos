@@ -69,6 +69,32 @@ const PASOS := {
 }
 const PARTES := {F.ARMARIO: ["UNO", "EL ARMARIO"], F.LLAVE: ["DOS", "TOMÁS"], F.ROTA: ["TRES", "NORA"], F.FLASH: ["CUATRO", "ABEL"], F.INES: ["CINCO", "INÉS"], F.DESPENSA: ["SEIS", "LAS CUATRO"]}
 
+## La pregunta con la que empieza cada parte.
+const AIRE := {F.ARMARIO: "¿Por qué me escondió solo a mí?", F.LLAVE: "¿Qué se ha llevado a rastras?", F.ROTA: "¿Quién ha dejado abierta esa ventana?", F.FLASH: "¿Quién está haciendo señas ahí arriba?", F.INES: "Si está viva, ¿por qué no contesta?", F.DESPENSA: "¿Qué cenamos anoche?"}
+## Lo último que se sabe, para quien vuelve a jugar otro día.
+const HASTA := {F.ARMARIO: ["Despertaste dentro de un armario. Inés te escondió ahí y se fue a por los demás.", "No ha vuelto."], F.PUERTA: ["Su radio da tres toques en alguna parte de la casa.", "La puerta principal está encadenada."],
+	F.LLAVE: ["Tomás estaba cortando la cadena. Algo se lo llevó a rastras al sótano, con la cizalla.", "El hombre de la máscara lleva las llaves encima."], F.TALLER: ["Le has quitado la llave del taller."], F.CORTAR: ["Encontraste a Tomás.", "Tienes su cizalla. La cadena tiene tres eslabones."],
+	F.ROTA: ["Dos eslabones, y la cizalla rota.", "Nora salió por una ventana, atando cintas a los árboles."], F.VUELTA: ["Encontraste a Nora. Llevaba la pieza que hacía falta."], F.POZO: ["Han clavado la ventana. En el mapa de Nora hay un pozo que lleva a la casa."],
+	F.CASA: ["Volviste por debajo de la tierra, con la pieza de Nora."], F.FLASH: ["Un flash saltó en lo alto de la casa. Abel."], F.CAJA: ["La torre está cerrada. La llave está en la caja fuerte del despacho.", "La fecha la sabe el cuarto de la madre."],
+	F.TORRE: ["Tienes la llave de la torre."], F.LUZ: ["Encontraste a Abel. No soltó la cámara.", "En su carrete está toda la noche."], F.INES: ["Las fotos: Inés bajó al sótano a las tres y diez.", "Se fue la luz. Y la madre salió de su cuarto."],
+	F.GENERADOR: ["Inés está detrás de una puerta de hierro que solo abre con corriente."], F.JUEGA: ["Hay corriente en el sótano. La radio suena detrás de la puerta."], F.HUYE: ["No era ella. Era él, apretando el botón."], F.DESPENSA: ["La radio de Inés la tenía él. En el suelo había un zapato suyo."],
+	F.ESLABON: ["Ya sabes lo que había en la olla."], F.DECIDE: ["La puerta principal está abierta.", "Y la radio suena debajo de la casa."], F.ABAJO: ["Podías irte. Has bajado."], F.INES_S: ["Encontraste a Inés."], F.HOGUERA: ["Adela y Damian han ardido juntos.", "Debajo de la piedra, algo vuelve a respirar."], F.CUEVA: ["Se ha callado. Solo queda salir."]}
+static func hasta_ahora(s: Dictionary) -> Array:
+	var f := int(s.get("fase", 0))
+	if f <= F.SALIR:
+		return []
+	var l := []
+	for k in HASTA:
+		if f >= int(k):
+			l = (HASTA[k] as Array).duplicate()
+	var p := ""
+	for k in AIRE:
+		if f >= int(k):
+			p = AIRE[k]
+	if f < F.ABAJO:
+		l.append(p)
+	return l
+
 var juego: Node3D
 var partida: GwPartida
 var activa := false
@@ -306,7 +332,7 @@ func _a(f: int) -> void:
 	if PARTES.has(f) and not hechos.has("parte%d" % f):
 		hechos["parte%d" % f] = true
 		if f != F.ARMARIO:
-			partida.titulo(PARTES[f][0], PARTES[f][1])
+			partida.titulo(PARTES[f][0], PARTES[f][1], AIRE.get(f, ""))
 	partida.guardar()
 
 ## Con las manos puestas en algo (la sierra, un gesto) o pasando por un hueco.
@@ -691,7 +717,7 @@ func tick(delta: float) -> void:
 		F.MESA:
 			if not hechos.has("titulo1") and juego.historia.escondido.is_empty():
 				hechos["titulo1"] = true
-				partida.titulo(PARTES[F.ARMARIO][0], PARTES[F.ARMARIO][1])
+				partida.titulo(PARTES[F.ARMARIO][0], PARTES[F.ARMARIO][1], AIRE[F.ARMARIO])
 			if sala == "Comedor" and not hechos.has("mesa"):
 				hechos["mesa"] = true
 				juego.aviso("Cinco platos. Aquí cenamos. No hay nadie.")

@@ -95,10 +95,12 @@ func tick(delta: float) -> void:
 			continue
 		_vistas[id] = n
 		if n >= 2 and antes < 2:
+			ZarekSonido.en(juego, "gw_ata", juego.player.camera.global_position, -9.0, 8.0)
 			partida.renglon("Ya puedo contestar: %s" % LISTA[id][0], 5.0)
 			partida.diario.llama()
 			partida.consejo("preguntas", "En el DIARIO, en PREGUNTAS, está lo que vas atando. Cuando tengas dos pruebas, contesta tú.")
 		elif antes > 0 or n == 1:
+			ZarekSonido.en(juego, "gw_ata", juego.player.camera.global_position, -15.0, 8.0, 0.85)
 			partida.renglon("Una prueba: %s" % LISTA[id][0], 3.6)
 		return
 
