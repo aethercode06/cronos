@@ -1238,7 +1238,7 @@ func _llaman() -> void:
 ## Dónde ponerse ahí abajo para que se le vea desde la torre: entre las tablas clavadas por fuera, los travesaños y las copas de los árboles.
 func _hueco_tablas(o: Vector3, c: Vector3, n: Vector3) -> Vector3:
 	var ma := []
-	for nom in ["casa_L2_tabla", "casa_L2_moldura"]:
+	for nom in ["casa_L2_tabla", "casa_L2_moldura", "casa_L2_muroExt", "casa_L1_tabla", "casa_L1_moldura", "casa_L1_pizarra", "casa_L2_pizarra"]:
 		var mi := juego.find_child(nom, true, false) as MeshInstance3D
 		if mi and mi.mesh:
 			ma.append([mi.mesh.generate_triangle_mesh(), mi.global_transform.affine_inverse()])
@@ -1250,14 +1250,17 @@ func _hueco_tablas(o: Vector3, c: Vector3, n: Vector3) -> Vector3:
 			var p: Vector3 = c - n.rotated(Vector3.UP, (k - 7) * 0.06) * float(d)
 			p.y = 0.0
 			var q := p + Vector3(0, 1.3, 0)
-			if not _libre(o, q):
-				continue
-			var tapa := false
-			for t in ma:
-				for j in [Vector3.ZERO, Vector3(0.35, 0.5, 0), Vector3(-0.35, -0.7, 0)]:
+			var ven := 0
+			for j in [Vector3.ZERO, Vector3(0.3, 0.45, 0), Vector3(-0.3, -0.6, 0), Vector3(-0.3, 0.5, 0)]:
+				var tapa := false
+				for t in ma:
 					if t[0] and not (t[0] as TriangleMesh).intersect_segment(t[1] * o, t[1] * (q + j)).is_empty():
 						tapa = true
-			if tapa:
+				if not tapa:
+					ven += 1
+				elif j == Vector3.ZERO:
+					break
+			if ven == 0:
 				continue
 			var s := 3.0
 			var a2 := Vector2(o.x, o.z)
@@ -1265,6 +1268,7 @@ func _hueco_tablas(o: Vector3, c: Vector3, n: Vector3) -> Vector3:
 			for r in ar:
 				var w := Vector2(float(r[0]), float(r[1]))
 				s = minf(s, w.distance_to(Geometry2D.get_closest_point_to_segment(w, a2, b2)))
+			s += ven * 0.4
 			if s > mm + 0.15:
 				mm = s
 				mejor = p
