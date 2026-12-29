@@ -92,7 +92,7 @@ func _pon_hilos(a: float, c: float) -> void:
 
 func _empalma(fin: Callable) -> void:
 	var c: Vector3 = ((_tel["a"][0] as Vector3) + (_tel["b"][1] as Vector3)) * 0.5
-	var ojo := c + Vector3(-0.42, 0.16, 0.02)
+	var ojo := c + Vector3(-0.40, 0.17, -0.15)
 	var cabos := []
 	var ac := ms.pon("alicates", c, 0.0)
 	ac.visible = false
@@ -106,7 +106,7 @@ func _empalma(fin: Callable) -> void:
 		n.global_position = _tel["a"][i]
 		cabos.append(n)
 	var pela := func(i: int) -> Dictionary:
-		return {"id": "empalma", "tipo": "tira", "dir": Vector2.LEFT if i == 0 else Vector2.RIGHT, "meta": 0.55, "vuelve": 0.4, "ojo": ojo, "mira": _tel["a" if i == 0 else "b"][i], "txt": ["Pela el primer cabo: aprieta y tira", "Ahora el otro"][i], "snd": "gw_clic", "cada": 0.16, "vol": -8.0,
+		return {"id": "empalma", "luz": 2.4, "tipo": "tira", "dir": Vector2.LEFT if i == 0 else Vector2.RIGHT, "meta": 0.55, "vuelve": 0.4, "ojo": ojo, "mira": _tel["a" if i == 0 else "b"][i], "txt": ["Pela el primer cabo: aprieta y tira", "Ahora el otro"][i], "snd": "gw_clic", "cada": 0.16, "vol": -8.0,
 			"al": func(k: float):              # la boca en el cabo; al tirar, resbala hacia la punta
 				ac.visible = true
 				var f := (Vector3(c.x, ojo.y, ojo.z) - ojo).normalized()
@@ -118,7 +118,7 @@ func _empalma(fin: Callable) -> void:
 				ac.visible = false
 				ms.son("gw_clac", c, -14.0, 6.0, 1.8)}
 	ms.cadena([pela.bind(0), pela.bind(1),
-		{"id": "empalma", "tipo": "arrastra", "meta": 2.0, "radio": 0.022, "ojo": ojo, "mira": c, "txt": "Rojo con rojo, negro con negro",
+		{"id": "empalma", "luz": 2.4, "tipo": "arrastra", "meta": 2.0, "radio": 0.022, "ojo": ojo, "mira": c, "txt": "Rojo con rojo, negro con negro",
 			"piezas": [{"n": cabos[0], "a": _tel["b"][0], "mal": [_tel["b"][1]]}, {"n": cabos[1], "a": _tel["b"][1], "mal": [_tel["b"][0]]}],
 			"mueve": func(i: int, n: Node3D): ms.cable(ms.comba(_tel["de"][i], n.global_position, 0.05, 8), 0.0028, "", _hilos[i][0]),
 			"puesta": func(_i: int): ms.son("gw_clic", c, -6.0, 6.0, 1.4),
@@ -127,7 +127,7 @@ func _empalma(fin: Callable) -> void:
 				ms.son("telefono", c, -12.0, 16.0, 0.5)
 				juego.damian.oir(c, 9.0)
 				juego.aviso("Ha chispeado. Esos dos no van juntos.")},
-		{"id": "envuelve", "tipo": "gira", "meta": 5.0, "ojo": ojo, "mira": _tel["b"][0], "txt": "Cinta: dale vueltas, bien apretada", "snd": "gw_cuerda", "cada": 0.7, "vol": -14.0,
+		{"id": "envuelve", "luz": 2.4, "tipo": "gira", "meta": 5.0, "ojo": ojo, "mira": _tel["b"][0], "txt": "Cinta: dale vueltas, bien apretada", "snd": "gw_cuerda", "cada": 0.7, "vol": -14.0,
 			"asas": func() -> Array: return [[ro.global_position + Vector3(0, 0.022, 0), Vector3.ZERO]],
 			"al": func(k: float):              # el rollo va dando vueltas al empalme y lo negro engorda
 				ro.visible = true

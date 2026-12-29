@@ -394,7 +394,7 @@ func _alumbra(delta: float) -> void:
 		var hay := 1.0
 		if juego.interior and juego._dentro:
 			hay = 1.0 - 0.75 * smoothstep(0.2, 1.5, float(juego.interior.luz_en(m + Vector3(0, 0.25, 0))))
-		q = 0.34 * hay * (1.0 if juego.flash == null or juego.flash.visible or apoyada else 0.45)
+		q = 0.34 * float(_g.get("luz", 1.0)) * hay * (1.0 if juego.flash == null or juego.flash.visible or apoyada else 0.45)
 	_tr.light_energy = move_toward(_tr.light_energy, q, delta * 1.2)
 	_tr.visible = _tr.light_energy > 0.004
 
