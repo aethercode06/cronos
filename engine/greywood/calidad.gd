@@ -261,7 +261,7 @@ func medir() -> void:
 	var filas := []
 	var gw: Node3D = juego
 	var nodos := func(ns: Array) -> Array:
-		var vis: Array = ns.filter(func(x): return x != null and is_instance_valid(x) and x.visible)
+		var vis: Array = ns.filter(func(x): return (x is Node3D or x is CanvasItem or x is CanvasLayer) and is_instance_valid(x) and x.visible)
 		return [func(): vis.map(func(x): x.visible = false; return 0), func(): vis.map(func(x): x.visible = true; return 0)]
 	var capas: Array = gw.find_children("*", "CanvasLayer", true, false).filter(func(x): return x != cl and x.visible)
 	var post: Array = capas.filter(func(x): return x.layer == 40)
