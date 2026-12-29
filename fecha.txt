@@ -1,0 +1,1 @@
+seco tests/gw_dia ATR=1 DIA_S=400 · ejecución 124 · 49ba5eb02a40a47cae627ca6fd1292a4880cca05 · Tue Dec 29 14:34:13 UTC 2026
