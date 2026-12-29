@@ -174,7 +174,7 @@ func _mascaras() -> void:
 	var b := Basis(Vector3.UP, yaw)
 	var c := p + Vector3(0, 1.62, 0)
 	ms.pon("percha_mascaras", c, yaw)
-	letrero("res://greywood/misiones/nota_mascaras.png", Vector2(0.95, 0.45), c + b * Vector3(0, 0.36, 0.008), yaw)
+	letrero("res://greywood/misiones/nota_mascaras.png", Vector2(0.95, 0.45), c + b * Vector3(0, 0.38, 0.014), yaw)
 	var ns := []
 	var g := []
 	for i in 4:
@@ -369,7 +369,7 @@ func _abre_palancas(fin: Callable) -> void:
 			create_tween().tween_method(_pinta_cuadro, 0.0, 1.0, 0.14)
 			_pinta_cuadro(0.0)
 			juego.damian.oir(c, 6.0)})
-	tablero({"palancas": pl, "tino": 0.12, "ojo": c + b * Vector3(0, 0.42, 0.92), "mira": c + b * Vector3(0, 0.38, 0), "txt": "Cada palanca mueve las luces de su cable. Enciende las cinco",
+	tablero({"palancas": pl, "tino": 0.12, "ojo": c + b * Vector3(0, 0.36, 1.14), "mira": c + b * Vector3(0, 0.29, 0), "txt": "Cada palanca mueve las luces de su cable. Enciende las cinco",
 		"sol": func() -> int: return _cual(func(i): return _pa["s"][i] != [false, true, true, false, true][i], 5), "bien": func(_en: Array) -> bool: return not false in _pa["l"],
 		"fin": func():
 			partida.vibrar(200, 0.9)

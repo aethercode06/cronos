@@ -167,6 +167,42 @@ def guantes():
         tubo([(o[0] - s * .035, o[1] - .02, .012), (o[0] - s * .075, o[1] + .035, .011)], .011, "goma", 9)
 @pieza
 def alicates(): [tubo([(s * .004, .055, .008), (s * .009, .02, .008), (-s * .012, -.02, .008), (-s * .022, -.12, .008)], .0062, "goma" if False else "metal", 8) for s in (-1, 1)]; [tubo([(-s * .014, -.035, .008), (-s * .022, -.12, .008)], .0085, "goma", 9) for s in (-1, 1)]; torno([(.011, .0), (.011, .017)], "metal", 14, (0, .002, 0))
+def placa(c, g, m="metal", vive=.0008, z=0.):
+    """contorno (x, y) con grosor y los cantos matados: una pieza de acero forjado"""
+    n = len(c); cx = sum(x for x, _ in c) / n; cy = sum(y for _, y in c) / n; f = lambda k: [(x + (cx - x) / max(1e-6, math.hypot(cx - x, cy - y)) * k, y + (cy - y) / max(1e-6, math.hypot(cx - x, cy - y)) * k) for x, y in c]
+    d = f(vive); vs = [(x, y, z - g / 2) for x, y in d] + [(x, y, z - g / 2 + vive) for x, y in c] + [(x, y, z + g / 2 - vive) for x, y in c] + [(x, y, z + g / 2) for x, y in d]
+    return alta(vs, [tuple(range(n - 1, -1, -1)), tuple(range(3 * n, 4 * n))] + [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i) for r in range(3) for i in range(n)], m)
+def _cortaalambres(s):
+    """media tijera de cortaalambres: el perno en el origen, la boca hacia +Y (−Z en Godot), los mangos de goma roja hacia −Y. Gira sobre Z."""
+    q = lambda l: [(x * s, y) for x, y in (l if s > 0 else l[::-1])]
+    placa(q([(.0006, .047), (.0045, .049), (.0105, .038), (.0145, .021), (.0135, .004), (.0098, -.009), (.0, -.0125), (-.0098, -.013), (-.0118, -.004), (-.0085, .0065), (-.002, .0115), (.0006, .0135)]), .0115 if s > 0 else .0104, "metal", .0011)
+    placa(q([(.0002, .045), (.0022, .044), (.0032, .016), (.0002, .0155)]), .0085, "laton" if False else "metal", .0004)
+    tubo([(-s * .0085, -.008, 0), (-s * .0125, -.024, 0), (-s * .0165, -.042, 0)], .0056, "metal", 9)
+    tubo([(-s * .0155, -.036, 0), (-s * .0195, -.056, 0), (-s * .0215, -.082, 0), (-s * .0195, -.112, 0), (-s * .0185, -.137, 0)], .0083, "rojo_v", 11, r2=.0072); torno([(.0104, -.0405), (.0112, -.0385), (.0104, -.0355)], "rojo_v", 12, (-s * .0157, 0, 0), "Y")
+@pieza
+def cortaalambres_a(): _cortaalambres(1); torno([(.0062, .0052), (.0068, .0066), (.0052, .0078), (.001, .008)], "metal", 14); torno([(.0062, -.0078), (.0066, -.0062), (.006, -.0052)], "metal", 14)
+@pieza
+def cortaalambres_b(): _cortaalambres(-1)
+@pieza
+def cortaalambres(): _cortaalambres(1); _cortaalambres(-1); torno([(.0062, .0052), (.0068, .0066), (.0052, .0078), (.001, .008)], "metal", 14)
+def _lata(h, r, abo, tapa):
+    """una lata vieja colgada boca abajo de un agujero del fondo: el origen, el nudo de arriba; dentro, una tuerca que la hace sonar"""
+    vs = []; fs = []; n = 26; per = [(.0015, -.0005), (r * .82, -.0005), (r * .86, -.003), (r, -.002), (r + .0012, -.0035), (r, -.006)] + [(r + (.0011 if i % 2 else -.0002), -.006 - (h - .012) * i / 13) for i in range(1, 13)] + [(r, -h + .004), (r + .0013, -h + .002), (r + .0004, -h), (r - .0012, -h + .001), (r - .0012, -.008), (.0015, -.004)]
+    for i, (a, b) in enumerate(per):
+        for k in range(n):
+            t = TAU * k / n; d = -abo * max(0, math.cos(t - 1.9)) ** 5 * math.exp(-((b + h * .55) / (h * .24)) ** 2); q = a + (d if a > r * .5 else 0); vs.append((q * math.cos(t), q * math.sin(t), b))
+        if i: fs += [((i - 1) * n + k, (i - 1) * n + (k + 1) % n, i * n + (k + 1) % n, i * n + k) for k in range(n)]
+    alta(vs, fs, "oxido", True)
+    if tapa: o = torno([(r * .9, 0), (r * .92, .0008), (r * .9, .0016)], "oxido", 22, (r * 1.02, 0, -h - r * .78), "X"); tubo([(r * .98, 0, -h + .002), (r * 1.03, 0, -h - .008)], .004, "oxido", 6)
+    tubo([(0, 0, .002), (0, 0, -h * .74)], .0011, "cuerda", 6); torno([(.004, -.004), (.0095, -.0035), (.0095, .0035), (.004, .004)], "metal", 6, (0, 0, -h * .8)); torno([(.0012, -.004), (.0036, -.002), (.0036, .002), (.0012, .004)], "cuerda", 8, (0, 0, .001))
+@pieza
+def lata_alarma_1(): _lata(.108, .037, .009, True)
+@pieza
+def lata_alarma_2(): _lata(.082, .043, .006, False)
+@pieza
+def lata_alarma_3(): _lata(.125, .033, .012, True)
+@pieza
+def clavo_pared(): torno([(.0022, -.03), (.0022, .03)], "oxido", 8, (0, 0, 0), "Y"); torno([(.0062, -.0325), (.0062, -.03)], "oxido", 10, (0, 0, 0), "Y"); [aro(.0052, .0014, "cuerda", (0, -.012 + i * .0026, 0), "Y", 14) for i in range(4)]
 @pieza
 def cinta_aislante(): torno([(.02, 0), (.033, 0), (.033, .018), (.02, .018)], "negro_h", 26)
 @pieza

@@ -21,6 +21,8 @@ func _parte1() -> void:
 		pa._inv = 1.0
 		dice(await usa("cortar", Vector3(-0.5, 0.85, 7.6)), "%s: se pone a cortar" % caso[0])
 		await espera(func(): return false, 0.7)
+		if caso[0].begins_with("moviéndolo"):
+			await foto("empieza")
 		_toca(caso[1], true)
 		var t := 0.0
 		while re.corte.abierto and t < 25.0:
@@ -31,8 +33,11 @@ func _parte1() -> void:
 				Input.parse_input_event(e)
 			await get_tree().process_frame
 			t += 1.0 / 60.0
-			if absf(t - 2.0) < 0.01:
+			if caso[2] and (absf(t - 0.5) < 0.01 or absf(t - 2.0) < 0.01):
 				await foto("corta")
+			if caso[2] and re.corte._clac > 0.02 and not has_meta("clac"):
+				set_meta("clac", true)
+				await foto("clac")
 		_toca(caso[1], false)
 		dice(re.corte.i == 1 and not re.corte.abierto, "%s: el eslabón cede en %.1f s" % [caso[0], t])
 		dice(gw.touch == null or gw.touch.visible, "vuelven los botones")

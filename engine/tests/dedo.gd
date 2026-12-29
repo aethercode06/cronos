@@ -197,6 +197,21 @@ func _uno(d: float) -> void:
 				_mueve(_p.move_toward(m, h * d * 0.8))
 		"tablero":
 			_tabl(d, h, te)
+		"corta":
+			var i := g._co_sig()
+			if i < 0:
+				_suelta()
+				return
+			var a := g._cam.unproject_position(q["cortes"][i])
+			if te:
+				if _lleva(a):
+					_tecla(KEY_E, true)
+				else:
+					_tecla(KEY_E, false)
+				return
+			if not _ab:
+				_pulsa(true, _p if modo == "raton" else c)
+			_mueve(_p.move_toward(a, h * d * 0.9))
 		"equilibrio":
 			var u := clampf(-(g.th * 2.4 + g._vth * 1.5), -1.0, 1.0)
 			if te:

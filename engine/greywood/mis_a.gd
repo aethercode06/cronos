@@ -445,15 +445,13 @@ func _alarmas() -> void:
 		var c: Vector3 = juego.puertas.centro(d)
 		c.y = -2.6
 		c += n * (0.62 if dentro else -0.62)
-		var ca := mu.pieza("campanas", c, atan2(n.x, n.z), ms)
-		if ca == null:
-			continue
-		ca.scale = Vector3((float(d["w"]) + 0.5) / 2.2, 0.82, 1.0)
-		_al.append({"id": id, "p": c, "n": n, "nodo": ca, "u": n.cross(Vector3.UP).normalized(), "w": float(d["w"]) + 0.3, "antes": 0.0})
+		var q := {"id": id, "p": c, "n": n, "u": n.cross(Vector3.UP).normalized(), "w": float(d["w"]) + 0.3, "antes": 0.0}
+		q["nodo"] = _ristra(q)
+		_al.append(q)
 	var p0: Vector3 = (_al[0]["p"] as Vector3) + Vector3(0, 0.75, 0) if not _al.is_empty() else Vector3.INF
 	var pasos := [{"g": 0, "k": "mira", "txt": "MIRAR LAS LATAS", "t": "Mira la cuerda con latas", "d": "Puerta del taller", "p": p0, "sin_mano": true,
-			"dice": ["Latas en una cuerda, a la altura del pecho. Su timbre. Agachado se pasa por debajo.", "Con unos alicates las quitaba. Pero hay que ir hilo a hilo: si se cae una, suenan todas."]},
-		{"g": 1, "k": "coge", "txt": "COGER LOS CORTAALAMBRES", "t": "Busca unos cortaalambres", "d": "Zona de contención no: antes, en el Almacén", "sala": "Almacén", "m": "alicates", "snd": "impacto_metal"}]
+			"dice": ["Latas en una cuerda, a la altura del pecho. Su timbre. Agachado se pasa por debajo.", "Con algo que corte alambre las quitaba. Una a una, y sujetándolas: si se cae una, suenan todas."]},
+		{"g": 1, "k": "coge", "txt": "COGER LOS CORTAALAMBRES", "t": "Busca unos cortaalambres", "d": "Zona de contención no: antes, en el Almacén", "sala": "Almacén", "m": "cortaalambres", "snd": "impacto_metal"}]
 	for i in _al.size():
 		pasos.append({"g": 2, "k": "hace", "txt": "DESMONTAR LA ALARMA", "t": "Desmonta las alarmas del sótano", "d": "Una en cada puerta", "p": (_al[i]["p"] as Vector3) + Vector3(0, 0.75, 0), "abre": _desmonta.bind(i)})
 	pasos[1]["d"] = "Almacén del sótano"
@@ -464,42 +462,116 @@ func _alarmas() -> void:
 					(q["nodo"] as Node3D).queue_free()
 			_al.clear()}
 
+## La cuerda de lado a lado de la puerta y cinco latas, cada una de su cordel. Todo cuelga de un nodo que se balancea.
+const ALTO_C := 0.93
+func _ristra(q: Dictionary) -> Node3D:
+	var r := Node3D.new()
+	ms.add_child(r)
+	var n: Vector3 = q["n"]
+	var u: Vector3 = q["u"]
+	r.global_position = (q["p"] as Vector3) + Vector3(0, ALTO_C, 0)
+	r.rotation.y = atan2(n.x, n.z)
+	var w := float(q["w"]) * 0.5 + 0.06
+	var pts := ms.comba(r.global_position - u * w, r.global_position + u * w, 0.075, 18)
+	var so := MeshInstance3D.new()
+	r.add_child(so)
+	so.material_override = ms.mat("cuerda")
+	ms.cable(pts, 0.0042, "cuerda", so)
+	for s in [-1.0, 1.0]:
+		ms.pon("clavo_pared", r.global_position + u * w * s, r.rotation.y, r)
+	var la := []
+	var nu := []
+	for i in 5:
+		var x := (i - 2) * 0.165 * float(q["w"]) / 1.1
+		var t := x / (2.0 * w) + 0.5
+		var arr: Vector3 = r.global_position + u * x - Vector3(0, sin(t * PI) * 0.075, 0)
+		var cae: float = [0.105, 0.085, 0.115, 0.09, 0.1][i]
+		var l: Node3D = ms.pon("lata_alarma_%d" % [1, 2, 3, 2, 1][i], arr - Vector3(0, cae, 0), r.rotation.y + i * 1.9, r)
+		var h := MeshInstance3D.new()
+		r.add_child(h)
+		h.material_override = ms.mat("cuerda")
+		ms.cable([arr, arr - Vector3(0, cae * 0.5, 0), arr - Vector3(0, cae, 0)], 0.0019, "cuerda", h)
+		ms.cable([arr + Vector3(0, 0.0045, 0), arr - Vector3(0, 0.006, 0)], 0.0062, "cuerda", _hijo_malla(r))
+		la.append({"n": l, "h": h, "a": arr, "c": cae})
+		nu.append(arr - Vector3(0, cae * 0.45, 0))
+	q["latas"] = la
+	q["cordeles"] = nu
+	return r
+
+func _hijo_malla(r: Node3D) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	r.add_child(m)
+	m.material_override = ms.mat("cuerda")
+	return m
+
+## Se cortan una a una, con los cortaalambres en la derecha y la lata sujeta con la izquierda para que no suene. Lo que se corta baja con la mano y
+## se queda en el suelo, sin ruido.
 func _desmonta(fin: Callable, i: int) -> void:
 	var q: Dictionary = _al[i]
-	var c: Vector3 = (q["p"] as Vector3) + Vector3(0, 0.72, 0)
-	var lado := 1.0 if (juego.player.global_position - c).dot(q["n"]) >= 0.0 else -1.0
-	var o: Vector3 = c + (q["n"] as Vector3) * lado * maxf(0.85, float(q["w"]) * 0.56) + Vector3(0, 0.42, 0)
-	var u: Vector3 = q["u"]
-	var l := []
-	for k in 9:
-		var x := lerpf(-0.42, 0.42, k / 8.0)
-		var s := c + u * x * float(q["w"]) * 0.9 + Vector3(0, 0.07 - 0.09 * (1.0 - pow(x / 0.42, 2.0)), 0)
-		if q["nodo"]:
-			var alto := -9.0
-			for mi: MeshInstance3D in (q["nodo"] as Node3D).find_children("*", "MeshInstance3D", true, false):
-				var fs := mi.mesh.get_faces()          # dónde corta cada cara el plano de ese punto (los tramos de cuerda son largos: con sus puntas no basta)
-				for t in range(0, fs.size(), 3):
-					for e in 3:
-						var a: Vector3 = mi.global_transform * fs[t + e]
-						var b: Vector3 = mi.global_transform * fs[t + (e + 1) % 3]
-						var da := (a - s).dot(u)
-						var db := (b - s).dot(u)
-						if da * db > 0.0 or is_equal_approx(da, db):
-							continue
-						var p := a.lerp(b, da / (da - db))
-						if p.y > alto and absf((p - s).dot(q["n"])) < 0.4:
-							alto = p.y
-							s += (q["n"] as Vector3) * ((p - s).dot(q["n"]))
-			if alto > -9.0:
-				s.y = alto
-		l.append(s + Vector3(0, 0.012, 0))
-	re.gesto.abrir({"id": "hebra", "delante": true, "tipo": "traza", "meta": 9.0, "puntos": l, "tino": 0.05, "sale": 0.085, "ojo": o, "mira": c, "txt": "Sigue la cuerda, lata a lata, sin rozarlas", "mano_en": func() -> Vector3: return l[clampi(re.gesto._i, 0, l.size() - 1)], "sigue": func() -> Vector3: return l[clampi(re.gesto._i, 0, l.size() - 1)],
-		"punto": func(_k: int): ms.son("gw_clic", c, -14.0, 5.0, 1.6),
-		"duele": func():
+	var c: Vector3 = (q["p"] as Vector3) + Vector3(0, ALTO_C - 0.12, 0)
+	var n: Vector3 = q["n"]
+	var lado := 1.0 if (juego.player.global_position - c).dot(n) >= 0.0 else -1.0
+	var ha := n * lado                                    # hacia Evan
+	var der := Vector3.UP.cross(ha).normalized()          # su derecha
+	var la: Array = q["latas"]
+	var cor: Array = (q["cordeles"] as Array).duplicate()
+	var ta := ms.pon("cortaalambres_a", c, 0.0)
+	var tb := ms.pon("cortaalambres_b", c, 0.0)
+	var baja := {}                                        # lo que ya está bajando: índice → segundos
+	var est := {"i": 0, "iz": la[0]["n"].global_position, "ojo": cor[0]}
+	var quita := func():
+		for x in [ta, tb]:
+			if is_instance_valid(x):
+				(x as Node3D).queue_free()
+	var ojo := func(p: Vector3) -> Vector3: return p + ha * 0.5 + Vector3(0, 0.17, 0) + der * 0.02
+	var g := {"id": "corta", "delante": true, "modo": ["puno", "palma"], "tipo": "corta", "meta": 5.0, "cortes": cor, "desde_p": cor[0] + ha * 0.1 - Vector3(0, 0.1, 0) + der * 0.08, "ojo": ojo.call(cor[0]), "mira": cor[0], "alcance": 0.75,
+		"txt": "Lleva los cortaalambres al cordel marcado", "cuesta": 0.75,
+		"boca": func(p: Vector3, k: float, va: float):      # la boca en el cordel, los mangos hacia la mano derecha; al cortar, un golpe seco hacia atrás
+			var cej: Vector3 = re.gesto._g.get("cej", Vector3(0.35, 0.9, -0.05))
+			var ej := (ha * cej.x + der * cej.y + Vector3.UP * cej.z).normalized()       # +Z del modelo (los mangos)
+			var arr := (Vector3.UP * 0.8 + ha * 0.35).slide(ej).normalized()
+			var bas := Basis(arr.cross(ej), arr, ej)
+			var o := p + ej * (0.03 + 0.05 * sin(clampf(va, 0.0, 1.0) * PI))
+			var an := lerpf(0.2, 0.0, k) if va <= 0.0 else lerpf(0.0, 0.2, 1.0 - va)
+			ta.global_transform = Transform3D(bas * Basis(Vector3.UP, -an), o)
+			tb.global_transform = Transform3D(bas * Basis(Vector3.UP, an), o),
+		"al": func(_k: float):
+			var d := get_process_delta_time()
+			var s: int = re.gesto._co_sig()
+			if re.gesto._co_t > 0.0 and not re.gesto._co_ya.is_empty():
+				s = re.gesto._co_ya[-1]
+			if s < 0:
+				return
+			est["i"] = s
+			est["ojo"] = (est["ojo"] as Vector3).lerp(cor[s], 1.0 - exp(-d * 4.5))
+			re.gesto._g["ojo"] = ojo.call(est["ojo"])
+			re.gesto._g["mira"] = est["ojo"]
+			for x in baja:                                # con la mano hasta abajo de la vista, y de ahí al suelo
+				baja[x] = float(baja[x]) + d
+				var l: Node3D = la[x]["n"]
+				if is_instance_valid(l):
+					var t: float = baja[x]
+					var suelo: float = (q["p"] as Vector3).y + 0.13
+					l.global_position.y = maxf(suelo, lerpf(la[x]["y"], suelo, smoothstep(0.0, 1.0, t / 1.1))),
+		"asas": func() -> Array:
+			var x: int = est["i"]
+			var l: Node3D = la[x]["n"]
+			var eje := ta.global_basis.z
+			return [[ta.global_position + eje * 0.098, eje * float(re.gesto._g.get("sg", 1.0))], [l.global_position + Vector3(0, -0.06, 0) - der * 0.04 + ha * 0.012, (der * 0.9 - ha * 0.1).normalized()]],
+		"cortado": func(x: int):
+			ms.son("gw_clac", cor[x], -15.0, 5.0, 2.1)
+			(la[x]["h"] as MeshInstance3D).visible = false
+			var pu: Vector3 = la[x]["a"]
+			ms.cable([pu, pu - Vector3(0.002, 0.018, 0), pu - Vector3(-0.003, 0.034, 0.002)], 0.0019, "cuerda", _hijo_malla(q["nodo"]))      # el cabo que queda arriba
+			la[x]["y"] = (la[x]["n"] as Node3D).global_position.y
+			baja[x] = 0.0,
+		"roza": func():
 			ms.son("tintineo", c, 4.0, 30.0, 0.9)
 			juego.damian.oir(c, 15.0)
-			juego.aviso("Ha sonado. Quieto. Quieto…"),
+			juego.aviso("Ha sonado. Más despacio…"),
+		"deja": quita,
 		"fin": func():
+			quita.call()
 			if q["nodo"]:
 				(q["nodo"] as Node3D).queue_free()
 				q["nodo"] = null
@@ -509,7 +581,9 @@ func _desmonta(fin: Callable, i: int) -> void:
 				ms.dice(["La última. Ahora las latas son mías.", "Puedo ponerlas yo: así sabré cuándo viene él."])
 			else:
 				juego.aviso("Fuera. Queda otra igual en otra puerta.")
-			fin.call()})
+			fin.call()}
+	# lo que ya se cortó y se dejó a medias no vuelve a colgar
+	re.gesto.abrir(g)
 
 func _alarmas_tick(delta: float) -> void:
 	_t_suena -= delta

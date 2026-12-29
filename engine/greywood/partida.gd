@@ -1264,7 +1264,7 @@ func _agacha_tick(delta: float) -> void:
 	var pl: AetherPlayerFP = juego.player
 	var fuera: bool = juego.historia.escondido.is_empty()
 	var hueco: Dictionary = guaridas.a_mano() if fuera and not pl.crouching and not explorar else {}
-	juego.touch.set_visible_button("agachar", fuera and not preso)
+	juego.touch.set_visible_button("agachar", fuera and not preso and not relato.ocupado())
 	juego.touch.set_label("agachar", "LEVANTAR" if pl.crouching else ("METERSE DEBAJO" if not hueco.is_empty() else "AGACHAR"))
 	if not activa() or menu != null or preso or not fuera or pl.frozen or relato.ocupado() or acertijos.activo != "" or diario.abierto:
 		return
@@ -1567,7 +1567,7 @@ func _process(delta: float) -> void:
 		juego.flash.visible = false
 	var puede := vendas > 0 and (salud < 92.0 or sangrando) and _curando < 0.0 and not preso
 	juego.touch.set_visible_button("curar", puede)
-	juego.touch.set_visible_button("linterna", not sin_linterna)
+	juego.touch.set_visible_button("linterna", not sin_linterna and not relato.gesto.apoyada)
 	juego.touch.set_label("curar", "VENDAR %d" % vendas)
 	juego.touch.set_visible_button("flash", camara.tengo() and _t_flash <= 0.0 and not preso and bombillas > 0)
 	juego.touch.set_label("flash", "DISPARAR" if camara.abierta else "FLASH %d" % bombillas)

@@ -44,11 +44,16 @@ x = 836; cera(cir(x, 300, 34), (74, 74, 74)); cera([(x, 334), (x, 480)], (74, 74
 d.text((60, 70), "la cena de los primos", (110, 22, 16), font=mano(66), anchor="lm"); d.text((60, 120), "mamá dice que si se portan bien se quedan", (52, 42, 36), font=mano(36), anchor="lm")
 a = np.asarray(im, float) * (.66 + .42 * ruido(w, h, 60) + .1 * ruido(w, h, 3) - .05)[..., None]; Image.fromarray(np.clip(a, 0, 255).astype("uint8")).save(S + "dibujo_primos.jpg", quality=88)
 # lo escrito junto a los ganchos
-def pared(lin, sale, w=900, h=560, t=58, c=(28, 20, 17)):
+def pared(lin, sale, w=900, h=560, t=58, c=(28, 20, 17), papel=False):
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for i, l in enumerate(lin): d.text((20 + R.randint(0, 14), 36 + i * (h - 40) / len(lin)), l, c + (228,), font=mano(t), anchor="lm")
-    im = tuerce(im, 2.4, 22); a = np.asarray(im, float).copy(); a[..., 3] *= .6 + .6 * ruido(w, h, 6); a[..., 3] = np.clip(a[..., 3], 0, 255); Image.fromarray(a.astype("uint8")).save(S + sale)
-pared(["cómo se cuelgan:", "la de las visitas, la última", "la del bosque va antes que la de mamá", "papá nunca al lado del bosque", "papá no es el primero. ya no"], "nota_mascaras.png", w=1100, h=520, t=62)
+    for i, l in enumerate(lin): d.text(((64 if papel else 20) + R.randint(0, 14), (58 if papel else 36) + i * (h - (70 if papel else 40)) / len(lin)), l, c + (228,), font=mano(t), anchor="lm")
+    im = tuerce(im, 2.4, 22); a = np.asarray(im, float).copy(); a[..., 3] *= .6 + .6 * ruido(w, h, 6); a[..., 3] = np.clip(a[..., 3], 0, 255)
+    if papel:       # en una hoja clavada: escrito en el ladrillo, con la sangre que baja por encima, no se leía
+        y, x = np.mgrid[0:h, 0:w]; b = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) + (ruido(w, h, 34) - .5) * 26 + (ruido(w, h, 6) - .5) * 8
+        k = a[..., 3:] / 255; f = np.array([176, 160, 126.]) * (.62 + .4 * ruido(w, h, 90) + .1 * ruido(w, h, 4))[..., None] * np.clip(.55 + b / 60, 0, 1)[..., None]
+        a[..., :3] = f * (1 - k) + a[..., :3] * k; a[..., 3] = np.clip((b - 6) * 60, 0, 255)
+    Image.fromarray(a.astype("uint8")).save(S + sale)
+pared(["cómo se cuelgan:", "la de las visitas, la última", "la del bosque va antes que la de mamá", "papá nunca al lado del bosque", "papá no es el primero. ya no"], "nota_mascaras.png", w=1100, h=520, t=62, papel=True)
 
 # los rótulos del cuadro del sótano, esmaltados y descascarillados
 w, h = 2040, 102; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
