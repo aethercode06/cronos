@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        m: [macos-15, macos-26]
+        m: [macos-15]
     timeout-minutes: 90
     env:
       TOKEN: ${{ github.token }}
@@ -28,7 +28,12 @@ jobs:
           curl -sfL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip
           unzip -q godot.zip
           curl -sfL -o gw.apk https://github.com/aethercode06/cronos/releases/download/greywood/GREYWOOD.apk
-          mkdir juego && unzip -q gw.apk 'assets/*' -d juego && rm gw.apk
+          ls -la gw.apk; df -h . | tail -1
+          python3 -c "
+          import zipfile
+          z=zipfile.ZipFile('gw.apk'); n=[x for x in z.namelist() if x.startswith('assets/')]
+          z.extractall('juego',n); print(len(n),'archivos')"
+          rm gw.apk; du -sh juego; ls juego/assets | head -30
           curl -sfL -o c.gwz https://github.com/aethercode06/cronos/releases/download/greywood-parche/contenido_20.gwz
           pip3 install --break-system-packages -q zstandard || pip3 install -q zstandard
           python3 $GITHUB_WORKSPACE/abre.py c.gwz c.pck

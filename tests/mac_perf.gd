@@ -35,6 +35,11 @@ func _parte1() -> void:
 	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
+	if OS.get_environment("MAC_GRANDE") != "":      # los puntos de la pantalla del teléfono, aunque no quepan en la del Mac
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+		for i in 5: await get_tree().process_frame
+		get_window().size = Vector2i(3088, 1440)
+		for i in 20: await get_tree().process_frame
 	printerr("MAC ventana ", vp.size, " · ", RenderingServer.get_video_adapter_name(), " · móvil ", GwCalidad.movil())
 	var cuales := OS.get_environment("MAC_SITIOS").split(",", false) if OS.get_environment("MAC_SITIOS") != "" else PackedStringArray(SITIOS.keys())
 	for s in cuales:
