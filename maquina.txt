@@ -1,0 +1,23 @@
+Hardware:
+
+    Hardware Overview:
+
+      Model Name: Apple Virtual Machine 1
+      Model Identifier: VirtualMac2,1
+      Model Number: VM0001LL/A
+      Chip: Apple M1 (Virtual)
+      Total Number of Cores: 3
+      Memory: 7 GB
+      System Firmware Version: mBoot-20457.41.3
+      OS Loader Version: 11881.140.96.703.5
+      Serial Number (system): ZT6GQYMVNL
+      Hardware UUID: 6E3C84AB-C412-580A-8221-BB176348CD76
+      Provisioning UDID: 0706b14f763ad75ddde9d4063490609174f1ab9d
+      Activation Lock Status: Disabled
+
+hw.memsize: 7516192768
+hw.ncpu: 3
+machdep.cpu.brand_string: Apple M1 (Virtual)
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
