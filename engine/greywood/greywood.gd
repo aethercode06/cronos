@@ -371,12 +371,18 @@ func _ready() -> void:
 	cal.name = "Calidad"
 	add_child(cal)
 	cal.construir(self)
+	await GwLigero.haz(self, func(k: float): await _paso("Encendiendo la vela", 0.93 + 0.05 * k, 1), [bosque, player], [evan.mano.ev] if evan else [])
+	_t("ligero")
 	if OS.get_environment("GW_SIN_ALCANCE") != "1":
 		alcance = GwAlcance.new()
 		add_child(alcance)
 		alcance.construir(self)
 		cal.pon(cal.nivel)
 	GwGuardado.poner()
+	if GwCapas.activo():
+		capas = GwCapas.new()
+		add_child(capas)
+		capas.construir([_carga])
 	await GwCalienta.haz(self)
 	await _fin_carga()
 	_t("impostores")
@@ -1858,6 +1864,7 @@ var _t_mira := 0.0
 var _t_figura := 0.0
 var _dentro := false
 var alcance: GwAlcance
+var capas: GwCapas
 var _rayo_fijo := false
 
 func _snd(nombre: String, db: float, bucle := false) -> AudioStreamPlayer:

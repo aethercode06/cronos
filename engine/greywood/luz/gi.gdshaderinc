@@ -26,7 +26,7 @@ float gi_tapa(vec4 c, vec3 p, vec3 l) {      // la sombra blanda de un cuerpo de
 vec4 gi_luz(vec3 p, vec3 n, out vec3 hacia, out float fuerza) {
 	vec3 q = p + n * vec3(0.17, 0.2, 0.17);
 	int k = q.y < -3.6 ? 0 : (q.y < 0.7 ? 1 : (q.y < 4.38 ? 2 : (q.y < 7.88 ? 3 : 4)));
-	vec4 o = GI_O[k], m = GI_N[k];
+	vec4 o = gi_o(k), m = gi_n(k);
 	vec2 g = (q.xz - o.xz) / GI_PASO;
 	hacia = vec3(0.0, 1.0, 0.0);
 	fuerza = 0.0;

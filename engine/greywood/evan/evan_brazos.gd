@@ -292,11 +292,13 @@ func _ready() -> void:
 	esqueleto.add_child(_soga)
 	_soga.visible = false
 	esqueleto.skeleton_updated.connect(_dibuja_soga)
+	esqueleto.skeleton_updated.connect(_asoma_tick)
 	_capa(g)
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh == null or m.get_surface_override_material_count() == 0:
 			continue
 		var l := "Left" if m.name.contains("izq") else "Right"
+		(_piezas[l] as Array).append(m)
 		(_mats[l] as Array).append(m.get_surface_override_material(0))
 	# su luz: la que rebota de donde da la linterna (de delante y de arriba) y un resto frío del otro lado
 	for q in [[Vector3(-48, 28, 0), Color(1.0, 0.89, 0.76), 0.55], [Vector3(-20, -115, 0), Color(0.62, 0.72, 0.9), 0.2]]:
@@ -308,6 +310,35 @@ func _ready() -> void:
 		get_parent().add_child(l)
 		l.rotation_degrees = q[0]
 		luces.append(l)
+
+## El brazo que no asoma a la vista no se dibuja: son 22.000 triángulos cada uno, y con la linterna en la izquierda el derecho cuelga fuera.
+const GORDO := 0.14                     # metros alrededor del hueso
+var _piezas := {"Left": [], "Right": []}
+var asoma := {"Left": true, "Right": true}
+func _asoma_tick() -> void:
+	var cam := get_parent() as Camera3D
+	if cam == null or not is_visible_in_tree():
+		return
+	var pl := cam.get_frustum()
+	var a := esqueleto.global_transform
+	for l: String in _piezas:
+		var si := not cam.current
+		var h := []
+		for n in ["Arm", "ForeArm", "Hand", "HandMiddle3", "HandThumb3"]:
+			h.append(a * esqueleto.get_bone_global_pose(esqueleto.find_bone("mixamorig_%s%s" % [l, n])).origin)
+		for q in [[0, 1, 5], [1, 2, 5], [2, 3, 3], [2, 4, 2]]:
+			for i in int(q[2]) + 1:
+				if si:
+					break
+				var p: Vector3 = (h[q[0]] as Vector3).lerp(h[q[1]], float(i) / float(q[2]))
+				var fuera := false
+				for k in range(2, 6):
+					fuera = fuera or (pl[k] as Plane).distance_to(p) > GORDO
+				si = not fuera
+		if si != asoma[l]:
+			asoma[l] = si
+			for m: MeshInstance3D in _piezas[l]:
+				m.visible = si
 
 ## Los brazos y lo que llevan van en su capa: los alumbran sus propias luces (la linterna, a medio metro, los quemaría).
 func _capa(n: Node) -> void:

@@ -10,6 +10,10 @@ class_name GwBosque
 ## pocos nodos y la distancia exacta de cada planta.
 
 signal listo
+enum {ENTERO, MEDIO, FOTO}
+## Desde dentro de la casa, en el teléfono, de noche y por una ventana: el árbol aligerado hasta 12 m y su foto hasta 70 (enteros eran 300.000
+## triángulos para cuatro ramas que se adivinan).
+const DE_DENTRO := {ENTERO: [0.0, 0.0], MEDIO: [0.0, 12.0], FOTO: [12.0, 70.0]}
 const CELDA := 16.0
 var movil := false
 var _shader: Shader
@@ -50,8 +54,8 @@ func construir(datos_bosque: Dictionary, cuerpo_padre: Node3D) -> void:
 		var fx := 0.012 if muerto else (0.025 if String(esp).begins_with("pino") else 0.035)
 		var tb := 0.0 if muerto else 0.03
 		var g := _grupo(esp, arboles[esp], 1.0)
-		_capa(g, _con_viento(malla, fx, tb, esp), 0.0, cerca, true)
-		_capa(g, _con_viento(_arbol_medio(malla), fx, tb, esp), cerca, 70.0 if movil else 90.0, false)
+		_capa(g, _con_viento(malla, fx, tb, esp), 0.0, cerca, true)["clase"] = ENTERO
+		_capa(g, _con_viento(_arbol_medio(malla), fx, tb, esp), cerca, 70.0 if movil else 90.0, false)["clase"] = MEDIO
 		_imp_pend[esp] = malla
 		arboles_n += (arboles[esp] as Array).size()
 	var plantas: Dictionary = datos_bosque.get("plantas", {})
@@ -163,7 +167,7 @@ func pon_modo(m: int) -> void:
 	var antes := modo
 	modo = m
 	visible = m != ABAJO
-	if antes == DENTRO or antes == ABAJO:
+	if antes == DENTRO or antes == ABAJO or movil:
 		_ult = Vector3(INF, 0, INF)      # lo que no se rehacía, al sitio de ahora
 	for c in capas:
 		_ve(c)
@@ -237,6 +241,9 @@ func _rehacer(c: Dictionary, centro: Vector2) -> Array:
 	var g: Dictionary = c.g
 	var r0: float = c.desde
 	var r1: float = c.hasta
+	if movil and modo == DENTRO and c.has("clase") and not _imp_cache.is_empty():
+		r0 = DE_DENTRO[c["clase"]][0]
+		r1 = DE_DENTRO[c["clase"]][1]
 	var r0q := r0 * r0
 	var r1q := r1 * r1
 	# (los Packed*Array son valores: guardados en un Array, append_array cambiaría una copia)
@@ -570,7 +577,7 @@ func crear_impostores() -> void:
 		for c in capas:
 			if c.g.id == g.id and float(c.desde) > 0.0:
 				c.hasta = corte
-		_capa(g, imp, corte, fin, false)
+		_capa(g, imp, corte, fin, false)["clase"] = FOTO
 	print("GW impostores: %d especies en %d ms" % [_imp_cache.size(), Time.get_ticks_msec() - t0])
 	_espera_hilo()
 	_hecho = []

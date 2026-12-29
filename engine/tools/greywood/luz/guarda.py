@@ -83,11 +83,11 @@ print(len(rec), 'recortes ·', tot, 'celdas · atlas', ANCHO, 'x', H, '·', roun
 # ---- las medidas, para los sombreados
 j = json.load(open(E + '/greywood/luz/luz.json')); ps = j['plantas']; aw = max(p['nx'] * p['ny'] for p in ps); zs = []; z = 0
 for p in ps: zs.append(z); z += p['nz'] + 1
-v = lambda l: ', '.join(l)
+fun = lambda n, v, c: 'vec4 gi_%s(int k) { return k < 2 ? (k == 0 ? %s : %s) : (k == 2 ? %s : (k == 3 ? %s : %s)); }      // %s\n' % (n, *v, c)
 open(E + '/greywood/luz/gi_medidas.gdshaderinc', 'w').write('''// lo escribe tools/greywood/luz/guarda.py
-const vec4 GI_O[5] = vec4[5](%s);      // x, y, z del origen y alto de celda
-const vec4 GI_N[5] = vec4[5](%s);      // celdas en x, celdas en z, fila donde empieza, celdas de alto
-const float GI_PASO = %.4f;
-const vec2 GI_TAM = vec2(%.1f, %.1f);
-''' % (v(['vec4(%.3f, %.3f, %.3f, %.4f)' % (*p['o'], p['alto']) for p in ps]), v(['vec4(%.1f, %.1f, %.1f, %.1f)' % (p['nx'], p['nz'], q, p['ny']) for p, q in zip(ps, zs)]), ps[0]['paso'], aw, z * 2))
+// (Funciones y no tablas: una tabla constante que se mira con un índice que cambia en cada punto, las gráficas Adreno la copian entera a memoria
+// para cada punto de la pantalla.)
+''' + fun('o', ['vec4(%.3f, %.3f, %.3f, %.4f)' % (*p['o'], p['alto']) for p in ps], 'x, y, z del origen y alto de celda')
+  + fun('n', ['vec4(%.1f, %.1f, %.1f, %.1f)' % (p['nx'], p['nz'], q, p['ny']) for p, q in zip(ps, zs)], 'celdas en x, celdas en z, fila donde empieza, celdas de alto')
+  + 'const float GI_PASO = %.4f;\nconst vec2 GI_TAM = vec2(%.1f, %.1f);\n' % (ps[0]['paso'], aw, z * 2))
 j['tam'] = [aw, z * 2]; j['filas'] = zs; json.dump(j, open(E + '/greywood/luz/luz.json', 'w'), separators=(',', ':'))

@@ -1,0 +1,395 @@
+extends RefCounted
+class_name GwLigero
+## La geometría, a dieta (29 dic 2026). En el teléfono el vestíbulo pedía 1.150.000 triángulos para 576.000 puntos de imagen: dos por punto. Ahí la
+## gráfica se ahoga aunque se baje la resolución. La causa: todo lo que se junta por código (tarros, molduras, escaleras, la casa recortada) perdía las
+## versiones ligeras que hace el motor al importar, y las piezas que ocupan la casa entera se dibujan siempre enteras y con todo su detalle.
+## Aquí, al acabar de montar la casa:
+##  · lo muy grande se parte en trozos: cada uno se quita si no se ve y se aligera con la distancia;
+##  · a todo lo que no lleva versiones ligeras se le hacen (ImporterMesh, las mismas del importador), en varios hilos;
+##  · la de cerca también se afina: lo que se desvía menos de un milímetro y pico no se nota ni con la cara pegada;
+##  · los vértices, comprimidos: la mitad de memoria que leer.
+## Cada mando de aquí se puede quitar: GW_SIN=ligero. GW_VER_LIGERO=1 lista lo que cambia.
+const MINIMO := 260              # triángulos: por debajo no compensa
+const TOPE := 4500               # triángulos por trozo…
+const CORTO := 1.5               # …o hasta que mida esto (metros)
+const ERROR := 0.0013            # metros
+const ERROR_PIEL := 0.0004       # los brazos de Evan, a un palmo de los ojos
+const PALMO := 0.14
+const MIOS := (7 << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT) | Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+
+class Obra:
+	var arrs: Array = []         # una por superficie
+	var modos: Array = []
+	var mats: Array = []
+	var nombres: Array = []
+	var datos: Array = []        # los formatos de lo que lleve cada vértice aparte (ARRAY_CUSTOM)
+	var bases: PackedFloat32Array
+	var hechas: Array = []       # [arrays, lods] ya aligerados
+	var partir := false
+	var trozos: Array = []       # [[superficie, arrays, lods], …] si se parte
+
+static func activo() -> bool:
+	return not "ligero" in OS.get_environment("GW_SIN").split(",") and (ZarekJuego.movil() or OS.get_environment("GW_LIGERO") != "")
+
+static func tiene_ligeras(m: Mesh) -> bool:
+	for i in m.get_surface_count():
+		if not (RenderingServer.mesh_get_surface(m.get_rid(), i).get("lods", []) as Array).is_empty():
+			return true
+	return false
+
+static func triangulos(m: ArrayMesh) -> int:
+	var t := 0
+	for i in m.get_surface_count():
+		var n := m.surface_get_array_index_len(i)
+		t += (n if n > 0 else m.surface_get_array_len(i)) / 3
+	return t
+
+## Todo lo que cuelga de `raiz`. `paso` = lo que deja respirar a la pantalla de carga.
+static func haz(raiz: Node, paso: Callable, salta: Array = [], pieles: Array = []) -> void:
+	if not activo():
+		return
+	var t0 := Time.get_ticks_msec()
+	var vp := raiz.get_viewport()
+	vp.disable_3d = true         # detrás de la pantalla de carga no hace falta ir dibujando la casa
+	await _haz(raiz, paso, salta, pieles, t0)
+	if is_instance_valid(vp):
+		vp.disable_3d = false
+
+static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: int) -> void:
+	var usan := {}               # malla → [nodos]
+	for g: GeometryInstance3D in raiz.find_children("*", "GeometryInstance3D", true, false):
+		var m: Mesh = null
+		if pieles.any(func(q): return q != null and (q as Node).is_ancestor_of(g)) and g is MeshInstance3D and (g as MeshInstance3D).skin != null and (g as MeshInstance3D).mesh is ArrayMesh:
+			if (g as MeshInstance3D).mesh.get_blend_shape_count() == 0:
+				usan[(g as MeshInstance3D).mesh] = [g]
+			continue
+		if g is MeshInstance3D:
+			if (g as MeshInstance3D).skin != null or (g as MeshInstance3D).skeleton != NodePath("") and (g as MeshInstance3D).get_node_or_null((g as MeshInstance3D).skeleton) is Skeleton3D:
+				continue
+			m = (g as MeshInstance3D).mesh
+		elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh:
+			m = (g as MultiMeshInstance3D).multimesh.mesh
+		if not m is ArrayMesh or (m as ArrayMesh).get_blend_shape_count() > 0 or g.has_meta("sin_aligerar"):
+			continue
+		var fuera := false
+		for s in salta:
+			fuera = fuera or s != null and (s as Node).is_ancestor_of(g)
+		if fuera:
+			continue
+		if not usan.has(m):
+			usan[m] = []
+		usan[m].append(g)
+	var obras: Array = []        # [malla, Obra]
+	var antes := 0
+	var k := 0
+	for m: ArrayMesh in usan:
+		var t := triangulos(m)
+		if t < MINIMO:
+			continue
+		var nodos: Array = (usan[m] as Array).filter(func(n): return is_instance_valid(n) and n.is_inside_tree())      # (entre fotograma y fotograma alguno se va)
+		usan[m] = nodos
+		if nodos.is_empty():
+			continue
+		var g: Node3D = nodos[0]
+		var tam := (g.global_transform.basis.get_scale().abs() * m.get_aabb().size)
+		var largo := maxf(tam.x, tam.z)
+		var piel: bool = g is MeshInstance3D and (g as MeshInstance3D).skin != null
+		var partir: bool = not piel and nodos.size() == 1 and g is MeshInstance3D and largo > CORTO * 1.4 and largo < 90.0 and t > TOPE * 1.5
+		if not partir and not piel and tiene_ligeras(m):
+			continue
+		var o := Obra.new()
+		o.partir = partir
+		var esc := maxf(tam.x / maxf(1e-4, m.get_aabb().size.x), 1e-4) if m.get_aabb().size.x > 1e-4 else 1.0
+		for i in m.get_surface_count():
+			o.arrs.append(m.surface_get_arrays(i))
+			o.modos.append(m.surface_get_primitive_type(i))
+			o.mats.append(m.surface_get_material(i))
+			o.nombres.append(m.surface_get_name(i))
+			o.datos.append(int(m.surface_get_format(i)) & MIOS)
+			o.bases.append(ERROR_PIEL if piel else ERROR / esc)
+		obras.append([m, o])
+		antes += t
+		k += 1
+		if k % 12 == 0:
+			await paso.call(0.4 * k / maxf(1.0, usan.size()))
+	if obras.is_empty():
+		return
+	var t1 := Time.get_ticks_msec()
+	var grupo := WorkerThreadPool.add_group_task(func(i: int): _trabaja(obras[i][1]), obras.size(), -1, true)
+	while not WorkerThreadPool.is_group_task_completed(grupo):
+		await paso.call(0.4 + 0.5 * WorkerThreadPool.get_group_processed_element_count(grupo) / obras.size())
+	WorkerThreadPool.wait_for_group_task_completion(grupo)
+	var t2 := Time.get_ticks_msec()
+	var despues := 0
+	var n_trozos := 0
+	var ver := OS.get_environment("GW_VER_LIGERO") != ""
+	for x in obras:
+		var m: ArrayMesh = x[0]
+		var o: Obra = x[1]
+		var d := 0
+		usan[m] = (usan[m] as Array).filter(func(n): return is_instance_valid(n))
+		if (usan[m] as Array).is_empty():
+			continue
+		if o.partir:
+			n_trozos += o.trozos.size()
+			d = _pon_trozos(usan[m][0], o)
+		else:
+			var nueva := ArrayMesh.new()
+			nueva.resource_name = m.resource_name
+			for i in o.arrs.size():
+				_mete(nueva, o.modos[i], o.hechas[i], o.mats[i], o.nombres[i], o.datos[i])
+			d = triangulos(nueva)
+			for g in usan[m]:
+				if g is MeshInstance3D:
+					var ov := []
+					for i in (g as MeshInstance3D).get_surface_override_material_count():
+						ov.append((g as MeshInstance3D).get_surface_override_material(i))
+					(g as MeshInstance3D).mesh = nueva
+					for i in mini(ov.size(), nueva.get_surface_count()):
+						(g as MeshInstance3D).set_surface_override_material(i, ov[i])
+				else:
+					(g as MultiMeshInstance3D).multimesh.mesh = nueva
+		despues += d
+		if ver:
+			print("LIGERO %6d → %6d %s%s" % [triangulos(m), d, (usan[m][0] as Node).get_path().get_concatenated_names().right(70), "  en %d trozos" % o.trozos.size() if o.partir else ""])
+		if n_trozos % 8 == 0:
+			await paso.call(0.95)
+	print("GREYWOOD ligero: %d mallas sin versiones ligeras · de cerca %dk → %dk triángulos · %d trozos · leer %d ms, aligerar %d ms, poner %d ms" % [obras.size(), antes / 1000, despues / 1000, n_trozos, t1 - t0, t2 - t1, Time.get_ticks_msec() - t2])
+
+static func _mete(m: ArrayMesh, modo: int, h: Array, mat: Material, nombre: String, datos := 0) -> void:
+	var a: Array = h[0]
+	var fl := datos
+	if a[Mesh.ARRAY_NORMAL] != null and not (a[Mesh.ARRAY_NORMAL] as PackedVector3Array).is_empty():
+		fl |= Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
+	m.add_surface_from_arrays(modo, a, [], h[1], fl)
+	m.surface_set_material(m.get_surface_count() - 1, mat)
+	if nombre != "":
+		m.surface_set_name(m.get_surface_count() - 1, nombre)
+
+static func _pon_trozos(g: MeshInstance3D, o: Obra) -> int:
+	var t := 0
+	for x in o.trozos:
+		var n := MeshInstance3D.new()
+		n.name = "Trozo"
+		var am := ArrayMesh.new()
+		var i: int = x[0]
+		_mete(am, o.modos[i], [x[1], x[2]], o.mats[i], o.nombres[i], o.datos[i])
+		n.mesh = am
+		n.layers = g.layers
+		n.cast_shadow = g.cast_shadow
+		n.material_override = g.material_override
+		if i < g.get_surface_override_material_count() and g.get_surface_override_material(i):
+			n.set_surface_override_material(0, g.get_surface_override_material(i))
+		n.visibility_range_end = g.visibility_range_end
+		n.visibility_range_end_margin = g.visibility_range_end_margin
+		n.gi_mode = g.gi_mode
+		for me in g.get_meta_list():
+			n.set_meta(me, g.get_meta(me))
+		g.add_child(n)
+		t += triangulos(am)
+	g.set_meta("capas_enteras", g.layers)
+	g.layers = 0                 # la pieza entera se queda (hay código que mira su forma), pero no se dibuja
+	return t
+
+# ------------------------------------------------------------------ en los hilos
+static func _trabaja(o: Obra) -> void:
+	for i in o.arrs.size():
+		var a: Array = o.arrs[i]
+		if int(o.modos[i]) != Mesh.PRIMITIVE_TRIANGLES:
+			o.hechas.append([a, {}])
+			if o.partir:
+				o.trozos.append([i, a, {}])
+			continue
+		_con_indices(a)
+		if o.partir:
+			for b in _parte(a, ERROR / o.bases[i]):
+				var h := _aligera(b, o.bases[i])
+				o.trozos.append([i, h[0], h[1]])
+		else:
+			o.hechas.append(_aligera(a, o.bases[i]))
+
+static func _con_indices(a: Array) -> void:
+	if a[Mesh.ARRAY_INDEX] == null or (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+		var n := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var ix := PackedInt32Array()
+		ix.resize(n)
+		for k in n:
+			ix[k] = k
+		a[Mesh.ARRAY_INDEX] = ix
+
+## La superficie, partida por la mitad (en x o en z, por donde sea más larga) hasta que cada trozo tenga pocos triángulos o sea corto. `lado` = metros
+## del mundo por unidad de la malla.
+static func _parte(a: Array, lado: float) -> Array:
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var cx := PackedFloat32Array()
+	var cz := PackedFloat32Array()
+	var nt := ix.size() / 3
+	cx.resize(nt)
+	cz.resize(nt)
+	var todos := PackedInt32Array()
+	todos.resize(nt)
+	for t in nt:
+		var c := vs[ix[t * 3]] + vs[ix[t * 3 + 1]] + vs[ix[t * 3 + 2]]
+		cx[t] = c.x / 3.0
+		cz[t] = c.z / 3.0
+		todos[t] = t
+	var cola: Array = [todos]
+	var sale := []
+	while not cola.is_empty():
+		var l: PackedInt32Array = cola.pop_back()
+		var x0 := INF
+		var x1 := -INF
+		var z0 := INF
+		var z1 := -INF
+		for t in l:
+			x0 = minf(x0, cx[t])
+			x1 = maxf(x1, cx[t])
+			z0 = minf(z0, cz[t])
+			z1 = maxf(z1, cz[t])
+		if l.size() <= TOPE or maxf(x1 - x0, z1 - z0) * lado <= CORTO:
+			var nx := PackedInt32Array()
+			nx.resize(l.size() * 3)
+			for k in l.size():
+				nx[k * 3] = ix[l[k] * 3]
+				nx[k * 3 + 1] = ix[l[k] * 3 + 1]
+				nx[k * 3 + 2] = ix[l[k] * 3 + 2]
+			sale.append(_solo_usados(a, nx, {}, [])[0])
+			continue
+		var por_x := x1 - x0 >= z1 - z0
+		var va := cx if por_x else cz
+		var orden := PackedFloat32Array()
+		for t in l:
+			orden.append(va[t])
+		orden.sort()
+		var corte := orden[orden.size() / 2]
+		if corte <= orden[0] or corte >= orden[-1]:
+			corte = (x0 + x1) * 0.5 if por_x else (z0 + z1) * 0.5
+		var a1 := PackedInt32Array()
+		var a2 := PackedInt32Array()
+		for t in l:
+			if va[t] < corte:
+				a1.append(t)
+			else:
+				a2.append(t)
+		if a1.is_empty() or a2.is_empty():
+			a1 = l.slice(0, l.size() / 2)
+			a2 = l.slice(l.size() / 2)
+		cola.append(a1)
+		cola.append(a2)
+	return sale
+
+## [arrays con la versión de cerca (error < `base`), {error: índices}]
+static func _aligera(a: Array, base: float) -> Array:
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	if ix.size() / 3 < 40:
+		return [a, {}]
+	# el motor mide el error de las normales y del color como si la pieza midiera un metro: en un trozo de sala con cien tarros, cualquier cosa le
+	# parecía un error de medio metro y no aligeraba nada. Aquí pesan como si fueran cosas de un palmo; el de la forma va en metros de verdad.
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var caja := AABB(vs[ix[0]], Vector3.ZERO)
+	for k in range(0, ix.size(), 3):
+		caja = caja.expand(vs[ix[k]])
+	var peso := clampf(PALMO / maxf(0.01, caja.get_longest_axis_size()), 0.012, 1.0)
+	var c := a.duplicate()
+	if a[Mesh.ARRAY_NORMAL] != null:
+		c[Mesh.ARRAY_NORMAL] = Transform3D(Basis.from_scale(Vector3.ONE * peso), Vector3.ZERO) * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	if a[Mesh.ARRAY_COLOR] != null and not (a[Mesh.ARRAY_COLOR] as PackedColorArray).is_empty():
+		var co: PackedColorArray = (a[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
+		for k in co.size():
+			co[k] = co[k] * peso
+		c[Mesh.ARRAY_COLOR] = co
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, c)
+	im.generate_lods(rad_to_deg(acos(peso * peso * cos(deg_to_rad(25.0)))), 60.0, [])
+	var n := im.get_surface_lod_count(0)
+	var elegida := -1
+	for i in n:
+		if im.get_surface_lod_size(0, i) <= base:
+			elegida = i
+	var lods := {}
+	for i in range(elegida + 1, n):
+		lods[im.get_surface_lod_size(0, i)] = im.get_surface_lod_indices(0, i)
+	if elegida < 0:
+		return [a, lods]
+	var r := _solo_usados(a, im.get_surface_lod_indices(0, elegida), lods, lods.keys())
+	return r
+
+## Deja en la malla solo los vértices que usa `ix` (las versiones más ligeras usan un subconjunto de los mismos).
+static func _solo_usados(a: Array, ix: PackedInt32Array, lods: Dictionary, claves: Array) -> Array:
+	var nv := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var de := PackedInt32Array()
+	de.resize(nv)
+	de.fill(-1)
+	var orden := PackedInt32Array()
+	var nx := PackedInt32Array()
+	nx.resize(ix.size())
+	for k in ix.size():
+		var v := ix[k]
+		if de[v] < 0:
+			de[v] = orden.size()
+			orden.append(v)
+		nx[k] = de[v]
+	var l2 := {}
+	for c in claves:
+		var li: PackedInt32Array = lods[c]
+		var lo := PackedInt32Array()
+		lo.resize(li.size())
+		for k in li.size():
+			var v := li[k]
+			if de[v] < 0:
+				de[v] = orden.size()
+				orden.append(v)
+			lo[k] = de[v]
+		l2[c] = lo
+	var b := []
+	b.resize(Mesh.ARRAY_MAX)
+	var n := orden.size()
+	for i in Mesh.ARRAY_MAX:
+		var x: Variant = a[i]
+		if x == null or i == Mesh.ARRAY_INDEX:
+			continue
+		if x is PackedVector3Array and not (x as PackedVector3Array).is_empty():
+			var y := PackedVector3Array()
+			y.resize(n)
+			for k in n:
+				y[k] = x[orden[k]]
+			b[i] = y
+		elif x is PackedVector2Array and not (x as PackedVector2Array).is_empty():
+			var y := PackedVector2Array()
+			y.resize(n)
+			for k in n:
+				y[k] = x[orden[k]]
+			b[i] = y
+		elif x is PackedColorArray and not (x as PackedColorArray).is_empty():
+			var y := PackedColorArray()
+			y.resize(n)
+			for k in n:
+				y[k] = x[orden[k]]
+			b[i] = y
+		elif x is PackedFloat32Array and not (x as PackedFloat32Array).is_empty():
+			var w: int = (x as PackedFloat32Array).size() / nv
+			var y := PackedFloat32Array()
+			y.resize(n * w)
+			for k in n:
+				for q in w:
+					y[k * w + q] = x[orden[k] * w + q]
+			b[i] = y
+		elif x is PackedInt32Array and not (x as PackedInt32Array).is_empty():
+			var w: int = (x as PackedInt32Array).size() / nv
+			var y := PackedInt32Array()
+			y.resize(n * w)
+			for k in n:
+				for q in w:
+					y[k * w + q] = x[orden[k] * w + q]
+			b[i] = y
+		elif x is PackedByteArray and not (x as PackedByteArray).is_empty():
+			var w: int = (x as PackedByteArray).size() / nv
+			var y := PackedByteArray()
+			y.resize(n * w)
+			for k in n:
+				for q in w:
+					y[k * w + q] = x[orden[k] * w + q]
+			b[i] = y
+	b[Mesh.ARRAY_INDEX] = nx
+	return [b, l2]

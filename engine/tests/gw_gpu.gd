@@ -3,7 +3,7 @@ extends "res://tests/gw_relato.gd"
 ## teléfono; lo que vale es la proporción. GG_SITIOS=cocina,vestibulo,bosque… GG_N=fotogramas por medida
 const SITIOS := {"vestibulo": [2, Vector3(0.0, 0.85, 3.2), Vector3(0.0, 1.6, -4)], "cocina": [14, Vector3(8.0, 0.85, -7.0), Vector3(4.5, 1.6, -4.0)],
 	"salon": [14, Vector3(-6.5, 0.85, 5.5), Vector3(-9.5, 1.5, 1.0)], "segunda": [19, Vector3(0, 4.45, 2), Vector3(0, 5.8, -6)],
-	"sotano": [24, Vector3(1.0, -2.55, 2.0), Vector3(-6, -1.2, -2)], "bosque": [10, Vector3(24, 0.1, -30), Vector3(40, 1.6, -44)], "porche": [2, Vector3(0, 0.1, 22), Vector3(0, 4, 0)]}
+	"comedor": [2, Vector3(4.0, 0.85, 4.0), Vector3(9.0, 1.4, 2.0)], "pasillo": [2, Vector3(1.0, 0.85, -4.5), Vector3(-2.0, 1.6, 8)], "sotano": [24, Vector3(1.0, -2.55, 2.0), Vector3(-6, -1.2, -2)], "bosque": [10, Vector3(24, 0.1, -30), Vector3(40, 1.6, -44)], "porche": [2, Vector3(0, 0.1, 22), Vector3(0, 4, 0)]}
 func _m(n: String, base: Array = []) -> Array:
 	var vp := get_viewport().get_viewport_rid()
 	var k := int(OS.get_environment("GG_N")) if OS.get_environment("GG_N") != "" else 5
