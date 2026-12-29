@@ -1,0 +1,96 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1770 superficies pasadas · 568 materiales
+RE empieza
+RE bien   29.8 telefono     dedo    5 pasos, 9 s de manos · 0.5 min en total · salud 100
+RE bien   39.5 telefono: el acto acaba ()
+RE bien   47.1 mapa         dedo    5 pasos, 3 s de manos · 0.1 min en total · salud 100
+RE bien   60.7 mapa: el acto acaba ()
+RE bien   69.3 alarmas      dedo    5 pasos, 4 s de manos · 0.1 min en total · salud 100
+RE bien   83.1 alarmas: el acto acaba ()
+RE bien  104.2 bisagras     dedo    4 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  106.7 bisagras: el acto acaba ()
+RE bien  139.5 desague      dedo    4 pasos, 29 s de manos · 0.5 min en total · salud 100
+RE bien  141.5 desague: el acto acaba ()
+RE bien  185.2 afila        dedo    4 pasos, 40 s de manos · 0.7 min en total · salud 100
+RE bien  189.9 afila: el acto acaba ()
+RE bien  212.6 caja_nora    dedo    4 pasos, 19 s de manos · 0.4 min en total · salud 100
+RE bien  214.6 caja_nora: el acto acaba ()
+RE bien  242.0 tronco       dedo    6 pasos, 22 s de manos · 0.4 min en total · salud 100
+RE bien  245.9 tronco: el acto acaba ()
+RE bien  266.5 radio        dedo    4 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  289.1 radio: el acto acaba ()
+RE bien  317.0 emisora      dedo    5 pasos, 6 s de manos · 0.5 min en total · salud 100
+RE bien  319.0 emisora: el acto acaba ()
+RE bien  335.4 nora         dedo    4 pasos, 13 s de manos · 0.3 min en total · salud 100
+RE bien  345.7 nora: el acto acaba ()
+RE bien  392.7 compuerta    dedo    5 pasos, 42 s de manos · 0.8 min en total · salud 100
+RE bien  394.7 compuerta: el acto acaba ()
+RE bien  425.2 reja         dedo    5 pasos, 26 s de manos · 0.5 min en total · salud 100
+RE bien  428.4 reja: el acto acaba ()
+RE bien  455.5 campanilla   dedo    4 pasos, 23 s de manos · 0.4 min en total · salud 100
+RE bien  465.4 campanilla: el acto acaba ()
+RE bien  480.8 cofre        dedo    5 pasos, 11 s de manos · 0.2 min en total · salud 100
+RE bien  482.8 cofre: el acto acaba ()
+RE bien  508.0 ventana      dedo    3 pasos, 22 s de manos · 0.4 min en total · salud 100
+RE bien  510.0 ventana: el acto acaba ()
+RE bien  541.5 camara       dedo    4 pasos, 14 s de manos · 0.5 min en total · salud 100
+RE bien  543.5 camara: el acto acaba ()
+RE bien  565.1 montaplatos  dedo    5 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  575.9 montaplatos: el acto acaba ()
+RE bien  599.2 chimenea     dedo    5 pasos, 19 s de manos · 0.4 min en total · salud 100
+RE bien  601.2 chimenea: el acto acaba ()
+RE bien  627.7 bomba        dedo    6 pasos, 21 s de manos · 0.4 min en total · salud 100
+RE bien  634.2 bomba: el acto acaba ()
+RE bien  649.8 capo         dedo    4 pasos, 12 s de manos · 0.2 min en total · salud 100
+RE bien  652.7 capo: el acto acaba ()
+RE bien  680.8 bujia        dedo    4 pasos, 24 s de manos · 0.5 min en total · salud 100
+RE bien  682.8 bujia: el acto acaba ()
+RE bien  713.0 vapor        dedo    5 pasos, 26 s de manos · 0.5 min en total · salud 100
+RE bien  723.5 vapor: el acto acaba ()
+RE FALLO 756.4 cables · 3: «CONECTAR LOS CABLES» no llega al final
+RE bien  759.3 cables       dedo    5 pasos, 9 s de manos · 0.6 min en total · salud 100
+RE bien  761.3 cables: el acto acaba ()
+RE bien  775.9 lampara      dedo    5 pasos, 10 s de manos · 0.2 min en total · salud 72
+RE bien  777.9 lampara: el acto acaba ()
+RE bien  794.4 cose         dedo    4 pasos, 14 s de manos · 0.3 min en total · salud 85
+RE bien  796.4 cose: el acto acaba ()
+RE bien  817.7 antorcha     dedo    4 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  822.5 antorcha: el acto acaba ()
+RE bien  877.2 estelas      dedo    5 pasos, 50 s de manos · 0.9 min en total · salud 100
+RE bien  887.8 estelas: el acto acaba ()
+RE bien  919.3 cuerdas      dedo    5 pasos, 27 s de manos · 0.5 min en total · salud 100
+RE bien  921.3 cuerdas: el acto acaba ()
+RE bien  941.5 derrumbe     dedo    4 pasos, 16 s de manos · 0.3 min en total · salud 100
+RE bien  943.5 derrumbe: el acto acaba ()
+RELATO MAL 1
+ATR muestras { "Damian": 56613, "Madre": 56613 }
+ATR 1310 veces · 52 cm · Damian|arma|Choques < Greywood < QueHay · (3.02, 5.03, 1.96) · anda_lleva · e1
+ATR  115 veces · 44 cm · Damian|pie|Choques < Greywood < QueHay · (1.94, 3.96, -3.95) · baja · e11
+ATR   57 veces · 28 cm · Damian|mano|Choques < Greywood < QueHay · (2.65, 5.27, 1.92) · anda_lleva · e1
+ATR   54 veces · 20 cm · Damian|arma|ChoquesInterior < Interior < Greywood · (10.39, 1.44, -0.80) · anda · e1
+ATR   17 veces · 54 cm · Damian|rodilla|Choques < Greywood < QueHay · (1.66, 3.95, -3.77) · baja · e11
+ATR   11 veces · 26 cm · Damian|codo|Choques < Greywood < QueHay · (1.67, 4.26, -3.95) · baja · e11
+ATR    6 veces · 30 cm · Damian|torso|Choques < Greywood < QueHay · (1.86, 4.52, -3.74) · baja · e11
+ATR    7 veces · 24 cm · Damian|cabeza|Choques < Greywood < QueHay · (1.68, 4.43, -3.47) · baja · e11
+ATR    8 veces · 19 cm · Madre|mano|Choques < Greywood < QueHay · (2.98, 4.57, -7.62) · techo · ESCALERA
+ATR    6 veces · 17 cm · Damian|codo|Puertas < Greywood < QueHay · (2.60, 5.57, 0.96) · abre · e1
+ATR    3 veces · 27 cm · Damian|mano|Puertas < Greywood < QueHay · (2.72, 5.46, 0.89) · abre · e1
+ATR    9 veces ·  6 cm · Damian|arma|Puertas < Greywood < QueHay · (3.05, 5.13, -0.14) · anda_lleva · e1
+ATR    5 veces ·  6 cm · Madre|pie|Choques < Greywood < QueHay · (-2.66, 7.85, -8.38) · baja · ESCALERA
+ATR    2 veces · 14 cm · Damian|hombro|Choques < Greywood < QueHay · (1.85, 4.25, -3.37) · baja · e11
+ATR    2 veces · 13 cm · Damian|arma|ChoquesEscaleras < Escaleras < Greywood · (1.19, 4.08, -3.34) · baja · e11
+ATR    3 veces · 27 cm · Damian|mano|Puertas < Greywood < QueHay · (2.72, 5.46, 0.89) · abre · e1
+ATR    9 veces ·  6 cm · Damian|arma|Puertas < Greywood < QueHay · (3.05, 5.13, -0.14) · anda_lleva · e1
+ATR    5 veces ·  6 cm · Madre|pie|Choques < Greywood < QueHay · (-2.66, 7.85, -8.38) · baja · ESCALERA
+ATR    2 veces · 14 cm · Damian|hombro|Choques < Greywood < QueHay · (1.85, 4.25, -3.37) · baja · e11
+ATR    2 veces · 13 cm · Damian|arma|ChoquesEscaleras < Escaleras < Greywood · (1.19, 4.08, -3.34) · baja · e11

@@ -1,0 +1,734 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GW bosque: 3545 árboles, 11367 plantas, 199 capas, 796 nodos en 249 ms
+GW física: 136 objetos con física (sin apoyo 3, metidos 80, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 129 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 8 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3850 cosas miradas · 9 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1770 superficies pasadas · 568 materiales
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+GW misiones: 30 · 137 pasos
+RE empieza
+MI 30 misiones
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: true 0
+GW acoso: timbrazo (telefono 3·3 k 0.25)
+GW acoso:    fin de timbrazo a los 6.2 s (gesto cerrado, k 1.00)
+GW acoso: cuelga ( 4·-1 k 1.00)
+RE bien   29.8 telefono     dedo    5 pasos, 9 s de manos · 0.5 min en total · salud 100
+GW acoso:    fin de cuelga a los 9.7 s (gesto cerrado, k 1.00)
+RE bien   39.5 telefono: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 1
+GW sitio: nada bueno en Pasillo trasero
+GW acoso: gotea (mapa 4·0 k 0.33)
+RE bien   47.1 mapa         dedo    5 pasos, 3 s de manos · 0.1 min en total · salud 100
+GW acoso:    fin de gotea a los 15.2 s (gesto cerrado, k 1.00)
+RE bien   60.7 mapa: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: false 1
+GW acoso: tiemblan (alarmas 3·0 k 0.33)
+RE bien   69.3 alarmas      dedo    5 pasos, 4 s de manos · 0.1 min en total · salud 100
+HUNDIDO Damian y 2.59 planta 1 en (1.4, 2.6, -3.2) anim baja estado 11
+HUNDIDO Damian y 2.05 planta 1 en (1.2, 2.1, -3.0) anim anda estado 11
+HUNDIDO Damian y 1.52 planta 1 en (1.0, 1.5, -2.7) anim anda estado 11
+HUNDIDO Damian y 0.99 planta 1 en (0.7, 1.0, -2.4) anim anda estado 11
+HUNDIDO Damian y 0.80 planta 1 en (0.5, 0.8, -2.1) anim anda estado 11
+GW acoso:    fin de tiemblan a los 16.4 s (gesto cerrado, k 1.00)
+RE bien   83.1 alarmas: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: true 0
+GW acoso: empujon (bisagras 3·3 k 0.22)
+RE bien  104.2 bisagras     dedo    4 pasos, 17 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de empujon a los 8.5 s (gesto cerrado, k 1.00)
+RE bien  106.7 bisagras: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: false -1
+GW acoso: dedos (desague 3·2 k 0.45)
+GW acoso:    fin de dedos a los 7.6 s (gesto abierto, k 0.52)
+RE bien  139.5 desague      dedo    4 pasos, 29 s de manos · 0.5 min en total · salud 100
+RE bien  141.5 desague: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: responde (afila 3·1 k 0.15)
+GW acoso:    fin de responde a los 25.2 s (gesto cerrado, k 1.00)
+GW acoso: una_mas (afila 3·2 k 1.00)
+RE bien  185.2 afila        dedo    4 pasos, 40 s de manos · 0.7 min en total · salud 100
+GW acoso:    fin de una_mas a los 4.7 s (gesto cerrado, k 1.00)
+RE bien  189.9 afila: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.88347, 4.4, 8.360912) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: contigo (caja_nora 3·0 k 0.15)
+RE bien  212.6 caja_nora    dedo    4 pasos, 19 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de contigo a los 17.1 s (gesto cerrado, k 1.00)
+RE bien  214.6 caja_nora: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.145274, 4.4, 4.405633) · él: true 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: sube_alguien (tronco 5·0 k 0.36)
+GW acoso:    fin de sube_alguien a los 9.6 s (gesto cerrado, k 1.00)
+GW acoso: nadie (tronco 5·0 k 1.00)
+RE bien  242.0 tronco       dedo    6 pasos, 22 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de nadie a los 3.8 s (gesto cerrado, k 1.00)
+RE bien  245.9 tronco: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: debajo (radio 3·1 k 1.00)
+RE bien  266.5 radio        dedo    4 pasos, 17 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de debajo a los 22.5 s (gesto cerrado, k 1.00)
+RE bien  289.1 radio: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW madre: atascada 1 en (-11.32, 4.4, 4.0) hacia (-8.2, 4.4, 4.2) (VAGA, planta 1, camino 14)
+RE bien  317.0 emisora      dedo    5 pasos, 6 s de manos · 0.5 min en total · salud 100
+RE bien  319.0 emisora: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.505128, 4.4, 3.956769) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+RE bien  335.4 nora         dedo    4 pasos, 13 s de manos · 0.3 min en total · salud 100
+GW acoso: destapada ( 3·1 k 1.00)
+GW acoso:    fin de destapada a los 5.5 s (gesto cerrado, k 1.00)
+RE bien  345.7 nora: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.53504, 4.4, 5.936014) · él: false 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: flota (compuerta 4·3 k 0.22)
+RE bien  392.7 compuerta    dedo    5 pasos, 42 s de manos · 0.8 min en total · salud 100
+GW acoso:    fin de flota a los 7.6 s (gesto cerrado, k 1.00)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  394.7 compuerta: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.783649, 4.4, 8.304925) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: ratas (reja 4·1 k 0.40)
+RE bien  425.2 reja         dedo    5 pasos, 26 s de manos · 0.5 min en total · salud 100
+GW acoso:    fin de ratas a los 9.2 s (gesto cerrado, k 1.00)
+RE bien  428.4 reja: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: alli (campanilla 3·0 k 0.35)
+GW acoso:    fin de alli a los 6.4 s (gesto abierto, k 0.34)
+GW acoso: tira (campanilla 3·1 k 0.34)
+GW acoso:    fin de tira a los 4.5 s (gesto abierto, k 0.41)
+GW acoso: tira_otra (campanilla 3·1 k 0.66)
+GW acoso:    fin de tira_otra a los 4.5 s (gesto abierto, k 0.73)
+RE bien  455.5 campanilla   dedo    4 pasos, 23 s de manos · 0.4 min en total · salud 100
+GW acoso: bajo_la_puerta ( 3·1 k 1.00)
+GW acoso:    fin de bajo_la_puerta a los 5.1 s (gesto cerrado, k 1.00)
+RE bien  465.4 campanilla: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-7.282367, 4.4, 4.134401) · él: false 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: llaman (cofre 4·2 k 0.00)
+RE bien  480.8 cofre        dedo    5 pasos, 11 s de manos · 0.2 min en total · salud 100
+GW acoso:    fin de llaman a los 4.9 s (gesto cerrado, k 1.00)
+RE bien  482.8 cofre: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: abajo (ventana 2·0 k 0.30)
+GW acoso:    él en (-14.3, 0.0, 28.1), a 19.7 m
+GW acoso:    fin de abajo a los 5.5 s (gesto abierto, k 0.41)
+RE bien  508.0 ventana      dedo    3 pasos, 22 s de manos · 0.4 min en total · salud 100
+RE bien  510.0 ventana: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.639193, 4.4, 6.30767) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso:    foto en (-9.723695, 7.9, 8.285544)
+GW acoso:    él en (-9.7, 7.9, 8.3), a 3.2 m
+GW acoso:    fin de foto_prueba a los 12.3 s (gesto cerrado, k 1.00)
+RE bien  541.5 camara       dedo    4 pasos, 14 s de manos · 0.5 min en total · salud 100
+RE bien  543.5 camara: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: rie_abajo (montaplatos 3·1 k 1.00)
+RE bien  565.1 montaplatos  dedo    5 pasos, 17 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de rie_abajo a los 11.7 s (gesto cerrado, k 1.00)
+RE bien  575.9 montaplatos: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: sopla_ella (chimenea 4·3 k 0.42)
+RE bien  599.2 chimenea     dedo    5 pasos, 19 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de sopla_ella a los 8.9 s (gesto cerrado, k 1.00)
+RE bien  601.2 chimenea: el acto acaba ()
+AC libre ella: false caza 9 vive true mansa false en (2.134833, 4.431616, -8.15) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: burbujas (bomba 4·0 k 0.12)
+GW acoso:    fin de burbujas a los 13.8 s (gesto cerrado, k 1.00)
+GW acoso: costillas (bomba 5·-1 k 1.00)
+RE bien  627.7 bomba        dedo    6 pasos, 21 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de costillas a los 6.5 s (gesto cerrado, k 1.00)
+RE bien  634.2 bomba: el acto acaba ()
+AC libre ella: false caza 9 vive true mansa false en (-1.400001, 6.906, -8.15) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: claxon (capo 3·3 k 0.81)
+GW acoso:    ella en (36.7, 0.1, 17.5), a 9.1 m
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+RE bien  649.8 capo         dedo    4 pasos, 12 s de manos · 0.2 min en total · salud 100
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+HUNDIDO Madre y 0.05 planta 1 en (36.7, 0.1, 17.5) anim quieta estado 12
+GW acoso:    fin de claxon a los 4.5 s (gesto cerrado, k 1.00)
+RE bien  652.7 capo: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: false -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: se_acerca (bujia 3·1 k 0.06)
+GW acoso:    ella en (-4.5, -2.6, 7.2), a 7.6 m
+HUNDIDO Madre y -2.60 planta 2 en (-4.5, -2.6, 7.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.5, -2.6, 7.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.6, -2.6, 7.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.6, -2.6, 7.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.6, -2.6, 7.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.7, -2.6, 7.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.7, -2.6, 7.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.7, -2.6, 7.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.8, -2.6, 7.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.8, -2.6, 6.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.8, -2.6, 6.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.9, -2.6, 6.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-4.9, -2.6, 6.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.0, -2.6, 6.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.0, -2.6, 6.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.0, -2.6, 6.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.1, -2.6, 6.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.1, -2.6, 6.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.1, -2.6, 6.7) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.2, -2.6, 6.7) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.2, -2.6, 6.7) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.2, -2.6, 6.7) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.3, -2.6, 6.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.3, -2.6, 6.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.3, -2.6, 6.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.4, -2.6, 6.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.4, -2.6, 6.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.4, -2.6, 6.5) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.5, -2.6, 6.5) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.5, -2.6, 6.5) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.5, -2.6, 6.5) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.6, -2.6, 6.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.6, -2.6, 6.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.7, -2.6, 6.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.7, -2.6, 6.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.7, -2.6, 6.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.8, -2.6, 6.3) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.8, -2.6, 6.3) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.8, -2.6, 6.3) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.9, -2.6, 6.3) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.9, -2.6, 6.2) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-5.9, -2.6, 6.2) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.0, -2.6, 6.2) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.0, -2.6, 6.2) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.0, -2.6, 6.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.1, -2.6, 6.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.1, -2.6, 6.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.1, -2.6, 6.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.2, -2.6, 6.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.2, -2.6, 6.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.2, -2.6, 6.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.3, -2.6, 6.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.3, -2.6, 6.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.4, -2.6, 5.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.4, -2.6, 5.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.4, -2.6, 5.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.5, -2.6, 5.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.5, -2.6, 5.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.5, -2.6, 5.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.6, -2.6, 5.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.6, -2.6, 5.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.6, -2.6, 5.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.7, -2.6, 5.7) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.7, -2.6, 5.7) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.7, -2.6, 5.7) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.8, -2.6, 5.7) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.8, -2.6, 5.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.8, -2.6, 5.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.9, -2.6, 5.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.9, -2.6, 5.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-6.9, -2.6, 5.6) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.0, -2.6, 5.5) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.0, -2.6, 5.5) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.0, -2.6, 5.5) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.1, -2.6, 5.5) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.1, -2.6, 5.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.2, -2.6, 5.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.2, -2.6, 5.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.2, -2.6, 5.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.3, -2.6, 5.4) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.3, -2.6, 5.3) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.3, -2.6, 5.3) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.4, -2.6, 5.3) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.4, -2.6, 5.3) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.4, -2.6, 5.2) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.5, -2.6, 5.2) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.5, -2.6, 5.2) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.5, -2.6, 5.2) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.6, -2.6, 5.2) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.6, -2.6, 5.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.6, -2.6, 5.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.7, -2.6, 5.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.7, -2.6, 5.1) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.7, -2.6, 5.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.8, -2.6, 5.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.8, -2.6, 5.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.9, -2.6, 5.0) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.9, -2.6, 4.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-7.9, -2.6, 4.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-8.0, -2.6, 4.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-8.0, -2.6, 4.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-8.0, -2.6, 4.9) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-8.1, -2.6, 4.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-8.1, -2.6, 4.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-8.1, -2.6, 4.8) anim quieta estado 12
+RE bien  680.8 bujia        dedo    4 pasos, 24 s de manos · 0.5 min en total · salud 100
+HUNDIDO Madre y -2.60 planta 2 en (-8.1, -2.6, 4.8) anim quieta estado 12
+HUNDIDO Madre y -2.60 planta 2 en (-8.1, -2.6, 4.8) anim quieta estado 12
+GW acoso:    fin de se_acerca a los 17.8 s (gesto cerrado, k 1.00)
+RE bien  682.8 bujia: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-5.875, 7.9, -2.625) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+RE bien  713.0 vapor        dedo    5 pasos, 26 s de manos · 0.5 min en total · salud 100
+GW acoso: en_la_nube ( 4·0 k 1.00)
+GW acoso:    ella en (4.4, -2.6, -0.2), a 4.2 m
+GW acoso:    fin de en_la_nube a los 5.7 s (gesto cerrado, k 1.00)
+RE bien  723.5 vapor: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (8.590599, -2.6, -4.949146) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: dos_sombras (cables 3·0 k 0.00)
+GW acoso:    fin de dos_sombras a los 6.7 s (gesto cerrado, k 0.75)
+RE FALLO 756.4 cables · 3: «CONECTAR LOS CABLES» no llega al final
+RE bien  759.3 cables       dedo    5 pasos, 9 s de manos · 0.6 min en total · salud 100
+RE bien  761.3 cables: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-1.638836, -2.6, 5.062303) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: respira_cerca (lampara 4·1 k 0.35)
+GW acoso:    fin de respira_cerca a los 2.4 s (gesto cerrado, k 1.00)
+GW acoso: en_la_luz (lampara 4·1 k 1.00)
+GW acoso:    ella en (3.1, 4.4, 0.6), a 2.6 m
+RE bien  775.9 lampara      dedo    5 pasos, 10 s de manos · 0.2 min en total · salud 72
+GW acoso:    fin de en_la_luz a los 1.1 s (gesto cerrado, k 1.00)
+RE bien  777.9 lampara: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-6.189715, -2.6, -2.020835) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: pomo (cose 3·1 k 0.20)
+RE bien  794.4 cose         dedo    4 pasos, 14 s de manos · 0.3 min en total · salud 85
+GW acoso:    fin de pomo a los 9.2 s (gesto cerrado, k 1.00)
+RE bien  796.4 cose: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-7.903625, -2.6, -0.057214) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: reflejo (antorcha 3·1 k 0.38)
+GW acoso:    fin de reflejo a los 6.2 s (gesto abierto, k 0.38)
+GW acoso: por_el_techo (antorcha 3·1 k 1.00)
+RE bien  817.7 antorcha     dedo    4 pasos, 17 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de por_el_techo a los 4.7 s (gesto cerrado, k 1.00)
+RE bien  822.5 antorcha: el acto acaba ()
+AC libre ella: false caza 9 vive true mansa false en (2.45, 4.4, -7.658) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: tu_nombre (estelas 4·0 k 0.35)
+GW acoso:    fin de tu_nombre a los 10.4 s (gesto cerrado, k 1.00)
+GW acoso: evan (estelas 4·0 k 1.00)
+RE bien  877.2 estelas      dedo    5 pasos, 50 s de manos · 0.9 min en total · salud 100
+GW acoso:    fin de evan a los 10.6 s (gesto cerrado, k 1.00)
+RE bien  887.8 estelas: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (2.194046, 4.4, -4.00661) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: no_te_gires (cuerdas 4·0 k 0.08)
+GW acoso:    ella en (2.0, -8.0, -36.3), a 1.3 m
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+HUNDIDO Madre y -8.00 planta 1 en (2.0, -8.0, -36.3) anim quieta estado 12
+GW acoso:    fin de no_te_gires a los 10.1 s (gesto abierto, k 0.90)
+RE bien  919.3 cuerdas      dedo    5 pasos, 27 s de manos · 0.5 min en total · salud 100
+RE bien  921.3 cuerdas: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-1.835728, 4.4, 4.989159) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: techo (derrumbe 3·0 k 0.14)
+RE bien  941.5 derrumbe     dedo    4 pasos, 16 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de techo a los 4.3 s (gesto cerrado, k 1.00)
+RE bien  943.5 derrumbe: el acto acaba ()
+MI en total, 578 s con las manos puestas
+RELATO MAL 1
+ATR muestras { "Damian": 56613, "Madre": 56613 }
+ATR 1310 veces · 52 cm · Damian|arma|Choques < Greywood < QueHay · (3.02, 5.03, 1.96) · anda_lleva · e1
+ATR  115 veces · 44 cm · Damian|pie|Choques < Greywood < QueHay · (1.94, 3.96, -3.95) · baja · e11
+ATR   57 veces · 28 cm · Damian|mano|Choques < Greywood < QueHay · (2.65, 5.27, 1.92) · anda_lleva · e1
+ATR   54 veces · 20 cm · Damian|arma|ChoquesInterior < Interior < Greywood · (10.39, 1.44, -0.80) · anda · e1
+ATR   17 veces · 54 cm · Damian|rodilla|Choques < Greywood < QueHay · (1.66, 3.95, -3.77) · baja · e11
+ATR   11 veces · 26 cm · Damian|codo|Choques < Greywood < QueHay · (1.67, 4.26, -3.95) · baja · e11
+ATR    6 veces · 30 cm · Damian|torso|Choques < Greywood < QueHay · (1.86, 4.52, -3.74) · baja · e11
+ATR    7 veces · 24 cm · Damian|cabeza|Choques < Greywood < QueHay · (1.68, 4.43, -3.47) · baja · e11
+ATR    8 veces · 19 cm · Madre|mano|Choques < Greywood < QueHay · (2.98, 4.57, -7.62) · techo · ESCALERA
+ATR    6 veces · 17 cm · Damian|codo|Puertas < Greywood < QueHay · (2.60, 5.57, 0.96) · abre · e1
+ATR    3 veces · 27 cm · Damian|mano|Puertas < Greywood < QueHay · (2.72, 5.46, 0.89) · abre · e1
+ATR    9 veces ·  6 cm · Damian|arma|Puertas < Greywood < QueHay · (3.05, 5.13, -0.14) · anda_lleva · e1
+ATR    5 veces ·  6 cm · Madre|pie|Choques < Greywood < QueHay · (-2.66, 7.85, -8.38) · baja · ESCALERA
+ATR    2 veces · 14 cm · Damian|hombro|Choques < Greywood < QueHay · (1.85, 4.25, -3.37) · baja · e11
+ATR    2 veces · 13 cm · Damian|arma|ChoquesEscaleras < Escaleras < Greywood · (1.19, 4.08, -3.34) · baja · e11
