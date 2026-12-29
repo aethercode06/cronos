@@ -53,6 +53,7 @@ func _process(delta: float) -> void:
 	var de := OS.get_environment("RE_ESTADOS")
 	if de == "" or re == null or not pa.jugando or not re.activa:
 		return
+	gw.damian.set_meta("no_ve", true)      # aquí se prueba lo que se guarda, no si le cogen
 	if int(re.fase) != _est_f:
 		_est_f = int(re.fase)
 		_est_t = 0.0
@@ -939,6 +940,7 @@ func mision(id: String, aparte := false) -> void:
 				continue
 			if not ms.paso_hecho(id, i):
 				dice(false, "%s · %d: «%s» no llega al final" % [id, i, q["txt"]])
+				print("RE   estado: menu ", pa.menu != null, " matando ", pa.matando, " fin «", pa.fin, "» preso ", pa.preso, " congelado ", pl.frozen, " gesto ", re.gesto.abierto, " ocupado ", re.ocupado(), " escondido ", gw.historia.escondido, " dm ", gw.damian.estado, " ma ", gw.madre.caza, " guion ", re.miedo.guion, " salud ", pa.salud, " en ", pl.global_position)
 				ms.cumple(id, i)
 			elif dir != "":
 				await espera(func(): return false, 0.8)

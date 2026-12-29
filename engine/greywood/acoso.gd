@@ -1160,11 +1160,21 @@ func _hace_foto(p: Vector3) -> void:
 		c.fov = 58.0
 		c.cull_mask = juego.player.camera.cull_mask & ~(1 << 19)
 		vp.add_child(c)
-		var o := ej - _atras() * -0.15 + Vector3(0, -0.12, 0)
+		var en := juego.env.duplicate() as Environment      # el fogonazo: sin niebla y con luz por igual
+		en.fog_enabled = false
+		en.volumetric_fog_enabled = false
+		en.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		en.ambient_light_color = Color(0.92, 0.96, 1.0)
+		en.ambient_light_energy = 0.7
+		en.tonemap_exposure = 1.0
+		en.adjustment_enabled = false
+		c.environment = en
+		c.near = 0.3                          # lo que tiene en las manos no sale
+		var o := ej + (p - ej).slide(Vector3.UP).normalized() * 0.45 + Vector3(0, -0.12, 0)
 		c.global_transform = Transform3D(Basis(), o).looking_at(p + Vector3(0, 1.35, 0) + _atras().cross(Vector3.UP) * 0.28, Vector3.UP)
 		c.rotate_object_local(Vector3.BACK, 0.07)
 		var l := _luz(o + Vector3(0.1, 0.12, 0), Color(0.95, 0.97, 1.0), 1.2, 8.0)
-		var l2 := _luz(p + (o - p).normalized() * 1.25 + Vector3(0, 0.5, 0), Color(0.95, 0.97, 1.0), 6.0, 5.0)
+		var l2 := _luz(p + (o - p).normalized() * 1.25 + Vector3(0, 0.5, 0), Color(0.95, 0.97, 1.0), 9.0, 7.0)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var img := vp.get_texture().get_image()
@@ -1287,7 +1297,7 @@ func _abajo() -> void:
 	ms.son("golpe_madera", c, 8.0, 40.0, 0.7)
 	_susto(1.2)
 	create_tween().tween_method(func(x: float): ge._hecho = x, ge._hecho, 0.0, 0.3)
-	var ov := c - n * 0.09 - (ms.b._ve["u"] as Vector3) * 0.17 + Vector3(0, 0.175, 0)
+	var ov := c - n * 0.15 - (ms.b._ve["u"] as Vector3) * 0.17 + Vector3(0, 0.2, 0)
 	var p := _hueco_tablas(ov, c, n)
 	var fa := _farol(p + Vector3(0.25, 1.1, 0) + n * 0.4, 2.0)
 	for l: OmniLight3D in fa.find_children("*", "OmniLight3D", true, false):
@@ -1300,7 +1310,8 @@ func _abajo() -> void:
 	var ojo: Vector3 = g0["ojo"]
 	var mira: Vector3 = g0["mira"]
 	var o1 := ov
-	var m1 := o1 + (p + Vector3(0, -1.2, 0) - o1).normalized() * 1.0
+	var alc0 := float(g0.get("alcance", 0.6))
+	var m1 := o1 + (p + Vector3(0, -0.2, 0) - o1).normalized() * 1.0
 	var st := {"u": 0.0, "va": 1.0}
 	_tic = func(delta: float):
 		if not ge.abierto:
@@ -1309,6 +1320,7 @@ func _abajo() -> void:
 		var e := smoothstep(0.0, 1.0, float(st["u"]))
 		g0["ojo"] = ojo.lerp(o1, e)
 		g0["mira"] = mira.lerp(m1, e)
+		g0["alcance"] = lerpf(alc0, 3.0, e)      # la vista está en el hueco, no va detrás de la mano
 	juego._t_rayo = 0.0
 	if not await _d(1.7):
 		return
