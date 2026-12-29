@@ -371,6 +371,10 @@ func _ready() -> void:
 	cal.name = "Calidad"
 	add_child(cal)
 	cal.construir(self)
+	if OS.get_environment("GW_SIN_ALCANCE") != "1":
+		alcance = GwAlcance.new()
+		add_child(alcance)
+		alcance.construir(self)
 	await _fin_carga()
 	_t("impostores")
 	if OS.get_environment("GW_FOTOS") != "":
@@ -1845,6 +1849,7 @@ var _luz_figura: OmniLight3D
 var _t_mira := 0.0
 var _t_figura := 0.0
 var _dentro := false
+var alcance: GwAlcance
 var _rayo_fijo := false
 
 func _snd(nombre: String, db: float, bucle := false) -> AudioStreamPlayer:
@@ -1930,6 +1935,32 @@ func _cielo(k: String, v: float) -> void:
 ## ¿Hay un papel o una foto a pantalla completa?
 func foto_o_nota() -> bool:
 	return historia != null and historia.panel.visible or partida != null and partida.foto.escena
+
+## El bosque entero solo fuera (o con una puerta a la calle a mano): ver GwBosque.pon_modo.
+func _modo_bosque() -> int:
+	var p := player.global_position
+	if p.y < -1.2:
+		return GwBosque.ABAJO
+	if not _dentro or _k_dentro < 0.6 or puertas == null:
+		return GwBosque.FUERA
+	for d in puertas.puertas:
+		if not d.get("exterior", false) or absf(float(d["y0"]) - p.y) > 2.5:
+			continue
+		for h in d["nodos"]:
+			var r: float = p.distance_to((h["piv"] as Node3D).global_position)
+			if r < 2.6:
+				return GwBosque.FUERA
+			if absf(float(h["ang"])) > 0.03 and r < 16.0:      # abierta: si se ve la calle por ella
+				if r < 4.5:
+					return GwBosque.FUERA
+				var c := (h["piv"] as Node3D).global_position + (h["base"] as Basis).x * float(h["ancho"]) * 0.5
+				c.y = p.y + 1.3
+				if player.camera.is_position_in_frustum(c):
+					var q := PhysicsRayQueryParameters3D.create(player.camera.global_position, c, GwOido.CAPA)
+					var hit := get_world_3d().direct_space_state.intersect_ray(q)
+					if hit.is_empty() or (hit["position"] as Vector3).distance_to(c) < 0.5:
+						return GwBosque.FUERA
+	return GwBosque.DENTRO
 
 func _miedo_tick(delta: float) -> void:
 	if amanece:
@@ -2266,11 +2297,14 @@ func _process(delta: float) -> void:
 	if _vela:
 		_miedo_tick(delta)
 	if bosque and player:
+		bosque.pon_modo(_modo_bosque())
 		bosque.actualizar(player.global_position, delta, OS.get_environment("GW_FOTOS") != "")
 	if interior and player:
 		interior.actualizar(player.global_position, _dentro, delta, OS.get_environment("GW_FOTOS") != "", lbl_sala.text.get_slice(" · ", 0))
 		if luz:
 			luz.tick()
+		if alcance:
+			alcance.tick()
 	if vida and player:
 		vida.tick(player.global_position, player.camera, _dentro, lbl_sala.text.get_slice(" · ", 0), delta)
 	var viva := partida == null or partida.activa()

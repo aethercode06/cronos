@@ -71,6 +71,7 @@ func construir(datos_bosque: Dictionary, cuerpo_padre: Node3D) -> void:
 		for pt in _partes(path, nombre):
 			var g := _grupo("%s_%d" % [nombre, int(pt[2])], plantas[nombre], dens, pt[1])
 			var lod: Mesh = pt[3]
+			g["planta"] = true
 			if lod != null and hasta > cerca_p + 2.0:
 				_capa(g, pt[0], 0.0, cerca_p, sombra)
 				_capa(g, lod, cerca_p, hasta, false)
@@ -154,20 +155,42 @@ func _capa(g: Dictionary, malla: Mesh, desde: float, hasta: float, sombra: bool)
 ## Rehace las capas alrededor de «p» si el jugador se ha movido 2,5 m (o si «forzar»). El trabajo se reparte entre
 ## fotogramas (un grupo entero cada vez, para que un árbol no salga a la vez entero y aligerado) con ~1,5 ms por
 ## fotograma; con «de_golpe» se hace todo en el mismo fotograma (fotos, pruebas).
+## Qué hace falta dibujar: FUERA todo; DENTRO (sin una puerta a la calle abierta cerca) solo los árboles que se ven por las ventanas; ABAJO nada.
+## Antes las 900 mallas del bosque se pedían también en la cocina y en el sótano.
+enum {FUERA, DENTRO, ABAJO}
+var modo := FUERA
+func pon_modo(m: int) -> void:
+	if m == modo:
+		return
+	var antes := modo
+	modo = m
+	visible = m != ABAJO
+	if antes == DENTRO or antes == ABAJO:
+		_ult = Vector3(INF, 0, INF)      # lo que no se rehacía, al sitio de ahora
+	for c in capas:
+		_ve(c)
+
+func _ve(c: Dictionary) -> void:
+	var si: bool = modo == FUERA or (modo == DENTRO and not c.g.has("planta"))
+	for m: MultiMeshInstance3D in c.mmi:
+		m.visible = si and m.multimesh.instance_count > 0
+
 var _cola: Array = []
 var _centro := Vector2.ZERO
 func actualizar(p: Vector3, delta: float, de_golpe := false) -> void:
 	_t -= delta
 	RenderingServer.global_shader_parameter_set("evan_pos", Vector4(p.x, p.y, p.z, 0.75))
+	if modo == ABAJO:
+		return
 	var d := Vector2(p.x - _ult.x, p.z - _ult.z).length()
-	if d >= 2.5 and (de_golpe or (_cola.is_empty() and _t <= 0.0)):
+	if d >= (2.5 if modo == FUERA else 6.0) and (de_golpe or (_cola.is_empty() and _t <= 0.0)):
 		_t = 0.25
 		_ult = p
 		_centro = Vector2(p.x, p.z)
 		_cola = []
 		var vistos := {}
 		for c in capas:
-			if not vistos.has(c.g):
+			if not vistos.has(c.g) and (modo == FUERA or not c.g.has("planta")):
 				vistos[c.g] = true
 				_cola.append(c.g)
 	if _cola.is_empty():
@@ -229,6 +252,7 @@ func _rehacer(c: Dictionary) -> int:
 		n += mm.instance_count
 		if b.size() > 0:
 			mm.buffer = b
+	_ve(c)
 	return n
 
 func _informe(t0: int, n_total: int) -> void:

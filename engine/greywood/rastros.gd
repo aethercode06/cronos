@@ -317,7 +317,19 @@ func _alto_alfombra(x: float, z: float, y: float) -> float:
 			return 0.026
 	return 0.0
 
+## Todas las manchas van en una hoja (texturas/manchas.png, tools/greywood/atlas_manchas.py) y el tono, en los vértices: una llamada de dibujo por
+## trozo de casa. Con un material por mancha y por tono eran más de seiscientas en cada fotograma, lo mirases o no.
+var _hoja := {}
+var _hoja_mat: StandardMaterial3D
+func _uv_hoja(tex: String) -> Array:
+	if _hoja.is_empty():
+		_hoja = JSON.parse_string(FileAccess.get_file_as_string("res://greywood/texturas/manchas.json")) if FileAccess.file_exists("res://greywood/texturas/manchas.json") else {"no": []}
+	return _hoja.get(tex, [])
+
 func _st(tex: String, tono: Color, lv: String, c: Vector3) -> SurfaceTool:
+	if not _uv_hoja(tex).is_empty():
+		tex = "*"
+		tono = Color.WHITE
 	var k := "%s|%s|%s|%d_%d" % [tex, tono.to_html(), lv, int(floor(c.x / CELDA)), int(floor(c.z / CELDA))]
 	if not _grupos.has(k):
 		var st := SurfaceTool.new()
@@ -431,9 +443,13 @@ func _cuadro(c: Vector3, n: Vector3, tex: String, lv: String, w: float, h: float
 	var st := _st(tex, tono, lv, c)
 	var e := [c - ux * w * 0.5 + arriba * h * 0.5, c + ux * w * 0.5 + arriba * h * 0.5, c + ux * w * 0.5 - arriba * h * 0.5, c - ux * w * 0.5 - arriba * h * 0.5]
 	var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	var ho := _uv_hoja(tex)
 	for q in [0, 1, 2, 0, 2, 3]:
 		st.set_normal(n)
 		st.set_tangent(Plane(ux.x, ux.y, ux.z, 1))
+		if not ho.is_empty():
+			st.set_color(tono.srgb_to_linear())
+			uv[q] = Vector2(float(ho[0]) + (float(ho[2]) if q in [1, 2] else 0.0), float(ho[1]) + (float(ho[3]) if q in [2, 3] else 0.0))
 		st.set_uv(uv[q])
 		st.add_vertex(e[q])
 	n_manchas += 1
@@ -484,6 +500,18 @@ func _cerrar_grupos() -> void:
 		(interior.plantas[p[2]] as Node3D).add_child(mi)
 
 func _mat(tex: String, tono: Color) -> StandardMaterial3D:
+	if tex == "*":
+		if _hoja_mat == null:
+			_hoja_mat = StandardMaterial3D.new()
+			_hoja_mat.resource_name = "manchas"
+			_hoja_mat.albedo_texture = load("res://greywood/texturas/manchas.png")
+			_hoja_mat.vertex_color_use_as_albedo = true
+			_hoja_mat.vertex_color_is_srgb = false
+			_hoja_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_hoja_mat.roughness = 0.62
+			_hoja_mat.metallic_specular = 0.25
+			_hoja_mat.render_priority = -1
+		return _hoja_mat
 	var k := tex + tono.to_html()
 	if _mats.has(k):
 		return _mats[k]
