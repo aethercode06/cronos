@@ -1,8 +1,8 @@
 class_name GwMision
 extends CanvasLayer
 ## La misión, siempre clara. Un chico de 18 años lo jugó y se perdió: la frase salía pequeña y desaparecía a los 11 segundos.
-## - al cambiar de misión, un cartel grande en el centro (qué hacer y dónde) con un sonido de papel;
-## - después se encoge hasta una BURBUJA pequeña arriba a la izquierda (pedido por el usuario: que la pantalla quede limpia). Lleva una
+## - al cambiar de misión, una nota pequeña al lado de la burbuja, con un sonido de papel (antes, un cartel enorme en el centro: «estorba la visión»);
+## - después se encoge hasta la BURBUJA pequeña arriba a la izquierda (pedido por el usuario: que la pantalla quede limpia). Lleva una
 ##   flecha que gira hacia la siguiente puerta o escalera del camino. Al tocarla se abre: qué, dónde y a cuántos metros; se cierra sola;
 ## - si pasan 30 s sin acercarte (la burbuja late), o si tocas la burbuja, una marca en el mundo sobre la puerta o la escalera por la que hay que ir;
 ## - las primeras veces que te persiguen, la burbuja se abre sola: ESCÓNDETE y la marca lleva al escondite más cercano.
@@ -44,6 +44,7 @@ var _brillo := 0.0
 const BUR := 74.0
 const DURA := 4.6            # lo que dura el cartel grande
 const BUR_P := Vector2(20, 32)
+const P_NOTA := Vector2(20 + BUR + 10, 26)      # la misión nueva: una nota pequeña al lado de la burbuja (en el centro y en grande tapaba la vista)
 var _abierta := 0.0          # segundos que le quedan abierta
 var _abre := 0.0             # 0 burbuja, 1 tarjeta
 var _late := 0.0
@@ -74,11 +75,11 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tarjeta.add_child(v)
 	_tarjeta.custom_minimum_size.y = BUR
-	_t = _letra(34, CREMA, v)
-	_t.custom_minimum_size.x = 470
+	_t = _letra(27, CREMA, v)
+	_t.custom_minimum_size.x = 370
 	_t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_d = _letra(26, ORO, v)
-	_d.custom_minimum_size.x = 470
+	_d = _letra(20, ORO, v)
+	_d.custom_minimum_size.x = 370
 	_d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# la burbuja, por encima de la tarjeta que sale de ella
 	_flecha = Control.new()
@@ -90,28 +91,21 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_flecha.draw.connect(_dibuja_flecha)
 	add_child(_flecha)
 	_tarjeta.visible = false
-	_cartel = _panel(0.90, 30)
-	_cartel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_cartel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_cartel.offset_top = 128
+	_cartel = _panel(0.84, 34)
+	_cartel.position = P_NOTA
 	_cartel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cartel.modulate.a = 0.0
 	add_child(_cartel)
 	var w := VBoxContainer.new()
-	w.add_theme_constant_override("separation", 4)
+	w.add_theme_constant_override("separation", 0)
 	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cartel.add_child(w)
-	var c := _letra(26, ROJO, w)
-	c.text = "nueva misión"
-	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ct = _letra(56, CREMA, w)
-	_ct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ct = _letra(29, CREMA, w)
 	_ct.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ct.custom_minimum_size.x = 760
-	_cd = _letra(33, ORO, w)
-	_cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ct.custom_minimum_size.x = 390
+	_cd = _letra(20, ORO, w)
 	_cd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_cd.custom_minimum_size.x = 760
+	_cd.custom_minimum_size.x = 390
 
 func _panel(a: float, radio: int) -> PanelContainer:
 	var n := PanelContainer.new()
@@ -147,6 +141,25 @@ func _tras(id: String, dentro: Vector3) -> Vector3:
 		return dentro
 	return c + n if _sala(c + n) != sala else c - n
 
+## Una misión que hay que pensar: dice qué se busca y por qué, no dónde. El sitio (y la flecha) sale con la primera pista del diario
+## (a petición, o sola al rato). En FÁCIL o con la marca SIEMPRE, desde el principio.
+func _piensa(t: String, d: String, sitio: String, p: Vector3) -> Dictionary:
+	if guia == 0 or partida.dif == 0 or int(partida.diario.pistas.get("r0%d" % partida.relato.fase, 0)) > 0:
+		return _m(t, sitio, p)
+	var m := _m(t, d)
+	m["piensa"] = true
+	return m
+
+## La flecha lleva hasta la sala; dentro, se busca. (Al principio, en lo urgente, en FÁCIL y con la marca puesta, hasta el sitio exacto.)
+func _aqui() -> bool:
+	if actual.is_empty() or actual["p"] == Vector3.INF or actual.has("urge") or guia == 0 or partida.dif == 0 or _t_marca > 0.0 or partida.relato.fase <= F.RADIO:
+		return false
+	var a: Vector3 = actual["p"]
+	var pl: Vector3 = juego.player.global_position
+	if absf(a.y - pl.y) > 2.2 or a.distance_to(pl) > 11.0:
+		return false
+	return _lv(pl) != "ext" and _sala(a) == _sala(pl)
+
 func _sala(p: Vector3) -> String:
 	return String(juego._donde(p)).get_slice(" · ", 0)
 
@@ -181,13 +194,13 @@ func meta() -> Dictionary:
 			var dm: GwDamian = juego.damian
 			if dm.trabaja() and dm.planta == "0":
 				return _m("Quítale la llave por la espalda", "Está trabajando de espaldas. Acércate AGACHADO", dm.global_position)
-			return _m("Consigue la llave del taller: la lleva Damian al cinto", "Escóndete y espera a que se ponga a trabajar en la cocina", GwRelato.OLLA + Vector3(2.4, 0, 3.0))
+			return _m("Consigue la llave del taller", "La lleva Damian encima. Obsérvale: en algo tiene que descuidarse", GwRelato.OLLA + Vector3(2.4, 0, 3.0))
 		F.TALLER:
 			return _m("Coge la cizalla del taller de Damian", "Taller, en el sótano", _tras(GwRelato.P_TALLER, GwRelato.MESA_SEG))
 		F.CORTAR:
 			return _m("Corta la cadena de la puerta principal", "Vestíbulo", GwRelato.CADENA)
 		F.ROTA:
-			return _m("Sal por la ventana del lavadero", "La cizalla se ha roto. Nora tiene la pieza y salió por ahí", GwRelato.VENTANA + Vector3(0.9, 0, 0))
+			return _piensa("Encuentra por dónde salió Nora", "La puerta está encadenada, y aun así entra aire frío de algún sitio", "Lavadero", GwRelato.VENTANA + Vector3(0.9, 0, 0))
 		F.BOSQUE:
 			if re.hechos.has("nora"):
 				return _m("Abre la mochila de Nora", "Junto a ella", re.nora_p)
@@ -199,7 +212,7 @@ func meta() -> Dictionary:
 				return _m("Baja por la cuerda del pozo", "Pozo", GwMundo.POZO)
 			if _lleva("cuerda"):
 				return _m("Ata la cuerda al pozo", "Pozo, al oeste de la casa", GwMundo.POZO)
-			return _m("Busca una cuerda para bajar al pozo", "Cabaña del cazador, en el bosque", GwMundo.CABANA)
+			return _piensa("Busca una cuerda para bajar al pozo", "En este bosque hay quien vive de poner lazos", "Cabaña del cazador, en el bosque", GwMundo.CABANA)
 		F.AGUA:
 			return _m("Sigue el túnel hasta la casa", "Siempre hacia delante", Vector3(-0.5, -2.6, -9.6) if pl.z > -30.5 and pl.x > -13.0 else Vector3(-13.0, -8.0, -27.9))
 		F.CASA:
@@ -209,9 +222,9 @@ func meta() -> Dictionary:
 		F.CAJA:
 			return _m("Mira la caja fuerte del despacho", "La llave de la torre está dentro", _tras("0:-10:2", ac.sitios.get("caja", Vector3(-10, 0.8, 0))))
 		F.CUNA:
-			return _m("Lee la fecha de la cuna", "Cuarto de la madre. Ella está dentro: ve AGACHADO", _tras("1:-4:5.5", ac.sitios.get("cuna", Vector3(-9, 4.4, 6))))
+			return _piensa("Averigua la fecha que abre la caja fuerte", "«Día, mes y año del niño. Los grabé en su cuna»", "Cuarto de la madre. Ella está dentro: ve AGACHADO", _tras("1:-4:5.5", ac.sitios.get("cuna", Vector3(-9, 4.4, 6))))
 		F.ABRIR:
-			return _m("Abre la caja fuerte: 14 · 7 · 24", "Despacho", ac.sitios.get("caja", Vector3(-10, 0.8, 0)))
+			return _m("Abre la caja fuerte con la fecha de la cuna", "Despacho", ac.sitios.get("caja", Vector3(-10, 0.8, 0)))
 		F.TORRE:
 			if re.hechos.has("abel"):
 				return _m("Coge la cámara de Abel", "Junto a él", re.abel.abel_p)
@@ -220,7 +233,7 @@ func meta() -> Dictionary:
 			for f in ac.fusibles:
 				if int(f["a"]) == 10 and not re.mis.hecha("montaplatos"):
 					continue
-				return _m("Busca el fusible de %d" % int(f["a"]), "%s. Hacen falta dos para dar luz a la torre" % _sala(f["p"]), f["p"])
+				return _piensa("Busca el fusible de %d" % int(f["a"]), "En la tapa del cuadro eléctrico pone dónde hay repuestos", _sala(f["p"]), f["p"])
 			return _m("Pon los fusibles en el cuadro eléctrico", "Instalaciones", ac.sitios.get("fusibles", GwInes.GEN))
 		F.REVELAR:
 			return _m("Revela las fotos de Abel", "Torre", ac.sitios.get("revelado", GwAbel.TORRE_Q))
@@ -233,12 +246,12 @@ func meta() -> Dictionary:
 				return _m("Pon la batería en el generador", "Instalaciones", GwInes.GEN)
 			if not fuera and not re.hechos.has("tablas_fuera") and re.hechos.get("clavada", false):
 				return _m("Arranca las tablas de la ventana del lavadero", "Hay que salir a por una batería", GwRelato.VENTANA + Vector3(0.9, 0, 0))
-			return _m("Saca la batería del coche lleno de polvo", "Abre el capó. Está entre los árboles", re.parte5.sitio_coche())
+			return _piensa("Consigue una batería", "De un coche que nadie haya vaciado. En el bosque hay varios", "Un coche lleno de polvo, entre los árboles", re.parte5.sitio_coche())
 		F.LLENAR:
 			if _lleva("gasolina"):
 				return _m("Echa la gasolina en el generador", "Instalaciones", GwInes.GEN)
 			if not re.hechos.has("gas_tomas"):
-				return _m("Busca gasolina para el generador", "Guardarropa, detrás de los abrigos", GwRelato.GASOLINA)
+				return _piensa("Busca gasolina para el generador", "Tomás siempre escondía lo que valía algo. ¿Dónde la metería?", "Guardarropa, detrás de los abrigos", GwRelato.GASOLINA)
 			return _m("Busca gasolina para el generador", "Almacén, al lado", Vector3(-8.5, -2.6, -2.0))
 		F.ARRANCA:
 			return _m("Tira del arranque del generador", "Hará ruido", GwInes.GEN)
@@ -426,7 +439,7 @@ func _process(delta: float) -> void:
 	_tarjeta.pivot_offset = Vector2(0, BUR * 0.5)
 	_tarjeta.scale = Vector2(maxf(0.02, ab), lerpf(0.55, 1.0, ab))
 	_tarjeta.modulate.a = clampf(_abre * 1.6, 0.0, 1.0)
-	_flecha.visible = hay and (_t_cartel < 0.0 or _t_cartel > DURA)
+	_flecha.visible = hay
 	# late al nacer, si es urgente y cuando llevas rato perdido
 	_late += delta * (9.0 if urge else 5.0)
 	var la := 1.0 if urge or _brillo > 0.0 or _t_marca > 0.0 and _abierta <= 0.0 else 0.0
@@ -440,15 +453,14 @@ func _process(delta: float) -> void:
 		_cola = {}
 		_t_cartel = 0.0
 		_cartel.scale = Vector2.ONE
-		_cartel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
 		_cartel.reset_size()
-		_cartel.position = Vector2((_marca.size.x - _cartel.size.x) * 0.5, 128)
+		_cartel.position = P_NOTA
 		_p_cartel = _cartel.position
 		ZarekSonido.en(juego, "pagina", juego.player.camera.global_position + Vector3(0, -0.3, 0), -2.0, 6.0, 0.9)
 	if _t_cartel >= 0.0:
 		_t_cartel += delta
 		if _t_cartel < DURA:
-			_cartel.position.x = (_marca.size.x - _cartel.size.x) * 0.5
+			_cartel.position = P_NOTA
 			_p_cartel = _cartel.position
 		# se encoge y se va volando a su sitio
 		var k := clampf((_t_cartel - DURA) / 0.55, 0.0, 1.0)
@@ -474,10 +486,12 @@ func _process(delta: float) -> void:
 		if lt != _lv(pl) and not actual.has("urge"):
 			lugar = String(PLANTA[lt]).to_upper() + (("  ·  " + lugar) if lugar != "" else "")
 		_d.text = ("%s  ·  " % lugar if lugar != "" else "") + "%d m" % maxi(1, int(round(ruta_m)))
-		if hito_txt != "":
+		if _aqui():
+			_d.text = "Está en esta sala. Búscalo"
+		elif hito_txt != "":
 			_d.text = "%s  ·  %s" % [hito_txt, _d.text]
 	if actual["p"] == Vector3.INF:
-		_d.text = String(actual["d"])
+		_d.text = String(actual["d"]) + ("\nMás pistas, en el DIARIO" if actual.has("piensa") else "")
 	_d.visible = _d.text != ""
 	# ¿perdido?
 	var quieto: bool = not juego.historia.escondido.is_empty() or juego.damian.estado in [GwDamian.S.PERSIGUE, GwDamian.S.GOLPE]
@@ -488,7 +502,7 @@ func _process(delta: float) -> void:
 		else:
 			_t_perdido += delta
 			_mejor += delta * 0.15
-		if _t_perdido > [18.0, 30.0, 60.0, 120.0][partida.dif]:
+		if _t_perdido > [18.0, 45.0, 80.0, 150.0][partida.dif]:
 			_t_marca = maxf(_t_marca, 1.0)
 	# la flecha
 	if guia != 2 and actual["p"] != Vector3.INF:
@@ -546,7 +560,7 @@ func _pon_mision(m: Dictionary) -> void:
 		return
 	_t.text = m["t"]
 	_t.add_theme_color_override("font_color", GwArte.TINTA_ROJA if m.has("urge") else GwArte.TINTA)
-	_t.add_theme_font_size_override("font_size", int((46.0 if m.has("urge") else 34.0) * float(partida.ajustes.v.get("letra", 1.0))))
+	_t.add_theme_font_size_override("font_size", int((31.0 if m.has("urge") else 27.0) * float(partida.ajustes.v.get("letra", 1.0))))
 	_tarjeta.reset_size()
 	if m.has("urge"):
 		_t_cartel = -1.0
@@ -587,7 +601,7 @@ func _dibuja_flecha() -> void:
 	var todo := Rect2(Vector2.ZERO, Vector2(BUR, BUR))
 	_flecha.draw_texture_rect(GwArte.tex("aguada"), todo.grow(-1.0), false, Color(0.02, 0.02, 0.025, 0.86))
 	_flecha.draw_texture_rect(GwArte.tex("aro_0"), todo, false, Color(col, 0.95))
-	var quieta: bool = guia == 2 or actual.is_empty() or actual["p"] == Vector3.INF
+	var quieta: bool = guia == 2 or actual.is_empty() or actual["p"] == Vector3.INF or _aqui()
 	_flecha.draw_set_transform(c, 0.0 if quieta else _yaw)
 	var q := BUR * (0.62 if quieta else 0.66)
 	_flecha.draw_texture_rect(GwArte.tex("aviso" if quieta else "flecha"), Rect2(Vector2(-q, -q) * 0.5, Vector2(q, q)), false, col)
@@ -614,13 +628,13 @@ func _dibuja_marca() -> void:
 		s = Vector2(clampf(s.x, m.x if not juego.touch.zurdo else 260.0, tam.x - (260.0 if not juego.touch.zurdo else m.x)), clampf(s.y, tam.y * 0.35, tam.y * 0.6))      # sin taparse con los botones
 	var col: Color = ROJO if actual.has("urge") else ORO
 	var u := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.005)
-	var q2 := 46.0
+	var q2 := 34.0
 	_marca.draw_set_transform(s + Vector2(0, -4.0 - 5.0 * u), PI)
 	_marca.draw_texture_rect(GwArte.tex("flecha"), Rect2(Vector2(-q2, -q2) * 0.5 + Vector2(1.5, -1.5), Vector2(q2, q2)), false, Color(0, 0, 0, 0.8))
 	_marca.draw_texture_rect(GwArte.tex("flecha"), Rect2(Vector2(-q2, -q2) * 0.5, Vector2(q2, q2)), false, Color(col, u))
 	_marca.draw_set_transform(Vector2.ZERO)
 	var f := GwArte.mano()
 	var txt := hito_txt if hito_txt != "" else "%d m" % maxi(1, int(round(juego.player.global_position.distance_to(hito))))
-	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-	_marca.draw_string_outline(f, s + Vector2(-w / 2, 46), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 7, Color(0, 0, 0, 0.9))
-	_marca.draw_string(f, s + Vector2(-w / 2, 46), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(col, 0.95))
+	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	_marca.draw_string_outline(f, s + Vector2(-w / 2, 36), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0, 0, 0, 0.9))
+	_marca.draw_string(f, s + Vector2(-w / 2, 36), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(col, 0.95))

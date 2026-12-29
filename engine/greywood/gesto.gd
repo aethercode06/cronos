@@ -83,18 +83,18 @@ func construir(j: Node3D, p: GwPartida) -> void:
 	_lbl.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_lbl.offset_left = -300
 	_lbl.offset_right = 300
-	_lbl.offset_top = -92
-	_lbl.offset_bottom = -52
+	_lbl.offset_top = -76
+	_lbl.offset_bottom = -44
 	_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_lbl.add_theme_font_size_override("font_size", 30)
+	_lbl.add_theme_font_size_override("font_size", 23)
 	_lbl.add_theme_color_override("font_color", TINTA)
 	_lbl.add_theme_constant_override("outline_size", 5)
 	_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	add_child(_lbl)
 	_pie = _lbl.duplicate()
-	_pie.offset_top = -48
-	_pie.offset_bottom = -18
-	_pie.add_theme_font_size_override("font_size", 21)
+	_pie.offset_top = -42
+	_pie.offset_bottom = -16
+	_pie.add_theme_font_size_override("font_size", 17)
 	_pie.add_theme_color_override("font_color", Color(TINTA, 0.75))
 	add_child(_pie)
 	visible = false
@@ -143,6 +143,7 @@ func abrir(g: Dictionary) -> void:
 	_snd = 0.0
 	apoya = false
 	_lbl.text = String(g.get("txt", ""))
+	_lbl.add_theme_font_size_override("font_size", int(23.0 * float(partida.ajustes.v.get("letra", 1.0)) if partida.ajustes else 23))
 	_pie.text = "" if tactil() else String(g.get("pie", PIE.get(String(g["tipo"]), ""))) + (" · Q: mirar atrás" if puede_atras() else "") + " · Clic derecho: dejarlo"
 	_cur = get_viewport().get_visible_rect().size * 0.5
 	_pos = _cur

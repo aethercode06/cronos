@@ -1837,7 +1837,7 @@ void fragment() {
 	_lbl_obj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl_obj.modulate.a = 0.0
 	capa.add_child(_lbl_obj)
-	_lbl_guardado = _etiqueta(27, GwArte.HUESO)
+	_lbl_guardado = _etiqueta(19, GwArte.HUESO)
 	_lbl_guardado.add_theme_font_override("font", GwArte.mano())
 	_lbl_guardado.text = "Guardado"
 	_lbl_guardado.position = Vector2(20, 176)
@@ -1850,20 +1850,20 @@ void fragment() {
 	capa.add_child(caja)
 	var ag := GwArte.pinta("mancha", Color(0.01, 0.01, 0.014, 0.62), caja)
 	ag.set_anchors_preset(Control.PRESET_CENTER)
-	ag.offset_left = -430
-	ag.offset_right = 430
-	ag.offset_top = -150
-	ag.offset_bottom = 88
+	ag.offset_left = -300
+	ag.offset_right = 300
+	ag.offset_top = -136
+	ag.offset_bottom = 30
 	var tz := GwArte.pinta("trazo_1", Color(0.66, 0.09, 0.06), caja)
 	tz.set_anchors_preset(Control.PRESET_CENTER)
-	tz.offset_left = -190
-	tz.offset_right = 190
-	tz.offset_top = 22
-	tz.offset_bottom = 50
-	_lbl_cap = _etiqueta(38, Color(0.86, 0.80, 0.68))
+	tz.offset_left = -135
+	tz.offset_right = 135
+	tz.offset_top = -30
+	tz.offset_bottom = -10
+	_lbl_cap = _etiqueta(26, Color(0.86, 0.80, 0.68))
 	_lbl_cap.add_theme_font_override("font", GwArte.mano())
-	_lbl_cap2 = _etiqueta(78, GwArte.HUESO)
-	for par in [[_lbl_cap, -92.0, 44.0], [_lbl_cap2, -46.0, 96.0]]:
+	_lbl_cap2 = _etiqueta(54, GwArte.HUESO)
+	for par in [[_lbl_cap, -72.0, 32.0], [_lbl_cap2, -42.0, 66.0]]:
 		var l: Label = par[0]
 		l.set_anchors_preset(Control.PRESET_CENTER)
 		l.offset_left = -500
@@ -1872,12 +1872,12 @@ void fragment() {
 		l.offset_bottom = l.offset_top + float(par[2])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caja.add_child(l)
-	_lbl_guia = _etiqueta(34, Color(1.0, 0.96, 0.86))
+	_lbl_guia = _etiqueta(24, Color(1.0, 0.96, 0.86))
 	_lbl_guia.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_lbl_guia.offset_left = -430
-	_lbl_guia.offset_right = 430
-	_lbl_guia.offset_top = 172
-	_lbl_guia.offset_bottom = 270
+	_lbl_guia.offset_left = -320
+	_lbl_guia.offset_right = 320
+	_lbl_guia.offset_top = 118
+	_lbl_guia.offset_bottom = 186
 	_lbl_guia.add_theme_stylebox_override("normal", GwArte.mancha(Vector2(60, 14)))
 	_lbl_guia.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_lbl_guia.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

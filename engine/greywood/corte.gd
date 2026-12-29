@@ -54,7 +54,7 @@ func _pon_hud() -> void:
 		_lbl.offset_top = -92
 		_lbl.offset_bottom = -52
 		_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_lbl.add_theme_font_size_override("font_size", 27)
+		_lbl.add_theme_font_size_override("font_size", 22)
 		_lbl.add_theme_color_override("font_color", Color(0.96, 0.92, 0.82))
 		_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		_lbl.add_theme_constant_override("outline_size", 7)

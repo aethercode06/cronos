@@ -15,6 +15,7 @@ func _parte1() -> void:
 	var F := GwRelato.F
 	var solo := OS.get_environment("MI_SOLO")
 	var mm: GwMision = pa.mision
+	mm.guia = 0      # con la marca SIEMPRE: cada misión tiene que llevar a su sitio exacto
 	dm.set_meta("no_ve", true)
 	gw.madre.set_meta("foto", true)
 	var DES := {"MESA": Vector3(-1.75, 0.85, -3.3), "CORTAR": Vector3(8.4, -2.55, -1.3), "ROTA": Vector3(-0.5, 0.85, 7.0), "CASA": Vector3(-0.5, 0.85, -7.0), "FLASH": Vector3(-0.5, 0.85, 7.0), "CAJA": Vector3(-8.5, 7.95, 0.8), "CUNA": Vector3(-10.0, 0.85, 1.0),

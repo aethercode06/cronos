@@ -168,7 +168,7 @@ func _pon(s: String) -> void:
 				["Volumen", _desliza("vol", 0.0, 1.0, 0.05)],
 				["Música", _desliza("musica", 0.0, 1.0, 0.05)],
 				["Escribir los sonidos", _elige("subt", [[true, "sí"], [false, "no"]]), "Lo que se oye, escrito, y de qué lado viene"],
-				["Letra", _elige("letra", [[1.0, "normal"], [1.2, "grande"], [1.4, "muy grande"]])],
+				["Letra", _elige("letra", [[0.85, "pequeña"], [1.0, "normal"], [1.3, "grande"], [1.6, "muy grande"]])],
 			])
 		"LOGROS":
 			_pon_logros()

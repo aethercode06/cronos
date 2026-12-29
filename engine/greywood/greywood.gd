@@ -2123,7 +2123,7 @@ func _ui() -> void:
 	lbl_sala.offset_top = 20
 	lbl_sala.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_sala.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl_sala.add_theme_font_size_override("font_size", 29)
+	lbl_sala.add_theme_font_size_override("font_size", 20)
 	lbl_sala.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	lbl_sala.add_theme_constant_override("outline_size", 6)
 	lbl_sala.add_theme_color_override("font_color", Color(0.75, 0.8, 0.85))
@@ -2136,7 +2136,7 @@ func _ui() -> void:
 	lbl_usar.offset_top = 26
 	lbl_usar.offset_bottom = 70
 	lbl_usar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_usar.add_theme_font_size_override("font_size", 33)
+	lbl_usar.add_theme_font_size_override("font_size", 24)
 	lbl_usar.add_theme_color_override("font_color", Color(0.95, 0.88, 0.7))
 	lbl_usar.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	lbl_usar.add_theme_constant_override("outline_size", 6)
@@ -2146,15 +2146,15 @@ func _ui() -> void:
 		av.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 		av.offset_left = -390
 		av.offset_right = 390
-		av.offset_top = -110
-		av.offset_bottom = -52
+		av.offset_top = -80
+		av.offset_bottom = -26
 		av.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		av.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		av.add_theme_stylebox_override("normal", GwArte.mancha(Vector2(52, 13)))
+		av.add_theme_stylebox_override("normal", GwArte.mancha(Vector2(42, 9)))
 		av.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		av.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		av.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		av.add_theme_font_size_override("font_size", 31)
+		av.add_theme_font_size_override("font_size", 23)
 		av.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
 		av.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		av.add_theme_constant_override("outline_size", 6)
