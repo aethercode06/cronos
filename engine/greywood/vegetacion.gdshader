@@ -27,13 +27,14 @@ varying float alto_local;
 
 void vertex() {
 	vec3 raiz = MODEL_MATRIX[3].xyz;
+	mat3 al_local = transpose(mat3(MODEL_MATRIX)) / max(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), 1e-6);      // (giro y tamaño igual en los tres ejes: la inversa sale gratis)
 	float fase = dot(raiz.xz, vec2(0.37, 0.61));
 	alto_local = VERTEX.y;
 	float h = clamp(VERTEX.y / max(altura, 0.01), 0.0, 1.5);
 	float f = viento.z * (0.55 + 0.45 * sin(TIME * 0.9 + fase)) + viento.w * (0.6 + 0.4 * sin(TIME * 2.7 + fase * 1.3));
 	float cimbreo = (sin(TIME * 1.3 + fase) * 0.35 + 0.65) * f + sin(TIME * 3.1 + fase * 2.0) * 0.12 * f;
 	vec3 dir_mundo = normalize(vec3(viento.x, 0.0, viento.y) + vec3(0.0001));
-	vec3 dir_local = normalize(inverse(mat3(MODEL_MATRIX)) * dir_mundo);
+	vec3 dir_local = normalize(al_local * dir_mundo);
 	float d = h * h * flex * altura * cimbreo;
 	VERTEX += dir_local * d;
 	VERTEX.y -= d * d / max(altura, 0.01) * 0.5;
@@ -44,7 +45,7 @@ void vertex() {
 		float l = max(length(s), 0.02);
 		float k = smoothstep(evan_pos.w, 0.1, l) * smoothstep(0.03, 0.5, w.y - evan_pos.y) * step(abs(w.y - evan_pos.y - 0.9), 1.6);
 		vec3 m = vec3(s.x / l * 0.42, -0.16, s.y / l * 0.42) * k;
-		VERTEX += inverse(mat3(MODEL_MATRIX)) * m;
+		VERTEX += al_local * m;
 	}
 	if (temblor > 0.0) {
 		float t = sin(TIME * 9.0 + dot(VERTEX, vec3(5.1, 4.3, 3.7)) + fase) * temblor * (0.4 + f) * h;

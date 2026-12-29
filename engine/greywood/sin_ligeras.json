@@ -1,0 +1,17 @@
+[
+	"res://greywood/hogar/lena.glb",
+	"res://greywood/modelos/casa.glb",
+	"res://greywood/modelos/terreno.glb",
+	"res://greywood/objetos/g_ruina_pickup.glb",
+	"res://zarek/kit/abrazadera.glb",
+	"res://zarek/muebles/drawer_cabinet.glb",
+	"res://zarek/muebles/wine_barrel_01.glb",
+	"res://zarek/muebles/wooden_bucket_02.glb",
+	"res://zarek/objetos/ave_moth_number_1.glb",
+	"res://zarek/objetos/coci_sliced_bread.glb",
+	"res://zarek/objetos/obj_old_books.glb",
+	"res://zarek/objetos/obj_pickaxe.glb",
+	"res://zarek/objetos/ropa_dress_shoe_left.glb",
+	"res://zarek/objetos/x_tortura_hanging_wall_chains.glb",
+	"res://zarek/objetos/x_tortura_rusty_chains.glb"
+]

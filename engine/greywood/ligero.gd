@@ -13,7 +13,7 @@ const MINIMO := 260              # triángulos: por debajo no compensa
 const TOPE := 4500               # triángulos por trozo…
 const CORTO := 1.5               # …o hasta que mida esto (metros)
 const ERROR := 0.0013            # metros
-const ERROR_PIEL := 0.0004       # los brazos de Evan, a un palmo de los ojos
+const ERROR_PIEL := 0.0009       # los brazos de Evan, a medio metro de los ojos: punto y medio de pantalla
 const PALMO := 0.14
 const MIOS := (7 << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT) | Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 
@@ -27,6 +27,32 @@ class Obra:
 	var hechas: Array = []       # [arrays, lods] ya aligerados
 	var partir := false
 	var trozos: Array = []       # [[superficie, arrays, lods], …] si se parte
+
+## Pedirle una malla de vuelta a la gráfica del teléfono es pararla del todo, y hay miles: solo se piden las que hacen falta. Las hechas por código se
+## apuntan aquí al hacerlas; de los modelos, greywood/sin_ligeras.json dice cuáles vienen sin versiones ligeras (tests/gw_sin_ligeras.tscn).
+static var _cpu := {}
+static var _acabo := false
+static var _lista := {}
+static var pedidas := 0
+static func empieza() -> void:
+	_acabo = false
+	_cpu.clear()
+	pedidas = 0
+
+static func apunta(m: ArrayMesh, arrs: Array) -> void:
+	if not _acabo and m != null and activo():
+		_cpu[m] = arrs
+
+static func _arrays(m: ArrayMesh) -> Array:
+	if _cpu.has(m) and (_cpu[m] as Array).size() == m.get_surface_count():
+		return _cpu[m]
+	var r := []
+	for i in m.get_surface_count():
+		r.append(m.surface_get_arrays(i))
+	pedidas += 1
+	if OS.get_environment("GW_VER_LIGERO") != "":
+		print("LIGERO pedida %6d %s" % [triangulos(m), m.resource_path])
+	return r
 
 static func activo() -> bool:
 	return not "ligero" in OS.get_environment("GW_SIN").split(",") and (ZarekJuego.movil() or OS.get_environment("GW_LIGERO") != "")
@@ -79,6 +105,9 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 		if not usan.has(m):
 			usan[m] = []
 		usan[m].append(g)
+	if _lista.is_empty():
+		for r in JSON.parse_string(FileAccess.get_file_as_string("res://greywood/sin_ligeras.json")):
+			_lista[r] = true
 	var obras: Array = []        # [malla, Obra]
 	var antes := 0
 	var k := 0
@@ -95,13 +124,14 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 		var largo := maxf(tam.x, tam.z)
 		var piel: bool = g is MeshInstance3D and (g as MeshInstance3D).skin != null
 		var partir: bool = not piel and nodos.size() == 1 and g is MeshInstance3D and largo > CORTO * 1.4 and largo < 90.0 and t > TOPE * 1.5
-		if not partir and not piel and tiene_ligeras(m):
+		if not partir and not piel and m.resource_path != "" and not _lista.has(m.resource_path.get_slice("::", 0)):
 			continue
 		var o := Obra.new()
 		o.partir = partir
 		var esc := maxf(tam.x / maxf(1e-4, m.get_aabb().size.x), 1e-4) if m.get_aabb().size.x > 1e-4 else 1.0
+		var suyas := _arrays(m)
 		for i in m.get_surface_count():
-			o.arrs.append(m.surface_get_arrays(i))
+			o.arrs.append(suyas[i])
 			o.modos.append(m.surface_get_primitive_type(i))
 			o.mats.append(m.surface_get_material(i))
 			o.nombres.append(m.surface_get_name(i))
@@ -154,7 +184,9 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 			print("LIGERO %6d → %6d %s%s" % [triangulos(m), d, (usan[m][0] as Node).get_path().get_concatenated_names().right(70), "  en %d trozos" % o.trozos.size() if o.partir else ""])
 		if n_trozos % 8 == 0:
 			await paso.call(0.95)
-	print("GREYWOOD ligero: %d mallas sin versiones ligeras · de cerca %dk → %dk triángulos · %d trozos · leer %d ms, aligerar %d ms, poner %d ms" % [obras.size(), antes / 1000, despues / 1000, n_trozos, t1 - t0, t2 - t1, Time.get_ticks_msec() - t2])
+	_cpu.clear()
+	_acabo = true
+	print("GREYWOOD ligero: %d mallas (%d pedidas a la gráfica) · de cerca %dk → %dk triángulos · %d trozos · leer %d ms, aligerar %d ms, poner %d ms" % [obras.size(), pedidas, antes / 1000, despues / 1000, n_trozos, t1 - t0, t2 - t1, Time.get_ticks_msec() - t2])
 
 static func _mete(m: ArrayMesh, modo: int, h: Array, mat: Material, nombre: String, datos := 0) -> void:
 	var a: Array = h[0]
@@ -170,7 +202,7 @@ static func _pon_trozos(g: MeshInstance3D, o: Obra) -> int:
 	var t := 0
 	for x in o.trozos:
 		var n := MeshInstance3D.new()
-		n.name = "Trozo"
+		n.name = "T%d_%s" % [g.get_child_count(), g.name]      # (hay código que mira cómo acaba el nombre: «_moldura» no da sombra)
 		var am := ArrayMesh.new()
 		var i: int = x[0]
 		_mete(am, o.modos[i], [x[1], x[2]], o.mats[i], o.nombres[i], o.datos[i])

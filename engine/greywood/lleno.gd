@@ -123,6 +123,7 @@ func construir(j: Node3D, d: Dictionary) -> void:
 		var g := MeshInstance3D.new()
 		g.name = ("%s_%s_%s_%s" % [pa[1].left(12), pa[2], pa[3], pa[4]]).validate_node_name()
 		g.mesh = (grupos[clave] as SurfaceTool).commit()
+		GwLigero.apunta(g.mesh, [(grupos[clave] as SurfaceTool).commit_to_arrays()])
 		g.material_override = mat
 		var grande := pa[4] == "1"
 		g.layers = GwInterior.CAPA_MUEBLES | (GwInterior.CAPA_SOMBRA if grande else 0)

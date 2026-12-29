@@ -118,6 +118,7 @@ static func recortar(mi: MeshInstance3D, cajas: Array) -> int:
 		return 0
 	var t := mi.global_transform if mi.is_inside_tree() else mi.transform
 	var nueva := ArrayMesh.new()
+	var arrs := []
 	var quitados := 0
 	for s in am.get_surface_count():
 		var arr := am.surface_get_arrays(s)
@@ -146,7 +147,9 @@ static func recortar(mi: MeshInstance3D, cajas: Array) -> int:
 		arr[Mesh.ARRAY_INDEX] = queda
 		nueva.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		nueva.surface_set_material(nueva.get_surface_count() - 1, am.surface_get_material(s))
+		arrs.append(arr)
 	mi.mesh = nueva
+	GwLigero.apunta(nueva, arrs)
 	return quitados
 
 var juego
@@ -324,6 +327,7 @@ func _material(clave: String) -> Material:
 
 func _cerrar() -> void:
 	var am := ArrayMesh.new()
+	var arrs := []
 	var claves: Array = _buf.keys()
 	claves.sort()
 	for clave in claves:
@@ -337,9 +341,11 @@ func _cerrar() -> void:
 		arr[Mesh.ARRAY_INDEX] = bf["i"]
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		am.surface_set_material(am.get_surface_count() - 1, _material(clave))
+		arrs.append(arr)
 	var mi := MeshInstance3D.new()
 	mi.name = "EscalerasMalla"
 	mi.mesh = am
+	GwLigero.apunta(am, arrs)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(mi)
 	_buf.clear()

@@ -7,15 +7,17 @@ class_name GwCalidad
 ## Nada de lo que cambia aquí en marcha obliga a preparar sombreados nuevos (sería un tirón): eso se decide al empezar (`prepara`).
 ## MEDIR (Ajustes → Imagen): quita una cosa cada vez y apunta lo que se gana, para saber qué frena en ese teléfono.
 const NIVELES := [
-	{"focos": 3, "luna": 45.0, "lod": 1.5, "luz": 20.0, "mapa": 4096, "fina": true, "anis": 2},
-	{"focos": 2, "luna": 30.0, "lod": 2.5, "luz": 15.0, "mapa": 2048, "fina": false, "anis": 1},
-	{"focos": 1, "luna": 22.0, "lod": 4.0, "luz": 12.0, "mapa": 2048, "fina": false, "anis": 1},
+	{"focos": 3, "luna": 36.0, "lod": 1.5, "luz": 20.0, "mapa": 4096, "fina": true, "anis": 2},
+	{"focos": 2, "luna": 26.0, "lod": 2.5, "luz": 15.0, "mapa": 2048, "fina": false, "anis": 1},
+	{"focos": 1, "luna": 20.0, "lod": 4.0, "luz": 12.0, "mapa": 2048, "fina": false, "anis": 1},
 	{"focos": 0, "luna": 14.0, "lod": 6.0, "luz": 10.0, "mapa": 1024, "fina": false, "anis": 0}]
 ## Los fotogramas por segundo que se buscan: 60, y 120 si la pantalla los da y al teléfono le sobra. Nunca entre medias: a 60 y pico en una pantalla
 ## de 120, unos fotogramas duran el doble que otros y se ve a tirones.
 ## REGLA: cada cambio de aquí es un tirón (la gráfica rehace sus lienzos), así que se cambia poco y por fotogramas que de verdad llegan tarde, no por
 ## lo que tarda la gráfica: parado le sobra, y si se sube entonces, al echar a andar hay que bajarlo otra vez (se notaba justo ahí).
 const ESCALONES := [1.0, 0.87, 0.75, 0.64]
+## Dónde se guarda lo que aguanta el teléfono. Cambiar el nombre cuando el juego pese mucho menos: con lo guardado de antes seguiría en lo más bajo.
+const CLAVE := "gw_cal_21"
 var obj := 60
 var meta := 13.0                # ms de gráfica por fotograma (con algo de margen)
 var esc := 1                     # el escalón de resolución
@@ -75,13 +77,16 @@ func construir(j: Node3D) -> void:
 	process_priority = 900
 	if movil():
 		RenderingServer.directional_shadow_atlas_set_size(2048, true)
+		# la sombra de la luna, en un tramo: con dos, la casa y los árboles se dibujaban dos veces más, y de tres metros para allá salía con la mitad
+		# de finura (cada tramo se queda con medio mapa)
+		juego.luna.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 		juego._calidad_sombra(1)
 		if juego.env.sky:
 			juego.env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL      # (el reflejo del cielo, a trozos: entero de golpe era un tirón en cada rayo)
 	tirones = GwTirones.new()
 	add_child(tirones)
 	_hz = maxf(DisplayServer.screen_get_refresh_rate(), _hz_pantalla())
-	var g0: Dictionary = Aether.save.get_value("gw_cal", {})      # lo que aguantó la última vez: así no empieza cada partida probando
+	var g0: Dictionary = Aether.save.get_value(CLAVE, {})      # lo que aguantó la última vez: así no empieza cada partida probando
 	esc = clampi(int(g0.get("esc", 1)), 0, 3)
 	elige(int(juego.calidad), int(g0.get("nivel", 1)))
 
@@ -202,7 +207,7 @@ func tick(delta: float) -> void:
 		elif esc < ESCALONES.size() - 1:
 			_pon_esc(esc + 1)
 		_guarda()
-	elif _limpio > 45.0 and _andado > 15.0 and _ensaya < 2 and v < 0.2 and g < meta * 0.62 and (esc > 0 or nivel > 0 and juego.calidad in [0, 3]):
+	elif _limpio > 45.0 and _andado > 15.0 and _ensaya < 2 and v < 0.2 and g < meta * 0.9 and (esc > 0 or nivel > 0 and juego.calidad in [0, 3]):      # (g no dice lo que sobra: con poco trabajo el teléfono baja el reloj de la gráfica y tarda lo mismo)
 		_ensaya += 1
 		_limpio = 0.0
 		_andado = 0.0
@@ -222,7 +227,7 @@ func _pon_esc(k: int) -> void:
 
 func _guarda() -> void:
 	if juego.calidad == 0:
-		Aether.save.set_value("gw_cal", {"esc": esc, "nivel": nivel})
+		Aether.save.set_value(CLAVE, {"esc": esc, "nivel": nivel})
 
 ## Pasa a 120 cuando sobra de verdad, también andando, y si no llega vuelve a 60 y ahí se queda. Elegido a mano en los ajustes, manda lo elegido.
 func _fluidez() -> void:
@@ -246,7 +251,7 @@ func _fluidez() -> void:
 	if quiere == 60 or _no120 or _ahora < _otra120:
 		return
 	# elegido a mano, se prueba enseguida; solo, cuando sobra de verdad y también andando
-	var sobra := g > 0.3 and g < 9.0 and c < 7.5 and _limpio > 3.0 if quiere == 120 else _hz > 100.0 and _limpio > 40.0 and _andado > 15.0 and g > 0.3 and g < 5.6 and c < 5.0
+	var sobra := g > 0.3 and g < 15.0 and c < 7.5 and _limpio > 3.0 if quiere == 120 else _hz > 100.0 and _limpio > 40.0 and _andado > 15.0 and g > 0.3 and g < 5.6 and c < 5.0
 	if sobra:
 		_antes120 = [esc, nivel]
 		objetivo(120)
@@ -270,7 +275,14 @@ func _exit_tree() -> void:
 		Engine.max_fps = 60
 
 func texto() -> String:
-	return "%d FPS" % int(round(fps)) if g <= 0.0 else "%d FPS de %d · G%d C%d · %d%% · N%d" % [Engine.get_frames_per_second(), obj, int(g), int(c), int(get_viewport().scaling_3d_scale * 100.0), nivel]
+	if g <= 0.0:
+		return "%d FPS" % int(round(fps))
+	var rid := get_viewport().get_viewport_rid()
+	var n := [0, 0]
+	for t in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
+		n[0] += RenderingServer.viewport_get_render_info(rid, t, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		n[1] += RenderingServer.viewport_get_render_info(rid, t, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+	return "%d FPS de %d · G%d C%d · %d%% · N%d · %d/%dk" % [Engine.get_frames_per_second(), obj, int(g), int(c), int(get_viewport().scaling_3d_scale * 100.0), nivel, n[0], n[1] / 1000]
 
 # ================================================================================================== medir qué frena
 ## Donde esté Evan en ese momento: todo, y luego quitando una cosa cada vez. Dos segundos cada una. Se queda en pantalla para hacerle una foto.

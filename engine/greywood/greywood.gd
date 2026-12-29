@@ -102,6 +102,7 @@ func _ready() -> void:
 	oido_cuerpo.collision_mask = 0
 	add_child(oido_cuerpo)
 	GwLuz.prepara()
+	GwLigero.empieza()
 	var sin := OS.get_environment("GW_SIN").split(",")   # para pruebas: partes que no se cargan
 	bosque_viejo = OS.get_environment("GW_BOSQUE_VIEJO") == "1"
 	_suelo_unico = not "suelo" in sin and ResourceLoader.exists(MASCARA_SUELO) and OS.get_environment("GW_SUELO_VIEJO") == ""
@@ -268,6 +269,7 @@ func _ready() -> void:
 		niebla.objetivo = player
 		var nm := niebla.get("_mat") as ShaderMaterial
 		if nm:
+			nm.shader = GwCalidad.sombreado("res://zarek/niebla.gdshader")
 			nm.set_shader_parameter("color", Color(0.2, 0.23, 0.25))
 			nm.set_shader_parameter("luz_luna", 0.045)
 	if not "miedo" in sin:
@@ -378,6 +380,8 @@ func _ready() -> void:
 		add_child(alcance)
 		alcance.construir(self)
 		cal.pon(cal.nivel)
+	if interior:
+		interior.lista_fuera()
 	GwGuardado.poner()
 	if GwCapas.activo():
 		capas = GwCapas.new()

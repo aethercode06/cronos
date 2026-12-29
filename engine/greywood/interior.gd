@@ -923,6 +923,54 @@ func planta_de(y: float) -> String:
 	return "2"
 
 var _vistas := {}
+## Desde fuera, de noche y por una ventana sucia, lo de dentro solo se adivina: a unos metros de la casa los muebles no se dibujan (desde el camino
+## eran trescientas órdenes para la gráfica). Lámparas, llamas y visillos se ven siempre. La lista se hace al acabar de montar la casa.
+var _ve: Array = []          # [nodo, su alcance, el de desde fuera]
+var _ve_i := -1
+var _ve_fuera := false
+func lista_fuera() -> void:
+	if not movil or OS.get_environment("GW_SIN_FUERA") != "":
+		return
+	var siempre := {}
+	for t in nodos_tag:
+		if String(t).begins_with("cortina"):
+			for n in nodos_tag[t]:
+				siempre[n] = true
+	for lv in ["0", "1", "2"]:
+		for g: GeometryInstance3D in (plantas[lv] as Node).find_children("*", "GeometryInstance3D", true, false):
+			if g.layers & CAPA_LAMPARAS or g is GPUParticles3D or g is CPUParticles3D:
+				continue
+			var a: Node = g
+			while a != plantas[lv] and not siempre.has(a):
+				a = a.get_parent()
+			if a != plantas[lv]:
+				continue
+			var t := g.global_transform.basis.get_scale().abs() * g.get_aabb().size
+			var tam := maxf(t.x, maxf(t.y, t.z))
+			var r := clampf(4.0 + tam * 3.0, 5.0, 13.0)
+			if g is MeshInstance3D and (g as MeshInstance3D).mesh is PrimitiveMesh or g.visibility_range_end > 0.0 and g.visibility_range_end <= r:
+				continue
+			_ve.append([g, g.visibility_range_end, r])
+
+func _desde_fuera(pos: Vector3, dentro: bool, de_golpe: bool) -> void:
+	if _ve.is_empty():
+		return
+	var d := Vector2(maxf(absf(pos.x) - 13.8, 0.0), maxf(maxf(pos.z - 9.8, -14.8 - pos.z), 0.0)).length()
+	var q := not dentro and d > (3.5 if _ve_fuera else 4.5)
+	if q != _ve_fuera:
+		_ve_fuera = q
+		_ve_i = 0
+	if _ve_i < 0:
+		return
+	for k in (_ve.size() if de_golpe else 70):
+		if _ve_i >= _ve.size():
+			_ve_i = -1
+			return
+		var x: Array = _ve[_ve_i]
+		_ve_i += 1
+		if is_instance_valid(x[0]):
+			(x[0] as GeometryInstance3D).visibility_range_end = float(x[2] if q else x[1])
+
 ## Cada fotograma: qué plantas se ven, qué luces van encendidas (las más cercanas) y cómo tiemblan.
 var _i_tapa := 0
 func _tapa(e: Dictionary, ojo: Vector3, espacio: PhysicsDirectSpaceState3D) -> void:
@@ -940,6 +988,7 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 	_sala_jugador = sala
 	_t += delta
 	_t_sel -= delta
+	_desde_fuera(pos, dentro, foto)
 	# qué lámparas tapa una pared: de tres en tres, que todas a la vez se notaba
 	for k in mini(3, luces.size()):
 		_i_tapa = (_i_tapa + 1) % luces.size()

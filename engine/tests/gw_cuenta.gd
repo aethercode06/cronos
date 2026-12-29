@@ -3,7 +3,9 @@ extends "res://tests/gw_relato.gd"
 ## los muros), por sistemas, y cuánto añade la sombra de la linterna.
 func _parte1() -> void:
 	await _prepara()
-	for q in [["cocina", 14, Vector3(8.0, 0.85, -7.0), Vector3(4.5, 1.6, -4.0)]] if OS.get_environment("CU_COCINA") == "1" else [["vestíbulo", 2, Vector3(0.0, 0.85, 3.2), Vector3(0.0, 1.6, -4)], ["cocina", 14, Vector3(8.0, 0.85, -7.0), Vector3(4.5, 1.6, -4.0)], ["salón", 14, Vector3(-6.5, 0.85, 5.5), Vector3(-9.5, 1.5, 1.0)], ["segunda", 19, Vector3(0, 4.45, 2), Vector3(0, 5.8, -6)], ["sótano", 24, Vector3(1.0, -2.55, 2.0), Vector3(-6, -1.2, -2)], ["bosque", 10, Vector3(24, 0.1, -30), Vector3(40, 1.6, -44)]]:
+	var todos := [["vestíbulo", 2, Vector3(0.0, 0.85, 3.2), Vector3(0.0, 1.6, -4)], ["cocina", 14, Vector3(8.0, 0.85, -7.0), Vector3(4.5, 1.6, -4.0)], ["salón", 14, Vector3(-6.5, 0.85, 5.5), Vector3(-9.5, 1.5, 1.0)], ["segunda", 19, Vector3(0, 4.45, 2), Vector3(0, 5.8, -6)], ["sótano", 24, Vector3(1.0, -2.55, 2.0), Vector3(-6, -1.2, -2)], ["bosque", 10, Vector3(24, 0.1, -30), Vector3(40, 1.6, -44)], ["porche", 2, Vector3(0, 0.1, 22), Vector3(0, 4, 0)]]
+	var solo := OS.get_environment("CU_SITIOS").split(",", false)      # CU_SITIOS=porche,bosque
+	for q in todos.filter(func(x): return solo.is_empty() or x[0] in solo):
 		carga(q[1], {"nora": true, "hoja": true, "abel": true})
 		re.recolocar()
 		pl.global_position = q[2]
@@ -59,7 +61,7 @@ func _parte1() -> void:
 					st[k] = st.get(k, 0) + tri / 1000.0
 					if tri > 5000:
 						print("CS %s %s %dk %s" % [q[0], g.get_path().get_concatenated_names().right(70), tri / 1000, me_.resource_path.get_file().left(30)])
-		if q[0] in ["bosque", "cocina"]:
+		if q[0] in ["bosque", "cocina", "porche"]:
 			var nb := {"capas": gw.bosque.capas.size(), "visible": gw.bosque.is_visible_in_tree(), "vacias": 0}
 			for c in gw.bosque.capas:
 				for m in c.mmi:

@@ -47,8 +47,22 @@ func _parte1() -> void:
 				await _n()
 				b = await _n()
 				printerr("TR %s N%d: vista %d llamadas %dk triángulos · sombras %d y %dk" % [s, nn, b[0], b[1] / 1000, b[2], b[3] / 1000])
+			# en opengl3 cada luz con sombra vuelve a dibujar todo lo que alumbra; en el teléfono (Vulkan) no: lo de verdad es sin ellas
+			var lz: Array = gw.find_children("*", "Light3D", true, false).filter(func(x): return x.shadow_enabled)
+			for x in lz: x.shadow_enabled = false
+			for nn in [1, 3]:
+				gw.cal.pon(nn)
+				await _n()
+				b = await _n()
+				printerr("TR %s N%d: como en el teléfono: %d llamadas %dk triángulos" % [s, nn, b[0], b[1] / 1000])
+			for x in lz: x.shadow_enabled = true
 			RenderingServer.render_loop_enabled = false
 			continue
+		if OS.get_environment("TR_LUCES") == "0":      # como en el teléfono: sin que las luces con sombra repitan lo que alumbran
+			for x in gw.find_children("*", "Light3D", true, false): x.shadow_enabled = false
+			await _n()
+			b = await _n()
+			printerr("TR %s N%d: como en el teléfono: %d llamadas %dk triángulos" % [s, gw.cal.nivel, b[0], b[1] / 1000])
 		var gr := {}
 		for h: Node in gw.get_children():
 			if h is Node3D and h.visible and not h is Light3D and h != pl and not h in [gw.interior]:

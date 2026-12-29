@@ -3,17 +3,21 @@ shader_type spatial;
 // despacio, bordes suaves, se funden con lo que tocan (profundidad) y desaparecen cerca de la cámara.
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled, specular_disabled;
 uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
+#ifndef MOVIL
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+#endif
 uniform vec4 color : source_color = vec4(0.52, 0.56, 0.64, 1.0);
 uniform float densidad = 0.32;
 uniform float luz_luna = 0.18;
 varying float semilla;
+varying float alto_mundo;
 
 void vertex() {
 	semilla = fract(MODEL_MATRIX[3].x * 0.137 + MODEL_MATRIX[3].z * 0.071);
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz)), 0.0), vec4(0.0, 1.0, 0.0, 0.0), vec4(normalize(cross(INV_VIEW_MATRIX[0].xyz, vec3(0.0, 1.0, 0.0))), 0.0), MODEL_MATRIX[3]);
 	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	alto_mundo = MODEL_MATRIX[3].y + VERTEX.y * length(MODEL_MATRIX[1].xyz);
 }
 
 void fragment() {
@@ -24,6 +28,12 @@ void fragment() {
 	float lado = smoothstep(0.0, 0.3, UV.x) * smoothstep(1.0, 0.7, UV.x);
 	float alto = smoothstep(0.0, 0.18, 1.0 - UV.y) * smoothstep(0.0, 0.65, UV.y);
 	// fundido con la escena (no corta en seco contra el suelo, troncos o paredes)
+#ifdef MOVIL
+	// (leer la profundidad parte el dibujo en dos: la gráfica del teléfono tiene que sacar todo a memoria y volver a meterlo. El suelo es llano:
+	// basta con que se apague al llegar a él)
+	float suave = smoothstep(0.0, 0.75, alto_mundo);
+	float frag = -VERTEX.z;
+#else
 	float d = texture(depth_tex, SCREEN_UV).r;
 	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	vec3 ndc = vec3(SCREEN_UV, d) * 2.0 - 1.0;
@@ -34,6 +44,7 @@ void fragment() {
 	float escena = -vp.z / vp.w;
 	float frag = -VERTEX.z;
 	float suave = clamp((escena - frag) / 1.8, 0.0, 1.0);
+#endif
 	float cerca = clamp((frag - 0.8) / 3.5, 0.0, 1.0);
 	ALBEDO = color.rgb;
 	EMISSION = color.rgb * luz_luna;

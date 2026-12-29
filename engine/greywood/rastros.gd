@@ -496,6 +496,7 @@ func _cerrar_grupos() -> void:
 		var am: ArrayMesh = (_grupos[k] as SurfaceTool).commit()
 		if am.get_surface_count() == 0:
 			continue
+		GwLigero.apunta(am, [(_grupos[k] as SurfaceTool).commit_to_arrays()])
 		var mi := MeshInstance3D.new()
 		mi.mesh = am
 		mi.material_override = _mat(p[0], Color.html(p[1]))

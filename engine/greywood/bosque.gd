@@ -10,11 +10,12 @@ class_name GwBosque
 ## pocos nodos y la distancia exacta de cada planta.
 
 signal listo
-enum {ENTERO, MEDIO, FOTO}
+enum {ENTERO, MEDIO, FOTO, SOMBRA}
 ## Desde dentro de la casa, en el teléfono, de noche y por una ventana: el árbol aligerado hasta 12 m y su foto hasta 70 (enteros eran 300.000
 ## triángulos para cuatro ramas que se adivinan).
-const DE_DENTRO := {ENTERO: [0.0, 0.0], MEDIO: [0.0, 12.0], FOTO: [12.0, 70.0]}
+const DE_DENTRO := {ENTERO: [0.0, 0.0], MEDIO: [0.0, 12.0], FOTO: [12.0, 70.0], SOMBRA: [0.0, 0.0]}
 const CELDA := 16.0
+const JUNTOS := 1500             # triángulos
 var movil := false
 var _shader: Shader
 var _cache: Dictionary = {}
@@ -54,12 +55,18 @@ func construir(datos_bosque: Dictionary, cuerpo_padre: Node3D) -> void:
 		var fx := 0.012 if muerto else (0.025 if String(esp).begins_with("pino") else 0.035)
 		var tb := 0.0 if muerto else 0.03
 		var g := _grupo(esp, arboles[esp], 1.0)
-		_capa(g, _con_viento(malla, fx, tb, esp), 0.0, cerca, true)["clase"] = ENTERO
-		_capa(g, _con_viento(_arbol_medio(malla), fx, tb, esp), cerca, 70.0 if movil else 90.0, false)["clase"] = MEDIO
+		var medio := _con_viento(_arbol_medio(malla), fx, tb, esp)
+		_capa(g, _con_viento(malla, fx, tb, esp), 0.0, cerca, not movil)["clase"] = ENTERO
+		_capa(g, medio, cerca, 70.0 if movil else 90.0, false)["clase"] = MEDIO
+		if movil:      # la sombra la da el árbol aligerado: en el suelo no se distingue y es un tercio de lo que hay que dibujar
+			var so := _capa(g, medio, 0.0, cerca, true)
+			so["clase"] = SOMBRA
+			for q in so.mmi:
+				(q as MultiMeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		_imp_pend[esp] = malla
 		arboles_n += (arboles[esp] as Array).size()
 	var plantas: Dictionary = datos_bosque.get("plantas", {})
-	var cerca_p := 7.0 if movil else 10.0
+	var cerca_p := 4.5 if movil else 10.0
 	for nombre in plantas:
 		var path := ""
 		for base in ["res://zarek/muebles/%s.glb", "res://zarek/objetos/%s.glb", "res://zarek/arboles/%s.glb"]:
@@ -75,10 +82,13 @@ func construir(datos_bosque: Dictionary, cuerpo_padre: Node3D) -> void:
 		for pt in _partes(path, nombre):
 			var g := _grupo("%s_%d" % [nombre, int(pt[2])], plantas[nombre], dens, pt[1])
 			var lod: Mesh = pt[3]
+			var lejos: Mesh = pt[4]
 			g["planta"] = true
 			if lod != null and hasta > cerca_p + 2.0:
 				_capa(g, pt[0], 0.0, cerca_p, sombra)
-				_capa(g, lod, cerca_p, hasta, false)
+				_capa(g, lod, cerca_p, 11.0 if lejos and hasta > 14.0 else hasta, false)
+				if lejos and hasta > 14.0:
+					_capa(g, lejos, 11.0, hasta, false)
 			else:
 				_capa(g, pt[0], 0.0, hasta, sombra)
 		plantas_n += (plantas[nombre] as Array).size()
@@ -143,7 +153,7 @@ func maleza(p: Vector3, r: float) -> bool:
 	return false
 
 func _capa(g: Dictionary, malla: Mesh, desde: float, hasta: float, sombra: bool) -> Dictionary:
-	var c := {"g": g, "malla": malla, "desde": desde, "hasta": hasta, "mmi": [], "n": [0, 0, 0, 0]}
+	var c := {"g": g, "malla": malla, "desde": desde, "hasta": hasta, "mmi": [], "n": [0, 0, 0, 0], "tri": GwLigero.triangulos(malla as ArrayMesh) if malla is ArrayMesh else 0}
 	for q in 4:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -276,6 +286,14 @@ func _rehacer(c: Dictionary, centro: Vector2) -> Array:
 					b1.append_array(tr)
 				else:
 					b3.append_array(tr)
+	# si todo lo de alrededor pesa poco, los cuatro cuartos en una malla: cuesta más dar cuatro órdenes que calcular lo que queda a la espalda
+	if (b0.size() + b1.size() + b2.size() + b3.size()) / 12 * int(c.tri) < JUNTOS:
+		b0.append_array(b1)
+		b0.append_array(b2)
+		b0.append_array(b3)
+		b1 = PackedFloat32Array()
+		b2 = PackedFloat32Array()
+		b3 = PackedFloat32Array()
 	var bufs := [b0, b1, b2, b3]
 	var ns := []
 	for q in 4:
@@ -344,28 +362,91 @@ func _partes(path: String, nombre: String) -> Array:
 	if nombre.begins_with("arbusto"):
 		var am := _malla_glb(path)
 		if am:
-			out.append([_con_viento(am, 0.12, 0.03, nombre), Transform3D.IDENTITY, 0, _con_viento(_arbol_medio(am), 0.12, 0.03, nombre)])
+			out.append([_con_viento(am, 0.12, 0.03, nombre), Transform3D.IDENTITY, 0, _con_viento(_arbol_medio(am), 0.12, 0.03, nombre), null])
 		return out
 	var raiz: Node3D = (load(path) as PackedScene).instantiate()
 	var viento := {"fern_02": [0.15, 0.02], "shrub_01": [0.1, 0.02], "shrub_02": [0.1, 0.02], "shrub_03": [0.1, 0.02], "shrub_04": [0.1, 0.02],
 		"grass_medium_01": [0.3, 0.01], "grass_medium_02": [0.3, 0.01], "nettle_plant": [0.2, 0.015]}
-	var n := 0
+	# las piezas de un modelo (los cuatro helechos, las seis ortigas) van siempre juntas en cada sitio: si comparten material son UNA malla. Eran
+	# 126 mallas por cuatro cuartos, y cada una es una orden aparte para la gráfica
+	var enteras := {}
+	var ligeras := {}
+	var hay := false
 	for mi in raiz.find_children("*", "MeshInstance3D", true, false):
 		var m3 := mi as MeshInstance3D
 		var lod := _lod(m3.mesh)
-		var malla: Mesh = m3.mesh
+		hay = hay or lod != null
+		var xf := _xf_rel(m3, raiz)
+		for si in m3.mesh.get_surface_count():
+			var mat := m3.mesh.surface_get_material(si)
+			if not enteras.has(mat):
+				enteras[mat] = SurfaceTool.new()
+				ligeras[mat] = SurfaceTool.new()
+			(enteras[mat] as SurfaceTool).append_from(m3.mesh, si, xf)
+			(ligeras[mat] as SurfaceTool).append_from(lod if lod else m3.mesh, si, xf)
+	var malla := _de_piezas(enteras)
+	var lod_m: Mesh = _de_piezas(ligeras) if hay else null
+	var lejos: Mesh = null
+	if movil:      # tres escalones: a los pies, lo que se desvía menos de 2 cm; hasta 11 m, el de siempre; más allá, la mitad de ese
+		var ent := malla
+		malla = _aligerada(ent, 0.02, 0.0)
+		if lod_m == null:
+			lod_m = _aligerada(ent, 0.0, 0.3)
+			if GwLigero.triangulos(lod_m) * 10 > GwLigero.triangulos(malla) * 7:
+				lod_m = null
+		if lod_m:
+			lejos = _aligerada(ent, 0.0, 0.5 * GwLigero.triangulos(lod_m) / maxf(1.0, GwLigero.triangulos(ent)))
+			if GwLigero.triangulos(lejos) * 10 > GwLigero.triangulos(lod_m) * 7:
+				lejos = null
+	var ms := [malla, lod_m, lejos]
+	for i in 3:
+		if ms[i] == null:
+			continue
 		if viento.has(nombre):
-			malla = _con_viento(malla, float(viento[nombre][0]), float(viento[nombre][1]), nombre)
-			if lod:
-				lod = _con_viento(lod, float(viento[nombre][0]), float(viento[nombre][1]), nombre)
+			var v: Array = viento[nombre]
+			ms[i] = _con_viento(ms[i], float(v[0]), float(v[1]), nombre)
 		else:
-			malla = _tenir(malla, nombre)
-			if lod:
-				lod = _tenir(lod, nombre)
-		out.append([malla, _xf_rel(m3, raiz), n, lod])
-		n += 1
+			ms[i] = _tenir(ms[i], nombre)
+	out.append([ms[0], Transform3D.IDENTITY, 0, ms[1], ms[2]])
 	raiz.free()
 	return out
+
+## La versión ligera de una malla: la más ligera que se desvíe menos de `error` metros, o la que más se acerque a esa fracción de triángulos.
+func _aligerada(m: ArrayMesh, error: float, fraccion: float) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for si in m.get_surface_count():
+		var a := m.surface_get_arrays(si)
+		var c := a.duplicate()
+		var peso := 0.35
+		if a[Mesh.ARRAY_NORMAL] != null:
+			c[Mesh.ARRAY_NORMAL] = Transform3D(Basis.from_scale(Vector3.ONE * peso), Vector3.ZERO) * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, c)
+		im.generate_lods(rad_to_deg(acos(peso * peso * cos(deg_to_rad(25.0)))), 60.0, [])
+		var nt := (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 if a[Mesh.ARRAY_INDEX] != null else 0
+		var mejor: PackedInt32Array = a[Mesh.ARRAY_INDEX] if nt > 0 else PackedInt32Array()
+		var dif := absf(1.0 - fraccion)
+		for i in im.get_surface_lod_count(0):
+			var li := im.get_surface_lod_indices(0, i)
+			if error > 0.0:
+				if im.get_surface_lod_size(0, i) <= error:
+					mejor = li
+			else:
+				var f := float(li.size() / 3) / maxf(1.0, nt)
+				if absf(f - fraccion) < dif:
+					dif = absf(f - fraccion)
+					mejor = li
+		var h: Array = GwLigero._solo_usados(a, mejor, {}, [])[0] if nt > 0 else a
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, h, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		out.surface_set_material(si, m.surface_get_material(si))
+	return out
+
+func _de_piezas(d: Dictionary) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	for mat in d:
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, (d[mat] as SurfaceTool).commit_to_arrays(), [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		m.surface_set_material(m.get_surface_count() - 1, mat)
+	return m
 
 ## Copia de una malla importada con su nivel de detalle reducido (~1/5 de los triángulos), o null si no lo tiene.
 func _lod(malla: Mesh) -> Mesh:

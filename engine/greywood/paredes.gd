@@ -84,6 +84,7 @@ func construir(j: Node3D, plantas: Dictionary) -> void:
 		var st: SurfaceTool = _grupos[k]
 		var mi := MeshInstance3D.new()
 		mi.mesh = st.commit()
+		GwLigero.apunta(mi.mesh, [st.commit_to_arrays()])
 		mi.material_override = _mats[partes[1]]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = 34.0

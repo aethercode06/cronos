@@ -46,9 +46,9 @@ func _parte1() -> void:
 	pa.ajustes.v["fluidez"] = 60
 	await _segundos(1.5)
 	pa.ajustes.v["fluidez"] = 120
-	ca.g_prueba = 12.0
+	ca.g_prueba = 17.0
 	await _segundos(6.0)
-	dice(ca.obj == 60, "con la gráfica a 12 ms ni lo intenta")
+	dice(ca.obj == 60, "con la gráfica a 17 ms ni lo intenta")
 	pa.ajustes.v["fluidez"] = 0
 	ca.g_prueba = -1.0
 	for q in [gw.damian, pa, pa.lugares]:
