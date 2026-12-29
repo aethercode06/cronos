@@ -23,5 +23,5 @@ func _parte1() -> void:
 			var ll := []
 			for tipo in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
 				ll.append("%d (%dk)" % [RenderingServer.viewport_get_render_info(vp.get_viewport_rid(), tipo, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), RenderingServer.viewport_get_render_info(vp.get_viewport_rid(), tipo, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000])
-			print("LL %s muros %s: %s + sombras %s" % [s, "tapan" if oc else "no tapan", ll[0], ll[1]])
+			printerr("LL %s muros %s: %s + sombras %s" % [s, "tapan" if oc else "no tapan", ll[0], ll[1]])
 		RenderingServer.render_loop_enabled = false

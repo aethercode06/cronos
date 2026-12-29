@@ -25,7 +25,7 @@ func _m(n: String, base := true) -> float:
 	var ll := []
 	for tipo in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
 		ll.append("%d/%dk" % [RenderingServer.viewport_get_render_info(vp, tipo, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), RenderingServer.viewport_get_render_info(vp, tipo, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000])
-	print("MAC   %-26s %6.1f ms (mediana %6.1f)  dibujo-procesador %5.1f  %s + sombras %s%s" % [n, me, ms[ms.size() / 2], c / ms.size(), ll[0], ll[1], "" if base else "   → %+.1f ms" % (me - _b[0])])
+	printerr("MAC   %-26s %6.1f ms (mediana %6.1f)  dibujo-procesador %5.1f  %s + sombras %s%s" % [n, me, ms[ms.size() / 2], c / ms.size(), ll[0], ll[1], "" if base else "   → %+.1f ms" % (me - _b[0])])
 	return me
 
 func _parte1() -> void:
@@ -35,7 +35,7 @@ func _parte1() -> void:
 	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	print("MAC ventana ", vp.size, " · ", RenderingServer.get_video_adapter_name(), " · móvil ", GwCalidad.movil())
+	printerr("MAC ventana ", vp.size, " · ", RenderingServer.get_video_adapter_name(), " · móvil ", GwCalidad.movil())
 	var cuales := OS.get_environment("MAC_SITIOS").split(",", false) if OS.get_environment("MAC_SITIOS") != "" else PackedStringArray(SITIOS.keys())
 	for s in cuales:
 		var q: Array = SITIOS[s]
@@ -49,7 +49,7 @@ func _parte1() -> void:
 		pl.global_position = q[1]
 		mira(q[2])
 		await _mide(s)
-	print("MAC FIN")
+	printerr("MAC FIN")
 
 func _mide(s: String) -> void:
 	var vp := get_viewport()
@@ -61,7 +61,7 @@ func _mide(s: String) -> void:
 	vp.msaa_3d = Viewport.MSAA_2X
 	for i in 120:      # que acabe de preparar los sombreados
 		await get_tree().process_frame
-	print("MAC ", s, " · N3 · 3D ", Vector2(vp.size) * vp.scaling_3d_scale, " · sombreados ", Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW), "/", Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE), "/", Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))
+	printerr("MAC ", s, " · N3 · 3D ", Vector2(vp.size) * vp.scaling_3d_scale, " · sombreados ", Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW), "/", Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE), "/", Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))
 	var dirf := OS.get_environment("MAC_FOTOS")
 	if dirf != "":
 		await RenderingServer.frame_post_draw
