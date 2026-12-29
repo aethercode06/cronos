@@ -38,6 +38,9 @@ const CAPA_SOMBRA_FINA := 1 << 13
 ## Lo que está a mano (la pone GwAlcance): lo único que dibuja su sombra con la linterna. Más lejos no se nota (la luz sale de al lado de los ojos: la
 ## sombra queda detrás de la cosa) y en la cocina eran 640 llamadas de dibujo.
 const CAPA_CERCA := 1 << 15
+## Lo que da sombra bajo una lámpara encendida: lo de su sala y su planta (también GwAlcance). El foco llega a trece metros: sin esto dibujaba también
+## los muebles del sótano y los de cuatro salas más allá, medio millón de triángulos por fotograma.
+const CAPA_FOCO := 1 << 16
 const CAPA_CRISTAL := 1 << 12   # los cristales, solo para la sombra de la luna
 const MASCARA_SOMBRA := 1 | CAPA_SOMBRA
 ## cuánto más fuertes que en amueblado.json van las luces eléctricas

@@ -133,6 +133,12 @@ func pon(n: int) -> void:
 	if vp.positional_shadow_atlas_size != q["mapa"]:
 		vp.positional_shadow_atlas_size = q["mapa"]
 	juego.flash.shadow_caster_mask = GwInterior.CAPA_CERCA if juego.alcance else (GwInterior.MASCARA_SOMBRA | (GwInterior.CAPA_SOMBRA_FINA if q["fina"] else 0))
+	if i:
+		for f in i.focos:
+			(f["sp"] as SpotLight3D).shadow_caster_mask = GwInterior.CAPA_FOCO if juego.alcance else GwInterior.MASCARA_SOMBRA
+	if juego.alcance and movil() and juego.atmosfera:      # el rayo que entra por la ventana: la casa y lo que está a mano
+		for sp in juego.atmosfera._focos:
+			(sp as SpotLight3D).shadow_caster_mask = 1 | GwInterior.CAPA_CERCA
 	if juego.alcance:
 		juego.alcance.fina = q["fina"]
 	if juego.luz:

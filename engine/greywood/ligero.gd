@@ -10,10 +10,12 @@ class_name GwLigero
 ##  · los vértices, comprimidos: la mitad de memoria que leer.
 ## Cada mando de aquí se puede quitar: GW_SIN=ligero. GW_VER_LIGERO=1 lista lo que cambia.
 const MINIMO := 260              # triángulos: por debajo no compensa
+const GORDA := 2500              # los modelos con más que esto se rehacen aunque traigan versiones ligeras (ver `_haz`)
 const TOPE := 4500               # triángulos por trozo…
 const CORTO := 1.5               # …o hasta que mida esto (metros)
 const ERROR := 0.0013            # metros
 const ERROR_PIEL := 0.0009       # los brazos de Evan, a medio metro de los ojos: punto y medio de pantalla
+const ERROR_SOMBRA := 0.02      # la sombra de cada cosa la hace una versión que se desvía hasta 2 cm: en el suelo no se distingue y es la cuarta parte
 const PALMO := 0.14
 const MIOS := (7 << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT) | Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 
@@ -24,7 +26,7 @@ class Obra:
 	var nombres: Array = []
 	var datos: Array = []        # los formatos de lo que lleve cada vértice aparte (ARRAY_CUSTOM)
 	var bases: PackedFloat32Array
-	var hechas: Array = []       # [arrays, lods] ya aligerados
+	var hechas: Array = []       # [arrays, lods, [arrays, lods] de la sombra] ya aligerados
 	var partir := false
 	var trozos: Array = []       # [[superficie, arrays, lods], …] si se parte
 
@@ -124,7 +126,8 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 		var largo := maxf(tam.x, tam.z)
 		var piel: bool = g is MeshInstance3D and (g as MeshInstance3D).skin != null
 		var partir: bool = not piel and nodos.size() == 1 and g is MeshInstance3D and largo > CORTO * 1.4 and largo < 90.0 and t > TOPE * 1.5
-		if not partir and not piel and m.resource_path != "" and not _lista.has(m.resource_path.get_slice("::", 0)):
+		# las versiones que hace el importador se deciden casi todo por las normales: a un armario a diez metros no le quitaba ni un triángulo de ocho mil
+		if not partir and not piel and m.resource_path != "" and t < GORDA and not _lista.has(m.resource_path.get_slice("::", 0)):
 			continue
 		var o := Obra.new()
 		o.partir = partir
@@ -168,6 +171,7 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 			nueva.resource_name = m.resource_name
 			for i in o.arrs.size():
 				_mete(nueva, o.modos[i], o.hechas[i], o.mats[i], o.nombres[i], o.datos[i])
+			_pon_sombra(nueva, o.modos, o.hechas)
 			d = triangulos(nueva)
 			for g in usan[m]:
 				if g is MeshInstance3D:
@@ -198,6 +202,21 @@ static func _mete(m: ArrayMesh, modo: int, h: Array, mat: Material, nombre: Stri
 	if nombre != "":
 		m.surface_set_name(m.get_surface_count() - 1, nombre)
 
+static func _pon_sombra(m: ArrayMesh, modos: Array, hs: Array) -> void:
+	if not hs.any(func(h): return not (h[2] as Array).is_empty()) or OS.get_environment("GW_SIN_MALLA_SOMBRA") != "":
+		return
+	var s := ArrayMesh.new()
+	for i in hs.size():
+		var h: Array = hs[i][2]
+		if h.is_empty():             # esa se queda como está
+			var b := []
+			b.resize(Mesh.ARRAY_MAX)
+			b[Mesh.ARRAY_VERTEX] = hs[i][0][Mesh.ARRAY_VERTEX]
+			b[Mesh.ARRAY_INDEX] = hs[i][0][Mesh.ARRAY_INDEX]
+			h = [b, hs[i][1]]
+		s.add_surface_from_arrays(modos[i], h[0], [], h[1], Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+	m.shadow_mesh = s
+
 static func _pon_trozos(g: MeshInstance3D, o: Obra) -> int:
 	var t := 0
 	for x in o.trozos:
@@ -206,6 +225,7 @@ static func _pon_trozos(g: MeshInstance3D, o: Obra) -> int:
 		var am := ArrayMesh.new()
 		var i: int = x[0]
 		_mete(am, o.modos[i], [x[1], x[2]], o.mats[i], o.nombres[i], o.datos[i])
+		_pon_sombra(am, [o.modos[i]], [[x[1], x[2], x[3]]])
 		n.mesh = am
 		n.layers = g.layers
 		n.cast_shadow = g.cast_shadow
@@ -228,17 +248,18 @@ static func _trabaja(o: Obra) -> void:
 	for i in o.arrs.size():
 		var a: Array = o.arrs[i]
 		if int(o.modos[i]) != Mesh.PRIMITIVE_TRIANGLES:
-			o.hechas.append([a, {}])
+			o.hechas.append([a, {}, []])
 			if o.partir:
-				o.trozos.append([i, a, {}])
+				o.trozos.append([i, a, {}, []])
 			continue
 		_con_indices(a)
 		if o.partir:
 			for b in _parte(a, ERROR / o.bases[i]):
 				var h := _aligera(b, o.bases[i])
-				o.trozos.append([i, h[0], h[1]])
+				o.trozos.append([i, h[0], h[1], _sombra(h, o.bases[i] * ERROR_SOMBRA / ERROR)])
 		else:
-			o.hechas.append(_aligera(a, o.bases[i]))
+			var h := _aligera(a, o.bases[i])
+			o.hechas.append([h[0], h[1], _sombra(h, o.bases[i] * ERROR_SOMBRA / ERROR)])
 
 static func _con_indices(a: Array) -> void:
 	if a[Mesh.ARRAY_INDEX] == null or (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
@@ -346,6 +367,44 @@ static func _aligera(a: Array, base: float) -> Array:
 		return [a, lods]
 	var r := _solo_usados(a, im.get_surface_lod_indices(0, elegida), lods, lods.keys())
 	return r
+
+## La malla que hace la sombra: solo los sitios de los vértices, y de cerca ya la versión que se desvía hasta `error`. Se aligera aparte: las costuras de
+## la textura y de las normales, que en la buena no se pueden tocar, aquí dan igual (un armario de 8.000 triángulos se queda en 200).
+## Tiene que llevar tantas versiones como la buena: el motor usa en la sombra el mismo número de versión que ha elegido para dibujar la cosa.
+static func _sombra(h: Array, error: float) -> Array:
+	var a: Array = h[0]
+	var lods: Dictionary = h[1]
+	if a[Mesh.ARRAY_BONES] != null or (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() < 240:
+		return []
+	var b := []
+	b.resize(Mesh.ARRAY_MAX)
+	b[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX]
+	b[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX]
+	var c := b.duplicate()
+	var no := PackedVector3Array()
+	no.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	no.fill(Vector3.UP)          # (todas iguales: así solo cuenta la forma)
+	c[Mesh.ARRAY_NORMAL] = no
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, c)
+	im.generate_lods(180.0, 60.0, [])
+	var ks := []                 # [error, índices]
+	for i in im.get_surface_lod_count(0):
+		ks.append([im.get_surface_lod_size(0, i), im.get_surface_lod_indices(0, i)])
+	var cual := func(e: float) -> PackedInt32Array:
+		var r: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for x in ks:
+			if float(x[0]) <= e and (x[1] as PackedInt32Array).size() >= 12:
+				r = x[1]
+		return r
+	var claves := lods.keys()
+	var l := {}
+	for k in claves:
+		l[k] = cual.call(maxf(error, float(k) * 1.5))
+	# (el motor descarta una versión que no tenga MENOS triángulos que la primera, y entonces no cuadrarían: a la primera se le añade uno vacío)
+	var ix: PackedInt32Array = (cual.call(error) as PackedInt32Array).duplicate()
+	ix.append_array(PackedInt32Array([ix[0], ix[0], ix[0]]))
+	return _solo_usados(b, ix, l, claves)
 
 ## Deja en la malla solo los vértices que usa `ix` (las versiones más ligeras usan un subconjunto de los mismos).
 static func _solo_usados(a: Array, ix: PackedInt32Array, lods: Dictionary, claves: Array) -> Array:

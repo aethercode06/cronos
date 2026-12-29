@@ -28,7 +28,7 @@ func construir(j: Node) -> void:
 		_mete()
 	for h in juego.get_children():
 		if String(h.name) in SIN and not String(h.name) in ["Evan", "Niebla"]:
-			_sombras(h, true)
+			_sombras(h, not String(h.name) in ["Damian", "Madre"])
 	get_tree().node_added.connect(_nuevo)
 
 func _exit_tree() -> void:
@@ -72,25 +72,55 @@ func _sombras(h: Node, quieto: bool) -> void:
 		_sombra(g, quieto)
 
 func _sombra(g: GeometryInstance3D, quieto: bool) -> void:
+	if g.layers == GwInterior.CAPA_LAMPARAS and ZarekJuego.movil():      # ninguna luz de la casa la dibuja en su sombra, pero al mecerse las hacía rehacer todas
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return
 	if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or g is GPUParticles3D or not (g.layers & (GwInterior.MASCARA_SOMBRA | GwInterior.CAPA_SOMBRA_FINA)):
 		return
 	if g is MultiMeshInstance3D:      # los árboles, siempre
 		g.layers |= GwInterior.CAPA_CERCA
 		return
 	if g is MeshInstance3D and (g as MeshInstance3D).skin != null:
-		_som.append([g, 13.0, false, null])
+		_som.append([g, 13.0, false, null, 1.8, null])
 		return
 	if String(g.name).ends_with("_moldura"):      # marcos y cornisas: cincuenta mil triángulos para una sombra de dos dedos
 		return
 	var t := g.global_transform.basis.get_scale().abs() * g.get_aabb().size
 	var tam := maxf(t.x, maxf(t.y, t.z))
 	_som.append([g, 4.0 if tam < 0.3 else (6.5 if tam < 0.8 else 10.0), tam < 0.55, g.global_transform * g.get_aabb() if quieto else null])
+	_som[-1].append(tam)
+	_som[-1].append(g.global_transform)
 
+## Los focos encendidos bajo una lámpara: [x, z, el suelo, la altura de la lámpara]
+const SUELOS := [-8.0, -2.6, 0.8, 4.4, 7.9]
+const FOCO_R := 6.5
+func _focos() -> Array:
+	var r := []
+	if juego.interior == null:
+		return r
+	for f in juego.interior.focos:
+		var sp: SpotLight3D = f["sp"]
+		if sp.visible:
+			var p := sp.global_position
+			var s := -8.0
+			for h in SUELOS:
+				if h < p.y - 0.6:
+					s = h
+			r.append([snappedf(p.x, 0.5), snappedf(p.z, 0.5), s, snappedf(p.y, 0.5)])
+	return r
+
+var _fo_h := 0
+var _prisa := 0
 func _tick_sombras() -> void:
 	if _som.is_empty():
 		return
 	var ojo: Vector3 = juego.player.global_position + Vector3(0, 1.4, 0)
-	for k in mini(_som.size(), 80):
+	var fo := _focos()
+	if fo.hash() != _fo_h:      # se ha encendido otra: que las sombras de su sala no tarden
+		_fo_h = fo.hash()
+		_prisa = 24
+	_prisa = maxi(0, _prisa - 1)
+	for k in mini(_som.size(), 160 if _prisa > 0 else 80):
 		_j = (_j + 1) % _som.size()
 		var s: Array = _som[_j]
 		if not is_instance_valid(s[0]):
@@ -102,13 +132,32 @@ func _tick_sombras() -> void:
 		var g: GeometryInstance3D = s[0]
 		if g.layers == 0 or not g.is_visible_in_tree():
 			continue
+		if s[3] != null and not g.global_transform.is_equal_approx(s[5]):      # parecía quieto y se mueve (lo que cuelga y se mece)
+			s[3] = null
 		var a: AABB = s[3] if s[3] != null else g.global_transform * g.get_aabb()
 		var v := ojo - ojo.clamp(a.position, a.end)
 		var d := Vector3(v.x, v.y * 4.0, v.z).length()      # (lo de otra planta, con el suelo por medio, no)
 		var es: bool = g.layers & GwInterior.CAPA_CERCA != 0
 		var si: bool = d < float(s[1]) + (0.8 if es else 0.0) and (fina or not s[2])
-		if si != es:
-			g.layers ^= GwInterior.CAPA_CERCA
+		var es_f: bool = g.layers & GwInterior.CAPA_FOCO != 0
+		var si_f := false
+		if float(s[4]) >= 0.5:
+			for f in fo:
+				if a.end.y > float(f[2]) - 0.15 and a.position.y < float(f[3]) + 0.5 and Vector2(maxf(maxf(a.position.x - float(f[0]), float(f[0]) - a.end.x), 0.0), maxf(maxf(a.position.z - float(f[1]), float(f[1]) - a.end.z), 0.0)).length() < FOCO_R + (0.8 if es_f else 0.0):
+					si_f = true
+					break
+		if si != es or si_f != es_f:
+			g.layers = (g.layers & ~(GwInterior.CAPA_CERCA | GwInterior.CAPA_FOCO)) | (GwInterior.CAPA_CERCA if si else 0) | (GwInterior.CAPA_FOCO if si_f else 0)
+		# lo que se mueve (una cadena que se mece, las ratas, el hacha de Damian dos pisos más abajo) obliga a rehacer la sombra de todas las lámparas
+		# que tenga a trece metros, aunque ahí no pinte nada: si no la da, que no cuente
+		if s[3] == null:
+			var da: bool = si or si_f
+			if da != (g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF):
+				if da:
+					g.cast_shadow = g.get_meta("da_sombra", GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+				else:
+					g.set_meta("da_sombra", g.cast_shadow)
+					g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func tick() -> void:
 	_tick_sombras()

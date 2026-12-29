@@ -292,7 +292,8 @@ func _ready() -> void:
 	esqueleto.add_child(_soga)
 	_soga.visible = false
 	esqueleto.skeleton_updated.connect(_dibuja_soga)
-	esqueleto.skeleton_updated.connect(_asoma_tick)
+	if OS.get_environment("GW_SIN_ASOMA") == "":
+		esqueleto.skeleton_updated.connect(_asoma_tick)
 	_capa(g)
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh == null or m.get_surface_override_material_count() == 0:
