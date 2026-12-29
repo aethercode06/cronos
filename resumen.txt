@@ -1,0 +1,71 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1626 superficies pasadas · 518 materiales
+RE empieza
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien   74.5 a media escalera 0, vez 0: la acaba (14.0 s, separada del suelo 0.09 m, VAGA en 1, a (2.4, 4.4, 0.7))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  148.5 a media escalera 0, vez 1: la acaba (14.0 s, separada del suelo 0.09 m, VAGA en 1, a (1.4, 4.4, 3.2))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  213.5 a media escalera 0, vez 2: la acaba (5.0 s, separada del suelo 0.08 m, ESCALERA en 0, a (-3.0, 0.8, 2.6))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  287.5 a media escalera 0, vez 3: la acaba (14.0 s, separada del suelo 0.08 m, VIENE en 0, a (-5.9, 0.8, 3.9))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  361.1 a media escalera 1, vez 0: la acaba (13.6 s, separada del suelo 0.08 m, ESCALERA en 1, a (2.4, 4.4, -4.7))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  435.1 a media escalera 1, vez 1: la acaba (14.0 s, separada del suelo 0.08 m, VAGA en 1, a (2.4, 4.4, 0.5))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  498.3 a media escalera 1, vez 2: la acaba (3.2 s, separada del suelo 0.08 m, ESCALERA en 1, a (2.5, 4.4, -7.3))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  561.0 a media escalera 1, vez 3: la acaba (2.6 s, separada del suelo 0.08 m, ESCALERA en 1, a (2.5, 4.4, -7.3))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  626.1 a media escalera 2, vez 0: la acaba (5.1 s, separada del suelo 0.11 m, ESCALERA en 0, a (4.5, 0.8, -0.2))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  688.8 a media escalera 2, vez 1: la acaba (2.7 s, separada del suelo 0.11 m, ESCALERA en 0, a (4.5, 0.8, -0.2))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  752.1 a media escalera 2, vez 2: la acaba (3.3 s, separada del suelo 0.08 m, ESCALERA en -1, a (4.2, -2.6, -7.8))
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  814.9 a media escalera 2, vez 3: la acaba (2.8 s, separada del suelo 0.08 m, ESCALERA en -1, a (4.2, -2.6, -7.8))
+RE   rendija: mo { "que": "rendija", "h": 2, "t": 0.0, "d": { "id": "1:-4:5.5", "lv": "1", "k": "puerta", "m": [-4.0, 5.5], "w": 1.0, "u": [0.0, -1.0], "n": [-1.0, 0.0], "y0": 4.4, "alto": 2.3, "muro": 0.18, "exterior": false, "hojas": [{ "piv": [-4.0, 6.0], "dir": [0.0, -1.0], "ancho": 1.0 }], "lado_n": "Habitación de los padres", "lado_menos_n": "Pasillo de la segunda planta", "abierta": false, "cerrojo": {  }, "nodos": [{ "piv": @Node3D@5618:<Node3D#811178415114>, "base": [X: (0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, 0.0)], "ang": 0.0, "dir": (0.0, 0.0, -1.0), "ancho": 1.0 }], "pomo_n": @MeshInstance3D@5623:<MeshInstance3D#811312632850>, "pomos": [[@Node3D@5624:<Node3D#811329410067>, @Node3D@5625:<Node3D#811346187284>], [@Node3D@5626:<Node3D#811362964501>, @Node3D@5627:<Node3D#811379741718>]], "atrancada": true } } cuenta {  } t_rend -0 mansa true caza VAGA · y 4.40 fase 14
+RE bien  819.4 encerrada: si te arrimas a la rendija, saca el brazo
+RE bien  820.0 y te hace daño (salud 90)
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE bien  881.6 le nota y se encara (a 5.9 m)
+RE bien  889.2 mirándola quieto, acaba atacando: 7.6 s · hace [&"quieta", &"alcanza", &"viene", &"ladea"] · { "empieza": 1, "adela": 1, "ataca": 1 }
+RE bien  891.0 y llega a golpear
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE bien  1028.4 si corre, corre ella
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE bien  1092.3 de espaldas se le echa encima: 5.9 m en 2.1 s · { "empieza": 1, "espalda": 1 }
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE bien  1154.8 acercarse a dos metros: ataca
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE bien  1217.4 la linterna en la cara: se tapa
+RE bien  1220.3 a la segunda, ataca · { "empieza": 1, "se_tapa": 1, "ataca": 1 }
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE bien  1283.8 agachado a oscuras, la pierde (huele: huele)
+RE bien  1288.4 y se va
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE bien  1351.6 retroceder despacio la enfada poco (0.25 → 0.33)
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE bien  1412.8 falla y lo vuelve a intentar
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 22 ret -1.0
+RE   sala Pasillo de la segunda planta · segunda planta · con luz true
+RE bien  1480.8 la lámpara la frena y acaba apagándola (7.5 s)
+RE bien  1484.1 y entra
+RELATO OK
+RE   sala Pasillo de la segunda planta · segunda planta · con luz true
+ELLA trato apaga · ira 0.33 · a 7.1 m
+RE bien  1480.8 la lámpara la frena y acaba apagándola (7.5 s)
+RE bien  1484.1 y entra
+RELATO OK
