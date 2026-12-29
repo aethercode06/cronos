@@ -222,11 +222,7 @@ func _polvo(d: Dictionary, k: float) -> void:
 	p.scale_amount_max = 1.3
 	var qm := QuadMesh.new()
 	qm.size = Vector2.ONE * 0.011
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.36, 0.33, 0.28)
-	m.roughness = 1.0
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	qm.material = m
+	qm.material = GwFuego.mota(juego, p.global_position if p.is_inside_tree() else centro(d), Color(0.5, 0.46, 0.4))
 	p.mesh = qm
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.emitting = true

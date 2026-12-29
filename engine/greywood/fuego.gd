@@ -14,6 +14,19 @@ static func _bola() -> ImageTexture:
 	_tex = ImageTexture.create_from_image(im)
 	return _tex
 
+## Polvo y desconchones que caen: motas redondas y blandas, con la luz que haya ahí. (Eran cuadraditos opacos que daban la espalda a la linterna: en la
+## pantalla, cuadros negros.)
+static func mota(juego: Node, p: Vector3, col: Color) -> StandardMaterial3D:
+	var l := 0.1
+	if juego.get("interior") != null and juego._dentro:
+		l += 0.3 * minf(2.0, float(juego.interior.luz_en(p)))
+	if juego.get("flash") != null and juego.flash.visible:
+		l += 0.45
+	l = minf(l, 0.9)
+	var m := _mat_humo(Color(col.r * l, col.g * l, col.b * l, 0.85))
+	m.vertex_color_use_as_albedo = false
+	return m
+
 static func _mat_humo(col: Color, suma := false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = _bola()

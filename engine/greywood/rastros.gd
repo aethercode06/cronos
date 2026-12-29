@@ -344,6 +344,7 @@ func _suelo(lv: String, tex: String, x: float, z: float, w: float, l: float, gir
 	var y := _y(lv)
 	_orden = (_orden + 1) % 7
 	var st := _st(tex, tono, lv, Vector3(x, y, z))
+	var ho := _uv_hoja(tex)
 	var nx := maxi(2, int(ceil(w / 0.22)))
 	var nz := maxi(2, int(ceil(l / 0.22)))
 	var b := Basis(Vector3.UP, giro)
@@ -370,7 +371,11 @@ func _suelo(lv: String, tex: String, x: float, z: float, w: float, l: float, gir
 				var kk: int = id % (nz + 1)
 				st.set_normal(Vector3.UP)
 				st.set_tangent(Plane(b.x.x, 0, b.x.z, 1))
-				st.set_uv(Vector2(float(ii) / nx, float(kk) / nz))
+				if not ho.is_empty():
+					st.set_color(tono.srgb_to_linear())
+					st.set_uv(Vector2(float(ho[0]) + float(ho[2]) * ii / nx, float(ho[1]) + float(ho[3]) * kk / nz))
+				else:
+					st.set_uv(Vector2(float(ii) / nx, float(kk) / nz))
 				st.add_vertex(pts[id])
 	n_manchas += 1
 

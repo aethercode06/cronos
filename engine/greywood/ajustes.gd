@@ -4,7 +4,7 @@ extends Node
 ## (volumen, música, subtítulos de lo que se oye) y letra. Se abren desde la portada y desde la pausa, y se guardan en «gw_aj».
 ## Aquí viven también los subtítulos de sonidos y la calidad gráfica.
 const CLAVE := "gw_aj"
-const BASE := {"pasos": true, "sens": 1.0, "invertir": false, "zurdo": false, "botones": 1.0, "vibra": true, "vib_k": 1.0, "brillo": 1.0, "calidad": 0, "destellos": true, "fps": true,
+const BASE := {"pasos": true, "sens": 1.0, "invertir": false, "zurdo": false, "botones": 1.0, "vibra": true, "vib_k": 1.0, "brillo": 1.0, "calidad": 0, "fluidez": 0, "destellos": true, "fps": true,
 	"vol": 1.0, "musica": 1.0, "subt": false, "letra": 1.0, "mantener": false, "guia": 1}
 const CALIDAD := ["AUTOMÁTICA", "BAJA", "MEDIA", "ALTA"]
 
@@ -146,6 +146,7 @@ func _pon(s: String) -> void:
 			_filas([
 				["Brillo", _desliza("brillo", 0.7, 1.6, 0.05), "Lo justo para adivinar las sillas del fondo"],
 				["Calidad", _elige("calidad", [[0, "automática"], [1, "baja"], [2, "media"], [3, "alta"]])],
+				["Fluidez", _elige("fluidez", [[0, "automática"], [60, "60"], [120, "120"]]), "Fotogramas por segundo. A 120 gasta más batería"],
 				["Destellos fuertes", _elige("destellos", [[true, "sí"], [false, "no"]]), "Relámpagos y luces que parpadean"],
 				["Fotogramas a la vista", _elige("fps", [[true, "sí"], [false, "no"]])],
 				["Medir la velocidad", _elige_f([["empezar", false, _mide]]), "Medio minuto, donde estés. Al acabar, haz una captura"],

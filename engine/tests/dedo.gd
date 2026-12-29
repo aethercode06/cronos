@@ -75,10 +75,10 @@ func haz(tope := 90.0) -> float:
 			await get_tree().process_frame
 			continue
 		if t > 0.65:
-			_uno(1.0 / 60.0)
+			_uno(get_process_delta_time())
 		await get_tree().process_frame
-		t += 1.0 / 60.0
-		tt += 1.0 / 60.0
+		t += get_process_delta_time()
+		tt += get_process_delta_time()
 	_suelta()
 	await get_tree().process_frame
 	return tt if not g.abierto else -1.0

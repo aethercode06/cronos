@@ -923,11 +923,7 @@ func _polvo(p: Vector3) -> void:
 	h.scale_amount_max = 1.4
 	var q := QuadMesh.new()
 	q.size = Vector2(0.014, 0.014)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.62, 0.59, 0.54)
-	m.roughness = 1.0
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	q.material = m
+	q.material = GwFuego.mota(juego, p, Color(0.62, 0.59, 0.54))
 	h.mesh = q
 	add_child(h)
 	h.global_position = p + Vector3(0, 2.9, 0)

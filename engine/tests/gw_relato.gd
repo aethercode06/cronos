@@ -19,7 +19,7 @@ func _ready() -> void:
 	add_child(gw)
 	while gw.get("partida") == null or gw._carga != null or gw.partida.menu == null and not gw.partida.jugando:
 		await get_tree().process_frame
-	for i in 5:
+	for i in 5 * _k60():
 		await get_tree().process_frame
 	load("res://tests/atr_nodo.gd").pon(gw)
 	load("res://tests/nat_nodo.gd").pon(gw)
@@ -28,6 +28,8 @@ func _ready() -> void:
 	re = pa.relato
 	if dir != "":
 		RenderingServer.render_loop_enabled = false
+	if OS.get_environment("GW_HZ") != "":      # como a 120 fotogramas: la física también (con --fixed-fps 120)
+		Engine.physics_ticks_per_second = int(OS.get_environment("GW_HZ"))
 	pa.dif = 1
 	await pa._empezar("relato")
 	print("RE empieza")
@@ -68,6 +70,10 @@ func _process(delta: float) -> void:
 	f.store_string(var_to_str({"s": pa.estado_partida(), "ids": re.puntos().map(func(o): return o["id"]), "obj": pa.objetivo()}))
 	f.close()
 
+## Los fotogramas de una espera, si va a 120.
+func _k60() -> int:
+	return maxi(1, Engine.physics_ticks_per_second / 60)
+
 func dice(bien: bool, txt: String) -> void:
 	if not bien:
 		mal += 1
@@ -79,7 +85,7 @@ func espera(que: Callable, seg: float) -> bool:
 		if que.call():
 			return true
 		await get_tree().process_frame
-		t += 1.0 / 60.0
+		t += get_process_delta_time()
 	return que.call()
 
 func foto(n: String) -> void:
@@ -131,14 +137,14 @@ func recoge_luz() -> void:
 
 func usa(id: String, desde: Vector3) -> bool:
 	recoge_luz()
-	for i in 110:
+	for i in 110 * _k60():
 		await get_tree().process_frame
 	await pon(desde)
 	var q: Array = re.puntos().filter(func(o): return o["id"] == id)
 	if q.is_empty():
 		return false
 	mira(q[0]["p"])
-	for i in 12:
+	for i in 12 * _k60():
 		await get_tree().process_frame
 	var o: Dictionary = pa.buscar(pl.camera)
 	if String(o.get("id", "")) != id:
@@ -146,13 +152,13 @@ func usa(id: String, desde: Vector3) -> bool:
 		return false
 	await foto(id)
 	pa.usar(o)
-	for i in 6:
+	for i in 6 * _k60():
 		await get_tree().process_frame
 	return true
 
 ## Empezar en una parte: como si se cargara una partida.
 func _prepara() -> void:
-	for i in 30:
+	for i in 30 * _k60():
 		await get_tree().process_frame
 	gw.historia.escondido = {}
 	gw.historia._rendija.visible = false
@@ -185,11 +191,11 @@ func anda(pts: Array, agachado := false) -> bool:
 			pl.set_look(atan2(-v.x, -v.z), 0.0)
 			pl.move_override = Vector2(0, -0.98)
 			await get_tree().physics_frame
-			t += 1.0 / 60.0
+			t += get_process_delta_time()
 			if pl.global_position.distance_to(a) > 0.3:
 				a = pl.global_position
 				quieto = 0.0
-			quieto += 1.0 / 60.0
+			quieto += get_process_delta_time()
 			if quieto > 2.5 or t > 60.0:
 				pl.move_override = Vector2.ZERO
 				var w := pl.get_world_3d().direct_space_state
@@ -211,7 +217,7 @@ func gesto(seg := 30.0) -> bool:
 	while g.abierto and t < seg:
 		_mueve_gesto(t)
 		await get_tree().process_frame
-		t += 1.0 / 60.0
+		t += get_process_delta_time()
 	return not g.abierto
 
 func _mueve_gesto(t: float) -> void:
@@ -250,7 +256,7 @@ func _parte1() -> void:
 	await foto("papel")
 	dice(gw.historia.panel.visible, "se lee")
 	gw.historia.cerrar_nota()
-	for i in 40:
+	for i in 40 * _k60():
 		await get_tree().process_frame
 	gw.historia.usar(gw.historia.buscar(pl.camera))
 	dice(gw.historia.escondido.is_empty() and re.fase == GwRelato.F.MESA, "sale del armario")
@@ -280,13 +286,13 @@ func _parte2() -> void:
 	dm.manda(1)
 	pl.global_position = Vector3(-8.0, 0.85, 5.0)
 	dice(await espera(func(): return not dm.tarea.is_empty() and dm.tarea["que"] == "cortar", 90.0), "Damian va a la cocina a cortar")
-	for i in 60:
+	for i in 60 * _k60():
 		await get_tree().process_frame
 	pl.crouching = true
 	var f := Vector3(sin(dm.rotation.y + PI), 0, cos(dm.rotation.y + PI))
 	pl.global_position = dm.global_position - f * 1.15
 	mira(dm.global_position + Vector3(0, 1.0, 0))
-	for i in 10:
+	for i in 10 * _k60():
 		await get_tree().process_frame
 	var o: Dictionary = pa.buscar(pl.camera)
 	dice(String(o.get("k", "")) == "robar", "se ofrece quitarle algo del cinto (%s)" % o.get("txt", ""))
@@ -311,7 +317,7 @@ func _parte2() -> void:
 			re.corte._apoya = true
 			re.corte.mover(0.011 if fmod(t, 0.6) < 0.4 else 0.0)
 			await get_tree().process_frame
-			t += 1.0 / 60.0
+			t += get_process_delta_time()
 			if absf(t - 2.0) < 0.01:
 				await foto("corte")
 		dice(re.corte.i == mini(k + 1, 2) and t > 1.5, "eslabón %d en %.0f s" % [k + 1, t])
@@ -471,7 +477,7 @@ func acertijo(id: String, desde: Vector3) -> bool:
 	if q.is_empty():
 		return false
 	mira(q[0]["p"])
-	for i in 10:
+	for i in 10 * _k60():
 		await get_tree().process_frame
 	var o: Dictionary = pa.buscar(pl.camera)
 	if String(o.get("id", "")) != id:
@@ -502,7 +508,7 @@ func fuerza(id: String, desde: Vector3) -> bool:
 			if absf(e) > 0.03:
 				g.mover(Vector2(clampf(e, -0.015, 0.015), 0))
 		await get_tree().process_frame
-		t += 1.0 / 60.0
+		t += get_process_delta_time()
 	print("RE   forzada en %.1f s" % t)
 	return bool(d.get("libre", false))
 
@@ -581,7 +587,7 @@ func _parte4() -> void:
 	var tm := [0.0]
 	dice(await espera(func():
 		mira(GwRelato.OLLA + Vector3(0, 0.6, 0))
-		tm[0] += 1.0 / 60.0
+		tm[0] += get_process_delta_time()
 		if fmod(tm[0], 8.0) < 0.017 and OS.get_environment("VER_OLLA") != "":
 			print("OLLA ", int(tm[0]), " echa=", ab._echa, " t=", ab._t_olla, " ", gw.damian.estado, " ", gw.damian.planta, " ", gw.damian.global_position, " ", gw.damian.anim if "anim" in gw.damian else "", " tarea ", gw.damian.get("_tarea"), " fase ", re.fase, " salud ", pa.salud)
 		return re.hechos.has("carne"), 90.0), "ve a Damian echar carne en la olla")
@@ -627,7 +633,7 @@ func _parte4() -> void:
 		dedo.g = re.gesto
 	await dedo.haz(60.0)
 	dice(await espera(func(): return pa.foto.escena, 6.0), "ordenadas")
-	for i in 8:
+	for i in 8 * _k60():
 		await get_tree().process_frame
 		await foto("foto%d" % i)
 		pa.foto.pasar_una()
@@ -738,7 +744,7 @@ func _parte6() -> void:
 		re.corte._apoya = true
 		re.corte.mover(0.011 if fmod(t, 0.6) < 0.4 else 0.0)
 		await get_tree().process_frame
-		t += 1.0 / 60.0
+		t += get_process_delta_time()
 	dice(re.fase == GwRelato.F.DECIDE and gw.puertas.por_id(GwRelato.PUERTA)["abierta"], "la puerta se abre (%.0f s)" % t)
 	await foto("puerta")
 	await espera(func(): return false, 2.0)
@@ -787,7 +793,7 @@ func _parte6() -> void:
 	dice(cl, "la clava con el flash (%s)" % ma.global_position.snapped(Vector3.ONE * 0.1))
 	await foto("clavada")
 	mira(ma.global_position + Vector3(0, 1.1, 0))
-	for i in 3:
+	for i in 3 * _k60():
 		await get_tree().process_frame
 	var o: Dictionary = pa.buscar(pl.camera)
 	dice(o.get("id", "") == "cerilla", "¡la cerilla! (%s)" % str(o.get("txt", o)))
@@ -819,7 +825,7 @@ func _cueva_pts() -> Array:
 ## RE_VER="nombre|fase|x,y,z|mx,my,mz[|codigo];…": fotos sueltas en un momento de la historia (la linterna encendida). El
 ## código es una expresión con `re`, `pa`, `gw`, `pl` (p. ej. re.ojos.lista[0].k = …).
 func _ver(que: String) -> void:
-	for i in 30:
+	for i in 30 * _k60():
 		await get_tree().process_frame
 	gw.historia.salir_escondite() if gw.historia.has_method("salir_escondite") else null
 	gw.historia.escondido = {}
@@ -920,8 +926,8 @@ func mision(id: String, aparte := false) -> void:
 						if OS.get_environment("MI_MIDE") != "":       # y a media faena
 							for z in 70:
 								if re.gesto.abierto and dedo.t < 900.0:
-									dedo.t = maxf(dedo.t, 0.7) + 1.0 / 60.0
-									dedo._uno(1.0 / 60.0)
+									dedo.t = maxf(dedo.t, 0.7) + get_process_delta_time()
+									dedo._uno(get_process_delta_time())
 								await get_tree().process_frame
 							if re.gesto.abierto:
 								await foto("%s_%d_%d_%s_b" % [id, i, n, ti])
@@ -967,10 +973,10 @@ func _haz_uno() -> float:
 	dedo.t = 0.0
 	while re.gesto.abierto and is_same(re.gesto._g, g0) and t < 80.0 and not _interrumpe():
 		if dedo.t > 0.65:
-			dedo._uno(1.0 / 60.0)
+			dedo._uno(get_process_delta_time())
 		await get_tree().process_frame
-		dedo.t += 1.0 / 60.0
-		t += 1.0 / 60.0
+		dedo.t += get_process_delta_time()
+		t += get_process_delta_time()
 	dedo._suelta()
 	await get_tree().process_frame
 	return t if not (re.gesto.abierto and is_same(re.gesto._g, g0)) else -1.0
@@ -1042,7 +1048,7 @@ func _mide(n: String) -> void:
 		for i in sk.get_bone_count():
 			po[sk.get_bone_name(i)] = (sk.global_transform * sk.get_bone_global_pose(i)).origin
 	sk.skeleton_updated.connect(lee, CONNECT_ONE_SHOT)
-	for i in 3:
+	for i in 3 * _k60():
 		await get_tree().process_frame
 	if po.is_empty() or not re.gesto.abierto:
 		return

@@ -11,7 +11,13 @@ const NIVELES := [
 	{"focos": 2, "luna": 30.0, "lod": 2.5, "luz": 15.0, "mapa": 2048, "fina": false, "anis": 1},
 	{"focos": 1, "luna": 22.0, "lod": 4.0, "luz": 12.0, "mapa": 2048, "fina": false, "anis": 1},
 	{"focos": 0, "luna": 14.0, "lod": 6.0, "luz": 10.0, "mapa": 1024, "fina": false, "anis": 0}]
-const META_G := 13.0            # ms de gráfica por fotograma: 60 por segundo con algo de margen
+## Los fotogramas por segundo que se buscan: 60, y 120 si la pantalla los da y al teléfono le sobra. Nunca entre medias: a 60 y pico en una pantalla
+## de 120, unos fotogramas duran el doble que otros y se ve a tirones.
+var obj := 60
+var meta := 13.0                # ms de gráfica por fotograma (con algo de margen)
+var _sobra := 0.0
+var _veto120 := 0.0
+var _falla120 := 0
 var juego: Node3D
 var nivel := 1
 var g := 0.0                    # ms de la gráfica, media suave
@@ -111,17 +117,18 @@ func tick(delta: float) -> void:
 	var piso := maxf(0.36, _techo * 0.62)
 	# la resolución, según la gráfica (si el teléfono no la mide, según los fotogramas)
 	if g > 0.8:
-		var q := clampf(s * sqrt(META_G / g), piso, _techo)
+		var q := clampf(s * sqrt(meta / g), piso, _techo)
 		if absf(q - s) > 0.025:
 			vp.scaling_3d_scale = clampf(q, s - 0.08, s + 0.03)
-	elif fps < 52.0:
+	elif fps < obj * 0.87:
 		vp.scaling_3d_scale = maxf(piso, s - 0.05)
-	elif fps > 58.0 and _bien > 8.0:
+	elif fps > obj * 0.96 and _bien > 8.0:
 		vp.scaling_3d_scale = minf(_techo, s + 0.03)
-	if fps < 55.0:
+	_fluidez()
+	if fps < obj * 0.92:
 		_bien = 0.0
 		# la gráfica ya va justa de resolución, o el que no llega es el procesador
-		if (g > 0.8 and g < META_G * 1.05) or vp.scaling_3d_scale <= piso + 0.01:
+		if (g > 0.8 and g < meta * 1.05) or vp.scaling_3d_scale <= piso + 0.01:
 			_mal += 1
 		if _mal >= 3 and nivel < NIVELES.size() - 1:
 			_mal = 0
@@ -130,9 +137,43 @@ func tick(delta: float) -> void:
 	else:
 		_mal = maxi(0, _mal - 1)
 		_bien += 1.0
-		if _bien > 14.0 and nivel > 0 and juego.calidad in [0, 3] and _ahora > float(_veto.get(nivel - 1, 0.0)) and g < META_G * 0.72 and c < 9.0:
+		if _bien > 14.0 and nivel > 0 and juego.calidad in [0, 3] and _ahora > float(_veto.get(nivel - 1, 0.0)) and g < meta * 0.72 and c < 540.0 / obj:
 			_bien = 0.0
 			pon(nivel - 1)
+
+## Pasa a 120 cuando sobra de verdad y vuelve a 60 en cuanto no llega (y tarda en volver a probarlo).
+func _fluidez() -> void:
+	var quiere := int(juego.partida.ajustes.v.get("fluidez", 0)) if juego.partida and juego.partida.ajustes else 0
+	var hz := DisplayServer.screen_get_refresh_rate()
+	var puede := hz > 100.0 or hz < 0.0 and quiere == 120
+	if obj == 120:
+		if fps < 100.0:
+			_falla120 += 1
+		else:
+			_falla120 = maxi(0, _falla120 - 1)
+		if quiere == 60 or not puede or (_falla120 >= 4 and quiere == 0):
+			_veto120 = _ahora + (240.0 if quiere != 60 else 0.0)
+			objetivo(60)
+	elif puede and quiere != 60:
+		_sobra = _sobra + 1.0 if fps > 57.0 and g > 0.3 and g < 5.6 and c < 5.0 else 0.0
+		if quiere == 120 or (_sobra > 12.0 and _ahora > _veto120):
+			objetivo(120)
+
+func objetivo(n: int) -> void:
+	obj = n
+	meta = 13.0 if n == 60 else 6.7
+	_sobra = 0.0
+	_falla120 = 0
+	_mal = 0
+	_bien = 0.0
+	Engine.max_fps = n
+	Engine.physics_ticks_per_second = n      # andar y girar van a la par: si no, la vista iría a 120 y los pasos a 60
+	Engine.max_physics_steps_per_frame = 8 if n == 60 else 12
+
+func _exit_tree() -> void:
+	Engine.physics_ticks_per_second = 60
+	if movil():
+		Engine.max_fps = 60
 
 func texto() -> String:
 	return "%d FPS" % int(round(fps)) if g <= 0.0 else "%d FPS · G%d C%d · %d%% · N%d" % [Engine.get_frames_per_second(), int(g), int(c), int(get_viewport().scaling_3d_scale * 100.0), nivel]
@@ -148,6 +189,7 @@ func medir() -> void:
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var vs := DisplayServer.window_get_vsync_mode()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
 	var cl := CanvasLayer.new()
 	cl.layer = 127
 	add_child(cl)
@@ -214,6 +256,7 @@ func medir() -> void:
 	l.text = cab + "\n".join(filas) + "\n\nHAZ UNA CAPTURA Y MÁNDALA · toca para cerrar"
 	print(l.text)
 	DisplayServer.window_set_vsync_mode(vs)
+	Engine.max_fps = obj if movil() else 0
 	midiendo = false
 	_techo = 0.0
 	if OS.get_environment("GW_MEDIR") != "":

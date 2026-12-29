@@ -11,6 +11,10 @@ func _parte1() -> void:
 		pa.set_meta("sin_techo", true)
 	carga(GwRelato.F.AGUA, {})
 	mu.abrir_cueva()
+	for id in re.mis.lista:      # la compuerta y la reja, abiertas
+		re.mis.salta(id)
+	for i in 40:
+		await get_tree().physics_frame
 	pl.frozen = false
 	for n: String in mu.ejes:
 		if OS.get_environment("TU_SOLO") != "" and not OS.get_environment("TU_SOLO") in n:
@@ -39,10 +43,10 @@ func _recorre(n: String, l: Array) -> void:
 			pl.set_look(atan2(-v.x, -v.z), 0.0)
 			pl.move_override = Vector2(0, -0.98)
 			await get_tree().physics_frame
-			t += 1.0 / 60.0
-			quieto += 1.0 / 60.0
+			t += get_process_delta_time()
+			quieto += get_process_delta_time()
 			if pl.crouching:
-				agach += 1.0 / 60.0
+				agach += get_process_delta_time()
 			if pl.global_position.distance_to(a) > 0.2:
 				a = pl.global_position
 				quieto = 0.0

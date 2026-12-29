@@ -340,11 +340,7 @@ func _cae(p: Vector3, c: Color, ancho := 0.35, n := 60) -> void:
 	h.scale_amount_max = 1.8
 	var q := QuadMesh.new()
 	q.size = Vector2(0.012, 0.012)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = 1.0
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	q.material = m
+	q.material = GwFuego.mota(juego, p, c)
 	h.mesh = q
 	add_child(h)
 	h.global_position = p
