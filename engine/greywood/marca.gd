@@ -54,7 +54,7 @@ func _dice(k: String, t: String, tarda := 0.0) -> void:
 func sube(k: float, tope := 1.0) -> void:
 	if partida.explorar or v >= tope:
 		return
-	v = minf(tope, v + k)
+	v = minf(tope, v + k * (0.78 if partida.relato.preguntas and partida.relato.preguntas.sabe("ella") else 1.0))
 	if v > 0.12:
 		_dice("primera", "Tengo los dedos negros. No quiere matarme. Quiere entrar.", 2.5)
 	var n := nivel()

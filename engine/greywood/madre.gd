@@ -1301,7 +1301,7 @@ func atacar_ya() -> void:
 ## Clavada sobre el sello por la luz: grita, no puede salir del círculo. Hay que prenderle fuego antes de que se suelte.
 func clavar(t: float) -> void:
 	_poner(C.QUIETA)
-	clavada = t
+	clavada = t * (1.3 if partida.relato.preguntas and partida.relato.preguntas.sabe("parar") else 1.0)
 	visible = true
 	model.haz("clavada", 0.12)
 	model.gesto("grito", 16)

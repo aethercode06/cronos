@@ -2082,6 +2082,8 @@ func _golpea(vel := 1.0) -> void:
 ## Te ha visto: se para en seco, levanta la cabeza y ruge. Es el segundo que tienes para correr.
 func _descubre(era: int) -> void:
 	_t_desc = 0.0
+	if _duda(era):
+		return
 	if prisa > 1.0 or not _esc.is_empty() or not era in [S.PATRULLA, S.VUELVE, S.INVESTIGA, S.ACECHA] or t_reloj - _ult_desc < 40.0:
 		return
 	if global_position.distance_to(presa().global_position) < 4.0 or not juego.historia.escondido.is_empty():
@@ -2090,6 +2092,26 @@ func _descubre(era: int) -> void:
 	_t_desc = [1.4, 1.1, 0.9, 0.75][partida.dif] if partida else 1.1
 	_cur = "descubre"
 	model.otra_vez("descubre", 0.15, model.dura("descubre") / _t_desc)
+
+## La cara de su padre (mis_c.gd, «mascaras»): la primera vez que le ve con ella no corre. Se queda quieto, baja el arma y mira. Luego se da cuenta.
+func _duda(era: int) -> bool:
+	if partida == null or not partida.relato.activa or int(partida.relato.hechos.get("mascara", 0)) != 1 or prisa > 1.0 or not _esc.is_empty() or not era in [S.PATRULLA, S.VUELVE, S.INVESTIGA, S.ACECHA] or partida.relato.fase >= GwRelato.F.JUEGA and partida.relato.fase <= GwRelato.F.HUYE:
+		return false
+	if global_position.distance_to(presa().global_position) < 2.9 or not juego.historia.escondido.is_empty():
+		return false
+	partida.relato.hechos["mascara"] = 2
+	_ult_desc = t_reloj
+	_t_desc = [8.5, 7.0, 6.0, 5.0][partida.dif]
+	_cur = "duda"
+	model.haz("espera_1", 0.5)
+	if juego.ambiente:
+		juego.ambiente.callar(_t_desc)
+	ZarekSonido.en(self, "damian_resp", global_position + Vector3(0, 1.7, 0), 0.0, 20.0, 0.75)
+	juego.aviso("Me tapo la cara con la de su padre. Se ha parado. Ha bajado el hacha.")
+	get_tree().create_timer(_t_desc * 0.62, false).timeout.connect(func():
+		if _cur == "duda":
+			juego.aviso("Ladea la cabeza. No va a durar. ¡Vete!"))
+	return true
 
 ## No se mete dentro de Evan: si está pegado, se echa atrás lo justo para dar el golpe.
 func _no_encima(pj: Vector3, delta: float) -> void:
@@ -2231,7 +2253,7 @@ func _nota(ve: bool, pj: Vector3, delta: float) -> bool:
 	_sosp_p = pj
 	if _sosp <= 0.0:
 		ZarekSonido.en(self, "damian_gruñe", global_position + Vector3(0, 1.7, 0), 0.0, 22.0, 0.95)
-	var tope: float = [2.5, 1.75, 1.0, 0.55][partida.dif if partida else 1] * (0.55 + 0.75 * clampf(dist / 12.0, 0.0, 1.0)) * (1.4 if estado == S.ACECHA else 1.0) * (1.5 if _t_calma > 0.0 else 1.0) * (1.6 if tregua > 0.0 else 1.0) * (0.6 if estado == S.INVESTIGA else 1.0)
+	var tope: float = [2.5, 1.75, 1.0, 0.55][partida.dif if partida else 1] * (0.55 + 0.75 * clampf(dist / 12.0, 0.0, 1.0)) * (1.4 if estado == S.ACECHA else 1.0) * (1.5 if _t_calma > 0.0 else 1.0) * (1.6 if tregua > 0.0 else 1.0) * (1.25 if partida and partida.relato.preguntas and partida.relato.preguntas.sabe("nino") else 1.0) * (0.6 if estado == S.INVESTIGA else 1.0)
 	_sosp += delta / tope
 	if partida and partida.ajustes and bool(partida.ajustes.v.get("pasos", true)):
 		partida.pulso(global_position, 0.45 + 0.55 * _sosp, Color(0.85, 0.5, 0.12).lerp(Color(0.7, 0.08, 0.04), _sosp))

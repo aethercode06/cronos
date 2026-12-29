@@ -16,7 +16,7 @@ const CORTO := {"Vestíbulo y escalera principal": "Vestíbulo", "Pasillo de la 
 
 ## Los pasos, con su porqué y sus pistas, los lleva relato.gd (PASOS).
 const PARA_QUE := {"fusible de 10": "para el cuadro del sótano", "fusible de 15": "para el cuadro del sótano", "cámara de Abel": "guarda pruebas; el flash ciega a Damian y echa a la madre",
-	"llave del cobertizo": "abre el cobertizo de Damian, al este de la casa", "llave de la torre": "abre la torre, en la tercera planta", "zapato de Inés": "es suyo. Se lo voy a devolver"}
+	"llave del cobertizo": "abre el cobertizo de Damian, al este de la casa", "llave de la torre": "abre la torre, en la tercera planta", "zapato de Inés": "es suyo. Se lo voy a devolver", "anillo de Tomás": "era para Nora. El domingo"}
 
 var juego: Node3D
 var partida: GwPartida
@@ -124,11 +124,18 @@ func abrir() -> void:
 	juego.ui.visible = false      # el nombre de la sala asomaba entre las pestañas
 	ZarekSonido.en(juego, "pagina", juego.player.camera.global_position, -10.0, 5.0)
 	_pasa = 2
-	mostrar("mision")
+	mostrar("preguntas" if _llama else "mision")
+	_llama = false
 
 ## Cómo entra la página: 2 = el cuaderno sube desde abajo; 1 / -1 = se pasa la hoja hacia un lado; 0 = quieta (algo cambió en ella).
 var _pasa := 0
-const ORDEN_P := ["mision", "mapa", "notas", "trampas", "fotos", "ellos", "cosas"]
+const ORDEN_P := ["mision", "mapa", "preguntas", "notas", "trampas", "fotos", "ellos", "cosas"]
+
+var _llama := false
+## Ya hay con qué contestar una pregunta: el botón se enciende, y al abrirlo sale esa página.
+func llama() -> void:
+	_llama = true
+	_boton.modulate = Color(1.0, 0.8, 0.45, 1.0)
 
 var trampa := ""
 func cerrar() -> void:
@@ -185,8 +192,8 @@ func mostrar(p: String) -> void:
 	fila.offset_bottom = 68
 	fila.add_theme_constant_override("separation", 8)
 	_raiz.add_child(fila)
-	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["notas", "NOTAS"], ["trampas", "TRAMPAS"], ["fotos", "FOTOS"], ["ellos", "ELLOS"], ["cosas", "COSAS"]]:
-		var b := _pest(q[1], q[0] == p)
+	for q in [["mision", "MISIÓN"], ["mapa", "MAPA"], ["preguntas", "PREGUNTAS"], ["notas", "NOTAS"], ["trampas", "TRAMPAS"], ["fotos", "FOTOS"], ["ellos", "ELLOS"], ["cosas", "COSAS"]]:
+		var b := _pest(q[1], q[0] == p, 24 if get_viewport().get_visible_rect().size.x > 1330.0 else 20)
 		b.pressed.connect(func():
 			nota = ""
 			trampa = ""
@@ -215,6 +222,8 @@ func mostrar(p: String) -> void:
 			_mision()
 		"mapa":
 			_pon_mapa()
+		"preguntas":
+			_preguntas()
 		"notas":
 			_notas()
 		"trampas":
@@ -257,7 +266,7 @@ func _pest(t: String, activa: bool, tam := 24) -> Button:
 	var b := Button.new()
 	b.text = t
 	b.add_theme_font_size_override("font_size", tam)
-	b.custom_minimum_size = Vector2(124, 54)
+	b.custom_minimum_size = Vector2(124 if tam >= 24 or tam < 20 else 92, 54)
 	b.add_theme_font_override("font", GwArte.letra())
 	b.add_theme_font_size_override("font_size", tam + 2)
 	for e in ["normal", "hover", "pressed", "focus"]:
@@ -437,6 +446,82 @@ func _mision() -> void:
 		_txt(v, "", 8)
 		_txt(v, "Hecho", 16, Color(0.27, 0.18, 0.11))
 		_txt(v, "\n".join(PackedStringArray(l.map(func(x): return "✓ " + String(x)))), 18, Color(0.24, 0.17, 0.11))
+
+## Lo que Evan no entiende. A la izquierda, las preguntas; a la derecha, lo que sabe de cada una y, con dos pruebas, las respuestas. Elige quien juega.
+var preg := ""
+var _dicho_mal := ""
+func _preguntas() -> void:
+	var pr: GwPreguntas = partida.relato.preguntas
+	if pr == null:
+		return
+	var ab := pr.abiertas()
+	var ya := GwPreguntas.LISTA.keys().filter(func(id): return pr.sabe(id))
+	var todas := ab + ya
+	var v := _lista()
+	(v.get_parent() as Control).anchor_right = 0.44
+	if todas.is_empty():
+		_txt(v, "Todavía no sé ni qué preguntarme.", 21)
+		return
+	if not preg in todas:
+		var pu := ab.filter(func(id): return pr.puede(id))
+		preg = pu[0] if not pu.is_empty() else (ab[0] if not ab.is_empty() else todas[0])
+	_txt(v, "Lo que no entiendo", 18, ROJO)
+	for id in todas:
+		var b := _renglon(String(GwPreguntas.LISTA[id][0]))
+		b.text = String(GwPreguntas.LISTA[id][0])
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_theme_font_size_override("font_size", 27)
+		var sa: bool = pr.sabe(id)
+		b.add_theme_color_override("font_color", ROJO if id == preg else (Color(TINTA, 0.5) if sa else TINTA))
+		b.pressed.connect(func(): preg = id; _dicho_mal = ""; mostrar("preguntas"))
+		v.add_child(b)
+		if not sa:
+			var n := pr.pruebas(id).size()
+			_txt(v, "ya puedo contestarla" if pr.puede(id) else ("sin pruebas todavía" if n == 0 else "%d de %d pruebas" % [n, (GwPreguntas.LISTA[id][2] as Array).size()]), 13, ROJO if pr.puede(id) else Color(0.3, 0.22, 0.15))
+	var falta := GwPreguntas.LISTA.size() - todas.size()
+	if falta > 0:
+		_txt(v, "Y aún no sé lo que no sé.", 14, Color(0.3, 0.22, 0.15))
+	# la que has tocado
+	var x: Array = GwPreguntas.LISTA[preg]
+	var sc := ScrollContainer.new()
+	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sc.anchor_left = 0.49
+	sc.offset_right = -30
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_cuerpo.add_child(sc)
+	var d := VBoxContainer.new()
+	d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	d.add_theme_constant_override("separation", 7)
+	sc.add_child(d)
+	_txt(d, String(x[0]), 24, ROJO)
+	for q in x[2]:
+		if pr._tiene(q[0]):
+			_txt(d, "· " + String(q[1]), 18)
+		elif not pr.sabe(preg):
+			_txt(d, "· …", 18, Color(TINTA, 0.4))
+	_txt(d, "", 5)
+	if pr.sabe(preg):
+		_txt(d, String(x[5]), 20, ROJO)
+		_txt(d, String(x[6]) + ".", 15, Color(0.25, 0.19, 0.13))
+		return
+	if _dicho_mal != "":
+		_txt(d, _dicho_mal, 18, ROJO)
+	if pr.pruebas(preg).size() < 2:
+		_txt(d, "Necesito dos cosas que encajen para estar seguro.", 16, Color(0.3, 0.22, 0.15))
+		return
+	if pr.espera(preg) > 0.0:
+		_txt(d, "Tengo que pensarlo más. O encontrar otra cosa.", 16, Color(0.3, 0.22, 0.15))
+		return
+	_txt(d, "Yo creo que…", 16, Color(0.3, 0.22, 0.15))
+	for i in (x[3] as Array).size():
+		var b := _pest(String(x[3][i]), false, 19)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(0, 58)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(func():
+			_dicho_mal = "" if pr.contesta(preg, i) else "No. " + String(x[7])
+			mostrar("preguntas"))
+		d.add_child(b)
 
 func _notas() -> void:
 	var h: GwHistoria = juego.historia
@@ -762,8 +847,11 @@ func _ellos() -> void:
 		v.append(b)
 	var pardo := Color(0.27, 0.18, 0.11)
 	_txt(v[0], "Los cinco", 17, pardo)
+	var al: GwAlma = partida.relato.alma
 	for x in partida.relato.los_cinco():
-		_txt(v[0], String(x[0]), 19)
+		var qu := GwAlma.GENTE.keys().filter(func(k): return GwAlma.GENTE[k] == String(x[0]))
+		var rc: Array = al.de(qu[0]) if al and not qu.is_empty() else []
+		_txt(v[0], String(x[0]) + ("" if rc.is_empty() else "   ·   %d de %d recuerdos" % rc), 19)
 		_txt(v[0], String(x[1]), 15, x[2])
 	_txt(v[1], "Tu refugio", 17, pardo)
 	var re: GwRefugio = partida.refugio
@@ -774,12 +862,16 @@ func _ellos() -> void:
 			_txt(v[1], "Le falta: " + ", ".join(PackedStringArray(faltan.map(func(k): return "%s (%s)" % [String(GwRefugio.MEJORAS[k][0]).to_lower(), re._coste(GwRefugio.MEJORAS[k][1])]))) + ".", 14, ROJO)
 	else:
 		_txt(v[1], "Haría falta un sitio donde él no mire.", 15)
-	_txt(v[1], "Damian", 17, pardo)
+	_txt(v[1], "Damian" + ("   ·   %d de %d recuerdos" % al.de("damian") if al else ""), 17, pardo)
 	var ni := partida.acecho.nivel()
 	for i in ni:
 		_txt(v[1], "· " + GwAcecho.DATOS[i], 15)
 	if ni < GwAcecho.DATOS.size():
 		_txt(v[1], "Si le miro sin que me vea, aprendo algo." if ni == 0 else "Aún hay más que aprender mirándole.", 14, pardo)
+
+	if al:
+		_txt(v[1], "Adela   ·   %d de %d recuerdos" % al.de("adela"), 17, pardo)
+		_txt(v[1], "La madre. Antes de que algo la llevara puesta." if partida.relato.preguntas.sabe("ella") else "La mujer de arriba.", 15)
 
 func _nombre_pieza(k: String) -> String:
 	return {"cepo": "un cepo", "latas": "latas con cordel"}.get(k, "") if k in ["cepo", "latas"] else String(GwInventos.PIEZAS[k]["n"])

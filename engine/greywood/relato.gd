@@ -89,6 +89,8 @@ var parte6: GwSeis
 var mis: GwMisiones
 var miedo: GwMiedo
 var rutina: GwRutina
+var alma: GwAlma
+var preguntas: GwPreguntas
 var sierra: GwSierra
 var mira_tomas := INF          # (miedo.gd) se queda vuelto hacia ahí
 var paso: GwPaso
@@ -180,6 +182,14 @@ func montar() -> void:
 	mis.name = "Misiones"
 	add_child(mis)
 	mis.construir(juego, partida, self)
+	alma = GwAlma.new()
+	alma.name = "Alma"
+	add_child(alma)
+	alma.construir(juego, partida, self)
+	preguntas = GwPreguntas.new()
+	preguntas.name = "Preguntas"
+	add_child(preguntas)
+	preguntas.construir(juego, partida, self)
 	miedo = GwMiedo.new()
 	miedo.name = "Miedo"
 	add_child(miedo)
@@ -359,7 +369,7 @@ func info() -> Array:
 	return PASOS.get(fase, ["", "", "", "", "", ""])
 
 func estado() -> Dictionary:
-	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "mis": mis.estado(), "miedo": miedo.estado() if miedo else {}, "sierra": sierra.estado() if sierra else {}, "rutina": rutina.estado() if rutina else {}, "mente": juego.damian.mente.estado() if juego.damian and juego.damian.mente else {}}
+	return {"fase": fase, "comido": comido, "aceite": aceite, "bateria": bateria, "radio": tiene_radio, "hechos": hechos.duplicate(), "corte": corte.estado() if corte else {}, "ojos": ojos.estado(), "caza": caza.estado() if ojos else {}, "mis": mis.estado(), "preg": preguntas.estado() if preguntas else {}, "miedo": miedo.estado() if miedo else {}, "sierra": sierra.estado() if sierra else {}, "rutina": rutina.estado() if rutina else {}, "mente": juego.damian.mente.estado() if juego.damian and juego.damian.mente else {}}
 
 func aplicar(s: Dictionary) -> void:
 	montar()
@@ -396,6 +406,7 @@ func aplicar(s: Dictionary) -> void:
 	if fase >= F.TALLER:
 		juego.puertas.por_id(P_TALLER)["libre"] = true
 	mis.aplicar(s.get("mis", {}))
+	preguntas.aplicar(s.get("preg", {}))
 	abel.montar_fase()
 	parte5.montar_fase()
 	parte6.montar_fase()
@@ -662,6 +673,8 @@ func tick(delta: float) -> void:
 	parte5.tick(delta)
 	parte6.tick(delta)
 	mis.tick(delta)
+	alma.tick(delta)
+	preguntas.tick(delta)
 	miedo.tick(delta)
 	sierra.tick(delta)
 	rutina.tick(delta)
@@ -697,6 +710,25 @@ func _radio_tick(delta: float) -> void:
 		return
 	_t_radio = _rng.randf_range(95.0, 150.0)
 	tocar_radio()
+	_tres_toques()
+
+## Por qué son tres, y qué falta. La primera vez que suena en calma, Evan se acuerda; la siguiente, contesta. (Quien esté atento, ya sabe que no es ella.)
+func _tres_toques() -> void:
+	if juego.damian.estado != GwDamian.S.PATRULLA or not juego.historia.escondido.is_empty() or fase >= F.JUEGA:
+		return
+	var tt := get_tree()
+	if not hechos.has("costumbre"):
+		hechos["costumbre"] = true
+		_t_radio = 70.0
+		tt.create_timer(2.2, false).timeout.connect(func(): juego.aviso("Tres. De niños, cuando en casa gritaban, daba tres golpes en mi pared: «estoy aquí»."))
+		tt.create_timer(7.4, false).timeout.connect(func(): juego.aviso("Yo contestaba con uno. Y ella, con dos: «duérmete»."))
+	elif not hechos.has("contesto"):
+		hechos["contesto"] = true
+		tt.create_timer(2.6, false).timeout.connect(func():
+			ZarekSonido.en(juego, "gw_clic", juego.player.camera.global_position + Vector3(0, -0.6, 0), -2.0, 6.0, 1.5)
+			partida.vibrar(40, 0.6)
+			juego.aviso("Un toque. «Te oigo»."))
+		tt.create_timer(10.0, false).timeout.connect(func(): juego.aviso("Nada. No ha contestado con dos. No me habrá oído."))
 
 ## Sale del armario: la enciende sola la primera vez (a oscuras no se sabía ni por dónde empezar).
 func _primera_luz() -> void:
@@ -817,6 +849,7 @@ func puntos() -> Array:
 	r += ojos.puntos()
 	r += rutina.puntos()
 	r += mis.puntos()
+	r += alma.puntos()
 	return r
 
 ## Agua de los grifos: quita poca cosa (hasta la mitad de la salud), pero no es carne. Hace ruido, y cada uno tarda en volver a servir.
@@ -840,6 +873,8 @@ func usar(o: Dictionary) -> void:
 		_beber(int(String(o["id"]).trim_prefix("grifo_")))
 		return
 	if String(o["id"]).begins_with("mi") and mis.usar(o):
+		return
+	if String(o["id"]).begins_with("alma_") and alma.usar(o):
 		return
 	if String(o["id"]).begins_with("rut_"):
 		rutina.usar(o)

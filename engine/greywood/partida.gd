@@ -350,7 +350,7 @@ func _curar_tick(delta: float) -> void:
 		_curando = -1.0
 		vendas -= 1
 		sangrando = false
-		salud = minf(100.0, salud + 45.0)
+		salud = minf(100.0, salud + (62.0 if relato.preguntas and relato.preguntas.sabe("olla") else 45.0))
 		ZarekSonido.en(juego, "impacto_tela", juego.player.camera.global_position, -8.0, 5.0, 1.1)
 		juego.aviso("Aprietas la venda. Ya no sangra.")
 
@@ -585,7 +585,7 @@ func tirar() -> void:
 		return
 	if juego.evan:
 		juego.evan.mano.tiron()
-	cuerda += (0.075 if capturas < 2 else 0.062) * (2.0 if acecho.clavo else 1.0)
+	cuerda += (0.075 if capturas < 2 else 0.062) * (2.0 if acecho.clavo else 1.0) * (1.4 if relato.preguntas and relato.preguntas.sabe("nosotros") else 1.0)
 	vibrar(35, 0.5)
 	juego.player.shake(0.7)
 	ZarekSonido.en(juego, "gw_cuerda", TALLER + Vector3(0, 0.8, 0), -10.0, 8.0, _rng.randf_range(0.9, 1.3))
@@ -1547,7 +1547,7 @@ func _process(delta: float) -> void:
 				m *= 0.62
 				pl.run_override = false
 			pl.speed_mult = m
-	pl.stamina_max = [12.0, 8.5, 7.0, 6.0][dif] * (1.0 - 0.18 * marca.v - 0.2 * _cerca)
+	pl.stamina_max = [12.0, 8.5, 7.0, 6.0][dif] * (1.12 if relato.preguntas and relato.preguntas.sabe("dormido") else 1.0) * (1.1 if relato.hechos.has("valor") else 1.0) * (1.0 - 0.18 * marca.v - 0.2 * _cerca)
 	pl.balanceo = 1.7 + (1.3 if sangrando or salud < 35.0 else 0.0)
 	if sin_linterna and juego.flash.visible:
 		juego.flash.visible = false

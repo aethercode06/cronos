@@ -374,7 +374,7 @@ func tick(delta: float) -> void:
 ## La madre apaga lo que Evan deja encendido: si está abajo y suelta, cada tanto se oye un interruptor.
 func _apagones(delta: float, p: Vector3) -> void:
 	var ma: GwMadre = juego.madre
-	if ma.global_position.y > -1.0 or ma.global_position.y < -4.0:
+	if ma.global_position.y > -1.0 or ma.global_position.y < -4.0 or partida.tiempo < float(re.hechos.get("fijo_t", 0.0)):      # con las cinco palancas, no puede
 		return
 	_t_apaga -= delta
 	if _t_apaga > 0.0:
@@ -439,7 +439,7 @@ func _levanta() -> void:
 		re.sierra.la_coge()
 		juego.aviso("No. No, no, no."))
 	get_tree().create_timer(1.9, false).timeout.connect(func(): re.sierra._arranca(1))
-	get_tree().create_timer(2.9, false).timeout.connect(func():
+	get_tree().create_timer(4.4 if re.preguntas.sabe("toques") else 2.9, false).timeout.connect(func():      # quien ya sabía que no era ella no se queda clavado
 		re.sierra.corre()
 		dm.tarea = {}
 		dm.dia = DIA_SEIS

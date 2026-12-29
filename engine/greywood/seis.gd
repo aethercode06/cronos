@@ -715,7 +715,7 @@ func _hoguera_tick(delta: float) -> void:
 		juego.player.shake(1.0 + _temblor * 0.03)
 		partida.vibrar(300, minf(1.0, 0.4 + _temblor * 0.01))
 		ZarekSonido.en(juego, "gw_piedra" if ZarekSonido.hay("gw_piedra") else "gw_crujido_casa", juego.player.global_position + Vector3(randf_range(-3, 3), 3.0, randf_range(-3, 3)), 0.0, 24.0, 0.6)
-	if _temblor > [160.0, 120.0, 90.0, 70.0][partida.dif]:
+	if _temblor > [160.0, 120.0, 90.0, 70.0][partida.dif] * (1.5 if re.hechos.has("lena") else 1.0):
 		_temblor = 0.0
 		partida.derrota("sello")
 
