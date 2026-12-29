@@ -1,0 +1,1 @@
+guion gw_mis MI_SOLO=elias,guardianas MI_GESTOS=1 MI_MIDE=1 GW_SIN=bosque,veg,hiedra,lleno,detalle RE_HASTA=1 MI_MODO=dedo · ejecución 112 · 532ba312c4648ae9037a7b7f9d3676edf0ccfcd2 · Tue Dec 29 06:20:50 UTC 2026
