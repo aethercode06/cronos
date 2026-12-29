@@ -1423,7 +1423,7 @@ func _dobla(fin: Callable, s: int) -> void:
 	var pasa := [null]
 	var g: GwGesto = re.gesto
 	ms.cadena([
-		{"id": "hebra", "tipo": "traza", "meta": 5.0, "puntos": pts, "tino": 0.06, "sale": 0.4, "ojo": ojo, "mira": c, "txt": "Pasa la cuerda alrededor de los dos barrotes", "mano_en": func() -> Vector3: return pts[clampi(g._i, 0, pts.size() - 1)],
+		{"id": "hebra", "luz": 2.2, "tipo": "traza", "meta": 5.0, "puntos": pts, "tino": 0.06, "sale": 0.4, "ojo": ojo, "mira": c, "txt": "Pasa la cuerda alrededor de los dos barrotes", "mano_en": func() -> Vector3: return pts[clampi(g._i, 0, pts.size() - 1)],
 			"al": func(_k: float):               # lo ya pasado, hasta la mano, y el cabo que cuelga de ella
 				var l := [pts[0] + b * Vector3(0.0, -0.34, 0.05), pts[0] + b * Vector3(0.0, -0.1, 0.03)]
 				for i in g._i:
@@ -1441,7 +1441,7 @@ func _dobla(fin: Callable, s: int) -> void:
 					pasa[0] = null
 				soga.call(0.0)
 				pa.visible = true},
-		{"id": "palo", "tipo": "gira", "meta": 7.0, "tope": 0.8, "asas": func() -> Array:
+		{"id": "palo", "luz": 2.0, "tipo": "gira", "meta": 7.0, "tope": 0.8, "asas": func() -> Array:
 				# las dos manos en la mitad que queda a este lado de la reja; a cada media vuelta, a la otra punta
 				var u := pa.global_basis.x.normalized()
 				if u.dot(b.z) < -0.12 or absf(u.dot(b.z)) <= 0.12 and u.y > 0.0:
