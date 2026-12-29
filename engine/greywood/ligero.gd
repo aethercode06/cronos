@@ -191,7 +191,7 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 static func _mete(m: ArrayMesh, modo: int, h: Array, mat: Material, nombre: String, datos := 0) -> void:
 	var a: Array = h[0]
 	var fl := datos
-	if a[Mesh.ARRAY_NORMAL] != null and not (a[Mesh.ARRAY_NORMAL] as PackedVector3Array).is_empty():
+	if a[Mesh.ARRAY_NORMAL] != null and not (a[Mesh.ARRAY_NORMAL] as PackedVector3Array).is_empty() and a[Mesh.ARRAY_BONES] == null:      # (con esqueleto no se puede: la malla se quedaba sin huesos)
 		fl |= Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
 	m.add_surface_from_arrays(modo, a, [], h[1], fl)
 	m.surface_set_material(m.get_surface_count() - 1, mat)
