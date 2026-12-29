@@ -1,0 +1,510 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GW bosque: 3545 árboles, 11367 plantas, 199 capas, 796 nodos en 179 ms
+GW física: 136 objetos con física (sin apoyo 3, metidos 80, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 128 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 8 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3848 cosas miradas · 15 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1776 superficies pasadas · 569 materiales
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+GW misiones: 30 · 137 pasos
+RE empieza
+MI 30 misiones
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: true 0
+GW acoso: timbrazo (telefono 3·3 k 0.25)
+GW acoso:    fin de timbrazo a los 6.2 s (gesto cerrado, k 1.00)
+GW acoso: cuelga ( 4·-1 k 1.00)
+RE bien   30.1 telefono     raton   5 pasos, 9 s de manos · 0.5 min en total · salud 100
+GW acoso:    fin de cuelga a los 9.7 s (gesto cerrado, k 1.00)
+RE bien   39.8 telefono: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 1
+GW sitio: nada bueno en Pasillo trasero
+GW acoso: gotea (mapa 4·0 k 0.33)
+RE bien   48.7 mapa         raton   5 pasos, 4 s de manos · 0.1 min en total · salud 100
+GW acoso:    fin de gotea a los 15.2 s (gesto cerrado, k 1.00)
+RE bien   61.5 mapa: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: false 1
+GW acoso: tiemblan (alarmas 3·0 k 0.33)
+RE bien   70.1 alarmas      raton   5 pasos, 4 s de manos · 0.1 min en total · salud 100
+GW acoso:    fin de tiemblan a los 16.4 s (gesto cerrado, k 1.00)
+RE bien   83.9 alarmas: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: true 0
+GW acoso: empujon (bisagras 3·3 k 0.22)
+RE bien  105.0 bisagras     raton   4 pasos, 17 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de empujon a los 8.5 s (gesto cerrado, k 1.00)
+RE bien  107.5 bisagras: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: false -1
+GW acoso: dedos (desague 3·2 k 0.45)
+GW acoso:    fin de dedos a los 7.6 s (gesto abierto, k 0.52)
+RE bien  140.3 desague      raton   4 pasos, 29 s de manos · 0.5 min en total · salud 100
+RE bien  142.3 desague: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: responde (afila 3·1 k 0.15)
+GW acoso:    fin de responde a los 25.2 s (gesto cerrado, k 1.00)
+GW acoso: una_mas (afila 3·2 k 1.00)
+RE bien  186.0 afila        raton   4 pasos, 40 s de manos · 0.7 min en total · salud 100
+GW acoso:    fin de una_mas a los 4.7 s (gesto cerrado, k 1.00)
+RE bien  190.7 afila: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.88347, 4.4, 8.360912) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: contigo (caja_nora 3·0 k 0.15)
+RE bien  213.4 caja_nora    raton   4 pasos, 19 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de contigo a los 17.1 s (gesto cerrado, k 1.00)
+RE bien  215.4 caja_nora: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.149937, 4.4, 4.431889) · él: true 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: sube_alguien (tronco 5·0 k 0.36)
+GW acoso:    fin de sube_alguien a los 9.6 s (gesto cerrado, k 1.00)
+GW acoso: nadie (tronco 5·0 k 1.00)
+RE bien  242.9 tronco       raton   6 pasos, 22 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de nadie a los 3.8 s (gesto cerrado, k 1.00)
+RE bien  246.7 tronco: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: debajo (radio 3·1 k 1.00)
+RE bien  267.5 radio        raton   4 pasos, 17 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de debajo a los 22.5 s (gesto cerrado, k 1.00)
+RE bien  290.0 radio: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW madre: atascada 1 en (-11.32, 4.4, 4.0) hacia (-8.2, 4.4, 4.2) (VAGA, planta 1, camino 14)
+RE bien  319.1 emisora      raton   5 pasos, 7 s de manos · 0.5 min en total · salud 100
+RE bien  321.1 emisora: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.505128, 4.4, 3.956769) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+RE bien  337.5 nora         raton   4 pasos, 13 s de manos · 0.3 min en total · salud 100
+RE bien  339.5 nora: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: true 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: flota (compuerta 4·3 k 0.22)
+RE bien  386.8 compuerta    raton   5 pasos, 43 s de manos · 0.8 min en total · salud 100
+GW acoso:    fin de flota a los 7.6 s (gesto cerrado, k 1.00)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  388.8 compuerta: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.650722, 4.4, 8.241045) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: ratas (reja 4·1 k 0.40)
+RE bien  419.2 reja         raton   5 pasos, 26 s de manos · 0.5 min en total · salud 100
+GW acoso:    fin de ratas a los 9.2 s (gesto cerrado, k 1.00)
+RE bien  422.5 reja: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW sitio: nada bueno en Ropero
+GW acoso: alli (campanilla 3·0 k 0.35)
+GW acoso:    fin de alli a los 6.4 s (gesto abierto, k 0.34)
+GW acoso: tira (campanilla 3·1 k 0.34)
+GW acoso:    fin de tira a los 4.5 s (gesto abierto, k 0.41)
+GW acoso: tira_otra (campanilla 3·1 k 0.66)
+GW acoso:    fin de tira_otra a los 4.5 s (gesto abierto, k 0.73)
+RE bien  449.6 campanilla   raton   4 pasos, 23 s de manos · 0.4 min en total · salud 100
+RE bien  451.6 campanilla: el acto acaba ()
+AC libre ella: false caza 12 vive true mansa false en (-4.48, 4.4, 5.14) · él: false 1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: llaman (cofre 4·2 k 0.00)
+RE bien  467.0 cofre        raton   5 pasos, 11 s de manos · 0.2 min en total · salud 100
+GW acoso:    fin de llaman a los 4.9 s (gesto cerrado, k 1.00)
+RE bien  469.0 cofre: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-7.81297, 4.4, 4.132566) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: abajo (ventana 2·0 k 0.30)
+GW acoso:    él en (-14.3, 0.0, 28.1), a 19.7 m
+GW acoso:    fin de abajo a los 5.5 s (gesto abierto, k 0.41)
+RE bien  494.1 ventana      raton   3 pasos, 22 s de manos · 0.4 min en total · salud 100
+RE bien  496.1 ventana: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.606297, 4.4, 6.192276) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso:    foto en (-9.723695, 7.9, 8.285543)
+GW acoso:    él en (-9.7, 7.9, 8.3), a 3.2 m
+GW acoso:    fin de foto_prueba a los 12.3 s (gesto cerrado, k 1.00)
+RE bien  527.9 camara       raton   4 pasos, 14 s de manos · 0.5 min en total · salud 100
+RE bien  529.9 camara: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: rie_abajo (montaplatos 3·1 k 1.00)
+RE bien  551.4 montaplatos  raton   5 pasos, 17 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de rie_abajo a los 11.7 s (gesto cerrado, k 1.00)
+RE bien  562.3 montaplatos: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-9.882585, 4.4, 8.359822) · él: false 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: sopla_ella (chimenea 4·3 k 0.42)
+RE bien  587.0 chimenea     raton   5 pasos, 20 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de sopla_ella a los 8.9 s (gesto cerrado, k 1.00)
+RE bien  589.0 chimenea: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (2.461468, 4.4, -7.13375) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: burbujas (bomba 4·0 k 0.12)
+GW acoso:    fin de burbujas a los 13.8 s (gesto cerrado, k 1.00)
+GW acoso: costillas (bomba 5·-1 k 1.00)
+RE bien  615.7 bomba        raton   6 pasos, 21 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de costillas a los 6.5 s (gesto cerrado, k 1.00)
+RE bien  622.2 bomba: el acto acaba ()
+AC libre ella: false caza 9 vive true mansa false en (-1.550001, 7.011, -8.15) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: claxon (capo 3·3 k 0.81)
+GW acoso:    ella en (36.7, 0.1, 17.5), a 9.1 m
+RE bien  637.8 capo         raton   4 pasos, 12 s de manos · 0.2 min en total · salud 100
+GW acoso:    fin de claxon a los 9.5 s (gesto cerrado, k 1.00)
+RE bien  645.7 capo: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-8.125, 4.4, 4.125) · él: false -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: se_acerca (bujia 3·1 k 0.06)
+GW acoso:    ella en (-4.5, -2.6, 7.2), a 7.6 m
+RE bien  673.7 bujia        raton   4 pasos, 24 s de manos · 0.5 min en total · salud 100
+GW acoso:    fin de se_acerca a los 17.8 s (gesto cerrado, k 1.00)
+RE bien  675.7 bujia: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-5.875, 7.9, -2.625) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+RE bien  706.0 vapor        raton   5 pasos, 26 s de manos · 0.5 min en total · salud 100
+RE bien  708.0 vapor: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (8.590012, -2.6, -4.947921) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: dos_sombras (cables 3·0 k 0.00)
+GW acoso:    fin de dos_sombras a los 7.0 s (gesto cerrado, k 1.00)
+RE bien  722.2 cables       raton   5 pasos, 10 s de manos · 0.2 min en total · salud 100
+RE bien  724.2 cables: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (8.878892, -2.6, -6.051404) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: respira_cerca (lampara 4·1 k 0.35)
+GW acoso:    fin de respira_cerca a los 2.4 s (gesto cerrado, k 1.00)
+GW acoso: en_la_luz (lampara 4·1 k 1.00)
+GW acoso:    fin de en_la_luz a los 0.0 s (gesto cerrado, k 1.00)
+RE bien  738.9 lampara      raton   5 pasos, 10 s de manos · 0.2 min en total · salud 72
+RE bien  740.9 lampara: el acto acaba ()
+AC libre ella: false caza 9 vive true mansa false en (3.010715, -2.6, -7.078427) · él: true -1
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: pomo (cose 3·1 k 0.20)
+RE bien  757.4 cose         raton   4 pasos, 14 s de manos · 0.3 min en total · salud 85
+GW acoso:    fin de pomo a los 9.2 s (gesto cerrado, k 1.00)
+RE bien  759.4 cose: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-7.903625, -2.6, -0.057215) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: reflejo (antorcha 3·1 k 0.38)
+GW acoso:    fin de reflejo a los 6.2 s (gesto abierto, k 0.38)
+GW acoso: por_el_techo (antorcha 3·1 k 1.00)
+RE bien  780.7 antorcha     raton   4 pasos, 17 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de por_el_techo a los 4.7 s (gesto cerrado, k 1.00)
+RE bien  785.5 antorcha: el acto acaba ()
+AC libre ella: false caza 9 vive true mansa false en (2.45, 4.4, -7.658) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: tu_nombre (estelas 4·0 k 0.35)
+GW acoso:    fin de tu_nombre a los 10.4 s (gesto cerrado, k 1.00)
+GW acoso: evan (estelas 4·0 k 1.00)
+RE bien  840.2 estelas      raton   5 pasos, 50 s de manos · 0.9 min en total · salud 100
+GW acoso:    fin de evan a los 10.6 s (gesto cerrado, k 1.00)
+RE bien  850.8 estelas: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (2.194046, 4.4, -4.00661) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: no_te_gires (cuerdas 4·0 k 0.08)
+GW acoso:    ella en (2.0, -8.0, -36.3), a 1.3 m
+GW acoso:    fin de no_te_gires a los 10.1 s (gesto abierto, k 0.90)
+RE bien  882.4 cuerdas      raton   5 pasos, 27 s de manos · 0.5 min en total · salud 100
+RE bien  884.4 cuerdas: el acto acaba ()
+AC libre ella: true caza 12 vive true mansa false en (-1.835728, 4.4, 4.989159) · él: true 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _una (res://tests/gw_mis.gd:30)
+       [5] _una (res://tests/gw_acoso.gd:22)
+       [6] _parte1 (res://tests/gw_mis.gd:21)
+       [7] _una (res://tests/gw_acoso.gd:29)
+GW acoso: techo (derrumbe 3·0 k 0.14)
+RE bien  908.2 derrumbe     raton   4 pasos, 20 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de techo a los 7.9 s (gesto cerrado, k 1.00)
+RE bien  910.2 derrumbe: el acto acaba ()
+MI en total, 587 s con las manos puestas
+RELATO OK

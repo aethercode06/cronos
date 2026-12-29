@@ -1,0 +1,79 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1776 superficies pasadas · 569 materiales
+RE empieza
+RE bien   30.1 telefono     raton   5 pasos, 9 s de manos · 0.5 min en total · salud 100
+RE bien   39.8 telefono: el acto acaba ()
+RE bien   48.7 mapa         raton   5 pasos, 4 s de manos · 0.1 min en total · salud 100
+RE bien   61.5 mapa: el acto acaba ()
+RE bien   70.1 alarmas      raton   5 pasos, 4 s de manos · 0.1 min en total · salud 100
+RE bien   83.9 alarmas: el acto acaba ()
+RE bien  105.0 bisagras     raton   4 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  107.5 bisagras: el acto acaba ()
+RE bien  140.3 desague      raton   4 pasos, 29 s de manos · 0.5 min en total · salud 100
+RE bien  142.3 desague: el acto acaba ()
+RE bien  186.0 afila        raton   4 pasos, 40 s de manos · 0.7 min en total · salud 100
+RE bien  190.7 afila: el acto acaba ()
+RE bien  213.4 caja_nora    raton   4 pasos, 19 s de manos · 0.4 min en total · salud 100
+RE bien  215.4 caja_nora: el acto acaba ()
+RE bien  242.9 tronco       raton   6 pasos, 22 s de manos · 0.4 min en total · salud 100
+RE bien  246.7 tronco: el acto acaba ()
+RE bien  267.5 radio        raton   4 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  290.0 radio: el acto acaba ()
+RE bien  319.1 emisora      raton   5 pasos, 7 s de manos · 0.5 min en total · salud 100
+RE bien  321.1 emisora: el acto acaba ()
+RE bien  337.5 nora         raton   4 pasos, 13 s de manos · 0.3 min en total · salud 100
+RE bien  339.5 nora: el acto acaba ()
+RE bien  386.8 compuerta    raton   5 pasos, 43 s de manos · 0.8 min en total · salud 100
+RE bien  388.8 compuerta: el acto acaba ()
+RE bien  419.2 reja         raton   5 pasos, 26 s de manos · 0.5 min en total · salud 100
+RE bien  422.5 reja: el acto acaba ()
+RE bien  449.6 campanilla   raton   4 pasos, 23 s de manos · 0.4 min en total · salud 100
+RE bien  451.6 campanilla: el acto acaba ()
+RE bien  467.0 cofre        raton   5 pasos, 11 s de manos · 0.2 min en total · salud 100
+RE bien  469.0 cofre: el acto acaba ()
+RE bien  494.1 ventana      raton   3 pasos, 22 s de manos · 0.4 min en total · salud 100
+RE bien  496.1 ventana: el acto acaba ()
+RE bien  527.9 camara       raton   4 pasos, 14 s de manos · 0.5 min en total · salud 100
+RE bien  529.9 camara: el acto acaba ()
+RE bien  551.4 montaplatos  raton   5 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  562.3 montaplatos: el acto acaba ()
+RE bien  587.0 chimenea     raton   5 pasos, 20 s de manos · 0.4 min en total · salud 100
+RE bien  589.0 chimenea: el acto acaba ()
+RE bien  615.7 bomba        raton   6 pasos, 21 s de manos · 0.4 min en total · salud 100
+RE bien  622.2 bomba: el acto acaba ()
+RE bien  637.8 capo         raton   4 pasos, 12 s de manos · 0.2 min en total · salud 100
+RE bien  645.7 capo: el acto acaba ()
+RE bien  673.7 bujia        raton   4 pasos, 24 s de manos · 0.5 min en total · salud 100
+RE bien  675.7 bujia: el acto acaba ()
+RE bien  706.0 vapor        raton   5 pasos, 26 s de manos · 0.5 min en total · salud 100
+RE bien  708.0 vapor: el acto acaba ()
+RE bien  722.2 cables       raton   5 pasos, 10 s de manos · 0.2 min en total · salud 100
+RE bien  724.2 cables: el acto acaba ()
+RE bien  738.9 lampara      raton   5 pasos, 10 s de manos · 0.2 min en total · salud 72
+RE bien  740.9 lampara: el acto acaba ()
+RE bien  757.4 cose         raton   4 pasos, 14 s de manos · 0.3 min en total · salud 85
+RE bien  759.4 cose: el acto acaba ()
+RE bien  780.7 antorcha     raton   4 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  785.5 antorcha: el acto acaba ()
+RE bien  840.2 estelas      raton   5 pasos, 50 s de manos · 0.9 min en total · salud 100
+RE bien  850.8 estelas: el acto acaba ()
+RE bien  882.4 cuerdas      raton   5 pasos, 27 s de manos · 0.5 min en total · salud 100
+RE bien  884.4 cuerdas: el acto acaba ()
+RE bien  908.2 derrumbe     raton   4 pasos, 20 s de manos · 0.4 min en total · salud 100
+RE bien  910.2 derrumbe: el acto acaba ()
+RELATO OK
+RE bien  908.2 derrumbe     raton   4 pasos, 20 s de manos · 0.4 min en total · salud 100
+GW acoso:    fin de techo a los 7.9 s (gesto cerrado, k 1.00)
+RE bien  910.2 derrumbe: el acto acaba ()
+MI en total, 587 s con las manos puestas
+RELATO OK
