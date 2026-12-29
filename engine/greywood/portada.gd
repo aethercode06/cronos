@@ -49,6 +49,7 @@ func construir(j: Node3D, p: GwPartida) -> void:
 ## Con la casa ya cargada (la luz calculada se monta después de la portada).
 func _monta() -> void:
 	_listo = true
+	print("GREYWOOD portada puesta")      # lo busca tests/bajada/apk_real.py
 	var pc: Camera3D = juego.player.camera
 	cam = Camera3D.new()
 	cam.keep_aspect = Camera3D.KEEP_WIDTH

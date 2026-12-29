@@ -10,6 +10,10 @@ const NUEVA := "user://parche_nuevo.json"        # {base, version, tam, ruta, id
 const TROZOS := "user://parche_nuevo.part"
 const LISTO := "user://parche_nuevo.pck"
 const TROZO := 8 * 1024 * 1024
+## GREYWOOD (29 dic 2026): lo grande lo baja greywood/puente/bajada.gd, que sigue por donde iba si se corta.
+const Bajada := preload("res://greywood/puente/bajada.gd")
+var _baja: Bajada
+var _puente := 0          # revisión del puente que pide la actualización
 
 signal cambia(texto: String)
 static var unico: ZarekActualiza
@@ -61,7 +65,65 @@ func _pide(url: String, cab: PackedStringArray = [], seg := 15.0) -> Array:
 	_http.queue_free()
 	return r
 
+## La de GREYWOOD: mira si hay contenido nuevo (si no hay conexión, vuelve a mirar) y lo baja mientras se juega.
+func _mira_gw() -> void:
+	var base := str(ProjectSettings.get_setting("application/config/version", ""))
+	if Engine.has_meta("gw_bajada"):       # ya venía bajando desde la pantalla de arranque
+		_baja = Engine.get_meta("gw_bajada")
+		Engine.remove_meta("gw_bajada")
+	var u := OS.get_environment("ZAREK_ACTUALIZA")
+	var url := u if u != "" else URL_INFO.replace("zarek-parche", "greywood-parche")
+	var j: Dictionary = {}
+	for vez in 40:
+		var r := await _pide(url + "?t=%d" % Time.get_unix_time_from_system())
+		if int(r[0]) == HTTPRequest.RESULT_SUCCESS and int(r[1]) == 200:
+			var x = JSON.parse_string((r[3] as PackedByteArray).get_string_from_utf8())
+			if x is Dictionary:
+				j = x
+			break
+		if _baja:
+			break
+		await get_tree().create_timer(minf(5.0 + vez * 5.0, 60.0), true, false, true).timeout
+	var c: Dictionary = j.get("contenido", {})
+	_puente = int(j.get("puente", 0))
+	if _baja == null:
+		if str(j.get("base", "")) != base or int(c.get("version", 0)) <= Bajada.mejor(base):
+			return
+		_baja = Bajada.new()
+		_baja.empieza(c, base)
+	var v := int(_baja.ficha["version"])
+	while _baja.viva():
+		match _baja.estado:
+			Bajada.COMPRUEBA:
+				_di("Comprobando la actualización %d…" % v)
+			Bajada.ESPERA:
+				_di("Actualización %d · %d %% · sin conexión, sigue sola cuando vuelva" % [v, int(_baja.tanto())])
+			_:
+				_di("Bajando la actualización %d · %d %%" % [v, int(_baja.tanto())])
+		await get_tree().create_timer(1.0, true, false, true).timeout
+	if _baja.estado == Bajada.LISTA:
+		# que el arranque no la vuelva a ofrecer, salvo que haga falta también un puente nuevo
+		if int(Bajada.lee("res://greywood/puente/ficha.json").get("puente", 0)) >= _puente and _puente > 0:
+			_escribe(INFO, {"base": base, "version": v})
+		_lista({"version": v})
+	elif _baja.estado == Bajada.FALLO:
+		_di("La actualización %d no cabe: deja unos 300 MB libres" % v)
+
+func _notification(que: int) -> void:
+	if _baja == null:
+		return
+	match que:
+		NOTIFICATION_APPLICATION_PAUSED:
+			_baja.al_fondo()
+		NOTIFICATION_APPLICATION_RESUMED:
+			_baja.mira_fuera = true
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_PREDELETE:
+			_baja.para()
+
 func _mira() -> void:
+	if OS.has_feature("greywood") or OS.get_environment("GW_ACTUALIZA") != "":
+		_mira_gw()
+		return
 	var base := str(ProjectSettings.get_setting("application/config/version", ""))
 	var u := OS.get_environment("ZAREK_ACTUALIZA")
 	var r := await _pide((u if u != "" else (URL_INFO.replace("zarek-parche", "greywood-parche") if OS.has_feature("greywood") else URL_INFO)) + "?t=%d" % Time.get_unix_time_from_system())

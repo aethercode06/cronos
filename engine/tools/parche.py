@@ -6,11 +6,12 @@ al abrirse y lo aplica: no hace falta instalar un APK nuevo para cada cambio.
 Uso (desde la raíz del repo, con el proyecto ya importado y los cambios hechos):
     python3 engine/tools/parche.py            # crea y sube el parche
     python3 engine/tools/parche.py --solo-ver # solo dice qué entraría
+    python3 engine/tools/parche.py --greywood --no-subir # lo deja hecho en build/gw sin publicar nada
 
 Los parches son acumulativos (cada uno lleva todo lo cambiado desde el APK). Lo que un parche NO puede cambiar
 (project.godot, export_presets.cfg, el propio arranque) necesita un APK nuevo: el script avisa.
 """
-import json, os, re, subprocess, sys, tempfile, urllib.request
+import hashlib, json, os, re, struct, subprocess, sys, tempfile, urllib.request
 
 REPO = "aethercode06/cronos"
 GW = "--greywood" in sys.argv      # para la aplicación de GREYWOOD (release greywood); sin eso, la de Zarek
@@ -40,6 +41,57 @@ def gh_asset(tag, nombre):
                           check=True, capture_output=True).stdout
 
 
+# GREYWOOD (29 dic 2026): el arranque del APK baja de un tirón y, si se corta, vuelve a empezar. Por eso parche_N.pck es ahora «el
+# puente» (unos KB: greywood/puente/) y lo grande va aparte, contenido_N.gwz: comprimido y bajado por piezas que se continúan.
+PUENTE = 1      # subirlo SOLO si cambia algo de greywood/puente/ que tenga que llegar por el arranque
+
+
+def sha(r):
+    h = hashlib.sha256()
+    with open(r, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def comprime(pck, sale):
+    import zstandard      # pip install --break-system-packages zstandard
+    c = zstandard.ZstdCompressor(level=19)
+    with open(pck, "rb") as f, open(sale, "wb") as g:
+        g.write(b"GWZ1")
+        for b in iter(lambda: f.read(1 << 20), b""):
+            z = c.compress(b)
+            g.write(struct.pack("<II", len(b), len(z)) + z)
+
+
+def puente(eng, sale, ficha):
+    """El parche que baja el arranque: solo greywood/puente/ y el .remap que pone esa escena en el sitio de greywood.tscn."""
+    with tempfile.TemporaryDirectory() as t:
+        json.dump(ficha, open(os.path.join(t, "ficha.json"), "w"))
+        open(os.path.join(t, "remap"), "w").write('[remap]\n\npath="res://greywood/puente/puente.tscn"\n')
+        P = "res://greywood/puente/"
+        van = [["res://greywood/greywood.tscn.remap", os.path.join(t, "remap")], [P + "ficha.json", os.path.join(t, "ficha.json")],
+               [P + "letra.ttf", os.path.join(ENG, "greywood/arte/IMFeENrm28P.ttf")]]
+        van += [[P + n, os.path.join(ENG, "greywood/puente", n)] for n in ("puente.tscn", "puente.gd", "bajada.gd")]
+        json.dump({"sale": sale, "van": van}, open(os.path.join(t, "pedido.json"), "w"))
+        open(os.path.join(t, "project.godot"), "w").write("config_version=5\n")
+        subprocess.run(["godot", "--headless", "--path", t, "-s", os.path.join(ENG, "tools/greywood/puente_pck.gd"), "--",
+                        os.path.join(t, "pedido.json")], check=True, capture_output=True, timeout=120)
+    assert os.path.getsize(sale) > 1000
+
+
+def contenido(eng, pck, v, base, carpeta, raiz_url):
+    """Del .pck completo saca contenido_v.gwz + parche_v.pck (el puente) y devuelve parche.json."""
+    gwz = os.path.join(carpeta, f"contenido_{v}.gwz")
+    comprime(pck, gwz)
+    ficha = {"version": v, "url": f"{raiz_url}/contenido_{v}.gwz", "tam": os.path.getsize(gwz), "sha": sha(gwz),
+             "tam_pck": os.path.getsize(pck), "sha_pck": sha(pck), "puente": PUENTE}
+    p = os.path.join(carpeta, f"parche_{v}.pck")
+    puente(eng, p, ficha)
+    return {"base": str(base), "version": v, "url": f"{raiz_url}/parche_{v}.pck", "tam": os.path.getsize(p), "puente": PUENTE,
+            "contenido": ficha}
+
+
 def main():
     solo_ver = "--solo-ver" in sys.argv
     b = gh_asset(APP, "base.json")
@@ -48,7 +100,9 @@ def main():
     base = json.loads(b)
     commit = base["commit"]
     # cambiado desde el commit del APK (incluye lo que aún no está en un commit) + archivos nuevos sin seguimiento
-    cambios = sh("git", "diff", "--name-only", commit, "--", "engine/", cwd=RAIZ).split()
+    # (diff-index y no diff: en un clon parcial git diff se caía)
+    subprocess.run(["git", "update-index", "-q", "--refresh"], cwd=RAIZ, capture_output=True)
+    cambios = sh("git", "diff-index", "--name-only", commit, "--", "engine/", cwd=RAIZ).split()
     cambios += sh("git", "ls-files", "--others", "--exclude-standard", "engine/", cwd=RAIZ).split()
     archivos, avisos = set(), []
     for c in cambios:
@@ -65,6 +119,8 @@ def main():
         if not os.path.exists(os.path.join(ENG, rel)):
             continue  # borrado: un parche no puede borrar (no pasa nada si queda el viejo)
         archivos.add("res://" + rel)
+    if GW:
+        archivos.add("res://greywood/greywood.tscn")      # siempre: el puente ocupa su sitio y el contenido tiene que devolverlo
     archivos = sorted(archivos)
     print(f"APK base n.º {base['base']} (commit {commit[:8]}) · {len(archivos)} archivos cambiados")
     for a in archivos:
@@ -114,6 +170,14 @@ def main():
     print(f"Parche {v}: {tam / 1e6:.1f} MB")
     url = f"https://github.com/{REPO}/releases/download/{APP}-parche/parche_{v}.pck"
     info = {"base": str(base["base"]), "version": v, "url": url, "tam": tam, "commit": sh("git", "rev-parse", "HEAD", cwd=RAIZ).strip()}
+    if GW:
+        cont = os.path.join(RAIZ, "build", "gw")
+        os.makedirs(cont, exist_ok=True)
+        info = dict(contenido(ENG, salida, v, base["base"], cont, os.path.dirname(url)), commit=info["commit"])
+        print(f"Puente {info['tam'] / 1e3:.0f} KB · contenido {info['contenido']['tam'] / 1e6:.1f} MB (de {tam / 1e6:.1f})")
+    if "--no-subir" in sys.argv:
+        json.dump(info, open(os.path.join(RAIZ, "build", "gw" if GW else ".", "parche.json"), "w"))
+        return
     pj_path = os.path.join(RAIZ, "build", "parche.json")
     json.dump(info, open(pj_path, "w"))
     # la sesión no puede publicar releases: sube el parche troceado (<95 MB por archivo, límite de git) a la rama
@@ -121,7 +185,10 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         os.makedirs(os.path.join(tmp, "partes"))
         os.makedirs(os.path.join(tmp, ".github", "workflows"))
-        with open(salida, "rb") as f:
+        if GW:
+            import shutil
+            shutil.copy(os.path.join(cont, f"parche_{v}.pck"), tmp)
+        with open(os.path.join(cont, f"contenido_{v}.gwz") if GW else salida, "rb") as f:
             k2 = 0
             while True:
                 trozo = f.read(95 * 1024 * 1024)

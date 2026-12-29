@@ -20,47 +20,13 @@ func load_slot(s := 0) -> void:
 				data = d
 				return
 
-## Con `en_hilo`, escribir el archivo (y su copia) no para el juego: lo hace otro hilo con una copia de los datos.
-var en_hilo := false
-var _m := Mutex.new()
-var _pend = null
-var _corre := false
-var _tarea := -1
-
 func save() -> void:
-	if not en_hilo:
-		_escribe(data)
-		return
-	var copia := data.duplicate(true)
-	_m.lock()
-	_pend = [slot, copia]
-	var ya := _corre
-	_corre = true
-	_m.unlock()
-	if not ya:
-		if _tarea >= 0:
-			WorkerThreadPool.wait_for_task_completion(_tarea)
-		_tarea = WorkerThreadPool.add_task(_vacia)
-
-func _vacia() -> void:
-	while true:
-		_m.lock()
-		var q = _pend
-		_pend = null
-		if q == null:
-			_corre = false
-			_m.unlock()
-			return
-		_m.unlock()
-		_escribe(q[1], q[0])
-
-func _escribe(d: Dictionary, s := -1) -> void:
-	var p := _path(slot if s < 0 else s)
+	var p := _path(slot)
 	if FileAccess.file_exists(p):
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(p), ProjectSettings.globalize_path(p + ".bak"))
 	var f := FileAccess.open(p, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify(d))
+		f.store_string(JSON.stringify(data))
 
 func get_value(key: String, default = null):
 	return data.get(key, default)

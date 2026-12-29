@@ -376,7 +376,7 @@ func _ready() -> void:
 		add_child(alcance)
 		alcance.construir(self)
 		cal.pon(cal.nivel)
-	Aether.save.en_hilo = true
+	GwGuardado.poner()
 	await _fin_carga()
 	_t("impostores")
 	if OS.get_environment("GW_FOTOS") != "":

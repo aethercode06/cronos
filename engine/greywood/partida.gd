@@ -2134,6 +2134,7 @@ func portada() -> void:
 	jugando = false
 	juego.player.frozen = true
 	juego.flash.visible = false
+	var ac: ZarekActualiza = ZarekActualiza.empieza(get_tree()) if not prueba else null
 	if viva == null and (not prueba or viva_en_prueba):
 		viva = GwPortada.new()
 		viva.name = "Portada"
@@ -2148,7 +2149,6 @@ func portada() -> void:
 	var v := finales_vistos().size()
 	if _aviso_primero():
 		return
-	var ac: ZarekActualiza = ZarekActualiza.empieza(get_tree()) if not prueba else null
 	_menu_nuevo("GREYWOOD", "LA CENA", "" if v == 0 else ("Finales encontrados: %d de %d" % [v, FINALES.size()]), 0.16)
 	if hay:
 		var s: Dictionary = Aether.save.get_value(CLAVE, {})
@@ -2174,7 +2174,7 @@ func portada() -> void:
 		nv.offset_top = -48
 		nv.offset_bottom = -14
 		nv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		nv.text = "Actualización %d" % int((inf if inf is Dictionary else {}).get("version", 0))
+		nv.text = "Actualización %d" % int(Engine.get_meta("gw_contenido", (inf if inf is Dictionary else {}).get("version", 0)))
 		menu.add_child(nv)
 		menu.add_child(l)
 		var w: WeakRef = weakref(l)
