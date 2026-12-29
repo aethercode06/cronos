@@ -1,0 +1,23 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1310 superficies con 317 materiales
+GREYWOOD interior: 1036 piezas · 318 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1781 superficies pasadas · 586 materiales
+RE empieza
+RE bien   14.7 mesa         dedo    2 pasos, 9 s de manos · 0.2 min en total · salud 100
+RE FALLO 100.5 mascaras · 1 · tablero (dedo): no se acaba (0.00)
+RE bien  101.4 mascaras     dedo    2 pasos, 0 s de manos · 1.4 min en total · salud 100
+RE bien  117.2 elias        dedo    2 pasos, 9 s de manos · 0.2 min en total · salud 100
+RELATO MAL 1
+MIDE elias_1_1_tablero_b                Right yemas [4, 2, 0, 5, 1] mm · dentro 1 Pinky · manga 80° · en pantalla (0.68, 0.50) m_pinza{  }{ "Right": "m_pinza", "Left": "m_pinza" }
+MIDE elias_1_1_tablero_b                Left  yemas [999, 999, 999, 999, 999] mm · dentro 0  · manga 62° · en pantalla (5.32, -17.43) m_pinza{  }{ "Right": "m_pinza", "Left": "m_pinza" }
+RE bien  117.2 elias        dedo    2 pasos, 9 s de manos · 0.2 min en total · salud 100
+MI en total, 18 s con las manos puestas
+RELATO MAL 1
