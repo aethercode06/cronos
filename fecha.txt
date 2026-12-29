@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=capo AC_MIRA=1 AC_T=claxon:3.4,4.2 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=hiedra · ejecución 91 · cb68088f7ca7d86e8b948dc5876c86c2103ffdc2 · Tue Dec 29 00:17:44 UTC 2026
