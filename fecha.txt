@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=compuerta AC_T=flota:2.0,2.8,3.6 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=bosque,veg,hiedra · ejecución 94 · df67bc4c9cac627683221d09377f009401b23c97 · Tue Dec 29 00:32:56 UTC 2026
