@@ -1,0 +1,1 @@
+guion gw_acoso AC_T=dos_sombras:2.4,4.2,5.4 MI_SOLO=cables RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=bosque,veg,hiedra · ejecución 95 · 8c1401b42a74ca34ea9309d1b096607fb1a558a4 · Tue Dec 29 00:42:16 UTC 2026
