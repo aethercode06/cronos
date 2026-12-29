@@ -1,0 +1,75 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+     at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1028)
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1310 superficies con 317 materiales
+GREYWOOD interior: 1036 piezas · 318 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (-0.76411, 0.804, -8.791069), S: (10.52627, 0.00001, 9.535054)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GW física: 170 objetos con física (sin apoyo 4, metidos 121, con vela 0, grandes 0)
+GW registro: 43 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW paranormal: 10 balancines · 21 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 9 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 6 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 13 más
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1781 superficies pasadas · 586 materiales
+GW caza: 12 trampas
+GW ojos: 11 retratos que miran
+GW misiones: 35 · 147 pasos
+RE empieza
+MI 36 misiones
+GW sitio: nada bueno en Pasillo trasero
+MIDE alarmas_2_1_corta                  Right yemas [2, 7, 6, 7, 6] mm · dentro 0  · manga 84° · en pantalla (0.69, 1.21) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_2_1_corta                  Left  yemas [29, 11, 1, 21, 51] mm · dentro 21 Ring · manga 103° · en pantalla (0.51, 1.14) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_2_1_corta_b                Right yemas [24, 4, 13, 12, 8] mm · dentro 10 Middle · manga 84° · en pantalla (0.65, 0.81) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_2_1_corta_b                Left  yemas [24, 11, 0, 21, 50] mm · dentro 4 Middle · manga 105° · en pantalla (0.51, 1.24) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_3_1_corta                  Right yemas [48, 2, 2, 4, 4] mm · dentro 1 Pinky · manga 72° · en pantalla (0.70, 1.19) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_3_1_corta                  Left  yemas [60, 10, 1, 19, 50] mm · dentro 0  · manga 104° · en pantalla (0.51, 1.15) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_3_1_corta_b                Right yemas [23, 13, 13, 11, 8] mm · dentro 6 Index · manga 83° · en pantalla (0.65, 0.80) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_3_1_corta_b                Left  yemas [47, 10, 0, 20, 49] mm · dentro 0  · manga 105° · en pantalla (0.51, 1.23) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_4_1_corta                  Right yemas [48, 2, 2, 4, 4] mm · dentro 0  · manga 72° · en pantalla (0.70, 1.19) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_4_1_corta                  Left  yemas [60, 10, 1, 19, 50] mm · dentro 0  · manga 104° · en pantalla (0.51, 1.15) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_4_1_corta_b                Right yemas [23, 13, 13, 12, 8] mm · dentro 5 Index · manga 83° · en pantalla (0.65, 0.80) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+MIDE alarmas_4_1_corta_b                Left  yemas [48, 10, 0, 20, 49] mm · dentro 0  · manga 105° · en pantalla (0.51, 1.23) m_afila{  }{ "Right": "m_afila", "Left": "m_afila" }
+RE bien   34.5 alarmas      dedo    5 pasos, 19 s de manos · 0.6 min en total · salud 100
+MIDE bisagras_3_1_quieto                Right yemas [9, 23, 24, 27, 32] mm · dentro 18 Ring · manga 72° · en pantalla (0.70, 0.81) m_puno{  }{ "Right": "m_puno" }
+MIDE bisagras_3_1_quieto_b              Right yemas [20, 14, 19, 25, 26] mm · dentro 0  · manga 41° · en pantalla (0.58, 0.64) m_puno{  }{ "Right": "m_puno" }
+MIDE bisagras_3_2_quieto                Right yemas [7, 22, 22, 26, 30] mm · dentro 18 Ring · manga 75° · en pantalla (0.70, 0.80) m_puno{  }{ "Right": "m_puno" }
+MIDE bisagras_3_2_quieto_b              Right yemas [20, 13, 19, 25, 26] mm · dentro 0  · manga 41° · en pantalla (0.58, 0.64) m_puno{  }{ "Right": "m_puno" }
+MIDE bisagras_3_3_quieto                Right yemas [7, 22, 22, 26, 29] mm · dentro 18 Ring · manga 75° · en pantalla (0.70, 0.80) m_puno{  }{ "Right": "m_puno" }
+MIDE bisagras_3_3_quieto_b              Right yemas [20, 13, 19, 25, 26] mm · dentro 0  · manga 41° · en pantalla (0.58, 0.64) m_puno{  }{ "Right": "m_puno" }
+MIDE bisagras_3_4_vaiven                Right yemas [18, 14, 24, 18, 21] mm · dentro 24 Middle · manga 79° · en pantalla (0.85, 0.88) m_palma{  }{ "Right": "m_palma" }
+MIDE bisagras_3_4_vaiven_b              Right yemas [23, 9, 20, 12, 17] mm · dentro 23 Thumb · manga 77° · en pantalla (0.81, 0.95) m_palma{  }{ "Right": "m_palma" }
+RE bien   66.6 bisagras     dedo    4 pasos, 16 s de manos · 0.5 min en total · salud 100
+MI en total, 35 s con las manos puestas
+RELATO OK
