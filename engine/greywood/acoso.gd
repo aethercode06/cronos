@@ -1144,6 +1144,39 @@ func foto_prueba() -> bool:
 	_hace_foto(p)
 	return true
 
+## Un cuerpo como sale en una foto con flash: de frente, plano y claro, y todo lo demás a oscuras.
+func _fogonazo(n: Node) -> Array:
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, fog_disabled;\nuniform sampler2D t : source_color, hint_default_white, filter_linear_mipmap;\nuniform float corte = 0.0;\nvoid fragment() {\n\tvec4 c = texture(t, UV);\n\tif (c.a < corte) discard;\n\tfloat f = abs(dot(normalize(NORMAL), normalize(VIEW)));\n\tALBEDO = c.rgb * vec3(0.95, 1.0, 1.02) * (0.12 + 0.95 * pow(f, 0.9)) * 6.5 / max(3.0, dot(VERTEX, VERTEX));\n}\n"
+	var r := []
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i)
+			var tx: Texture2D = null
+			var co := 0.0
+			if m is BaseMaterial3D:
+				tx = (m as BaseMaterial3D).albedo_texture
+				if (m as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					co = 0.4
+			elif m is ShaderMaterial:
+				for k in ["t_color", "tex"]:
+					var v: Variant = (m as ShaderMaterial).get_shader_parameter(k)
+					if v is Texture2D:
+						tx = v
+						co = 0.4 if k == "tex" or String((m as ShaderMaterial).shader.code).contains("ALPHA = al") else 0.0
+						break
+			if tx == null:
+				continue
+			var f := ShaderMaterial.new()
+			f.shader = sh
+			f.set_shader_parameter("t", tx)
+			f.set_shader_parameter("corte", co)
+			r.append([mi, i, mi.get_surface_override_material(i)])
+			mi.set_surface_override_material(i, f)
+	return r
+
 func _hace_foto(p: Vector3) -> void:
 	var ej: Vector3 = juego.player.camera.global_position
 	_toma_dm(p, ej)
@@ -1154,7 +1187,7 @@ func _hace_foto(p: Vector3) -> void:
 		vp.size = Vector2i(472, 400)
 		vp.world_3d = juego.get_viewport().world_3d
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		vp.positional_shadow_atlas_size = 0
+		vp.positional_shadow_atlas_size = 1024
 		juego.add_child(vp)
 		var c := Camera3D.new()
 		c.fov = 58.0
@@ -1165,7 +1198,7 @@ func _hace_foto(p: Vector3) -> void:
 		en.volumetric_fog_enabled = false
 		en.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		en.ambient_light_color = Color(0.92, 0.96, 1.0)
-		en.ambient_light_energy = 0.7
+		en.ambient_light_energy = 0.25
 		en.tonemap_exposure = 1.0
 		en.adjustment_enabled = false
 		c.environment = en
@@ -1173,37 +1206,12 @@ func _hace_foto(p: Vector3) -> void:
 		var o := ej + (p - ej).slide(Vector3.UP).normalized() * 0.45 + Vector3(0, -0.12, 0)
 		c.global_transform = Transform3D(Basis(), o).looking_at(p + Vector3(0, 1.35, 0) + _atras().cross(Vector3.UP) * 0.28, Vector3.UP)
 		c.rotate_object_local(Vector3.BACK, 0.07)
-		var l := _luz(o + Vector3(0.1, 0.12, 0), Color(0.95, 0.97, 1.0), 1.2, 8.0)
-		var l2 := _luz(p + (o - p).normalized() * 1.25 + Vector3(0, 0.5, 0), Color(0.95, 0.97, 1.0), 9.0, 7.0)
-		var sp := SpotLight3D.new()            # el mismo tipo de luz que la linterna
-		sp.light_color = Color(0.95, 0.97, 1.0)
-		sp.light_energy = 14.0
-		sp.spot_range = 14.0
-		sp.spot_angle = 48.0
-		sp.spot_angle_attenuation = 0.8
-		sp.spot_attenuation = 0.6
-		juego.add_child(sp)
-		sp.global_transform = Transform3D(Basis(), o).looking_at(p + Vector3(0, 1.2, 0), Vector3.UP)
-		_cosas.append(sp)
-		if OS.get_environment("RE_FOTOS") != "":
-			for fr in 3:
-				await RenderingServer.frame_post_draw
-			vp.get_texture().get_image().save_jpg(OS.get_environment("RE_FOTOS") + "/97_prueba_foco.jpg")
-			sp.visible = false
-			l.light_energy = 60.0
-			l2.light_energy = 60.0
-			for fr in 3:
-				await RenderingServer.frame_post_draw
-			vp.get_texture().get_image().save_jpg(OS.get_environment("RE_FOTOS") + "/98_prueba_omni.jpg")
-			sp.visible = true
-			l.light_energy = 1.0
-			l2.light_energy = 1.0
+		var antes := _fogonazo(juego.damian.model)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var img := vp.get_texture().get_image()
-		sp.queue_free()
-		l.queue_free()
-		l2.queue_free()
+		for q in antes:
+			(q[0] as MeshInstance3D).set_surface_override_material(q[1], q[2])
 		vp.queue_free()
 		if img:
 			img.convert(Image.FORMAT_RGB8)
@@ -1217,7 +1225,7 @@ func _hace_foto(p: Vector3) -> void:
 				for x in range(12, 36):
 					lu.append(ch.get_pixel(x, y).get_luminance())
 			lu.sort()
-			var g := clampf(0.78 / maxf(0.02, float(lu[int(lu.size() * 0.95)])), 1.0, 9.0)
+			var g := clampf(0.78 / maxf(0.02, float(lu[int(lu.size() * 0.97)])), 1.0, 2.6)
 			img.adjust_bcs(g, 1.0, 0.62)
 			if OS.get_environment("RE_FOTOS") != "":
 				print("GW acoso:    polaroid, luz x%.1f, él en %s" % [g, dm_p])
