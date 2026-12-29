@@ -915,7 +915,7 @@ func _flota() -> void:
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		mi.ignore_occlusion_culling = true
 		mi.set_surface_override_material(0, tela)
-	var br := GwManoElla.new(1.0)          # un brazo se le ha soltado de la sábana y va rozándolo todo
+	var br := GwManoElla.new(0.74)         # un brazo se le ha soltado de la sábana y va rozándolo todo
 	add_child(br)
 	_cosas.append(br)
 	br.cierra = 0.3
@@ -960,7 +960,7 @@ func _flota() -> void:
 func _ratas() -> void:
 	var b: Basis = ms.a._re["b"]
 	var o := GwMisA.REJA
-	for i in 9:
+	for i in 13:
 		ms.son("gw_raton", o + b * Vector3(randf_range(-0.4, 0.4), 1.0, -1.5), 4.0, 14.0, randf_range(0.8, 1.2))
 		var r: Node3D = juego.vida.rata_suelta() if juego.vida else null
 		if r:
@@ -969,7 +969,7 @@ func _ratas() -> void:
 			var cam: Vector3 = re.gesto._cam.global_position
 			var ha := (cam - o).normalized()
 			if i % 3 == 0:            # a la cara, de un salto, entre los hierros
-				var lx := [-0.13, 0.12, -0.05][(i / 3) % 3] as float
+				var lx := [-0.13, 0.12, -0.05][int(i / 3.0) % 3] as float
 				var a := o + b * Vector3(lx, 0.75, -0.7)
 				var z := cam - ha * 0.10 + b * Vector3(lx * 2.4, -0.16, 0.25)
 				r.global_position = a
@@ -980,13 +980,13 @@ func _ratas() -> void:
 						r.global_position = a.lerp(z, x) + Vector3(0, 0.75 * x * (1.0 - x), 0)
 						r.rotate_object_local(Vector3.RIGHT, 0.03)
 						r.visible = x < 0.99, 0.0, 1.0, 0.42)
-			else:                     # las demás, trepando por los barrotes y por encima del alambre
+			else:                     # las demás, por el suelo, entre los hierros y sus pies
 				var lx2 := -0.42 + 0.11 * i
-				var a2 := o + b * Vector3(lx2, 0.55, 0.05)
-				var es := r.scale
-				r.global_basis = Basis(b.z.cross(Vector3.UP), b.z, Vector3.UP).orthonormalized().scaled_local(es)
+				var a2 := o + b * Vector3(lx2 * 0.7, 0.02, -2.2)
+				var z2 := o + b * Vector3(lx2 * 1.6, 0.02, 2.4)
 				r.global_position = a2
-				create_tween().tween_property(r, "global_position", a2 + Vector3(0, 1.9, 0), 1.1)
+				r.look_at(z2, Vector3.UP, true)
+				create_tween().tween_property(r, "global_position", z2, 1.0 + 0.05 * i)
 		if i == 0:
 			_susto(1.5)
 			partida.vibrar(700, 0.9)
