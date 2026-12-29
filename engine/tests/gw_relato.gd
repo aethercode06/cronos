@@ -619,6 +619,13 @@ func _parte4() -> void:
 	await espera(func(): return pa.acertijos._fin >= 0.9, 4.0)
 	await foto("revelada")
 	pa.acertijos.pulsar(Vector2(700, 300))
+	dice(await espera(func(): return re.gesto.abierto and String(re.gesto._g["tipo"]) == "tablero", 6.0), "las fotos, colgadas para ordenarlas")
+	await foto("fotos_orden")
+	if dedo == null:
+		dedo = PruebaDedo.new()
+		add_child(dedo)
+		dedo.g = re.gesto
+	dice(await espera(func(): return pa.foto.escena, 60.0), "ordenadas")
 	for i in 8:
 		await get_tree().process_frame
 		await foto("foto%d" % i)

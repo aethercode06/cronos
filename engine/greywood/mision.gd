@@ -236,6 +236,8 @@ func meta() -> Dictionary:
 				return _piensa("Busca el fusible de %d" % int(f["a"]), "En la tapa del cuadro eléctrico pone dónde hay repuestos", _sala(f["p"]), f["p"])
 			return _m("Pon los fusibles en el cuadro eléctrico", "Instalaciones", ac.sitios.get("fusibles", GwInes.GEN))
 		F.REVELAR:
+			if re.hechos.has("tiras"):
+				return _m("Averigua qué pasó anoche: pon las fotos en orden", "Torre", ac.sitios.get("revelado", GwAbel.TORRE_Q))
 			return _m("Revela las fotos de Abel", "Torre", ac.sitios.get("revelado", GwAbel.TORRE_Q))
 		F.INES:
 			return _m("Baja al sótano a buscar a Inés", "Puerta de hierro", _tras("-1:4.5:1", GwInes.ZAPATO))

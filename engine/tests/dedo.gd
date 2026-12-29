@@ -195,6 +195,8 @@ func _uno(d: float) -> void:
 				_lleva(m)
 			else:
 				_mueve(_p.move_toward(m, h * d * 0.8))
+		"tablero":
+			_tabl(d, h, te)
 		"equilibrio":
 			var u := clampf(-(g.th * 2.4 + g._vth * 1.5), -1.0, 1.0)
 			if te:
@@ -267,3 +269,94 @@ func _lleva(a: Vector2) -> bool:
 	_tecla(KEY_S, v.y > 12.0)
 	_tecla(KEY_W, v.y < -12.0)
 	return absf(v.x) <= 12.0 and absf(v.y) <= 12.0
+
+
+## Los acertijos de pensar: mira una pieza de cerca, las lleva a su sitio (`sol`) y dice LISTO; las palancas, la que diga `sol`.
+var _tt := 0.0
+var _miro := false
+func _tabl(d: float, h: float, te: bool) -> void:
+	var q: Dictionary = g._g
+	_tt -= d
+	if g._t < 0.1:
+		_miro = false
+	if g._t < 0.6 or g._tb_fin >= 0.0:
+		_suelta_todo(te)
+		return
+	var ab: bool = bool(_k.get(KEY_E, false)) if te else _ab
+	if q.has("palancas"):
+		var i: int = (q["sol"] as Callable).call()
+		if i < 0:
+			return
+		_toque(g._cam.unproject_position(q["palancas"][i]["p"]), te, ab, h, d)
+		return
+	var l: Array = q["piezas"]
+	if OS.get_environment("VER_DEDO") != "" and Engine.get_process_frames() % 30 == 0:
+		print("TAB t %.1f pz %d en %s cerca %d miro %s ab %s p %s tt %.2f · %s" % [g._t, g._pz, g.en, g.cerca, _miro, _ab, _p.round(), _tt, l.map(func(x): return g._cam.unproject_position((x["n"] as Node3D).global_position + (x.get("cen", Vector3.ZERO) as Vector3)).round())])
+	var pos := func(i: int) -> Vector2: return g._cam.unproject_position((l[i]["n"] as Node3D).global_position + (l[i].get("cen", Vector3.ZERO) as Vector3))
+	if ab and g._pz < 0 and _tt < 0.1:
+		_suelta_todo(te)
+		_tt = 0.3
+		return
+	if g.cerca >= 0:
+		if _tt < -0.9:
+			_toque(Vector2(h * 0.5, h * 0.5), te, ab, h, d)
+		return
+	if not _miro:
+		if g._pz < 0 and not ab:
+			_toque(pos.call(0), te, ab, h, d)
+		if g._pz >= 0 or ab or _ab:
+			_miro = true
+		return
+	if _miro and g._pz >= 0 and g._t - g._tb_t < 0.3 and _tt > 0.0:
+		_suelta_todo(te)
+		return
+	if g._pz >= 0:
+		var m: Vector2 = g._cam.unproject_position(q["sitios"][int(q["sol"][g._pz])]["p"]) - g._pz_s
+		if te:
+			if _lleva(m):
+				_tecla(KEY_E, false)
+		else:
+			_mueve(_p.move_toward(m, h * d * 0.9))
+			if _p.distance_to(m) < 4.0:
+				_pulsa(false, _p)
+				_tt = 0.35
+		return
+	if _tt > 0.0:
+		return
+	for i in l.size():
+		if int(g.en[i]) != int(q["sol"][i]):
+			var a: Vector2 = pos.call(i)
+			if te:
+				if _lleva(a) and not ab:
+					_tecla(KEY_E, true)
+			elif not _ab:
+				_pulsa(true, a)
+			return
+	if te:
+		_suelta_todo(te)
+		_tecla(KEY_R, fmod(g._t, 0.4) < 0.15)
+	else:
+		_toque(g._listo.get_global_rect().get_center(), te, ab, h, d)
+
+func _suelta_todo(te: bool) -> void:
+	if te:
+		for x in [KEY_E, KEY_A, KEY_D, KEY_W, KEY_S, KEY_R]:
+			_tecla(x, false)
+	elif _ab:
+		_pulsa(false, _p)
+
+func _toque(a: Vector2, te: bool, ab: bool, _h: float, _d: float) -> void:
+	if ab:
+		if _tt < 0.25:
+			_suelta_todo(te)
+			_tt = 0.3
+		return
+	if _tt > 0.0:
+		return
+	if te:
+		if _lleva(a):
+			_tecla(KEY_E, true)
+			_tt = 0.35
+	else:
+		_pulsa(true, a)
+		_tt = 0.35

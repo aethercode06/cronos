@@ -17,7 +17,7 @@ const FOTOS := "res://greywood/fotos/abel_%d.jpg"
 const TEXTOS := [
 	["La llegada. Abel puso el temporizador y vino corriendo.", "Hace unas horas. Estábamos bien."],
 	["La cena. Tomás contando algo.", "Detrás, en la puerta de la cocina. Eso no es una sombra."],
-	["Después de cenar. Abel volvió a la cocina a por agua, y ya había alguien.", "Un frasco, junto a nuestra olla. Pastillas. Por eso me dormí."],
+	["Entre el primer plato y el segundo. Abel fue a la cocina a por agua, y ya había alguien.", "Un frasco, junto a nuestra olla. Pastillas. Solo repetí yo. Por eso caí el primero."],
 	["Inés, en el vestíbulo. Está cerrando el armario. Yo estoy dentro.", "Se quedó atrás para esconderme."],
 	["Inés otra vez. Baja al sótano, sola.", "Detrás, a lápiz: «3:10. Va por Tomás». ¡Está abajo!"],
 	["Esta no la hizo Abel.", "Le dio la vuelta a la cámara para ver qué era. Por eso saltaba el flash. No era Abel quien pedía ayuda."],
@@ -177,10 +177,16 @@ func puntos() -> Array:
 	var h: GwHistoria = juego.historia
 	if re.fase == F.TORRE and re.hechos.has("abel") and not h.tiene("cámara de Abel") and re.mis.hecha("camara"):
 		r.append(re._pt("camara", _cam_n.global_position + Vector3(0, 0.05, 0), "COGER LA CÁMARA", 2.2, 0.3))
+	if re.fase == F.REVELAR and re.hechos.has("tiras") and not re.hechos.has("golpe"):
+		_cuelga()
+		r.append(re._pt("tiras", _tira["c"] - Vector3(0, 0.1, 0), "ORDENAR LAS FOTOS", 2.3, 0.2))
 	return r
 
 func usar(o: Dictionary) -> bool:
 	match String(o["id"]):
+		"tiras":
+			_ordena()
+			return true
 		"camara":
 			if juego.evan:
 				juego.evan.mano.coger(_cam_n)
@@ -219,7 +225,7 @@ func vale(id: String) -> bool:
 		"cuaderno":
 			return re.fase >= F.LUZ
 		"revelado":
-			return re.fase in [F.LUZ, F.REVELAR]
+			return re.fase in [F.LUZ, F.REVELAR] and not re.hechos.has("tiras")
 	return false
 
 func visto(id: String) -> void:
@@ -249,7 +255,77 @@ func premio(id: String) -> void:
 			re._a(F.REVELAR)
 			get_tree().create_timer(3.5, false).timeout.connect(func(): juego.damian.llamar(partida.acertijos.sitios["fusibles"]))
 		"revelado":
-			_ver_fotos(0)
+			re.hechos["tiras"] = true
+			partida._obj = "-"
+			_cuelga()
+			get_tree().create_timer(0.8, false).timeout.connect(_ordena)
+
+# ------------------------------------------------------------------------------------------ las fotos, en orden
+## Cinco fotos mojadas en una cuerda, tal como han salido. Abel escribía detrás, a lápiz. Qué pasó primero lo tiene que decir quien mira.
+const DETRAS := ["Detrás, a lápiz: «Antes de que lloviera».", "Detrás, a lápiz: «Primera ronda. Nadie se quema los dedos como Tomás».", "Detrás, a lápiz: «Voy a por agua antes de que Evan repita. ¿Quién ha dejado entrar a ese?».",
+	"Detrás, a lápiz: «No se despierta. Lo esconde ahí».", "Detrás, a lápiz: «3:10. Va por Tomás. Le he dicho que no baje»."]
+var _tira := {}
+func _cuelga() -> void:
+	if not _tira.is_empty():
+		return
+	var m: Vector3 = partida.acertijos.sitios.get("revelado", TORRE_Q)
+	var v: Vector3 = TORRE_Q - m
+	v.y = 0.0
+	v = v.normalized() if v.length() > 0.1 else Vector3.BACK
+	var u := Vector3.UP.cross(v)
+	var c := m + Vector3(0, 0.62, 0) + v * 0.05
+	var ms: GwMisiones = re.mis
+	var no := [ms.cable(ms.comba(c - u * 0.95, c + u * 0.95, 0.05, 18), 0.0022, "cuerda")]
+	var b := Basis(u, Vector3.UP, v)
+	var ns := []
+	var si := []
+	for i in 5:
+		var h := c + u * (-0.56 + 0.28 * i) - Vector3(0, 0.05 * sin((0.195 + 0.147 * i) * PI) + 0.012, 0)
+		si.append({"p": h - Vector3(0, 0.1, 0)})
+		no.append(ms.pon("pinza", h + v * 0.004, atan2(v.x, v.z)))
+	for i in 5:
+		var n := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.232, 0.174)
+		n.mesh = q
+		var mt := StandardMaterial3D.new()
+		mt.albedo_texture = load(FOTOS % (i + 1))
+		mt.albedo_color = Color(0.72, 0.66, 0.6)
+		mt.roughness = 0.35
+		mt.emission_enabled = true
+		mt.emission_texture = mt.albedo_texture
+		mt.emission = Color(0.42, 0.3, 0.25)
+		mt.emission_energy_multiplier = 0.35
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		n.material_override = mt
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(n)
+		n.global_basis = b
+		ns.append(n)
+		no.append(n)
+	_tira = {"n": ns, "s": si, "c": c, "v": v, "no": no, "en": [2, 4, 1, 0, 3]}
+	for i in 5:
+		(ns[i] as Node3D).global_position = si[_tira["en"][i]]["p"]
+
+func _ordena() -> void:
+	if _tira.is_empty() or re.hechos.has("golpe"):
+		return
+	var c: Vector3 = _tira["c"]
+	var v: Vector3 = _tira["v"]
+	var pz := []
+	for i in 5:
+		pz.append({"n": _tira["n"][i], "txt": DETRAS[i], "lejos": 0.26})
+	re.mis.c.tablero({"piezas": pz, "sitios": _tira["s"], "en": (_tira["en"] as Array).duplicate(), "ojo": c + v * 1.0 + Vector3(0, -0.02, 0), "mira": c - Vector3(0, 0.11, 0), "alza": v * 0.03,
+		"txt": "¿Qué pasó primero? Toca una foto para verla de cerca", "cambia": func(): _tira["en"] = re.gesto.en.duplicate(); ZarekSonido.en(juego, "gw_papeles", c, -16.0, 5.0, 1.4),
+		"sol": [0, 1, 2, 3, 4], "bien": func(en: Array) -> bool: return en == [0, 1, 2, 3, 4], "mal": func(en: Array): re.mis.c.fallo(en, [0, 1, 2, 3, 4]),
+		"deja": func():
+			if -1 in _tira["en"]:
+				_tira["en"] = [2, 4, 1, 0, 3]
+			for i in 5:
+				(_tira["n"][i] as Node3D).global_position = _tira["s"][_tira["en"][i]]["p"],
+		"fin": func():
+			juego.aviso("Ahora sí. Así fue.")
+			get_tree().create_timer(1.4, false).timeout.connect(func(): _ver_fotos(0))}, c + v * 0.7 + Vector3(0, 0.25, 0), 0.5)
 
 func _ver_fotos(i: int) -> void:
 	if i >= TEXTOS.size():

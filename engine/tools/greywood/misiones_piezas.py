@@ -276,4 +276,94 @@ def bisagra_hoja(): caja((.05, .003, .1), (.03, .004, 0), m="oxido", vive=.0006)
 def leno(): tronco((-.2, 0, .045), (.2, 0, .045), .043, n=10, k=5, comba=.05)
 @pieza
 def manilla_tiro(): torno([(.012, 0), (.012, .01)], "oxido", 10, eje="Y"); aro(.034, .0055, "oxido", (0, -.012, -.045)); tubo([(0, -.01, 0), (0, -.012, -.012)], .005, "oxido", 8)
+# ---- los acertijos de lógica y los recuerdos (mis_c.gd, alma.gd)
+@pieza
+def tablilla():
+    """losa de guardiana, 0,2 × 0,28; el nombre va en una calcomanía a y −.0215"""
+    n = 10; per = [(-.1, 0), (.1, 0), (.098, .2)] + [(.098 * math.cos(PI * i / n), .2 + .08 * math.sin(PI * i / n)) for i in range(1, n)] + [(-.098, .2)]; m = len(per); vs = []
+    for y in (-.02, .02): vs += [(Vector((x, y, z)) + noise.noise_vector(Vector((x * 14, y * 9, z * 14))) * .0035)[:] for x, z in per]
+    alta(vs, [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))] + [(i, m + i, m + (i + 1) % m, (i + 1) % m) for i in range(m)], "piedra_cripta")
+@pieza
+def repisa_guardianas():
+    """dos hiladas de piedra con cuatro huecos y, aparte, uno más bajo a la derecha. El hueco i: x −.62 + .29 i, y −.14, z .9; el de fuera: x .74, z .62"""
+    caja((1.24, .26, .1), (-.185, -.13, .85), m="piedra_cripta", vive=.012); caja((1.3, .06, .52), (-.185, -.03, 1.16), m="piedra_cripta", vive=.014); caja((1.3, .2, .09), (-.185, -.1, 1.46), m="piedra_cripta", vive=.012)
+    [caja((.05, .16, .46), (-.765 + .29 * i, -.08, 1.13), m="piedra_cripta", vive=.008) for i in range(5)]
+    [caja((.16, .2, .8), (x, -.1, .4), m="piedra_cripta", vive=.014) for x in (-.66, .29)]; caja((.32, .26, .1), (.74, -.13, .57), m="piedra_cripta", vive=.012); caja((.18, .2, .52), (.74, -.1, .26), m="piedra_cripta", vive=.014); caja((.32, .05, .4), (.74, -.025, .82), m="piedra_cripta", vive=.012)
+@pieza
+def percha_mascaras():
+    """tabla con cuatro ganchos: el gancho i en x −.6 + .4 i, y −.05, z 0"""
+    caja((1.7, .025, .16), (0, -.0125, .03), m="madera", vive=.004)
+    for i in range(4):
+        x = -.6 + .4 * i; torno([(.018, 0), (.016, -.006), (.006, -.008)], "oxido", 12, (x, -.025, .03), "Y"); tubo([(x, -.03, .03), (x, -.06, .015), (x, -.075, -.005), (x, -.07, .02)], .0045, "oxido", 8, r2=.003)
+@pieza
+def pan_fila(): [caja((s, s, s * .8), (-.06 + .03 * i, .002 * (-1) ** i, s * .4), (0, 0, .05 * (-1) ** i), m="pan", vive=.003) for i, s in enumerate((.023, .0225, .023, .0225, .022))]
+@pieza
+def servilleta_nudo():
+    """servilleta atada con una lazada de dos puntas"""
+    torno([(.012, -.09), (.03, -.07), (.034, -.04), (.016, -.006), (.015, .006), (.034, .04), (.03, .07), (.012, .09)], "trapo_c", 18, (0, 0, .03), "X", rug=.35); aro(.018, .0048, "cinta", (0, 0, .031), "X", 20)
+    for s in (-1, 1): tubo(bez((0, 0, .05), (s * .02, s * .045, .075), (s * .004, s * .062, .02)), .0042, "cinta", 7); tubo(bez((0, 0, .05), (.02, s * .03, .05), (.045, s * .05, .008)), .0036, "cinta", 7)
+@pieza
+def servilleta_cuchillo():
+    """servilleta doblada; por debajo asoma la hoja de un cuchillo de cocina"""
+    vs = []; n = 12
+    for j in range(n + 1):
+        for i in range(n + 1):
+            x, y = -.08 + .16 * i / n, -.075 + .15 * j / n; vs.append((x, y, .012 + .006 * noise.noise(Vector((x * 22, y * 22, 0))) + (.006 if abs(y) < .02 else 0)))
+    m = n + 1; alta(vs + [(x, y, max(.001, z - .009)) for x, y, z in vs], [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(n) for i in range(n)] + [(a, a + m * m, b + m * m, b) for a, b in [(i + 1, i) for i in range(n)] + [(n * m + i, n * m + i + 1) for i in range(n)] + [(j * m, (j + 1) * m) for j in range(n)] + [((j + 1) * m + n, j * m + n) for j in range(n)]], "trapo_c", True)
+    alta([(.05, -.016, .004), (.05, .016, .004), (.17, .016, .004), (.21, -.012, .004), (.17, -.016, .004), (.05, -.016, .0055), (.05, .016, .0045), (.17, .016, .0045), (.21, -.012, .005), (.17, -.016, .0055)], [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)] + [(i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i) for i in range(5)], "metal")
+@pieza
+def cinta_metrica():
+    torno([(.012, 0), (.034, .001), (.036, .004), (.036, .022), (.034, .025), (.012, .026)], "ama_v", 28); torno([(.011, .0255), (.011, .0285), (.004, .029)], "metal", 16); caja((.05, .0004, .016), (.058, -.034, .012), m="esfera", vive=.00005); [caja((.0007, .0002, .008 if i % 5 else .013), (.036 + .0045 * i, -.0343, .014), m="negro", vive=.00002) for i in range(10)]; caja((.003, .004, .018), (.0835, -.034, .012), m="metal", vive=.0003)
+@pieza
+def lazo_rojo():
+    torno([(.016, 0), (.027, 0), (.027, .02), (.016, .02)], "cinta", 26); tubo(bez((.026, 0, .01), (.06, .02, .012), (.085, -.018, .003)), .0045, "cinta", 6)
+@pieza
+def pulsera():
+    """pulsera de hilo trenzado, de las que se hacen de pequeños"""
+    for k, m in enumerate(("rojo_v", "azul_v", "ama_v")): tubo([(math.cos(t) * (.031 + .003 * math.cos(9 * t + TAU * k / 3)), math.sin(t) * (.031 + .003 * math.cos(9 * t + TAU * k / 3)), .005 + .003 * math.sin(9 * t + TAU * k / 3)) for t in [TAU * i / 80 for i in range(81)]], .0022, m, 6)
+    tubo([(.031, 0, .005), (.046, .005, .003), (.056, -.002, .002)], .002, "rojo_v", 6); tubo([(.031, 0, .005), (.045, -.009, .003), (.052, -.016, .002)], .002, "azul_v", 6)
+@pieza
+def caja_anillo():
+    """la cajita del anillo, abierta"""
+    caja((.045, .045, .02), (0, 0, .01), m="azul_v", vive=.002); caja((.038, .038, .003), (0, 0, .0205), m="papel", vive=.0004); caja((.045, .02, .045), (0, .031, .04), (-.18, 0, 0), m="azul_v", vive=.002); aro(.0095, .0015, "laton", (0, 0, .025), "Y"); torno([(.003, 0), (.0042, .002), (.0025, .004)], "vidrio_c", 8, (0, 0, .0355))
+@pieza
+def caja_elias():
+    """caja de caudales de chapa verde, 0,3 × 0,2 × 0,11; el candado cuelga en (0, −.105, .07)"""
+    caja((.3, .2, .08), (0, 0, .04), m="lata_v", vive=.004); caja((.012, .008, .03), (0, -.103, .075), m="metal", vive=.0008); [caja((.03, .206, .01), (s * .11, 0, .08), m="metal", vive=.001) for s in (-1, 1)]
+@pieza
+def caja_elias_tapa():
+    """la tapa: bisagra en el origen, sale hacia −Y"""
+    caja((.3, .2, .03), (0, -.1, .012), m="lata_v", vive=.005); tubo([(-.045, -.1, .027), (-.045, -.1, .045), (.045, -.1, .045), (.045, -.1, .027)], .004, "metal", 8)
+@pieza
+def candado_cifras():
+    """cuerpo de latón con cuatro huecos para las ruedas: la rueda i en x −.027 + .018 i, y −.004, z 0"""
+    caja((.092, .012, .036), (0, .012, 0), m="laton", vive=.0015); [caja((.004, .032, .036), (x, 0, 0), m="laton", vive=.0008) for x in (-.044, .044)]; [caja((.0026, .03, .034), (-.018 + .018 * i, 0, 0), m="laton", vive=.0004) for i in range(3)]; tubo([(-.03, .008, .016), (-.03, .008, .045)] + [(-.03 * math.cos(PI * i / 10), .008, .045 + .022 * math.sin(PI * i / 10)) for i in range(1, 10)] + [(.03, .008, .045), (.03, .008, .016)], .0045, "metal", 9); caja((.0012, .002, .006), (-.0415, -.0165, 0), m="rojo_v", vive=.0001)
+@pieza
+def rueda_cifra():
+    """rueda de diez caras; el eje es X. La cara 0 mira hacia −Y con la rueda sin girar (los números, en una textura)"""
+    n = 10; r = .0165; w = .0068; vs = []; a0 = -PI / n
+    for x in (-w, w): vs += [(x, -math.cos(a0 + TAU * i / n) * r, math.sin(a0 + TAU * i / n) * r) for i in range(n)]
+    alta(vs, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], "cifras"); ob = OBJ[-1] if OBJ else bpy.context.object; me = ob.data; uv = me.uv_layers.active or me.uv_layers.new()
+    for p in me.polygons:
+        for li in p.loop_indices:
+            vi = me.loops[li].vertex_index; i = p.index; e = 1 if (vi % n) == (i + 1) % n else 0; uv.data[li].uv = (0. if vi < n else 1., 1 - (i + 1 - e) / 10.)
+    alta(vs[:n] + vs[n:], [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))], "laton")
+@pieza
+def cuadro_sotano():
+    """losa de pizarra con marco de roble, 1,1 × 0,72. Palanca i: x −.4 + .2 i, z .18; piloto i: x −.4 + .2 i, z .56; y −.03"""
+    caja((1.1, .02, .72), (0, -.01, .36), m="pizarra_l", vive=.003); [caja((1.16, .04, .045), (0, -.02, z), m="moldura_madera", vive=.005) for z in (0, .72)]; [caja((.045, .04, .74), (x, -.02, .36), m="moldura_madera", vive=.005) for x in (-.56, .56)]
+    for i in range(5):
+        x = -.4 + .2 * i; [caja((.05, .012, .02), (x, -.026, z), m="laton", vive=.001) for z in (.1, .27)]; [caja((.008, .02, .022), (x + s * .012, -.036, .27), m="laton", vive=.0006) for s in (-1, 1)]; torno([(.03, -.02), (.032, -.026), (.028, -.034), (.022, -.034)], "laton", 22, (x, 0, .56), "Y"); torno([(.006, -.02), (.006, -.03)], "laton", 10, (x, 0, .48), "Y")
+@pieza
+def cuchilla():
+    """la cuchilla de cobre: bisagra en el origen, sube hacia +Z .17; el mango sale hacia −Y"""
+    caja((.012, .006, .185), (0, -.012, .085), m="cobre", vive=.0006); tubo([(-.02, -.012, 0), (.02, -.012, 0)], .005, "laton", 10); tubo([(0, -.012, .15), (0, -.05, .155)], .006, "metal", 9); torno([(.008, -.045), (.014, -.055), (.015, -.085), (.007, -.095)], "baquelita", 14, (0, 0, .155), "Y")
+@pieza
+def piloto(): torno([(.0, -.012), (.012, -.011), (.02, -.005), (.0215, .002), (.0215, .006)], "piloto", 20, eje="Y")
+@pieza
+def pinza(): [caja((.009, .006, .062), (0, s * .0045, 0), (s * .06, 0, 0), m="madera", vive=.001) for s in (-1, 1)]; aro(.006, .0012, "metal", (0, 0, .006), "X", 14)
+@pieza
+def atril_acertijo():
+    """tabla inclinada con cinco listones: donde se dejan cinco cosas en fila (cada 0,24)"""
+    caja((1.3, .22, .018), (0, 0, .0), m="madera", vive=.003)
 if __name__ == "__main__": exec(src[src.index('if __name__ == "__main__":'):].replace("/tmp/am/bp_", "/tmp/am/mi_"))

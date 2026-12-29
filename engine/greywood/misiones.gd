@@ -21,6 +21,7 @@ var sigue := ""                # la misión de aparte que se está siguiendo
 var nodos := {}                # "id_i" → lo que se coge
 var a: GwMisA
 var b: GwMisB
+var c: GwMisC
 var ac: GwAcoso
 var haciendo := ""             # la misión que se está haciendo con las manos, qué paso y por qué gesto de la cadena va (acoso.gd)
 var paso_ := -1
@@ -42,6 +43,10 @@ func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 	b.name = "B"
 	add_child(b)
 	b.construir(self)
+	c = GwMisC.new()
+	c.name = "C"
+	add_child(c)
+	c.construir(self)
 	ac = GwAcoso.new()
 	ac.name = "Acoso"
 	add_child(ac)
@@ -340,7 +345,7 @@ func mazo(n: Node3D, cabeza: Vector3, hacia: Vector3, mano: Vector3, u: float) -
 	n.global_transform = Transform3D(Basis(y, u * 0.95) * Basis(x, y, z), cabeza - x * 0.2 - z * 0.06 * u + Vector3(0, 0.03 * u, 0))
 
 const COLOR := {"laton": [Color(0.42, 0.3, 0.12), 0.42, 0.75], "piedra_f": [Color(0.23, 0.24, 0.26), 0.7, 0.0], "negro": [Color(0.015, 0.015, 0.015), 0.6, 0.0], "negro_h": [Color(0.022, 0.021, 0.02), 0.75, 0.0], "rojo_v": [Color(0.33, 0.03, 0.022), 0.55, 0.0],
-	"rojo_o": [Color(0.25, 0.05, 0.03), 0.72, 0.2], "lana": [Color(0.32, 0.27, 0.22), 1.0, 0.0], "baquelita": [Color(0.032, 0.02, 0.015), 0.38, 0.0], "gris_e": [Color(0.19, 0.21, 0.2), 0.62, 0.3], "esfera": [Color(0.52, 0.48, 0.36), 0.6, 0.0], "goma": [Color(0.035, 0.034, 0.03), 0.85, 0.0],
+	"pan": [Color(0.36, 0.24, 0.12), 0.95, 0.0], "pizarra_l": [Color(0.045, 0.05, 0.056), 0.55, 0.0], "piloto": [Color(0.07, 0.05, 0.03), 0.2, 0.0], "rojo_o": [Color(0.25, 0.05, 0.03), 0.72, 0.2], "lana": [Color(0.32, 0.27, 0.22), 1.0, 0.0], "baquelita": [Color(0.032, 0.02, 0.015), 0.38, 0.0], "gris_e": [Color(0.19, 0.21, 0.2), 0.62, 0.3], "esfera": [Color(0.52, 0.48, 0.36), 0.6, 0.0], "goma": [Color(0.035, 0.034, 0.03), 0.85, 0.0],
 	"loza_b": [Color(0.55, 0.53, 0.48), 0.35, 0.0], "lata_v": [Color(0.075, 0.15, 0.12), 0.5, 0.35], "verde_m": [Color(0.085, 0.11, 0.06), 0.66, 0.15], "grasa": [Color(0.07, 0.05, 0.015), 0.3, 0.0], "papel": [Color(0.3, 0.28, 0.22), 0.95, 0.0], "brea": [Color(0.008, 0.007, 0.006), 0.28, 0.0], "vidrio_c": [Color(0.4, 0.5, 0.55, 0.5), 0.08, 0.1], "obsidiana": [Color(0.02, 0.02, 0.025), 0.12, 0.2],
 	"trapo_s": [Color(0.2, 0.085, 0.06), 1.0, 0.0], "tierra_m": [Color(0.055, 0.04, 0.028), 1.0, 0.0], "cobre": [Color(0.45, 0.19, 0.09), 0.35, 0.8], "azul_v": [Color(0.03, 0.06, 0.25), 0.55, 0.0], "ama_v": [Color(0.42, 0.3, 0.03), 0.55, 0.0], "verde_v": [Color(0.03, 0.17, 0.05), 0.55, 0.0], "hilo": [Color(0.05, 0.05, 0.06), 0.8, 0.0]}
 ## Lo pintado, la tela, la tierra y la madera: con su textura (los colores lisos parecen de plástico). [textura, metros que ocupa, tinte, rugosidad]
@@ -364,6 +369,11 @@ func mat(k: String) -> Material:
 			s.metallic_specular = 0.06
 			s.normal_scale = 1.3
 		m = _hierro(s)
+	elif k == "cifras":
+		var s := StandardMaterial3D.new()
+		s.albedo_texture = load("res://greywood/misiones/cifras.jpg")
+		s.roughness = 0.5
+		m = s
 	elif COLOR.has(k):
 		var s := StandardMaterial3D.new()
 		var c: Array = COLOR[k]

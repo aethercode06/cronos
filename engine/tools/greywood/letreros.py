@@ -1,53 +1,59 @@
-"""Nombres grabados de la cámara y los chistes de Tomás en las paredes: python3 letreros.py <engine/greywood/texturas>"""
-import sys, random, numpy as np
+"""Lo escrito, grabado y pintado de los acertijos y los recuerdos (mis_c.gd, alma.gd). python3 letreros.py <engine>"""
+import sys, math, random
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-OUT = sys.argv[1]; G = "/usr/share/fonts/truetype/google-fonts/"
-import glob
-def fuente(*ns):
-    for n in ns:
-        f = glob.glob(G + "**/" + n + "*.ttf", recursive=True)
-        if f: return f[0]
-    raise SystemExit("falta " + str(ns))
-random.seed(1931)
-# ---- los nombres: contados, uno detrás de otro; la guardiana, casi borrada
-W, H = 1536, 768
-f0 = fuente("Cardo-Bold")
-noms = "ALDRIC HOLLOWAY,WINIFRED LOWE,GIDEON PRAED,CLARA VANE,HESTER GRIMM,CYRUS MANE,LENORE ASH,TABITHA REEVE,JOHANNA STRAND,ISOLDE WARD,DELILAH ROOK,EDMUND CARROW,RUTH ASHBY,SILAS THORNE,MAUD PELL,OWEN GARRICK,IDA MARSH,PERCY LANE,NELL COBB,ARTHUR QUILL,AGNES DREW,HUGO FENN,MABEL ROWE,JONAS KEEL,EFFIE STONE,WALTER BRAY,ROSE TANNER,AMOS HALE,LILY CROFT,SAMUEL PIKE,EDITH MOSS,NED FARROW,ADA WREN".split(",")
-random.shuffle(noms)
-im = Image.new("L", (W, H), 0); d = ImageDraw.Draw(im); y = 26; n = 41
-while y < H - 70:
-    x = random.randint(20, 60)
-    while x < W - 260:
-        f = ImageFont.truetype(f0, random.randint(38, 50)); t = f"{n} · {noms[(n - 41) % len(noms)]}"
-        w = d.textlength(t, font=f)
-        if x + w > W - 20: break
-        if y > 500 and y < 660 and x + w > 540 and x < 1090:      # el hueco de la guardiana
-            x = 1100; continue
-        capa = Image.new("L", (int(w) + 20, 90), 0); ImageDraw.Draw(capa).text((8, 12), t, font=f, fill=255)
-        capa = capa.rotate(random.uniform(-1.6, 1.6), Image.BICUBIC); im.paste(255, (int(x), int(y)), capa); x += w + random.randint(34, 70); n += 1
-    y += random.randint(66, 78)
-v = Image.new("L", (520, 130), 0); ImageDraw.Draw(v).text((14, 14), "A. VARNE", font=ImageFont.truetype(f0, 84), fill=255)
-im.paste(120, (580, 566), v.rotate(1.2, Image.BICUBIC))
-a = np.asarray(im).astype(np.float32) / 255
-luz = np.roll(np.roll(a, 2, 0), 2, 1); borde = np.clip(luz - a, 0, 1)
-rgba = np.zeros((H, W, 4), np.float32); rgba[..., :3] = np.array([12, 11, 9])
-rgba[..., 3] = a * 205
-m = borde > .15; rgba[m, :3] = [150, 142, 122]; rgba[..., 3] = np.maximum(rgba[..., 3], borde * 130)
-Image.fromarray(rgba.astype(np.uint8), "RGBA").save(OUT + "/nombres_grabados.png")
-# ---- los chistes de Tomás, con carbón, cada vez con menos gracia
-f1 = sys.argv[2]      # Rock Salt (npm @fontsource/rock-salt, OFL)
-CH = ["Toc, toc.\n¿Quién es?\nEl fontanero.", "Reglas de la casa:\n1. No corras.\n2. No comas.\n3. Es broma. Corre.", "Toc, toc.\n¿Quién es?\n¿Quién es?\n¿QUIÉN ES?", "Al final\nno era un chiste"]
-for i, t in enumerate(CH):
-    W, H = 768, 512
-    im = Image.new("L", (W, H), 0); d = ImageDraw.Draw(im)
-    ls = t.split("\n"); tam = 58 if len(ls) < 4 else 50; y = (H - len(ls) * tam * 1.75) / 2
-    for l in ls:
-        f = ImageFont.truetype(f1, tam); w = d.textlength(l, font=f); c = Image.new("L", (int(w) + 60, int(tam * 2.6)), 0)
-        ImageDraw.Draw(c).text((26, 14), l, font=f, fill=255); c = c.rotate(random.uniform(-3, 2), Image.BICUBIC)
-        im.paste(255, (int(40 + random.randint(0, 36)), int(y)), c); y += tam * 1.75
-    a = np.asarray(im.filter(ImageFilter.GaussianBlur(.8))).astype(np.float32) / 255; r = np.random.RandomState(i)
-    g = np.asarray(Image.fromarray((r.rand(H // 3, W // 3) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255
-    k = np.clip(a * (.35 + 1.0 * g) * 1.05, 0, 1) * (r.rand(H, W) * .35 + .65)
-    o = np.zeros((H, W, 4), np.float32); o[..., :3] = [20, 18, 17]; o[..., 3] = k * 225
-    Image.fromarray(o.astype(np.uint8), "RGBA").save(f"{OUT}/chiste_{i}.png")
-print("ok", f0, f1)
+E = sys.argv[1]; S = E + "/greywood/misiones/"; A = E + "/greywood/arte/"
+fell = lambda t: ImageFont.truetype(A + "IMFeENrm28P.ttf", t); mano = lambda t: ImageFont.truetype(A + "CoveredByYourGrace.ttf", t)
+R = random.Random(4); N = np.random.default_rng(4)
+def ruido(w, h, k):
+    return np.asarray(Image.fromarray((N.random((max(2, h // k), max(2, w // k))) * 255).astype("uint8")).resize((w, h), 3), float) / 255
+def tuerce(im, f=3.0, k=26):
+    a = np.asarray(im, float); h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w]
+    xs = np.clip(x + (ruido(w, h, k) - .5) * f * 2, 0, w - 1).astype(int); ys = np.clip(y + (ruido(w, h, k) - .5) * f * 2, 0, h - 1).astype(int); return Image.fromarray(a[ys, xs].astype("uint8"))
+# los nombres cincelados: el surco oscuro y el canto de abajo con luz
+def grabado(txt, sub, sale, w=512, h=640):
+    m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m); t = 118
+    while d.textlength(txt, font=fell(t)) > w * .8: t -= 2
+    d.text((w / 2, h * .42), txt, 255, font=fell(t), anchor="mm")
+    d.line((w * .28, h * .56, w * .72, h * .56), 210, 5); d.text((w / 2, h * .66), sub, 235, font=fell(54), anchor="mm"); m = tuerce(m, 2.6, 18).filter(ImageFilter.GaussianBlur(1.1))
+    a = np.asarray(m, float) / 255; a *= .74 + .5 * ruido(w, h, 7); lu = np.roll(np.roll(a, -4, 0), -2, 1) * (1 - np.clip(a, 0, 1)); a = np.clip(a, 0, 1)
+    o = np.zeros((h, w, 4)); o[..., :3] = np.where(lu[..., None] > .25, 120, 9); o[..., 3] = np.clip(a * 235 + lu * 95, 0, 255); Image.fromarray(o.astype("uint8")).save(S + sale)
+for n, s, f in (("Brígida", "I", "brigida"), ("Marta", "II", "marta"), ("Juana", "III", "juana"), ("Adela", "IV", "adela"), ("Clara", "", "clara")):
+    grabado(n, "✝" if False else "VARNE", "nombre_%s.png" % f)
+# las cifras del candado: diez, de arriba abajo
+im = Image.new("RGB", (96, 1280), (74, 54, 24)); d = ImageDraw.Draw(im)
+for i in range(10):
+    d.rectangle((0, i * 128, 95, i * 128 + 2), fill=(38, 27, 12)); d.text((48, i * 128 + 66), str(i), (14, 10, 6), font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 84), anchor="mm")
+a = np.asarray(im, float) * (.72 + .5 * ruido(96, 1280, 9))[..., None]; Image.fromarray(np.clip(a, 0, 255).astype("uint8")).save(S + "cifras.jpg", quality=92)
+# marcas de altura en un marco, a lápiz: suben cada año y se paran
+w, h = 420, 1500; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); y0 = h - 30
+for i, (an, cm) in enumerate(((1926, 86), (1927, 95), (1928, 102), (1929, 109), (1930, 115), (1931, 121), (1932, 126), (1933, 132), (1934, 137), (1935, 142), (1936, 147))):
+    y = y0 - (cm - 80) * 20; c = (26, 22, 20, 225); x1 = 150 + R.randint(-12, 12)
+    d.line([(20 + k * (x1 - 20) / 8, y + R.uniform(-2, 2)) for k in range(9)], c, 4); d.text((x1 + 14, y), "Damian · %d" % (an - 1924) if i else "Damian", c, font=mano(48), anchor="lm")
+y = y0 - (147 - 80) * 20 - 62; d.text((24, y), "papá, ¿y ahora quién me mide?", (96, 18, 12, 235), font=mano(33), anchor="lm"); tuerce(im, 2, 20).save(S + "marcas_altura.png")
+# dibujo a cera: la mesa, seis monigotes; al sexto le falta el plato
+w, h = 900, 640; im = Image.new("RGB", (w, h), (196, 184, 156)); d = ImageDraw.Draw(im)
+def cera(p, c, g=7):
+    for k in range(3):
+        q = [(x + R.uniform(-2.6, 2.6), y + R.uniform(-2.6, 2.6)) for x, y in p]; d.line(q, tuple(max(0, min(255, v + R.randint(-16, 16))) for v in c), g - k * 2, joint="curve")
+cir = lambda x, y, r, r2=None: [(x + math.cos(t / 20 * 2 * math.pi) * r, y + math.sin(t / 20 * 2 * math.pi) * (r2 or r)) for t in range(21)]
+cera([(110, 400), (790, 400), (790, 420), (110, 420), (110, 400)], (92, 58, 30), 11); [cera([(x, 420), (x, 560)], (92, 58, 30), 10) for x in (160, 740)]
+for i, (c, n) in enumerate((((40, 70, 130), "Evan"), ((150, 30, 26), "Inés"), ((60, 100, 46), "Tomás"), ((180, 90, 30), "Nora"), ((70, 50, 100), "Abel"))):
+    x = 190 + i * 118; cera(cir(x, 290, 28), c); cera([(x, 318), (x, 396)], c); cera([(x - 32, 372), (x, 338), (x + 32, 372)], c); d.ellipse((x - 11, 283, x - 6, 288), fill=c); d.ellipse((x + 6, 283, x + 11, 288), fill=c); cera([(x - 10, 302), (x, 307), (x + 10, 302)], c, 5); cera(cir(x, 398, 24, 7), (120, 120, 116), 5); d.text((x, 234), n, (40, 32, 28), font=mano(40), anchor="mm")
+x = 836; cera(cir(x, 300, 34), (74, 74, 74)); cera([(x, 334), (x, 480)], (74, 74, 74)); cera([(x - 40, 430), (x, 372), (x + 34, 430)], (74, 74, 74)); cera([(x, 480), (x - 22, 570)], (74, 74, 74)); cera([(x, 480), (x + 22, 570)], (74, 74, 74)); [cera([(x - 26 + k * 13, 292 + (k % 2) * 18), (x - 14 + k * 13, 304 - (k % 2) * 6)], (110, 26, 20), 4) for k in range(4)]; d.text((x - 6, 238), "yo", (40, 32, 28), font=mano(44), anchor="mm")
+d.text((60, 70), "la cena de los primos", (110, 22, 16), font=mano(66), anchor="lm"); d.text((60, 120), "mamá dice que si se portan bien se quedan", (52, 42, 36), font=mano(36), anchor="lm")
+a = np.asarray(im, float) * (.66 + .42 * ruido(w, h, 60) + .1 * ruido(w, h, 3) - .05)[..., None]; Image.fromarray(np.clip(a, 0, 255).astype("uint8")).save(S + "dibujo_primos.jpg", quality=88)
+# lo escrito junto a los ganchos
+def pared(lin, sale, w=900, h=560, t=58, c=(28, 20, 17)):
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for i, l in enumerate(lin): d.text((20 + R.randint(0, 14), 36 + i * (h - 40) / len(lin)), l, c + (228,), font=mano(t), anchor="lm")
+    im = tuerce(im, 2.4, 22); a = np.asarray(im, float).copy(); a[..., 3] *= .6 + .6 * ruido(w, h, 6); a[..., 3] = np.clip(a[..., 3], 0, 255); Image.fromarray(a.astype("uint8")).save(S + sale)
+pared(["cómo se cuelgan:", "la de las visitas, la última", "la del bosque va antes que la de mamá", "papá nunca al lado del bosque", "papá no es el primero. ya no"], "nota_mascaras.png", w=1100, h=520, t=62)
+
+# los rótulos del cuadro del sótano, esmaltados y descascarillados
+w, h = 2040, 102; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+for i, t in enumerate(("PASILLO", "CALDERA", "TALLER", "ALMACÉN", "CONTENCIÓN")):
+    x = w / 2 + (i - 2) * 400; d.rounded_rectangle((x - 175, 14, x + 175, 88), 8, fill=(142, 132, 106, 255), outline=(40, 34, 26, 255), width=4); q = 50
+    while d.textlength(t, font=fell(q)) > 310: q -= 2
+    d.text((x, 50), t, (24, 18, 14, 255), font=fell(q), anchor="mm")
+a = np.asarray(im, float).copy(); a[..., :3] *= (.55 + .6 * ruido(w, h, 16))[..., None]; Image.fromarray(np.clip(a, 0, 255).astype("uint8")).save(S + "rotulos_cuadro.png")

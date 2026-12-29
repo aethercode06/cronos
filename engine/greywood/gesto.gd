@@ -14,6 +14,9 @@ class_name GwGesto
 ##         tantos metros) · "equilibrio" (`meta` segundos de camino; `th` -1..1 es cuánto se vence; `cae`: Callable) · "aguja"
 ##         (dar vueltas baja la presión `val`; hay que dejarla `meta` segundos entre `zona`.x e y; `sube`, `da`, `revienta`) ·
 ##         "traza" (`puntos`: el dedo pasa por ellos en orden; `duele`: Callable si se sale)
+##   "tablero" (un acertijo de pensar: `piezas`: [{n, txt, de: dónde descansa, [cara: Vector3 hacia dónde mira]}] que van a `sitios`:
+##         [{p, [txt], [yaw]}], cualquiera en cualquiera; `en`: en qué sitio empieza cada una (-1 = sin poner); un toque la acerca a los ojos y dice
+##         lo que tiene; `palancas`: [{n, r, al: Callable}] se tocan; con LISTO (tecla R) se comprueba: `bien`: Callable(en) → bool, `mal`: Callable(en))
 ##   maxv / brusco: por encima de esa velocidad se llama a `brusco` y se pierde `pierde` · minv: por debajo no cuenta ·
 ##   resiste: Callable(k) → lo que algo tira en contra por segundo
 ##   Todo se hace igual con el dedo, con el ratón (dejando pulsado) o con el teclado (WASD o flechas; E = dejar puesto).
@@ -28,7 +31,7 @@ const MANO := {
 	"ganzua": ["m_pinza", Vector3(0.012, -0.012, 0.05), 0.012], "atar": ["m_tira", Vector3(0.0, 0.0, 0.05), 0.1], "mano": ["m_palma", Vector3(0.05, 0.03, 0.05), 0.0],
 	"apartar": ["m_tira", Vector3(0.08, -0.1, 0.1), 0.2], "empapar": ["m_puno", Vector3(0.06, 0.15, 0.2), 0.12, "botella"], "hog1": ["m_pinza", Vector3(0.02, 0.02, 0.05), 0.14, "cerilla"],
 	"hog2": [],
-	"empalma": ["m_hilos", Vector3(0.0, 0.0, 0.0), 0.0, "", Vector3(-0.09, -0.05, 0.02)], "mapa": ["m_palma", Vector3(0.0, 0.0, 0.0), 0.0], "afila": ["m_afila", Vector3(0.12, 0.05, 0.02), 0.09, "", Vector3(-0.07, 0.03, 0.02)],
+	"empalma": ["m_hilos", Vector3(0.0, 0.0, 0.0), 0.0, "", Vector3(-0.09, -0.05, 0.02)], "mapa": ["m_palma", Vector3(0.0, 0.0, 0.0), 0.0], "tablero": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.0], "afila": ["m_afila", Vector3(0.12, 0.05, 0.02), 0.09, "", Vector3(-0.07, 0.03, 0.02)],
 	"gotas": ["m_puno", Vector3(0.05, 0.12, 0.08), 0.03], "bisagra": ["m_palma", Vector3(0.0, 0.0, 0.0), 0.1], "pesca": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.03], "cava": ["m_cava", Vector3(0.1, 0.05, 0.02), 0.13, "", Vector3(-0.1, 0.05, 0.02)],
 	"dial": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.01], "tronco": ["m_equil", Vector3.ZERO, 0.0, "", Vector3.ZERO], "palo": ["sujeta", Vector3(0.14, 0.0, 0.03), 0.0, "", Vector3(-0.14, 0.0, 0.03)],
 	"rueda": ["sujeta", Vector3(0.24, 0.0, 0.04), 0.0, "", Vector3(-0.24, 0.0, 0.04)], "envuelve": ["m_pinza", Vector3(0.0, 0.0, 0.0), 0.05], "iza": ["m_iza", Vector3.ZERO, 0.0, "", Vector3.ZERO],
@@ -105,6 +108,7 @@ static func tactil() -> bool:
 const PIE := {"tira": "Ratón: mantén pulsado y arrastra · Teclado: mantén la flecha", "frota": "Ratón: mantén pulsado y muévelo de un lado a otro · Teclado: A y D", "gira": "Ratón: mantén pulsado y da vueltas · Teclado: D",
 	"quieto": "Ratón: mantén pulsado, sin moverlo · Teclado: mantén E", "golpes": "Ratón: haz clic · Teclado: E", "ganzua": "Ratón: mantén pulsado y muévelo a los lados · Teclado: A y D, y suelta", "busca": "Ratón: mantén pulsado y muévelo a los lados · Teclado: A y D, y suelta",
 	"arrastra": "Ratón: agárrala y llévala · Teclado: WASD para mover, E para agarrar", "equilibrio": "Ratón: muévelo al lado contrario · Teclado: A y D", "aguja": "Ratón: mantén pulsado y da vueltas · Teclado: D", "traza": "Ratón: mantén pulsado y sigue los puntos · Teclado: WASD con E pulsada",
+	"tablero": "Ratón: un clic, mirarla de cerca; arrastra, moverla · Teclado: WASD y E · R: listo",
 	"fija": "Ratón: mantén pulsado y da vueltas · Teclado: A y D",
 	"ritmo": "Ratón o tecla E: toque corto = punto, dejar pulsado = raya", "vaiven": "Ratón: mantén pulsado y muévelo arriba y abajo · Teclado: W y S"}
 var _pie: Label
@@ -158,6 +162,10 @@ func abrir(g: Dictionary) -> void:
 	for q in g.get("piezas", []):
 		q["o"] = (q["n"] as Node3D).global_position
 		q["puesta"] = bool(q.get("puesta", false))
+	if String(g["tipo"]) == "tablero":
+		_tb_abre()
+	elif _listo:
+		_listo.visible = false
 	var pl: AetherPlayerFP = juego.player
 	pl.frozen = true
 	pl.velocity = Vector3.ZERO
@@ -372,9 +380,9 @@ func _mano_va(delta: float, tipo: String) -> void:
 		p = _cam.global_position
 	if _g.has("mano_en"):
 		p = (_g["mano_en"] as Callable).call()
-	if tipo == "arrastra" and _pz >= 0:
+	if tipo in ["arrastra", "tablero"] and _pz >= 0:
 		p = (_g["piezas"][_pz]["n"] as Node3D).global_position
-	elif tipo == "arrastra" or tipo == "traza" and (apoya or not _g.has("mano_en")):
+	elif tipo in ["arrastra", "tablero"] or tipo == "traza" and (apoya or not _g.has("mano_en")):
 		p = _en_plano(p)
 	if String(_g.get("id", "")) in ["bombilla", "bujia", "disco", "borne"] and tipo in ["gira", "fija"]:
 		var gi := (_hecho - _gh) * TAU * float(_g.get("sentido", 1.0)) if tipo == "gira" else (disco - _gh) * TAU
@@ -425,7 +433,7 @@ func _mano_va(delta: float, tipo: String) -> void:
 		var m := _ma if tipo != "frota" or _g.get("juntas", true) else -_ma
 		izq = p + b.x * (u.x + m.x) + b.y * (u.y - m.y) + b.z * u.z
 	var pd := p + b.x * (o.x + _ma.x) + b.y * (o.y - _ma.y) + b.z * (o.z - _pulso * 0.04)
-	if tipo == "arrastra" and _pz >= 0:                    # donde se coge cada pieza (en sus ejes)
+	if tipo in ["arrastra", "tablero"] and _pz >= 0:                    # donde se coge cada pieza (en sus ejes)
 		var q1: Dictionary = _g["piezas"][_pz]
 		if q1.has("toca"):
 			pd = (q1["n"] as Node3D).to_global(q1["toca"])
@@ -523,7 +531,12 @@ func _pon_apoyo(si: bool, p: Vector2) -> void:
 	_ang = INF
 	if si:
 		golpe()
+		if abierto and String(_g["tipo"]) == "tablero":
+			_tb_toca(p)
+			return
 		_agarra()
+	elif abierto and String(_g["tipo"]) == "tablero":
+		_tb_suelta()
 	else:
 		_suelta_pieza()
 
@@ -604,6 +617,197 @@ func _arrastra(delta: float) -> void:
 			_ruido(1.0, true)
 			_llama("puesta", i)
 	_hecho = float(l.filter(func(x): return x["puesta"]).size())
+
+# ================================================================================================== el tablero: pensar
+var en: Array = []             # en qué sitio está cada pieza (-1 = en ninguno)
+var cerca := -1                # la que se ha llevado a los ojos
+var _tb_p := Vector2.ZERO
+var _tb_t := 0.0
+var _tb_de := -1
+var _tb_fin := -1.0
+var _tb_n := 0                 # veces que ha dicho LISTO sin estarlo
+var _listo: Button
+
+func _tb_abre() -> void:
+	var pz: Array = _g.get("piezas", [])
+	en = (_g.get("en", []) as Array).duplicate()
+	while en.size() < pz.size():
+		en.append(-1)
+	cerca = -1
+	_tb_fin = -1.0
+	_tb_n = 0
+	for q in pz:
+		if not q.has("de"):
+			q["de"] = (q["n"] as Node3D).global_position
+		q["b0"] = (q["n"] as Node3D).global_basis
+	if _listo == null:
+		_listo = Button.new()
+		_listo.text = "LISTO"
+		_listo.add_theme_font_size_override("font_size", 24)
+		_listo.add_theme_font_override("font", GwArte.letra())
+		_listo.focus_mode = Control.FOCUS_NONE
+		_listo.mouse_filter = Control.MOUSE_FILTER_IGNORE        # lo mira _tb_toca: el dedo llega antes al gesto
+		for e in ["normal", "hover", "pressed", "focus"]:
+			_listo.add_theme_stylebox_override(e, GwArte.papelito("etiqueta", Vector2(18, 8), 0.9))
+		for e in ["font_color", "font_hover_color", "font_pressed_color"]:
+			_listo.add_theme_color_override(e, GwArte.TINTA_ROJA)
+		_listo.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_listo.offset_left = -65
+		_listo.offset_right = 65
+		_listo.offset_top = -150
+		_listo.offset_bottom = -92
+		add_child(_listo)
+
+func _tb_sitio(i: int) -> Vector3:
+	if int(en[i]) < 0:
+		return _g["piezas"][i]["de"]
+	var q: Dictionary = _g["piezas"][i]
+	return (_g["sitios"][int(en[i])]["p"] as Vector3) - (q.get("cuelga", Vector3.ZERO) as Vector3)
+
+func _tb_completo() -> bool:
+	return not _g.has("palancas") and not -1 in en
+
+## Lo que hay bajo el dedo: ["pieza"|"sitio"|"palanca", cuál].
+func _tb_que(p: Vector2) -> Array:
+	var alto := float(get_viewport().get_visible_rect().size.y)
+	var r := ["", -1]
+	var bd := alto * float(_g.get("tino", 0.085))
+	var pz: Array = _g.get("piezas", [])
+	for i in pz.size():
+		var d := _cam.unproject_position((pz[i]["n"] as Node3D).global_position + (pz[i].get("cen", Vector3.ZERO) as Vector3)).distance_to(p)
+		if d < bd:
+			bd = d
+			r = ["pieza", i]
+	if r[1] >= 0:
+		return r
+	var si: Array = _g.get("sitios", [])
+	for i in si.size():
+		var d := _cam.unproject_position(si[i]["p"]).distance_to(p)
+		if d < bd * 1.15:
+			bd = d
+			r = ["sitio", i]
+	var pa: Array = _g.get("palancas", [])
+	for i in pa.size():
+		var d := _cam.unproject_position(pa[i]["p"]).distance_to(p)
+		if d < bd * 1.2:
+			bd = d
+			r = ["palanca", i]
+	return r
+
+func _tb_toca(p: Vector2) -> void:
+	if _t < 0.4 or _tb_fin >= 0.0 or atr > 0.1:
+		return
+	if _listo and _listo.visible and _listo.get_global_rect().grow(10.0).has_point(p):
+		_tb_listo()
+		return
+	if cerca >= 0:                       # la que está mirando vuelve a su sitio
+		cerca = -1
+		ZarekSonido.en(juego, "impacto_tela", _cam.global_position + Vector3(0, -0.3, 0), -22.0, 4.0, 1.5)
+		return
+	var q := _tb_que(p)
+	_tb_p = p
+	_tb_t = _t
+	match String(q[0]):
+		"pieza":
+			_pz = int(q[1])
+			_tb_de = int(en[_pz])
+			_pz_s = _cam.unproject_position((_g["piezas"][_pz]["n"] as Node3D).global_position) - p
+			partida.vibrar(22, 0.5)
+		"sitio":
+			var t := String(_g["sitios"][int(q[1])].get("txt", ""))
+			if t != "":
+				juego.aviso(t)
+		"palanca":
+			partida.vibrar(40, 0.7)
+			_pulso = 0.6
+			(_g["palancas"][int(q[1])]["al"] as Callable).call()
+			if (_g["bien"] as Callable).call(en):
+				_tb_fin = 0.9
+
+func _tb_suelta() -> void:
+	if _pz < 0:
+		return
+	var i := _pz
+	_pz = -1
+	var q: Dictionary = _g["piezas"][i]
+	# un toque sin moverla: mirarla de cerca
+	if _cur.distance_to(_tb_p) < 14.0 and _t - _tb_t < 0.45:
+		if q.get("acerca", true):
+			cerca = i
+		if String(q.get("txt", "")) != "":
+			juego.aviso(q["txt"])
+		_llama("mira_pieza", i)
+		return
+	# al sitio más cercano; si hay otra, se cambian
+	var alto := float(get_viewport().get_visible_rect().size.y)
+	var m := _cam.unproject_position((q["n"] as Node3D).global_position)
+	var bd := alto * float(_g.get("radio_s", 0.15))
+	var s := -1
+	var si: Array = _g["sitios"]
+	for k_ in si.size():
+		var d := _cam.unproject_position(si[k_]["p"]).distance_to(m)
+		if d < bd:
+			bd = d
+			s = k_
+	if s >= 0:
+		var otra := en.find(s)
+		if otra >= 0 and otra != i:
+			en[otra] = _tb_de
+		en[i] = s
+		partida.vibrar(36, 0.7)
+		_ruido(0.3, true)
+	else:
+		en[i] = -1
+	_llama("cambia")
+
+func _tb_listo() -> void:
+	if not _tb_completo() or _tb_fin >= 0.0:
+		return
+	cerca = -1
+	if (_g["bien"] as Callable).call(en):
+		_tb_fin = 0.9
+		partida.vibrar(110, 0.8)
+		return
+	_tb_n += 1
+	partida.vibrar(70, 0.9)
+	_ruido(0.8, true)
+	_llama("mal", en)
+
+func _tablero(delta: float) -> void:
+	_listo.visible = _tb_completo() and _tb_fin < 0.0 and cerca < 0 and atr <= 0.1
+	if Input.is_physical_key_pressed(KEY_R) or Input.is_physical_key_pressed(KEY_ENTER):
+		if _listo.visible and not _tecla_r:
+			_tb_listo()
+		_tecla_r = true
+	else:
+		_tecla_r = false
+	var pz: Array = _g.get("piezas", [])
+	var b := _cam.global_basis
+	for i in pz.size():
+		var n: Node3D = pz[i]["n"]
+		var a := _tb_sitio(i)
+		var ba: Basis = pz[i]["b0"]
+		var s := 9.0
+		if int(en[i]) >= 0 and _g["sitios"][int(en[i])].has("yaw"):
+			ba = Basis(Vector3.UP, float(_g["sitios"][int(en[i])]["yaw"])) * (pz[i].get("bl", Basis()) as Basis).scaled(n.scale)
+		if i == cerca:
+			var esc := n.scale
+			var li: float = pz[i].get("lejos", 0.3)
+			a = _cam.global_position - b.z * li - b * (pz[i].get("cl", Vector3.ZERO) as Vector3) + b.y * 0.015
+			ba = (b * (pz[i].get("cara", Basis()) as Basis)).scaled_local(esc) if esc != Vector3.ONE else b * (pz[i].get("cara", Basis()) as Basis)
+		elif i == _pz:
+			a = _en_plano(a, _pz_s) + (_g.get("alza", Vector3(0, 0.03, 0)) as Vector3)
+			s = 18.0
+		var k_ := 1.0 - exp(-delta * s)
+		n.global_position = n.global_position.lerp(a, k_)
+		var e := n.scale
+		n.global_basis = Basis(n.global_basis.get_rotation_quaternion().slerp(ba.get_rotation_quaternion(), k_)).scaled_local(e)
+	if _tb_fin >= 0.0:
+		_tb_fin -= delta
+		if _tb_fin < 0.0:
+			_hecho = float(_g["meta"])
+			_listo.visible = false
+var _tecla_r := false
 
 # ================================================================================================== equilibrio, aguja y trazo
 func _equilibrio(delta: float) -> void:
@@ -717,7 +921,7 @@ func tick(delta: float) -> void:
 		mover(j * delta * 0.9)
 		if tipo in ["ritmo", "fija"]:
 			pass
-		elif tipo in ["arrastra", "traza"]:       # las teclas mueven el cursor; E agarra
+		elif tipo in ["arrastra", "traza", "tablero"]:       # las teclas mueven el cursor; E agarra
 			var vs := get_viewport().get_visible_rect().size
 			_t_cur = minf(_t_cur + delta, 0.6)      # un toque la mueve un pelo; mantenida, corre
 			_cur = (_cur + j * delta * vs.y * lerpf(0.1, 0.62, _t_cur / 0.6)).clamp(Vector2.ZERO, vs)
@@ -726,7 +930,7 @@ func tick(delta: float) -> void:
 	elif _con_teclas:
 		_con_teclas = false
 		_t_cur = 0.0
-		if not tipo in ["arrastra", "traza"] and not _tecla_e:
+		if not tipo in ["arrastra", "traza", "tablero"] and not _tecla_e:
 			apoya = false
 	var d := 0.0
 	match tipo:
@@ -743,6 +947,8 @@ func tick(delta: float) -> void:
 			_aguja(delta, minf(_vuelta(j), delta * 1.4))
 		"arrastra":
 			_arrastra(delta)
+		"tablero":
+			_tablero(delta)
 		"equilibrio":
 			_equilibrio(delta)
 		"traza":
@@ -785,7 +991,7 @@ func tick(delta: float) -> void:
 	_hecho = clampf(_hecho + d, 0.0, float(_g["meta"]))
 	if tipo == "aguja" and _hecho >= float(_g["meta"]) - 0.001:
 		_hecho = float(_g["meta"])
-	if tipo != "arrastra":
+	if not tipo in ["arrastra", "tablero"]:
 		v = lerpf(v, _bruta if tipo in ["tira", "frota", "gira"] else absf(d) / maxf(delta, 0.0001), minf(1.0, delta * 10.0))
 	if not apoya and float(_g.get("vuelve", 0.0)) > 0.0:
 		_hecho = maxf(0.0, _hecho - float(_g["vuelve"]) * delta)
@@ -1037,6 +1243,16 @@ func _dibuja() -> void:
 		"busca":
 			_dedo.draw_line(c - Vector2(e * 1.4, 0), c + Vector2(e * 1.4, 0), Color(col, al * 0.4), 3.0, true)
 			_punta(c + Vector2(sin(f * TAU) * e, 0), col)
+		"tablero":
+			if _tb_fin < 0.0 and cerca < 0:
+				var si: Array = _g.get("sitios", [])
+				for i in si.size():
+					if not i in en and _pz >= 0:      # con una en la mano, dónde caben
+						_dedo.draw_arc(_cam.unproject_position(si[i]["p"]), 22.0, 0, TAU, 28, Color(TINTA, 0.5), 2.0, true)
+				if _t < 6.0 and _pz < 0:
+					for l_ in [_g.get("palancas", []), _g.get("piezas", [])]:
+						for q in l_:
+							_dedo.draw_arc(_cam.unproject_position(q["p"] if q.has("p") else (q["n"] as Node3D).global_position), 20.0, 0, TAU, 28, Color(TINTA, 0.22 + 0.16 * sin(_t * 3.0)), 2.0, true)
 		"arrastra":
 			var l: Array = _g["piezas"]
 			for q in l:                       # de dónde a dónde, hasta que se aprende
@@ -1082,7 +1298,7 @@ func _dibuja() -> void:
 				if i < _i:
 					continue
 				_dedo.draw_arc(q, 9.0 if i > _i else 15.0 + sin(_t * 5.0) * 3.0, 0, TAU, 24, Color(TINTA, 0.9 if i == _i else 0.35), 2.5, true)
-	if not tactil() and String(_g.get("tipo", "")) in ["arrastra", "traza"]:
+	if not tactil() and String(_g.get("tipo", "")) in ["arrastra", "traza", "tablero"]:
 		_dedo.draw_circle(_cur, 5.0, Color(TINTA, 0.9), true, -1.0, true)
 
 func _punta(p: Vector2, col: Color) -> void:

@@ -331,6 +331,6 @@ if __name__ == "__main__":
         if len(OBJ) > 1: bpy.ops.object.join()
         o = bpy.context.object; o.name = o.data.name = n; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if o.data.materials[f.material_index].name != "cinta"]); bm.to_mesh(o.data); bm.free()
-        bpy.ops.export_scene.gltf(filepath=SAL + "/" + n + ".glb", export_format="GLB", use_selection=True, export_animations=False, export_texcoords=False)
+        bpy.ops.export_scene.gltf(filepath=SAL + "/" + n + ".glb", export_format="GLB", use_selection=True, export_animations=False, export_texcoords=n in ("rueda_cifra",))
         if "ver" in sys.argv: bpy.ops.wm.save_as_mainfile(filepath="/tmp/am/bp_" + n + ".blend")
         o.data.calc_loop_triangles(); print("PIEZA %-16s %6d tri %s" % (n, len(o.data.loop_triangles), [round(x, 2) for x in o.dimensions]))
