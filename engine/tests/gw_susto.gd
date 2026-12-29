@@ -270,6 +270,8 @@ func _parte1() -> void:
 				continue
 			pl.global_position = hueco
 			ma.global_position = Vector3(-8.2, 4.4, 4.2) if q.y < 3.0 else Vector3(8.0, 0.82, 4.0)
+			ma._planta = "1" if q.y < 3.0 else "0"
+			ma.caza = GwMadre.C.VAGA
 			await _pon2(hueco, q + Vector3(0, 1.4, 0), 10)
 			gw.damian.global_position = Vector3(q.x + 5.0, q.y, q.z + 3.0)
 			gw.damian.estado = GwDamian.S.PERSIGUE
