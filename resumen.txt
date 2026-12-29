@@ -1,0 +1,81 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1762 superficies pasadas · 567 materiales
+RE empieza
+RE bien   29.8 telefono     dedo    5 pasos, 9 s de manos · 0.5 min en total · salud 100
+RE bien   39.5 telefono: el acto acaba ()
+RE bien   47.1 mapa         dedo    5 pasos, 3 s de manos · 0.1 min en total · salud 100
+RE bien   60.7 mapa: el acto acaba ()
+RE bien   69.3 alarmas      dedo    5 pasos, 4 s de manos · 0.1 min en total · salud 100
+RE bien   83.1 alarmas: el acto acaba ()
+RE bien  104.2 bisagras     dedo    4 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  106.7 bisagras: el acto acaba ()
+RE bien  139.5 desague      dedo    4 pasos, 29 s de manos · 0.5 min en total · salud 100
+RE bien  141.5 desague: el acto acaba ()
+RE bien  185.2 afila        dedo    4 pasos, 40 s de manos · 0.7 min en total · salud 100
+RE bien  189.9 afila: el acto acaba ()
+RE bien  212.6 caja_nora    dedo    4 pasos, 19 s de manos · 0.4 min en total · salud 100
+RE bien  214.6 caja_nora: el acto acaba ()
+RE bien  242.0 tronco       dedo    6 pasos, 22 s de manos · 0.4 min en total · salud 100
+RE bien  245.9 tronco: el acto acaba ()
+RE bien  267.5 radio        dedo    4 pasos, 18 s de manos · 0.4 min en total · salud 100
+RE bien  290.1 radio: el acto acaba ()
+RE bien  318.0 emisora      dedo    5 pasos, 6 s de manos · 0.5 min en total · salud 100
+RE bien  320.0 emisora: el acto acaba ()
+RE bien  336.4 nora         dedo    4 pasos, 13 s de manos · 0.3 min en total · salud 100
+RE bien  346.7 nora: el acto acaba ()
+RE bien  393.7 compuerta    dedo    5 pasos, 42 s de manos · 0.8 min en total · salud 100
+RE bien  395.7 compuerta: el acto acaba ()
+RE bien  426.2 reja         dedo    5 pasos, 26 s de manos · 0.5 min en total · salud 100
+RE bien  429.4 reja: el acto acaba ()
+RE bien  456.5 campanilla   dedo    4 pasos, 23 s de manos · 0.4 min en total · salud 100
+RE bien  466.4 campanilla: el acto acaba ()
+RE bien  481.8 cofre        dedo    5 pasos, 11 s de manos · 0.2 min en total · salud 100
+RE bien  483.8 cofre: el acto acaba ()
+RE bien  509.1 ventana      dedo    3 pasos, 22 s de manos · 0.4 min en total · salud 100
+RE bien  511.1 ventana: el acto acaba ()
+RE bien  542.6 camara       dedo    4 pasos, 14 s de manos · 0.5 min en total · salud 100
+RE bien  544.6 camara: el acto acaba ()
+RE bien  566.2 montaplatos  dedo    5 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  577.1 montaplatos: el acto acaba ()
+RE bien  600.3 chimenea     dedo    5 pasos, 19 s de manos · 0.4 min en total · salud 100
+RE bien  602.3 chimenea: el acto acaba ()
+RE bien  628.9 bomba        dedo    6 pasos, 21 s de manos · 0.4 min en total · salud 100
+RE bien  635.4 bomba: el acto acaba ()
+RE bien  651.0 capo         dedo    4 pasos, 12 s de manos · 0.2 min en total · salud 100
+RE bien  653.9 capo: el acto acaba ()
+RE bien  681.9 bujia        dedo    4 pasos, 24 s de manos · 0.5 min en total · salud 100
+RE bien  683.9 bujia: el acto acaba ()
+RE bien  714.2 vapor        dedo    5 pasos, 26 s de manos · 0.5 min en total · salud 100
+RE bien  724.6 vapor: el acto acaba ()
+RE FALLO 757.5 cables · 3: «CONECTAR LOS CABLES» no llega al final
+RE   estado: menu false matando false fin «» preso false congelado false gesto false ocupado false escondido {  } dm 1 ma 12 guion false salud 100.0 en (10.56246, -2.599479, -7.278186)
+RE bien  760.5 cables       dedo    5 pasos, 9 s de manos · 0.6 min en total · salud 100
+RE bien  762.5 cables: el acto acaba ()
+RE bien  777.0 lampara      dedo    5 pasos, 10 s de manos · 0.2 min en total · salud 72
+RE bien  779.0 lampara: el acto acaba ()
+RE bien  795.6 cose         dedo    4 pasos, 14 s de manos · 0.3 min en total · salud 85
+RE bien  797.6 cose: el acto acaba ()
+RE bien  818.8 antorcha     dedo    4 pasos, 17 s de manos · 0.3 min en total · salud 100
+RE bien  823.6 antorcha: el acto acaba ()
+RE bien  878.3 estelas      dedo    5 pasos, 50 s de manos · 0.9 min en total · salud 100
+RE bien  888.9 estelas: el acto acaba ()
+RE bien  920.5 cuerdas      dedo    5 pasos, 27 s de manos · 0.5 min en total · salud 100
+RE bien  922.5 cuerdas: el acto acaba ()
+RE bien  942.7 derrumbe     dedo    4 pasos, 16 s de manos · 0.3 min en total · salud 100
+RE bien  944.7 derrumbe: el acto acaba ()
+RELATO MAL 1
+RE bien  942.7 derrumbe     dedo    4 pasos, 16 s de manos · 0.3 min en total · salud 100
+GW acoso:    fin de techo a los 4.3 s (gesto cerrado, k 1.00)
+RE bien  944.7 derrumbe: el acto acaba ()
+MI en total, 579 s con las manos puestas
+RELATO MAL 1

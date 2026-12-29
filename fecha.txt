@@ -1,0 +1,1 @@
+seco tests/gw_acoso RE_HASTA=1 MI_MODO=dedo VER_ACOSO=1 AC_MIRA=1 v2=1 · ejecución 105 · edc0f0ac79e148dbef9da9fb38a4183672074f2f · Tue Dec 29 03:23:16 UTC 2026
