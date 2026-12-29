@@ -1,0 +1,59 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1622 superficies pasadas · 520 materiales
+RE empieza
+RE bien    0.5 después de correr, se dobla a coger aire (jadea · jadea)
+RE bien    6.1 y sigue andando cansado (anda_2 a 0.19 m/s)
+RE bien    7.1 te pierde muy cerca y se ríe (rie · rie)
+RE bien    9.5 te ha dado: sacude la sangre del hacha (sacude · sacude)
+RE bien   11.0 al pararse todavía no te ve
+RE   que  t 1.9 · visto false · linea true · evan (2.4, 4.401042, -1.6) él (2.400111, 4.4, -5.600516) · sosp 0.25 · sordo 0.0 · tregua 118 · frente (0.431425, 0.0, -0.902148)
+RE bien   12.2 y al mirar atrás, sí
+RE bien   16.7 sospecha: antes de entrar, asoma la cabeza (en (-5.338929, 0.8, 0.886631)) (asoma_d · asoma_d)
+RE bien   20.4 y anda con cuidado (anda_3 a 0.40 m/s)
+RE bien   20.9 su madre anda cerca: un escalofrío (escalofrio · escalofrio)
+RE bien   22.9 al acabar de cortar: limpia_arma
+RE bien   22.9 al acabar de afilar: espera_1
+RE bien   22.9 al acabar de friega: espera_1
+RE bien   37.3 tarda en arrancar (a 0,1 s va a 1.24 m/s)
+RE bien   37.3 la vista cabecea sin marear (0.016 rad, 20 mm)
+RE   mano en el marco: 0 puertas · hombro 2
+RE bien  143.4 el hombro roza los marcos
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  205.1 balancea: balancea
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  267.7 manos: manos
+RE bien  272.4 y al acabar no se queda congelada (balancea)
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  334.1 arana: arana
+RE bien  337.3 y al acabar no se queda congelada (quieta)
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  399.4 te mira quieta y ladea la cabeza (fase mide, ira 0.26)
+RE bien  411.7 antes de correr, algo se le mueve dentro (convulsion)
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  472.2 le sigue
+RE   som { "t": 0.55, "dura": 60.0, "vistas": 0, "mir": 0.0, "parado": 0.0, "pose": "", "cerca": false, "t_lejos": 0.0, "andando": true, "paso": 0.11500763257345 } a 8.0 m
+RE bien  472.8 te paras y se queda con el pie en el aire (a_medias)
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  595.2 al otro lado de 0:-0.5:-9, apoya la frente (a 4.78 m)
+RE bien  603.1 quieto: se va sin abrir (anda)
+RE   empieza caso: caza VAGA mansa false vive true preso false matando false panel false jugando true fin  act false fase 14 ret -1.0
+RE bien  663.5 al otro lado de 0:-5.5:2, apoya la frente (a 0.54 m)
+RE bien  664.6 si te oye moverte, abre (VIENE)
+RE   puertas probadas 3, valen 2
+RELATO OK
+ELLA trato puerta · ira 1.00 · a 2.7 m
+ELLA trato viene · fase  ira 1.00 furia false · a salvo false · sin verle 0.0 · total 13.6
+RE bien  664.6 si te oye moverte, abre (VIENE)
+RE   puertas probadas 3, valen 2
+RELATO OK
