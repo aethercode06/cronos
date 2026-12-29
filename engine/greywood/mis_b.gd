@@ -396,7 +396,7 @@ func _ata_ventana(fin: Callable) -> void:
 				var pv: Node3D = _ve["piv"]
 				var w := float(_ve["w"])
 				var o := pv.global_basis.x.normalized() * (w - 0.012) + n * 0.02
-				return [[pv.global_position + o + Vector3(0, -0.02, 0), Vector3.UP], [pv.global_position + o + Vector3(0, -0.2, 0), Vector3.UP]], "ojo": ojo, "mira": c, "txt": "Ciérrala contra el viento. Aguanta las rachas", "snd": "gw_viento_ventana", "cada": 1.0, "vol": -6.0,
+				return [[pv.global_position + o + Vector3(0, -0.02, 0), Vector3.UP], [pv.global_position + o + Vector3(0, -0.2, 0), Vector3.UP]], "ojo": ojo + n * 0.2, "mira": c, "sigue": func() -> Vector3: return (_ve["piv"] as Node3D).global_position + (_ve["piv"] as Node3D).global_basis.x.normalized() * float(_ve["w"]) - Vector3(0, 0.1, 0), "txt": "Ciérrala contra el viento. Aguanta las rachas", "snd": "gw_viento_ventana", "cada": 1.0, "vol": -6.0,
 			"resiste": func(k: float) -> float:
 				ra["v"] = maxf(0.0, sin(_t * 1.3) + sin(_t * 2.9) * 0.6 - 0.3)
 				if float(ra["v"]) > 0.9 and int(_t * 3.0) != int((_t - get_process_delta_time()) * 3.0):
@@ -1519,6 +1519,8 @@ func _limpia_piedra(fin: Callable, i: int) -> void:
 	var q: Dictionary = _es[i]
 	var c: Vector3 = (q["p"] as Vector3) + (q["b"] as Basis) * Vector3(0, 0.68, 0.12)
 	var ce := ms.pon("cepillo_alambre", c, 0.0)
+	for x: GeometryInstance3D in ce.find_children("*", "GeometryInstance3D", true, false):
+		x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # su sombra tapaba lo que hay que leer
 	var tm: StandardMaterial3D = (q["txt"] as MeshInstance3D).material_override
 	var mm: StandardMaterial3D = (q["mu"] as MeshInstance3D).material_override
 	(q["txt"] as Node3D).visible = true
@@ -1649,10 +1651,10 @@ func _palanca(fin: Callable) -> void:
 	var r0 := r.global_position
 	var g: GwGesto = re.gesto
 	var tir := func(i: int) -> Dictionary:
-		return {"id": "capo", "tipo": "tira", "dir": Vector2.DOWN, "meta": 2.0 + i * 0.6, "vuelve": 1.1, "resiste": func(k: float) -> float: return 0.14 + k * 0.22, "ojo": Vector3(-0.35, c.y + 0.35, c.z + 1.25), "mira": c, "txt": ["Mete la barra y cuélgate de ella", "Se mueve. ¡Otra!", "¡La última!"][i], "snd": "gw_piedra", "cada": 0.7, "vol": 2.0, "tono": 0.7,
+		return {"id": "capo", "tipo": "tira", "dir": Vector2.DOWN, "meta": 2.0 + i * 0.6, "vuelve": 1.1, "resiste": func(k: float) -> float: return 0.14 + k * 0.22, "ojo": Vector3(-0.38, c.y + 0.42, c.z + 1.5), "mira": c - Vector3(0, 0.1, 0), "txt": ["Mete la barra y cuélgate de ella", "Se mueve. ¡Otra!", "¡La última!"][i], "snd": "gw_piedra", "cada": 0.7, "vol": 2.0, "tono": 0.7,
 			"asas": func() -> Array:
-				var l := [[ba.to_global(Vector3(-0.42, 0.014, 0)), ba.global_basis.x], [ba.to_global(Vector3(-0.24, 0.014, 0)), ba.global_basis.x]]
-				return l if ((l[0][0] as Vector3) - (l[1][0] as Vector3)).dot(re.gesto._cam.global_basis.x) > 0.0 else [l[1], l[0]],
+				var l := [[ba.to_global(Vector3(-0.4, 0.014, 0)), ba.global_basis.x], [ba.to_global(Vector3(-0.17, 0.014, 0)), ba.global_basis.x]]
+				return l,
 			"al": func(k: float):
 				ba.global_transform = Transform3D(Basis(Vector3.UP, PI / 2 + 0.12) * Basis(Vector3.BACK, 0.45 - 0.75 * k), c + Vector3(0.05, 0.1 - 0.18 * k, 0.52))
 				r.global_position = r0 + Vector3(sin(k * 30.0) * 0.004, (i + k) * 0.02, (i + k) * 0.075),

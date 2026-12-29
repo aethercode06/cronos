@@ -188,7 +188,7 @@ void fragment() {
 }"""
 ## En el teléfono (Vulkan con HDR 2D) los colores escritos en un sombreado van en lineal; en opengl3, tal cual.
 static func lineal(_n: Node) -> float:
-	return 1.0 if RenderingServer.get_current_rendering_method() != "gl_compatibility" and bool(ProjectSettings.get_setting("rendering/viewport/hdr_2d", false)) else 0.0
+	return 1.0 if RenderingServer.get_current_rendering_method() != "gl_compatibility" and (Engine.get_main_loop() as SceneTree).root.use_hdr_2d else 0.0
 
 static func revela(r: TextureRect, dura := 2.6) -> ShaderMaterial:
 	var sh := Shader.new()

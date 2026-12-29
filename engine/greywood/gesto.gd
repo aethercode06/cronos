@@ -305,6 +305,16 @@ func _aparta(ojo: Variant, mira: Variant, despeja := 0.0) -> void:
 		if m.size.length() < 0.6 and (despeja > 0.0 and m.grow(despeja).has_point(mira) or not m.grow(0.03).has_point(mira)) and (despeja > 0.0 and m.grow(despeja).has_point(mira) or m.grow(0.3).has_point(ojo) or l.any(func(p): return m.grow(0.07).has_point(p))):
 			(n as Node3D).visible = false
 			_apartado.append(n)
+	# lo que hay por coger (el aceite, una botella): se pone después y no está en esa lista
+	if partida.inventos:
+		for q in partida.inventos.cosas + partida.inventos.dibujos:
+			var n: Variant = q.get("nodo")
+			if n == null or not is_instance_valid(n) or not (n as Node3D).visible or (n as Node3D).global_position.distance_squared_to(mira) > 2.0:
+				continue
+			var m := GwPuertas._caja(n)
+			if m.grow(0.12 + despeja).has_point(mira) or m.grow(0.2).has_point(ojo) or l.any(func(p): return m.grow(0.1).has_point(p)):
+				(n as Node3D).visible = false
+				_apartado.append(n)
 	# y lo suelto con física (una botella)
 	var w := juego.get_world_3d().direct_space_state
 	var qs := PhysicsShapeQueryParameters3D.new()
@@ -362,6 +372,31 @@ func cerrar(acaba := false) -> void:
 		_llama("fin")
 	else:
 		_llama("deja")
+
+## La luz de trabajo: lo que rebota de la linterna en lo que tiene delante. A oscuras, sin ella, las manos eran bultos negros y no se entendía
+## qué había que hacer. Con la lámpara de la sala dada no hace falta y se apaga.
+var _tr: OmniLight3D
+func _alumbra(delta: float) -> void:
+	if _tr == null:
+		_tr = OmniLight3D.new()
+		_tr.omni_range = 1.9
+		_tr.omni_attenuation = 0.9
+		_tr.light_color = Color(1.0, 0.92, 0.8)
+		_tr.light_specular = 0.12
+		_tr.shadow_enabled = false
+		_tr.light_energy = 0.0
+		juego.add_child(_tr)
+	var q := 0.0
+	if abierto and _cam and atr < 0.3 and not _g.has("camara"):
+		var m: Vector3 = _g["mira"]
+		var b := _cam.global_basis
+		_tr.global_position = _cam.global_position.lerp(m, 0.35) + b.y * 0.22 - b.x * 0.16
+		var hay := 1.0
+		if juego.interior and juego._dentro:
+			hay = 1.0 - 0.75 * smoothstep(0.2, 1.5, float(juego.interior.luz_en(m + Vector3(0, 0.25, 0))))
+		q = 0.42 * hay * (1.0 if juego.flash == null or juego.flash.visible or apoyada else 0.45)
+	_tr.light_energy = move_toward(_tr.light_energy, q, delta * 1.2)
+	_tr.visible = _tr.light_energy > 0.004
 
 ## La mano sigue al dedo: tira y vuelve a por más, frota, da la vuelta o se queda puesta.
 var _mano := []
@@ -798,7 +833,7 @@ func _tb_toca(p: Vector2) -> void:
 			partida.vibrar(40, 0.7)
 			_pulso = 0.6
 			_tb_pa = _g["palancas"][int(q[1])]["p"]
-			_tb_tp = 0.45
+			_tb_tp = 0.28
 			(_g["palancas"][int(q[1])]["al"] as Callable).call()
 			if (_g["bien"] as Callable).call(en):
 				_tb_fin = 0.9
@@ -904,7 +939,7 @@ func _tb_manos(delta: float, b: Basis) -> void:
 		var n: Node3D = q["n"]
 		a = n.to_global(q["toca"]) if q.has("toca") and i == _pz else n.global_position + (q.get("cen", Vector3.ZERO) as Vector3) * 0.5 - b.y * float(q.get("baja", 0.02))
 	elif _tb_tp > 0.0:
-		a = _tb_pa
+		a = _tb_pa - b.y * 0.014      # por debajo: que se siga viendo lo que ha tocado
 	if _tb_m == Vector3.INF or _t < 0.05:
 		_tb_m = abajo - c
 	# la mano se guarda respecto a los ojos, para que no se quede atrás cuando la vista se acomoda
@@ -989,6 +1024,8 @@ func _boton(p: Vector2) -> bool:
 	return juego.touch != null and juego.touch._on_button(p)
 
 func tick(delta: float) -> void:
+	if _tr or abierto:
+		_alumbra(delta)
 	if not abierto:
 		return
 	_t += delta

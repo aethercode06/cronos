@@ -31,6 +31,7 @@ var _t := 0.0
 var _clac := -1.0             # segundos desde que cedió
 var _salto := 0.0
 var _puso_luz := false
+var _luz: OmniLight3D          # lo que rebota: el acero negro contra la puerta negra no se veía
 const SOLO := 0.17             # lo que avanza por segundo con el dedo quieto
 var _hud: CanvasLayer
 var _aro: Control
@@ -51,8 +52,8 @@ func _pon_hud() -> void:
 		_lbl = Label.new()
 		_lbl.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 		_lbl.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_lbl.offset_top = -92
-		_lbl.offset_bottom = -52
+		_lbl.offset_top = -64
+		_lbl.offset_bottom = -26
 		_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_lbl.add_theme_font_size_override("font_size", 22)
 		_lbl.add_theme_color_override("font_color", Color(0.96, 0.92, 0.82))
@@ -61,32 +62,48 @@ func _pon_hud() -> void:
 		_hud.add_child(_lbl)
 		_soltar = Button.new()
 		_soltar.text = "SOLTAR"
-		_soltar.flat = true
+		_soltar.add_theme_font_override("font", GwArte.letra())
+		for e in ["normal", "hover", "pressed", "focus"]:
+			_soltar.add_theme_stylebox_override(e, GwArte.papelito("etiqueta", Vector2(16, 8), 0.9))
+		for e in ["font_color", "font_hover_color", "font_pressed_color"]:
+			_soltar.add_theme_color_override(e, GwArte.TINTA_ROJA)
 		_soltar.focus_mode = Control.FOCUS_NONE
 		_soltar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_soltar.add_theme_font_size_override("font_size", 22)
 		_soltar.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		_soltar.position = Vector2(24, 150)
-		_soltar.size = Vector2(150, 58)
+		_soltar.position = Vector2(24, 60)
+		_soltar.size = Vector2(130, 54)
 		_hud.add_child(_soltar)
 	_hud.visible = true
 	if juego.touch:
 		juego.touch.visible = false
-	for l in [juego.lbl_usar, partida._lbl_guia]:
+	for l in [juego.lbl_usar, juego.lbl_sala, partida._lbl_guia]:
 		if l:
 			l.visible = false
 
 func _dibuja_aro() -> void:
 	if not abierto or _clac >= 0.0:
 		return
-	var t := _aro.size
-	var c := Vector2(t.x * 0.5, t.y - 208.0)
+	# el aro, alrededor del eslabón: ahí se mira. Se llena según aprieta; antes de tocar, dos flechas enseñan que los mangos se juntan
+	var c := _cam.unproject_position(_eslabones[i].global_position) if _cam else _aro.size * 0.5
 	var k := _hecho_k()
-	_aro.draw_arc(c, 30.0, 0.0, TAU, 40, Color(1, 1, 1, 0.16), 6.0, true)
+	var r := 62.0
+	_aro.draw_arc(c, r, 0.0, TAU, 56, Color(0.9, 0.86, 0.76, 0.22 if _apoya else 0.4 + 0.25 * sin(_t * 4.0)), 4.0, true)
 	if k > 0.01:
-		_aro.draw_arc(c, 30.0, -PI / 2, -PI / 2 + TAU * k, 40, Color(1.0, 0.78, 0.42, 0.95), 6.0, true)
+		_aro.draw_arc(c, r, -PI / 2, -PI / 2 + TAU * k, 56, Color(0.85, 0.2, 0.12, 0.95), 6.0, true)
 	for n in 3:
-		_aro.draw_circle(c + Vector2((n - 1) * 17.0, 47.0), 4.0, Color(1.0, 0.78, 0.42, 0.95) if n < i else Color(1, 1, 1, 0.25))
+		_aro.draw_circle(c + Vector2(r + 26.0, (n - 1) * 20.0), 5.0, Color(0.85, 0.2, 0.12, 0.95) if n < i else Color(0.9, 0.86, 0.76, 0.4))
+	if not _apoya and _t > 0.7 and _cam:
+		var u := smoothstep(0.0, 1.0, fmod(_t, 1.3) / 0.9)
+		for m in ["mango_a", "mango_b"]:
+			var s := 1.0 if m == "mango_a" else -1.0
+			var q := _cam.unproject_position((_partes[m] as Node3D).to_global(Vector3(PUÑO.x * s, 0, PUÑO.z) * 0.72))
+			var d := Vector2(signf(_aro.size.x * 0.5 - q.x), 0.0)
+			var p := q + d * lerpf(20.0, 90.0, u)
+			var col := Color(0.95, 0.9, 0.78, sin(u * PI) * 0.9)
+			_aro.draw_line(p - d * 34.0, p, col, 5.0, true)
+			_aro.draw_line(p, p - d * 16.0 + Vector2(0, 13), col, 5.0, true)
+			_aro.draw_line(p, p - d * 16.0 - Vector2(0, 13), col, 5.0, true)
 
 func _hecho_k() -> float:
 	return clampf((_va / TOPE) * 0.2 + _fuerza * 0.8, 0.0, 1.0)
@@ -210,7 +227,7 @@ func cerrar() -> void:
 		_hud.visible = false
 	if juego.touch:
 		juego.touch.visible = true
-	for l in [juego.lbl_usar, partida._lbl_guia]:
+	for l in [juego.lbl_usar, juego.lbl_sala, partida._lbl_guia]:
 		if l:
 			l.visible = true
 	var pl: AetherPlayerFP = juego.player
@@ -222,6 +239,8 @@ func cerrar() -> void:
 		_cam.queue_free()
 		_cam = null
 	_ciz.visible = false
+	if _luz:
+		_luz.visible = false
 	if _puso_luz and partida.linterna.en_suelo() and not partida.preso:
 		partida.linterna.recoge()
 	_puso_luz = false
@@ -271,7 +290,7 @@ func tick(delta: float) -> void:
 	var d := clampf(_pide, -delta * 2.4, delta * 1.5)
 	_pide = 0.0
 	if _hud:
-		_lbl.text = "" if _clac >= 0.0 else ("¡APRIETA! NO SUELTES" if _apoya else "MANTÉN EL DEDO EN LA PANTALLA")
+		_lbl.text = "" if _clac >= 0.0 else ("No sueltes" if _apoya else ("Junta los mangos: deja el dedo puesto" if GwGesto.tactil() else "Junta los mangos: deja pulsado"))
 		_aro.queue_redraw()
 	_v = lerpf(_v, absf(d) / maxf(delta, 0.0001), minf(1.0, delta * 10.0))
 	_t_snd -= delta
@@ -340,8 +359,18 @@ func _fin_corte() -> void:
 func _coloca(c: Vector3, delta: float) -> void:
 	var k := smoothstep(0.0, 0.6, _t)
 	var tiembla := _fuerza * (1.0 if _clac < 0.0 else 0.0)
-	var ojo := c + Vector3(-0.02, 0.36, -0.86)
-	var mira := Transform3D(Basis(), ojo + Vector3(sin(_t * 1.3) * 0.004 + sin(_t * 41.0) * 0.0012 * tiembla, sin(_t * 1.9) * 0.003 + sin(_t * 37.0) * 0.0010 * tiembla - _salto * 0.012, 0)).looking_at(c + Vector3(0, -0.21, -0.22), Vector3.UP)
+	var ojo := c + Vector3(-0.02, 0.40, -0.92)
+	var mira := Transform3D(Basis(), ojo + Vector3(sin(_t * 1.3) * 0.004 + sin(_t * 41.0) * 0.0012 * tiembla, sin(_t * 1.9) * 0.003 + sin(_t * 37.0) * 0.0010 * tiembla - _salto * 0.012, 0)).looking_at(c + Vector3(0, -0.15, -0.2), Vector3.UP)
+	if _luz == null:
+		_luz = OmniLight3D.new()
+		_luz.omni_range = 1.7
+		_luz.light_color = Color(1.0, 0.92, 0.8)
+		_luz.light_specular = 0.5
+		_luz.shadow_enabled = false
+		add_child(_luz)
+	_luz.visible = true
+	_luz.light_energy = 0.5 * k
+	_luz.global_position = c + Vector3(-0.22, 0.34, -0.5)
 	_cam.global_transform = _de.interpolate_with(mira, k)
 	# el eje de la cizalla: +Z del modelo hacia Evan
 	var z := Vector3(0.0, -0.22, -0.975).normalized()

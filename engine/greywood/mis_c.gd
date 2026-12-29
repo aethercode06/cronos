@@ -148,7 +148,7 @@ func _abre_mesa(fin: Callable) -> void:
 	var pz := []
 	var si := []
 	for i in 5:
-		pz.append({"n": _suyo[i], "txt": SUYO[i][2], "lejos": 0.26, "cara": Basis(Vector3.RIGHT, 0.95)})
+		pz.append({"n": _suyo[i], "txt": SUYO[i][2], "lejos": 0.33, "baja": 0.045, "cara": Basis(Vector3.RIGHT, 0.95)})
 		si.append({"p": _slot(i), "txt": SITIOS[i][1]})
 	tablero({"piezas": pz, "sitios": si, "ojo": Vector3(8.82, 2.52, 6.78), "mira": Vector3(8.82, MESA_Y, 5.42), "txt": "Toca cada sitio y cada cosa. Deja cada una con su dueño",
 		"sol": [0, 1, 2, 3, 4], "bien": func(en: Array) -> bool: return en == [0, 1, 2, 3, 4], "mal": func(en: Array): fallo(en, [0, 1, 2, 3, 4]),
@@ -156,7 +156,7 @@ func _abre_mesa(fin: Callable) -> void:
 			ms.dice(["Ya nos veo. Tomás contando lo del barco. Nora quitándole el pan. Abel, de pie, buscando la foto.", "Inés no cenó apenas. Miraba la puerta de la cocina.", "Y yo repetí. Dos veces. Por eso caí el primero.", "Bajo la servilleta de Inés hay cerillas. Las había guardado, por si acaso. Era así."])
 			partida.inventos.llevo["cerillas"] = mini(partida.inventos.tope("cerillas"), int(partida.inventos.llevo["cerillas"]) + 4)
 			re.hechos["mesa_sitios"] = true
-			fin.call()}, Vector3(8.8, 2.5, 5.7), 0.7)
+			fin.call()}, Vector3(8.8, 2.5, 5.7), 0.4)
 
 # ================================================================================================== 2 · las caras de Damian
 const CARAS := [
@@ -216,7 +216,7 @@ func _abre_mascaras(fin: Callable) -> void:
 		# cada una cuelga por su centro: el sitio se corrige con lo que mide
 		pz.append({"n": n, "txt": CARAS[i][2], "lejos": 0.5, "cen": b * (n.get_meta("cen") as Vector3), "cuelga": b * (n.get_meta("cen") as Vector3), "cl": n.get_meta("cen")})
 		si.append({"p": _ca["g"][i]})
-	tablero({"piezas": pz, "sitios": si, "en": (_ca["en"] as Array).duplicate(), "ojo": c + b * Vector3(0, 0.06, 1.32), "mira": c + b * Vector3(0, 0.04, 0), "txt": "Toca una para mirarla. Arrástrala a otro gancho", "alza": b * Vector3(0, 0, 0.16),
+	tablero({"piezas": pz, "sitios": si, "en": (_ca["en"] as Array).duplicate(), "ojo": c + b * Vector3(0.06, 0.1, 1.72), "mira": c + b * Vector3(0.06, 0.08, 0), "txt": "Toca una para mirarla. Arrástrala a otro gancho", "alza": b * Vector3(0, 0, 0.16),
 		"cambia": func(): _ca["en"] = re.gesto.en.duplicate(); ms.son("gw_cuerda", c, -12.0, 8.0, 1.2),
 		"sol": [0, 1, 2, 3], "bien": func(en: Array) -> bool: return en == [0, 1, 2, 3], "mal": func(en: Array): fallo(en, [0, 1, 2, 3]),
 		"deja": func():
@@ -440,7 +440,7 @@ func _abre_guardianas(fin: Callable) -> void:
 	for i in 5:
 		pz.append({"n": _gu["n"][i], "txt": LOSAS[i][1], "lejos": 0.46, "cen": Vector3(0, 0.14, 0), "cl": Vector3(0, 0.14, 0)})
 		si.append({"p": _gu["s"][i], "yaw": _gu["yaw"]})
-	tablero({"piezas": pz, "sitios": si, "ojo": p + b * Vector3(0.05, 1.22, 1.55), "mira": p + b * Vector3(0.05, 0.62, 0.1), "txt": "De la primera a la última. Una de ellas no va en la fila", "alza": b * Vector3(0, 0, 0.14),
+	tablero({"piezas": pz, "sitios": si, "ojo": p + b * Vector3(0.05, 1.4, 1.72), "mira": p + b * Vector3(0.05, 0.5, 0.15), "txt": "De la primera a la última. Una de ellas no va en la fila", "alza": b * Vector3(0, 0, 0.14),
 		"cambia": func(): ms.son("gw_piedra" if ZarekSonido.hay("gw_piedra") else "impacto_madera", p, -10.0, 9.0, 1.3),
 		"sol": [0, 1, 2, 3, 4], "bien": func(en: Array) -> bool: return en == [0, 1, 2, 3, 4], "mal": func(en: Array): fallo(en, [0, 1, 2, 3, 4]),
 		"fin": func():
@@ -450,4 +450,4 @@ func _abre_guardianas(fin: Callable) -> void:
 			re.hechos["clara"] = true
 			ms.son("gw_piedra" if ZarekSonido.hay("gw_piedra") else "tablon", p, 2.0, 18.0, 0.6)
 			ms.dice(["Clara. Mi abuela se llamaba Clara. Nunca nos dijo de dónde venía.", "Cerraba las puertas dos veces. Y no dejaba que se apagara la lumbre. Jamás.", "No nos ha tocado esta casa por suerte. Somos de aquí.", "Detrás de la fila hay leña seca, atada con cuerda vieja. Para la que viniera después."])
-			fin.call()}, p + b * Vector3(0, 1.5, 0.9), 0.7)
+			fin.call()}, p + b * Vector3(0, 1.1, 1.0), 1.5)

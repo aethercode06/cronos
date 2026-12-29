@@ -96,6 +96,10 @@ func _empalma(fin: Callable) -> void:
 	var cabos := []
 	var ac := ms.pon("alicates", c, 0.0)
 	ac.visible = false
+	var ro := ms.pon("cinta_aislante", c, 0.0)
+	ro.visible = false
+	ro.scale = Vector3.ONE * 0.75
+	var ta := [null]
 	for i in 2:
 		var n := Node3D.new()
 		ms.add_child(n)
@@ -123,13 +127,24 @@ func _empalma(fin: Callable) -> void:
 				ms.son("telefono", c, -12.0, 16.0, 0.5)
 				juego.damian.oir(c, 9.0)
 				juego.aviso("Ha chispeado. Esos dos no van juntos.")},
-		{"id": "envuelve", "tipo": "gira", "meta": 5.0, "ojo": ojo, "mira": _tel["b"][0], "txt": "Cinta: dale vueltas, bien apretada", "snd": "gw_cuerda", "cada": 0.7, "vol": -14.0}],
+		{"id": "envuelve", "tipo": "gira", "meta": 5.0, "ojo": ojo, "mira": _tel["b"][0], "txt": "Cinta: dale vueltas, bien apretada", "snd": "gw_cuerda", "cada": 0.7, "vol": -14.0,
+			"asas": func() -> Array: return [[ro.global_position + Vector3(0, 0.022, 0), Vector3.ZERO]],
+			"al": func(k: float):              # el rollo va dando vueltas al empalme y lo negro engorda
+				ro.visible = true
+				var j: Vector3 = _tel["b"][0]
+				var a := k * 5.0 * TAU
+				var u := (ojo - j).slide(Vector3.BACK).normalized()
+				var r := u * cos(a) + u.cross(Vector3.BACK) * sin(a)
+				ro.global_transform = Transform3D(Basis(Vector3.BACK.cross(r), Vector3.BACK, r).scaled(Vector3.ONE * 0.75), j + r * 0.042 + Vector3(0, 0, lerpf(-0.02, 0.02, k)))
+				ta[0] = ms.cable([j - Vector3(0, 0, 0.024), j + Vector3(0, 0, lerpf(-0.022, 0.026, k))], 0.0034 + 0.0016 * k, "negro_h", ta[0])
+				ta[0].scale = Vector3.ONE}],
 		func():
 			_pon_hilos(1.0, 1.0)
 			juego.aviso("Hecho. Feo, pero hecho.")
 			fin.call(),
 		func():
 			ac.queue_free()
+			ro.queue_free()
 			for n in cabos:
 				(n as Node3D).queue_free()
 			if not ms.paso_hecho("telefono", 3):
@@ -325,9 +340,9 @@ func _aceita(fin: Callable) -> void:
 		var oj := c + Vector3(0.62 * lado, 0.14, 0.3)
 		var de := (c - oj).cross(Vector3.UP).normalized()              # la derecha de quien mira: el pico va hacia la bisagra y el asa queda a este lado
 		var ti := Transform3D(Basis(-de, Vector3.UP, (-de).cross(Vector3.UP)), c + de * 0.092 + Vector3(0, -0.185, 0) + (oj - c).normalized() * 0.03)
-		return {"id": "gotas", "tipo": "quieto", "meta": 2.6, "ojo": oj, "mira": c + de * 0.05, "txt": n, "snd": "goteo", "codo_de": {"Right": Vector2(0.25, 1.25)}, "asas": func() -> Array: return [[ac.to_global(Vector3(-0.078, 0.052, 0)), ac.global_basis.y]],
+		return {"id": "gotas", "tipo": "quieto", "meta": 2.6, "ojo": oj, "mira": c + de * 0.05, "txt": n, "snd": "goteo", "codo_de": {"Right": Vector2(1.1, 1.0)}, "asas": func() -> Array: return [[ac.to_global(Vector3(-0.078, 0.052, 0)), ac.global_basis.y]],
 			"al": func(k: float):
-				ac.global_transform = ti * Transform3D(Basis(Vector3.BACK, -0.75 * smoothstep(0.0, 0.25, k)), Vector3(0, 0.06 * smoothstep(0.0, 0.25, k), 0))
+				ac.global_transform = ti * Transform3D(Basis(Vector3.BACK, -0.55 * smoothstep(0.0, 0.25, k)), Vector3(0, 0.045 * smoothstep(0.0, 0.25, k), 0))
 				if int(k * 5.0) != int(_ult_gota):
 					_ult_gota = k * 5.0
 					ms.son("goteo", c, -14.0, 5.0, 1.5)}
@@ -343,7 +358,7 @@ func _aceita(fin: Callable) -> void:
 		lej = hc.position.x if absf(hc.position.x) > absf(hc.end.x) else hc.end.x
 		_hoja_d = Vector3(lej * 0.68, _hoja_d.y, hc.get_center().z)
 		_hoja_n = Vector3(0, 0, 1)
-	var mece := {"id": "bisagra", "tipo": "vaiven", "dir": Vector2.RIGHT, "meta": 9.0, "ojo": b + Vector3(1.25 * lado, 1.5, 0.55), "mira": b + Vector3(0, 1.2, -0.45 if float((h0["dir"] as Vector3).z) < 0.0 else 0.45), "txt": "Muévela despacio, que entre el aceite", "asas": func() -> Array:
+	var mece := {"id": "bisagra", "tipo": "vaiven", "dir": Vector2.RIGHT, "meta": 9.0, "ojo": b + Vector3(1.6 * lado, 1.5, 0.6), "mira": b + Vector3(0, 1.2, -0.45 if float((h0["dir"] as Vector3).z) < 0.0 else 0.45), "txt": "Muévela despacio, que entre el aceite", "asas": func() -> Array:
 			var g: GwGesto = re.gesto
 			var m: Vector3 = piv.global_position + piv.global_basis * _hoja_d
 			var u := (g._cam.global_position - m)
