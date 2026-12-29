@@ -1,0 +1,1 @@
+guion gw_menus ME=diario,hasta,ajustes RE_HASTA=1 ME_2D=1 RES=1400x646 · ejecución 113 · d6afafbe6dc80b7d78af771aab3688cd2caa2d5c · Tue Dec 29 06:32:02 UTC 2026
