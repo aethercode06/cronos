@@ -855,7 +855,7 @@ func puntos() -> Array:
 		for i in GRIFOS.size():
 			if partida.tiempo - float(_bebido.get(i, -999.0)) > 90.0:
 				var g: Array = GRIFOS[i]
-				r.append(_pt("grifo_%d" % i, g[0], "BEBER DEL GRIFO", 1.8, 0.25))
+				r.append(_pt("grifo_%d" % i, g[0], "BEBER DEL GRIFO", 1.8, 0.7))
 	if fase == F.PUERTA:
 		r.append(_pt("cadena", CADENA, "MIRAR LA CADENA", 2.5, 0.3))
 	elif fase in [F.CORTAR] and aceite == 0 and int(partida.inventos.llevo["aceite"]) > 0:

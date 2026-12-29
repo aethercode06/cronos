@@ -42,7 +42,7 @@ func _una(ms: GwMisiones, id: String) -> void:
 		if o != id and ms.lista[o].get("frena", false) and int(ms.lista[o]["de"]) <= f:
 			if o == "compuerta" or o == "vapor" or o == "afila":
 				ms.salta(o)
-	pa.salud = 60.0                  # con todos los botones que puede haber en pantalla: vendas, cerillas, cámara y flash
+	pa.salud = 45.0                  # con todos los botones que puede haber en pantalla: vendas, cerillas, cámara y flash
 	pa.vendas = 2
 	pa.bombillas = 3
 	if not gw.historia.tiene("cámara de Abel") and id != "camara":
