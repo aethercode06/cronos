@@ -1928,6 +1928,22 @@ func _andar(v: float) -> void:
 		n = "furia"          # ya no busca: va
 	elif n == "anda" and estado in [S.PATRULLA, S.VUELVE] and prisa <= 1.0 and model.arma != "":
 		n = _modo_anda()
+		if n == "arrastra":      # al lado de una mesa, el arma arrastrada la cruzaba
+			_t_mesa -= get_physics_process_delta_time()
+			if _t_mesa < 0.5 or _t_mesa > 0.8 and _t_mesa < 1.2:
+				var cj := BoxShape3D.new()
+				cj.size = Vector3(2.3, 0.5, 2.3)
+				var qs := PhysicsShapeQueryParameters3D.new()
+				qs.shape = cj
+				qs.transform = Transform3D(global_basis.orthonormalized(), global_position + Vector3(0, 0.75, 0))
+				qs.collision_mask = 1
+				_t_mesa = 0.8
+				for r in get_world_3d().direct_space_state.intersect_shape(qs, 12):
+					if r["collider"] is Node and String((r["collider"] as Node).name).begins_with("ChoquesInterior"):
+						_t_mesa = 1.6
+						break
+			if _t_mesa > 0.8:
+				n = "anda"
 		if n != "anda" and _t_hueco > 0.0:      # por una puerta, los brazos recogidos: con el arma al hombro el codo no cabía
 			n = "anda"
 	if suyo != "" and n in ["anda", "pasea", "arrastra"] and model.anim.has_animation(suyo):
@@ -1959,6 +1975,7 @@ func _hueco_tick(delta: float) -> void:
 var _modo := "anda"
 var _modo_i := -99
 var _t_arrastra := 0.0
+var _t_mesa := 0.0
 func _modo_anda() -> String:
 	var ahora := i_dia * 10 + (1 if tregua > 0.0 else 0)
 	var humor := mente.andar() if mente and mente.activa() else ""

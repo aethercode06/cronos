@@ -361,6 +361,9 @@ func _mat_piloto(si: bool) -> StandardMaterial3D:
 func _abre_palancas(fin: Callable) -> void:
 	var c: Vector3 = _pa["c"]
 	var b: Basis = _pa["b"]
+	if not false in _pa["l"]:      # (venía resuelto de otra partida cargada antes)
+		_pa["s"] = [false, false, false, false, false]
+		_pinta_cuadro(1.0)
 	var pl := []
 	for i in 5:
 		pl.append({"p": c + b * Vector3(-0.4 + 0.2 * i, 0.2, 0.09), "al": func():
