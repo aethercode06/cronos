@@ -1076,7 +1076,7 @@ func _bajo_la_puerta() -> void:
 		pie.y = float(s["position"].y)
 	_calla(12.0)
 	ms.son("gw_rascar", pie, 6.0, 12.0, 0.8)
-	var n := GwManoElla.new(0.62)
+	var n := GwManoElla.new(0.95)
 	add_child(n)
 	_cosas.append(n)
 	# los dedos hacia el pasillo (+x), la palma hacia el suelo
@@ -1087,7 +1087,7 @@ func _bajo_la_puerta() -> void:
 	n.cierra = 0.0
 	n.tiembla = 0.6
 	var tw := create_tween()
-	tw.tween_property(n, "global_position:x", pie.x + 0.06, 2.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(n, "global_position:x", pie.x + 0.27, 2.6).set_trans(Tween.TRANS_SINE)
 	_tic = func(_delta: float):
 		if is_instance_valid(n):
 			for i in 4:
@@ -1124,9 +1124,17 @@ func _rie_abajo() -> void:
 
 ## (mis_b.gd) La foto de prueba. Sale lo que Evan tiene a la espalda.
 func foto_prueba() -> bool:
-	if partida.prueba and not en_prueba or vistos.has("foto_prueba") or not _dm_libre():
+	if partida.prueba and not en_prueba or vistos.has("foto_prueba"):
 		return false
-	var p := _sitio(_atras(), 3.2, 1.5)
+	# para la foto basta con que no esté detrás de Evan de verdad: se le toma prestado un instante, esté donde esté
+	var dm: GwDamian = juego.damian
+	if not _dm_libre() and (not dm.vive or dm.escena or _persiguen() or dm.estado in [GwDamian.S.INVESTIGA, GwDamian.S.ACECHA] or dm.global_position.distance_to(juego.player.global_position) < 6.0):
+		if OS.get_environment("VER_ACOSO") != "":
+			print("GW acoso:    foto no: él ", juego.damian.estado, " en ", juego.damian.global_position)
+		return false
+	var p := _sitio(_atras(), 3.2, 1.1, [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.5, -1.5])
+	if OS.get_environment("VER_ACOSO") != "":
+		print("GW acoso:    foto en ", p)
 	if p == Vector3.INF:
 		return false
 	_acaba()
@@ -1437,8 +1445,8 @@ func _en_la_nube() -> void:
 func _dos_sombras() -> void:
 	var p: Vector3 = ms.b._cb["p"]
 	var b: Basis = ms.b._cb["b"]
-	var de := p + b * Vector3(0.07, -0.66, 0.07)
-	var q := _lamina("res://greywood/misiones/sombra_ella_0.png", Vector2(0.95, 0.95), Transform3D(b, de))
+	var de := p + b * Vector3(0.05, -0.45, 0.07)
+	var q := _lamina("res://greywood/misiones/sombra_ella_0.png", Vector2(0.52, 0.52), Transform3D(b, de))
 	_cosas.append(q)
 	var m := q.material_override as StandardMaterial3D
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1464,7 +1472,7 @@ func _dos_sombras() -> void:
 		st["a"] = move_toward(float(st["a"]), 0.0 if ge.atr > 0.05 else 0.78, delta * (3.0 if ge.atr > 0.05 else 0.5))
 		lz.light_energy = 1.5 * minf(1.0, _t * 2.0) * (0.92 + 0.08 * sin(_t * 31.0) * sin(_t * 7.3))
 		m.albedo_color.a = float(st["a"])
-		q.global_position = de + b * Vector3(0.012 * sin(_t * 0.9), 0.50 * u + 0.006 * sin(_t * 1.3), 0)
+		q.global_position = de + b * Vector3(0.012 * sin(_t * 0.9), 0.34 * u + 0.004 * sin(_t * 1.3), 0)
 		q.scale = Vector3.ONE * (1.0 + 0.22 * u)
 		if u > 0.6 and not st["dicho"]:
 			st["dicho"] = true
