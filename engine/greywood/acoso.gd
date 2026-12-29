@@ -1554,7 +1554,7 @@ func _respira_cerca() -> void:
 ## La bombilla se enciende. Y ella estaba ahí, a dos pasos.
 func _en_la_luz() -> void:
 	var pl: AetherPlayerFP = juego.player
-	if not _ma_libre():
+	if not _ma_libre() or juego.damian.global_position.distance_to(pl.global_position) < 6.0:      # los dos a la vez, no
 		_acaba()
 		return
 	var f := -pl.camera.global_basis.z
@@ -1576,9 +1576,11 @@ func _en_la_luz() -> void:
 	partida.panico.golpes += 1
 	if not await _d(0.95, false):
 		return
-	ma.model.gesto("dolor", 14)
+	# la bombilla se va un instante; cuando vuelve, en la puerta ya no hay nadie
 	ms.son("madre_gime", p + Vector3(0, 1.5, 0), 6.0, 30.0, 1.25)
-	_se_retira()
+	juego.interior.parpadear(re.miedo._sala(), 0.9)
+	ma._ret_fin = func(): _acaba() if acto != "" else _vuelve_ma()
+	ma._apagon()
 
 ## Bombea. Y del fondo de la pileta sube aire, a ratos, como de alguien que respira.
 func _burbujas() -> void:
