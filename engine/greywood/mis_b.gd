@@ -475,7 +475,7 @@ func _fuerza(fin: Callable) -> void:
 	d.y = 0.0
 	d = d.normalized()
 	var ojo: Vector3 = lejos + d * 0.75 + Vector3(0, 0.62, 0)
-	var ojo_l: Vector3 = lejos + d * 0.95 - Vector3.UP.cross(d) * 0.42 + Vector3(0, 0.6, 0)      # de lado, para ver la barra entera (de frente la tapaban los puños)
+	var ojo_l: Vector3 = lejos + d * 0.66 - Vector3.UP.cross(d) * 0.2 + Vector3(0, 0.86, 0)      # de lado, para ver la barra entera (de frente la tapaban los puños)
 	var cu := ms.pon("cuna", lejos + d * 0.16 - Vector3(0, 0.05, 0), atan2(d.x, d.z) + PI / 2)
 	cu.scale = Vector3.ONE * 0.6
 	var ba := ms.pon("barra_gato", lejos + d * 0.3 + Vector3(0.2, 0.0, 0), atan2(d.x, d.z) + PI / 2)
@@ -493,8 +493,12 @@ func _fuerza(fin: Callable) -> void:
 				var a := 0.62 - k * 0.6
 				var m := d * cos(a) + Vector3.UP * sin(a)          # de la punta a las manos
 				var z := (-m).cross(Vector3.UP).normalized()
-				ba.global_transform = Transform3D(Basis(-m, z.cross(-m), z), lejos - d * 0.03 + d.cross(Vector3.UP) * -0.13 + m * 0.36 + Vector3(0, 0.005, 0))
-				abre.call((i + k) * 0.018),
+				# la uña, por debajo del canto del capó (el gancho hacia abajo); al empujar los mangos, sube y lo levanta
+				var bb := Basis(-m, -z.cross(-m), -z)
+				var u := (i + k) * 0.018
+				var can: Vector3 = lejos + d * 0.05 + d.cross(Vector3.UP) * -0.13 - Vector3(0, 0.035 - u * absf(float(pz["abre"])) * 0.9, 0)
+				ba.global_transform = Transform3D(bb, can - bb * Vector3(0.362, 0.066, 0))
+				abre.call(u),
 			"fin": func():
 				ms.son("impacto_metal", lejos, 4.0 + i * 2.0, 45.0, 0.8 - i * 0.08)
 				partida.vibrar(140, 1.0)
@@ -508,6 +512,11 @@ func _fuerza(fin: Callable) -> void:
 				pi.visible = false},
 		tir.bind(0), tir.bind(1), tir.bind(2)],
 		func():
+			# acaba delante del motor, donde estaba con la barra: al soltarla ya tiene la batería a la vista (desde un lado la tapaba el capó)
+			var pi_: Vector3 = lejos + d * 0.62
+			juego.player.global_position = Vector3(pi_.x, juego.player.global_position.y + 0.02, pi_.z)
+			juego.player.rotation.y = atan2(d.x, d.z)
+			juego.player.head.rotation.x = -0.62
 			fin.call()
 			juego.coches.mover(pz, true)
 			juego.aviso("¡Ya! Y ahí está. Con todos los nidos de ratón del mundo encima."),

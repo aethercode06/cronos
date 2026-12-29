@@ -79,7 +79,7 @@ func construir(j: Node3D, p: GwPartida, r: GwRelato) -> void:
 		for c in juego.coches.coches:
 			if String(c["nombre"]) == "g_coche_maya2":
 				_coche = c
-				_bat_coche = re._pon("zarek/objetos/s_bateria", (c["nodo"] as Node3D).to_global(Vector3(0.42, 0.62, -1.55)), 0.3)
+				_bat_coche = re._pon("zarek/objetos/s_bateria", (c["nodo"] as Node3D).to_global(Vector3(0.42, 0.70, -1.55)), 0.3)
 				_bat_coche.visible = false
 	_zapato = re._pon("greywood/objetos/zapato_ines", ZAPATO + Vector3(0, 0.0, 0), 1.9) if ResourceLoader.exists("res://greywood/objetos/zapato_ines.glb") else re._pon("zarek/objetos/ropa_worn_rieker_women_leather_sh", ZAPATO, 1.9)
 	if _zapato:

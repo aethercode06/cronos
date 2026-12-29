@@ -74,8 +74,13 @@ func _sombras(h: Node, quieto: bool) -> void:
 func _sombra(g: GeometryInstance3D, quieto: bool) -> void:
 	if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or g is GPUParticles3D or not (g.layers & (GwInterior.MASCARA_SOMBRA | GwInterior.CAPA_SOMBRA_FINA)):
 		return
-	if g is MultiMeshInstance3D or (g is MeshInstance3D and (g as MeshInstance3D).skin != null):      # la gente y los árboles, siempre
+	if g is MultiMeshInstance3D:      # los árboles, siempre
 		g.layers |= GwInterior.CAPA_CERCA
+		return
+	if g is MeshInstance3D and (g as MeshInstance3D).skin != null:
+		_som.append([g, 13.0, false, null])
+		return
+	if String(g.name).ends_with("_moldura"):      # marcos y cornisas: cincuenta mil triángulos para una sombra de dos dedos
 		return
 	var t := g.global_transform.basis.get_scale().abs() * g.get_aabb().size
 	var tam := maxf(t.x, maxf(t.y, t.z))
@@ -98,7 +103,8 @@ func _tick_sombras() -> void:
 		if g.layers == 0 or not g.is_visible_in_tree():
 			continue
 		var a: AABB = s[3] if s[3] != null else g.global_transform * g.get_aabb()
-		var d := ojo.distance_to(ojo.clamp(a.position, a.end))
+		var v := ojo - ojo.clamp(a.position, a.end)
+		var d := Vector3(v.x, v.y * 4.0, v.z).length()      # (lo de otra planta, con el suelo por medio, no)
 		var es: bool = g.layers & GwInterior.CAPA_CERCA != 0
 		var si: bool = d < float(s[1]) + (0.8 if es else 0.0) and (fina or not s[2])
 		if si != es:

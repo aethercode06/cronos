@@ -14,6 +14,7 @@ func _parte1() -> void:
 		var fr := cam.get_frustum()
 		var vi := {}
 		var so := {}
+		var st := {}
 		var nv := 0
 		var ns := 0
 		for g: GeometryInstance3D in gw.find_children("*", "GeometryInstance3D", true, false):
@@ -51,6 +52,13 @@ func _parte1() -> void:
 				if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and g.layers & gw.flash.shadow_caster_mask and d < gw.flash.spot_range:
 					so[k] = so.get(k, 0) + n
 					ns += n
+					var me_: Mesh = (g as MeshInstance3D).mesh if g is MeshInstance3D else null
+					if me_ is ArrayMesh:
+						for si in me_.get_surface_count():
+							tri += maxi((me_ as ArrayMesh).surface_get_array_index_len(si), 0) / 3
+					st[k] = st.get(k, 0) + tri / 1000.0
+					if tri > 5000:
+						print("CS %s %s %dk %s" % [q[0], g.get_path().get_concatenated_names().right(70), tri / 1000, me_.resource_path.get_file().left(30)])
 		if q[0] in ["bosque", "cocina"]:
 			var nb := {"capas": gw.bosque.capas.size(), "visible": gw.bosque.is_visible_in_tree(), "vacias": 0}
 			for c in gw.bosque.capas:
@@ -96,4 +104,4 @@ func _parte1() -> void:
 			l.sort_custom(func(a, b): return x[a] > x[b])
 			return l.slice(0, 14).map(func(z): return "%s %d" % [z, x[z]])
 		print("CU %s: a la vista %d %s" % [q[0], nv, or_.call(vi)])
-		print("CU    sombra de linterna %d %s" % [ns, or_.call(so)])
+		print("CU    sombra de linterna %d %s · miles de triángulos %s" % [ns, or_.call(so), or_.call(st)])

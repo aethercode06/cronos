@@ -2384,11 +2384,15 @@ func _exteriores() -> void:
 						var m2: StandardMaterial3D = b.duplicate()
 						m2.albedo_color = b.albedo_color * Color(0.55, 0.55, 0.5)
 						m2.roughness = clampf(b.roughness + 0.35, 0.5, 1.0)
+						if b.albedo_texture:      # el motor: grasa y hollín
+							m2.albedo_color = Color(0.3, 0.27, 0.23)
 						if b.albedo_texture == null:      # la pintura era metal pulido casi negro: de noche, un agujero (el capó y el hueco del motor no se veían)
 							m2.metallic = 0.1
 							var o := m2.albedo_color
-							var su := 0.15 if o.get_luminance() < 0.1 else 0.0
+							var su := 0.09 if o.get_luminance() < 0.1 else 0.0
+							o = o * Color(0.6, 0.6, 0.62)
 							m2.albedo_color = Color(maxf(o.r, su * 0.95 + o.r * 0.6), maxf(o.g, su + o.g * 0.6), maxf(o.b, su * 0.97 + o.b * 0.6), o.a)
+							m2.roughness = 0.72
 						g.set_surface_override_material(i, m2)
 	for c in ex.get("choques", []):
 		_caja(Vector3(float(c[0]), float(c[1]), float(c[2])), Vector3(float(c[3]), float(c[4]), float(c[5])), Basis(Vector3.UP, float(c[6])))

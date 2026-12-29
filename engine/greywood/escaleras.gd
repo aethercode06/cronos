@@ -165,7 +165,9 @@ func construir(j) -> void:
 	add_child(cuerpo)
 	R = (AT_Y1 - AT_Y0) / AT_N
 	_escalera_atico()
+	_cerrar()              # una malla por escalera: enteras (cien mil triángulos) se dibujaban las dos en la sombra de la linterna estuvieras donde estuvieras
 	_escalera_principal()
+	_cerrar()
 	_suelo_tercera()
 	_ventana_tapiada()
 	_escalones_lavadero()
