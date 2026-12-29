@@ -56,9 +56,13 @@ void fragment() {
 	float g = texture(ruido, q * 0.55 + vec2(0.31, 0.17)).r;
 	float m = texture(ruido, q * 2.1 + vec2(0.7, 0.4)).r;
 	// lo fino: dos muestras giradas a distinta escala (una sola se repetía cada 12 cm y dibujaba cuadros)
+#ifdef MOVIL
+	float f = texture(ruido, mat2(vec2(0.82, 0.57), vec2(-0.57, 0.82)) * q * 2.3).r;
+#else
 	mat2 r1 = mat2(vec2(0.82, 0.57), vec2(-0.57, 0.82));
 	mat2 r2 = mat2(vec2(0.42, -0.91), vec2(0.91, 0.42));
 	float f = (texture(ruido, r1 * q * 1.37).r + texture(ruido, r2 * q * 3.31).r) * 0.5;
+#endif
 	float h = altura(pm.y);
 	float luz = dot(c, vec3(0.299, 0.587, 0.114));
 	// lo claro (esmaltes, telas blancas) amarillea y se apaga: lo blanco limpio no existe en esta casa
@@ -68,8 +72,10 @@ void fragment() {
 	float man = smoothstep(0.46, 0.74, g * 0.55 + m * 0.35 + f * 0.16);
 	c = mix(c, c * 0.32 + c_mugre * 0.25, man * 0.8 * suciedad);
 	// goterones secos en lo vertical
+#ifndef MOVIL
 	float ch = smoothstep(0.6, 0.86, texture(ruido, vec2(q.x * 0.83 + g * 0.05, q.y * 0.09 + 0.3)).r) * smoothstep(0.35, 0.6, m * 0.5 + f * 0.6) * step(an.y, 0.5);
 	c = mix(c, c * 0.5, ch * 0.55 * suciedad);
+#endif
 	// lo que sube del suelo
 	float pie = 1.0 - smoothstep(0.0, 0.22 + g * 0.4, h);
 	c = mix(c, c_mugre * (0.35 + f * 0.3), pie * 0.72 * suciedad);
@@ -80,7 +86,7 @@ void fragment() {
 	ROUGHNESS = clamp(orm.g * rugoso * va + man * 0.12 + pv * 0.45, 0.26, 1.0);
 	METALLIC = orm.b * metal * (1.0 - pv * 0.8) * (1.0 - man * 0.4);
 	SPECULAR = 0.4;
-	vec2 tn = (texture(t_normal, UV).rg * 2.0 - 1.0) * normal_k;
+	vec2 tn = normal_k > 0.0 ? (texture(t_normal, UV).rg * 2.0 - 1.0) * normal_k : vec2(0.0);
 	NORMAL = normalize(TANGENT * tn.x + BINORMAL * tn.y + NORMAL * sqrt(max(1.0 - dot(tn, tn), 0.05)));
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	// la luz calculada de la casa

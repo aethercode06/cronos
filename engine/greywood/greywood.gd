@@ -367,6 +367,10 @@ func _ready() -> void:
 					nl += luz.pasa(q)
 			print("GREYWOOD luz: %d superficies pasadas · %d materiales" % [nl, luz._mats.size()])
 		_t("luz")
+	cal = GwCalidad.new()
+	cal.name = "Calidad"
+	add_child(cal)
+	cal.construir(self)
 	await _fin_carga()
 	_t("impostores")
 	if OS.get_environment("GW_FOTOS") != "":
@@ -832,7 +836,7 @@ func _desgaste(carpeta: String, escala: float, tinte: Color, p := {}) -> Materia
 	if OS.get_environment("GW_SIN_DESGASTE") == "1":
 		return _pbr(carpeta, escala, tinte)
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://greywood/desgaste.gdshader")
+	m.shader = GwCalidad.sombreado("res://greywood/desgaste.gdshader")
 	if _ruido == null:
 		_ruido = load(D + "texturas/ruido.png")
 	m.set_shader_parameter("ruido", _ruido)
@@ -880,7 +884,7 @@ func _paredes_mat() -> Material:
 		return null
 	var pj := paredes_info()
 	var m := ShaderMaterial.new()
-	m.shader = load(D + "paredes.gdshader")
+	m.shader = GwCalidad.sombreado(D + "paredes.gdshader")
 	m.set_shader_parameter("capas_color", load(D + "texturas/papeles_color.jpg"))
 	m.set_shader_parameter("capas_normal", load(D + "texturas/papeles_normal.jpg"))
 	m.set_shader_parameter("mapa", load(D + "texturas/mapa_casa.png"))
@@ -1436,7 +1440,7 @@ func _trozo_suelo(st: SurfaceTool, pg) -> void:
 func _suelo_mezcla() -> ShaderMaterial:
 	_suelo("ScatteredLeaves009", "Ground085", "Ground037", 0.25, Color.WHITE, Color.WHITE, Color.WHITE, 0.3, 0.3)   # crea el ruido
 	var m := ShaderMaterial.new()
-	m.shader = load(D + "suelo_mezcla.gdshader")
+	m.shader = GwCalidad.sombreado(D + "suelo_mezcla.gdshader")
 	for cp in [["ScatteredLeaves009", "1"], ["Ground085", "2"], ["Ground037", "3"], ["Ground110", "4"]]:
 		var base := TX + String(cp[0]) + "/"
 		m.set_shader_parameter("c" + cp[1], load(base + "color.jpg"))
@@ -1808,13 +1812,25 @@ func _cine() -> void:
 	cr.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pm := ShaderMaterial.new()
-	pm.shader = load(D + "post.gdshader")
+	pm.shader = GwCalidad.sombreado(D + "post.gdshader")
 	post_mat = pm
 	# en el teléfono (Vulkan con HDR 2D) la imagen llega en lineal; en opengl3, en sRGB (ver post.gdshader)
 	pm.set_shader_parameter("lineal", RenderingServer.get_current_rendering_method() != "gl_compatibility" and get_viewport().use_hdr_2d)
 	pm.set_shader_parameter("brillo", 1.06)
 	cr.material = pm
 	cl.add_child(cr)
+	if GwCalidad.movil() and OS.get_environment("GW_POST_VIEJO") == "":
+		var ti := GwTinte.new()
+		ti.name = "Tinte"
+		add_child(ti)
+		if ti.monta(pm, env):
+			get_viewport().use_hdr_2d = false      # la pantalla, en 8 bits: la mitad de memoria que mover en cada fotograma
+			get_viewport().use_debanding = true
+			ti.borde = ShaderMaterial.new()
+			ti.borde.shader = load(D + "luz/borde.gdshader")
+			cr.material = ti.borde
+		else:
+			ti.queue_free()
 
 # ---------------------------------------------------------------- lo que asusta: rayos, ruidos, una ventana encendida y alguien que mira
 var _t_rayo := 14.0
@@ -1896,12 +1912,20 @@ func _alba_tick(delta: float) -> void:
 	_t_rayo = 999.0
 	luna.light_color = Color(0.6, 0.7, 0.86).lerp(Color(1.0, 0.76, 0.56), alba)
 	if cielo_mat:
-		cielo_mat.set_shader_parameter("brillo", lerpf(0.08, 0.75, alba))
+		_cielo("brillo", snappedf(lerpf(0.08, 0.75, alba), 0.01))
 		cielo_mat.set_shader_parameter("tinte", Color(0.6, 0.7, 0.85).lerp(Color(1.0, 0.86, 0.76), alba))
-		cielo_mat.set_shader_parameter("saturacion", lerpf(0.3, 0.75, alba))
-		cielo_mat.set_shader_parameter("fuerza_luna", lerpf(5.0, 0.4, alba))
+		_cielo("saturacion", snappedf(lerpf(0.3, 0.75, alba), 0.01))
+		_cielo("fuerza_luna", snappedf(lerpf(5.0, 0.4, alba), 0.01))
 	if clima:
 		clima.para = true
+
+## Escribir en el cielo, aunque sea lo mismo que tenía, obliga al motor a recalcular su reflejo entero (seis caras y sus niveles): se hacía en
+## cada fotograma.
+var _cielo_v := {}
+func _cielo(k: String, v: float) -> void:
+	if cielo_mat and absf(float(_cielo_v.get(k, -9.0)) - v) > 0.004:
+		_cielo_v[k] = v
+		cielo_mat.set_shader_parameter(k, v)
 
 ## ¿Hay un papel o una foto a pantalla completa?
 func foto_o_nota() -> bool:
@@ -1977,18 +2001,23 @@ func _miedo_tick(delta: float) -> void:
 			atmosfera.actualizar(k)
 		env.fog_light_color = niebla_c.lerp(Color(0.24, 0.27, 0.32) * lerpf(1.0, 0.15, _k_dentro), k)
 		if cielo_mat:
-			cielo_mat.set_shader_parameter("rayo", k)
+			_cielo("rayo", k)
 	else:
 		luna.light_energy = LUNA_E * (1.0 + 0.9 * alba)
 		if luz:
 			luz.rayo = 0.0
-		luna.visible = player == null or player.global_position.y > -3.6      # en las cámaras no hay luna
+		# en las cámaras no hay luna; y en el teléfono, dentro de la casa, la que entra por las ventanas ya va en la luz calculada: su mapa de
+		# sombras (la casa entera, dos veces por fotograma) sobra
+		var baja := GwCalidad.movil() and luz != null and luz.hay
+		if baja:
+			luna.light_energy *= 1.0 - _k_dentro
+		luna.visible = (player == null or player.global_position.y > -3.6) and (not baja or _k_dentro < 0.98)
 		env.ambient_light_energy = _amb
 		env.fog_light_color = niebla_c
 		if atmosfera:
 			atmosfera.actualizar(0.0)
 		if cielo_mat:
-			cielo_mat.set_shader_parameter("rayo", 0.0)
+			_cielo("rayo", 0.0)
 	# dentro de la casa: crujidos y el ambiente de la casa; fuera, el viento
 	var obj_f := -6.0 if not _dentro else (-12.0 if ambiente else -22.0)
 	var obj_d := -60.0 if not _dentro else -8.0
@@ -2180,51 +2209,8 @@ func _ui() -> void:
 	ui.add_child(b)
 	b.visible = historia == null and not OS.has_feature("greywood")    # con partida, se sale desde la pausa
 
-## En el teléfono: si los fotogramas bajan de 48 por segundo, menos resolución 3D (la interfaz sigue entera) y, si ni así,
-## menos focos con sombra; cuando sobra, vuelve.
 var orden: GwOrden          # lo que hay puesto y dónde cabe algo (orden.gd)
-var _ms_g := 0.0
-var _ms_c := 0.0
-var _fps := [0.0, 0, 0.0, 0.0]     # suma de tiempo, fotogramas, rato bien, resolución de partida
-func _rendimiento(delta: float) -> void:
-	if not ZarekJuego.movil() or OS.get_environment("GW_FOTOS") != "":
-		return
-	var vp := get_viewport()
-	if float(_fps[3]) == 0.0:
-		var t := DisplayServer.screen_get_size()
-		RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
-		_fps[3] = clampf([800.0, 600.0, 760.0, 1000.0][calidad] / maxf(1.0, float(mini(t.x, t.y))), 0.38, 0.95)
-		vp.scaling_3d_scale = _fps[3]
-	# quién frena: el procesador o la gráfica (media suave, en ms). Si es el procesador, bajar la resolución no gana nada y
-	# solo emborrona la imagen: entonces se deja como estaba
-	_ms_g = lerpf(_ms_g, RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid()), 0.05)
-	_ms_c = lerpf(_ms_c, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0 + RenderingServer.viewport_get_measured_render_time_cpu(vp.get_viewport_rid()), 0.05)
-	_fps[0] = float(_fps[0]) + delta
-	_fps[1] = int(_fps[1]) + 1
-	if float(_fps[0]) < 2.0:
-		return
-	var f := float(_fps[1]) / float(_fps[0])
-	_fps[0] = 0.0
-	_fps[1] = 0
-	if f < 48.0:
-		_fps[2] = 0.0
-		if _cal_sombra > 1:
-			_calidad_sombra(1)
-			flash.shadow_caster_mask = GwInterior.MASCARA_SOMBRA
-		elif _ms_g > 1.0 and _ms_g < 13.0:       # no es la gráfica
-			if vp.scaling_3d_scale < float(_fps[3]) - 0.01:
-				vp.scaling_3d_scale += 0.05
-			elif interior and interior.max_focos > 1 and f < 42.0:      # cada foco con sombra vuelve a dibujar la sala
-				interior.max_focos -= 1
-		elif vp.scaling_3d_scale > 0.43:
-			vp.scaling_3d_scale = maxf(0.42, vp.scaling_3d_scale - 0.05)
-		elif interior and interior.max_focos > 0 and f < 42.0:
-			interior.max_focos -= 1
-	elif f > 56.0:
-		_fps[2] = float(_fps[2]) + 2.0
-		if float(_fps[2]) >= 10.0 and vp.scaling_3d_scale < float(_fps[3]) - 0.01:
-			vp.scaling_3d_scale += 0.05
-			_fps[2] = 0.0
+var cal: GwCalidad          # que vaya fluido (calidad.gd)
 
 var partida: GwPartida
 var luz: GwLuz
@@ -2237,7 +2223,8 @@ var _t_listo := 0
 func _process(delta: float) -> void:
 	if _t_listo == 0:
 		_t_listo = Time.get_ticks_msec()
-	_rendimiento(delta)
+	if cal:
+		cal.tick(delta)
 	if partida == null and Input.is_action_just_pressed("linterna"):      # en la partida lo lleva GwLinterna
 		flash.visible = not flash.visible
 		ZarekSonido.en(self, "interruptor", player.camera.global_position, -14.0, 4.0, 1.6)
@@ -2260,7 +2247,7 @@ func _process(delta: float) -> void:
 			_t_hud = 4.5
 		lbl_sala.text = donde
 		if lbl_fps:
-			lbl_fps.text = "%d FPS" % Engine.get_frames_per_second() if _ms_g <= 0.0 else "%d FPS · G%d C%d · %d%%" % [Engine.get_frames_per_second(), int(_ms_g), int(_ms_c), int(get_viewport().scaling_3d_scale * 100.0)]
+			lbl_fps.text = cal.texto() if cal else "%d FPS" % Engine.get_frames_per_second()
 		_dentro = not lbl_sala.text.begins_with("Fuera")
 		# la primera vez que entra de verdad: a los pocos segundos la puerta principal se cierra de golpe detrás
 		if _t_bienvenida < 0.0 and _dentro and (partida == null or partida.jugando) and not GwLugares.es(donde.get_slice(" · ", 0)) and not lbl_sala.text.begins_with("Porche") and not autotest and OS.get_environment("GW_FOTOS") == "":

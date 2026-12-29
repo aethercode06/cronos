@@ -1,0 +1,224 @@
+extends Node
+class_name GwCalidad
+## Que vaya fluido en cualquier teléfono. Dos mandos:
+##  · la resolución de lo 3D (letras y botones siguen enteros), que sale de lo que tarda la gráfica en dibujar un fotograma;
+##  · el nivel (NIVELES): cuántas sombras, a qué distancia y con cuánto detalle, que baja si el que no llega es el procesador.
+## Sube y baja solo, con memoria: un nivel que ya no aguantó no se vuelve a probar en un rato (así no va y viene).
+## Nada de lo que cambia aquí en marcha obliga a preparar sombreados nuevos (sería un tirón): eso se decide al empezar (`prepara`).
+## MEDIR (Ajustes → Imagen): quita una cosa cada vez y apunta lo que se gana, para saber qué frena en ese teléfono.
+const NIVELES := [
+	{"focos": 3, "luna": 45.0, "lod": 1.5, "luz": 20.0, "mapa": 4096, "fina": true, "anis": 2},
+	{"focos": 2, "luna": 30.0, "lod": 2.5, "luz": 15.0, "mapa": 2048, "fina": false, "anis": 1},
+	{"focos": 1, "luna": 22.0, "lod": 4.0, "luz": 12.0, "mapa": 2048, "fina": false, "anis": 1},
+	{"focos": 0, "luna": 14.0, "lod": 6.0, "luz": 10.0, "mapa": 1024, "fina": false, "anis": 0}]
+const META_G := 13.0            # ms de gráfica por fotograma: 60 por segundo con algo de margen
+var juego: Node3D
+var nivel := 1
+var g := 0.0                    # ms de la gráfica, media suave
+var c := 0.0                    # ms del procesador
+var fps := 60.0
+var _t := 0.0
+var _n := 0
+var _mal := 0
+var _bien := 0.0
+var _techo := 0.0               # la resolución de partida para esta pantalla
+var _veto := {}                 # nivel → hasta cuándo no se vuelve a probar (s)
+var _ahora := 0.0
+var midiendo := false
+
+static var _movil := -1
+static func movil() -> bool:
+	if _movil < 0:
+		_movil = int(ZarekJuego.movil() and OS.get_environment("GW_SH_PC") == "")
+	return _movil == 1
+
+static var _hechos := {}
+## El sombreado, en su versión para teléfono (las partes con MOVIL). Se lee como texto: cargarlo lo prepararía dos veces.
+static func sombreado(ruta: String) -> Shader:
+	if not movil():
+		return load(ruta)
+	if not _hechos.has(ruta):
+		var t := FileAccess.get_file_as_string(ruta)
+		if t == "":
+			t = (load(ruta) as Shader).code
+		var i := t.find(";", t.find("shader_type")) + 1
+		var s := Shader.new()
+		s.code = t.substr(0, i) + "\n#define MOVIL\n" + t.substr(i)
+		_hechos[ruta] = s
+	return _hechos[ruta]
+
+func construir(j: Node3D) -> void:
+	juego = j
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if movil():
+		RenderingServer.directional_shadow_atlas_set_size(2048, true)
+		juego._calidad_sombra(1)
+		if juego.env.sky:
+			juego.env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL      # (el reflejo del cielo, a trozos: entero de golpe era un tirón en cada rayo)
+	elige(int(juego.calidad))
+
+## 0 automática, 1 baja, 2 media, 3 alta (ajustes.gd).
+func elige(q: int) -> void:
+	_techo = 0.0
+	_veto = {}
+	_mal = 0
+	_bien = 0.0
+	if movil():
+		pon([1, 3, 2, 0][q])
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED if q == 1 else Viewport.MSAA_2X
+
+func pon(n: int) -> void:
+	nivel = clampi(n, 0, NIVELES.size() - 1)
+	var q: Dictionary = NIVELES[nivel]
+	var vp := get_viewport()
+	var i: GwInterior = juego.interior
+	if i:
+		i.max_focos = q["focos"]
+	juego.luna.directional_shadow_max_distance = q["luna"]
+	vp.mesh_lod_threshold = q["lod"]
+	vp.anisotropic_filtering_level = q["anis"]
+	if vp.positional_shadow_atlas_size != q["mapa"]:
+		vp.positional_shadow_atlas_size = q["mapa"]
+	juego.flash.shadow_caster_mask = GwInterior.MASCARA_SOMBRA | (GwInterior.CAPA_SOMBRA_FINA if q["fina"] else 0)
+	if juego.luz:
+		juego.luz.cada = 1.0 / float(q["luz"])
+
+func tick(delta: float) -> void:
+	if not movil() or OS.get_environment("GW_FOTOS") != "" or midiendo:
+		return
+	var vp := get_viewport()
+	var rid := vp.get_viewport_rid()
+	_ahora += delta
+	if _techo == 0.0:
+		var t := DisplayServer.screen_get_size()
+		RenderingServer.viewport_set_measure_render_time(rid, true)
+		_techo = clampf([800.0, 600.0, 760.0, 1000.0][juego.calidad] / maxf(1.0, float(mini(t.x, t.y))), 0.38, 0.95)
+		vp.scaling_3d_scale = _techo if juego.calidad > 0 else _techo * 0.85
+	g = lerpf(g, RenderingServer.viewport_get_measured_render_time_gpu(rid), 0.05)
+	c = lerpf(c, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0 + RenderingServer.viewport_get_measured_render_time_cpu(rid), 0.05)
+	_t += delta
+	_n += 1
+	if _t < 1.0:
+		return
+	fps = _n / _t
+	_t = 0.0
+	_n = 0
+	if get_tree().paused or not juego.interior:
+		return
+	var s := vp.scaling_3d_scale
+	var piso := maxf(0.36, _techo * 0.62)
+	# la resolución, según la gráfica (si el teléfono no la mide, según los fotogramas)
+	if g > 0.8:
+		var q := clampf(s * sqrt(META_G / g), piso, _techo)
+		if absf(q - s) > 0.025:
+			vp.scaling_3d_scale = clampf(q, s - 0.08, s + 0.03)
+	elif fps < 52.0:
+		vp.scaling_3d_scale = maxf(piso, s - 0.05)
+	elif fps > 58.0 and _bien > 8.0:
+		vp.scaling_3d_scale = minf(_techo, s + 0.03)
+	if fps < 55.0:
+		_bien = 0.0
+		# la gráfica ya va justa de resolución, o el que no llega es el procesador
+		if (g > 0.8 and g < META_G * 1.05) or vp.scaling_3d_scale <= piso + 0.01:
+			_mal += 1
+		if _mal >= 3 and nivel < NIVELES.size() - 1:
+			_mal = 0
+			_veto[nivel] = _ahora + 150.0
+			pon(nivel + 1)
+	else:
+		_mal = maxi(0, _mal - 1)
+		_bien += 1.0
+		if _bien > 14.0 and nivel > 0 and juego.calidad in [0, 3] and _ahora > float(_veto.get(nivel - 1, 0.0)) and g < META_G * 0.72 and c < 9.0:
+			_bien = 0.0
+			pon(nivel - 1)
+
+func texto() -> String:
+	return "%d FPS" % int(round(fps)) if g <= 0.0 else "%d FPS · G%d C%d · %d%% · N%d" % [Engine.get_frames_per_second(), int(g), int(c), int(get_viewport().scaling_3d_scale * 100.0), nivel]
+
+# ================================================================================================== medir qué frena
+## Donde esté Evan en ese momento: todo, y luego quitando una cosa cada vez. Dos segundos cada una. Se queda en pantalla para hacerle una foto.
+func medir() -> void:
+	if midiendo:
+		return
+	midiendo = true
+	var vp := get_viewport()
+	var rid := vp.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	var vs := DisplayServer.window_get_vsync_mode()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var cl := CanvasLayer.new()
+	cl.layer = 127
+	add_child(cl)
+	var f := ColorRect.new()
+	f.color = Color(0, 0, 0, 0.72)
+	f.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	f.offset_right = 760
+	cl.add_child(f)
+	var l := Label.new()
+	l.position = Vector2(36, 16)
+	l.add_theme_font_size_override("font_size", 19)
+	l.add_theme_font_override("font", ThemeDB.fallback_font)
+	cl.add_child(l)
+	var esc := vp.scaling_3d_scale
+	var cab := "GREYWOOD · %s · %s · %s · %d hilos · %s · N%d · %d%%\n" % [OS.get_model_name(), RenderingServer.get_video_adapter_name(), str(DisplayServer.window_get_size()), OS.get_processor_count(), juego.lbl_sala.text, nivel, int(esc * 100)]
+	var filas := []
+	var gw: Node3D = juego
+	var nodos := func(ns: Array) -> Array:
+		var vis: Array = ns.filter(func(x): return x != null and is_instance_valid(x) and x.visible)
+		return [func(): vis.map(func(x): x.visible = false; return 0), func(): vis.map(func(x): x.visible = true; return 0)]
+	var capas: Array = gw.find_children("*", "CanvasLayer", true, false).filter(func(x): return x != cl and x.visible)
+	var post: Array = capas.filter(func(x): return x.layer == 40)
+	var focos: Array = gw.interior.focos.map(func(x): return x["sp"]) if gw.interior else []
+	var casa: Array = gw.get_children().filter(func(x): return x is Node3D and x.name.begins_with("casa"))
+	var pru := [["todo", func(): pass, func(): pass]]
+	pru.append(["sin sombra de linterna", func(): gw.flash.shadow_enabled = false, func(): gw.flash.shadow_enabled = true])
+	pru.append(["sin linterna"] + nodos.call([gw.flash, gw.flash_halo, gw.flash_rebote]))
+	pru.append(["sin luna"] + nodos.call([gw.luna]))
+	pru.append(["sin focos de lámpara"] + nodos.call(focos))
+	pru.append(["sin muebles"] + nodos.call([gw.interior, gw.get("lleno"), gw.get("detalle"), gw.get("rastros"), gw.get("fisica")]))
+	pru.append(["sin bosque"] + nodos.call([gw.get("bosque")]))
+	pru.append(["sin niebla ni lluvia"] + nodos.call([gw.get("niebla"), gw.get("clima"), gw.get("atmosfera")]))
+	pru.append(["sin Damian ni ella"] + nodos.call([gw.damian, gw.madre]))
+	pru.append(["sin acabado"] + nodos.call(post))
+	pru.append(["sin nada escrito"] + nodos.call(capas.filter(func(x): return x.layer != 40)))
+	pru.append(["a media resolución", func(): vp.scaling_3d_scale = esc * 0.5, func(): vp.scaling_3d_scale = esc])
+	pru.append(["sin nada 3D", func(): vp.disable_3d = true, func(): vp.disable_3d = false])
+	pru.append(["sin suavizar bordes", func(): vp.msaa_3d = Viewport.MSAA_DISABLED, func(): vp.msaa_3d = Viewport.MSAA_2X])
+	pru.append(["todo otra vez", func(): pass, func(): pass])
+	for p in pru:
+		l.text = cab + "\n".join(filas) + "\n%s…" % p[0]
+		(p[1] as Callable).call()
+		for i in 25:
+			await get_tree().process_frame
+		var ms: Array = []
+		var sg := 0.0
+		var sc := 0.0
+		var t0 := Time.get_ticks_usec()
+		var ini := t0
+		while Time.get_ticks_usec() - ini < 1500000 or ms.size() < 12:
+			await get_tree().process_frame
+			var t := Time.get_ticks_usec()
+			ms.append((t - t0) / 1000.0)
+			t0 = t
+			sg += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+			sc += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		(p[2] as Callable).call()
+		ms.sort()
+		var me := 0.0
+		for x in ms:
+			me += x
+		me /= ms.size()
+		filas.append("%-24s %5.1f ms  %3d FPS   peor %4.0f   G %4.1f   D %4.1f   L %4.1f · %d" % [p[0], me, int(1000.0 / me), ms[int(ms.size() * 0.97)], sg / ms.size(), sc / ms.size(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	l.text = cab + "\n".join(filas) + "\n\nHAZ UNA CAPTURA Y MÁNDALA · toca para cerrar"
+	print(l.text)
+	DisplayServer.window_set_vsync_mode(vs)
+	midiendo = false
+	_techo = 0.0
+	if OS.get_environment("GW_MEDIR") != "":
+		return
+	var cierra := func(e: InputEvent):
+		if e.is_pressed():
+			cl.queue_free()
+	f.mouse_filter = Control.MOUSE_FILTER_STOP
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.gui_input.connect(cierra)

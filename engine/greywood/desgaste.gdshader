@@ -98,6 +98,11 @@ void fragment() {
 	vec3 n = normalize(n_mundo);
 	if (!FRONT_FACING) n = -n;
 	vec3 w = pesos(n);
+#ifdef MOVIL
+	// casi todo son caras rectas: una sola proyección; la segunda, solo en lo redondo
+	w = max(w - vec3(0.22), vec3(0.0));
+	w /= max(w.x + w.y + w.z, 1e-4);
+#endif
 	bool techo = usar_techo && n.y < -0.5;
 	vec2 uvx = p.zy * estirar;
 	vec2 uvy = techo ? p_mundo.xz / techo_escala : p.xz * estirar;
@@ -146,6 +151,8 @@ void fragment() {
 	float grande = texture(ruido, (p_mundo.xz + p_mundo.y * 0.37) * 0.045).r;
 	float medio = texture(ruido, vec2(p_mundo.x * 0.21 + p_mundo.z * 0.17, p_mundo.y * 0.21 + p_mundo.z * 0.05)).r;
 	float fino = texture(ruido, q * 0.9 + p_mundo.zx * 0.3).r;
+	float chor = 0.0;
+	float got = 0.0;
 	// manchas grandes y polvo: rompen la repetición de la textura
 	float mancha = smoothstep(0.42, 0.85, grande * 0.7 + medio * 0.45) * suciedad;
 	// humedad desde el suelo (franja irregular), solo en paredes
@@ -154,6 +161,7 @@ void fragment() {
 	float hum = (1.0 - smoothstep(borde * 0.6, borde, h)) * humedad * (0.65 + fino * 0.5) * smoothstep(0.3, 0.8, vertical);
 	// regueros: hilos finos que bajan desde lo alto de cada planta (bajo cornisas, alféizares y techos), en grupos
 	// y de largo distinto; alrededor, un cerco de agua más ancho y suave
+	if (vertical > 0.3 && (chorreones + goteras * por_plantas) > 0.01) {      // (en suelos y techos no hay regueros: cinco lecturas menos)
 	float cx = p_mundo.x + p_mundo.z;
 	float desde_arriba = por_plantas > 0.5 ? (suelo_de(p_mundo.y) + 3.4 - p_mundo.y) : (3.55 - mod(p_mundo.y - 0.8, 3.55));
 	float largo = 0.35 + texture(ruido, vec2(cx * 0.83, 0.71)).r * 2.6;
@@ -163,8 +171,9 @@ void fragment() {
 	float grupo = smoothstep(0.42, 0.72, texture(ruido, vec2(cx * 0.11, 0.37)).r);
 	float lavado = caida * grupo * smoothstep(0.35, 0.75, medio) * vertical;
 	float reguero = hilo * caida * grupo * vertical;
-	float chor = (reguero * 0.8 + lavado * 0.35) * chorreones;
-	float got = (reguero * 0.9 + lavado * 0.45) * goteras * step(0.5, por_plantas);
+	chor = (reguero * 0.8 + lavado * 0.35) * chorreones;
+	got = (reguero * 0.9 + lavado * 0.45) * goteras * step(0.5, por_plantas);
+	}
 	// manchas de agua en el techo: cercos marrones
 	float cerco = 0.0;
 	float cerco_borde = 0.0;

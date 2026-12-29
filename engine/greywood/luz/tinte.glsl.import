@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://disu5arg60yll"
+path="res://.godot/imported/tinte.glsl-12857c678adcc8f530e9fc2e16838365.res"
+
+[deps]
+
+source_file="res://greywood/luz/tinte.glsl"
+dest_files=["res://.godot/imported/tinte.glsl-12857c678adcc8f530e9fc2e16838365.res"]
+
+[params]
+

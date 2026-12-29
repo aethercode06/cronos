@@ -35,6 +35,11 @@ vec3 lee(vec2 uv) {
 	c = clamp(c, vec3(0.0), vec3(1.0));
 	return lineal ? a_srgb(c) : c;
 }
+// casi sRGB, sin potencias: para comparar con los vecinos (cuatro por punto de la pantalla entera) sobra
+vec3 lee_r(vec2 uv) {
+	vec3 c = clamp(texture(screen_tex, uv).rgb, vec3(0.0), vec3(1.0));
+	return lineal ? sqrt(c) * 1.03 - 0.03 * c : c;
+}
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
@@ -44,10 +49,12 @@ void fragment() {
 	vec3 col = lee(uv);
 	bool negro = col.r + col.g + col.b < 0.0008;
 	vec2 off = c * (aberracion + miedo * 0.005) * r2 * 4.0;
+#ifndef MOVIL
 	if (r2 > 0.06 && !negro) {
 		col.r = lee(uv + off).r;
 		col.b = lee(uv - off).b;
 	}
+#endif
 	// un brillo que se sale de escala (metal o loza muy cerca de la linterna) deja en el teléfono un cuadrito negro: un punto
 	// negro del todo rodeado de imagen clara toma el color de lo que tiene alrededor
 	if (negro) {
@@ -64,9 +71,16 @@ void fragment() {
 		if (k > 6.5) col = s / k;
 	}
 	// nitidez que no pasa de los vecinos (sin halos)
+#ifdef MOVIL
+	vec3 a = lee_r(uv + vec2(px.x, 0.0)), b = lee_r(uv - vec2(px.x, 0.0)), d = lee_r(uv + vec2(0.0, px.y)), e = lee_r(uv - vec2(0.0, px.y));
+	vec3 yo = lee_r(uv);
+	vec3 mn = min(yo, min(min(a, b), min(d, e))), mx = max(yo, max(max(a, b), max(d, e)));
+	col += clamp((yo - (a + b + d + e) * 0.25) * nitidez, mn - 0.02 - yo, mx + 0.02 - yo);
+#else
 	vec3 a = lee(uv + vec2(px.x, 0.0)), b = lee(uv - vec2(px.x, 0.0)), d = lee(uv + vec2(0.0, px.y)), e = lee(uv - vec2(0.0, px.y));
 	vec3 mn = min(col, min(min(a, b), min(d, e))), mx = max(col, max(max(a, b), max(d, e)));
 	col = clamp(col + (col - (a + b + d + e) * 0.25) * nitidez, mn - 0.02, mx + 0.02);
+#endif
 	col = max(col, vec3(0.0));
 	float l = dot(col, vec3(0.299, 0.587, 0.114));
 	// penumbra: sube lo oscuro (máximo hacia 0,12) y deja quieto el negro y lo claro
@@ -80,7 +94,7 @@ void fragment() {
 	float wL = smoothstep(0.4, 0.9, l);
 	col *= tinte_sombras * wS + tinte_medios * max(1.0 - wS - wL, 0.0) + tinte_luces * wL;
 	// contraste en curva: no resta, así que nunca aplasta las sombras
-	col = pow(max(col, vec3(0.0)), vec3(mix(1.0, contraste, 0.6)));
+	if (contraste != 1.0) col = pow(max(col, vec3(0.0)), vec3(mix(1.0, contraste, 0.6)));
 	col = mix(col, col * vec3(1.2, 0.78, 0.74), miedo * 0.4 * (1.0 - drena));
 	float resp = 0.5 + 0.5 * sin(TIME * (0.6 + miedo * 2.0));
 	col *= 1.0 - (vineta + miedo * 0.25 + drena * 0.42 + resp * 0.04) * smoothstep(0.08, 0.55, r2);

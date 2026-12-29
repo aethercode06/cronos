@@ -56,37 +56,16 @@ func aplicar() -> void:
 		Aether.save.set_value("zarek_sens", v["sens"])
 
 # ================================================================================================== calidad
-## Automática: el juego sube y baja solo la resolución y las sombras (greywood._rendimiento). Las otras fijan el techo.
+## Automática: el juego sube y baja solo la resolución y las sombras (calidad.gd). Las otras fijan el techo.
 func _calidad() -> void:
 	var q := int(v["calidad"])
 	juego.calidad = q
 	if not ZarekJuego.movil():
 		return
-	juego._fps[3] = 0.0      # que vuelva a medir la pantalla
-	var i: GwInterior = juego.interior
-	match q:
-		1:
-			juego._calidad_sombra(0)
-			if i:
-				i.max_luces = 3
-				i.max_focos = 0
-		2:
-			juego._calidad_sombra(1)
-			if i:
-				i.max_luces = 4
-				i.max_focos = 1
-		3:
-			juego._calidad_sombra(2)
-			if i:
-				i.max_luces = 6
-				i.max_focos = 3
-		_:
-			juego._calidad_sombra(2)
-			if i:
-				i.max_luces = 5
-				i.max_focos = 3
-	# el bosque se dibuja más lejos o más cerca
-	get_viewport().mesh_lod_threshold = [1.5, 4.0, 2.0, 1.0][q]
+	if juego.interior:
+		juego.interior.max_luces = [5, 3, 4, 6][q]
+	if juego.cal:
+		juego.cal.elige(q)
 
 # ================================================================================================== el menú
 ## Una sola pantalla: a la izquierda las secciones; a la derecha, lo que hay en cada una, con todo a la vista (los números se
@@ -125,6 +104,13 @@ func abrir(volver: Callable, cual := "CONTROLES") -> void:
 	seccion = ""
 	_pon(cual)
 
+## Cierra los menús y mide desde la vista de Evan, con el juego en marcha.
+func _mide() -> void:
+	(func():
+		partida._seguir()
+		await get_tree().create_timer(0.5).timeout
+		juego.cal.medir()).call_deferred()
+
 func _atras() -> void:
 	seccion = ""
 	_volver.call()
@@ -162,6 +148,7 @@ func _pon(s: String) -> void:
 				["Calidad", _elige("calidad", [[0, "automática"], [1, "baja"], [2, "media"], [3, "alta"]])],
 				["Destellos fuertes", _elige("destellos", [[true, "sí"], [false, "no"]]), "Relámpagos y luces que parpadean"],
 				["Fotogramas a la vista", _elige("fps", [[true, "sí"], [false, "no"]])],
+				["Medir la velocidad", _elige_f([["empezar", false, _mide]]), "Medio minuto, donde estés. Al acabar, haz una captura"],
 			])
 		"SONIDO":
 			_filas([

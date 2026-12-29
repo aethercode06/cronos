@@ -77,6 +77,7 @@ void fragment() {
 	float pureza = zc > 0.5 ? (zc - 0.5) * 2.0 : min(abs(zg - 0.5) * 2.0, 1.0 - zc * 2.0);
 	pureza = clamp(pureza * 1.6, 0.0, 1.0);
 	vec2 wp = w;
+#ifndef MOVIL
 	if (con_alturas && dist < dist_relieve && v_mundo.y > 0.15 && pureza > 0.02) {
 		int pasos = int(mix(max_pasos, 2.0, clamp(dist / dist_relieve, 0.0, 1.0)));
 		vec2 delta = -v_mundo.xz / v_mundo.y * relieve * pureza / float(pasos);
@@ -96,6 +97,22 @@ void fragment() {
 		float t = clamp(hb / max(hb - ha, 0.0001), 0.0, 1.0);
 		wp = mix(mix(q, qa, t), w, smoothstep(10.0, 14.0, dist));
 	}
+#endif
+#ifdef MOVIL
+	float m1 = texture(ruido, w * 0.011).r;
+	float m2 = texture(ruido, w * 0.023 + vec2(0.37, 0.71)).r;
+	float m3 = texture(ruido, w * 0.004 + vec2(0.13, 0.29)).r;
+	// el color de cada capa hace de altura (lo claro sobresale: hojas, matas y piedras); solo se lee la que puede asomar ahí
+	vec3 col1 = vec3(0.0), col2 = vec3(0.0), col3 = vec3(0.0), col4 = vec3(0.0), nor1 = vec3(0.5, 0.5, 1.0), nor2 = nor1, nor3 = nor1, nor4 = nor1;
+	float al1 = 0.4, al2 = 0.4, al3 = 0.4, al4 = 0.4;
+	vec2 u1a = uv1(wp);
+	bool q2 = m1 > 0.4 || m2 > 0.5 || zc > 0.02, q3 = zg > 0.02 || m2 > 0.5, q4 = zc > 0.02 && m1 > 0.36;
+	vec2 g1x = dFdx(u1a), g1y = dFdy(u1a);
+	{ vec3 t = textureGrad(c1, u1a, g1x, g1y).rgb; col1 = t * tinte1; al1 = clamp(dot(t, vec3(1.1)), 0.0, 1.0); nor1 = textureGrad(n1, u1a, g1x, g1y).rgb; }
+	if (q2) { vec2 v = uv2(wp); vec3 t = textureGrad(c2, v, g1x, g1y).rgb; col2 = t * tinte2; al2 = clamp(dot(t, vec3(1.1)), 0.0, 1.0); nor2 = textureGrad(n2, v, g1x, g1y).rgb; }
+	if (q3) { vec2 v = uv3(wp); vec3 t = textureGrad(c3, v, g1x, g1y).rgb; col3 = t * tinte3; al3 = clamp(dot(t, vec3(1.1)), 0.0, 1.0); nor3 = textureGrad(n3, v, g1x, g1y).rgb; }
+	if (q4) { vec2 v = uv4(wp); vec3 t = textureGrad(c4, v, g1x, g1y).rgb; col4 = t * tinte4; al4 = clamp(dot(t, vec3(1.1)), 0.0, 1.0); nor4 = textureGrad(n4, v, g1x, g1y).rgb; }
+#else
 	// las cuatro capas
 	vec2 u1a = uv1(wp);
 	vec2 u1b = girar(wp * escala * 0.61, 1.1) + vec2(0.31, 0.17);
@@ -118,6 +135,7 @@ void fragment() {
 	float m1 = texture(ruido, w * 0.011).r;
 	float m2 = texture(ruido, w * 0.023 + vec2(0.37, 0.71)).r;
 	float m3 = texture(ruido, w * 0.004 + vec2(0.13, 0.29)).r;
+#endif
 	// bosque: hojarasca con manchas de barro y de musgo
 	float b2 = smoothstep(0.6, 0.72, m1 + (al2 - al1) * 0.35);
 	float b3 = smoothstep(0.68, 0.8, m2 + (al3 - max(al1, al2 * b2)) * 0.35) * (1.0 - b2 * 0.7);
@@ -148,9 +166,14 @@ void fragment() {
 	col *= mix(0.72, 1.12, m3);
 	// el borde del camino algo más oscuro y húmedo (el agua se queda en la orilla)
 	col *= 1.0 - 0.12 * orilla * sc;
+#ifdef MOVIL
+	float ao = 1.0;
+	float rug = 0.95;
+#else
 	float ao = con_alturas ? mix(1.0, texture(a1, u1a).r, wt.x) : 1.0;
-	col *= mix(0.55, 1.05, smoothstep(0.0, 0.7, alt)) * mix(0.8, 1.0, ao);
 	float rug = mix(texture(r1, u1a).r, 0.78, 1.0 - wt.x) * mix(0.85, 1.0, m3);
+#endif
+	col *= mix(0.55, 1.05, smoothstep(0.0, 0.7, alt)) * mix(0.8, 1.0, ao);
 	ALBEDO = col;
 	NORMAL_MAP = nor;
 	NORMAL_MAP_DEPTH = 1.6;

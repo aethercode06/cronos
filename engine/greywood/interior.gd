@@ -206,7 +206,7 @@ func sucio(m: Material, k := 1.0) -> Material:
 		return _sucios[b]
 	var r := ShaderMaterial.new()
 	r.resource_name = b.resource_name
-	var sh: Shader = load("res://greywood/mugre.gdshader")
+	var sh: Shader = GwCalidad.sombreado("res://greywood/mugre.gdshader")
 	if b.cull_mode == BaseMaterial3D.CULL_DISABLED:
 		if _sh_doble == null:
 			_sh_doble = Shader.new()

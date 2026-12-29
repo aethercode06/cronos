@@ -117,6 +117,7 @@ func construir(j: Node3D) -> void:
 	hay = true
 	print("GREYWOOD luz: %d recortes · %d mandos · rejilla de %d×%d" % [capas.size(), fuerza.size(), int(tam.x), int(tam.y)])
 
+var cada := 0.05
 var _t := 0.0
 var _plantas := {}             # mando → plantas a las que llega
 func _se_ve(i: int) -> bool:
@@ -200,7 +201,7 @@ func tick() -> void:
 	_t -= get_process_delta_time()      # las velas tiemblan: con veinte veces por segundo sobra (con rayo, siempre)
 	if _t > 0.0 and rayo <= 0.0 and OS.get_environment("GW_FOTOS") == "":
 		return
-	_t = 0.05
+	_t = cada
 	var it = juego.interior
 	var pu := {}
 	var cambia := false
@@ -267,7 +268,14 @@ func con_luz(m: Material) -> Material:
 			tr = "corta"
 		BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS:
 			tr = "mezcla"
-	var clave := "%s|%d|%s|%s" % [tr, b.cull_mode, b.uv1_triplanar, b.no_depth_test]
+	# lo que ese material no tiene (relieve, rugosidad, metal, brillo propio) no se lee
+	var orm := b is ORMMaterial3D and (b as ORMMaterial3D).orm_texture != null
+	var usa := ""
+	if b.normal_enabled and b.normal_texture: usa += "#define RELIEVE\n"
+	if orm or not b is ORMMaterial3D and b.roughness_texture: usa += "#define RUG\n"
+	if (orm or not b is ORMMaterial3D and b.metallic_texture) and b.metallic > 0.0: usa += "#define MET\n"
+	if b.emission_enabled and b.emission_texture: usa += "#define EMI\n"
+	var clave := "%s|%d|%s|%s|%s" % [tr, b.cull_mode, b.uv1_triplanar, b.no_depth_test, usa]
 	if not _sh.has(clave):
 		var s := Shader.new()
 		var c: String = (load(R + "material.gdshader") as Shader).code
@@ -282,7 +290,8 @@ func con_luz(m: Material) -> Material:
 			modos.append("depth_test_disabled")
 		c = c.replace("render_mode cull_back;", "render_mode %s;" % ", ".join(modos))
 		if b.uv1_triplanar:
-			c = c.replace("//TRIPLANAR", "#define TRIPLANAR")
+			usa += "#define TRIPLANAR\n"
+		c = c.replace("//TRIPLANAR", usa)
 		s.code = c
 		_sh[clave] = s
 	var r := ShaderMaterial.new()

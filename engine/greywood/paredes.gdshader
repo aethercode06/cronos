@@ -107,7 +107,11 @@ void fragment() {
 	float grande = texture(ruido, q * 0.09 + vec2(float(lv) * 0.37, 0.0)).r;
 	float medio = texture(ruido, q * 0.31 + vec2(0.13, 0.71)).r;
 	float fino = texture(ruido, q * 1.7 + vec2(0.5, 0.2)).r;
+#ifdef MOVIL
+	float muy_fino = fract(fino * 3.7 + medio * 2.3) * 0.55 + 0.22;
+#else
 	float muy_fino = texture(ruido, q * 6.3).r;
+#endif
 
 	// el papel se despega: por las juntas de los rollos (cada 53 cm), más arriba y abajo, a trozos
 	bool papel = !abajo && capa < 12.0;
@@ -146,11 +150,15 @@ void fragment() {
 
 	// manchas de agua que bajan del techo: cerco marrón con el borde más oscuro
 	float cx = u;
+	float lengua = 0.0;
+	float zona_agua = smoothstep(0.35, 0.65, texture(ruido, vec2(cx * 0.051, 0.77)).r) * goteras;      // media casa no tiene ninguna: ahí, dos lecturas menos
+	if (zona_agua > 0.005 && pared) {
 	float largo = 0.6 + texture(ruido, vec2(cx * 0.21, 0.31)).r * 2.4;
 	float desde_arriba = techo - h;
 	float forma = texture(ruido, vec2(cx * 0.37, h * 0.12)).r * 0.7 + medio * 0.3;
-	float lengua = (1.0 - smoothstep(largo * 0.4, largo, desde_arriba + fino * 0.3)) * smoothstep(0.42, 0.7, forma);
-	lengua *= smoothstep(0.35, 0.65, texture(ruido, vec2(cx * 0.051, 0.77)).r) * goteras;
+	lengua = (1.0 - smoothstep(largo * 0.4, largo, desde_arriba + fino * 0.3)) * smoothstep(0.42, 0.7, forma);
+	lengua *= zona_agua;
+	}
 	float cerco = lengua * (1.0 - smoothstep(0.0, 0.18, lengua)) * 4.0;
 	col = mix(col, col * color_agua * 2.2, clamp(lengua * 0.55, 0.0, 1.0));
 	col = mix(col, color_agua * 0.45, clamp(cerco * 0.35, 0.0, 1.0) * step(0.01, lengua));

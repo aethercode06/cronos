@@ -51,10 +51,12 @@ void fragment() {
 #else
 	vec4 c = texture(t_color, UV);
 	vec2 u = UV;
-	if (normal_k > 0.0) {      // (a mano y no con NORMAL_MAP: la luz calculada necesita ya la cara con su relieve)
+#ifdef RELIEVE
+	{      // (a mano y no con NORMAL_MAP: la luz calculada necesita ya la cara con su relieve)
 		vec2 tn = (texture(t_normal, UV).rg * 2.0 - 1.0) * normal_k;
 		NORMAL = normalize(TANGENT * tn.x + BINORMAL * tn.y + NORMAL * sqrt(max(1.0 - dot(tn, tn), 0.05)));
 	}
+#endif
 #endif
 	c *= color * vc;
 	float al = c.a;
@@ -62,10 +64,22 @@ void fragment() {
 	float cl = dot(c.rgb, vec3(0.3, 0.59, 0.11));
 	c.rgb = mix(c.rgb, c.rgb * vec3(0.5, 0.44, 0.35), smoothstep(0.3, 0.8, cl));
 	ALBEDO = c.rgb;
+#ifdef RUG
 	ROUGHNESS = clamp(dot(texture(t_rug, u), c_rug) * rugoso, 0.1, 1.0);
+#else
+	ROUGHNESS = clamp(rugoso, 0.1, 1.0);
+#endif
+#ifdef MET
 	METALLIC = dot(texture(t_met, u), c_met) * metal;
+#else
+	METALLIC = metal;
+#endif
 	SPECULAR = especular;
+#ifdef EMI
 	EMISSION = emision.rgb * texture(t_emision, u).rgb;
+#else
+	EMISSION = emision.rgb;
+#endif
 	vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec3 ha;
 	float fu;
