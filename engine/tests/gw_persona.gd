@@ -514,3 +514,16 @@ func _parte4() -> void:
 func _parte5() -> void:
 	await super()
 	await _tras(GwRelato.F.ZAPATO)
+## La despensa se intenta hasta que lo entiende: si él aparece justo ahí, huye y vuelve, como haría cualquiera.
+func _parte6() -> void:
+	for i in 8:
+		if re.fase != GwRelato.F.DESPENSA:
+			break
+		await _si_cae()
+		if _peligro():
+			await _huye()
+		await pon(Vector3(0.0, 0.82, -7.0))
+		if await anda([Vector3(2.4, 0, -7.0), Vector3(3.8, 0, -7.0), Vector3(4.4, 0, -6.9)]):
+			mira(Vector3(4.7, 1.7, -5.6))
+			await espera(func(): return re.fase != GwRelato.F.DESPENSA, 20.0)
+	await super()
