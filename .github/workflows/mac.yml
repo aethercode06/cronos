@@ -1,0 +1,46 @@
+name: GREYWOOD · gráfica de verdad (Mac M1)
+on:
+  push:
+    branches: ['mac-sonda*']
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Máquina
+        run: |
+          mkdir -p $RUNNER_TEMP/out
+          { system_profiler SPDisplaysDataType SPHardwareDataType; sysctl hw.memsize hw.ncpu machdep.cpu.brand_string; sw_vers; } > $RUNNER_TEMP/out/maquina.txt 2>&1
+          cat $RUNNER_TEMP/out/maquina.txt
+      - name: Bajar
+        run: |
+          cd $RUNNER_TEMP
+          curl -sfL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip
+          unzip -q godot.zip
+          curl -sfL -o gw.apk https://github.com/aethercode06/cronos/releases/download/greywood/GREYWOOD.apk
+          mkdir juego && unzip -q gw.apk 'assets/*' -d juego && rm gw.apk
+          curl -sfL -o c.gwz https://github.com/aethercode06/cronos/releases/download/greywood-parche/contenido_20.gwz
+          pip3 install --break-system-packages -q zstandard || pip3 install -q zstandard
+          python3 - <<'P'
+          import struct, zstandard
+          d=zstandard.ZstdDecompressor()
+          with open('c.gwz','rb') as f, open('c.pck','wb') as g:
+              assert f.read(4)==b'GWZ1'
+              while True:
+                  h=f.read(8)
+                  if len(h)<8: break
+                  a,b=struct.unpack('<II',h); g.write(d.decompress(f.read(b),max_output_size=a))
+          P
+          ls -la
+      - name: Prueba
+        run: bash corre.sh || true
+      - name: Guardar
+        if: always()
+        run: |
+          cd $RUNNER_TEMP/out && git init -q && git checkout -q -b gw-mac-log
+          git config user.name "aether-ci" && git config user.email "ci@aethercode.local"
+          git add -A && git commit -qm "mac ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gw-mac-log
