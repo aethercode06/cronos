@@ -1,0 +1,37 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1620 superficies pasadas · 521 materiales
+GREYWOOD portada puesta
+GREYWOOD la casa se prepara: 51 sitios en 69627 ms
+RE empieza
+VK vestibulo fotograma 0 · 568 ms · gráfica 451 ms · 2 FPS de 60 · G2398 C330 · 75% · N1
+VK vestibulo fotograma 1 · 453 ms · gráfica 511 ms · 2 FPS de 60 · G2398 C330 · 75% · N1
+VK vestibulo fotograma 2 · 706 ms · gráfica 504 ms · 2 FPS de 60 · G2398 C330 · 75% · N1
+VK vestibulo fotograma 3 · 416 ms · gráfica 407 ms · 2 FPS de 60 · G2398 C330 · 75% · N1
+VK vestibulo: vista 269 (927k) · sombras 196 (445k) · pantalla 31 (0k)
+VK cocina fotograma 0 · 510 ms · gráfica 497 ms · 2 FPS de 60 · G2398 C330 · 75% · N1
+VK cocina fotograma 1 · 602 ms · gráfica 620 ms · 2 FPS de 60 · G2398 C330 · 75% · N1
+VK cocina fotograma 2 · 616 ms · gráfica 500 ms · 1 FPS de 60 · G2398 C330 · 75% · N1
+VK cocina fotograma 3 · 502 ms · gráfica 493 ms · 1 FPS de 60 · G2398 C330 · 75% · N1
+VK cocina: vista 265 (899k) · sombras 233 (1060k) · pantalla 41 (0k)
+VK porche fotograma 0 · 1771 ms · gráfica 2716 ms · 1 FPS de 60 · G2398 C330 · 75% · N1
+VK porche fotograma 1 · 2451 ms · gráfica 2021 ms · 1 FPS de 60 · G2398 C330 · 75% · N1
+VK porche fotograma 2 · 3077 ms · gráfica 1745 ms · 1 FPS de 60 · G2398 C330 · 75% · N1
+VK porche fotograma 3 · 1913 ms · gráfica 2429 ms · 1 FPS de 60 · G2398 C330 · 75% · N1
+VK porche: vista 583 (1492k) · sombras 13 (686k) · pantalla 26 (0k)
+VK LISTO
+RE FALLO   8.2 el taller está cerrado con llave
+VK porche fotograma 2 · 3077 ms · gráfica 1745 ms · 1 FPS de 60 · G2398 C330 · 75% · N1
+VK porche fotograma 3 · 1913 ms · gráfica 2429 ms · 1 FPS de 60 · G2398 C330 · 75% · N1
+VK porche: vista 583 (1492k) · sombras 13 (686k) · pantalla 26 (0k)
+VK LISTO
+RE FALLO   8.2 el taller está cerrado con llave
