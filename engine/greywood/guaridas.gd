@@ -287,7 +287,7 @@ func tapado() -> bool:
 	return sombra and juego.player.crouching and not juego.player.running
 
 func _ojo_tick(delta: float, si: bool, dm: GwDamian) -> void:
-	_k_ojo = move_toward(_k_ojo, 1.0 if si and partida.jugando and partida.menu == null and not partida.diario.abierto and not partida.preso and not juego.historia.panel.visible else 0.0, delta * 5.0)
+	_k_ojo = move_toward(_k_ojo, 1.0 if si and not (partida.relato and partida.relato.gesto.abierto) and partida.jugando and partida.menu == null and not partida.diario.abierto and not partida.preso and not juego.historia.panel.visible else 0.0, delta * 5.0)
 	var antes := ojo
 	ojo = 0 if sombra else 1
 	if si and dm and dm.visible and absf(dm.global_position.y - juego.player.global_position.y) < 2.4:
