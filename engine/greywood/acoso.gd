@@ -1175,9 +1175,33 @@ func _hace_foto(p: Vector3) -> void:
 		c.rotate_object_local(Vector3.BACK, 0.07)
 		var l := _luz(o + Vector3(0.1, 0.12, 0), Color(0.95, 0.97, 1.0), 1.2, 8.0)
 		var l2 := _luz(p + (o - p).normalized() * 1.25 + Vector3(0, 0.5, 0), Color(0.95, 0.97, 1.0), 9.0, 7.0)
+		var sp := SpotLight3D.new()            # el mismo tipo de luz que la linterna
+		sp.light_color = Color(0.95, 0.97, 1.0)
+		sp.light_energy = 14.0
+		sp.spot_range = 14.0
+		sp.spot_angle = 48.0
+		sp.spot_angle_attenuation = 0.8
+		sp.spot_attenuation = 0.6
+		juego.add_child(sp)
+		sp.global_transform = Transform3D(Basis(), o).looking_at(p + Vector3(0, 1.2, 0), Vector3.UP)
+		_cosas.append(sp)
+		if OS.get_environment("RE_FOTOS") != "":
+			for fr in 3:
+				await RenderingServer.frame_post_draw
+			vp.get_texture().get_image().save_jpg(OS.get_environment("RE_FOTOS") + "/97_prueba_foco.jpg")
+			sp.visible = false
+			l.light_energy = 60.0
+			l2.light_energy = 60.0
+			for fr in 3:
+				await RenderingServer.frame_post_draw
+			vp.get_texture().get_image().save_jpg(OS.get_environment("RE_FOTOS") + "/98_prueba_omni.jpg")
+			sp.visible = true
+			l.light_energy = 1.0
+			l2.light_energy = 1.0
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var img := vp.get_texture().get_image()
+		sp.queue_free()
 		l.queue_free()
 		l2.queue_free()
 		vp.queue_free()
