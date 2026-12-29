@@ -1,0 +1,1 @@
+guion gw_acoso AC_T=foto_prueba:6.5 MI_SOLO=camara VER_ACOSO=1 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=bosque,veg,hiedra · ejecución 101 · 5e945bfb8180bd04d17915ecb8b29ede3e820b5d · Tue Dec 29 02:02:17 UTC 2026
