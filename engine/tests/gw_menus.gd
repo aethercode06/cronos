@@ -107,7 +107,7 @@ func _parte1() -> void:
 		pa.diario.cerrar()
 	if _quiere("hasta"):
 		pa._negro.color.a = 1.0
-		pa._hasta_ahora({"fase": F.FLASH})
+		pa._hasta_ahora({"relato": {"fase": F.FLASH}})
 		await espera(func(): return false, 4.6)
 		await foto("hasta")
 		await espera(func(): return false, 7.0)

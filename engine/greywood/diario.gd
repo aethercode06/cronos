@@ -514,7 +514,9 @@ func _preguntas() -> void:
 		return
 	_txt(d, "Yo creo que…", 16, Color(0.3, 0.22, 0.15))
 	for i in (x[3] as Array).size():
-		var b := _pest(String(x[3][i]), false, 19)
+		var b := _pest(String(x[3][i]), true, 20)
+		for e in ["font_color", "font_hover_color", "font_focus_color"]:
+			b.add_theme_color_override(e, Color(0.1, 0.07, 0.05))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size = Vector2(0, 58)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
