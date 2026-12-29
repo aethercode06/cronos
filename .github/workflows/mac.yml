@@ -6,7 +6,11 @@ permissions:
   contents: write
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: ${{ matrix.m }}
+    strategy:
+      fail-fast: false
+      matrix:
+        m: [macos-14, macos-15, macos-26]
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +44,7 @@ jobs:
       - name: Guardar
         if: always()
         run: |
-          cd $RUNNER_TEMP/out && git init -q && git checkout -q -b gw-mac-log
+          cd $RUNNER_TEMP/out && git init -q && git checkout -q -b gw-mac-log-${{ matrix.m }}
           git config user.name "aether-ci" && git config user.email "ci@aethercode.local"
           git add -A && git commit -qm "mac ${{ github.run_number }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gw-mac-log
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gw-mac-log-${{ matrix.m }}
