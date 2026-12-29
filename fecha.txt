@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=ventana AC_T=abajo:1.6,2.8 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=hiedra · ejecución 90 · b2b592387d3f62d98448d8aad0d57a557829548d · Tue Dec 29 00:26:46 UTC 2026
