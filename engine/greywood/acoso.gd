@@ -1163,11 +1163,13 @@ func _hace_foto(p: Vector3) -> void:
 		var o := ej - _atras() * -0.15 + Vector3(0, -0.12, 0)
 		c.global_transform = Transform3D(Basis(), o).looking_at(p + Vector3(0, 1.35, 0) + _atras().cross(Vector3.UP) * 0.28, Vector3.UP)
 		c.rotate_object_local(Vector3.BACK, 0.07)
-		var l := _luz(o + Vector3(0.1, 0.12, 0), Color(0.95, 0.97, 1.0), 9.0, 10.0)
+		var l := _luz(o + Vector3(0.1, 0.12, 0), Color(0.95, 0.97, 1.0), 1.2, 8.0)
+		var l2 := _luz(p + (o - p).normalized() * 1.25 + Vector3(0, 0.5, 0), Color(0.95, 0.97, 1.0), 6.0, 5.0)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var img := vp.get_texture().get_image()
 		l.queue_free()
+		l2.queue_free()
 		vp.queue_free()
 		if img:
 			img.convert(Image.FORMAT_RGB8)
@@ -1178,7 +1180,7 @@ func _hace_foto(p: Vector3) -> void:
 			ch.resize(48, 40, Image.INTERPOLATE_BILINEAR)
 			var lu := []
 			for y in 40:
-				for x in 48:
+				for x in range(12, 36):
 					lu.append(ch.get_pixel(x, y).get_luminance())
 			lu.sort()
 			var g := clampf(0.78 / maxf(0.02, float(lu[int(lu.size() * 0.95)])), 1.0, 9.0)
@@ -1233,6 +1235,44 @@ func _llaman() -> void:
 	_dice("Es una caja de palmo y medio. No cabe nadie.")
 	_acaba()
 
+## Dónde ponerse ahí abajo para que se le vea desde la torre: entre las tablas clavadas por fuera, los travesaños y las copas de los árboles.
+func _hueco_tablas(o: Vector3, c: Vector3, n: Vector3) -> Vector3:
+	var ma := []
+	for nom in ["casa_L2_tabla", "casa_L2_moldura"]:
+		var mi := juego.find_child(nom, true, false) as MeshInstance3D
+		if mi and mi.mesh:
+			ma.append([mi.mesh.generate_triangle_mesh(), mi.global_transform.affine_inverse()])
+	var ar := re.caza._choques_bosque().filter(func(q): return Vector2(float(q[0]) - o.x, float(q[1]) - o.z).length() < 34.0) if re.caza else []
+	var mejor := c - n * 18.0
+	var mm := -1.0
+	for d in [14.0, 16.0, 18.0, 20.0, 22.0, 25.0]:
+		for k in 15:
+			var p: Vector3 = c - n.rotated(Vector3.UP, (k - 7) * 0.06) * float(d)
+			p.y = 0.0
+			var q := p + Vector3(0, 1.3, 0)
+			if not _libre(o, q):
+				continue
+			var tapa := false
+			for t in ma:
+				for j in [Vector3.ZERO, Vector3(0.35, 0.5, 0), Vector3(-0.35, -0.7, 0)]:
+					if t[0] and not (t[0] as TriangleMesh).intersect_segment(t[1] * o, t[1] * (q + j)).is_empty():
+						tapa = true
+			if tapa:
+				continue
+			var s := 3.0
+			var a2 := Vector2(o.x, o.z)
+			var b2 := Vector2(q.x, q.z)
+			for r in ar:
+				var w := Vector2(float(r[0]), float(r[1]))
+				s = minf(s, w.distance_to(Geometry2D.get_closest_point_to_segment(w, a2, b2)))
+			if s > mm + 0.15:
+				mm = s
+				mejor = p
+	if OS.get_environment("VER_ACOSO") != "":
+		print("GW acoso:    hueco a %.1f m, despejado %.1f" % [mejor.distance_to(Vector3(o.x, 0, o.z)), mm])
+	mejor.y = 0.0
+	return mejor
+
 ## Una racha le arranca la hoja de las manos. Fuera, muy abajo, hay un farol. Y quien lo lleva mira hacia aquí.
 func _abajo() -> void:
 	var ge: GwGesto = re.gesto
@@ -1243,17 +1283,8 @@ func _abajo() -> void:
 	ms.son("golpe_madera", c, 8.0, 40.0, 0.7)
 	_susto(1.2)
 	create_tween().tween_method(func(x: float): ge._hecho = x, ge._hecho, 0.0, 0.3)
-	var p := c - n * 16.0
-	for d in [18.0, 22.0, 15.0, 27.0]:              # un sitio que se vea desde el cristal, sin un tronco delante
-		var hay := false
-		for g in [0.0, 0.14, -0.14, 0.28, -0.28]:
-			p = c - n.rotated(Vector3.UP, g) * d
-			p.y = 0.0
-			if _libre(c - n * 0.09 - (ms.b._ve["u"] as Vector3) * 0.17 + Vector3(0, 0.175, 0), p + Vector3(0, 1.2, 0)):
-				hay = true
-				break
-		if hay:
-			break
+	var ov := c - n * 0.09 - (ms.b._ve["u"] as Vector3) * 0.17 + Vector3(0, 0.175, 0)
+	var p := _hueco_tablas(ov, c, n)
 	var fa := _farol(p + Vector3(0.25, 1.1, 0) + n * 0.4, 2.0)
 	for l: OmniLight3D in fa.find_children("*", "OmniLight3D", true, false):
 		l.light_energy = 5.0
@@ -1264,8 +1295,8 @@ func _abajo() -> void:
 	var g0: Dictionary = ge._g
 	var ojo: Vector3 = g0["ojo"]
 	var mira: Vector3 = g0["mira"]
-	var o1 := c - n * 0.09 - (ms.b._ve["u"] as Vector3) * 0.17 + Vector3(0, 0.175, 0)
-	var m1 := o1 + (p + Vector3(0, 1.4, 0) - o1).normalized() * 1.0
+	var o1 := ov
+	var m1 := o1 + (p + Vector3(0, -1.2, 0) - o1).normalized() * 1.0
 	var st := {"u": 0.0, "va": 1.0}
 	_tic = func(delta: float):
 		if not ge.abierto:
