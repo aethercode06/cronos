@@ -1148,6 +1148,7 @@ func _hace_foto(p: Vector3) -> void:
 	var ej: Vector3 = juego.player.camera.global_position
 	_toma_dm(p, ej)
 	var tex: Texture2D = null
+	var dm_p: Vector3 = juego.damian.global_position
 	if DisplayServer.get_name() != "headless":
 		var vp := SubViewport.new()
 		vp.size = Vector2i(472, 400)
@@ -1162,7 +1163,7 @@ func _hace_foto(p: Vector3) -> void:
 		var o := ej - _atras() * -0.15 + Vector3(0, -0.12, 0)
 		c.global_transform = Transform3D(Basis(), o).looking_at(p + Vector3(0, 1.35, 0) + _atras().cross(Vector3.UP) * 0.28, Vector3.UP)
 		c.rotate_object_local(Vector3.BACK, 0.07)
-		var l := _luz(o + Vector3(0.1, 0.12, 0), Color(0.95, 0.97, 1.0), 5.0, 8.0)
+		var l := _luz(o + Vector3(0.1, 0.12, 0), Color(0.95, 0.97, 1.0), 9.0, 10.0)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var img := vp.get_texture().get_image()
@@ -1172,6 +1173,19 @@ func _hace_foto(p: Vector3) -> void:
 			img.convert(Image.FORMAT_RGB8)
 			if RenderingServer.get_rendering_device() != null and juego.get_viewport().use_hdr_2d:
 				img.linear_to_srgb()
+			# como revela el papel: lo más claro que dio el flash, casi blanco
+			var ch := img.duplicate() as Image
+			ch.resize(48, 40, Image.INTERPOLATE_BILINEAR)
+			var lu := []
+			for y in 40:
+				for x in 48:
+					lu.append(ch.get_pixel(x, y).get_luminance())
+			lu.sort()
+			var g := clampf(0.78 / maxf(0.02, float(lu[int(lu.size() * 0.95)])), 1.0, 9.0)
+			img.adjust_bcs(g, 1.0, 0.62)
+			if OS.get_environment("RE_FOTOS") != "":
+				print("GW acoso:    polaroid, luz x%.1f, él en %s" % [g, dm_p])
+				img.save_jpg(OS.get_environment("RE_FOTOS") + "/99_polaroid_prueba.jpg", 0.9)
 			tex = ImageTexture.create_from_image(img)
 	else:
 		await get_tree().process_frame
