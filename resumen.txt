@@ -1,0 +1,6 @@
+SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
+
+SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
+          at: _ready (res://tests/gw_guardado.gd:13)
+          GDScript backtrace (most recent call first):
+              [0] _ready (res://tests/gw_guardado.gd:13)
