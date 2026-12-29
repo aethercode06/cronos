@@ -327,10 +327,12 @@ func _uv_hoja(tex: String) -> Array:
 	return _hoja.get(tex, [])
 
 func _st(tex: String, tono: Color, lv: String, c: Vector3) -> SurfaceTool:
+	var ce := CELDA
 	if not _uv_hoja(tex).is_empty():
 		tex = "*"
 		tono = Color.WHITE
-	var k := "%s|%s|%s|%d_%d" % [tex, tono.to_html(), lv, int(floor(c.x / CELDA)), int(floor(c.z / CELDA))]
+		ce = CELDA * 2.0
+	var k := "%s|%s|%s|%d_%d" % [tex, tono.to_html(), lv, int(floor(c.x / ce)), int(floor(c.z / ce))]
 	if not _grupos.has(k):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -494,7 +496,7 @@ func _cerrar_grupos() -> void:
 		mi.material_override = _mat(p[0], Color.html(p[1]))
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = GwInterior.CAPA_MUEBLES
-		mi.visibility_range_end = 18.0 if ZarekJuego.movil() else 26.0
+		mi.visibility_range_end = 26.0
 		# pegadas a la pared y al suelo: sus oclusores las esconderían
 		mi.ignore_occlusion_culling = true
 		(interior.plantas[p[2]] as Node3D).add_child(mi)

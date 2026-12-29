@@ -41,6 +41,7 @@ func crear(j: Node3D, plantas: Dictionary) -> void:
 	m_haz.set_shader_parameter("fuerza", FUERZA_HAZ)
 	_mats = [m_charco, m_haz]
 	var n_hechas := 0
+	var juntas := {}
 	for v in lista:
 		var lv := String(v["lv"])
 		if not niveles.has(lv) or not plantas.has(lv):
@@ -65,11 +66,18 @@ func crear(j: Node3D, plantas: Dictionary) -> void:
 		d1 = minf(d1, 5.0)
 		if d1 <= d0 + 0.2:
 			continue
-		var raiz: Node3D = plantas[lv]
-		raiz.add_child(_charco(pie, dentro, lado, w, d0, d1, suelo, m_charco))
+		_junta(juntas, lv + "|0", _charco(pie, dentro, lado, w, d0, d1, suelo, m_charco))
 		if OS.get_environment("GW_SIN_HAZ") != "1":
-			raiz.add_child(_haz(centro, dentro, lado, w, h, bajo, alto, pie, d0, d1, suelo, m_haz))
+			_junta(juntas, lv + "|1", _haz(centro, dentro, lado, w, h, bajo, alto, pie, d0, d1, suelo, m_haz))
 		n_hechas += 1
+	# una malla por planta (eran dos por ventana: cien llamadas de dibujo en cada fotograma)
+	for k in juntas:
+		var mi := MeshInstance3D.new()
+		mi.name = "LuzVentanas" + String(k).get_slice("|", 1)
+		mi.mesh = (juntas[k] as SurfaceTool).commit()
+		mi.material_override = _mats[int(String(k).get_slice("|", 1))]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		(plantas[String(k).get_slice("|", 0)] as Node3D).add_child(mi)
 	_vidrio = juego.material("vidrio") as StandardMaterial3D
 	for k in (1 if ZarekJuego.movil() else 2):
 		var sp := SpotLight3D.new()
@@ -80,13 +88,19 @@ func crear(j: Node3D, plantas: Dictionary) -> void:
 		sp.spot_attenuation = 0.4
 		sp.spot_angle_attenuation = 0.4
 		sp.shadow_enabled = true
-		sp.shadow_caster_mask = 0xFFFFFFFF & ~GwInterior.CAPA_CRISTAL
+		sp.shadow_caster_mask = GwInterior.MASCARA_SOMBRA if ZarekJuego.movil() else (0xFFFFFFFF & ~GwInterior.CAPA_CRISTAL)
 		sp.shadow_bias = 0.05
 		sp.shadow_normal_bias = 1.2
 		sp.visible = false
 		add_child(sp)
 		_focos.append(sp)
 	print("GREYWOOD atmósfera: luz de fuera por %d ventanas" % n_hechas)
+
+func _junta(d: Dictionary, k: String, m: MeshInstance3D) -> void:
+	if not d.has(k):
+		d[k] = SurfaceTool.new()
+	(d[k] as SurfaceTool).append_from(m.mesh, 0, Transform3D.IDENTITY)
+	m.free()
 
 func actualizar(r: float) -> void:
 	if absf(r - rayo) < 0.01:

@@ -73,7 +73,7 @@ func _capa(n: Node) -> void:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).layers = GwInterior.CAPA_MUEBLES
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		(mi as MeshInstance3D).visibility_range_end = 14.0
+		(mi as MeshInstance3D).visibility_range_end = 8.5 if ZarekJuego.movil() else 14.0
 
 ## Materiales del kit (latón, porcelana, madera, pizarra, cobre...).
 func _mats(raiz: Node) -> void:

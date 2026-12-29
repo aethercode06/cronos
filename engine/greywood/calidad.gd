@@ -79,7 +79,9 @@ func pon(n: int) -> void:
 	vp.anisotropic_filtering_level = q["anis"]
 	if vp.positional_shadow_atlas_size != q["mapa"]:
 		vp.positional_shadow_atlas_size = q["mapa"]
-	juego.flash.shadow_caster_mask = GwInterior.MASCARA_SOMBRA | (GwInterior.CAPA_SOMBRA_FINA if q["fina"] else 0)
+	juego.flash.shadow_caster_mask = GwInterior.CAPA_CERCA if juego.alcance else (GwInterior.MASCARA_SOMBRA | (GwInterior.CAPA_SOMBRA_FINA if q["fina"] else 0))
+	if juego.alcance:
+		juego.alcance.fina = q["fina"]
 	if juego.luz:
 		juego.luz.cada = 1.0 / float(q["luz"])
 

@@ -375,6 +375,7 @@ func _ready() -> void:
 		alcance = GwAlcance.new()
 		add_child(alcance)
 		alcance.construir(self)
+		cal.pon(cal.nivel)
 	await _fin_carga()
 	_t("impostores")
 	if OS.get_environment("GW_FOTOS") != "":

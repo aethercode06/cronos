@@ -3,12 +3,12 @@ extends "res://tests/gw_relato.gd"
 ## los muros), por sistemas, y cuánto añade la sombra de la linterna.
 func _parte1() -> void:
 	await _prepara()
-	for q in [["vestíbulo", 2, Vector3(0.0, 0.85, 3.2), Vector3(0.0, 1.6, -4)], ["cocina", 14, Vector3(8.0, 0.85, -7.0), Vector3(4.5, 1.6, -4.0)], ["salón", 14, Vector3(-6.5, 0.85, 5.5), Vector3(-9.5, 1.5, 1.0)], ["segunda", 19, Vector3(0, 4.45, 2), Vector3(0, 5.8, -6)], ["sótano", 24, Vector3(1.0, -2.55, 2.0), Vector3(-6, -1.2, -2)], ["bosque", 10, Vector3(24, 0.1, -30), Vector3(40, 1.6, -44)]]:
+	for q in [["cocina", 14, Vector3(8.0, 0.85, -7.0), Vector3(4.5, 1.6, -4.0)]] if OS.get_environment("CU_COCINA") == "1" else [["vestíbulo", 2, Vector3(0.0, 0.85, 3.2), Vector3(0.0, 1.6, -4)], ["cocina", 14, Vector3(8.0, 0.85, -7.0), Vector3(4.5, 1.6, -4.0)], ["salón", 14, Vector3(-6.5, 0.85, 5.5), Vector3(-9.5, 1.5, 1.0)], ["segunda", 19, Vector3(0, 4.45, 2), Vector3(0, 5.8, -6)], ["sótano", 24, Vector3(1.0, -2.55, 2.0), Vector3(-6, -1.2, -2)], ["bosque", 10, Vector3(24, 0.1, -30), Vector3(40, 1.6, -44)]]:
 		carga(q[1], {"nora": true, "hoja": true, "abel": true})
 		re.recolocar()
 		pl.global_position = q[2]
 		mira(q[3])
-		for i in 40:
+		for i in 90:
 			await get_tree().process_frame
 		var cam: Camera3D = pl.camera
 		var fr := cam.get_frustum()
@@ -69,7 +69,7 @@ func _parte1() -> void:
 					var cam_ok: bool = n.visibility_range_end <= 0.0 or pl.camera.global_position.distance_to(n.global_position) < n.visibility_range_end
 					if not cam_ok:
 						continue
-					var kn: String = "%s·%s·r%d" % [me.get_class(), me.resource_path.get_file().left(22) if me.resource_path != "" else String(n.name).left(16), int(n.visibility_range_end)]
+					var kn: String = "%s·%s·r%d" % [me.get_class(), me.resource_path.get_file().left(22) if me.resource_path != "" else (String(n.name).left(16) + "/" + String((me.surface_get_material(0) if n.material_override == null else n.material_override).resource_name if (me.surface_get_material(0) if n.material_override == null else n.material_override) != null else "nada") + ":" + str(n.get_meta("quien", "")) + "/" + str(n.layers) + "/" + str(me.surface_get_array_len(0) if me is ArrayMesh else 4)).left(60), int(n.visibility_range_end)]
 					it[kn] = it.get(kn, 0) + me.get_surface_count()
 			var lk := it.keys()
 			lk.sort_custom(func(a, b): return it[a] > it[b])
