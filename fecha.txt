@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=antorcha AC_T=reflejo:3.6 RE_HASTA=1 MI_GESTOS=1 MI_MODO=dedo RES=1280x590 GW_SIN=bosque,veg,hiedra · ejecución 89 · a2730325ccd3dd7e878ef2cf5b5b6b790871ab1e · Tue Dec 29 00:12:24 UTC 2026
