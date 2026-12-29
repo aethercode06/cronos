@@ -10,7 +10,10 @@ case $T in
   manos) MF_SOLO=$1 RE_HASTA=1 RE_FOTOS="$O" GW_SIN=bosque,veg bash -c "$VE res://tests/manos_fotos.tscn" > "$L" 2>&1;;
   guion) E=$1; shift; env "$@" RE_FOTOS="$O" bash -c "$VE res://tests/$E.tscn" > "$L" 2>&1;;
   video) E=$1; shift; env "$@" DM_VIDEO="$O" RES=960x540 bash -c "${VE/--fixed-fps 60/--fixed-fps 30} res://tests/$E.tscn" > "$L" 2>&1;;
+  vk) # como dibuja el teléfono (Vulkan móvil, por software). Con pocos hilos el motor se queda parado al compilar sombreados: se le dan ocho
+    E=$1; shift; printf '[threading]\n\nworker_pool/max_threads=8\nworker_pool/low_priority_thread_ratio=0.3\n' > override.cfg
+    env "$@" RE_FOTOS="$O" VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 8400 xvfb-run -a -s '-screen 0 1280x720x24' godot --path . --rendering-driver vulkan --rendering-method mobile --disable-vsync --resolution ${RES:-780x360} --fixed-fps 60 res://tests/$E.tscn > "$L" 2>&1; rm -f override.cfg;;
   seco) E=$1; shift; env "$@" timeout 6000 godot --headless --path . --fixed-fps 60 res://$E.tscn > "$L" 2>&1;;
 esac
-grep -E "^PE|^RE |PERSONA|RELATO|^ATR|^ANI|SCRIPT ERROR|Parse Error|GREYWOOD|Killed" "$L" > "$O/resumen.txt"; tail -5 "$L" >> "$O/resumen.txt"
+grep -E "^PE|^GG|^RE |PERSONA|RELATO|^ATR|^ANI|SCRIPT ERROR|Parse Error|GREYWOOD|Killed" "$L" > "$O/resumen.txt"; tail -5 "$L" >> "$O/resumen.txt"
 [ -f tools/ojo/hoja.py ] || true

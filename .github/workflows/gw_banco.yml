@@ -29,7 +29,7 @@ jobs:
           V=$GODOT_VERSION; cd $RUNNER_TEMP
           wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_linux.x86_64.zip
           unzip -q Godot_v${V}-stable_linux.x86_64.zip && sudo mv Godot_v${V}-stable_linux.x86_64 /usr/local/bin/godot
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
       - name: Importar
         run: |
           godot --headless --path engine --import > import.log 2>&1 || true
