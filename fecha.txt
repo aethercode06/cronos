@@ -1,0 +1,1 @@
+guion gw_sitios RE_HASTA=1 SI_PUNTOS=cam,-14.8,0.1,60.8,-10,1.2,50/claro,19.8,0.1,45.8,10,2,35/vest,0,0.85,6,0,1.5,-3 GW_SIN=lleno,detalle · ejecución 125 · 5c31bb79f9656408cd63fcd31aca568a2a8b1fea · Tue Dec 29 14:59:43 UTC 2026
