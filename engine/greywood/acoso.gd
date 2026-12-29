@@ -909,13 +909,24 @@ func _flota() -> void:
 		_acaba()
 		return
 	_cosas.append(n)
-	var tela := juego._pbr("lino", 0.35, Color(0.36, 0.34, 0.28), 0.5, 0.0) as StandardMaterial3D      # la sábana, empapada
+	var tela := juego._pbr("lino", 0.35, Color(0.74, 0.71, 0.6), 0.5, 0.0) as StandardMaterial3D      # la sábana, empapada
 	tela.uv1_world_triplanar = false
 	tela.normal_scale = 1.6
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		mi.ignore_occlusion_culling = true
 		mi.set_surface_override_material(0, tela)
+	var br := GwManoElla.new(1.0)          # un brazo se le ha soltado de la sábana y va rozándolo todo
+	add_child(br)
+	_cosas.append(br)
+	br.cierra = 0.3
+	var lz := OmniLight3D.new()
+	lz.light_color = Color(0.8, 0.95, 0.9)
+	lz.light_energy = 0.35
+	lz.omni_range = 1.6
+	add_child(lz)
+	_cosas.append(lz)
 	var ej: Transform3D = ge._cam.global_transform
+	lz.global_position = ej.origin + Vector3(0, 0.05, 0)
 	var x := Vector3(ej.basis.x.x, 0, ej.basis.x.z).normalized()
 	var f := Vector3.UP.cross(x).normalized()
 	if f.dot(-ej.basis.z) < 0.0:
@@ -931,6 +942,8 @@ func _flota() -> void:
 		var s := u + 0.06 * sin(u * TAU)
 		n.global_transform = Transform3D(Basis(Vector3.UP, 0.22 * sin(u * 4.0)) * Basis(Vector3(-f.x, 0, -f.z), -x, Vector3.UP).orthonormalized() * Basis(Vector3.UP, 0.25 * sin(_t * 1.1)), \
 			Vector3(ej.origin.x, ag.global_position.y - 0.02 + 0.012 * sin(_t * 2.0), ej.origin.z) + x * lerpf(-2.6, 2.9, s) + f * 0.52)
+		var by := (Vector3.DOWN - x * (0.35 + 0.12 * sin(_t * 1.7)) + f * 0.1).normalized()
+		br.global_transform = Transform3D(Basis(x, by, x.cross(by)).orthonormalized(), n.global_position - f * 0.24 - x * 0.35 + Vector3(0, -0.16, 0) + by * 0.12)
 		if not toco and s > 0.38:
 			toco = true
 			_susto(2.0)
@@ -953,17 +966,27 @@ func _ratas() -> void:
 		if r:
 			add_child(r)
 			_cosas.append(r)
-			var a := o + b * Vector3(-0.12 + 0.07 * (i % 4), 0.98 + 0.05 * (i % 3), -1.1)
-			var m := o + b * Vector3(-0.12 + 0.07 * (i % 4), 1.10 + 0.05 * (i % 3), 0.06)
-			var z := o + b * Vector3(-0.5 + 0.14 * i, 0.05, 1.5)
-			r.global_position = a
-			r.rotation.y = atan2((z - a).x, (z - a).z)
-			var tw := create_tween()
-			tw.tween_property(r, "global_position", m, 0.26)
-			tw.tween_method(func(x: float):
-				if is_instance_valid(r):
-					r.global_position = m.lerp(z, x) - Vector3(0, 0.0, 0) + Vector3(0, 0.55 * x * (1.0 - x), 0), 0.0, 1.0, 0.5)
-			tw.tween_property(r, "global_position", z + b * Vector3(0, 0, 4.0), 0.8)
+			var cam: Vector3 = re.gesto._cam.global_position
+			var ha := (cam - o).normalized()
+			if i % 3 == 0:            # a la cara, de un salto, entre los hierros
+				var lx := [-0.13, 0.12, -0.05][(i / 3) % 3] as float
+				var a := o + b * Vector3(lx, 0.75, -0.7)
+				var z := cam - ha * 0.10 + b * Vector3(lx * 2.4, -0.16, 0.25)
+				r.global_position = a
+				r.look_at(z, Vector3.UP, true)
+				r.rotate_object_local(Vector3.RIGHT, -0.5)
+				create_tween().tween_method(func(x: float):
+					if is_instance_valid(r):
+						r.global_position = a.lerp(z, x) + Vector3(0, 0.75 * x * (1.0 - x), 0)
+						r.rotate_object_local(Vector3.RIGHT, 0.03)
+						r.visible = x < 0.99, 0.0, 1.0, 0.42)
+			else:                     # las demás, trepando por los barrotes y por encima del alambre
+				var lx2 := -0.42 + 0.11 * i
+				var a2 := o + b * Vector3(lx2, 0.55, 0.05)
+				var es := r.scale
+				r.global_basis = Basis(b.z.cross(Vector3.UP), b.z, Vector3.UP).orthonormalized().scaled_local(es)
+				r.global_position = a2
+				create_tween().tween_property(r, "global_position", a2 + Vector3(0, 1.9, 0), 1.1)
 		if i == 0:
 			_susto(1.5)
 			partida.vibrar(700, 0.9)
@@ -1414,7 +1437,7 @@ func _en_la_nube() -> void:
 func _dos_sombras() -> void:
 	var p: Vector3 = ms.b._cb["p"]
 	var b: Basis = ms.b._cb["b"]
-	var de := p + b * Vector3(-0.72, -0.20, 0.15)
+	var de := p + b * Vector3(0.07, -0.66, 0.07)
 	var q := _lamina("res://greywood/misiones/sombra_ella_0.png", Vector2(0.95, 0.95), Transform3D(b, de))
 	_cosas.append(q)
 	var m := q.material_override as StandardMaterial3D
@@ -1428,23 +1451,26 @@ func _dos_sombras() -> void:
 	add_child(lz)
 	_cosas.append(lz)
 	lz.global_position = p + b * Vector3(0.35, 0.75, 1.9)
-	var st := {"a": 0.0, "dicho": false, "brazo": false, "fin": false}
+	var st := {"a": 0.0, "u": 0.0, "dicho": false, "brazo": false, "fin": false}
 	_calla(14.0)
 	_tic = func(delta: float):
 		var ge: GwGesto = re.gesto
 		if not ge.abierto or st["fin"]:
 			return
-		var u := clampf((ge.k - 0.1) / 0.65, 0.0, 1.0)
-		st["a"] = move_toward(float(st["a"]), 0.0 if ge.atr > 0.05 else 0.78, delta * (3.0 if ge.atr > 0.05 else 0.26))
+		st["u"] = clampf(float(st["u"]) + (delta / 3.6 if ge.atr < 0.05 else 0.0), 0.0, 1.0)
+		var u := smoothstep(0.0, 1.0, float(st["u"]))
+		if ge.k > 0.6 and _t - _t0 < 6.5:          # el último cable, después de verla
+			ge.traba = maxf(ge.traba, 0.12)
+		st["a"] = move_toward(float(st["a"]), 0.0 if ge.atr > 0.05 else 0.78, delta * (3.0 if ge.atr > 0.05 else 0.5))
 		lz.light_energy = 1.5 * minf(1.0, _t * 2.0) * (0.92 + 0.08 * sin(_t * 31.0) * sin(_t * 7.3))
 		m.albedo_color.a = float(st["a"])
-		q.global_position = de + b * Vector3(0.62 * u + 0.012 * sin(_t * 0.9), 0.02 * sin(_t * 1.3), 0)
+		q.global_position = de + b * Vector3(0.012 * sin(_t * 0.9), 0.50 * u + 0.006 * sin(_t * 1.3), 0)
 		q.scale = Vector3.ONE * (1.0 + 0.22 * u)
-		if float(st["a"]) > 0.4 and not st["dicho"]:
+		if u > 0.6 and not st["dicho"]:
 			st["dicho"] = true
 			_dice("Esa sombra… no es la mía.")
 			partida.vibrar(120, 0.6)
-		if u > 0.55 and not st["brazo"]:
+		if u > 0.97 and not st["brazo"]:
 			st["brazo"] = true
 			m.albedo_texture = load("res://greywood/misiones/sombra_ella_1.png")
 			ms.son("aliento", _detras(0.7, -0.3, 1.5), 2.0, 6.0, 0.6)
