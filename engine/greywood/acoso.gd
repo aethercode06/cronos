@@ -529,13 +529,13 @@ func _cuelga() -> void:
 ## Agachado sobre el plano: cae una gota. Y otra. De arriba.
 func _gotea() -> void:
 	var o := GwMisA.MAPA_P
-	var l := [[Vector2(0.06, -0.02), 0.07], [Vector2(-0.07, 0.05), 0.09], [Vector2(0.01, 0.01), 0.16]]
+	var l := [[Vector2(0.06, -0.02), 0.05], [Vector2(-0.07, 0.05), 0.065], [Vector2(0.01, 0.01), 0.12]]
 	for i in 3:
 		ms.son("goteo", o, -2.0, 8.0, 0.7 - i * 0.06)
-		var q := _lamina("res://zarek/terror/sangre_charco_%d.png" % (i + 1), Vector2.ONE * float(l[i][1]), Transform3D(Basis(Vector3.RIGHT, -PI / 2), o + Vector3((l[i][0] as Vector2).x, 0.009 + i * 0.001, (l[i][0] as Vector2).y)))
+		var q := _lamina("res://greywood/misiones/gota_%d.png" % (i % 2), Vector2.ONE * float(l[i][1]), Transform3D(Basis(Vector3.RIGHT, -PI / 2), o + Vector3((l[i][0] as Vector2).x, 0.009 + i * 0.001, (l[i][0] as Vector2).y)))
 		var m := q.material_override as StandardMaterial3D
-		m.albedo_color = Color(0.5, 0.42, 0.42, 1.0)
-		m.roughness = 0.18
+		m.albedo_color = Color.WHITE
+		m.roughness = 0.12
 		q.scale = Vector3.ONE * 0.35
 		create_tween().tween_property(q, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		re.gesto.sacude(0.35 + 0.2 * i)
