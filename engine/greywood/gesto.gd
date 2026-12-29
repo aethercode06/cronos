@@ -139,6 +139,8 @@ func abrir(g: Dictionary) -> void:
 	_vv = 0.0
 	_vl = 1.0
 	abierto = true
+	if juego.touch:              # la cámara, el flash, las vendas… estorbarían (y con uno encima, la palanca de debajo no se podía tocar)
+		juego.touch.solo = ["usar", "atras", "pausa", "linterna"] if String(g["tipo"]) != "tablero" else ["usar", "atras", "pausa"]
 	_aparta(g.get("ojo", Vector3.INF), g.get("mira", Vector3.INF), float(g.get("despeja", 0.0)))
 	visible = true
 	k = clampf(float(g.get("k", 0.0)), 0.0, 1.0)
@@ -349,6 +351,8 @@ func cerrar(acaba := false) -> void:
 			(n as Node3D).visible = true
 	_apartado.clear()
 	abierto = false
+	if juego.touch:
+		juego.touch.solo = []
 	visible = false
 	apoyada = false
 	_letras(true)

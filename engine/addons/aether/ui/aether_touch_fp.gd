@@ -176,10 +176,19 @@ func _encaja(l: Label) -> void:
 			t -= 1
 	l.add_theme_font_size_override("font_size", t)
 
+## Con algo entre manos solo valen estos botones (vacío = todos): los demás se quitan de en medio y no tapan lo que hay que tocar.
+var solo: Array = []:
+	set(q):
+		solo = q
+		if not q.is_empty():
+			for b in _btns:
+				if not b.action in q:
+					b.visible = false
+
 func set_visible_button(action: String, v: bool) -> void:
 	for b in _btns:
 		if b.action == action:
-			b.visible = v
+			b.visible = v and (solo.is_empty() or action in solo)
 
 func _on_button(p: Vector2) -> bool:
 	for b in _btns:

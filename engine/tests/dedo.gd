@@ -17,6 +17,8 @@ func _pulsa(si: bool, p: Vector2) -> void:
 	_ab = si
 	_p = p
 	var q: Vector2 = get_viewport().get_final_transform() * p
+	if si and modo != "teclas" and g and g.juego.touch and g.juego.touch._on_button(p):      # en el teléfono ese toque sería del botón
+		print("RE FALLO hay un botón encima de lo que se toca: ", p.round(), " ", g._g.get("txt", ""))
 	if modo == "raton":
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT
