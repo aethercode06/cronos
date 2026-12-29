@@ -52,6 +52,10 @@ const SUELTOS := {
 	"obj_old_lantern": ["impacto_metal", false, 1.0], "obj_candlestick": ["impacto_metal", false, 0.8],
 	"watering_can_metal_01": ["impacto_metal", false, 1.2], "s_martillo_clavos": ["impacto_metal", false, 0.7],
 	"obj_birdcage_3": ["impacto_metal", false, 2.0], "s_paraguero": ["impacto_metal", false, 3.0],
+	# más cosas que se caen, se empujan o ruedan
+	"ropa_folded_newspaper": ["impacto_libro", false, 0.3], "obj_old_candelabra": ["impacto_metal", false, 2.2], "obj_floor_globe": ["golpe_madera", false, 7.0],
+	"obj_coat_rack": ["golpe_madera", false, 6.0], "t_silla_ruedas_antigua": ["impacto_metal", false, 14.0], "t_macetas": ["impacto_ceramica", false, 5.0],
+	"painted_wooden_bench": ["golpe_madera", false, 13.0], "obj_old_pickaxe": ["impacto_metal", false, 3.0],
 	# huesos
 	"x_huesos_free_human_skull": ["huesos", false, 1.2],
 }
@@ -134,6 +138,10 @@ func construir(j: Node, interior: GwInterior) -> void:
 		hechos += 1
 	# Evan choca con ellas (y así las empuja); Damian las aparta de una patada
 	(juego.player as AetherPlayerFP).collision_mask |= CAPA
+	for e in interior.piezas_nodos:
+		if is_instance_valid(e[0]) and String(e[1].get("t", "")) in ["", "<null>"] and COLGADOS.any(func(k): return k in String(e[1]["m"])):
+			_cuadros.append(e[0])
+	(juego.player as AetherPlayerFP).roza.connect(_roza)
 	print("GW física: %d objetos con física (sin apoyo %d, metidos %d, con vela %d, grandes %d)" % [hechos, por["apoyo"], por["metido"], por["llama"], por["grande"]])
 
 ## Caja de todas las mallas de la pieza en un espacio girado como ella (con su escala), con el origen en el
@@ -192,6 +200,115 @@ func _hacer_fisico(n: Node3D, caja: AABB, rot: Basis, info: Array) -> void:
 	rb.add_child(cs)
 	rb.sleeping = true
 	cuerpos.append(rb)
+
+# ------------------------------------------------------------------ la casa responde
+## Lo que está suelto no se mueve solo porque sí: un portazo, un trueno encima, Damian a golpes con una puerta o ella pasando cerca lo hacen temblar,
+## y a veces algo se cae; lo que cuelga se balancea. Y correr pegado a los muebles tira lo que tienen encima: hace ruido, y él lo oye.
+const COLGADOS := ["picture_frame", "newton_portrait", "crucifix", "wall_clock", "deerhead"]
+const FUERTES := {"portazo": 1.0, "golpes": 0.7, "impacto_mueble": 0.5, "damian_rugido": 0.35, "susto": 0.0}
+var _cuadros: Array = []
+var _t_tiembla := 0.0
+var _t_ella := 1.0
+var _t_cuadro := 60.0
+var _rng := RandomNumberGenerator.new()
+
+## Los sueltos a menos de r metros, de cerca a lejos.
+func _cerca_de(p: Vector3, r: float, tope: int, pesa := 99.0) -> Array:
+	var l := []
+	for c in cuerpos:
+		if not is_instance_valid(c) or c == llevado or (c as RigidBody3D).freeze or (c as RigidBody3D).mass > pesa:
+			continue
+		var d := (c as RigidBody3D).global_position.distance_to(p)
+		if d < r:
+			l.append([d, c])
+	l.sort_custom(func(a, b): return a[0] < b[0])
+	return l.slice(0, tope)
+
+func tiembla(p: Vector3, r: float, k: float) -> int:
+	var l := _cerca_de(p, r, 9, 9.0)
+	for x in l:
+		var c: RigidBody3D = x[1]
+		var u: float = k * (1.0 - float(x[0]) / r * 0.7)
+		c.set_meta("pateado", Time.get_ticks_msec())      # esto no lo hace Evan: él no viene por ello
+		c.sleeping = false
+		c.apply_central_impulse(Vector3(_rng.randf_range(-0.5, 0.5), _rng.randf_range(0.5, 1.0), _rng.randf_range(-0.5, 0.5)) * c.mass * u)
+		c.apply_torque_impulse(Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * c.mass * u * 0.03)
+	return l.size()
+
+func al_sonar(nombre: String, p: Vector3, db: float) -> void:
+	if not FUERTES.has(nombre) or db < -1.0 or juego.player == null or p.distance_to(juego.player.global_position) > 14.0 or Time.get_ticks_msec() * 0.001 < _t_tiembla:
+		return
+	var k: float = FUERTES[nombre]
+	if k <= 0.0:
+		return
+	_t_tiembla = Time.get_ticks_msec() * 0.001 + 0.25
+	tiembla(p, 3.4, 1.5 * k)
+	juego.interior.mecer_cerca(p + Vector3(0, 1.4, 0), 6.0, 0.11 * k)
+	if k > 0.6 and _rng.randf() < 0.3:
+		descuelga(p, 3.2)
+
+func trueno() -> void:
+	var p: Vector3 = juego.player.global_position
+	tiembla(p, 7.0, 0.5)
+	juego.interior.mecer_cerca(p + Vector3(0, 2.4, 0), 9.0, 0.03)
+	if _rng.randf() < 0.12:
+		descuelga(p, 5.0)
+
+## Un cuadro se suelta del clavo. Como mucho, uno cada minuto y medio.
+func descuelga(p: Vector3, r: float) -> bool:
+	if _t_cuadro > 0.0:
+		return false
+	for n in _cuadros:
+		if not is_instance_valid(n) or (n as Node3D).global_position.distance_to(p + Vector3(0, 1.4, 0)) > r:
+			continue
+		_cuadros.erase(n)
+		_t_cuadro = 90.0
+		var antes := cuerpos.size()
+		var q: Vector3 = (n as Node3D).global_position
+		hacer_suelto(n, "golpe_madera", false, 1.8)
+		if cuerpos.size() > antes:
+			var rb: RigidBody3D = cuerpos.back()
+			var v: Vector3 = juego.player.global_position - q
+			v.y = 0.0
+			rb.set_meta("pateado", Time.get_ticks_msec())
+			rb.sleeping = false
+			rb.apply_central_impulse(v.normalized() * rb.mass * 0.55)
+			ZarekSonido.en(juego, "gw_clic", q, -8.0, 8.0, 0.6)
+			return true
+	return false
+
+## El hombro contra un mueble, corriendo: lo que tiene encima se va al suelo.
+func _roza(lado: float) -> void:
+	var pl: AetherPlayerFP = juego.player
+	if Vector2(pl.velocity.x, pl.velocity.z).length() < 3.3:
+		return
+	var p := pl.global_position + pl.global_basis.x * lado * 0.6 + Vector3(0, 0.8, 0)
+	for x in _cerca_de(p, 1.0, 2, 4.0):
+		var c: RigidBody3D = x[1]
+		if c.global_position.y < pl.global_position.y + 0.35:
+			continue
+		var h: Vector3 = pl.velocity.normalized() * 1.2 - pl.global_basis.x * lado * 1.5 + Vector3(0, 0.7, 0)
+		c.sleeping = false
+		c.apply_central_impulse(h * c.mass)
+		c.apply_torque_impulse(Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * c.mass * 0.06)
+		if juego.get("partida") != null and juego.partida:
+			juego.partida.vibrar(40, 0.5)
+			juego.partida.consejo("tirar", "Corriendo pegado a los muebles se tiran cosas. Y él las oye caer.")
+
+func _vive(delta: float) -> void:
+	_t_cuadro -= delta
+	_t_ella -= delta
+	if _t_ella > 0.0:
+		return
+	_t_ella = 0.55
+	# ella pasa y las cosas pequeñas tiemblan: se la nota antes de verla
+	var ma = juego.get("madre")
+	if ma == null or not is_instance_valid(ma) or not ma.visible or ma.has_meta("foto"):
+		return
+	var pl: Vector3 = juego.player.global_position
+	if absf(ma.global_position.y - pl.y) < 2.5 and ma.global_position.distance_to(pl) < 11.0 and juego.partida and juego.partida.recuerda:
+		if tiembla(ma.global_position, 2.6, 0.34) > 0 and _rng.randf() < 0.05:
+			descuelga(ma.global_position, 2.6)
 
 # ------------------------------------------------------------------ coger, soltar, lanzar
 ## Lo que hay delante para coger (o, si ya llevas algo, soltarlo).
@@ -378,6 +495,7 @@ func soltar(lanzar: bool) -> void:
 		var f := -cam.global_transform.basis.z
 		var v := clampf(11.0 - rb.mass * 0.6, 4.0, 10.0)
 		rb.linear_velocity = f * v + Vector3(0, 1.2, 0)
+		juego.interior.mecer_cerca(rb.global_position + f * 2.0 + Vector3(0, 0.6, 0), 2.6, 0.05)
 		rb.angular_velocity = Vector3(randf_range(-6, 6), randf_range(-4, 4), randf_range(-6, 6))
 		lanzados += 1
 		ultimo_lanzado = rb
@@ -386,6 +504,7 @@ func soltar(lanzar: bool) -> void:
 		rb.linear_velocity *= 0.3
 
 func _physics_process(delta: float) -> void:
+	_vive(delta)
 	if examinando:
 		_examinar_tick(delta)
 	elif llevado:

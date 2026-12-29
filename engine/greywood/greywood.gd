@@ -1953,6 +1953,8 @@ func _miedo_tick(delta: float) -> void:
 		_rayo = 0.45
 		var cerca := randf() < 0.3
 		get_tree().create_timer(randf_range(0.35, 0.8) if cerca else randf_range(0.8, 2.6)).timeout.connect(func():
+			if cerca and fisica:
+				fisica.trueno()
 			if ambiente:
 				# desde un lado del cielo, rodando hacia el otro; dentro, apagado por los muros
 				ambiente.trueno("gw_trueno_cerca" if cerca and ZarekSonido.hay("gw_trueno_cerca") else "trueno", 0.0 if cerca else -1.0)

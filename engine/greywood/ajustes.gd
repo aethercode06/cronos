@@ -397,6 +397,8 @@ func _exit_tree() -> void:
 	AudioServer.set_bus_volume_db(0, 0.0)
 
 func _oye(nombre: String, pos: Vector3, db: float, alcance: float) -> void:
+	if juego.fisica and partida.jugando:
+		juego.fisica.al_sonar(nombre, pos, db)
 	if not bool(v["subt"]) or not partida.jugando or not QUE_SUENA.has(nombre):
 		return
 	var cam: Camera3D = juego.player.camera

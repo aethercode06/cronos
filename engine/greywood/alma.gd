@@ -21,7 +21,7 @@ const COSAS := {
 	"dibujo": ["damian", F.TALLER, "Pasillo del sótano", "", 0.0, "MIRAR EL DIBUJO", ["Un dibujo con ceras. Estamos los cinco, a la mesa. Cada uno con su nombre.", "Y uno más, de pie, sin plato. «Yo». «La cena de los primos».", "¿Primos?"]],
 	"medidas": ["damian", F.PUERTA, "Antigua habitación de Damian", "", 0.0, "MIRAR LAS RAYAS", ["Rayas a lápiz, una por año. Su padre lo medía contra la pared.", "A los doce se acaban. «Papá, ¿y ahora quién me mide?»."]],
 	"informe": ["damian", F.FLASH, "Archivo", "greywood/hogar/cartas_correo", 0.0, "LEER EL INFORME", [], ["Informe del médico (1931)", "«El niño presenta frialdad, falta de pulso y manchas en la espalda propias de…»\n\nLa frase está tachada.\n\n«No tiene explicación. Camina y habla. Me ha enseñado sus dibujos. Volveré el jueves con un compañero.»\n\nNo hay más informes."], "Sin pulso. Con siete años."],
-	"libreta": ["damian", F.LLAVE, "Zona de mantenimiento", "zarek/objetos/obj_old_book_5", 0.0, "LEER LA LIBRETA", [], ["Libreta de Damian", "«lunes: carne. martes: nada. miércoles: velas no, a mamá no le gustan. jueves: lavarla.»\n\nEn la última página, con la misma letra de las cartas:\n\n«Han venido cinco. Mamá dice que a los dos hermanos no los toque. Los otros son para la despensa.»"], "A los dos hermanos no los toque."],
+	"libreta": ["damian", F.LLAVE, "Cocina", "zarek/objetos/obj_old_book_5", 0.0, "LEER LA LIBRETA", [], ["Libreta de Damian", "«lunes: carne. martes: nada. miércoles: velas no, a mamá no le gustan. jueves: lavarla.»\n\nEn la última página, con la misma letra de las cartas:\n\n«Han venido cinco. Mamá dice que a los dos hermanos no los toque. Los otros son para la despensa.»"], "A los dos hermanos no los toque."],
 	"padre": ["damian", F.CAJA, "Oficina del padre", "zarek/objetos/obj_scroll", 0.24, "LEER LA NOTA", [], ["Nota del padre a Damian", "«Hijo: la he encadenado abajo. No es tu madre. No le des la mano, no la mires, y sobre todo no la sueltes, aunque te lo pida llorando.\n\nY perdóname por lo del catorce de julio. Debí enterrarte.»\n\nLa última frase está rodeada muchas veces, con un signo de interrogación."], "No lo entendió. No lo ha entendido nunca."],
 	"telegrama": ["adela", F.PUERTA, "Biblioteca", "zarek/objetos/obj_seal_and_letter", 0.2, "LEER EL TELEGRAMA", [], ["Telegrama (1921)", "«HIJA STOP NO DEJES QUE CONSTRUYA AHÍ STOP SI YA HA CONSTRUIDO BAJA LA LEÑA TODAS LAS NOCHES STOP QUE NO SE APAGUE STOP NO SE LO CUENTES STOP TU MADRE»"], ""],
 	"espejo": ["adela", F.FLASH, "Baño de los padres", "greywood/hogar/carta_abierta", 0.0, "LEER LA HOJA", [], ["Hoja arrancada", "«Hoy me he visto en el espejo del baño y estaba sonriendo.\n\nYo no estaba sonriendo.»"], ""],
@@ -88,6 +88,19 @@ func _pon(id: String) -> void:
 		return
 	var k := "al_" + id
 	var p: Vector3 = ms.sitios.get(k, Vector3.INF)
+	if p == Vector3.INF and JUNTO.has(id):
+		p = _sobre(JUNTO[id])
+	if p == Vector3.INF and id == "sobre" and re.abel.abel_p != Vector3.INF:
+		p = re.abel.abel_p + (GwAbel.TORRE_Q - re.abel.abel_p).normalized().rotated(Vector3.UP, 0.9) * 0.62 + Vector3(0, 0.012, 0)
+	if p == Vector3.INF:             # encima de un mueble si se puede: por el suelo parecían basura
+		for i in 40:
+			var q: Vector3 = juego.terror._encima_de_algo(String(c[2]))
+			if q == Vector3.INF:
+				break
+			if partida.armas.alcanzable(q, String(c[2])):
+				partida.armas._usados.append(q)
+				p = q
+				break
 	if p == Vector3.INF:
 		p = partida.armas.sitio(String(c[2]))
 	if p == Vector3.INF:
@@ -102,6 +115,22 @@ func _pon(id: String) -> void:
 		var ca := GwPuertas._caja(n)
 		n.scale *= float(c[4]) / maxf(ca.size.x, maxf(ca.size.y, ca.size.z))
 	_n[id] = {"n": n, "p": p + Vector3(0, 0.05, 0)}
+
+## Encima de qué mueble (x, z): cada cosa donde alguien la dejaría.
+const JUNTO := {"carta": Vector3(-3.1, 1.2, 8.1), "camas": Vector3(3.47, 4.8, 7.9), "movil": Vector3(-8.0, 1.2, 5.6), "naipes": Vector3(-12.1, 1.2, 9.9), "faltan": Vector3(-9.3, 8.3, -8.3), "telegrama": Vector3(-8.5, 1.2, -6.2),
+	"invierno": Vector3(2.35, 4.8, 8.2), "informe": Vector3(-1.3, 8.3, 5.3)}
+func _sobre(c: Vector3) -> Vector3:
+	var w := juego.get_world_3d().direct_space_state
+	for i in 60:
+		var q := c + Vector3(randf_range(-0.42, 0.42), 0, randf_range(-0.42, 0.42)) * minf(1.0, 0.2 + i * 0.03)
+		var h := w.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, 0.9, 0), q - Vector3(0, 0.12, 0), 1))
+		if h.is_empty() or (h["normal"] as Vector3).y < 0.95:
+			continue
+		var p: Vector3 = h["position"]
+		if juego.lleno and juego.lleno.ocupado(p) or juego.orden and not juego.orden.hueco(p, 0.1, 0.16):
+			continue
+		return p
+	return Vector3.INF
 
 func _pared(id: String) -> void:
 	var c: Array = COSAS[id]
