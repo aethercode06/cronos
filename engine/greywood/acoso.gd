@@ -1230,24 +1230,27 @@ func _abajo() -> void:
 	_susto(1.2)
 	create_tween().tween_method(func(x: float): ge._hecho = x, ge._hecho, 0.0, 0.3)
 	var p := c - n * 16.0
-	for d in [13.0, 16.0, 11.0, 20.0, 25.0]:              # un sitio que se vea desde el cristal, sin un tronco delante
+	for d in [18.0, 22.0, 15.0, 27.0]:              # un sitio que se vea desde el cristal, sin un tronco delante
 		var hay := false
 		for g in [0.0, 0.14, -0.14, 0.28, -0.28]:
 			p = c - n.rotated(Vector3.UP, g) * d
 			p.y = 0.0
-			if _libre(c - n * 0.6 + Vector3(0, 0.1, 0), p + Vector3(0, 1.2, 0)):
+			if _libre(c - n * 0.13 - (ms.b._ve["u"] as Vector3) * 0.15 + Vector3(0, 0.13, 0), p + Vector3(0, 1.2, 0)):
 				hay = true
 				break
 		if hay:
 			break
-	var fa := _farol(p + Vector3(0.25, 1.1, 0) + n * 0.4, 1.2)
+	var fa := _farol(p + Vector3(0.25, 1.1, 0) + n * 0.4, 2.0)
+	for l: OmniLight3D in fa.find_children("*", "OmniLight3D", true, false):
+		l.light_energy = 5.0
+		l.omni_range = 9.0
 	if _dm_libre():
 		_toma_dm(p, c)
-	# la racha le lleva la cara al cristal
+	# la racha le lleva la cara al cristal: por el hueco que dejan las tablas de fuera
 	var g0: Dictionary = ge._g
 	var ojo: Vector3 = g0["ojo"]
 	var mira: Vector3 = g0["mira"]
-	var o1 := c + n * 0.30 + (ms.b._ve["u"] as Vector3) * 0.16 + Vector3(0, 0.16, 0)
+	var o1 := c - n * 0.13 - (ms.b._ve["u"] as Vector3) * 0.15 + Vector3(0, 0.13, 0)
 	var m1 := o1 + (p + Vector3(0, 1.4, 0) - o1).normalized() * 1.0
 	var st := {"u": 0.0, "va": 1.0}
 	_tic = func(delta: float):
@@ -1422,11 +1425,45 @@ func _en_la_nube() -> void:
 	ch.visible = true
 	ch.emitting = true
 	_cosas.append(ch)
+	var nu := CPUParticles3D.new()          # la nube que la tapa
+	nu.amount = 44
+	nu.lifetime = 1.5
+	nu.preprocess = 1.5
+	nu.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	nu.emission_box_extents = Vector3(0.45, 0.85, 0.45)
+	nu.direction = Vector3.UP
+	nu.spread = 40.0
+	nu.gravity = Vector3(0, 0.25, 0)
+	nu.initial_velocity_min = 0.1
+	nu.initial_velocity_max = 0.4
+	nu.scale_amount_min = 0.7
+	nu.scale_amount_max = 1.5
+	var rm := Gradient.new()
+	rm.offsets = PackedFloat32Array([0.0, 0.25, 0.6, 1.0])
+	rm.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0)])
+	nu.color_ramp = rm
+	var qn := QuadMesh.new()
+	qn.size = Vector2(0.9, 0.9)
+	var mn := StandardMaterial3D.new()
+	mn.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mn.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mn.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mn.vertex_color_use_as_albedo = true
+	mn.albedo_texture = juego.interior._halo_tex()
+	mn.albedo_color = Color(0.34, 0.35, 0.36, 1.0)
+	mn.disable_fog = true
+	qn.material = mn
+	nu.mesh = qn
+	nu.set_meta("sin_luz", true)
+	add_child(nu)
+	_cosas.append(nu)
+	nu.global_position = p + Vector3(0, 1.0, 0) + (pl.global_position - p).normalized() * 0.45
 	var s: AudioStreamPlayer3D = ms.son("gw_tetera", va["p"], 0.0, 22.0, 0.6)
 	_toma_ma(p, pl.global_position)
 	if not await _d(1.1, false):
 		return
 	ch.emitting = false
+	nu.emitting = false
 	if is_instance_valid(s):
 		create_tween().tween_property(s, "volume_db", -40.0, 1.0)
 	_calla(8.0)
