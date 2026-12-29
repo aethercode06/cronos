@@ -1,0 +1,1 @@
+guion gw_acoso MI_SOLO=estelas AC_T=tu_nombre:9.0;evan:7.0 RE_HASTA=1 MI_GESTOS=1 · ejecución 87 · 0b51e3102e82be76b6ea5aeece25673c95c8282f · Tue Dec 29 00:50:33 UTC 2026

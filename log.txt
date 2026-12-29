@@ -1,0 +1,314 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+     at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1028)
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 8 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (-0.76411, 0.804, -8.791069), S: (10.52627, 0.00001, 9.535054)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+ERROR: This function should never be used outside the editor, it can severely damage performance.
+   at: global_shader_parameter_get_list (drivers/gles3/storage/material_storage.cpp:1918)
+   GDScript backtrace (most recent call first):
+       [0] construir (res://greywood/bosque.gd:35)
+       [1] _ready (res://greywood/greywood.gd:192)
+       [2] _paso (res://greywood/greywood.gd:542)
+GW bosque: 3545 árboles, 11367 plantas, 199 capas, 796 nodos en 257 ms
+GW física: 136 objetos con física (sin apoyo 3, metidos 80, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 170 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 139 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 7 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3859 cosas miradas · 13 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1767 superficies pasadas · 567 materiales
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:606)
+         [1] pared_en (res://greywood/misiones.gd:528)
+         [2] _bomba (res://greywood/mis_b.gd:1079)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:44)
+         [5] montar (res://greywood/relato.gd:182)
+         [6] empezar (res://greywood/relato.gd:276)
+         [7] _empezar (res://greywood/partida.gd:2201)
+         [8] _se_apaga (res://greywood/partida.gd:2192)
+         [9] sale (res://greywood/portada.gd:479)
+GW misiones: 30 · 137 pasos
+RE empieza
+MI 30 misiones
+MIDE estelas_2_1_frota                  Right yemas [3, 7, 15, 19, 20] mm · dentro 3 Thumb · manga 45° · en pantalla (0.54, 0.71) m_puno{  }{ "Right": "m_puno" }
+MIDE estelas_3_1_frota                  Right yemas [3, 7, 15, 19, 20] mm · dentro 3 Thumb · manga 45° · en pantalla (0.54, 0.71) m_puno{  }{ "Right": "m_puno" }
+MIDE estelas_4_1_frota                  Right yemas [3, 7, 15, 19, 20] mm · dentro 3 Thumb · manga 45° · en pantalla (0.54, 0.71) m_puno{  }{ "Right": "m_puno" }
+RE bien   61.8 estelas      raton   5 pasos, 50 s de manos · 1.0 min en total · salud 100
+RE bien   71.6 estelas: el acto acaba ()
+MI en total, 50 s con las manos puestas
+RE FALLO  71.6 el taller está cerrado con llave
+RE FALLO 161.6 Damian va a la cocina a cortar
+RE FALLO 162.8 se ofrece quitarle algo del cinto ()
+RE FALLO 165.8 le quita la llave
+RE FALLO 167.0 abre el taller
+RE bien  167.0 encuentra a Tomás
+RE FALLO 169.1 coge la cizalla
+RE FALLO 171.1 se pone a cortar (1)
+RE FALLO 171.1 eslabón 1 en 0 s
+RE FALLO 176.1 se pone a cortar (2)
+RE FALLO 176.1 eslabón 2 en 0 s
+RE FALLO 181.2 se pone a cortar (3)
+RE FALLO 181.2 eslabón 3 en 0 s
+RE FALLO 184.2 el perno se parte
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _parte3 (res://tests/gw_relato.gd:333)
+       [5] _ready (res://tests/gw_relato.gd:45)
+       [6] _parte2 (res://tests/gw_relato.gd:326)
+       [7] foto (res://tests/gw_relato.gd:119)
+RE bien  186.5 abre paso por la ventana del lavadero
+RE bien  190.2 sale al bosque
+RE bien  190.3 de pie en el suelo (y -0.00)
+RE bien  200.0 sigue las primeras cintas
+RE bien  201.1 pisa: cepo
+RE bien  203.7 se suelta: cepo
+RE bien  205.4 pisa: lazo
+RE bien  208.5 se suelta: lazo
+RE bien  210.2 pisa: hoyo
+RE bien  210.2 cae al hoyo (y -2.32)
+RE bien  216.5 sale trepando (y 0.00)
+RE bien  218.4 pisa: campanas
+RE bien  221.6 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  225.5 pisa: red
+RE bien  233.7 se suelta: red
+RE bien  236.7 sube al puesto de caza
+RE bien  244.1 está arriba (y 5.20)
+RE bien  252.3 baja
+RE FALLO 253.3 cruza el barranco por el árbol ((38.5, 0.1, -40.2))
+RE bien  274.6 si cae, sale andando por el sur
+RE bien  278.2 entra en la cabaña
+RE bien  280.5 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz true fase 10
+RE bien  285.3 encuentra a Nora
+RE bien  287.7 coge la mochila y la hoja
+RE bien  287.7 tiene hoja nueva y más sitio
+RE bien  307.6 clava la ventana
+RE bien  337.6 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  340.5 y anda entre los árboles ((22.3, 0.0, -11.2))
+RE bien  342.8 la ventana está clavada
+RE bien  345.2 ata la cuerda al pozo
+RE bien  349.0 atada
+RE bien  351.4 baja por el pozo
+RE bien  365.2 está abajo (y -8.51)
+RE bien  368.2 entra en la galería
+RE bien  375.8 la sala de la compuerta
+RE bien  393.7 llega a las cámaras
+RE bien  398.9 sube la escalera antigua (y -2.60)
+RE bien  400.5 la estantería se abre desde dentro
+RE bien  402.2 está dentro de la casa
+RE bien  407.2 salta el flash y sube
+RE bien  407.2 Damian estaba en la torre (2 (-10.4, 7.9, 6.6))
+GW terror: huellas (Vestíbulo y escalera principal, miedo 13)
+RE bien  451.9 y baja andando (1 · (2.5, 4.4, -7.3))
+RE bien  452.1 la torre está cerrada: a por la caja
+RE   forzada en 3.7 s
+RE bien  456.8 fuerza la puerta del despacho
+RE bien  459.2 abre la caja
+RE bien  459.2 pide la fecha de la cuna
+RE bien  459.2 la puerta de la madre ya no está atrancada
+RE bien  462.9 lee la cuna
+RE bien  462.9 14 · 7 · 24
+RE bien  465.3 vuelve a la caja
+RE bien  466.6 la caja se abre
+RE bien  468.8 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  471.4 encuentra a Abel
+RE bien  471.5 coge la cámara
+RE FALLO 471.5 tiene la cámara; falta la luz
+RE FALLO 472.0 hace una foto y reconoce a Abel ([])
+RE bien  535.1 
+RE FALLO 645.4 ve a Damian echar carne en la olla
+GW terror: triciclo (Cocina, miedo 21)
+RE FALLO 663.1 coge el fusible de 10 ((9.5, 0.85, -8.530001))
+RE FALLO 680.7 coge el fusible de 15 ((-7.412059, -2.55, -5.884368))
+RE FALLO 698.3 abre el cuadro
+RE FALLO 702.3 la torre tiene luz
+RE FALLO 704.5 va al laboratorio
+RE FALLO 738.8 las fotos, el apagón y la radio
+RE FALLO 738.8 la madre anda suelta, sin luz en la casa
+RE bien  738.8 su puerta está abierta
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _parte5 (res://tests/gw_relato.gd:636)
+       [5] _ready (res://tests/gw_relato.gd:45)
+       [6] _parte4 (res://tests/gw_relato.gd:627)
+       [7] espera (res://tests/gw_relato.gd:82)
+RE bien  739.0 la puerta de hierro no abre
+RE FALLO 739.0 sigue cerrada
+RE bien  741.3 mira el generador
+RE bien  741.3 falta la batería
+RE bien  748.7 arranca las tablas
+RE bien  752.3 tablas fuera
+RE bien  754.7 sale por la ventana
+RE bien  758.3 está fuera
+RE batería en (26.73591, 0.62, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE FALLO 784.1 saca la batería del coche
+RE bien  784.1 afloja los bornes
+RE FALLO 784.1 la lleva
+RE bien  786.4 la pone
+RE FALLO 786.4 falta gasolina
+RE FALLO 788.4 echa la gasolina
+RE FALLO 788.4 lleno
+RE FALLO 790.4 tirón 1
+RE FALLO 792.5 tirón 2
+RE FALLO 794.5 tirón 3
+RE FALLO 794.5 arranca: luz solo abajo
+RE bien  794.5 Damian está sentado en la contención ((9.0, -2.6, 6.2) · { "i": -1, "que": "jugar", "t": 99943.350000013, "golpe": 0.86666666666669, "m": (12.0, 7.4), "radio": true })
+RE FALLO 796.2 la puerta de hierro abre
+RE FALLO 808.4 ve que es él
+RE FALLO 824.4 se levanta y corre
+RE FALLO 884.4 se ha ido (1)
+RE FALLO 890.5 el zapato de Inés
+RE FALLO 890.5 sube
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:117)
+       [1] aplicar (res://greywood/misiones.gd:285)
+       [2] aplicar (res://greywood/relato.gd:398)
+       [3] carga (res://tests/gw_relato.gd:170)
+       [4] _parte6 (res://tests/gw_relato.gd:715)
+       [5] _ready (res://tests/gw_relato.gd:45)
+       [6] _parte5 (res://tests/gw_relato.gd:704)
+       [7] usa (res://tests/gw_relato.gd:138)
+       [8] pon (res://tests/gw_relato.gd:463)
+RE bien  890.7 hay luz en la despensa
+RE bien  892.3 entra
+RE bien  904.6 lo entiende
+RE bien  906.9 a por el último eslabón
+RE bien  909.9 la puerta se abre (3 s)
+RE bien  914.6 se puede salir por delante
+RE bien  917.0 coge el medio bidón
+RE bien  928.7 baja a las cámaras (y -8.00)
+RE bien  928.7 sigue la radio hacia abajo
+RE bien  930.0 cruza la losa
+RE bien  932.3 encuentra a Inés
+RE bien  934.7 le coge la mano
+RE bien  940.7 no la suelta
+RE bien  951.7 lo entiende todo
+MIDE cuerdas_2_1_frota                  Right yemas [36, 6, 14, 16, 16] mm · dentro 0 Index · manga 79° · en pantalla (0.63, 0.57) m_puno{  }{ "Right": "m_puno" }
+MIDE cuerdas_3_1_frota                  Right yemas [36, 6, 14, 16, 16] mm · dentro 0 Index · manga 79° · en pantalla (0.63, 0.57) m_puno{  }{ "Right": "m_puno" }
+MIDE cuerdas_4_1_frota                  Right yemas [3, 6, 0, 12, 16] mm · dentro 11 Thumb · manga 79° · en pantalla (0.63, 0.57) m_puno{  }{ "Right": "m_puno" }
+RE bien  989.4 cuerdas      raton   5 pasos, 27 s de manos · 0.6 min en total · salud 100
+RE bien  991.7 la saca de la piedra
+RE bien  996.7 está a salvo
+RE bien  999.1 empapa 1
+RE bien  1004.7 empapa 2
+ERROR: Parameter "material" is null.
+   at: material_casts_shadows (drivers/gles3/storage/material_storage.cpp:2592)
+ERROR: Parameter "material" is null.
+   at: material_is_animated (drivers/gles3/storage/material_storage.cpp:2579)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (drivers/gles3/storage/material_storage.cpp:2618)
+ERROR: Parameter "material" is null.
+   at: material_update_dependency (drivers/gles3/storage/material_storage.cpp:2630)
+ERROR: Parameter "material" is null.
+   at: material_casts_shadows (drivers/gles3/storage/material_storage.cpp:2592)
+ERROR: Parameter "material" is null.
+   at: material_is_animated (drivers/gles3/storage/material_storage.cpp:2579)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (drivers/gles3/storage/material_storage.cpp:2618)
+ERROR: Parameter "material" is null.
+   at: material_update_dependency (drivers/gles3/storage/material_storage.cpp:2630)
+RE bien  1009.3 empapa 3
+ERROR: Parameter "material" is null.
+   at: material_casts_shadows (drivers/gles3/storage/material_storage.cpp:2592)
+ERROR: Parameter "material" is null.
+   at: material_is_animated (drivers/gles3/storage/material_storage.cpp:2579)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (drivers/gles3/storage/material_storage.cpp:2618)
+ERROR: Parameter "material" is null.
+   at: material_update_dependency (drivers/gles3/storage/material_storage.cpp:2630)
+ERROR: Parameter "material" is null.
+   at: material_casts_shadows (drivers/gles3/storage/material_storage.cpp:2592)
+ERROR: Parameter "material" is null.
+   at: material_is_animated (drivers/gles3/storage/material_storage.cpp:2579)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (drivers/gles3/storage/material_storage.cpp:2618)
+ERROR: Parameter "material" is null.
+   at: material_update_dependency (drivers/gles3/storage/material_storage.cpp:2630)
+RE bien  1011.5 todo listo
+RE bien  1014.5 la llama
+RE bien  1017.7 la clava con el flash ((-0.4, -8.0, -35.2))
+RE bien  1017.8 ¡la cerilla! (¡LA CERILLA!)
+RE bien  1019.0 arde
+RE bien  1060.8 se apaga; falta la hoguera
+RE bien  1063.1 enciende la hoguera
+RE bien  1068.4 arde
+MIDE derrumbe_2_1_tira                  Right yemas [37, 6, 14, 17, 17] mm · dentro 1 Pinky · manga 82° · en pantalla (0.57, 0.90) sujeta{  }{ "Right": "sujeta", "Left": "sujeta" }
+MIDE derrumbe_2_1_tira                  Left  yemas [37, 5, 14, 17, 17] mm · dentro 1 Pinky · manga 83° · en pantalla (0.37, 1.33) sujeta{  }{ "Right": "sujeta", "Left": "sujeta" }
+MIDE derrumbe_2_2_tira                  Right yemas [37, 5, 14, 17, 17] mm · dentro 2 Index · manga 82° · en pantalla (0.57, 0.90) sujeta{  }{ "Right": "sujeta", "Left": "sujeta" }
+MIDE derrumbe_2_2_tira                  Left  yemas [37, 6, 15, 17, 17] mm · dentro 1 Pinky · manga 83° · en pantalla (0.38, 1.33) sujeta{  }{ "Right": "sujeta", "Left": "sujeta" }
+MIDE derrumbe_2_3_tira                  Right yemas [37, 5, 14, 17, 17] mm · dentro 2 Index · manga 82° · en pantalla (0.57, 0.90) sujeta{  }{ "Right": "sujeta", "Left": "sujeta" }
+MIDE derrumbe_2_3_tira                  Left  yemas [37, 5, 14, 17, 17] mm · dentro 1 Pinky · manga 83° · en pantalla (0.37, 1.33) sujeta{  }{ "Right": "sujeta", "Left": "sujeta" }
+MIDE derrumbe_3_1_arrastra              Right yemas [134, 206, 234, 241, 231] mm · dentro 0  · manga 83° · en pantalla (0.71, 1.10) m_empuja2{  }{ "Right": "m_empuja2", "Left": "m_empuja2" }
+MIDE derrumbe_3_1_arrastra              Left  yemas [999, 999, 999, 999, 999] mm · dentro 0  · manga 82° · en pantalla (0.29, 1.10) m_empuja2{  }{ "Right": "m_empuja2", "Left": "m_empuja2" }
+RE bien  1110.8 derrumbe     raton   4 pasos, 26 s de manos · 0.6 min en total · salud 100
+RE bien  1133.3 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  1140.1 final: amanecer
+RELATO MAL 40
