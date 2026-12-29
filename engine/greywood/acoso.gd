@@ -1482,7 +1482,7 @@ func _en_la_nube() -> void:
 func _dos_sombras() -> void:
 	var p: Vector3 = ms.b._cb["p"]
 	var b: Basis = ms.b._cb["b"]
-	var de := p + b * Vector3(0.05, -0.45, 0.07)
+	var de := p + b * Vector3(0.02, -0.45, 0.07)
 	var q := _lamina("res://greywood/misiones/sombra_ella_0.png", Vector2(0.52, 0.52), Transform3D(b, de))
 	_cosas.append(q)
 	var m := q.material_override as StandardMaterial3D
@@ -1509,7 +1509,7 @@ func _dos_sombras() -> void:
 		st["a"] = move_toward(float(st["a"]), 0.0 if ge.atr > 0.05 else 0.78, delta * (3.0 if ge.atr > 0.05 else 0.5))
 		lz.light_energy = 1.5 * minf(1.0, _t * 2.0) * (0.92 + 0.08 * sin(_t * 31.0) * sin(_t * 7.3))
 		m.albedo_color.a = float(st["a"])
-		q.global_position = de + b * Vector3(0.012 * sin(_t * 0.9), 0.34 * u + 0.004 * sin(_t * 1.3), 0)
+		q.global_position = de + b * Vector3(0.012 * sin(_t * 0.9) - (0.11 if st["brazo"] else 0.0), 0.34 * u + 0.004 * sin(_t * 1.3), 0)
 		q.scale = Vector3.ONE * (1.0 + 0.22 * u)
 		if u > 0.6 and not st["dicho"]:
 			st["dicho"] = true
