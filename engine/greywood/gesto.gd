@@ -291,7 +291,7 @@ func _aparta(ojo: Variant, mira: Variant, despeja := 0.0) -> void:
 	var a: Vector3 = (ojo as Vector3) - (mira as Vector3)
 	var x := a.cross(Vector3.UP).normalized() * 0.16
 	if a.length() < 1.2:
-		for t in [0.3, 0.5, 0.7]:
+		for t in [0.16, 0.3, 0.5, 0.7]:
 			l.append((mira as Vector3) + a * t)
 		var h := Vector3(a.x, 0, a.z)
 		for t in [0.35, 0.6, 0.85]:
@@ -319,7 +319,7 @@ func _aparta(ojo: Variant, mira: Variant, despeja := 0.0) -> void:
 	var w := juego.get_world_3d().direct_space_state
 	var qs := PhysicsShapeQueryParameters3D.new()
 	var sp := SphereShape3D.new()
-	sp.radius = 0.08
+	sp.radius = 0.14 if despeja > 0.0 else 0.08
 	qs.shape = sp
 	qs.collision_mask = 8
 	l.append(ojo)
@@ -394,7 +394,7 @@ func _alumbra(delta: float) -> void:
 		var hay := 1.0
 		if juego.interior and juego._dentro:
 			hay = 1.0 - 0.75 * smoothstep(0.2, 1.5, float(juego.interior.luz_en(m + Vector3(0, 0.25, 0))))
-		q = 0.42 * hay * (1.0 if juego.flash == null or juego.flash.visible or apoyada else 0.45)
+		q = 0.34 * hay * (1.0 if juego.flash == null or juego.flash.visible or apoyada else 0.45)
 	_tr.light_energy = move_toward(_tr.light_energy, q, delta * 1.2)
 	_tr.visible = _tr.light_energy > 0.004
 

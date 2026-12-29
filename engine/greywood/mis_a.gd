@@ -268,36 +268,67 @@ func _afila() -> void:
 		{"g": 1, "k": "coge", "txt": "COGER LA PIEDRA", "t": "Busca una piedra de afilar", "d": "Cocina, donde los cuchillos", "sala": "Cocina", "m": "piedra_afilar", "snd": "gw_piedra"},
 		{"g": 2, "k": "hace", "txt": "AFILAR LA CIZALLA", "t": "Afila la cizalla en la mesa", "d": "Mesa de la cocina. Se oye: mira antes si está cerca", "p": func(): return ms.tapa(MESA_C) + Vector3(0, 0.05, 0), "r": 2.4, "abre": _afila_abre}]}
 
+## La cizalla, tumbada en la mesa con la boca abierta hacia la luz y sujeta con la izquierda; la derecha trabaja con la lima y luego con la piedra,
+## una pasada por cada vuelta del dedo. (Antes se movía la cizalla entera sobre la piedra y la lima no salía por ningún lado.)
 func _afila_abre(fin: Callable) -> void:
 	var p0 := ms.tapa(MESA_C)
 	var h0 := ms.ante(p0, 1.0, 0.0) - p0
 	var x0 := Vector3.UP.cross(h0).normalized()
 	var p := ms.libre(p0, 0.15, [h0 * 0.22 - x0 * 0.16, h0 * 0.22 + x0 * 0.16, h0 * 0.36 - x0 * 0.2, h0 * 0.36 + x0 * 0.2])
 	var h := ms.ante(p, 1.0, 0.0) - p
-	var yaw := atan2(h.x, h.z)
-	var pi := ms.pon("piedra_afilar", p, yaw)
-	var ci := ms.pon("greywood/objetos/cizalla", p, yaw + PI)
-	var bas := Basis(Vector3.UP, yaw)
-	var hoja := func(u: float, alza: float):       # la boca, encima de la piedra; los mangos hacia la derecha
-		ci.global_transform = Transform3D(bas * Basis(Vector3.UP, PI / 2) * Basis(Vector3.RIGHT, -0.10), p + bas * Vector3(0.05 + u * 0.09, 0.075 + alza, 0.0))
-	hoja.call(0.0, 0.0)
-	var ojo := p + bas * Vector3(0, 0.5, 0.52)
+	var bas := Basis(Vector3.UP, atan2(h.x, h.z))      # x: a la derecha; z: hacia Evan
+	var ci := ms.pon("greywood/objetos/cizalla", p, 0.0)
+	var li := ms.pon("lima", p, 0.0)
+	var pi := ms.pon("piedra_afilar", p, 0.0)
+	pi.scale = Vector3.ONE * 0.62
+	var ata := func(n: String) -> Node3D: return ci.find_child(n, true, false)
+	for q in [["boca_a", -0.2], ["boca_b", 0.2]]:      # la boca, abierta: el filo que se afila queda al aire
+		var n: Node3D = ata.call(q[0])
+		if n:
+			n.rotation.y = float(q[1])
+	var cara := [0.0]
+	var pone := func():
+		# los mangos hacia la izquierda y hacia Evan; la boca, a la derecha y un poco levantada
+		ci.global_transform = Transform3D(bas * Basis(Vector3.UP, -PI * 0.5 + 0.45) * Basis(Vector3.BACK, PI * float(cara[0])) * Basis(Vector3.RIGHT, 0.10), p + bas * Vector3(-0.03, 0.05 + 0.04 * sin(PI * float(cara[0])), 0.02))
+	pone.call()
+	var ojo := p + bas * Vector3(0.02, 0.36, 0.36)
 	var x := [0.0]
-	var pasada := func(txt: String, meta: float, lo: float, hi: float, snd: String, tono: float) -> Dictionary:
-		return {"id": "afila", "tipo": "frota", "despeja": 0.12, "meta": meta, "minv": lo, "maxv": hi, "pierde": 0.5, "ojo": ojo, "mira": p + Vector3(0, 0.05, 0), "txt": txt, "snd": snd, "cada": 0.34, "vol": -5.0, "tono": tono, "oye": 12.0,
+	var filo := func() -> Vector3: return ci.to_global(Vector3(-0.012, 0.004, -0.004) if float(cara[0]) < 0.5 else Vector3(0.012, -0.004, -0.004))
+	var pasada := func(txt: String, meta: float, lo: float, hi: float, snd: String, tono: float, con_lima: bool, vuelta: float) -> Dictionary:
+		li.visible = con_lima
+		pi.visible = not con_lima
+		var t: Node3D = li if con_lima else pi
+		return {"id": "afila", "tipo": "frota", "despeja": 0.2, "meta": meta, "minv": lo, "maxv": hi, "pierde": 0.5, "ojo": ojo, "mira": p + bas * Vector3(0.05, 0.05, 0.0), "txt": txt, "snd": snd, "cada": 0.34, "vol": -5.0, "tono": tono, "oye": 12.0,
+			"codo_de": {"Right": Vector2(0.7, 0.9)},
+			"asas": func() -> Array:
+				var iz: Vector3 = ci.to_global(Vector3(0, 0, 0.24))
+				return [[li.to_global(Vector3(-0.118, 0.014, 0)) if con_lima else pi.to_global(Vector3(0.075, 0.05, 0)), t.global_basis.x.normalized()], [iz, ci.global_basis.z]],
 			"al": func(_k: float):
-				x[0] = lerpf(x[0], clampf(re.gesto._ma.x / 0.09, -1.0, 1.0), 0.3)
-				hoja.call(x[0], 0.0),
+				if absf(float(cara[0]) - vuelta) > 0.001:
+					cara[0] = move_toward(float(cara[0]), vuelta, 0.03)      # le da la vuelta
+				pone.call()
+				x[0] = lerpf(float(x[0]), clampf(re.gesto._ma.x / 0.09, -1.0, 1.0), 0.3)
+				var f: Vector3 = filo.call()
+				# la herramienta va cruzada sobre el filo, algo caída hacia él, y corre a lo largo de sí misma
+				var ex := (bas * Vector3(-0.93, 0.0, -0.36)).normalized()
+				var ey := (Vector3.UP - ex * ex.y).normalized().rotated(ex, 0.32 if con_lima else 0.22)
+				var bt := Basis(ex, ey, ex.cross(ey))
+				if con_lima:
+					li.global_transform = Transform3D(bt, f + ey * 0.0 - ex * (0.045 + float(x[0]) * 0.055) - ey * 0.006)
+				else:
+					var bp := Basis(-ex, ey, -ex.cross(ey))
+					pi.global_transform = Transform3D(bp * Basis.from_scale(Vector3.ONE * 0.62), f - ex * (0.045 + float(x[0]) * 0.03) + ey * 0.002),
 			"brusco": func():
 				ms.son("impacto_metal", p, 2.0, 26.0, 1.7)
 				juego.damian.oir(p, 17.0)
 				juego.aviso("Ha chirriado. Más despacio.")}
-	ms.cadena([pasada.bind("La lima, sin prisa: quítale los dientes", 7.0, 0.12, 1.15, "segueta", 1.5), pasada.bind("La piedra. Pasadas largas y parejas", 9.0, 0.25, 0.95, "gw_rascar", 1.3), pasada.bind("Y la otra cara", 7.0, 0.25, 0.95, "gw_rascar", 1.4)],
+	ms.cadena([pasada.bind("La lima, sin prisa: quítale los dientes", 7.0, 0.12, 1.15, "segueta", 1.5, true, 0.0), pasada.bind("La piedra. Pasadas largas y parejas", 9.0, 0.25, 0.95, "gw_rascar", 1.3, false, 0.0), pasada.bind("Y la otra cara", 7.0, 0.25, 0.95, "gw_rascar", 1.4, false, 1.0)],
 		func():
 			ms.dice(["Corta. Con mirarla, corta.", "A por el segundo eslabón."])
 			fin.call(),
 		func():
 			pi.queue_free()
+			li.queue_free()
 			ci.queue_free())
 
 # ================================================================================================== 4 · las bisagras
@@ -340,9 +371,15 @@ func _aceita(fin: Callable) -> void:
 		var oj := c + Vector3(0.62 * lado, 0.14, 0.3)
 		var de := (c - oj).cross(Vector3.UP).normalized()              # la derecha de quien mira: el pico va hacia la bisagra y el asa queda a este lado
 		var ti := Transform3D(Basis(-de, Vector3.UP, (-de).cross(Vector3.UP)), c + de * 0.092 + Vector3(0, -0.185, 0) + (oj - c).normalized() * 0.03)
-		return {"id": "gotas", "tipo": "quieto", "meta": 2.6, "ojo": oj, "mira": c + de * 0.05, "txt": n, "snd": "goteo", "codo_de": {"Right": Vector2(1.1, 1.0)}, "asas": func() -> Array: return [[ac.to_global(Vector3(-0.078, 0.052, 0)), ac.global_basis.y]],
+		var asa := Vector3(-0.036, 0.042, 0.03)      # la mano, rodeando la panza
+		var pico := Vector3(0.092, 0.222, 0)
+		var fin_ := Vector3(0, 0.02, 0) + (oj - c).normalized() * 0.012 + de * 0.004      # al verterla, la punta queda encima de la bisagra
+		var o1 := c + fin_ - ti.basis * (asa + Basis(Vector3.BACK, -0.62) * (pico - asa))
+		return {"id": "gotas", "tipo": "quieto", "meta": 2.6, "ojo": oj, "mira": c + de * 0.05, "txt": n, "snd": "goteo", "codo_de": {"Right": Vector2(0.9, 0.8)}, "asas": func() -> Array: return [[ac.to_global(Vector3(-0.036, 0.042, 0.03)), ac.global_basis.y]],
 			"al": func(k: float):
-				ac.global_transform = ti * Transform3D(Basis(Vector3.BACK, -0.55 * smoothstep(0.0, 0.25, k)), Vector3(0, 0.045 * smoothstep(0.0, 0.25, k), 0))
+				var u := smoothstep(0.0, 0.22, k)
+				var r := Basis(Vector3.BACK, -0.22 - 0.4 * u)      # se inclina girando la muñeca, con la mano quieta en el asa
+				ac.global_transform = Transform3D(ti.basis * r, o1 + ti.basis * (asa - r * asa) + (Vector3(0, 0.012, 0) + (oj - c).normalized() * 0.045) * (1.0 - u))
 				if int(k * 5.0) != int(_ult_gota):
 					_ult_gota = k * 5.0
 					ms.son("goteo", c, -14.0, 5.0, 1.5)}

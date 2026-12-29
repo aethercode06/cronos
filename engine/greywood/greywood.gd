@@ -1987,6 +1987,8 @@ func _miedo_tick(delta: float) -> void:
 		ojo = EXP_DENTRO * lerpf(1.85 if self.luz and self.luz.hay else 1.45, 0.92, smoothstep(0.0, 1.0, luz / 2.4))
 		if partida and partida.relato and partida.relato.gesto and partida.relato.gesto.abierto and partida.relato.gesto.atr < 0.35:      # la cara a un palmo de una mesa debajo de la lámpara
 			ojo *= lerpf(1.0, 0.6, smoothstep(1.1, 2.1, luz - (1.2 if flash and flash.visible else 0.0)))
+	if partida and partida.relato and partida.relato.gesto and partida.relato.gesto.abierto:
+		ojo = minf(ojo, 1.75)          # con las manos en algo hay luz de trabajo: sin esto, la mesa clara salía quemada
 	env.tonemap_exposure = move_toward(env.tonemap_exposure, ojo, delta * (0.22 if ojo > env.tonemap_exposure else 1.1))
 	if OS.get_environment("GW_FOTOS") != "":
 		env.tonemap_exposure = ojo
@@ -2381,7 +2383,12 @@ func _exteriores() -> void:
 					if b:
 						var m2: StandardMaterial3D = b.duplicate()
 						m2.albedo_color = b.albedo_color * Color(0.55, 0.55, 0.5)
-						m2.roughness = minf(1.0, b.roughness + 0.35)
+						m2.roughness = clampf(b.roughness + 0.35, 0.5, 1.0)
+						if b.albedo_texture == null:      # la pintura era metal pulido casi negro: de noche, un agujero (el capó y el hueco del motor no se veían)
+							m2.metallic = 0.1
+							var o := m2.albedo_color
+							var su := 0.15 if o.get_luminance() < 0.1 else 0.0
+							m2.albedo_color = Color(maxf(o.r, su * 0.95 + o.r * 0.6), maxf(o.g, su + o.g * 0.6), maxf(o.b, su * 0.97 + o.b * 0.6), o.a)
 						g.set_surface_override_material(i, m2)
 	for c in ex.get("choques", []):
 		_caja(Vector3(float(c[0]), float(c[1]), float(c[2])), Vector3(float(c[3]), float(c[4]), float(c[5])), Basis(Vector3.UP, float(c[6])))
