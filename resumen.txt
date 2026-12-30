@@ -1,0 +1,62 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1609 superficies pasadas · 519 materiales
+GREYWOOD ligero: 223 modelos cambiados por su copia ligera en 5273 ms
+GREYWOOD ligero: 365 mallas (77 pedidas a la gráfica) · de cerca 2096k → 2017k triángulos · 392 trozos · leer 7340 ms, aligerar 2323 ms, poner 1446 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3425 cosas
+GREYWOOD muestrario: 168 muestras
+GREYWOOD sombreados: 821 preparados en el muestrario, 141796 ms
+GREYWOOD sombreados: 183 preparados en 4 vistas, 146811 ms
+GREYWOOD medida: vestíbulo 3490/394+52737 · cocina 409/421+5 · fuera 1543/421+12 ms · 500 líneas N3
+GREYWOOD portada puesta
+GREYWOOD la casa se prepara: 51 sitios en 29766 ms
+RE empieza
+VK preparados al empezar (pantalla, malla, material, urgentes, por luces): [10, 385, 1190, 271, 1164]
+VK fuera: [0, 0, 0, 5, 101] nuevos
+VK fuera: [0, 0, 0, 2, 74] nuevos
+VK Vestíbulo y escalera principal: [0, 0, 12, 2, 88] nuevos
+VK Comedor: [1, 0, 0, 1, 28] nuevos
+VK Salón: [0, 0, 0, 0, 29] nuevos
+VK Biblioteca: [0, 0, 0, 1, 34] nuevos
+VK Cocina: [0, 0, 0, 0, 45] nuevos
+VK Lavadero: [0, 0, 0, 0, 15] nuevos
+VK Oficina del padre: [0, 0, 0, 0, 5] nuevos
+VK Antecocina: [0, 0, 0, 0, 23] nuevos
+VK Pasillo trasero: [0, 0, 0, 0, 16] nuevos
+VK Despensa: [0, 0, 0, 0, 11] nuevos
+VK Acceso al sótano: [0, 0, 0, 0, 1] nuevos
+VK Guardarropa: [0, 0, 0, 0, 0] nuevos
+VK Pasillo de la segunda planta: [0, 0, 0, 2, 14] nuevos
+VK Dormitorio de invitados: [0, 0, 0, 0, 6] nuevos
+VK Habitación de los padres: [0, 0, 0, 0, 21] nuevos
+VK Antigua habitación de Damian: [0, 0, 0, 2, 5] nuevos
+VK Dormitorio: [0, 0, 0, 0, 4] nuevos
+VK Pasillo este: [0, 0, 0, 0, 0] nuevos
+VK Baño de los padres: [0, 0, 0, 0, 1] nuevos
+VK Vestidor: [0, 0, 0, 0, 1] nuevos
+VK Buhardilla: [0, 0, 0, 1, 4] nuevos
+VK Pasillo de la tercera planta: [0, 0, 0, 0, 1] nuevos
+VK Habitación cerrada de la torre: [0, 0, 0, 1, 2] nuevos
+VK Almacenes: [0, 0, 0, 0, 2] nuevos
+VK Pasillo del sótano: [0, 0, 0, 4, 7] nuevos
+VK Almacén: [0, 0, 0, 0, 2] nuevos
+VK Zona de contención: [0, 0, 0, 0, 7] nuevos
+VK Instalaciones: [0, 0, 0, 0, 5] nuevos
+VK Taller de Damian: [0, 0, 0, 1, 7] nuevos
+VK Pasadizo oculto: [0, 0, 0, 0, 0] nuevos
+VK en total, jugando: [1, 0, 12, 22, 559]
+RE bien    6.9 el taller está cerrado con llave
+VK Taller de Damian: [0, 0, 0, 1, 7] nuevos
+VK Pasadizo oculto: [0, 0, 0, 0, 0] nuevos
+VK en total, jugando: [1, 0, 12, 22, 559]
+RE bien    6.9 el taller está cerrado con llave
+Aborted (core dumped)
