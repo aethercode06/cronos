@@ -653,9 +653,8 @@ func _con_viento(malla: Mesh, flex: float, temblor: float, nombre: String) -> Me
 
 ## Impostores de los árboles lejanos: cada especie se fotografía de frente y de lado y lejos se dibuja con esas dos imágenes en dos planos cruzados
 ## (4 triángulos). Al terminar emite «listo».
-## Las fotos van ya hechas (greywood/impostores/, con tests/gw_impostores.tscn): hacerlas en la carga eran dos segundos en el teléfono, y algo peor: esas
-## vistas sueltas llevan otro lienzo (sin bordes suaves y sin HDR), y en cuanto el motor dibuja algo en un lienzo nuevo prepara TODOS los sombreados de la casa
-## también para él: tres juegos enteros que no se usaban nunca, en cada actualización.
+## Las fotos van ya hechas (greywood/impostores/, con tests/gw_impostores.tscn): hacerlas en la carga eran dos segundos en el teléfono, y cada árbol se
+## preparaba dos veces, porque esas vistas sueltas llevan otro lienzo (sin bordes suaves y sin HDR).
 const FOTOS := "res://greywood/impostores/%s_%d.webp"
 func crear_impostores() -> void:
 	if OS.get_environment("GW_SIN_IMPOSTORES") == "1":
