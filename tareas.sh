@@ -10,11 +10,13 @@ limpia() { # todo lo preparado, fuera: lo del juego y lo que guarda el sistema
 avisos() { # lo que dice el sistema de la gráfica
   (log show --last 25m --style compact --predicate 'process == "Godot"' 2>/dev/null | grep -iE "gpu|command buffer|metal" | grep -iE "error|timeout|abort|hang|ignor|restart" | cut -c1-240 | sed -E 's/^[0-9-]+ [0-9:.]+ //' | sort | uniq -c | sort -rn | head -60) > $O/avisos_$1.txt
 }
-mira() { # nombre paquete segundos: cada fotograma por dentro, sin subir nada mientras; y los parones de la máquina
+mira() { # nombre paquete segundos: cada fotograma por dentro, sin subir nada mientras
   limpia $1; bash sube.sh
-  python3 jitter.py > $O/parones_$1.txt & J=$!
-  CALLA=1 MAC_PCK=$2 MAC_QUE=$1 RE_HASTA=99 PE_HASTA=240 PE_SEMILLA=5 PE_DIF=1 corre $1 $3 res://tests/mac_tiron.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
-  kill $J; avisos $1; bash sube.sh
+  CALLA=1 MAC_PCK=$2 MAC_QUE=$1 RE_HASTA=99 PE_HASTA=150 PE_SEMILLA=5 PE_DIF=1 corre $1 $3 res://tests/mac_tiron.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
+  avisos $1; bash sube.sh
 }
-mira mira_21 $RUNNER_TEMP/c21.pck 1000
-mira mira_20 $RUNNER_TEMP/c.pck 900
+(while :; do :; done) & H=$!      # un núcleo siempre despierto: ¿la física espera a que se despierten los otros?
+nice -n 10 yes > /dev/null & H2=$!
+mira despierto_21 $RUNNER_TEMP/c21.pck 900
+kill $H $H2
+mira dormido_21 $RUNNER_TEMP/c21.pck 900

@@ -34,16 +34,17 @@ func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(func(): _d0 = Time.get_ticks_usec())
 	RenderingServer.frame_post_draw.connect(func(): _d1 = Time.get_ticks_usec())
 	_csv = FileAccess.open("%s/../cada_%s.csv" % [OS.get_environment("MAC_FOTOS"), OS.get_environment("MAC_QUE")], FileAccess.WRITE)
-	_csv.store_line("hora;ms;juego;aplazado;antes;dibujar;luego;fisica;pasos;cpu;prepara;gpu;llamadas;triangulos;llamadas_s;triangulos_s;fase;x;z;giro;notas")
+	_csv.store_line("hora;ms;juego;aplazado;antes;dibujar;luego;fisica;pasos;cpu;prepara;gpu;llamadas;triangulos;llamadas_s;triangulos_s;fase;x;z;giro;activos;parejas;islas;notas")
 	super()
 
 func _empieza() -> void:
 	var t := Time.get_ticks_usec()
 	if _pi > 0 and pa and pa.jugando and gw.get("_carga") == null and pa.tiempo > 1.0:
 		var v := func(a, b): return RenderingServer.viewport_get_render_info(_vpr, a, b)
-		_csv.store_line("%.3f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%d;%.2f;%.2f;%.2f;%d;%d;%d;%d;%s;%.2f;%.2f;%.3f;%s" % [Time.get_unix_time_from_system(), (t - _pi) / 1000.0, (_pf - _pi) / 1000.0, (_pa - _pf) / 1000.0, (_d0 - _pa) / 1000.0,
+		_csv.store_line("%.3f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%d;%.2f;%.2f;%.2f;%d;%d;%d;%d;%s;%.2f;%.2f;%.3f;%d;%d;%d;%s" % [Time.get_unix_time_from_system(), (t - _pi) / 1000.0, (_pf - _pi) / 1000.0, (_pa - _pf) / 1000.0, (_d0 - _pa) / 1000.0,
 			(_d1 - _d0) / 1000.0, (t - _d1) / 1000.0, _fs / 1000.0, _fn, RenderingServer.viewport_get_measured_render_time_cpu(_vpr), RenderingServer.get_frame_setup_time_cpu(), RenderingServer.viewport_get_measured_render_time_gpu(_vpr),
-			v.call(0, 2), v.call(0, 1), v.call(1, 2), v.call(1, 1), re.fase if re else "-", pl.global_position.x, pl.global_position.z, pl._yaw, ",".join(PackedStringArray(GwTirones.notas))])
+			v.call(0, 2), v.call(0, 1), v.call(1, 2), v.call(1, 1), re.fase if re else "-", pl.global_position.x, pl.global_position.z, pl._yaw,
+			Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS), Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS), Performance.get_monitor(Performance.PHYSICS_3D_ISLAND_COUNT), ",".join(PackedStringArray(GwTirones.notas))])
 	_pi = t
 	_fs = 0
 	_fn = 0
