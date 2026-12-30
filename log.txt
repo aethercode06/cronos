@@ -1,0 +1,360 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GW sonidos: 548 en 220 ms
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GW bosque: 3545 árboles, 11367 plantas, 121 capas, 484 nodos en 697 ms
+GW física: 157 objetos con física (sin apoyo 3, metidos 102, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 135 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW sitio: nada bueno en Ropero
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 7 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3854 cosas miradas · 10 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1618 superficies pasadas · 520 materiales
+GREYWOOD ligero: 225 modelos cambiados por su copia ligera en 196 ms
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+GREYWOOD ligero: 366 mallas (78 pedidas a la gráfica) · de cerca 2098k → 2019k triángulos · 392 trozos · leer 307 ms, aligerar 2981 ms, poner 403 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3428 cosas
+GREYWOOD antes de empezar: [0, 0, 0, 0, 0]
+GREYWOOD la versión lenta de todo: 17 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 1, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 2, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 0, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 1, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 0, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 0, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 1, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 0, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 0, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 2, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 1, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 2, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 2, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 1, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 0, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 1, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 2, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 2, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD muestrario: 164 parejas · 18 tandas de 18
+GREYWOOD sombreados: 0 en el muestrario, 45 ms
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+GREYWOOD tras el paseo: [0, 0, 0, 0, 0]
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+GREYWOOD sombreados: 0 en total, 32 vistas, todos listos en 1 s
+GREYWOOD medida: vestíbulo 0/0+0 · cocina 0/0+0 · fuera 0/0+0 ms · 0 líneas N1
+GREYWOOD portada puesta
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Taller de Damian (1.8) { "pared": 26, "choca": 89, "orden": 5 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _mascaras (res://greywood/mis_c.gd:169)
+         [3] construir (res://greywood/mis_c.gd:24)
+         [4] construir (res://greywood/misiones.gd:49)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+GW misiones: 35 · 147 pasos
+GW sitio: nada bueno en Pasillo trasero
+GW sitio: nada bueno en Ropero
+GW sitio: nada bueno en Pasillo trasero
+GREYWOOD la versión lenta de todo: 7 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 1, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 2, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 0, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 1, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 0, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 0, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 1, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 0, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 0, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 2, 2]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 1, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 2, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [false, 2, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 1, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 0, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 1, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 2, 0]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD tanda [true, 2, 1]: 0 en 300 ms · [0, 0, 0, 0, 0]
+GREYWOOD muestrario: 31 parejas · 18 tandas de 18
+GREYWOOD sombreados de la historia: 0 de 31 parejas en 54 ms
+GREYWOOD la casa se prepara: 51 sitios en 3087 ms
+RE empieza
+CLAVES en la carga: 224 parejas (224 por su código)
+RE bien    6.5 empieza dentro del armario
+RE bien   22.3 Damian se para delante (a 2.4 m)
+RE bien   22.3 y se le ve por la rendija
+RE bien   39.8 se va arrastrando el bulto
+RE bien   39.8 tiene el papel en la mano
+RE bien   39.8 se lee
+RE bien   40.4 sale del armario
+RE bien   40.7 llega al comedor
+RE bien   43.0 abre la mochila
+RE bien   43.0 tiene linterna y radio
+RE bien   47.7 come de la olla y se cura (88)
+RE bien   50.0 prueba el teléfono
+RE bien   52.3 mira la cadena
+RE bien   52.3 empieza la parte de Tomás
+RE bien   52.3 el taller está cerrado con llave
+RE bien   75.8 Damian va a la cocina a cortar
+RE bien   77.0 se ofrece quitarle algo del cinto (QUITARLE LA LLAVE)
+RE bien   77.8 le quita la llave
+RE bien   79.0 abre el taller
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien   81.2 encuentra a Tomás
+RE bien   83.5 coge la cizalla
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien   85.8 se pone a cortar (1)
+RE bien   90.3 eslabón 1 en 4 s
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  121.2 afila        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 88
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  126.5 se pone a cortar (2)
+RE bien  131.0 eslabón 2 en 4 s
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  136.3 se pone a cortar (3)
+RE bien  140.2 eslabón 3 en 4 s
+RE bien  143.2 el perno se parte
+RE bien  145.5 abre paso por la ventana del lavadero
+RE bien  149.2 sale al bosque
+RE bien  149.2 de pie en el suelo (y 0.05)
+RE bien  158.9 sigue las primeras cintas
+RE bien  160.0 pisa: cepo
+RE bien  162.6 se suelta: cepo
+RE bien  164.3 pisa: lazo
+RE bien  167.4 se suelta: lazo
+RE bien  169.0 pisa: hoyo
+RE bien  169.0 cae al hoyo (y -2.32)
+RE bien  175.2 sale trepando (y 0.05)
+RE bien  177.2 pisa: campanas
+RE bien  180.3 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  184.1 pisa: red
+RE bien  192.3 se suelta: red
+RE bien  195.3 sube al puesto de caza
+RE bien  202.6 está arriba (y 5.27)
+RE bien  210.7 baja
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  238.6 tronco       teclas  6 pasos, 22 s de manos · 0.4 min en total · salud 90
+RE bien  238.6 cruza el barranco por el árbol ((51.2, 0.0, -40.2))
+RE bien  259.8 si cae, sale andando por el sur
+GW terror: golpes (Cabaña del bosque, miedo 26)
+RE bien  263.4 entra en la cabaña
+RE bien  265.7 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz true fase 10
+RE bien  270.5 encuentra a Nora
+RE bien  272.8 coge la mochila y la hoja
+RE bien  272.8 tiene hoja nueva y más sitio
+RE bien  292.7 clava la ventana
+RE bien  324.5 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  327.5 y anda entre los árboles ((22.3, 0.0, -11.2))
+RE bien  329.8 la ventana está clavada
+RE bien  332.1 ata la cuerda al pozo
+RE bien  335.9 atada
+RE bien  338.2 baja por el pozo
+RE bien  352.0 está abajo (y -8.50)
+RE bien  355.2 entra en la galería
+RE bien  362.8 la sala de la compuerta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+CLAVES +2 (2 de código nuevo) · van 2 y 2 · fase 13 · 406 s
+CLAVES    Relato/Misiones/Acoso/bulto_envuelto2/bulto_envuelto · bulto_envuelto.glb · malla es://zarek/kit/bulto_envuelto.glb::ArrayMesh_b2fn8 · e · |0|0|0|2|0|0|0|1|0|0|0|0|0|0|0|0|0|0|0|0|0|0|1|0|0|0|0|0|0|0
+CLAVES       se distingue en: en nada (es la malla)
+RE bien  412.1 compuerta    teclas  5 pasos, 45 s de manos · 0.8 min en total · salud 44
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  442.8 reja         teclas  5 pasos, 27 s de manos · 0.5 min en total · salud 38
+RE bien  460.4 llega a las cámaras
+RE bien  465.7 sube la escalera antigua (y -2.60)
+RE bien  467.3 la estantería se abre desde dentro
+RE bien  468.9 está dentro de la casa
+RE bien  474.0 salta el flash y sube
+RE bien  474.0 Damian estaba en la torre (2 (-10.4, 7.9, 6.6))
+RE bien  504.5 y baja andando (1 · (2.5, 4.4, -7.3))
+RE bien  504.7 la torre está cerrada: a por la caja
+RE   forzada en 4.2 s
+RE bien  509.9 fuerza la puerta del despacho
+RE bien  512.3 abre la caja
+RE bien  512.3 pide la fecha de la cuna
+RE bien  512.3 la puerta de la madre ya no está atrancada
+RE bien  515.8 lee la cuna
+RE bien  515.8 14 · 7 · 24
+RE bien  518.2 vuelve a la caja
+RE bien  519.5 la caja se abre
+RE bien  521.7 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  524.3 encuentra a Abel
+RE bien  562.4 camara       teclas  4 pasos, 21 s de manos · 0.6 min en total · salud 18
+RE bien  562.4 coge la cámara
+RE bien  562.4 tiene la cámara; falta la luz
+RE bien  562.9 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 562 }])
+RE bien  626.0 
+RE bien  682.0 ve a Damian echar carne en la olla
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  707.1 montaplatos  teclas  5 pasos, 21 s de manos · 0.4 min en total · salud 18
+RE bien  709.5 coge el fusible de 15 ((-7.412059, -2.55, -5.884368))
+RE bien  711.9 abre el cuadro
+RE bien  713.2 la torre tiene luz
+RE bien  715.6 va al laboratorio
+RE bien  726.9 las fotos, colgadas para ordenarlas
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  738.8 ordenadas
+RE bien  750.9 las fotos, el apagón y la radio
+RE bien  750.9 la madre anda suelta, sin luz en la casa
+RE bien  750.9 su puerta está abierta
+RE bien  751.1 la puerta de hierro no abre
+RE bien  751.1 sigue cerrada
+RE bien  753.4 mira el generador
+RE bien  753.4 falta la batería
+RE bien  760.8 arranca las tablas
+RE bien  764.4 tablas fuera
+RE bien  766.7 sale por la ventana
+RE bien  770.4 está fuera
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  787.3 capo         teclas  4 pasos, 14 s de manos · 0.3 min en total · salud 18
+RE batería en (26.73591, 0.7, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  791.2 saca la batería del coche
+RE bien  796.2 afloja los bornes
+RE bien  796.2 la lleva
+RE bien  798.5 la pone
+RE bien  798.5 falta gasolina
+RE bien  800.8 echa la gasolina
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  804.3 lleno
+RE bien  806.6 tirón 1
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  838.7 bujia        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 18
+RE bien  841.0 tirón 2
+RE bien  844.4 tirón 3
+RE bien  845.4 arranca: luz solo abajo
+RE bien  845.4 Damian está sentado en la contención ((9.0, -2.6, 6.2) · { "i": -1, "que": "jugar", "t": 99999.0, "golpe": 0.4, "m": (12.0, 7.4) })
+RE bien  891.3 vapor        teclas  5 pasos, 42 s de manos · 0.8 min en total · salud 18
+RE bien  906.6 cables       teclas  5 pasos, 11 s de manos · 0.3 min en total · salud 18
+RE bien  908.3 la puerta de hierro abre
+RE bien  912.9 ve que es él
+RE bien  920.7 se levanta y corre
+RE bien  940.3 se ha ido (1)
+RE bien  946.7 el zapato de Inés
+RE bien  946.7 sube
+RE bien  946.9 hay luz en la despensa
+RE bien  949.1 entra
+RE bien  964.0 lo entiende
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  966.3 a por el último eslabón
+RE bien  970.7 la puerta se abre (4 s)
+RE bien  975.7 se puede salir por delante
+RE bien  978.0 coge el medio bidón
+RE bien  991.0 baja a las cámaras (y -8.00)
+RE bien  991.0 sigue la radio hacia abajo
+RE bien  992.5 cruza la losa
+RE bien  994.8 encuentra a Inés
+RE bien  997.1 le coge la mano
+RE bien  1003.1 no la suelta
+RE bien  1014.1 lo entiende todo
+RE bien  1056.7 cuerdas      teclas  5 pasos, 39 s de manos · 0.7 min en total · salud 18
+RE bien  1059.0 la saca de la piedra
+RE bien  1064.0 está a salvo
+RE bien  1066.3 empapa 1
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1071.8 empapa 2
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1076.4 empapa 3
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1078.6 todo listo
+RE bien  1081.6 la llama
+RE bien  1084.8 la clava con el flash ((-0.4, -8.0, -35.2))
+RE bien  1084.8 ¡la cerilla! (¡LA CERILLA!)
+CLAVES +1 (1 de código nuevo) · van 3 y 3 · fase 37 · 1086 s
+CLAVES    Relato/Seis/@OmniLight3D@11871/llama2/llama · llama.glb · malla ArrayMesh · m · |0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|1|0|0|0|0|0|0|0|0|0|0
+CLAVES       se distingue en: en nada (es la malla)
+RE bien  1086.1 arde
+RE bien  1127.8 se apaga; falta la hoguera
+RE bien  1130.2 enciende la hoguera
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1135.4 arde
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1172.6 derrumbe     teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 18
+RE bien  1198.2 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  1204.9 final: amanecer
+RELATO OK
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
