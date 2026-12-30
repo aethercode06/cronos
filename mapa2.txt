@@ -1,0 +1,683 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 3.2 - Forward Mobile - Using Device #0: Apple - Apple Paravirtual device (Apple5)
+
+MAC paquete true
+MAC sin anisótropo: 16 sombreados · true
+GW sonidos: 548 en 1528 ms
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (-0.76411, 0.804, -8.791069), S: (10.52627, 0.00001, 9.535054)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GW bosque: 3545 árboles, 11367 plantas, 121 capas, 484 nodos en 21389 ms
+GW física: 157 objetos con física (sin apoyo 3, metidos 102, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 130 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW impostores: 16 especies en 1657 ms
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 8 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3851 cosas miradas · 16 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1618 superficies pasadas · 521 materiales
+GREYWOOD ligero: 223 modelos cambiados por su copia ligera en 85829 ms
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+GREYWOOD ligero: 366 mallas (78 pedidas a la gráfica) · de cerca 2098k → 2019k triángulos · 392 trozos · leer 88719 ms, aligerar 5382 ms, poner 3671 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3418 cosas
+GREYWOOD antes de empezar: [9, 373, 0, 0, 0]
+GREYWOOD la versión lenta de todo: 4731 ms · [9, 373, 552, 0, 0]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 1, 2]: 318 en 9253 ms · [9, 373, 592, 0, 278]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 2, 2]: 173 en 4178 ms · [9, 373, 592, 0, 451]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 0, 2]: 173 en 24145 ms · [9, 373, 592, 0, 624]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [true, 1, 2]: 173 en 6273 ms · [9, 373, 592, 0, 797]
+GREYWOOD tanda [true, 0, 2]: 173 en 4616 ms · [9, 373, 592, 0, 970]
+GREYWOOD tanda [false, 0, 1]: 173 en 3749 ms · [9, 373, 592, 0, 1143]
+GREYWOOD tanda [false, 1, 1]: 173 en 3112 ms · [9, 373, 592, 0, 1316]
+GREYWOOD tanda [false, 0, 0]: 173 en 2231 ms · [9, 373, 592, 0, 1489]
+GREYWOOD tanda [true, 0, 1]: 173 en 3517 ms · [9, 373, 592, 0, 1662]
+GREYWOOD tanda [true, 2, 2]: 173 en 4241 ms · [9, 373, 592, 0, 1835]
+GREYWOOD tanda [false, 1, 0]: 173 en 2694 ms · [9, 373, 592, 0, 2008]
+GREYWOOD tanda [false, 2, 0]: 173 en 2739 ms · [9, 373, 592, 0, 2181]
+GREYWOOD tanda [false, 2, 1]: 173 en 3824 ms · [9, 373, 592, 0, 2354]
+GREYWOOD tanda [true, 1, 1]: 173 en 4191 ms · [9, 373, 592, 0, 2527]
+GREYWOOD tanda [true, 0, 0]: 173 en 3242 ms · [9, 373, 592, 0, 2700]
+GREYWOOD tanda [true, 1, 0]: 173 en 3638 ms · [9, 373, 592, 0, 2873]
+GREYWOOD tanda [true, 2, 0]: 173 en 3879 ms · [9, 373, 592, 0, 3046]
+GREYWOOD tanda [true, 2, 1]: 173 en 4259 ms · [9, 373, 592, 0, 3219]
+GREYWOOD muestrario: 167 parejas · 18 tandas de 18
+GREYWOOD sombreados: 3811 en el muestrario, 98630 ms
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tras el paseo: [9, 377, 592, 0, 3221]
+GREYWOOD sombreados: 3817 en total, 32 vistas, todos listos en 164 s
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD medida: vestíbulo 0/0+7 · cocina 0/0+4 · fuera 0/0+42 ms · 0 líneas N1 · 389 s + 3817 en 164 s (0 MB)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD portada puesta
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://greywood/cuerpo.gd:88)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #0, invalid UID: 'uid://og42pb2bi4gt' - using text path instead: 'res://greywood/amigos/tomas_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_tomas (res://greywood/relato.gd:1095)
+         [2] _poner_cosas (res://greywood/relato.gd:265)
+         [3] montar (res://greywood/relato.gd:194)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #1, invalid UID: 'uid://dnetj28weyv7q' - using text path instead: 'res://greywood/amigos/tomas_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_tomas (res://greywood/relato.gd:1095)
+         [2] _poner_cosas (res://greywood/relato.gd:265)
+         [3] montar (res://greywood/relato.gd:194)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #2, invalid UID: 'uid://b50a3enuouh1k' - using text path instead: 'res://greywood/amigos/tomas_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_tomas (res://greywood/relato.gd:1095)
+         [2] _poner_cosas (res://greywood/relato.gd:265)
+         [3] montar (res://greywood/relato.gd:194)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #14, invalid UID: 'uid://cahguorakjexl' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_tomas (res://greywood/relato.gd:1095)
+         [2] _poner_cosas (res://greywood/relato.gd:265)
+         [3] montar (res://greywood/relato.gd:194)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas.glb': In external resource #15, invalid UID: 'uid://cdcbu34yfbhqh' - using text path instead: 'res://greywood/amigos/tomas__tomas_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_tomas (res://greywood/relato.gd:1095)
+         [2] _poner_cosas (res://greywood/relato.gd:265)
+         [3] montar (res://greywood/relato.gd:194)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #9, invalid UID: 'uid://f67pqwvgr6gu' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_nora (res://greywood/relato.gd:1214)
+         [2] _poner_cosas (res://greywood/relato.gd:266)
+         [3] montar (res://greywood/relato.gd:194)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #10, invalid UID: 'uid://bwla4jh04q3ab' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_nora (res://greywood/relato.gd:1214)
+         [2] _poner_cosas (res://greywood/relato.gd:266)
+         [3] montar (res://greywood/relato.gd:194)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #7, invalid UID: 'uid://dep0bwi4q50qu' - using text path instead: 'res://greywood/amigos/abel__abel_Human_male_casualsuit05_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:198)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #9, invalid UID: 'uid://ddcpdbjyn27r1' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:198)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #10, invalid UID: 'uid://bbkamj8yulvw0' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _poner_abel (res://greywood/abel.gd:93)
+         [2] construir (res://greywood/abel.gd:53)
+         [3] montar (res://greywood/relato.gd:198)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/objetos/zapato_ines.glb': In external resource #0, invalid UID: 'uid://cxbigwaydd6cq' - using text path instead: 'res://greywood/objetos/zapato_ines__ines_Human_shoes05_c.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] construir (res://greywood/ines.gd:84)
+         [2] montar (res://greywood/relato.gd:202)
+         [3] _empezar (res://greywood/partida.gd:2232)
+         [4] _se_apaga (res://greywood/partida.gd:2224)
+         [5] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #11, invalid UID: 'uid://iedbfektw2q6' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:206)
+         [3] _empezar (res://greywood/partida.gd:2232)
+         [4] _se_apaga (res://greywood/partida.gd:2224)
+         [5] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #12, invalid UID: 'uid://wiqjrcftjp2m' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] construir (res://greywood/seis.gd:43)
+         [2] montar (res://greywood/relato.gd:206)
+         [3] _empezar (res://greywood/partida.gd:2232)
+         [4] _se_apaga (res://greywood/partida.gd:2224)
+         [5] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #0, invalid UID: 'uid://bi14gdic28wqr' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:206)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #1, invalid UID: 'uid://cg3rn8r11kp3n' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:206)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #11, invalid UID: 'uid://c23xwajttaogx' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:206)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #12, invalid UID: 'uid://cjs1dqvi1m0t4' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:206)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #13, invalid UID: 'uid://bi8u1nultcuue' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _despensa (res://greywood/seis.gd:114)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:206)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #3, invalid UID: 'uid://boilfl45haip5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:206)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #4, invalid UID: 'uid://ci0t3i5u0dhgx' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:206)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #5, invalid UID: 'uid://d10cc2sjqklb5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _pon (res://greywood/relato.gd:290)
+         [1] _despensa (res://greywood/seis.gd:126)
+         [2] construir (res://greywood/seis.gd:45)
+         [3] montar (res://greywood/relato.gd:206)
+         [4] _empezar (res://greywood/partida.gd:2232)
+         [5] _se_apaga (res://greywood/partida.gd:2224)
+         [6] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2232)
+         [7] _se_apaga (res://greywood/partida.gd:2224)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2232)
+         [7] _se_apaga (res://greywood/partida.gd:2224)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Taller de Damian (1.8) { "pared": 26, "choca": 85, "orden": 9 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _mascaras (res://greywood/mis_c.gd:169)
+         [3] construir (res://greywood/mis_c.gd:24)
+         [4] construir (res://greywood/misiones.gd:49)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2232)
+         [7] _se_apaga (res://greywood/partida.gd:2224)
+         [8] sale (res://greywood/portada.gd:480)
+GW misiones: 35 · 147 pasos
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GW sitio: nada bueno en Pasillo trasero
+GW sitio: nada bueno en Ropero
+GW sitio: nada bueno en Pasillo trasero
+GREYWOOD la versión lenta de todo: 64 ms · [9, 419, 835, 0, 3428]
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #9, invalid UID: 'uid://f67pqwvgr6gu' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/nora.glb': In external resource #10, invalid UID: 'uid://bwla4jh04q3ab' - using text path instead: 'res://greywood/amigos/nora__nora_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #7, invalid UID: 'uid://dep0bwi4q50qu' - using text path instead: 'res://greywood/amigos/abel__abel_Human_male_casualsuit05_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #9, invalid UID: 'uid://ddcpdbjyn27r1' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/abel.glb': In external resource #10, invalid UID: 'uid://bbkamj8yulvw0' - using text path instead: 'res://greywood/amigos/abel__abel_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #11, invalid UID: 'uid://iedbfektw2q6' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_c.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/ines.glb': In external resource #12, invalid UID: 'uid://wiqjrcftjp2m' - using text path instead: 'res://greywood/amigos/ines__ines_Human_body_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #3, invalid UID: 'uid://boilfl45haip5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #4, invalid UID: 'uid://ci0t3i5u0dhgx' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/tomas_asado.glb': In external resource #5, invalid UID: 'uid://d10cc2sjqklb5' - using text path instead: 'res://greywood/amigos/tomas_asado_asado_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #0, invalid UID: 'uid://bi14gdic28wqr' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #1, invalid UID: 'uid://cg3rn8r11kp3n' - using text path instead: 'res://greywood/amigos/tomas_mesa_piel_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #11, invalid UID: 'uid://c23xwajttaogx' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #12, invalid UID: 'uid://cjs1dqvi1m0t4' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_r.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+WARNING: 'res://greywood/amigos/tomas_mesa.glb': In external resource #13, invalid UID: 'uid://bi8u1nultcuue' - using text path instead: 'res://greywood/amigos/tomas_mesa_crudo_n.webp'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] _luego (res://greywood/calienta.gd:266)
+         [1] _muestrario (res://greywood/calienta.gd:313)
+         [2] <anonymous lambda> (res://greywood/calienta.gd:594)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 1, 2]: 53 en 6319 ms · [9, 419, 847, 0, 3469]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 2, 2]: 29 en 3062 ms · [9, 419, 847, 0, 3498]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 0, 2]: 29 en 3070 ms · [9, 419, 847, 0, 3527]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [true, 1, 2]: 29 en 2906 ms · [9, 419, 847, 0, 3556]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [true, 0, 2]: 29 en 1673 ms · [9, 419, 847, 0, 3585]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 0, 1]: 29 en 3064 ms · [9, 419, 847, 0, 3614]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 1, 1]: 29 en 3121 ms · [9, 419, 847, 0, 3643]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 0, 0]: 28 en 2891 ms · [9, 419, 847, 0, 3671]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [true, 0, 1]: 29 en 1994 ms · [9, 419, 847, 0, 3700]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [true, 2, 2]: 29 en 2593 ms · [9, 419, 847, 0, 3729]
+GREYWOOD tanda [false, 1, 0]: 26 en 1238 ms · [9, 419, 847, 0, 3755]
+GREYWOOD tanda [false, 2, 0]: 27 en 842 ms · [9, 419, 847, 0, 3782]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [false, 2, 1]: 29 en 1483 ms · [9, 419, 847, 0, 3811]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [true, 1, 1]: 29 en 1431 ms · [9, 419, 847, 0, 3840]
+GREYWOOD tanda [true, 0, 0]: 29 en 592 ms · [9, 419, 847, 0, 3869]
+GREYWOOD tanda [true, 1, 0]: 29 en 1031 ms · [9, 419, 847, 0, 3898]
+GREYWOOD tanda [true, 2, 0]: 28 en 1018 ms · [9, 419, 847, 0, 3926]
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+GREYWOOD tanda [true, 2, 1]: 29 en 1090 ms · [9, 419, 847, 0, 3955]
+GREYWOOD muestrario: 31 parejas · 18 tandas de 18
+GREYWOOD sombreados de la historia: 539 de 31 parejas en 39732 ms
+GREYWOOD la casa se prepara: 51 sitios en 47558 ms
+RE empieza
+ERROR: timeout waiting for fence
+   at: wait (drivers/metal/rendering_device_driver_metal3.cpp:54)
+Assertion failed: (_commandCurrentStorage.currentOffset), function -[AppleParavirtCommandBuffer endCurrentChunk], file AppleParavirtCommandBuffer.mm, line 266.
