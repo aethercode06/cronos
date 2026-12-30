@@ -42,7 +42,16 @@ jobs:
           path: engine/.godot
           key: gw-godot-${{ github.sha }}
       - name: Prueba
-        run: bash engine/tools/bots/gw.sh $RUNNER_TEMP/out ${{ matrix.t }} || true
+        run: |
+          # lo que lleva escrito, a su rama cada tres minutos: si la máquina se queda sin memoria, al menos se sabe hasta dónde llegó
+          N=$(echo "${{ matrix.t }}" | tr -c 'a-zA-Z0-9\n' '-' | cut -c1-60)
+          (while sleep 180; do
+            T=$(mktemp -d); tail -c 3000000 $RUNNER_TEMP/out/log.txt > $T/log.txt 2>/dev/null; free -m > $T/memoria.txt; date -u > $T/va.txt
+            (cd $T && git init -q && git checkout -q -b v && git add -A && git -c user.name=aether-ci -c user.email=ci@aethercode.local commit -qm "va" && \
+              git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" v:gw-banco-$N) > /dev/null 2>&1; rm -rf $T
+          done) & V=$!
+          bash engine/tools/bots/gw.sh $RUNNER_TEMP/out ${{ matrix.t }} || true
+          kill $V 2>/dev/null || true
       - name: Guardar
         if: always()
         run: |
