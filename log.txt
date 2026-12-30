@@ -1,0 +1,888 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GW sonidos: 548 en 172 ms
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GW bosque: 3545 árboles, 11367 plantas, 121 capas, 484 nodos en 424 ms
+GW física: 157 objetos con física (sin apoyo 3, metidos 102, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 133 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 7 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3853 cosas miradas · 12 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1616 superficies pasadas · 523 materiales
+GREYWOOD ligero: 224 modelos cambiados por su copia ligera en 131 ms
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+GREYWOOD ligero: 366 mallas (78 pedidas a la gráfica) · de cerca 2098k → 2019k triángulos · 392 trozos · leer 202 ms, aligerar 1722 ms, poner 248 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3424 cosas
+GREYWOOD portada puesta
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Taller de Damian (1.8) { "pared": 26, "choca": 85, "orden": 9 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _mascaras (res://greywood/mis_c.gd:169)
+         [3] construir (res://greywood/mis_c.gd:24)
+         [4] construir (res://greywood/misiones.gd:49)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+GW misiones: 35 · 147 pasos
+GW sitio: nada bueno en Pasillo trasero
+GW sitio: nada bueno en Pasillo trasero
+GREYWOOD la casa se prepara: 51 sitios en 1484 ms
+RE empieza
+RE bien    6.5 empieza dentro del armario
+RE bien   22.3 Damian se para delante (a 2.4 m)
+RE bien   22.3 y se le ve por la rendija
+RE bien   39.8 se va arrastrando el bulto
+RE bien   39.8 tiene el papel en la mano
+RE bien   39.8 se lee
+RE bien   40.4 sale del armario
+RE bien   40.7 llega al comedor
+RE bien   92.4 abre la mochila
+RE bien   92.4 tiene linterna y radio
+PE   le persigue 107 s, paso 5, a 1.0 m, Taller de Damian · sótano
+MENTE 87 se_vuelve · ira 0.33 sospecha 0.00 rencor 0.65 · engaños 0.0 · en (8.7, -2.6, -7.4)
+PE   le persigue 176 s, paso 5, a 2.3 m, Taller de Damian · sótano
+PE   daño 100 → 71 · 179 s · paso 5 · Taller de Damian · sótano · Damian a 1.1 m (GOLPE) · en (9.5, -2.6, -1.5) · cepo false
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 180 s, paso 5, a 5.1 m, Taller de Damian · sótano
+MENTE 161 finge · ira 0.26 sospecha 0.06 rencor 0.39 · engaños 0.0 · en (4.3, -2.6, -2.2)
+MENTE 198 engañado · ira 0.37 sospecha 0.00 rencor 0.26 · engaños 1.0 · en (8.6, -2.6, -5.1)
+MENTE 203 engañado · ira 0.60 sospecha 0.00 rencor 0.24 · engaños 2.0 · en (8.5, -2.6, -4.9)
+RE en vez de olla sale  · Evan en (6.712749, 0.801042, -7.324506) · (7.0, 1.89, -8.42)
+RE FALLO 262.5 come de la olla y se cura (52)
+RE bien  276.6 prueba el teléfono
+RE bien  280.0 mira la cadena
+RE bien  280.0 empieza la parte de Tomás
+RE bien  280.0 el taller está cerrado con llave
+PE   le persigue 329 s, paso 6, a 11.9 m, Salón · primera planta
+PE   le persigue 337 s, paso 7, a 2.5 m, Salón · primera planta
+PE   daño 36 → 7 · 338 s · paso 7 · Salón · primera planta · Damian a 1.1 m (GOLPE) · en (-8.0, 0.8, 4.9) · cepo false
+PE   le persigue 339 s, paso 7, a 1.1 m, Salón · primera planta
+PE   ¡COGIDO! 340 s, paso 7, Salón · primera planta
+PE   daño 7 → 0 · 340 s · paso 7 · Salón · primera planta · Damian a 1.1 m (GOLPE) · en (-8.0, 0.8, 4.9) · cepo false
+MENTE 301 echa_en_falta · ira 0.97 sospecha 0.40 rencor 0.97 · engaños 1.8 · en (-7.0, 0.8, 4.3)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE FALLO 350.7 Damian va a la cocina a cortar
+RE bien  351.9 se ofrece quitarle algo del cinto (QUITARLE ALGO DEL CINTO)
+RE bien  351.9 le quita la llave
+RE bien  353.1 abre el taller
+RE bien  353.1 encuentra a Tomás
+MENTE 317 duda · ira 0.91 sospecha 0.30 rencor 0.91 · engaños 1.8 · en (4.4, 0.8, 4.1)
+MENTE 325 oreja · ira 0.88 sospecha 0.26 rencor 0.89 · engaños 1.7 · en (7.3, 0.8, 3.1)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+MENTE 385 finge · ira 0.66 sospecha 0.00 rencor 0.69 · engaños 1.6 · en (3.7, 0.8, 3.9)
+PE   le persigue 457 s, paso 7, a 5.4 m, Cocina · primera planta
+RE bien  494.6 coge la cizalla
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  535.8 se pone a cortar (1)
+RE bien  540.3 eslabón 1 en 4 s
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+MENTE 645 echa_en_falta · ira 0.00 sospecha 0.40 rencor 0.00 · engaños 1.1 · en (7.5, -2.6, -7.6)
+MENTE 651 vigila · ira 0.00 sospecha 0.36 rencor 0.00 · engaños 1.1 · en (8.3, -2.6, -7.6)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  736.3 afila        teclas  4 pasos, 66 s de manos · 3.3 min en total · salud 100
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  767.1 se pone a cortar (2)
+PE   le persigue 772 s, paso 8, a 6.4 m, Vestíbulo y escalera principal · primera planta
+RE bien  771.6 eslabón 2 en 4 s
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  788.2 se pone a cortar (3)
+RE bien  792.1 eslabón 3 en 4 s
+RE bien  795.1 el perno se parte
+MENTE 776 echa_en_falta · ira 0.23 sospecha 0.40 rencor 0.84 · engaños 0.8 · en (-0.3, 0.8, 7.1)
+MENTE 782 vigila · ira 0.21 sospecha 0.36 rencor 0.82 · engaños 0.8 · en (-0.2, 0.8, 6.9)
+RE bien  870.1 abre paso por la ventana del lavadero
+RE bien  873.7 sale al bosque
+RE bien  873.7 de pie en el suelo (y 0.05)
+MENTE 839 se_vuelve · ira 0.00 sospecha 0.04 rencor 0.34 · engaños 0.7 · en (8.7, -2.6, -7.6)
+RE bien  883.5 sigue las primeras cintas
+PE   daño 100 → 90 · 884 s · paso 10 · Fuera · el bosque de Greywood · Damian a 19.3 m (INVESTIGA) · en (5.0, 0.0, -26.3) · cepo true
+RE bien  884.6 pisa: cepo
+RE bien  887.2 se suelta: cepo
+RE bien  888.8 pisa: lazo
+RE bien  891.9 se suelta: lazo
+PE   daño 99 → 93 · 892 s · paso 10 · Fuera · el bosque de Greywood · Damian a 45.3 m (ESCALERA) · en (28.4, 0.0, -44.3) · cepo false
+PE   daño 100 → 76 · 893 s · paso 10 · Fuera · el bosque de Greywood · Damian a 54.8 m (INVESTIGA) · en (54.3, -2.3, -38.5) · cepo false
+RE bien  893.5 pisa: hoyo
+RE bien  893.5 cae al hoyo (y -2.32)
+RE bien  899.7 sale trepando (y 0.05)
+RE bien  901.7 pisa: campanas
+PE   daño 100 → 70 · 904 s · paso 10 · Fuera · el bosque de Greywood · Damian a 56.1 m (INVESTIGA) · en (60.5, 0.0, -29.6) · cepo false
+RE bien  904.9 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  908.7 pisa: red
+RE bien  916.8 se suelta: red
+PE   daño 98 → 89 · 917 s · paso 10 · Fuera · el bosque de Greywood · Damian a 55.6 m (ESCALERA) · en (57.5, 0.0, -49.7) · cepo false
+RE bien  919.8 sube al puesto de caza
+RE bien  927.1 está arriba (y 5.27)
+RE bien  935.3 baja
+PE   le persigue 959 s, paso 10, a 8.3 m, Fuera · el bosque de Greywood
+PE   le persigue 966 s, paso 10, a 2.6 m, Fuera · el bosque de Greywood
+PE   daño 90 → 65 · 967 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.2 m (GOLPE) · en (41.8, 0.0, -45.1) · cepo false
+PE   le persigue 969 s, paso 10, a 1.2 m, Fuera · el bosque de Greywood
+PE   daño 64 → 39 · 969 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (41.8, 0.0, -45.1) · cepo false
+PE   le persigue 970 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   daño 39 → 13 · 971 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (41.8, 0.0, -45.1) · cepo false
+PE   le persigue 972 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   ¡COGIDO! 972 s, paso 10, Fuera · el bosque de Greywood
+PE   daño 13 → 0 · 972 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (41.8, 0.0, -45.1) · cepo false
+RE bien  1008.0 tronco       teclas  6 pasos, 22 s de manos · 1.2 min en total · salud 59
+RE bien  1008.0 cruza el barranco por el árbol ((51.2, 0.0, -40.1))
+RE bien  1029.2 si cae, sale andando por el sur
+RE bien  1032.8 entra en la cabaña
+RE bien  1035.1 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (63.72538, 0.00026, -12.4062) · luz false fase 10
+RE bien  1039.9 encuentra a Nora
+RE bien  1042.2 coge la mochila y la hoja
+RE bien  1042.2 tiene hoja nueva y más sitio
+RE bien  1062.1 clava la ventana
+RE bien  1089.6 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  1092.5 y anda entre los árboles ((22.3, 0.0, -11.2))
+RE bien  1107.2 la ventana está clavada
+RE bien  1130.8 ata la cuerda al pozo
+RE bien  1134.6 atada
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1136.9 baja por el pozo
+RE bien  1150.7 está abajo (y -8.50)
+PE   daño 31 → 25 · 1151 s · paso 13 · Fondo del pozo · Damian a 8.6 m (PATRULLA) · en (-38.8, -8.5, -25.0) · cepo false
+RE bien  1154.1 entra en la galería
+RE bien  1162.3 la sala de la compuerta
+RE bien  1221.7 compuerta    teclas  5 pasos, 45 s de manos · 1.0 min en total · salud 18
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1252.4 reja         teclas  5 pasos, 27 s de manos · 0.5 min en total · salud 18
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1271.2 llega a las cámaras
+RE bien  1276.8 sube la escalera antigua (y -2.60)
+RE bien  1278.4 la estantería se abre desde dentro
+RE bien  1280.1 está dentro de la casa
+RE bien  1338.6 salta el flash y sube
+RE bien  1338.6 Damian estaba en la torre (2 (0.0, 5.9, -8.1))
+RE bien  1343.1 y baja andando (1 · (2.5, 4.4, -7.3))
+PE   le persigue 1349 s, paso 15, a 4.5 m, Vestíbulo y escalera principal · primera planta
+PE   ¡COGIDO! 1351 s, paso 15, Vestíbulo y escalera principal · primera planta
+PE   daño 18 → 0 · 1351 s · paso 15 · Vestíbulo y escalera principal · primera planta · Damian a 1.5 m (GOLPE) · en (-2.7, 0.8, 7.1) · cepo false
+GW entidad: puerta (Baño principal)
+RE bien  1401.5 la torre está cerrada: a por la caja
+MENTE 1357 finge · ira 0.00 sospecha 0.00 rencor 0.00 · engaños 0.0 · en (-5.6, 0.8, 2.0)
+PE   le persigue 1535 s, paso 16, a 1.5 m, Biblioteca · primera planta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 1567 s, paso 16, a 2.2 m, Vestíbulo y escalera principal · primera planta
+RE FALLO 1567.7 fuerza la puerta del despacho
+RE bien  1573.6 abre la caja
+RE bien  1573.6 pide la fecha de la cuna
+RE bien  1573.6 la puerta de la madre ya no está atrancada
+RE bien  1607.0 lee la cuna
+RE bien  1607.0 14 · 7 · 24
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   daño 65 → 52 · 1834 s · paso 18 · Habitación de los padres · segunda planta · Damian a 5.8 m (INVESTIGA) · en (-7.8, 4.4, 4.1) · cepo false
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1960.3 vuelve a la caja
+RE bien  1961.6 la caja se abre
+RE bien  1973.8 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  1976.8 encuentra a Abel
+RE bien  2038.3 camara       teclas  4 pasos, 21 s de manos · 1.0 min en total · salud 97
+RE bien  2038.3 coge la cámara
+RE bien  2038.3 tiene la cámara; falta la luz
+RE bien  2038.8 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 2038 }])
+RE bien  2101.9 
+PE   le persigue 2104 s, paso 20, a 0.9 m, Habitación cerrada de la torre · tercera planta
+MENTE 2051 finge · ira 0.34 sospecha 0.00 rencor 0.95 · engaños 0.0 · en (-1.9, 7.9, -0.7)
+PE   le persigue 2166 s, paso 20, a 2.2 m, Pasillo de la tercera planta · tercera planta
+PE   daño 97 → 72 · 2168 s · paso 20 · Archivo · tercera planta · Damian a 0.7 m (GOLPE) · en (-2.7, 7.9, 3.8) · cepo false
+PE   le persigue 2169 s, paso 20, a 2.9 m, Pasillo de la tercera planta · tercera planta
+MENTE 2123 oreja · ira 0.29 sospecha 0.17 rencor 0.69 · engaños 0.0 · en (-5.3, 7.9, -3.7)
+PE   le persigue 2239 s, paso 20, a 2.0 m, Antecocina · primera planta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 2260 s, paso 20, a 1.8 m, Antecocina · primera planta
+PE   daño 53 → 28 · 2263 s · paso 20 · Porche · primera planta · Damian a 0.0 m (GOLPE) · en (14.0, 0.8, 5.9) · cepo false
+PE   le persigue 2265 s, paso 20, a 4.4 m, Porche · primera planta
+PE   le persigue 2310 s, paso 20, a 2.2 m, Cocina · primera planta
+RE bien  2322.6 ve a Damian echar carne en la olla
+MENTE 2271 se_vuelve · ira 0.57 sospecha 0.00 rencor 0.36 · engaños 0.0 · en (6.9, 0.8, -7.8)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  2438.0 montaplatos  teclas  5 pasos, 21 s de manos · 1.9 min en total · salud 18
+MENTE 2400 nudillos · ira 0.08 sospecha 0.00 rencor 0.00 · engaños 0.0 · en (4.8, 0.8, 3.4)
+RE bien  2511.4 coge el fusible de 15 ((-9.587941, -2.55, -5.884368))
+RE bien  2524.4 abre el cuadro
+RE bien  2525.7 la torre tiene luz
+MENTE 2477 oreja · ira 0.00 sospecha 0.00 rencor 0.00 · engaños 0.0 · en (-4.6, -2.6, 6.2)
+PE   le persigue 2567 s, paso 21, a 2.2 m, Pasillo del sótano · sótano
+MENTE 2517 finge · ira 0.15 sospecha 0.04 rencor 0.00 · engaños 0.0 · en (-2.0, -2.6, 3.0)
+MENTE 2539 echa_en_falta · ira 0.07 sospecha 0.40 rencor 0.00 · engaños 0.0 · en (-6.5, -2.6, 6.8)
+MENTE 2551 nudillos · ira 0.02 sospecha 0.33 rencor 0.00 · engaños 0.0 · en (-2.1, -2.6, 2.3)
+PE   le persigue 2628 s, paso 21, a 0.6 m, Pasillo del sótano · sótano
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+MENTE 2577 finge · ira 0.55 sospecha 0.33 rencor 0.94 · engaños 0.0 · en (4.6, -2.6, -1.1)
+PE   le persigue 2688 s, paso 21, a 1.3 m, Pasillo del sótano · sótano
+PE   le persigue 2690 s, paso 21, a 7.7 m, Instalaciones · sótano
+PE   ¡COGIDO! 2693 s, paso 21, Instalaciones · sótano
+PE   daño 18 → 0 · 2693 s · paso 21 · Instalaciones · sótano · Damian a 1.1 m (GOLPE) · en (-10.7, -2.6, 8.400001) · cepo false
+MENTE 2683 se_vuelve · ira 0.15 sospecha 0.01 rencor 0.28 · engaños 0.0 · en (6.9, 0.8, -7.8)
+RE bien  2809.1 va al laboratorio
+RE bien  2820.5 las fotos, colgadas para ordenarlas
+RE bien  2832.4 ordenadas
+RE bien  2844.5 las fotos, el apagón y la radio
+RE bien  2844.5 la madre anda suelta, sin luz en la casa
+RE bien  2844.5 su puerta está abierta
+RE bien  2906.8 la puerta de hierro no abre
+RE bien  2906.8 sigue cerrada
+RE bien  2975.1 mira el generador
+RE bien  2975.1 falta la batería
+GW madre: atascada 1 en (0.06, 7.9, -2.34) hacia (-3.3, 7.9, -7.2) (ESCALERA, planta 2, camino 21)
+PE   daño 18 → 8 · 3049 s · paso 24 · Cocina · primera planta · Damian a 7.9 m (PATRULLA) · en (8.6, 0.8, -3.3) · cepo false
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3056.8 arranca las tablas
+RE bien  3060.4 tablas fuera
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3062.7 sale por la ventana
+RE bien  3066.4 está fuera
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3114.6 capo         teclas  4 pasos, 14 s de manos · 0.8 min en total · salud 8
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE batería en (26.73591, 0.7, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  3119.0 saca la batería del coche
+RE bien  3124.0 afloja los bornes
+RE bien  3124.0 la lleva
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3126.4 la pone
+RE bien  3126.4 falta gasolina
+RE bien  3216.7 echa la gasolina
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3220.1 lleno
+RE bien  3286.3 tirón 1
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   ELLA lo mata 3290 s, paso 26, Instalaciones · sótano
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+GW madre: estaba en -1 y creía estar en 2 (VAGA, (-7.563989, -2.6, 5.155628))
+RE bien  3385.4 bujia        teclas  4 pasos, 28 s de manos · 1.1 min en total · salud 8
+RE bien  3387.8 tirón 2
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3391.2 tirón 3
+RE bien  3392.2 arranca: luz solo abajo
+RE bien  3392.2 Damian está sentado en la contención ((9.0, -2.6, 6.2) · { "i": -1, "que": "jugar", "t": 99999.0, "golpe": 0.4, "m": (12.0, 7.4) })
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   ELLA lo mata 3431 s, paso 27, Pasillo del sótano · sótano
+GW terror: golpes_siguen (Cocina, miedo 91)
+PE   ELLA lo mata 3533 s, paso 27, Taller de Damian · sótano
+PE   daño 65 → 56 · 3570 s · paso 27 · Pasillo del sótano · sótano · Damian a 16.1 m (PATRULLA) · en (-3.3, -2.6, -4.2) · cepo false
+PE   ELLA lo mata 3601 s, paso 27, Almacén · sótano
+PE   daño 100 → 93 · 3628 s · paso 27 · Almacén · sótano · Damian a 18.0 m (PATRULLA) · en (-5.7, -2.6, -4.1) · cepo false
+RE bien  3658.5 vapor        teclas  5 pasos, 42 s de manos · 4.4 min en total · salud 93
+PE   ELLA lo mata 3685 s, paso 27, Instalaciones · sótano
+PE   daño 93 → 80 · 3690 s · paso 27 · Salón · primera planta · Damian a 16.5 m (PATRULLA) · en (-7.0, 0.8, 4.3) · cepo false
+PE   daño 80 → 73 · 3713 s · paso 27 · Almacén · sótano · Damian a 17.2 m (PATRULLA) · en (-4.7, -2.6, -4.1) · cepo false
+RE bien  3747.7 cables       teclas  5 pasos, 7 s de manos · 1.5 min en total · salud 73
+RE bien  3749.4 la puerta de hierro abre
+RE bien  3755.1 ve que es él
+RE bien  3762.8 se levanta y corre
+PE   le persigue 3766 s, paso 28, a 5.7 m, Zona de contención · sótano
+MENTE 3710 echa_en_falta · ira 0.37 sospecha 0.40 rencor 0.97 · engaños 0.0 · en (4.7, -2.6, 2.9)
+PE   le persigue 3776 s, paso 28, a 0.3 m, Zona de contención · sótano
+PE   daño 73 → 54 · 3777 s · paso 28 · Zona de contención · sótano · Damian a 1.0 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 3778 s, paso 28, a 1.0 m, Zona de contención · sótano
+PE   daño 54 → 36 · 3778 s · paso 28 · Zona de contención · sótano · Damian a 1.0 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 3779 s, paso 28, a 1.0 m, Zona de contención · sótano
+PE   daño 35 → 17 · 3780 s · paso 28 · Zona de contención · sótano · Damian a 1.0 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+PE   le persigue 3781 s, paso 28, a 1.0 m, Zona de contención · sótano
+PE   ¡COGIDO! 3782 s, paso 28, Zona de contención · sótano
+PE   daño 17 → 0 · 3782 s · paso 28 · Zona de contención · sótano · Damian a 1.0 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+RE bien  3793.2 se ha ido (11)
+MENTE 3743 se_vuelve · ira 0.24 sospecha 0.20 rencor 0.57 · engaños 0.0 · en (6.9, 0.8, -7.8)
+RE bien  3833.2 el zapato de Inés
+RE bien  3833.2 sube
+RE bien  3872.0 hay luz en la despensa
+RE bien  3873.7 entra
+RE bien  3885.5 lo entiende
+PE   le persigue 3896 s, paso 31, a 11.4 m, Comedor · primera planta
+PE   daño 100 → 87 · 3900 s · paso 31 · Comedor · primera planta · Damian a 6.6 m (INVESTIGA) · en (8.400001, 0.8, 6.2) · cepo false
+MENTE 3834 echa_en_falta · ira 0.18 sospecha 0.49 rencor 0.00 · engaños 0.0 · en (8.400001, 0.8, 7.0)
+MENTE 3845 duda · ira 0.14 sospecha 0.42 rencor 0.00 · engaños 0.0 · en (11.1, 0.8, 4.0)
+RE bien  3937.8 a por el último eslabón
+RE bien  3940.9 la puerta se abre (3 s)
+RE bien  3945.5 se puede salir por delante
+RE bien  3947.8 coge el medio bidón
+RE bien  3967.7 baja a las cámaras (y -8.00)
+RE bien  3967.7 sigue la radio hacia abajo
+RE bien  3969.1 cruza la losa
+RE bien  3971.3 encuentra a Inés
+RE bien  3975.1 le coge la mano
+RE bien  3981.1 no la suelta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3992.1 lo entiende todo
+RE bien  4045.8 cuerdas      teclas  5 pasos, 36 s de manos · 0.9 min en total · salud 87
+RE bien  4048.7 la saca de la piedra
+RE bien  4053.7 está a salvo
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  4056.9 empapa 1
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  4064.6 empapa 2
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  4070.8 empapa 3
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  4073.0 todo listo
+RE bien  4076.5 la llama
+RE bien  4080.9 la clava con el flash ((-0.9, -8.0, -35.3))
+RE bien  4081.0 ¡la cerilla! (¡LA CERILLA!)
+RE bien  4082.3 arde
+PE   fuera de la escalera 0: 28.5 m, en (-0.5, -7.98, -27.2175), estado 11
+PE   fuera de la escalera 0: 28.6 m, en (-0.5, -7.98, -27.34), estado 11
+PE   fuera de la escalera 0: 28.7 m, en (-0.5, -7.98, -27.4625), estado 11
+PE   fuera de la escalera 0: 28.8 m, en (-0.5, -7.98, -27.585), estado 11
+PE   fuera de la escalera 0: 28.9 m, en (-0.5, -7.98, -27.7075), estado 11
+PE   fuera de la escalera 0: 29.1 m, en (-0.5, -7.98, -27.83), estado 11
+PE   fuera de la escalera 0: 29.2 m, en (-0.5, -7.98, -27.9525), estado 11
+PE   fuera de la escalera 0: 29.3 m, en (-0.5, -7.98, -28.075), estado 11
+PE   fuera de la escalera 0: 29.4 m, en (-0.5, -7.98, -28.1975), estado 11
+PE   fuera de la escalera 0: 29.6 m, en (-0.5, -7.98, -28.32), estado 11
+PE   fuera de la escalera 0: 29.7 m, en (-0.5, -7.98, -28.4425), estado 11
+PE   fuera de la escalera 0: 29.8 m, en (-0.5, -7.98, -28.56499), estado 11
+PE   fuera de la escalera 0: 29.9 m, en (-0.5, -7.98, -28.68749), estado 11
+PE   fuera de la escalera 0: 30.0 m, en (-0.5, -7.98, -28.80999), estado 11
+PE   fuera de la escalera 0: 30.2 m, en (-0.5, -7.98, -28.93249), estado 11
+PE   fuera de la escalera 0: 30.3 m, en (-0.5, -7.98, -29.05499), estado 11
+PE   fuera de la escalera 0: 30.4 m, en (-0.5, -7.98, -29.17749), estado 11
+PE   fuera de la escalera 0: 30.5 m, en (-0.5, -7.98, -29.29999), estado 11
+PE   fuera de la escalera 0: 30.7 m, en (-0.5, -7.98, -29.42249), estado 11
+PE   fuera de la escalera 0: 30.8 m, en (-0.5, -7.98, -29.54499), estado 11
+PE   fuera de la escalera 0: 30.9 m, en (-0.5, -7.98, -29.66749), estado 11
+PE   fuera de la escalera 0: 31.0 m, en (-0.5, -7.98, -29.78999), estado 11
+PE   fuera de la escalera 0: 31.1 m, en (-0.5, -7.98, -29.91249), estado 11
+PE   fuera de la escalera 0: 31.3 m, en (-0.5, -7.98, -30.03499), estado 11
+PE   fuera de la escalera 0: 31.4 m, en (-0.5, -7.98, -30.15749), estado 11
+PE   fuera de la escalera 0: 31.5 m, en (-0.5, -7.98, -30.27999), estado 11
+PE   fuera de la escalera 0: 31.6 m, en (-0.5, -7.98, -30.40249), estado 11
+PE   fuera de la escalera 0: 31.8 m, en (-0.5, -7.98, -30.52499), estado 11
+PE   fuera de la escalera 0: 31.9 m, en (-0.5, -7.98, -30.64749), estado 11
+PE   fuera de la escalera 0: 32.0 m, en (-0.5, -7.98, -30.76999), estado 11
+PE   fuera de la escalera 0: 32.1 m, en (-0.5, -7.98, -30.89248), estado 11
+PE   fuera de la escalera 0: 32.2 m, en (-0.5, -7.98, -31.01498), estado 11
+PE   fuera de la escalera 0: 32.4 m, en (-0.5, -7.98, -31.13748), estado 11
+PE   fuera de la escalera 0: 32.5 m, en (-0.5, -7.98, -31.25998), estado 11
+PE   fuera de la escalera 0: 32.6 m, en (-0.5, -7.98, -31.38248), estado 11
+PE   fuera de la escalera 0: 32.7 m, en (-0.5, -7.98, -31.50498), estado 11
+PE   fuera de la escalera 0: 32.9 m, en (-0.5, -7.98, -31.62748), estado 11
+PE   fuera de la escalera 0: 33.0 m, en (-0.5, -7.98, -31.74998), estado 11
+PE   fuera de la escalera 0: 33.1 m, en (-0.5, -7.98, -31.87248), estado 11
+PE   fuera de la escalera 0: 33.2 m, en (-0.5, -7.98, -31.99498), estado 11
+PE   fuera de la escalera 0: 33.3 m, en (-0.5, -7.98, -32.11749), estado 11
+PE   fuera de la escalera 0: 33.5 m, en (-0.5, -7.98, -32.24001), estado 11
+PE   fuera de la escalera 0: 33.6 m, en (-0.5, -7.98, -32.36252), estado 11
+PE   fuera de la escalera 0: 33.7 m, en (-0.5, -7.98, -32.48503), estado 11
+PE   fuera de la escalera 0: 33.8 m, en (-0.5, -7.98, -32.60754), estado 11
+PE   fuera de la escalera 0: 34.0 m, en (-0.5, -7.98, -32.73006), estado 11
+PE   fuera de la escalera 0: 34.1 m, en (-0.5, -7.98, -32.85257), estado 11
+PE   fuera de la escalera 0: 34.2 m, en (-0.5, -7.98, -32.97508), estado 11
+PE   fuera de la escalera 0: 34.3 m, en (-0.5, -7.98, -33.0976), estado 11
+PE   fuera de la escalera 0: 34.4 m, en (-0.5, -7.98, -33.22011), estado 11
+PE   fuera de la escalera 0: 34.6 m, en (-0.5, -7.98, -33.34262), estado 11
+PE   fuera de la escalera 0: 34.7 m, en (-0.5, -7.98, -33.46513), estado 11
+PE   fuera de la escalera 0: 34.8 m, en (-0.5, -7.98, -33.58765), estado 11
+PE   fuera de la escalera 0: 34.9 m, en (-0.5, -7.98, -33.71016), estado 11
+PE   fuera de la escalera 0: 35.1 m, en (-0.5, -7.98, -33.83267), estado 11
+PE   fuera de la escalera 0: 35.2 m, en (-0.5, -7.98, -33.95518), estado 11
+PE   fuera de la escalera 0: 35.3 m, en (-0.5, -7.98, -34.0777), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.4 m, en (-0.5, -7.98, -34.18271), estado 11
+PE   fuera de la escalera 0: 35.5 m, en (-0.5, -7.98, -34.23271), estado 11
+PE   fuera de la escalera 0: 35.5 m, en (-0.5, -7.98, -34.32022), estado 11
+PE   fuera de la escalera 0: 35.6 m, en (-0.5, -7.98, -34.40772), estado 11
+PE   fuera de la escalera 0: 35.7 m, en (-0.5, -7.98, -34.49523), estado 11
+PE   fuera de la escalera 0: 35.8 m, en (-0.5, -7.98, -34.58273), estado 11
+PE   fuera de la escalera 0: 35.9 m, en (-0.5, -7.98, -34.67024), estado 11
+PE   fuera de la escalera 0: 36.0 m, en (-0.5, -7.98, -34.75774), estado 11
+PE   fuera de la escalera 0: 36.1 m, en (-0.5, -7.98, -34.84525), estado 11
+PE   fuera de la escalera 0: 36.1 m, en (-0.5, -7.98, -34.93275), estado 11
+PE   fuera de la escalera 0: 36.2 m, en (-0.5, -7.98, -35.02026), estado 11
+PE   fuera de la escalera 0: 36.3 m, en (-0.5, -7.98, -35.10777), estado 11
+PE   fuera de la escalera 0: 36.4 m, en (-0.5, -7.98, -35.19527), estado 11
+PE   fuera de la escalera 0: 36.5 m, en (-0.5, -7.98, -35.28278), estado 11
+PE   fuera de la escalera 0: 36.6 m, en (-0.5, -7.98, -35.37028), estado 11
+PE   fuera de la escalera 0: 36.7 m, en (-0.5, -7.98, -35.45779), estado 11
+PE   fuera de la escalera 0: 36.8 m, en (-0.5, -7.98, -35.54529), estado 11
+PE   fuera de la escalera 0: 36.8 m, en (-0.5, -7.98, -35.6328), estado 11
+PE   fuera de la escalera 0: 36.9 m, en (-0.5, -7.98, -35.7203), estado 11
+PE   fuera de la escalera 0: 37.0 m, en (-0.5, -7.98, -35.80781), estado 11
+PE   fuera de la escalera 0: 37.1 m, en (-0.5, -7.98, -35.89531), estado 11
+PE   fuera de la escalera 0: 37.2 m, en (-0.5, -7.98, -35.98282), estado 11
+PE   fuera de la escalera 0: 37.3 m, en (-0.5, -7.98, -36.07032), estado 11
+PE   fuera de la escalera 0: 37.3 m, en (-0.5, -7.98, -36.09401), estado 11
+PE   fuera de la escalera 0: 37.3 m, en (-0.5, -7.98, -36.12923), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.1707), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.19713), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+PE   fuera de la escalera 0: 37.4 m, en (-0.5, -7.98, -36.2), estado 11
+RE bien  4124.0 se apaga; falta la hoguera
+RE bien  4126.4 enciende la hoguera
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  4131.6 arde
+RE bien  4174.5 derrumbe     teclas  4 pasos, 28 s de manos · 0.6 min en total · salud 87
+RE bien  4197.0 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  4203.7 final: amanecer
+RELATO MAL 3
+PE miedo 2 · momentos y sustos [] · sierra ["puerta"] · vistas 3 · cazas 28 · se suelta 5
+PE ratas avisan 20
+PE mente { "echa_en_falta": 1, "duda": 1 } · huidas 0 · escondidas 0
+PE marca 0.00 · golpes de cuerda 13 · tirones 2 · quemada 3
+PE ella { "acude": 6, "sombra": 3, "vista": 2, "lo_deja": 2, "conoce": 4 } · quemaduras 2 · flashes 5
+PERSONA salud 87 · capturas 2 · muertes por ella 5 · tiempo 70 min
+PE paso 01  t 40 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 40 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 40
+PE paso 03  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 1 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 04  t 52 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 43 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 22
+PE paso 05  t 188 · persecuciones 3 · capturas 0 · golpes 1 · escondites 2 · cerca 165 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 2 · junto 136
+PE paso 06  t 53 · persecuciones 1 · capturas 0 · golpes 0 · escondites 0 · cerca 5 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 5
+PE paso 07  t 162 · persecuciones 3 · capturas 1 · golpes 2 · escondites 2 · cerca 144 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 1 · junto 116
+PE paso 08  t 298 · persecuciones 1 · capturas 0 · golpes 0 · escondites 6 · cerca 265 · tele 2 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 191
+PE paso 09  t 82 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 63 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 42
+PE paso 10  t 168 · persecuciones 5 · capturas 1 · golpes 9 · escondites 0 · cerca 39 · tele 1 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 36
+PE paso 11  t 65 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 12  t 44 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 13  t 128 · persecuciones 0 · capturas 0 · golpes 1 · escondites 0 · cerca 16 · tele 8 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 14  t 14 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 2 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 15  t 108 · persecuciones 1 · capturas 1 · golpes 1 · escondites 1 · cerca 72 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 1 · junto 15
+PE paso 16  t 172 · persecuciones 2 · capturas 0 · golpes 0 · escondites 3 · cerca 163 · tele 2 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 152
+PE paso 17  t 33 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 31 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 19
+PE paso 18  t 355 · persecuciones 0 · capturas 0 · golpes 1 · escondites 16 · cerca 355 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 353
+PE paso 19  t 77 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 26 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 20  t 487 · persecuciones 7 · capturas 0 · golpes 2 · escondites 9 · cerca 396 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 3 · junto 313
+PE paso 21  t 319 · persecuciones 4 · capturas 1 · golpes 1 · escondites 4 · cerca 259 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 3 · junto 196
+PE paso 22  t 61 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 13 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 23  t 69 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 42 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 15
+PE paso 24  t 151 · persecuciones 0 · capturas 0 · golpes 1 · escondites 0 · cerca 54 · tele 4 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 17
+PE paso 25  t 94 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 30 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 26  t 172 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 43 · tele 0 · muertes 1 · hundido 0 · empujones 0 · encuentros 0 · junto 7
+PE paso 27  t 371 · persecuciones 0 · capturas 0 · golpes 4 · escondites 18 · cerca 153 · tele 0 · muertes 4 · hundido 0 · empujones 0 · encuentros 0 · junto 112
+PE paso 28  t 25 · persecuciones 5 · capturas 1 · golpes 4 · escondites 0 · cerca 25 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 25
+PE paso 29  t 45 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 45 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 25
+PE paso 30  t 52 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 44 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 7
+PE paso 31  t 55 · persecuciones 1 · capturas 0 · golpes 1 · escondites 1 · cerca 49 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 1 · junto 49
+PE paso 32  t 21 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 3 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 33  t 10 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 34  t 21 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 35  t 81 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 36  t 8 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 37  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 38  t 42 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 32 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 32
+PE paso 39  t 8 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 40  t 72 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 3 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE total  { "t": 4203.73333333343, "persecuciones": 33.0, "capturas": 5.0, "golpes": 28.0, "escondites": 63.0, "cerca": 2618.08333333354, "tele": 24.0, "muertes": 5.0, "hundido": 0.1, "empujones": 9.0, "encuentros": 16.0, "junto": 1930.95000000014 }
+ATR muestras { "Damian": 31682, "Madre": 29950, "Evan": 31497 }
+ATR 3522 veces · 10 cm · Evan|ojos|ChoquesInterior < Interior < Greywood · (6.56, -1.75, -1.91) · de pie
+ATR  129 veces · 44 cm · Damian|arma|ChoquesInterior < Interior < Greywood · (8.98, 1.12, 6.53) · agacha · e7
+ATR  456 veces · 11 cm · Madre|rodilla|Choques < Greywood < P · (-0.47, -8.09, -36.34) · cae · e5
+ATR  513 veces · 10 cm · Evan|ojos|Choques < Greywood < P · (6.09, 2.45, -11.99) · de pie
+ATR   32 veces · 52 cm · Damian|arma|Puertas < Greywood < P · (7.74, 1.41, 1.24) · anda_3 · e2
+ATR   32 veces · 50 cm · Damian|arma|Choques < Greywood < P · (-4.43, 5.12, 4.67) · gira_der · e1
+ATR   41 veces · 25 cm · Damian|mano|Puertas < Greywood < P · (7.45, 1.66, 0.84) · furia · e2
+ATR   18 veces · 40 cm · Madre|rodilla|ChoquesInterior < Interior < Greywood · (6.85, -2.13, -0.93) · golpe · e4
+ATR   24 veces · 19 cm · Damian|codo|Puertas < Greywood < P · (-3.60, -1.32, 4.78) · cierra · e1
+ATR   20 veces · 11 cm · Damian|pie|Choques < Greywood < P · (4.31, 0.76, -1.15) · baja · e11
+ATR    4 veces · 26 cm · Damian|mano|Choques < Greywood < P · (-6.61, 5.81, 2.08) · escucha · e7
+ATR    2 veces · 41 cm · Damian|pie|ChoquesInterior < Interior < Greywood · (-1.34, 8.06, 1.58) · abre · e1
+ATR    2 veces · 24 cm · Madre|mano|Puertas < Greywood < P · (-4.15, 9.08, -3.18) · pared · e12
+ATR    3 veces · 15 cm · Madre|mano|ChoquesInterior < Interior < Greywood · (6.93, -1.26, -1.55) · ataca · e3
+ATR    2 veces · 22 cm · Madre|torso|ChoquesInterior < Interior < Greywood · (7.06, -1.31, -1.44) · ataca · e3
+ATR    1 veces · 37 cm · Madre|pie|ChoquesInterior < Interior < Greywood · (6.71, -2.52, -0.91) · golpe · e4
+ATR    2 veces · 18 cm · Damian|codo|Choques < Greywood < P · (-6.59, 5.58, 1.92) · escucha · e7
+ATR    3 veces ·  9 cm · Madre|codo|Puertas < Greywood < P · (-4.24, 9.17, -2.98) · pared · e12
+ATR    1 veces · 24 cm · Madre|codo|ChoquesInterior < Interior < Greywood · (7.14, -1.31, -1.87) · ataca · e3
+ATR    4 veces ·  5 cm · Madre|pie|Choques < Greywood < P · (5.12, -2.64, 0.31) · retrocede · e4
+ATR    2 veces ·  7 cm · Madre|mano|Choques < Greywood < P · (-4.03, -1.33, -4.54) · golpe · e4
+ATR    1 veces · 13 cm · Damian|mano|ChoquesInterior < Interior < Greywood · (-10.50, -1.29, 7.47) · golpe · e5
+ATR    1 veces · 10 cm · Madre|hombro|ChoquesInterior < Interior < Greywood · (7.11, -1.24, -1.51) · ataca · e3
+ANI D                    sale    29 s · se ve   7.8 s
+ANI D abraza             sale     2 s · se ve   1.8 s
+ANI D abrazado           sale     9 s · se ve   8.9 s
+ANI D abre               sale    21 s · se ve   0.9 s
+ANI D afila              sale   117 s · se ve   2.1 s
+ANI D agacha             sale    13 s · se ve  12.6 s
+ANI D anda               sale   629 s · se ve  48.1 s
+ANI D anda_2             sale    20 s · se ve   0.0 s
+ANI D anda_3             sale   240 s · se ve  31.7 s
+ANI D anda_lleva         sale    83 s · se ve   7.9 s
+ANI D apaga              sale     9 s · se ve   0.5 s
+ANI D arrastra           sale    27 s · se ve   3.0 s
+ANI D asoma_d            sale    28 s · se ve   0.3 s
+ANI D atrapa             sale    10 s · se ve   0.1 s
+ANI D baja               sale   117 s · se ve   0.0 s
+ANI D busca              sale   267 s · se ve  19.1 s
+ANI D cierra             sale     2 s · se ve   0.0 s
+ANI D corre              sale    30 s · se ve   3.6 s
+ANI D deja               sale     7 s · se ve   0.0 s
+ANI D descubre           sale     5 s · se ve   1.0 s
+ANI D dolor              sale    20 s · se ve  10.9 s
+ANI D escalofrio         sale    10 s · se ve   0.0 s
+ANI D escucha            sale    30 s · se ve  20.6 s
+ANI D espera_1           sale    12 s · se ve   0.0 s
+ANI D espera_2           sale    20 s · se ve   5.3 s
+ANI D espera_3           sale    95 s · se ve  16.1 s
+ANI D furia              sale    88 s · se ve   1.7 s
+ANI D gira_der           sale    40 s · se ve   2.9 s
+ANI D gira_izq           sale    54 s · se ve  10.0 s
+ANI D golpe              sale     7 s · se ve   6.0 s
+ANI D golpe_2            sale     3 s · se ve   1.2 s
+ANI D jadea              sale     3 s · se ve   0.0 s
+ANI D levanta            sale     1 s · se ve   1.2 s
+ANI D llama              sale    16 s · se ve  11.9 s
+ANI D llena              sale   186 s · se ve   2.4 s
+ANI D mascara            sale     5 s · se ve   4.8 s
+ANI D olfatea            sale    11 s · se ve   0.0 s
+ANI D pasea              sale    61 s · se ve   6.1 s
+ANI D patada             sale     1 s · se ve   0.0 s
+ANI D posa               sale    10 s · se ve   0.0 s
+ANI D quieto             sale   178 s · se ve  30.9 s
+ANI D rabia              sale     8 s · se ve   3.4 s
+ANI D rasca              sale    61 s · se ve   6.2 s
+ANI D recoge             sale     7 s · se ve   0.0 s
+ANI D rie                sale     4 s · se ve   0.0 s
+ANI D saca               sale    23 s · se ve   0.8 s
+ANI D sacude             sale     8 s · se ve   2.1 s
+ANI D seca_cara          sale    10 s · se ve   3.4 s
+ANI D sentado            sale   662 s · se ve   8.1 s
+ANI D sierra_anda        sale    62 s · se ve   3.2 s
+ANI D sierra_corre       sale    16 s · se ve   1.4 s
+ANI D sierra_corta       sale    10 s · se ve   4.3 s
+ANI D sierra_quieto      sale    23 s · se ve   7.2 s
+ANI D sirve              sale     1 s · se ve   0.0 s
+ANI D sube               sale    82 s · se ve   0.5 s
+ANI D sube_corre         sale     1 s · se ve   0.8 s
+ANI D sube_lleva         sale    20 s · se ve   0.0 s
+ANI D truena             sale    15 s · se ve   3.0 s
+ANI M                    sale    18 s · se ve   6.7 s
+ANI M a_medias           sale     5 s · se ve   0.0 s
+ANI M abraza             sale     2 s · se ve   1.8 s
+ANI M abrazada           sale     9 s · se ve   8.9 s
+ANI M alcanza            sale    11 s · se ve   9.0 s
+ANI M anda               sale  1042 s · se ve  20.0 s
+ANI M arana              sale    48 s · se ve   4.1 s
+ANI M arde               sale     5 s · se ve   3.9 s
+ANI M ataca              sale    15 s · se ve   4.9 s
+ANI M atrapa             sale    19 s · se ve   0.1 s
+ANI M baja               sale    44 s · se ve   0.4 s
+ANI M balancea           sale   280 s · se ve   0.0 s
+ANI M borde_luz          sale     3 s · se ve   2.4 s
+ANI M cae                sale     6 s · se ve   5.7 s
+ANI M calma              sale     4 s · se ve   3.9 s
+ANI M clavada            sale     1 s · se ve   0.5 s
+ANI M convulsion         sale    36 s · se ve   0.4 s
+ANI M corre              sale    15 s · se ve   2.1 s
+ANI M derriba            sale     2 s · se ve   0.0 s
+ANI M frente             sale     7 s · se ve   0.0 s
+ANI M gira_cabeza        sale    11 s · se ve   2.7 s
+ANI M gira_der           sale    47 s · se ve   0.7 s
+ANI M gira_izq           sale     5 s · se ve   1.1 s
+ANI M golpe              sale    10 s · se ve   1.1 s
+ANI M golpea             sale   102 s · se ve   2.4 s
+ANI M golpea_alza        sale    31 s · se ve   1.3 s
+ANI M huele              sale    16 s · se ve   0.0 s
+ANI M manos              sale   100 s · se ve   0.0 s
+ANI M mece               sale   684 s · se ve  18.1 s
+ANI M pared              sale    29 s · se ve   2.6 s
+ANI M quieta             sale   606 s · se ve  24.5 s
+ANI M quieta2            sale   114 s · se ve   0.0 s
+ANI M retrocede          sale    24 s · se ve   2.5 s
+ANI M se_tapa            sale     3 s · se ve   0.7 s
+ANI M sube               sale    61 s · se ve   0.0 s
+ANI M tapada             sale     1 s · se ve   0.0 s
+ANI M techo              sale    19 s · se ve   0.6 s
+ANI M vacia              sale     4 s · se ve   4.0 s
+ANI M viene              sale    92 s · se ve  10.8 s
+ANI M voltea             sale     5 s · se ve   1.1 s
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
