@@ -12,8 +12,6 @@ juega() { # nombre paquete segundos: como una persona, recién actualizado y sin
   bash sube.sh
 }
 limpia
-export MAC_PCK=$RUNNER_TEMP/c21.pck MAC_QUE=mapa
-MM_N=300 corre mapa 1500 res://tests/mac_mapa.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
+export MAC_PCK=$RUNNER_TEMP/c21.pck MAC_QUE=mapa2
+MM_SITIOS="9.8,0.82,-14.2,152;-9.7,4.42,-1.1,273;-21.7,0.1,-1.5,263;9.3,0.1,20.2,56;16.0,0.1,10.7,97;-10.3,0.1,-11.1,355;8.1,0.82,-13.5,342;7.9,0.82,-3.5,348;3.8,4.42,-6.3,-78;-0.3,0.82,-1.5,181;-6.6,0.82,7.7,351;-2.0,-2.58,-5.5,-133;0.6,7.92,-7.8,186;6.8,0.82,6.4,-126;-12.2,0.82,1.3,322" corre mapa2 2400 res://tests/mac_mapa2.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
 bash sube.sh
-CALLA=1 GW_APRIETA=2 juega final_21 $RUNNER_TEMP/c21.pck 660
-CALLA=1 juega final_20 $RUNNER_TEMP/c.pck 560
