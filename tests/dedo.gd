@@ -1,5 +1,5 @@
 extends Node
-
+class_name PruebaDedo
 ## Hace los gestos (gesto.gd) como los haría una persona, con eventos de verdad: «dedo» (pantalla táctil), «raton» o «teclas» (teclado).
 var g: GwGesto
 var modo := "dedo"

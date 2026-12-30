@@ -1,7 +1,7 @@
 extends "res://tests/gw_relato.gd"
 ## ¿Qué hace que el motor prepare sombreados con la partida ya en marcha? Pasea por las salas y, en cuanto sube la cuenta, dice qué nodos acaban de salir y
 ## qué parejas [sombreado, malla] son nuevas. Solo con Vulkan (en local, con poco: GW_SIN=bosque,veg,hiedra,lleno,detalle; en el banco, «vk gw_super»).
-## SU_VUELTAS=n · SU_QUIETO=segundos (en vez del paseo, un rato en cada sitio: lo que pasa solo)
+## SU_MANO=1 (la linterna y lo que coge: → «SU MANO OK») · SU_VUELTAS=n · SU_QUIETO=segundos (en vez del paseo, un rato en cada sitio: lo que pasa solo)
 var _cu := [0, 0, 0, 0, 0]
 var _nuevos := []          # [fotograma, nodo, de quién]
 var _yas := {}
@@ -84,6 +84,33 @@ func _parte1() -> void:
 	_cu = _cuenta()
 	print("SU empieza · ", _cu)
 	_mira_ya = true
+	if OS.get_environment("SU_MANO") != "":      # guardar y sacar la linterna, y cada cosa que coge: nada de eso puede preparar nada
+		RenderingServer.render_loop_enabled = false
+		var n := [0]
+		var pasa := func(q: int):
+			for i in q:
+				await get_tree().process_frame
+				n[0] += 1
+				if n[0] % 10 == 0:
+					RenderingServer.force_draw(false)
+		await pasa.call(60)
+		var a0 := _cuenta()
+		for k in 3:
+			gw.flash.visible = false
+			await pasa.call(100)
+			gw.flash.visible = true
+			await pasa.call(100)
+			print("SU linterna %d · %s" % [k, _cuenta()])
+		var ev: GwEvanBrazos = gw.evan.mano.ev
+		for k: String in ev.datos.piezas:
+			ev._lleva("Right", k)
+			ev._cosa["Right"].visible = true
+			await pasa.call(20)
+			print("SU en la mano, %s · %s" % [k, _cuenta()])
+		var b0 := _cuenta()
+		print("SU MANO %s · %s" % ["OK" if b0[1] == a0[1] and b0[2] == a0[2] and b0[3] == a0[3] else "MAL", range(5).map(func(i): return b0[i] - a0[i])])
+		get_tree().quit()
+		return
 	if OS.get_environment("SU_QUIETO") != "":      # segundos de juego en cada sitio, dibujando uno de cada doce fotogramas
 		RenderingServer.render_loop_enabled = false
 		var n := 0
