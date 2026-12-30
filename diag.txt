@@ -1,0 +1,28 @@
+total 2216
+-rw-r--r--    1 runner  staff       94 Dec 30 02:06 _cl_
+drwxr-xr-x   16 runner  staff      512 Dec 30 02:06 .
+drwxr-xr-x    3 runner  staff       96 Dec 30 02:06 ..
+drwxr-xr-x    6 runner  staff      192 Dec 30 02:06 .godot
+drwxr-xr-x    4 runner  staff      128 Dec 30 02:06 addons
+drwxr-xr-x    3 runner  staff       96 Dec 30 02:06 assets
+-rw-r--r--    1 runner  staff  1112092 Dec 30 02:06 assets.sparsepck
+drwxr-xr-x    4 runner  staff      128 Dec 30 02:06 dexopt
+drwxr-xr-x  158 runner  staff     5056 Dec 30 02:06 greywood
+-rw-r--r--    1 runner  staff      421 Dec 30 02:06 icon.svg
+-rw-r--r--    1 runner  staff      249 Dec 30 02:06 icon.svg.import
+drwxr-xr-x   10 runner  staff      320 Dec 30 02:06 idiomas
+-rw-r--r--    1 runner  staff       81 Dec 30 02:06 override.cfg
+-rw-r--r--    1 runner  staff     2391 Dec 30 02:06 project.binary
+drwxr-xr-x   20 runner  staff      640 Dec 30 02:06 tests
+drwxr-xr-x  129 runner  staff     4128 Dec 30 02:06 zarek
+abel.gd.remap
+abel.gdc
+acecho.gd.remap
+acecho.gdc
+acertijos
+acertijos.gd.remap
+acertijos.gdc
+ajustes.gd.remap
+ajustes.gdc
+ambiente.gd.remap
+1.2G	/Users/runner/work/_temp/juego/assets
