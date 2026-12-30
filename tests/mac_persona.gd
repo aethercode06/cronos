@@ -28,6 +28,7 @@ func _dice(que: String, l: Array) -> void:
 
 func _process(d: float) -> void:
 	super(d)
+	Engine.max_fps = 0      # las dos versiones, sin límite: con él, macOS duerme de más y salen tirones que no son del juego
 	var t := Time.get_ticks_usec()
 	var ms := (t - _us) / 1000.0
 	_us = t
@@ -45,6 +46,10 @@ func _process(d: float) -> void:
 	_min.append(ms)
 	if Time.get_ticks_msec() - _ult > 60000:
 		_ult = Time.get_ticks_msec()
+		_dice("HASTA AHORA", _ds)
+		if OS.get_environment("MAC_FOTOS") != "":
+			get_viewport().get_texture().get_image().save_jpg("%s/%s_%d.jpg" % [OS.get_environment("MAC_FOTOS"), OS.get_environment("MAC_QUE"), int(pa.tiempo)], 0.85)
+			_us = Time.get_ticks_usec()
 		_dice("minuto %.0f, fase %s, resolución %.0f %%" % [pa.tiempo / 60.0, re.fase if re else "-", get_viewport().scaling_3d_scale * 100.0], _min)
 		_min = []
 
