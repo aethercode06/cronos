@@ -26,7 +26,7 @@ func _ready() -> void:
 	pa = gw.partida
 	pl = gw.player
 	re = pa.relato
-	if dir != "":
+	if dir != "" and OS.get_environment("GW_CALIENTA") == "":      # (preparar los sombreados pide dibujar)
 		RenderingServer.render_loop_enabled = false
 	if OS.get_environment("GW_HZ") != "":      # como a 120 fotogramas: la física también (con --fixed-fps 120)
 		Engine.physics_ticks_per_second = int(OS.get_environment("GW_HZ"))
