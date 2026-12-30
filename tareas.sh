@@ -11,5 +11,9 @@ juega() { # nombre paquete segundos: como una persona, recién actualizado y sin
   CALLA=1 MAC_PCK=$2 MAC_QUE=$1 RE_HASTA=99 PE_SEMILLA=5 PE_DIF=1 corre $1 $3 res://tests/mac_persona.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
   bash sube.sh
 }
-GW_APRIETA=2 juega final_21 $RUNNER_TEMP/c21.pck 660
-juega final_20 $RUNNER_TEMP/c.pck 560
+limpia
+export MAC_PCK=$RUNNER_TEMP/c21.pck MAC_QUE=mapa
+MM_N=300 corre mapa 1500 res://tests/mac_mapa.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
+bash sube.sh
+CALLA=1 GW_APRIETA=2 juega final_21 $RUNNER_TEMP/c21.pck 660
+CALLA=1 juega final_20 $RUNNER_TEMP/c.pck 560

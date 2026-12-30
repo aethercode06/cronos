@@ -37,7 +37,7 @@ jobs:
           curl -sfL -o c.gwz https://github.com/aethercode06/cronos/releases/download/greywood-parche/contenido_20.gwz
           pip3 install --break-system-packages -q zstandard || pip3 install -q zstandard
           python3 $GITHUB_WORKSPACE/abre.py c.gwz c.pck
-          curl -sfL -o c21.gwz https://raw.githubusercontent.com/aethercode06/cronos/mac-sonda-datos/contenido_21.gwz
+          curl -sfL -o c21.gwz https://github.com/aethercode06/cronos/releases/download/greywood-parche/contenido_21.gwz
           python3 $GITHUB_WORKSPACE/abre.py c21.gwz c21.pck; ls -la *.pck
       - name: Prueba
         run: bash corre.sh || true
