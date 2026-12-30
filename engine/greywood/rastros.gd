@@ -29,6 +29,7 @@ var interior: GwInterior
 var cruces: Array = []        # Node3D que giran por el centro (GwEntidad las pone boca abajo)
 var colgados: Array = []      # {n, piv, amp, fase, largo, eje, v}
 var n_manchas := 0
+var n_mallas := 0
 var n_objetos := 0
 var _rng := RandomNumberGenerator.new()
 var _grupos := {}             # "textura|tono|planta|celda" -> SurfaceTool
@@ -62,7 +63,7 @@ func construir(j: Node3D) -> void:
 	_cerrar_grupos()
 	_crear_cucarachas()
 	print("GREYWOOD rastros: %d manchas en %d mallas · %d objetos · %d colgados · %d cruces · %d puntos con moscas" % [
-		n_manchas, _grupos.size(), n_objetos, colgados.size(), cruces.size(), _moscas.size()])
+		n_manchas, n_mallas, n_objetos, colgados.size(), cruces.size(), _moscas.size()])
 
 # ================================================================== la historia, sala por sala
 func _entrada() -> void:
@@ -506,6 +507,8 @@ func _cerrar_grupos() -> void:
 		# pegadas a la pared y al suelo: sus oclusores las esconderían
 		mi.ignore_occlusion_culling = true
 		(interior.plantas[p[2]] as Node3D).add_child(mi)
+	n_mallas += _grupos.size()
+	_grupos.clear()          # (se vuelve a llamar al poner el rastro del zapato: sin esto, repetía todas las manchas de la casa, una encima de otra)
 
 func _mat(tex: String, tono: Color) -> StandardMaterial3D:
 	if tex == "*":

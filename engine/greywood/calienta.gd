@@ -238,6 +238,9 @@ static func haz(gw: Node3D) -> void:
 		if Time.get_ticks_msec() - t0 > TOPE * 1000.0:
 			break
 	print("GREYWOOD sombreados: %d preparados en %d vistas, %d ms" % [_preparados() - antes, n, Time.get_ticks_msec() - t0])
+	gw.flash.visible = true
+	if not "medida" in OS.get_environment("GW_SIN").split(","):
+		await GwMedida.haz(gw)
 	pl.global_position = pos
 	pl.set_look(gira.x, gira.y)
 	pl.velocity = Vector3.ZERO

@@ -37,6 +37,7 @@ var _antes120 := [1, 1]          # escalón y nivel de antes de probar 120
 var _otra120 := 0.0              # cuándo se puede volver a probar
 var _veces120 := 0
 var _pre := 0                    # sombreados que la gráfica lleva preparados
+var _prep_n := 0
 var _t_pre := 0.0                # segundos que quedan sin juzgar: preparándolos va lento, y no es culpa de la calidad
 var tirones: GwTirones
 var juego: Node3D
@@ -49,6 +50,8 @@ var _n := 0
 var _techo := 0.0               # la resolución de partida para esta pantalla
 var _ahora := 0.0
 var midiendo := false
+var _lineas := 0.0               # las que caben en este teléfono, medidas en la carga (GwMedida)
+var _prep := 0                   # sombreados preparados en el último segundo
 
 static var _movil := -1
 static func movil() -> bool:
@@ -87,6 +90,7 @@ func construir(j: Node3D) -> void:
 	add_child(tirones)
 	_hz = maxf(DisplayServer.screen_get_refresh_rate(), _hz_pantalla())
 	var g0: Dictionary = Aether.save.get_value(CLAVE, {})      # lo que aguantó la última vez: así no empieza cada partida probando
+	_lineas = float(g0.get("lineas", 0.0))
 	esc = clampi(int(g0.get("esc", 1)), 0, 3)
 	elige(int(juego.calidad), int(g0.get("nivel", 1)))
 
@@ -106,6 +110,16 @@ func _hz_pantalla() -> float:
 			if m:
 				r = maxf(r, float(m.getRefreshRate()))
 	return r
+
+## Lo que ha salido al medir el teléfono (GwMedida): se empieza por ahí, sin probar jugando.
+func medido(lineas: float, n: int) -> void:
+	_lineas = lineas
+	if juego.calidad == 0:
+		esc = 0
+		elige(0, n)
+		_guarda()
+	else:
+		Aether.save.set_value(CLAVE, {"esc": 0, "nivel": n, "lineas": lineas})
 
 ## 0 automática, 1 baja, 2 media, 3 alta (ajustes.gd).
 func elige(q: int, sabido := 1) -> void:
@@ -163,7 +177,7 @@ func tick(delta: float) -> void:
 	if _techo == 0.0:
 		var t := DisplayServer.screen_get_size()
 		RenderingServer.viewport_set_measure_render_time(rid, true)
-		_techo = clampf([800.0, 600.0, 760.0, 1000.0][juego.calidad] / maxf(1.0, float(mini(t.x, t.y))), 0.38, 0.95)
+		_techo = clampf((_lineas if juego.calidad == 0 and _lineas > 0.0 else [800.0, 600.0, 760.0, 1000.0][juego.calidad]) / maxf(1.0, float(mini(t.x, t.y))), 0.3, 0.95)
 		_pon_esc(esc)
 	g = lerpf(g, RenderingServer.viewport_get_measured_render_time_gpu(rid) if g_prueba < 0.0 else g_prueba, 0.05)
 	# (TIME_PROCESS no vale: lleva dentro lo que se espera a la gráfica y a la pantalla)
@@ -171,6 +185,7 @@ func tick(delta: float) -> void:
 	var pre := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))
 	if pre - _pre > 2:
 		_t_pre = 1.5
+	_prep_n += maxi(0, pre - _pre) if _pre > 0 else 0
 	_pre = pre
 	_t_pre = maxf(0.0, _t_pre - delta)
 	var us := Time.get_ticks_usec()
@@ -184,6 +199,8 @@ func tick(delta: float) -> void:
 	if _t < 1.0:
 		return
 	fps = _n / _t
+	_prep = _prep_n
+	_prep_n = 0
 	var malo := _tarde > obj / 7 or fps < obj * 0.85
 	_malos = _malos + 1 if malo else maxi(0, _malos - 1)
 	_limpio = 0.0 if malo else _limpio + _t
@@ -233,7 +250,7 @@ func _pon_esc(k: int) -> void:
 
 func _guarda() -> void:
 	if juego.calidad == 0:
-		Aether.save.set_value(CLAVE, {"esc": esc, "nivel": nivel})
+		Aether.save.set_value(CLAVE, {"esc": esc, "nivel": nivel, "lineas": _lineas})
 
 ## Pasa a 120 cuando sobra de verdad, también andando, y si no llega vuelve a 60 y ahí se queda. Elegido a mano en los ajustes, manda lo elegido.
 func _fluidez() -> void:
@@ -288,7 +305,8 @@ func texto() -> String:
 	for t in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
 		n[0] += RenderingServer.viewport_get_render_info(rid, t, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		n[1] += RenderingServer.viewport_get_render_info(rid, t, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
-	return "%d FPS de %d · G%d C%d · %d%% · N%d · %d/%dk" % [Engine.get_frames_per_second(), obj, int(g), int(c), int(get_viewport().scaling_3d_scale * 100.0), nivel, n[0], n[1] / 1000]
+	var ap := GwAparato.texto()
+	return "%d FPS de %d · G%d C%d · %d%% · N%d · %d/%dk%s%s" % [Engine.get_frames_per_second(), obj, int(g), int(c), int(get_viewport().scaling_3d_scale * 100.0), nivel, n[0], n[1] / 1000, " · prepara %d" % _prep if _prep > 0 else "", " · " + ap if ap != "" else ""]
 
 # ================================================================================================== medir qué frena
 ## Donde esté Evan en ese momento: todo, y luego quitando una cosa cada vez. Dos segundos cada una. Se queda en pantalla para hacerle una foto.
@@ -317,6 +335,7 @@ func medir() -> void:
 	cl.add_child(l)
 	var esca := vp.scaling_3d_scale
 	var cab := "GREYWOOD · %s · %s · %s · %d hilos · %s · N%d · %d%% · objetivo %d · pantalla %d (hasta %d) Hz\n" % [OS.get_model_name(), RenderingServer.get_video_adapter_name(), str(DisplayServer.window_get_size()), OS.get_processor_count(), juego.lbl_sala.text, nivel, int(esca * 100), obj, int(DisplayServer.screen_get_refresh_rate()), int(_hz)]
+	cab += "%s\n" % " · ".join([GwAparato.texto(), GwMedida.texto()].filter(func(x): return x != "")) if GwAparato.texto() + GwMedida.texto() != "" else ""
 	cab += tirones.texto() + "\n" if tirones else ""
 	var filas := []
 	var gw: Node3D = juego

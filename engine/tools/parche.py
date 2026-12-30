@@ -103,7 +103,18 @@ def main():
     # (diff-index y no diff: en un clon parcial git diff se caía)
     subprocess.run(["git", "update-index", "-q", "--refresh"], cwd=RAIZ, capture_output=True)
     cambios = sh("git", "diff-index", "--name-only", commit, "--", "engine/", cwd=RAIZ).split()
-    cambios += sh("git", "ls-files", "--others", "--exclude-standard", "engine/", cwd=RAIZ).split()
+    sueltos = sh("git", "ls-files", "--others", "--exclude-standard", "engine/", cwd=RAIZ).split()
+    # las texturas que el importador saca de los modelos no están en el repositorio: si su modelo no ha cambiado, ya van (iguales) en el
+    # APK y solo engordaban la descarga (7 MB)
+    def modelo(c):
+        d, n = os.path.split(c)
+        l = [g for g in os.listdir(os.path.join(RAIZ, d)) if g.endswith(".glb") and n.startswith(g[:-4] + "_")]
+        return os.path.join(d, max(l, key=len)) if l else ""
+    ya = set(cambios) | set(sueltos)
+    fuera = [c for c in sueltos if c.endswith((".jpg", ".png", ".webp", ".import")) and modelo(c) and modelo(c) not in ya]
+    cambios += [c for c in sueltos if c not in fuera]
+    if fuera:
+        print(len(fuera), "texturas de modelos que no han cambiado, fuera")
     archivos, avisos = set(), []
     for c in cambios:
         rel = c[len("engine/"):]

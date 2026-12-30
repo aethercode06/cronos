@@ -1,0 +1,102 @@
+class_name GwMedida
+## La primera vez tras cada actualización, con la pantalla de carga delante: en tres sitios de la casa se mira cuánto tarda de verdad la gráfica de ESTE
+## teléfono, a dos resoluciones. Con eso se elige con qué finura empieza la partida (antes empezaba siempre igual y la iba bajando jugando, a tirones).
+## Lo medido se escribe en pequeño en la portada: con una captura se sabe qué pasa en ese teléfono sin pedir nada más.
+const DONDE := "user://gw_medida.json"
+const SITIOS := [["vestíbulo", Vector3(0.0, 0.85, 3.2), Vector3(0.0, 1.6, -4.0)], ["cocina", Vector3(8.0, 0.85, -7.0), Vector3(4.5, 1.6, -4.0)], ["fuera", Vector3(0.0, 0.1, 22.0), Vector3(0.0, 4.0, 0.0)]]
+const ALTA := 900.0              # líneas de la primera pasada: carga la gráfica y la pone a su reloj de verdad
+const BAJA := 520.0
+const META := 8.6                # ms: lo que puede tardar en frío para que caliente siga cabiendo en 16
+
+static func _espera(gw: Node3D, seg: float, min_f: int) -> void:
+	var t := Time.get_ticks_msec()
+	var n := 0
+	while n < min_f or Time.get_ticks_msec() - t < seg * 1000.0:
+		await gw.get_tree().process_frame
+		n += 1
+		if Time.get_ticks_msec() - t > 4000:
+			return
+
+## [gráfica, procesador] en ms, la mediana de medio segundo.
+static func _mira(gw: Node3D) -> Array:
+	var rid := gw.get_viewport().get_viewport_rid()
+	var g := []
+	var c := []
+	var t := Time.get_ticks_msec()
+	while g.size() < 10 or Time.get_ticks_msec() - t < 500:
+		await gw.get_tree().process_frame
+		g.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+		c.append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
+		if Time.get_ticks_msec() - t > 4000:
+			break
+	g.sort()
+	c.sort()
+	return [g[g.size() / 2], c[c.size() / 2]]
+
+static func haz(gw: Node3D) -> void:
+	var pl: AetherPlayerFP = gw.player
+	var vp := gw.get_viewport()
+	var cal: GwCalidad = gw.cal
+	var tam := Vector2(vp.size)
+	if pl == null or cal == null or tam.y < 10.0:
+		return
+	cal.midiendo = true
+	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
+	var vs := DisplayServer.window_get_vsync_mode()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 240
+	cal.pon(1)
+	var antes := vp.scaling_3d_scale
+	var sale := []
+	for k in SITIOS.size():
+		var s: Array = SITIOS[k]
+		pl.global_position = s[1]
+		var v: Vector3 = s[2] - (s[1] as Vector3) - Vector3(0, 1.6, 0)
+		pl.set_look(atan2(-v.x, -v.z), atan2(v.y, Vector2(v.x, v.z).length()))
+		gw._t_sala = 0.0
+		gw._t_bienvenida = 0.0
+		await gw._paso("Midiendo tu teléfono · %d de %d" % [k + 1, SITIOS.size()], 0.99, 1)
+		vp.scaling_3d_scale = clampf(ALTA / tam.y, 0.3, 1.0)
+		await _espera(gw, 0.9 if k == 0 else 0.6, 12)
+		var a: Array = await _mira(gw)
+		vp.scaling_3d_scale = clampf(BAJA / tam.y, 0.2, 1.0)
+		await _espera(gw, 0.12, 6)
+		var b: Array = await _mira(gw)
+		sale.append([s[0], snappedf(a[0], 0.1), snappedf(b[0], 0.1), snappedf(maxf(a[1], b[1]), 0.1)])
+	vp.scaling_3d_scale = antes
+	DisplayServer.window_set_vsync_mode(vs)
+	Engine.max_fps = cal.obj
+	cal.midiendo = false
+	var h := elige(sale, tam.x / tam.y)
+	var f := FileAccess.open(DONDE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"v": Engine.get_meta("gw_contenido", 0), "sitios": sale, "lineas": h[0], "nivel": h[1], "aparato": GwAparato.texto()}))
+		f.close()
+	if h[0] > 0.0:
+		cal.medido(h[0], h[1])
+	print("GREYWOOD medida: ", texto())
+
+## Con lo medido, cuántas líneas caben en META en el peor de los tres sitios, y el nivel de detalle si ni así. [líneas (0 = no se sabe), nivel]
+static func elige(sale: Array, ancho: float) -> Array:
+	var li := 2000.0
+	var peor := 0.0
+	for x in sale:
+		if float(x[1]) < 0.3 or float(x[2]) < 0.3:
+			return [0.0, 1]              # este teléfono no dice lo que tarda
+		var pa := ALTA * ALTA * ancho / 1e6
+		var pb := BAJA * BAJA * ancho / 1e6
+		var b := maxf((float(x[1]) - float(x[2])) / (pa - pb), 0.05)      # ms por millón de puntos
+		var a := maxf(float(x[2]) - b * pb, 0.0)                          # lo que no depende de la finura
+		li = minf(li, sqrt(maxf(META - a, 0.0) / b * 1e6 / ancho))
+		peor = maxf(peor, float(x[2]))
+	return [clampf(li, 440.0, 900.0), 1 if li >= 500.0 else (2 if peor < 14.0 else 3)]
+
+## Para la portada: «vestíbulo 14/8 · cocina 17/9 · fuera 21/12 ms · 680/719 MHz».
+static func texto() -> String:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DONDE)) if FileAccess.file_exists(DONDE) else null
+	if not d is Dictionary or not d.has("sitios"):
+		return ""
+	var l := PackedStringArray()
+	for x in d["sitios"]:
+		l.append("%s %.0f/%.0f+%.0f" % [x[0], x[1], x[2], x[3]])
+	return "%s ms · %d líneas N%d%s" % [" · ".join(l), int(d["lineas"]), int(d["nivel"]), " · " + String(d["aparato"]) if String(d.get("aparato", "")) != "" else ""]

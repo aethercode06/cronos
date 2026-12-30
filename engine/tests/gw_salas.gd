@@ -86,6 +86,10 @@ func _parte1() -> void:
 	for x in gw.find_children("*", "CanvasLayer", true, false): x.visible = false
 	printerr("SA %d cosas pintadas · %d en salas" % [ids.size(), sa._nodo.size()])
 	RenderingServer.render_loop_enabled = true
+	if OS.get_environment("SA_ANDA") != "":
+		await _anda(sa, cam, vp, ids)
+		get_tree().quit()
+		return
 	var malos := {}
 	var n := int(OS.get_environment("SA_N")) if OS.get_environment("SA_N") != "" else 200
 	var su := [0, 0, 0, 0]
@@ -156,3 +160,93 @@ func _claro(g: GeometryInstance3D) -> bool:
 		if m is BaseMaterial3D and (m as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA: return true
 		if m is ShaderMaterial and (m as ShaderMaterial).shader and ("blend_" in (m as ShaderMaterial).shader.code or "depth_draw_never" in (m as ShaderMaterial).shader.code): return true
 	return "cortina" in String(g.name) or "vidrio" in String(g.name)
+
+## Corriendo por la casa con todo en marcha (lo que se pone y se quita mientras se anda): cada pocos fotogramas se compara con todo puesto.
+func _anda(sa: GwSalas, cam: Camera3D, vp: Viewport, ids: Array) -> void:
+	sa.process_mode = Node.PROCESS_MODE_ALWAYS
+	sa.fija = false
+	for d in gw.puertas.puertas:
+		gw.puertas._poner(d, 0.0)
+	var en := sa._por_nombre("Vestíbulo y escalera principal", "0")
+	var p := Vector3(-0.5, 2.4, 6.0)
+	var giro := 0.0
+	var fallan := 0
+	var miradas := 0
+	var n := int(OS.get_environment("SA_ANDA"))
+	var f := 0
+	var su := 0
+	var sm := 0
+	var giros := {}
+	var t_us := 0
+	while f < n:
+		var ops: Array = sa._de[en].filter(func(x): return not x[6] and (x[0] if x[1] == en else x[1]) != GwSalas.FUERA)
+		if ops.is_empty(): break
+		var x: Array = ops[_rng.randi() % ops.size()]
+		var otra: int = x[0] if x[1] == en else x[1]
+		var so: Array = sa.salas[otra]
+		var c2: Vector2 = (x[2] as Rect2).get_center() if x[2] is Rect2 else ((x[2] as Vector2) + (x[3] as Vector2)) * 0.5
+		var ruta := [Vector3(c2.x, p.y, c2.y)]
+		if x[2] is Rect2: ruta.append(Vector3(c2.x, float(so[3]) + 1.6, c2.y))
+		for k in 50:
+			var ca: Rect2 = (so[5] as Rect2).grow(-0.4)
+			var q := ca.position + Vector2(_rng.randf(), _rng.randf()) * ca.size
+			if Geometry2D.is_point_in_polygon(q, so[2]):
+				ruta.append(Vector3(q.x, float(so[3]) + (1.6 if _rng.randf() < 0.8 else 0.9), q.y))
+				break
+		var v := 4.9 if _rng.randf() < 0.6 else 2.2
+		for m: Vector3 in ruta:
+			while p.distance_to(m) > 0.1 and f < n:
+				p = p.move_toward(m, v / 60.0 * 2.0)
+				if x[4] >= 0 and Vector2(p.x - c2.x, p.z - c2.y).length() < 1.6:      # la puerta se abre al llegar
+					giros[x[4]] = [giros.get(x[4], [0.0])[0], 1.55, 0]
+				for d in giros.keys():
+					var gi: Array = giros[d]
+					gi[0] = move_toward(gi[0], gi[1], 0.16)
+					gi[2] += 1
+					if gi[2] > 40 and gi[1] > 0.0: gi[1] = 0.0                       # y se cierra sola al rato
+					gw.puertas._poner(gw.puertas.puertas[d], gi[0])
+					if gi[1] == 0.0 and gi[0] == 0.0: giros.erase(d)
+				var yo := atan2(-(m.x - p.x), -(m.z - p.z)) if Vector2(m.x - p.x, m.z - p.z).length() > 0.05 else giro
+				giro = lerp_angle(giro, yo + sin(f * 0.13) * 0.9, 0.2)
+				cam.global_position = p
+				cam.rotation = Vector3(sin(f * 0.07) * 0.35, giro, 0)
+				f += 1
+				var us := Time.get_ticks_usec()
+				if f % 5 != 0:
+					await get_tree().process_frame
+					continue
+				var a := await _foto(vp)
+				sa.fija = true
+				su += sa.n_ocultas
+				sm += 1
+				for k in sa._nodo.size():
+					if sa._oculta[k] and is_instance_valid(sa._nodo[k]) and (sa._nodo[k] as Node3D).is_visible_in_tree(): RenderingServer.instance_set_visible(sa._rid[k], true)
+				var b := await _foto(vp)
+				for k in sa._nodo.size():
+					if sa._oculta[k] and is_instance_valid(sa._nodo[k]): RenderingServer.instance_set_visible(sa._rid[k], false)
+				sa.fija = false
+				miradas += 1
+				var da := a.get_data()
+				var db := b.get_data()
+				if da == db: continue
+				var falta := {}
+				for i in range(0, da.size(), 3):
+					if da[i] != db[i] or da[i + 1] != db[i + 1] or da[i + 2] != db[i + 2]:
+						var k := int(round(db[i] / 17.0)) | int(round(db[i + 1] / 17.0)) << 4 | int(round(db[i + 2] / 17.0)) << 8
+						falta[k] = falta.get(k, 0) + 1
+				var t := 0
+				for k in falta: t += falta[k]
+				if t < 25: continue
+				fallan += 1
+				printerr("SA MAL fotograma %d · %s giro %.0f · de %s a %s · %d puntos" % [f, p, rad_to_deg(giro), sa.salas[en][0], so[0], t])
+				for k in falta:
+					if falta[k] > 8 and k >= 1 and k <= ids.size():
+						var g: GeometryInstance3D = ids[k - 1]
+						var c := sa._nodo.find(g)
+						printerr("SA      %s ×%d [%s]" % [String(gw.get_path_to(g)).right(46), falta[k], sa.nombres(sa._ma[c]) if c >= 0 else "?"])
+				if OS.get_environment("SA_FOTOS") != "":
+					a.save_png("%s/%05d_b.png" % [OS.get_environment("SA_FOTOS"), f])
+					b.save_png("%s/%05d_a.png" % [OS.get_environment("SA_FOTOS"), f])
+		en = otra
+	printerr("SA andando: %d fotogramas, %d miradas, de media %d cosas quitadas de %d" % [f, miradas, su / maxi(1, sm), sa._nodo.size()])
+	printerr("SALAS ANDANDO OK" if fallan == 0 else "SALAS ANDANDO MAL · %d" % fallan)

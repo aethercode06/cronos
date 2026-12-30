@@ -91,6 +91,45 @@ func _parte1() -> void:
 				tt += x
 			if g is MultiMeshInstance3D: tt *= maxi(1, (g as MultiMeshInstance3D).multimesh.visible_instance_count)
 			t += tt
+		if OS.get_environment("VI_LISTA") != "":      # lo que está en la vista y no se ve (como mucho: parte de esto ya lo quita el motor)
+			var gr := {}
+			var li := []
+			for k in ids.size():
+				var g: GeometryInstance3D = ids[k][0]
+				var me: Mesh = ids[k][1]
+				if me == null: continue
+				var ci: int = gw.salas._nodo.find(g) if gw.salas else -1
+				if ci >= 0 and gw.salas._oculta[ci]: continue
+				var a: AABB = g.global_transform * g.get_aabb()
+				var dd := cam.global_position.distance_to(a.get_center())
+				if g.visibility_range_end > 0.0 and dd > g.visibility_range_end + g.visibility_range_end_margin or dd < g.visibility_range_begin: continue
+				var den := true
+				for pn: Plane in fr:
+					var lejos := true
+					for i in 8:
+						if pn.distance_to(a.get_endpoint(i)) < 0.0:
+							lejos = false
+							break
+					if lejos:
+						den = false
+						break
+				if not den: continue
+				var n0: Node = g
+				while n0.get_parent() != gw: n0 = n0.get_parent()
+				var cl: String = String(n0.name) if not String(n0.name).begins_with("Fisico") else "Fisico"
+				if not gr.has(cl): gr[cl] = [0, 0, 0]
+				var ve := cu.has(k + 1)
+				gr[cl][0] += me.get_surface_count()
+				if not ve: gr[cl][1] += me.get_surface_count()
+				var tt := 0
+				for i in me.get_surface_count(): tt += info(me, i)[0]
+				if not ve: li.append([tt, me.get_surface_count(), String(gw.get_path_to(g)).right(70), gw.salas.nombres(gw.salas.mascara(g.global_transform * g.get_aabb())).left(70) if gw.salas else ""])
+			li.sort_custom(func(m, n): return m[0] > n[0])
+			var l2 := []
+			for q3 in gr: l2.append([gr[q3][1], "%s %d de %d" % [q3, gr[q3][1], gr[q3][0]]])
+			l2.sort_custom(func(m, n): return m[0] > n[0])
+			printerr("VI %s · en la vista sin verse (superficies): %s" % [s, " · ".join(l2.map(func(m): return m[1]))])
+			for x in li.slice(0, int(OS.get_environment("VI_LISTA"))): printerr("VI   %6d tri %d sup · %s [%s]" % x)
 		printerr("VI %s · dibuja %d llamadas y %dk triángulos · se ven %d cosas, %d llamadas, %dk triángulos" % [s, base[0], base[1] / 1000, n, sup, t / 1000])
 		for x in antes:
 			if is_instance_valid(x[0]):

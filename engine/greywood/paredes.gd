@@ -362,6 +362,13 @@ func _malla(nombre: String) -> Mesh:
 	_mallas[nombre] = m
 	return m
 
+## La sala a la que da una pieza: así las molduras de una sala que no se ve no se dibujan (salas.gd).
+func _sala_de(lv: String, p: Vector3) -> String:
+	for i in _suelos.size():
+		if String(_suelos[i][0]) == lv and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), _suelos[i][1]):
+			return "s%d" % i
+	return ""
+
 func _kit(nombre: String, lv: String, xf: Transform3D) -> void:
 	var m := _malla(nombre)
 	if m == null:
@@ -371,7 +378,9 @@ func _kit(nombre: String, lv: String, xf: Transform3D) -> void:
 		var ab := m.get_aabb()
 		xf.origin += xf.basis.x * (ab.position.x + ab.end.x)
 		xf.basis.x = -xf.basis.x
-	var celda := "%d_%d" % [int(floor(xf.origin.x / CELDA)), int(floor(xf.origin.z / CELDA))]
+	var celda := _sala_de(lv, xf.origin + xf.basis.x * 0.5 + xf.basis.z.normalized() * 0.3)
+	if celda == "":
+		celda = "%d_%d" % [int(floor(xf.origin.x / CELDA)), int(floor(xf.origin.z / CELDA))]
 	for i in m.get_surface_count():
 		var mat := m.surface_get_material(i)
 		var nom := mat.resource_name if mat else "madera"

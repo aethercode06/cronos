@@ -465,6 +465,7 @@ func _escena_armario() -> void:
 	dm.rotation.y = 0.0
 	_bulto = _pon("zarek/kit/bulto_envuelto", dm.global_position + Vector3(0, 0.02, 1.5), 0.0)
 	_soga = MeshInstance3D.new()
+	_soga.set_meta("sin_salas", true)      # (se rehace en cada fotograma: nunca se sabe en qué sala está)
 	add_child(_soga)
 	_mat_soga = StandardMaterial3D.new()
 	_mat_soga.albedo_color = Color(0.2, 0.15, 0.09)

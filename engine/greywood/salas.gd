@@ -1,20 +1,25 @@
 extends Node
 class_name GwSalas
 ## Lo que está detrás de una pared no se dibuja (30 dic 2026). Medido con tests/gw_visto.tscn: en el vestíbulo el motor dibujaba 382 mallas y solo se
-## veían 109; en la cocina, 341 y se veían 27. El recorte por oclusión del motor mira la caja de cada cosa en una imagen de cuarenta puntos de alto, y
+## veían 109; en la cocina, 379 y se veían 27. El recorte por oclusión del motor mira la caja de cada cosa en una imagen de cuarenta puntos de alto, y
 ## por cualquier rendija da por visible media casa.
 ## Aquí se sabe de verdad: desde los ojos se sigue la línea de vista de sala en sala por las puertas ABIERTAS, los arcos, los huecos de escalera y las
-## ventanas (en planta, con ángulos), y lo de las salas que no se ven se quita en el servidor de dibujo, sin tocar `visible` ni las capas.
+## ventanas (en planta, con ángulos). De cada sala sale un abanico por hueco, y solo se dibuja lo que toca alguno. Lo demás se quita en el servidor de
+## dibujo, sin tocar `visible` ni las capas. Qué cae en cada abanico lo contesta el motor (`instances_cull_convex`) sobre un mundo aparte que no se
+## dibuja y que solo tiene la caja de cada cosa: preguntarlo desde aquí una por una costaba más de lo que ahorraba.
 ## Lo que se va a ver enseguida (el paso siguiente, la puerta que se mira) se pone antes, poco a poco, para que no se note.
-## Si no se sabe dónde están los ojos (un túnel), no se quita nada. GW_SIN=salas lo apaga; GW_VER_SALAS=1 dice qué salas se ven.
+## GW_SIN=salas lo apaga; GW_VER_SALAS=1 dice qué salas se ven.
 ## La prueba: tests/gw_salas.tscn (cientos de sitios, con y sin esto: la imagen tiene que ser la misma).
 const FUERA := 62                # el bit de lo de fuera
 const TODO := ~0
+const ALTO := 1 << 61            # se ve por encima de los tabiques del desván
 const PEGADO := 0.45             # a menos de esto de un hueco se ve entera la sala de al lado
 const CERRADA := 0.3             # y a menos de esto de una puerta cerrada (el ojo de la cerradura), también
 const MARGEN := 0.25             # lo que se ensancha cada hueco
+const PASO := 0.12               # cada cuánto se vuelve a mirar
 const CRUZA := 14.0              # de una ventana a otra (por fuera) se ve hasta aquí
-const TARDA := 0.8               # segundos sin verse antes de quitar una sala
+const TARDA := 800               # milisegundos sin verse antes de quitarlo
+const TECHOS := {"-2": -4.4, "-1": 0.8, "0": 4.4, "1": 7.9, "2": 99.0}      # el suelo de la planta de encima
 const DE_VEZ := 24               # cosas por fotograma de lo que no corre prisa
 const NUNCA := ["Puertas", "Evan", "Damian", "Madre", "Luz", "Clima", "Niebla", "Paranormal", "Bichos", "Terror", "Entidad", "Muestrario", "Calidad", "Portada", "BosqueReal", "terreno", "veg"]
 
@@ -22,28 +27,31 @@ var juego: Node3D
 var salas: Array = []            # [nombre, planta, polígono, y del suelo, y del techo, caja]
 var pasos: Array = []            # cada paso: [sala a, sala b, A o Rect2, B, puerta (número o -1), normal, es ventana]
 var _de: Array = []              # sala (o FUERA) → sus pasos
+var _planos: Array = []          # sala → los seis planos de su caja
 var _hojas: Array = []           # [pivote, eje x cerrada, puerta]
 var _abierta := PackedByteArray()
 var _nodo: Array = []            # las cosas
 var _rid: Array[RID] = []
-var _ma := PackedInt64Array()
+var _px: Array[RID] = []         # su caja, en el mundo aparte
+var _ma := PackedInt64Array()    # en qué salas está
 var _tr: Array[Transform3D] = []
+var _aa: Array[AABB] = []
 var _espera := PackedFloat32Array()      # > 0: se acaba de mover (o de poner): se ve siempre
 var _oculta := PackedByteArray()
-var _por_sala: Array = []        # bit → las cosas que tiene
-var vistas := TODO               # lo que se ve ahora
-var puestas := TODO              # lo que está puesto (lo visto, lo que se va a ver y lo visto hace nada)
-var _visto := PackedFloat32Array()
+var _visto := PackedInt32Array() # cuándo se vio por última vez (ms)
+var _afuera := PackedInt32Array()        # lo que está fuera, o asoma
+var _desvan := PackedInt32Array()        # lo que se ve por encima de los tabiques del desván
+var _mundo: RID
+var _cubo: BoxMesh
+var _mirado := 0                 # cuándo se miró por última vez desde los ojos (ms)
 var _poner := PackedInt32Array()
-var _quitar := PackedInt32Array()
 var _i := 0
+var _j := 0
 var _pend: Array = []
 var _ojo := Vector3(1e9, 0, 0)
-var _ojo_d := Vector3.ZERO
-var _t := 0.0
-var _t_antes := 0.0
-var _antes := 0                  # lo que se va a ver
-var _mueve := false
+var _antes_ojo := Vector3.ZERO
+var _antes_ms := 0
+var _gente: Array = []           # [nodo, se dibuja, estaba en la escena]
 var n_ocultas := 0
 var fija := false                # las pruebas la mueven a mano
 
@@ -55,8 +63,10 @@ func construir(j: Node3D) -> void:
 	name = "Salas"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 960
+	_mundo = RenderingServer.scenario_create()
+	_cubo = BoxMesh.new()
 	for s in juego.datos["suelos"]:
-		if s.get("ext", false) or s.get("lugar", false) or salas.size() >= FUERA:
+		if s.get("ext", false) or s.get("lugar", false) or salas.size() >= 60:
 			continue
 		var po := PackedVector2Array()
 		for q in s["p"]:
@@ -65,12 +75,12 @@ func construir(j: Node3D) -> void:
 		for q in po:
 			ca = ca.expand(q)
 		var y := float(s["y"])
-		salas.append([String(s["n"]), String(s["lv"]), po, y, y + 3.6, ca])
+		salas.append([String(s["n"]), String(s["lv"]), po, y, TECHOS[String(s["lv"])], ca])
+		var g := ca.grow(0.15)
+		var pl: Array[Plane] = [Plane(Vector3.RIGHT, g.end.x), Plane(Vector3.LEFT, -g.position.x), Plane(Vector3.UP, minf(float(TECHOS[String(s["lv"])]), 16.0)), Plane(Vector3.DOWN, -y + 0.3), Plane(Vector3.BACK, g.end.y), Plane(Vector3.FORWARD, -g.position.y)]
+		_planos.append(pl)
 	for i in 64:
 		_de.append([])
-		_por_sala.append(PackedInt32Array())
-	_visto.resize(64)
-	_visto.fill(-9.0)
 	_pasos()
 	for h in juego.get_children():
 		if not String(h.name) in NUNCA and h != juego.player and not h is CanvasLayer:
@@ -81,10 +91,16 @@ func construir(j: Node3D) -> void:
 	if juego.puertas:                        # la hoja de una puerta es de las dos salas que separa, esté como esté
 		for x in pasos:
 			if int(x[4]) >= 0:
-				var ma := (1 << int(x[0])) | (1 << int(x[1]))
-				for h in juego.puertas.puertas[x[4]]["nodos"]:
+				var d: Dictionary = juego.puertas.puertas[x[4]]
+				var r := float(d["w"]) + 0.15
+				var ab := AABB(Vector3(float(d["m"][0]) - r, float(d["y0"]), float(d["m"][1]) - r), Vector3(r * 2.0, float(d["alto"]) + 0.3, r * 2.0))
+				for h in d["nodos"]:
 					for g in (h["piv"] as Node3D).find_children("*", "GeometryInstance3D", true, false):
-						_mete(g, true, ma)
+						_mete(g, true, (1 << int(x[0])) | (1 << int(x[1])), ab)
+	_tapones()
+	for q in [juego.get("damian"), juego.get("madre")]:
+		if q is Node3D:
+			_gente.append([q, true, true])
 	get_tree().node_added.connect(_nuevo)
 	RenderingServer.frame_pre_draw.connect(_mira)
 	if juego.interior:
@@ -92,11 +108,50 @@ func construir(j: Node3D) -> void:
 			(juego.interior.plantas[k] as Node3D).visibility_changed.connect(_otra_vez)
 	print("GREYWOOD salas: %d salas · %d pasos · %d cosas" % [salas.size(), pasos.size(), _nodo.size()])
 
+## Entre la hoja de una puerta cerrada y su marco queda una ranura, y por ella se veía la sala de al lado (o, si no se dibuja, la noche). Una lámina
+## oscura por el medio de la hoja, un poco más grande: solo asoma por las ranuras. Con la puerta abierta no está.
+var _tapon := {}
+func _tapones() -> void:
+	if juego.puertas == null:
+		return
+	var ma := StandardMaterial3D.new()
+	ma.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ma.albedo_color = Color(0.012, 0.01, 0.008)
+	ma.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ma.disable_fog = true
+	for x in pasos:
+		var k := int(x[4])
+		if k < 0 or _tapon.has(k):
+			continue
+		var d: Dictionary = juego.puertas.puertas[k]
+		if String(d["k"]) == "secreta":
+			continue
+		var q := QuadMesh.new()
+		q.size = Vector2(float(d["w"]) + 0.14, float(d["alto"]) + 0.07)
+		var mi := MeshInstance3D.new()
+		mi.mesh = q
+		mi.material_override = ma
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 28.0
+		mi.set_meta("sin_salas", true)
+		mi.visible = false
+		add_child(mi)
+		var u := Vector3(float(d["u"][0]), 0, float(d["u"][1]))
+		mi.global_transform = Transform3D(Basis(u, Vector3.UP, u.cross(Vector3.UP)), Vector3(float(d["m"][0]), float(d["y0"]) + q.size.y * 0.5, float(d["m"][1])))
+		_tapon[k] = [mi, int(x[0]), int(x[1])]
+
 func _exit_tree() -> void:
 	if get_tree().node_added.is_connected(_nuevo):
 		get_tree().node_added.disconnect(_nuevo)
 	if RenderingServer.frame_pre_draw.is_connected(_mira):
 		RenderingServer.frame_pre_draw.disconnect(_mira)
+	for r in _px:
+		if r.is_valid():
+			RenderingServer.free_rid(r)
+	_px.clear()
+	if _mundo.is_valid():
+		RenderingServer.free_rid(_mundo)
+		_mundo = RID()
 
 # ---------------------------------------------------------------- el plano
 func sala_en(x: float, z: float, y: float) -> int:
@@ -194,7 +249,7 @@ func _hueco(r: Rect2, y1: float, y0: float, a := Vector2.INF, b := Vector2.INF) 
 			_de[i].append(x)
 			_de[j].append(x)
 
-# ---------------------------------------------------------------- qué se ve
+# ---------------------------------------------------------------- qué salas se ven, y por qué abanicos
 ## Qué puertas están abiertas (más de dos grados). Dice si ha cambiado algo.
 func _mira_puertas() -> bool:
 	var ab := PackedByteArray()
@@ -208,19 +263,30 @@ func _mira_puertas() -> bool:
 	if ab == _abierta:
 		return false
 	_abierta = ab
+	_pon_tapones()
 	return true
 
-## Desde un punto: los bits de las salas que se ven (y el FUERA). `ademas` = una puerta que se da por abierta.
-func desde(ojo: Vector3, ademas := -1) -> int:
+## Desde un punto: sala → sus abanicos [(medio, mitad)…]; mitad = PI es la sala entera. `ademas` = una puerta que se da por abierta.
+func abanicos(ojo: Vector3, ademas := -1) -> Dictionary:
+	var v := {}
 	var i := sala_en(ojo.x, ojo.z, ojo.y - 0.05)
 	if i < 0:
-		if ojo.y < -0.4 or ojo.y > 14.0:
-			return TODO
+		if ojo.y < -0.4:                     # en un túnel, que no está en el plano: lo de fuera y las salas que tenga cerca
+			v[FUERA] = [Vector2(0, PI)]
+			for k in salas.size():
+				var s: Array = salas[k]
+				var r: Rect2 = s[5]
+				var d := Vector3(maxf(maxf(r.position.x - ojo.x, ojo.x - r.end.x), 0.0), maxf(maxf(float(s[3]) - ojo.y, ojo.y - minf(float(s[4]), 12.0)), 0.0), maxf(maxf(r.position.y - ojo.z, ojo.z - r.end.y), 0.0))
+				if d.length() < 9.0:
+					v[k] = [Vector2(0, PI)]
+			return v
 		i = FUERA
-	var v := {}
 	_abre(i, Vector2(ojo.x, ojo.z), false, 0.0, PI, v, 0, null, ademas)
+	return v
+
+func desde(ojo: Vector3) -> int:
 	var r := 0
-	for k in v:
+	for k in abanicos(ojo):
 		r |= 1 << int(k)
 	return r
 
@@ -230,7 +296,7 @@ func _abre(s: int, e: Vector2, abanico: bool, medio: float, mitad: float, v: Dic
 		for q: Vector2 in v[s]:                  # por aquí ya se había mirado lo mismo o más
 			if q.y >= PI or (abanico and absf(wrapf(medio - q.x, -PI, PI)) + mitad <= q.y + 0.001):
 				return
-		(v[s] as Array).append(Vector2(medio, mitad))
+		(v[s] as Array).append(Vector2(medio, mitad if abanico else PI))
 	else:
 		v[s] = [Vector2(medio, mitad if abanico else PI)]
 	if prof > 9:
@@ -278,7 +344,8 @@ func _abre(s: int, e: Vector2, abanico: bool, medio: float, mitad: float, v: Dic
 		var otra: int = x[1] if x[0] == s else x[0]
 		if s == FUERA and prof > 0:              # de dentro afuera y otra vez adentro por otra ventana: esa sala y nada más
 			if not v.has(otra):
-				v[otra] = [Vector2(0, 0)]
+				v[otra] = []
+			(v[otra] as Array).append(Vector2(m2, h2 if ab else PI))
 			continue
 		_abre(otra, e, ab, m2, h2, v, prof + 1, x, ademas)
 
@@ -292,6 +359,29 @@ static func _corta(abanico: bool, m: float, h: float, c: float, hc: float) -> Ar
 	if a > b:
 		return []
 	return [m + (a + b) * 0.5, (b - a) * 0.5]
+
+## Los que se pisan, en uno.
+static func _junta(l: Array) -> Array:
+	if l.size() < 2:
+		return l
+	var t := []
+	for q: Vector2 in l:
+		if q.y >= PI * 0.5:
+			return [Vector2(0, PI)]
+		var a := wrapf(q.x - q.y, -PI, PI)
+		t.append([a, a + q.y * 2.0])
+	t.sort_custom(func(m, n): return m[0] < n[0])
+	var r := [t[0]]
+	for i in range(1, t.size()):
+		if t[i][0] <= r[-1][1] + 0.05:
+			r[-1][1] = maxf(r[-1][1], t[i][1])
+		else:
+			r.append(t[i])
+	if r.size() > 1 and r[-1][1] - TAU >= r[0][0] - 0.05:      # (el último da la vuelta y pisa al primero)
+		r[0][0] = r[-1][0] - TAU
+		r[0][1] = maxf(r[0][1], r[-1][1] - TAU)
+		r.pop_back()
+	return r.map(func(q): return Vector2((float(q[0]) + float(q[1])) * 0.5, minf((float(q[1]) - float(q[0])) * 0.5, PI)))
 
 func nombres(v: int) -> String:
 	if v == TODO:
@@ -309,20 +399,31 @@ func _nuevo(n: Node) -> void:
 	if n is GeometryInstance3D:
 		_pend.append(n)
 
-func _mete(g: GeometryInstance3D, quieto: bool, fijo := 0) -> void:
+func _mete(g: GeometryInstance3D, quieto: bool, fijo := 0, caja := AABB()) -> void:
 	if g is GPUParticles3D or g is CPUParticles3D or g is Label3D or not g.is_inside_tree() or g.has_meta("sin_salas") or g.get_world_3d() != juego.get_world_3d():
 		return
-	if g is MeshInstance3D and (g as MeshInstance3D).skin != null:
+	if g is MeshInstance3D and (g as MeshInstance3D).skin != null or g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 		return
+	if g.has_meta("sala") and fijo == 0:      # una pared, un suelo o un techo: de la sala a la que mira
+		if int(g.get_meta("sala")) < 0:
+			return
+		fijo = 1 << int(g.get_meta("sala"))
+		caja = g.global_transform * g.get_aabb()
 	var k := _nodo.size()
-	var ma := fijo if fijo else (mascara(g) if quieto else TODO)
 	_nodo.append(g)
 	_rid.append(g.get_instance())
-	_ma.append(ma)
+	_px.append(RID())
+	_ma.append(TODO)
 	_tr.append(g.global_transform)
+	_aa.append(g.get_aabb())
 	_espera.append(-1.0 if fijo else (0.0 if quieto else 1.5))
 	_oculta.append(0)
-	_apunta(k, ma)
+	_visto.append(0)
+	if fijo:
+		_situa(k, fijo, caja)
+	elif quieto:
+		var a: AABB = g.global_transform * g.get_aabb()
+		_situa(k, mascara(a), a)
 	var p := g.get_parent()                  # lo que tiene física avisa al despertarse (una patada de Damian): no se espera a la vuelta
 	while p and p != juego:
 		if p is RigidBody3D:
@@ -335,39 +436,44 @@ func _mete(g: GeometryInstance3D, quieto: bool, fijo := 0) -> void:
 			break
 		p = p.get_parent()
 
+## Ya se sabe en qué salas está: su caja, al mundo aparte.
+func _situa(k: int, ma: int, a: AABB) -> void:
+	_ma[k] = ma
+	_visto[k] = Time.get_ticks_msec()
+	if ma == TODO:
+		return
+	if ma & (1 << FUERA):
+		_afuera.append(k)
+	if ma & ALTO:
+		_desvan.append(k)
+	if not _px[k].is_valid():
+		_px[k] = RenderingServer.instance_create2(_cubo.get_rid(), _mundo)
+		RenderingServer.instance_attach_object_instance_id(_px[k], k + 1)
+	RenderingServer.instance_set_transform(_px[k], Transform3D(Basis.from_scale(a.size.max(Vector3(0.02, 0.02, 0.02))), a.get_center()))
+
+## Se mueve, o no se sabe dónde está: se ve siempre.
+func _suelta(k: int) -> void:
+	if _ma[k] != TODO:
+		if _ma[k] & (1 << FUERA):
+			var i := _afuera.find(k)
+			if i >= 0:
+				_afuera.remove_at(i)
+		if _ma[k] & ALTO:
+			var i := _desvan.find(k)
+			if i >= 0:
+				_desvan.remove_at(i)
+		_ma[k] = TODO
+	_espera[k] = 1.5
+	if _oculta[k]:
+		_enseña(k)
+
 var _cuerpos := {}
 func _despierta(p: RigidBody3D) -> void:
 	for k in _cuerpos.get(p, PackedInt32Array()):
-		if _ma[k] != TODO:
-			_borra(k, _ma[k])
-			_ma[k] = TODO
-		_espera[k] = 1.5
-		if _oculta[k]:
-			_enseña(k)
+		_suelta(k)
 
-func _apunta(k: int, ma: int) -> void:
-	if ma == TODO:
-		return
-	for b in FUERA + 1:
-		if ma & (1 << b):
-			var l: PackedInt32Array = _por_sala[b]
-			l.append(k)
-			_por_sala[b] = l
-
-func _borra(k: int, ma: int) -> void:
-	if ma == TODO:
-		return
-	for b in FUERA + 1:
-		if ma & (1 << b):
-			var l: PackedInt32Array = _por_sala[b]
-			var i := l.find(k)
-			if i >= 0:
-				l.remove_at(i)
-				_por_sala[b] = l
-
-## En qué salas está una cosa (las líneas del plano van por el medio de los muros).
-func mascara(g: GeometryInstance3D) -> int:
-	var a: AABB = g.global_transform * g.get_aabb()
+## En qué salas está una caja (las líneas del plano van por el medio de los muros).
+func mascara(a: AABB) -> int:
 	if a.size.length() < 0.0001:
 		return TODO
 	var r := Rect2(a.position.x, a.position.z, a.size.x, a.size.z).grow(0.05)
@@ -378,7 +484,8 @@ func mascara(g: GeometryInstance3D) -> int:
 	var dentro := false
 	for i in salas.size():
 		var s: Array = salas[i]
-		if y1 < float(s[3]) - 0.45 or y0 > float(s[4]) + 0.35 or not (s[5] as Rect2).intersects(r):
+		# lo que está en el suelo es de su sala y no de la de debajo; lo que cuelga del techo, tampoco es de la de encima
+		if y0 > float(s[4]) - 0.12 or y1 < float(s[3]) - 0.05 or not (s[5] as Rect2).intersects(r):
 			continue
 		var po: PackedVector2Array = s[2]
 		var en := 0
@@ -392,14 +499,11 @@ func mascara(g: GeometryInstance3D) -> int:
 		if y1 < 0.8:                         # bajo tierra, lo que no cabe en una sala es de los túneles, que no están en el plano
 			return TODO
 		ma |= 1 << FUERA                     # asoma fuera (o entre dos salas: con el bit de fuera de más no pasa nada)
-	if y1 > 10.75 and y0 > 7.0:              # en el desván los tabiques no llegan al tejado: lo que cuelga de arriba se ve por encima
-		for i in salas.size():
-			if salas[i][1] == "2":
-				ma |= 1 << i
+	if y1 > 10.75:                           # en el desván los tabiques no llegan al tejado: lo que está por encima se ve desde cualquier sala
+		ma |= ALTO
 	return ma if ma != 0 else TODO
 
 func _process(delta: float) -> void:
-	_t += delta
 	for k in mini(_pend.size(), 30):
 		var g: Variant = _pend.pop_back()
 		if is_instance_valid(g) and (g as Node).is_inside_tree() and juego.is_ancestor_of(g):
@@ -414,105 +518,133 @@ func _process(delta: float) -> void:
 	while n > 0 and not _poner.is_empty():
 		var k := _poner[-1]
 		_poner.resize(_poner.size() - 1)
-		if _oculta[k] and (_ma[k] == TODO or _ma[k] & puestas):
+		if _oculta[k]:
 			_enseña(k)
-			n -= 1
-	while n > 0 and not _quitar.is_empty():
-		var k := _quitar[-1]
-		_quitar.resize(_quitar.size() - 1)
-		if not _oculta[k] and _ma[k] != TODO and not (_ma[k] & puestas):
-			_quita(k)
 			n -= 1
 
 ## Justo antes de dibujar, con la cámara ya en su sitio.
 func _mira() -> void:
-	if fija:
+	if fija or _nodo.is_empty():
 		return
 	var vp := get_viewport()
 	var cam := vp.get_camera_3d() if vp else null
 	if cam == null:
 		return
 	var ojo := cam.global_position
-	var puertas := _mira_puertas()
-	var d2 := ojo.distance_squared_to(_ojo)
-	if d2 > 0.0144 or puertas:
-		if d2 > 1.0:
-			_ojo_d = Vector3.ZERO
+	var ms := Time.get_ticks_msec()
+	if _mira_puertas() or ojo.distance_squared_to(_ojo) > PASO * PASO:
+		if ojo.distance_squared_to(_ojo) > 4.0:
+			_antes_ojo = ojo
 		_ojo = ojo
-		vistas = desde(ojo)
-		if OS.get_environment("GW_VER_SALAS") != "":
-			print("SALAS %s → %s" % [ojo, nombres(vistas)])
-	# lo que se va a ver: donde estará dentro de un momento, y detrás de la puerta que mira
-	if _t - _t_antes > 0.12:
-		var dt := _t - _t_antes
-		_t_antes = _t
-		var va := (ojo - _ojo_antes) / dt
-		_ojo_antes = ojo
-		if va.length() > 12.0:
-			va = Vector3.ZERO
-		_antes = 0
-		if va.length() > 0.3:
-			_antes = desde(ojo + va * 0.45)
-		if juego.puertas:
+		_ve(ojo, true)
+	elif ms - _antes_ms > 120:
+		# lo que se va a ver: donde estará dentro de un momento, y detrás de la puerta que mira
+		var va := (ojo - _antes_ojo) / maxf(0.001, (ms - _antes_ms) / 1000.0)
+		_antes_ojo = ojo
+		_antes_ms = ms
+		if va.length() > 0.3 and va.length() < 12.0:
+			_ve(ojo + va * 0.45, false)
+		elif juego.puertas:
 			var o: Dictionary = juego.puertas.buscar(cam)
 			if not o.is_empty() and not o["d"]["abierta"]:
-				_antes |= desde(ojo, juego.puertas.puertas.find(o["d"]))
-	_pone()
+				_ve(ojo, false, juego.puertas.puertas.find(o["d"]))
+	_mira_gente(ojo)
 
-var _ojo_antes := Vector3.ZERO
+## Apunta lo que se ve desde un punto. `ya`: lo que falte se pone en este fotograma; si no, a la cola.
+func _ve(ojo: Vector3, ya: bool, ademas := -1) -> void:
+	var v := abanicos(ojo, ademas)
+	var ms := Time.get_ticks_msec()
+	if ya:
+		_mirado = ms
+		_salas_ya = v
+		_pon_tapones()
+		if OS.get_environment("GW_VER_SALAS") != "":
+			print("SALAS %s → %s" % [ojo, nombres(desde(ojo))])
+	for s: int in v:
+		if s != FUERA and salas[s][1] == "2":
+			_estos(_desvan, ms, ya)
+			break
+	for s: int in v:
+		var bit := 1 << s
+		for q: Vector2 in _junta(v[s]):
+			if s == FUERA and q.y >= PI * 0.5:
+				_estos(_afuera, ms, ya)
+				continue
+			var pl: Array[Plane] = []
+			if s != FUERA:
+				pl.assign(_planos[s])
+			else:
+				pl.assign([Plane(Vector3.UP, 30.0), Plane(Vector3.DOWN, 12.0), Plane(Vector3.RIGHT, 160.0), Plane(Vector3.LEFT, 160.0), Plane(Vector3.BACK, 160.0), Plane(Vector3.FORWARD, 160.0)])
+			if q.y < PI * 0.5 - 0.02:
+				var a := q.x - q.y
+				var b := q.x + q.y
+				pl.append(Plane(Vector3(sin(a), 0, -cos(a)), ojo))
+				pl.append(Plane(Vector3(-sin(b), 0, cos(b)), ojo))
+				pl.append(Plane(Vector3(-cos(q.x), 0, -sin(q.x)), ojo))
+			for id in RenderingServer.instances_cull_convex(pl, _mundo):
+				var k := id - 1
+				if _ma[k] & bit:
+					_visto[k] = ms
+					if _oculta[k]:
+						if ya:
+							_enseña(k)
+						else:
+							_poner.append(k)
 
-func _pone() -> void:
-	var quiero := TODO
-	if vistas != TODO and _antes != TODO:
-		quiero = vistas | _antes
-		for b in FUERA + 1:
-			if quiero & (1 << b):
-				_visto[b] = _t
-			elif puestas & (1 << b) and _t - _visto[b] < TARDA:
-				quiero |= 1 << b
-	if quiero == puestas:
-		# ya estaba pedido, pero lo que se ve ahora mismo no puede esperar a la cola
-		if not _poner.is_empty():
-			_ya()
-		return
-	var antes := puestas
-	puestas = quiero
-	if quiero == TODO:
-		for k in _nodo.size():
-			if _oculta[k]:
-				_enseña(k)
-		_poner.clear()
-		_quitar.clear()
-		return
-	var vistos := {}
-	for b in FUERA + 1:
-		var q := 1 << b
-		if (quiero & q) != (antes & q):
-			for k in _por_sala[b]:
-				if vistos.has(k):
-					continue
-				vistos[k] = true
-				var si: bool = (_ma[k] & quiero) != 0
-				if si and _oculta[k]:
-					if _ma[k] & vistas:
-						_enseña(k)
-					else:
-						_poner.append(k)
-				elif not si and not _oculta[k]:
-					_quitar.append(k)
-	if not _poner.is_empty():
-		_ya()
-
-## De lo que estaba en la cola, lo que ya se ve.
-func _ya() -> void:
-	var l := PackedInt32Array()
-	for k in _poner:
+func _estos(l: PackedInt32Array, ms: int, ya: bool) -> void:
+	for k in l:
+		_visto[k] = ms
 		if _oculta[k]:
-			if _ma[k] == TODO or _ma[k] & vistas:
+			if ya:
 				_enseña(k)
 			else:
-				l.append(k)
-	_poner = l
+				_poner.append(k)
+
+var _salas_ya := {}
+
+func _pon_tapones() -> void:
+	for k in _tapon:
+		var t: Array = _tapon[k]
+		(t[0] as Node3D).visible = _abierta[k] == 0 and (_salas_ya.is_empty() or _salas_ya.has(t[1]) or _salas_ya.has(t[2]))
+
+## Damian y la madre: sin nadie que los vea no se dibujan (ni la gráfica les mueve la piel). Con medio metro de más, y nunca de cerca.
+func _mira_gente(ojo: Vector3) -> void:
+	for x in _gente:
+		var n: Variant = x[0]
+		if not is_instance_valid(n):
+			continue
+		var g := n as Node3D
+		var en := g.is_visible_in_tree()
+		if not en:
+			x[2] = false
+			continue
+		var si := _alguien(g.global_position, ojo)
+		if si != x[1] or not x[2]:
+			x[1] = si
+			for m in g.find_children("*", "GeometryInstance3D", true, false):
+				if (m as Node3D).is_visible_in_tree() or not si:
+					RenderingServer.instance_set_visible((m as GeometryInstance3D).get_instance(), si)
+		x[2] = true
+
+func _alguien(p: Vector3, ojo: Vector3) -> bool:
+	var d := Vector2(p.x - ojo.x, p.z - ojo.z)
+	if d.length() < 3.5 or _salas_ya.is_empty():
+		return true
+	var ang := d.angle()
+	var h := asin(minf(1.0, 1.6 / d.length()))
+	for y: float in [p.y + 0.3, p.y + 1.7]:
+		var s := sala_en(p.x, p.z, y)
+		if s < 0:
+			return true
+		if _salas_ya.has(s):
+			for q: Vector2 in _salas_ya[s]:
+				if q.y >= PI * 0.5 or absf(wrapf(ang - q.x, -PI, PI)) < q.y + h:
+					return true
+	for x in pasos:                          # en una puerta es de las dos salas
+		if not x[2] is Rect2 and not x[6] and absf(float(salas[x[0] if x[0] != FUERA else x[1]][3]) - p.y) < 1.5 and Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), x[2], x[3]).distance_to(Vector2(p.x, p.z)) < 1.1:
+			if _salas_ya.has(x[0]) or _salas_ya.has(x[1]):
+				return true
+	return false
 
 func _enseña(k: int) -> void:
 	_oculta[k] = 0
@@ -534,56 +666,63 @@ func _otra_vez() -> void:
 		if _oculta[k] and is_instance_valid(_nodo[k]):
 			RenderingServer.instance_set_visible(_rid[k], false)
 
-## De vuelta en vuelta: lo que se ha movido se ve siempre hasta que se para y se sabe en qué sala está. Y lo que alguien ha vuelto a encender se quita.
+## De vuelta en vuelta: se quita lo que hace rato que no se ve; lo que se ha movido se ve siempre hasta que se para y se sabe en qué sala está; y lo
+## que alguien ha vuelto a encender se quita otra vez.
 func _repasa(delta: float) -> void:
 	var n := _nodo.size()
-	if n == 0:
+	if n == 0 or fija:
 		return
-	for j in mini(n, 26):
+	var ms := Time.get_ticks_msec()
+	var q := 0
+	for j in mini(n, 70):
+		_j = (_j + 1) % n
+		if not _oculta[_j] and _visto[_j] < _mirado and ms - _visto[_j] > TARDA and _ma[_j] != TODO:
+			_quita(_j)
+			q += 1
+			if q >= DE_VEZ:
+				break
+	for j in mini(n, 24):
 		_i = (_i + 1) % n
 		var g: Variant = _nodo[_i]
 		if not is_instance_valid(g) or not (g as Node).is_inside_tree():
+			if _px[_i].is_valid():
+				RenderingServer.free_rid(_px[_i])
+				_px[_i] = RID()
 			continue
 		var t := (g as Node3D).global_transform
 		if _espera[_i] < 0.0:
 			if _oculta[_i]:
 				RenderingServer.instance_set_visible(_rid[_i], false)
-		elif not t.is_equal_approx(_tr[_i]):
+		elif not t.is_equal_approx(_tr[_i]) or (g as GeometryInstance3D).get_aabb() != _aa[_i]:      # se ha movido, o le han cambiado la malla
 			_tr[_i] = t
-			_espera[_i] = 1.5
-			if _ma[_i] != TODO:
-				_borra(_i, _ma[_i])
-				_ma[_i] = TODO
-			if _oculta[_i]:
-				_enseña(_i)
+			_aa[_i] = (g as GeometryInstance3D).get_aabb()
+			_suelta(_i)
 		elif _espera[_i] > 0.0:
-			_espera[_i] -= delta * n / 26.0
+			_espera[_i] -= delta * n / 24.0
 			if _espera[_i] <= 0.0:
-				_ma[_i] = mascara(g)
-				_apunta(_i, _ma[_i])
-				if puestas != TODO and _ma[_i] != TODO and not (_ma[_i] & puestas):
-					_quitar.append(_i)
+				_espera[_i] = 0.0
+				var a: AABB = t * (g as GeometryInstance3D).get_aabb()
+				_situa(_i, mascara(a), a)
 		elif _oculta[_i]:
 			RenderingServer.instance_set_visible(_rid[_i], false)
 
-## Todo a la vista, al momento, y no se toca hasta que se diga (fotos con otra cámara, pruebas).
+## Todo a la vista, al momento (fotos con otra cámara, pruebas).
 func todo() -> void:
-	vistas = TODO
-	_antes = 0
-	_pone()
+	for k in _nodo.size():
+		if _oculta[k]:
+			_enseña(k)
+	_poner.clear()
 	_ojo = Vector3(1e9, 0, 0)
+	_salas_ya = {}
+	_mira_puertas()
+	_pon_tapones()
 
 ## Solo lo que se ve desde un punto, al momento.
 func solo(ojo: Vector3) -> int:
 	_mira_puertas()
-	vistas = desde(ojo)
-	puestas = vistas
-	_poner.clear()
-	_quitar.clear()
+	OS.delay_msec(2)
+	_ve(ojo, true)
 	for k in _nodo.size():
-		var si: bool = vistas == TODO or _ma[k] == TODO or (_ma[k] & vistas) != 0
-		if si and _oculta[k]:
-			_enseña(k)
-		elif not si and not _oculta[k]:
+		if not _oculta[k] and _ma[k] != TODO and _visto[k] < _mirado:
 			_quita(k)
-	return vistas
+	return desde(ojo)

@@ -1266,8 +1266,38 @@ func _cargar(grupo: String) -> void:
 				var co := CollisionShape3D.new()
 				co.shape = sh
 				oido_cuerpo.add_child(co)
-	if grupo == "casa" and OS.get_environment("GW_RENDIJAS") == "":
-		_rendijas(raiz)
+	if grupo == "casa":
+		if ResourceLoader.exists(D + "modelos/cascara.glb") and not "cascara" in OS.get_environment("GW_SIN").split(","):
+			_cascara(raiz)
+		elif OS.get_environment("GW_RENDIJAS") == "":
+			_rendijas(raiz)
+
+## Paredes, suelos y techos de dentro, partidos por la sala a la que miran (tools/greywood/cascara.py): en el plano, las paredes de una planta son una
+## sola malla, y mirando a un muro se pintaban también las de detrás. La malla entera se queda solo para dar sombra.
+func _cascara(raiz: Node) -> void:
+	var q := (load(D + "modelos/cascara.glb") as PackedScene).instantiate()
+	var enteras := {}
+	for mi: MeshInstance3D in q.find_children("*", "MeshInstance3D", true, false):
+		var par := String(mi.name).split("__")
+		var de := raiz.find_child(par[0], true, false) as MeshInstance3D
+		if de == null or not de.visible or de.material_override == null:
+			continue
+		enteras[de] = true
+		mi.get_parent().remove_child(mi)
+		mi.owner = null
+		mi.name = "S" + par[1] + "_" + par[0]
+		mi.material_override = de.material_override
+		mi.layers = de.layers
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.set_meta("sala", int(par[1]) if par[1].is_valid_int() else -1)
+		de.add_child(mi)
+	q.free()
+	for de: MeshInstance3D in enteras:
+		if de.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			de.set_meta("capas_enteras", de.layers)
+			de.layers = 0
+		else:
+			de.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 ## Los tabiques del plano acaban a diez centímetros del eje de la pared a la que llegan (veinticinco si es de las de fuera): en cada rincón quedaba una
 ## rendija de arriba abajo, de tres a nueve centímetros, por la que se veía la sala de al lado. Aquí cada tabique llega hasta esa pared.

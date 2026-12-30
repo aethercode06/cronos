@@ -2179,6 +2179,15 @@ func portada() -> void:
 		nv.text = "Actualización %d" % int(Engine.get_meta("gw_contenido", (inf if inf is Dictionary else {}).get("version", 0)))
 		menu.add_child(nv)
 		menu.add_child(l)
+		var me := _etiqueta(17, Color(0.5, 0.48, 0.43))      # lo que se midió en la carga: una captura de la portada dice qué da este teléfono
+		me.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		me.offset_left = -900
+		me.offset_right = -24
+		me.offset_top = -74
+		me.offset_bottom = -46
+		me.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		me.text = GwMedida.texto()
+		menu.add_child(me)
 		var w: WeakRef = weakref(l)
 		ac.cambia.connect(func(t: String):
 			if w.get_ref():
