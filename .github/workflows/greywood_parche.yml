@@ -1,0 +1,37 @@
+name: GREYWOOD · publicar actualización
+# La sesión de trabajo sube el parche (troceado) a la rama greywood-parche-datos; esto lo junta y lo publica en la
+# release greywood-parche, de donde lo baja el juego al abrirse (greywood/arranque.gd). Primero el .pck y al final
+# parche.json, para que el juego nunca vea una ficha que apunte a un archivo a medio subir.
+on:
+  push:
+    branches: [ greywood-parche-datos ]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('parche.json'))['version'])")
+          # parche_N.pck = el puente (unos KB, lo baja el arranque del APK); contenido_N.gwz = lo grande (lo baja el puente)
+          TAM=$(python3 -c "import json;print(json.load(open('parche.json'))['tam'])")
+          SHA=$(python3 -c "import json;print(json.load(open('parche.json'))['contenido']['sha'])")
+          cat $(ls partes/* | sort) > contenido_$V.gwz
+          test "$(stat -c %s parche_$V.pck)" = "$TAM"
+          echo "$SHA  contenido_$V.gwz" | sha256sum -c
+          gh release view greywood-parche -R ${{ github.repository }} > /dev/null 2>&1 || \
+            gh release create greywood-parche -R ${{ github.repository }} --title "GREYWOOD · actualizaciones" \
+              --notes "Actualizaciones que el juego descarga solo al abrirse. No hace falta bajar nada de aquí." --latest=false
+          gh release upload greywood-parche contenido_$V.gwz -R ${{ github.repository }} --clobber
+          gh release upload greywood-parche parche_$V.pck -R ${{ github.repository }} --clobber
+          gh release upload greywood-parche parche.json -R ${{ github.repository }} --clobber
+          # se quedan las tres últimas: quien estaba bajando la anterior en segundo plano la perdía a medias al salir otra
+          for n in $(gh api repos/${{ github.repository }}/releases/tags/greywood-parche --jq '.assets[].name' | grep -E '^(parche_[0-9]+\.pck|contenido_[0-9]+\.gwz)$'); do
+            k=${n#*_}; k=${k%.*}
+            if [ "$k" -lt "$((V-2))" ]; then gh release delete-asset greywood-parche "$n" -R ${{ github.repository }} -y; fi
+          done
+          echo "Publicada la actualización $V"
