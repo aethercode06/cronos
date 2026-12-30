@@ -1,0 +1,76 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.354 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+     at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1028)
+GW sonidos: 548 en 193 ms
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (-0.76411, 0.804, -8.791069), S: (10.52627, 0.00001, 9.535054)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GW bosque: 3545 árboles, 11367 plantas, 121 capas, 484 nodos en 2889 ms
+GW física: 157 objetos con física (sin apoyo 3, metidos 102, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 132 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW impostores: 16 especies en 95 ms
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 7 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3852 cosas miradas · 14 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1611 superficies pasadas · 520 materiales
+GREYWOOD ligero: 224 modelos cambiados por su copia ligera en 3892 ms
+GREYWOOD ligero: 365 mallas (77 pedidas a la gráfica) · de cerca 2096k → 2017k triángulos · 392 trozos · leer 4382 ms, aligerar 2587 ms, poner 1542 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3421 cosas
+GREYWOOD antes de empezar: [9, 357, 0, 0, 0]
+GREYWOOD la versión lenta de todo: 30132 ms · [9, 357, 499, 0, 0]
+GREYWOOD tanda [false, 1, 2]: 192 en 153400 ms · [9, 357, 499, 0, 192]
+GREYWOOD tanda [false, 2, 2]: 139 en 7524 ms · [9, 357, 499, 0, 331]
+GREYWOOD tanda [false, 0, 2]: 139 en 7705 ms · [9, 357, 499, 0, 470]
+GREYWOOD tanda [true, 1, 2]: 139 en 12314 ms · [9, 357, 499, 0, 609]
+GREYWOOD tanda [true, 0, 2]: 139 en 10589 ms · [9, 357, 499, 0, 748]
+GREYWOOD tanda [false, 0, 1]: 139 en 8062 ms · [9, 357, 499, 0, 887]
+GREYWOOD tanda [false, 1, 1]: 139 en 11482 ms · [9, 357, 499, 0, 1026]
+GREYWOOD tanda [false, 0, 0]: 139 en 8150 ms · [9, 357, 499, 0, 1165]
+GREYWOOD tanda [true, 0, 1]: 139 en 9697 ms · [9, 357, 499, 0, 1304]
+GREYWOOD tanda [true, 2, 2]: 139 en 10976 ms · [9, 357, 499, 0, 1443]
+GREYWOOD tanda [false, 1, 0]: 139 en 7794 ms · [9, 357, 499, 0, 1582]
+GREYWOOD tanda [false, 2, 0]: 139 en 8213 ms · [9, 357, 499, 0, 1721]
+GREYWOOD tanda [false, 2, 1]: 139 en 8532 ms · [9, 357, 499, 0, 1860]
+GREYWOOD tanda [true, 1, 1]: 139 en 11548 ms · [9, 357, 499, 0, 1999]
+GREYWOOD tanda [true, 0, 0]: 139 en 9123 ms · [9, 357, 499, 0, 2138]
+GREYWOOD tanda [true, 1, 0]: 139 en 9950 ms · [9, 357, 499, 0, 2277]
+GREYWOOD tanda [true, 2, 0]: 139 en 10077 ms · [9, 357, 499, 0, 2416]
+GREYWOOD tanda [true, 2, 1]: 139 en 10654 ms · [9, 357, 499, 0, 2555]
+GREYWOOD muestrario: 177 muestras · 18 tandas de 18
+GREYWOOD sombreados: 3054 en el muestrario, 346058 ms
+GREYWOOD tras el paseo: [9, 361, 515, 0, 2573]
+GREYWOOD sombreados: 3092 en total, 32 vistas, todos listos en 624 s
