@@ -35,7 +35,7 @@ func _parte1() -> void:
 	vp.scaling_3d_scale = sqrt(1.6e6 / (vp.size.x * vp.size.y))
 	var si := []
 	var por := {"0": 10, "1": 6, "2": 3, "-1": 5}
-	for s in GwCalienta._sitios(gw, por): si.append(s)
+	for s in _sitios_de(por): si.append(s)
 	for vuelta in 3:
 		var todo := []
 		var a := _c()
@@ -62,3 +62,27 @@ func _parte1() -> void:
 		printerr("MACG %s VUELTA %d a los %.0f s: mediana %.1f ms · una de cada veinte pasa de %.1f · peor %.0f · preparados jugando %s" % [OS.get_environment("MAC_QUE"), vuelta, (Time.get_ticks_msec() - _t0) / 1000.0,
 			todo[todo.size() / 2], todo[todo.size() * 95 / 100], todo[-1], range(5).map(func(i): return b[i] - a[i])])
 	get_tree().quit()
+
+func _sitios_de(cuantas: Dictionary) -> Array:
+	var l := [["fuera", Vector3(0, 0.3, 22.0)], ["fuera", Vector3(24, 0.1, -30)]]
+	for lv in cuantas:
+		var salas := []
+		for s in gw.datos["suelos"]:
+			if String(s["lv"]) != lv or s.get("ext", false):
+				continue
+			var po := PackedVector2Array()
+			var c := Vector2.ZERO
+			for q in s["p"]:
+				po.append(Vector2(float(q[0]), float(q[1])))
+				c += po[-1] / float((s["p"] as Array).size())
+			if not Geometry2D.is_point_in_polygon(c, po):
+				continue
+			var a := 0.0
+			for i in po.size():
+				a += po[i].cross(po[(i + 1) % po.size()]) * 0.5
+			salas.append([absf(a), String(s["n"]), Vector3(c.x, float(s["y"]) + 0.05, c.y)])
+		salas.sort_custom(func(x, y): return x[0] > y[0])
+		for s in salas.slice(0, cuantas[lv]):
+			l.append([s[1], s[2]])
+	return l
+
