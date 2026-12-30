@@ -37,8 +37,10 @@ static func _clases() -> Array:
 	return [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW,
 		Performance.PIPELINE_COMPILATIONS_SPECIALIZATION].map(func(x): return int(Performance.get_monitor(x)))
 
+## Si cambia el juego o el programa de la gráfica del teléfono (la tienda de Samsung lo actualiza aparte), lo guardado ya no vale.
 static func _version() -> String:
-	return "%s|%s|%s" % [Engine.get_meta("gw_contenido", 0), RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
+	var rd := RenderingServer.get_rendering_device()
+	return "%s|%s|%s" % [Engine.get_meta("gw_contenido", 0), RenderingServer.get_video_adapter_name(), rd.get_device_pipeline_cache_uuid() if rd else ""]
 
 static func _apuntado() -> String:
 	return FileAccess.get_file_as_string(HECHO) if FileAccess.file_exists(HECHO) else ""
