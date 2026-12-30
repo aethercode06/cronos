@@ -221,8 +221,9 @@ func tick() -> void:
 			var n := int(base.trim_prefix("luz").trim_suffix("d"))
 			var e: Dictionary = it.luces[n] if n < it.luces.size() else {}
 			var g := float(e.get("gi", 0.0))
-			if directa and e.has("foco_i"):
-				sin_foco = 1.0 - float(it.focos[int(e["foco_i"])]["k"])
+			var de_foco := int(e.get("foco_i", e.get("foco_de", -1)))
+			if directa and de_foco >= 0:
+				sin_foco = 1.0 - float(it.focos[de_foco]["k"])
 			f = Vector3.ONE * g * LAMPARA
 		if ":" in k and f.x > 0.0:
 			var q := int(k.get_slice(":", 1))

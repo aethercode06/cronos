@@ -625,6 +625,40 @@ func _mira_gente(ojo: Vector3) -> void:
 				if (m as Node3D).is_visible_in_tree() or not si:
 					RenderingServer.instance_set_visible((m as GeometryInstance3D).get_instance(), si)
 		x[2] = true
+	# el farol de Damian, que no tiene sombras: solo cuando da a algo que se ve (a través de los techos y las paredes lo pagaba cada punto de la sala)
+	var fa: Variant = juego.damian.get("farol") if juego.get("damian") else null
+	if fa is Light3D and is_instance_valid(fa):
+		if not (fa as Light3D).is_visible_in_tree():
+			_farol = -1
+		else:
+			var da := int(ilumina((fa as Light3D).global_position, (fa as OmniLight3D).omni_range))
+			if da != _farol:
+				_farol = da
+				RenderingServer.instance_set_visible((fa as Light3D).get_instance(), da == 1)
+
+var _farol := -1                 # si se enciende: 1, 0 o -1 (por mirar)
+
+## ¿Da una luz sin sombras que está en p, con alcance r, a alguna de las salas que se ven? Cuentan su planta y los huecos de escalera.
+func ilumina(p: Vector3, r: float) -> bool:
+	if _salas_ya.is_empty():
+		return true
+	var q := Vector2(p.x, p.z)
+	for s: int in _salas_ya:
+		if s == FUERA:
+			if sala_en(p.x, p.z, p.y) < 0:
+				return true
+			continue
+		var sa: Array = salas[s]
+		if p.y > float(sa[3]) - 0.3 and p.y < float(sa[4]) + 0.3 and _a_menos(q, sa[5], r):
+			return true
+	for x in pasos:
+		if x[2] is Rect2 and (_salas_ya.has(x[0]) or _salas_ya.has(x[1])) and _a_menos(q, x[2], r):
+			if absf(p.y - maxf(float(salas[x[0]][3]), float(salas[x[1]][3]))) < r:
+				return true
+	return false
+
+static func _a_menos(q: Vector2, c: Rect2, r: float) -> bool:
+	return q.distance_squared_to(q.clamp(c.position, c.end)) < r * r
 
 ## ¿Se dibuja Damian, o la madre?
 func se_ve(n: Node3D) -> bool:

@@ -1102,7 +1102,7 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 				sg.visible = f > 0.005
 				_pon_foco(int(e["foco_i"]), sg, o.position + Vector3(0, 0.05, 0))
 				sg.spot_attenuation = 2.0
-				sg.light_energy = float(e["base"]) * f * float(fg["k"]) * get_parent().luz.LAMPARA
+				sg.light_energy = float(e["base"]) * (1.0 + float(e.get("con", 0.0))) * f * float(fg["k"]) * get_parent().luz.LAMPARA
 		elif e.has("foco_i"):
 			# con su foco debajo, la luz de alrededor baja (si no, taparía las sombras)
 			var fo: Dictionary = focos[int(e["foco_i"])]
@@ -1163,14 +1163,31 @@ func _elegir_focos(cand: Array, lv: String, dentro: bool) -> void:
 	if focos.is_empty():
 		return
 	var quieren: Array = []
+	var pegadas: Array = []          # [la que va en el foco de otra, esa otra]
 	if dentro:
 		for c in cand:
 			var e: Dictionary = c[1]
+			if not (e.get("quiere", false) and e["lv"] == lv and (e.has("cuelga") or e.has("pivote"))):
+				continue
+			# dos bombillas a un palmo (las de la cocina) son un solo foco con la fuerza de las dos: cada foco lleva su sombra, y cuesta
+			var de := -1
+			for i in quieren.size():
+				if (quieren[i]["luz"] as Node3D).position.distance_squared_to((e["luz"] as Node3D).position) < 1.0:
+					de = i
+			if de >= 0:
+				if e.has("foco_i") and not quieren[de].has("foco_i"):
+					e["con"] = float(quieren[de]["base"]) / maxf(0.01, float(e["base"]))
+					pegadas.append([quieren[de], e])
+					quieren[de] = e
+				else:
+					quieren[de]["con"] = float(e["base"]) / maxf(0.01, float(quieren[de]["base"]))
+					pegadas.append([e, quieren[de]])
+				continue
 			# en el teléfono, el segundo foco solo si está muy cerca
 			if quieren.size() >= mini(focos.size(), max_focos) or float(c[0]) > (5.0 if movil and not quieren.is_empty() else 11.0):
-				break
-			if e.get("quiere", false) and e["lv"] == lv and (e.has("cuelga") or e.has("pivote")):
-				quieren.append(e)
+				continue
+			e["con"] = 0.0
+			quieren.append(e)
 	for fo in focos:
 		var e: Dictionary = fo["e"]
 		if not e.is_empty() and not quieren.any(func(x): return is_same(x, e)):
@@ -1193,6 +1210,12 @@ func _elegir_focos(cand: Array, lv: String, dentro: bool) -> void:
 				sp.spot_range = o.omni_range * 1.15
 				sp.spot_attenuation = o.omni_attenuation * 0.85
 				break
+	for e in luces:
+		if e.has("foco_de"):
+			e.erase("foco_de")
+	for x in pegadas:                # su luz directa la da ya ese foco: luz.gd la quita de la calculada
+		if x[1].has("foco_i"):
+			x[0]["foco_de"] = x[1]["foco_i"]
 
 func _parpadeo(e: Dictionary, delta: float) -> float:
 	var t: float = _t + float(e["fase"])

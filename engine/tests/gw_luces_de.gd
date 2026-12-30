@@ -46,5 +46,10 @@ func _parte1() -> void:
 			da.sort_custom(func(m, k): return (m[1] as AABB).size.length() > (k[1] as AABB).size.length())
 			printerr("LD   %s %s (%s) alcance %.1f, a %.1f m, energía %.2f · da a %d" % [l.get_class(), l.name, String(gw.get_path_to(l)).left(60), r, l.global_position.distance_to(cam.global_position), l.light_energy, da.size()])
 			for x in da.slice(0, n): printerr("LD        %s %s" % [String(gw.get_path_to(x[0])).right(70), (x[1] as AABB).size.snappedf(0.1)])
+			da.sort_custom(func(m, k): return (m[1] as AABB).get_center().distance_to(cam.global_position) < (k[1] as AABB).get_center().distance_to(cam.global_position))
+			for x in da.slice(0, 3): printerr("LD        cerca: %s %s de %s" % [String(gw.get_path_to(x[0])).right(70), (x[1] as AABB).size.snappedf(0.1), (x[1] as AABB).position.snappedf(0.1)])
+			if OS.get_environment("LD_TODAS") != "" and OS.get_environment("LD_TODAS") in String(gw.get_path_to(l)):
+				for x in da: printerr("LDT       %s %s de %s" % [String(gw.get_path_to(x[0])).right(90), (x[1] as AABB).size.snappedf(0.1), (x[1] as AABB).position.snappedf(0.1)])
+			printerr("LD        luz en %s · cámara en %s" % [l.global_position.snappedf(0.1), cam.global_position.snappedf(0.1)])
 		sa.fija = false
 	get_tree().quit()
