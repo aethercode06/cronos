@@ -102,14 +102,6 @@ func _clases(s: String) -> void:
 		var sv: SubViewport = gw.luz._sv
 		await _q("rehaciendo la luz calculada en cada fotograma", func(): sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS, func(): sv.render_target_update_mode = SubViewport.UPDATE_DISABLED)
 	await _q("sin suavizar bordes", func(): vp.msaa_3d = Viewport.MSAA_DISABLED, func(): vp.msaa_3d = Viewport.MSAA_2X)
-	for h in gw.get_children():
-		if h is Node3D and h.visible and not h is Light3D and h != pl:
-			h.visible = false
-			for i in 2: await get_tree().process_frame
-			var t := _t(8, 4)
-			h.visible = true
-			for i in 2: await get_tree().process_frame
-			if _bb - t > 0.12: printerr("MACG   sin %-30s −%.2f ms" % [String(h.name), _bb - t])
 	# ---- lo que cuesta cada punto
 	vp.scaling_3d_scale = 1.6
 	vp.msaa_3d = Viewport.MSAA_DISABLED
@@ -144,6 +136,8 @@ func _clases(s: String) -> void:
 	await _q("lambert y sin brillo", func(): pon.call(func(c): return modo.call(c, "diffuse_lambert, specular_disabled")), func(): pon.call(igual))
 	await _q("sombra dura (la suaviza la gráfica)", func(): RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_HARD), func(): RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW))
 	await _q("linterna sin sombra", func(): gw.flash.shadow_enabled = false, func(): gw.flash.shadow_enabled = true)
+	for x in lz:
+		printerr("MACG   luz %s en %s · a %.1f m · alcance %.1f · fuerza %.2f · se dibuja %s" % [String(gw.get_path_to(x)).right(34), x.global_position.snappedf(0.1), x.global_position.distance_to(vp.get_camera_3d().global_position), float(x.get("omni_range") if x is OmniLight3D else (x.get("spot_range") if x is SpotLight3D else 0.0)), x.light_energy, sa._farol if sa and x == gw.damian.farol else "-"])
 	for x in lz:
 		await _q("sin %s %s (%s)" % [x.get_class().left(6), String(gw.get_path_to(x)).right(34), x.shadow_enabled], func(): x.visible = false, func(): x.visible = true)
 	await _q("solo la linterna", func(): vis.call(lz.filter(func(x): return x != gw.flash), false), func(): vis.call(lz, true))
