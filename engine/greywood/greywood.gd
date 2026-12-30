@@ -448,6 +448,7 @@ var _carga_vela: NinePatchRect
 var _carga_llama: Control
 var _carga_halo: TextureRect
 var _carga_frase: Label
+var _t_cero := Time.get_ticks_msec()
 var _carga_f := 0.0
 var _carga_parte := 1.0      # lo que se gasta la vela con la carga; si después toca preparar la casa (GwCalienta), la mitad: la otra es para eso
 var _carga_i := 0

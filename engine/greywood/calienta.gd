@@ -28,6 +28,7 @@ const TANDAS := [[false, 1, 2], [false, 2, 2], [false, 0, 2], [true, 1, 2], [tru
 	[false, 1, 0], [false, 2, 0], [false, 2, 1], [true, 1, 1], [true, 0, 0], [true, 1, 0], [true, 2, 0], [true, 2, 1]]
 static var pedidos := 0          # cuántos se han preparado en la carga, y en cuántos segundos (sale en la portada, con lo medido)
 static var segundos := 0.0
+static var carga := 0            # y lo que había tardado hasta ahí la carga, en segundos
 
 # ================================================================================================== qué está hecho
 static func _clases() -> Array:      # [pantalla, al cargar cada malla, al ponerle el material, de prisa y corriendo al dibujar, por luces]
@@ -432,6 +433,7 @@ static func haz(gw: Node3D) -> void:
 		viva.process_mode = Node.PROCESS_MODE_DISABLED
 	pl.process_mode = Node.PROCESS_MODE_DISABLED      # ni cae ni anda: solo mira
 	var t0 := Time.get_ticks_msec()
+	carga = (t0 - gw._t_cero) / 1000
 	var antes := _preparados()
 	_dice("antes de empezar: %s" % [_clases()])
 	_avisa = func(p: float, n: int):
