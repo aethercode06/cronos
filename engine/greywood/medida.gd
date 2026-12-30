@@ -10,11 +10,22 @@ const META := 8.6                # ms: lo que puede tardar en frío, dentro de l
 const META_FUERA := 11.0         # fuera se está menos rato, y si hace falta baja solo
 const META120 := 5.0             # y para ir a 120 (8,3)
 
+## La pantalla no deja pasar de 120: con un dibujo por fotograma la gráfica descansa la mitad del tiempo, baja de reloj y tarda casi lo mismo en dibujar
+## menos (y entonces parece que a 120 no llegaría nunca). Con algún dibujo más, sin enseñarlo, trabaja a tope y dice lo que da de verdad.
+static func _aprieta(gw: Node3D) -> void:
+	var g := RenderingServer.viewport_get_measured_render_time_gpu(gw.get_viewport().get_viewport_rid())
+	var n := clampi(int(9.5 / maxf(g, 1.0)), 0, 3) if g > 0.3 else 0
+	if OS.has_environment("GW_APRIETA"):      # (para probarlo donde no hay gráfica)
+		n = int(OS.get_environment("GW_APRIETA"))
+	for i in n:
+		RenderingServer.force_draw(false)
+
 static func _espera(gw: Node3D, seg: float, min_f: int) -> void:
 	var t := Time.get_ticks_msec()
 	var n := 0
 	while n < min_f or Time.get_ticks_msec() - t < seg * 1000.0:
 		await gw.get_tree().process_frame
+		_aprieta(gw)
 		n += 1
 		if Time.get_ticks_msec() - t > 4000:
 			return
@@ -27,6 +38,7 @@ static func _mira(gw: Node3D) -> Array:
 	var t := Time.get_ticks_msec()
 	while g.size() < 10 or Time.get_ticks_msec() - t < 500:
 		await gw.get_tree().process_frame
+		_aprieta(gw)
 		g.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 		c.append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
 		if Time.get_ticks_msec() - t > 4000:
