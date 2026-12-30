@@ -1,6 +1,7 @@
 extends "res://tests/gw_relato.gd"
 ## El modo 120: en un teléfono que llega, se queda; en uno que no, vuelve a 60 con la imagen que tenía (nunca se hunde). Y «Medir la velocidad» acaba.
-## Sin --fixed-fps: aquí el tiempo tiene que ser el de verdad.
+## Sin --fixed-fps: aquí el tiempo tiene que ser el de verdad. Con GW_RITMO=1, además, el ritmo como en Android (62 para que lo marque la pantalla; aquí no
+## hay pantalla que lo marque, así que tiene que darse cuenta y volver a 60 justos).
 var _lento := 0
 func _process(_d: float) -> void:
 	if _lento > 0:
@@ -27,6 +28,16 @@ func _parte1() -> void:
 	pa.jugando = true
 	ca.elige(2)
 	ca.objetivo(60)
+	pa.ajustes.v["fluidez"] = 60
+	if ca.ritmo:         # GW_RITMO=1, como en Android
+		await _segundos(0.7)
+		dice(Engine.max_fps == 62, "el ritmo, a la pantalla: %d" % Engine.max_fps)
+		Engine.max_fps = 7          # al rehacer la ventana se pierde lo pedido
+		await _segundos(0.8)
+		dice(Engine.max_fps == 62, "se vuelve a pedir solo: %d" % Engine.max_fps)
+		dice(await _hasta(func(): return not ca.ritmo, 15.0), "aquí la pantalla no marca el ritmo: se nota (%.1f FPS)" % ca.fps)
+		await _segundos(0.6)
+		dice(Engine.max_fps == 60, "y entonces, 60 justos: %d" % Engine.max_fps)
 	ca.g_prueba = 5.0
 	await _segundos(2.0)
 	var im := [ca.esc, ca.nivel]

@@ -45,7 +45,8 @@ static func haz(gw: Node3D) -> void:
 	cal.midiendo = true
 	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 	var vs := DisplayServer.window_get_vsync_mode()
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	if not cal.ritmo:        # (donde el ritmo lo lleva Swappy, quitar la sincronía no suelta nada, y obliga a rehacer la ventana)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 240
 	cal.pon(1)
 	var antes := vp.scaling_3d_scale
@@ -66,8 +67,9 @@ static func haz(gw: Node3D) -> void:
 		var b: Array = await _mira(gw)
 		sale.append([s[0], snappedf(a[0], 0.1), snappedf(b[0], 0.1), snappedf(maxf(a[1], b[1]), 0.1)])
 	vp.scaling_3d_scale = antes
-	DisplayServer.window_set_vsync_mode(vs)
-	Engine.max_fps = cal.obj
+	if not cal.ritmo:
+		DisplayServer.window_set_vsync_mode(vs)
+	cal.frena()
 	cal.midiendo = false
 	var h := elige(sale, tam.x / tam.y)
 	var f := FileAccess.open(DONDE, FileAccess.WRITE)

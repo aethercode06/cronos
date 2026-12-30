@@ -39,6 +39,17 @@ var _veces120 := 0
 var _pre := 0                    # sombreados que la gráfica lleva preparados
 var _prep_n := 0
 var _t_pre := 0.0                # segundos que quedan sin juzgar: preparándolos va lento, y no es culpa de la calidad
+## EL RITMO. A 60 en una pantalla de 120 quien lo marca es la pantalla (Swappy: un fotograma cada dos refrescos), y el motor se lo dice al cambiar
+## `Engine.max_fps`. Pero cada vez que Android rehace la ventana (al abrir el juego, al volver de otra aplicación, al tocar la sincronía) el motor la crea
+## «a lo que dé la pantalla» y no se lo vuelve a decir: la pantalla va a 120, el procesador frena a 60 con su propio reloj, y cada fotograma dura uno, dos o
+## tres refrescos. En el contador, 60; en la vista, a tirones (leído en el motor 4.7.2 el 30 dic 2026: swap_chain_resize). Por eso se repite cada medio
+## segundo; si no ha cambiado nada, no hace nada.
+## Y se pide un poco más (62 son dos refrescos igual): con 60 justos frena también el procesador, los dos relojes se van cruzando, y a cada cruce un
+## fotograma llega tarde aunque sobre tiempo. Si en ese teléfono la pantalla no marcara el ritmo se nota en que pasa de 61: entonces, 60 justos.
+var ritmo := OS.get_name() == "Android" or OS.get_environment("GW_RITMO") != ""
+var _t_ritmo := 0.0
+var _pasa := 0                   # segundos seguidos por encima de lo pedido
+var _seg_us := 0
 var tirones: GwTirones
 var juego: Node3D
 var nivel := 1
@@ -171,7 +182,11 @@ var g_prueba := -1.0              # tests/gw_medir.gd: como si la gráfica tarda
 
 ## Los fundidos a negro son láminas del tamaño de la pantalla que casi siempre están transparentes: el motor las pinta igual. Sin nada que tapar, fuera.
 ## (Aquí y no en `tick`, que se para en los menús.)
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	_t_ritmo -= d
+	if ritmo and _t_ritmo <= 0.0 and not midiendo:
+		_t_ritmo = 0.5
+		frena()
 	for q in [juego.get("damian"), juego.partida, juego.partida.lugares if juego.partida else null]:
 		if q and q.get("_negro") is ColorRect:
 			var r: ColorRect = q.get("_negro")
@@ -214,6 +229,12 @@ func tick(delta: float) -> void:
 	if _t < 1.0:
 		return
 	fps = _n / _t
+	var hz := _n * 1000000.0 / maxi(1, us - _seg_us)      # (con el reloj de verdad: el tiempo que da el motor viene redondeado)
+	_seg_us = us
+	_pasa = _pasa + 1 if ritmo and hz > obj * 1.02 and hz < obj * 1.2 else 0
+	if _pasa >= 4:
+		ritmo = false
+		frena()
 	_prep = _prep_n
 	_prep_n = 0
 	var malo := _tarde > obj / 7 or fps < obj * 0.85
@@ -228,7 +249,7 @@ func tick(delta: float) -> void:
 		return
 	if tirones.cuenta:
 		var pa := DisplayServer.screen_get_size()
-		tirones.marcha.segundo(fps, g, c, [obj, int(vp.scaling_3d_scale * mini(pa.x, pa.y)), nivel])
+		tirones.marcha.segundo(fps, g, c, [obj, int(vp.scaling_3d_scale * mini(pa.x, pa.y)), nivel, int(ritmo), int(round(DisplayServer.screen_get_refresh_rate()))])
 	if _t_pre > 0.0:
 		_malos = 0
 		return
@@ -298,6 +319,11 @@ func _fluidez() -> void:
 		_antes120 = [esc, nivel]
 		objetivo(120)
 
+func frena() -> void:
+	Engine.max_fps = obj + (obj / 30 if ritmo else 0)
+	if tirones:
+		tirones.obj = obj
+
 var _quiso := -1
 func objetivo(n: int) -> void:
 	obj = n
@@ -309,7 +335,7 @@ func objetivo(n: int) -> void:
 	_limpio = 0.0
 	_andado = 0.0
 	GwTirones.nota("a %d" % n)
-	Engine.max_fps = n
+	frena()
 	Engine.physics_ticks_per_second = n      # andar y girar van a la par: si no, la vista iría a 120 y los pasos a 60
 	Engine.max_physics_steps_per_frame = 8 if n == 60 else 12
 
@@ -351,7 +377,8 @@ func medir() -> void:
 	var rid := vp.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var vs := DisplayServer.window_get_vsync_mode()
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	if not ritmo:            # (donde el ritmo lo lleva Swappy, quitar la sincronía no suelta nada, y obliga a rehacer la ventana)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 240      # (con 0, el teléfono lo deja en 60)
 	var cl := CanvasLayer.new()
 	cl.layer = 127
@@ -422,8 +449,11 @@ func medir() -> void:
 		filas.append("%-24s %5.1f ms  %3d FPS   peor %4.0f   G %4.1f   D %4.1f   L %4.1f · %d" % [p[0], me, int(1000.0 / me), ms[int(ms.size() * 0.97)], sg / ms.size(), sc / ms.size(), sj / ms.size(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	l.text = cab + "\n".join(filas) + "\n\nHAZ UNA CAPTURA Y MÁNDALA · toca para cerrar"
 	print(l.text)
-	DisplayServer.window_set_vsync_mode(vs)
-	Engine.max_fps = obj if movil() else 0
+	if not ritmo:
+		DisplayServer.window_set_vsync_mode(vs)
+	frena()
+	if not movil():
+		Engine.max_fps = 0
 	midiendo = false
 	if tirones:
 		tirones.calla(60)

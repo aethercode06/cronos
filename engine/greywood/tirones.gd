@@ -25,6 +25,7 @@ var _calla := 90                 # los primeros fotogramas, sin contar
 var _fi := 0                     # cuándo empezó la física de este fotograma
 var marcha := GwMarcha.new()
 var cuenta := false              # jugando de verdad: lo dice calidad.gd en cada fotograma
+var obj := 60                    # a cuántos se quiere ir
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -49,6 +50,10 @@ func _process(_d: float) -> void:
 	_seg += ms / 1000.0
 	n += 1
 	_calla = maxi(0, _calla - 1)
+	if cuenta and _calla == 0:
+		marcha.cuadros += 1
+		if absf(ms - 1000.0 / obj) > 300.0 / obj:      # (a 60, más de 5 ms antes o después de lo suyo: en una pantalla de 120, un refresco de más o de menos)
+			marcha.raros += 1
 	var com := []
 	for i in 3:
 		com.append(int(Performance.get_monitor([Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION][i])))

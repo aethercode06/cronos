@@ -2165,8 +2165,10 @@ func portada() -> void:
 	me.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	me.offset_left = -1300
 	me.offset_right = -24
-	me.offset_top = -98
+	me.offset_top = -120
 	me.offset_bottom = -46
+	me.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	me.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	me.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	me.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	me.text = "\n".join([GwMarcha.texto(), GwMedida.texto()].filter(func(x: String): return x != ""))      # y, encima, cómo ha ido la última partida
