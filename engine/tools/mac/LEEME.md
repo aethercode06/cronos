@@ -10,7 +10,8 @@ baldosas como la del S23) y son gratis en repositorios públicos. No es el telé
 3. Lo que mide se va subiendo cada minuto a la rama `gw-mac-log-macos-15` (`grep MACG`), con fotos.
 
 `mac_gpu4`: milisegundos por fotograma a 0,36 / 0,6 / 1 de la pantalla del S23, sin capas, sin sombras, y (con `MAC_CLASES`) cuánto pesa cada sombreado y
-cada luz. `mac_gpu5`: lo mismo con la linterna moviéndose, lo que no depende de la resolución y qué se gana con cada variante del sombreado.
+cada luz. `mac_gpu5`: lo mismo con la linterna moviéndose, lo que no depende de la resolución y qué se gana con cada variante del sombreado. `mac_gpu6`: lo que
+cuesta fijo por fotograma (cielo, oclusión, partículas, personajes, capas…), separando lo que tarda el procesador en pedirlo, y una muestra de `sample`.
 
 ## Lo que hay que saber
 
@@ -21,3 +22,13 @@ cada luz. `mac_gpu5`: lo mismo con la linterna moviéndose, lo que no depende de
 - A veces no hay máquina libre y la ejecución falla a los quince minutos sin haber empezado: `gh run rerun`.
 - Se dibuja con `RenderingServer.force_draw(false)`: así no se espera a la pantalla.
 - El motor guarda la sombra de una luz mientras no se mueva nada: con la escena quieta, la linterna no la rehace y sale más barata que jugando.
+- Al quitar una luz hay que mirar que el juego no la vuelva a poner en el fotograma siguiente (la de rebote y los focos los enciende él): «no se gana
+  nada» puede ser que nunca se quitó.
+- Un tercio de lo que tarda el procesador allí es el envío a una gráfica virtual (`iokit_user_client_trap`): el teléfono no lo paga.
+
+## Lo medido el 30 de diciembre de 2026 (ms por fotograma, 4,4 millones de puntos, nivel 1; la publicada → la nueva)
+
+cocina 20,1 → 8,5 · vestíbulo 19,2 → 12,1 · fuera 24,7 → 14,1 · segunda planta 18,5 → 11,4. Triángulos por fotograma, con sombras: cocina 2.634.000 → 225.000,
+vestíbulo 1.812.000 → 251.000, fuera 1.982.000 → 682.000, segunda planta 1.851.000 → 303.000. De lo que queda a poca resolución (4-7 ms), 2,4 los cuesta
+una escena vacía; el cielo, la oclusión, las partículas y la tabla de color no pesan. El procesador tarda 2,3-3,5 ms en pedir cada fotograma, y la lógica
+del juego otros 3,5-4 en un Xeon a 2,1 GHz (`tests/gw_fotograma.tscn`, `gw_ticks`): para ir a 120 habría que recortar también ahí.
