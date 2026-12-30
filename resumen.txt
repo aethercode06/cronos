@@ -1,0 +1,191 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1620 superficies pasadas · 519 materiales
+GREYWOOD ligero: 223 modelos cambiados por su copia ligera en 202 ms
+GREYWOOD ligero: 366 mallas (78 pedidas a la gráfica) · de cerca 2098k → 2019k triángulos · 392 trozos · leer 316 ms, aligerar 2636 ms, poner 383 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3425 cosas
+GREYWOOD portada puesta
+GREYWOOD la casa se prepara: 51 sitios en 2337 ms
+RE empieza
+RE bien    6.5 empieza dentro del armario
+RE bien   22.3 Damian se para delante (a 2.4 m)
+RE bien   22.3 y se le ve por la rendija
+RE bien   39.8 se va arrastrando el bulto
+RE bien   39.8 tiene el papel en la mano
+RE bien   39.8 se lee
+RE bien   40.4 sale del armario
+RE bien   40.5 llega al comedor
+RE bien   42.8 abre la mochila
+RE bien   42.8 tiene linterna y radio
+RE bien   47.5 come de la olla y se cura (88)
+RE bien   49.8 prueba el teléfono
+RE bien   52.1 mira la cadena
+RE bien   52.1 empieza la parte de Tomás
+RE bien   52.1 el taller está cerrado con llave
+RE bien   72.7 Damian va a la cocina a cortar
+RE bien   73.9 se ofrece quitarle algo del cinto (QUITARLE LA LLAVE)
+RE bien   74.6 le quita la llave
+RE bien   75.8 abre el taller
+RE bien   78.0 encuentra a Tomás
+RE bien   80.4 coge la cizalla
+RE bien   82.7 se pone a cortar (1)
+RE bien   87.1 eslabón 1 en 4 s
+RE bien  118.0 afila        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 88
+RE bien  123.4 se pone a cortar (2)
+RE bien  127.8 eslabón 2 en 4 s
+RE bien  133.2 se pone a cortar (3)
+RE bien  137.1 eslabón 3 en 4 s
+RE bien  140.1 el perno se parte
+RE bien  142.4 abre paso por la ventana del lavadero
+RE bien  146.0 sale al bosque
+RE bien  146.0 de pie en el suelo (y 0.05)
+RE bien  155.8 sigue las primeras cintas
+RE bien  156.9 pisa: cepo
+RE bien  159.5 se suelta: cepo
+RE bien  161.2 pisa: lazo
+RE bien  164.2 se suelta: lazo
+RE bien  165.8 pisa: hoyo
+RE bien  165.8 cae al hoyo (y -2.32)
+RE bien  172.0 sale trepando (y 0.05)
+RE bien  174.0 pisa: campanas
+RE bien  177.2 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  181.0 pisa: red
+RE bien  189.1 se suelta: red
+RE bien  192.1 sube al puesto de caza
+RE bien  199.4 está arriba (y 5.27)
+RE bien  207.6 baja
+RE bien  235.4 tronco       teclas  6 pasos, 22 s de manos · 0.4 min en total · salud 90
+RE bien  235.4 cruza el barranco por el árbol ((51.2, 0.0, -40.2))
+RE bien  256.6 si cae, sale andando por el sur
+RE bien  260.2 entra en la cabaña
+RE bien  262.5 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz true fase 10
+RE bien  267.3 encuentra a Nora
+RE bien  269.6 coge la mochila y la hoja
+RE bien  269.6 tiene hoja nueva y más sitio
+RE bien  289.5 clava la ventana
+RE bien  321.4 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  324.3 y anda entre los árboles ((22.3, 0.0, -11.2))
+RE bien  326.6 la ventana está clavada
+RE bien  328.9 ata la cuerda al pozo
+RE bien  332.7 atada
+RE bien  335.0 baja por el pozo
+RE bien  348.9 está abajo (y -8.50)
+RE bien  352.0 entra en la galería
+RE bien  359.6 la sala de la compuerta
+RE bien  409.0 compuerta    teclas  5 pasos, 45 s de manos · 0.8 min en total · salud 44
+RE bien  439.7 reja         teclas  5 pasos, 27 s de manos · 0.5 min en total · salud 38
+RE bien  457.3 llega a las cámaras
+RE bien  462.5 sube la escalera antigua (y -2.60)
+RE bien  464.1 la estantería se abre desde dentro
+RE bien  465.8 está dentro de la casa
+RE bien  470.8 salta el flash y sube
+RE bien  470.8 Damian estaba en la torre (2 (-10.4, 7.9, 6.6))
+RE bien  501.3 y baja andando (1 · (2.5, 4.4, -7.3))
+RE bien  501.5 la torre está cerrada: a por la caja
+RE   forzada en 4.1 s
+RE bien  506.6 fuerza la puerta del despacho
+RE bien  509.0 abre la caja
+RE bien  509.0 pide la fecha de la cuna
+RE bien  509.0 la puerta de la madre ya no está atrancada
+RE bien  512.6 lee la cuna
+RE bien  512.6 14 · 7 · 24
+RE bien  515.0 vuelve a la caja
+RE bien  516.3 la caja se abre
+RE bien  518.5 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  521.1 encuentra a Abel
+RE bien  559.2 camara       teclas  4 pasos, 21 s de manos · 0.6 min en total · salud 18
+RE bien  559.2 coge la cámara
+RE bien  559.2 tiene la cámara; falta la luz
+RE bien  559.7 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 559 }])
+RE bien  622.7 
+RE bien  664.4 ve a Damian echar carne en la olla
+RE bien  689.5 montaplatos  teclas  5 pasos, 21 s de manos · 0.4 min en total · salud 18
+RE bien  691.9 coge el fusible de 15 ((-7.412059, -2.55, -5.884368))
+RE bien  694.3 abre el cuadro
+RE bien  695.6 la torre tiene luz
+RE bien  698.0 va al laboratorio
+RE bien  709.4 las fotos, colgadas para ordenarlas
+RE bien  721.3 ordenadas
+RE bien  733.4 las fotos, el apagón y la radio
+RE bien  733.4 la madre anda suelta, sin luz en la casa
+RE bien  733.4 su puerta está abierta
+RE bien  733.6 la puerta de hierro no abre
+RE bien  733.6 sigue cerrada
+RE bien  735.9 mira el generador
+RE bien  735.9 falta la batería
+RE bien  743.2 arranca las tablas
+RE bien  746.8 tablas fuera
+RE bien  749.1 sale por la ventana
+RE bien  752.8 está fuera
+RE bien  769.7 capo         teclas  4 pasos, 14 s de manos · 0.3 min en total · salud 18
+RE batería en (26.73591, 0.7, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  773.6 saca la batería del coche
+RE bien  778.6 afloja los bornes
+RE bien  778.6 la lleva
+RE bien  780.9 la pone
+RE bien  780.9 falta gasolina
+RE bien  783.3 echa la gasolina
+RE bien  786.7 lleno
+RE bien  789.0 tirón 1
+RE bien  821.1 bujia        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 18
+RE bien  823.4 tirón 2
+RE bien  826.8 tirón 3
+RE bien  827.9 arranca: luz solo abajo
+RE bien  827.9 Damian está sentado en la contención ((9.0, -2.6, 6.2) · { "i": -1, "que": "jugar", "t": 99999.0, "golpe": 0.4, "m": (12.0, 7.4) })
+RE bien  873.7 vapor        teclas  5 pasos, 42 s de manos · 0.8 min en total · salud 18
+RE bien  889.0 cables       teclas  5 pasos, 11 s de manos · 0.3 min en total · salud 18
+RE bien  890.7 la puerta de hierro abre
+RE bien  895.3 ve que es él
+RE bien  903.1 se levanta y corre
+RE bien  915.6 se ha ido (1)
+RE bien  921.9 el zapato de Inés
+RE bien  921.9 sube
+RE bien  922.1 hay luz en la despensa
+RE bien  924.3 entra
+RE bien  939.2 lo entiende
+RE bien  941.5 a por el último eslabón
+RE bien  946.0 la puerta se abre (4 s)
+RE bien  951.0 se puede salir por delante
+RE bien  953.3 coge el medio bidón
+RE bien  966.3 baja a las cámaras (y -8.00)
+RE bien  966.3 sigue la radio hacia abajo
+RE bien  967.8 cruza la losa
+RE bien  970.0 encuentra a Inés
+RE bien  972.3 le coge la mano
+RE bien  978.3 no la suelta
+RE bien  989.3 lo entiende todo
+RE bien  1031.9 cuerdas      teclas  5 pasos, 39 s de manos · 0.7 min en total · salud 18
+RE bien  1034.2 la saca de la piedra
+RE bien  1039.2 está a salvo
+RE bien  1041.5 empapa 1
+RE bien  1047.1 empapa 2
+RE bien  1051.6 empapa 3
+RE bien  1053.8 todo listo
+RE bien  1056.8 la llama
+RE bien  1060.0 la clava con el flash ((-0.4, -8.0, -35.2))
+RE bien  1060.1 ¡la cerilla! (¡LA CERILLA!)
+RE bien  1061.4 arde
+RE bien  1103.1 se apaga; falta la hoguera
+RE bien  1105.4 enciende la hoguera
+RE bien  1110.6 arde
+RE bien  1147.8 derrumbe     teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 18
+RE bien  1173.5 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  1180.2 final: amanecer
+RELATO OK
+RELATO OK
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
