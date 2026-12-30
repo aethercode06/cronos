@@ -32,6 +32,11 @@ static func _preparados() -> int:
 	return int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE)
 		+ Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))
 
+## [pantalla, al cargar cada malla, al ponerle el material, de prisa y corriendo al dibujar, por luces]
+static func _clases() -> Array:
+	return [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW,
+		Performance.PIPELINE_COMPILATIONS_SPECIALIZATION].map(func(x): return int(Performance.get_monitor(x)))
+
 static func _version() -> String:
 	return "%s|%s|%s" % [Engine.get_meta("gw_contenido", 0), RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
 
@@ -246,8 +251,9 @@ static func _muestrario(gw: Node3D, t0: int) -> int:
 	var luna: bool = gw.luna.visible
 	var hechas := 0
 	var dura := 9000.0                   # lo que tarda una tanda: la primera, a ojo; luego, lo que tardó la de antes
+	var largo := OS.get_environment("GW_CALIENTA") == "largo"      # (en el banco: sin prisa, para contarlos todos)
 	for j in TANDAS.size():
-		if Time.get_ticks_msec() - t0 > (TOPE if j < PRIMERAS else RESTO) * 1000.0:
+		if Time.get_ticks_msec() - t0 > (TOPE if j < PRIMERAS else RESTO) * 1000.0 and not largo:
 			break
 		var q: Array = TANDAS[j]
 		var lu: bool = q[0]
@@ -262,12 +268,12 @@ static func _muestrario(gw: Node3D, t0: int) -> int:
 		var t := Time.get_ticks_msec()
 		var de := 88.0 * j / TANDAS.size()
 		await gw._paso(TEXTO % int(de), 0.97, 2)
-		if not await _espera(gw, t0 + int(TOPE * 1000.0), de, 88.0 * (j + 1) / TANDAS.size(), dura):
+		if not await _espera(gw, t0 + int(TOPE * 1000.0) + (7200000 if largo else 0), de, 88.0 * (j + 1) / TANDAS.size(), dura):
 			break
 		dura = maxf(300.0, Time.get_ticks_msec() - t)
 		hechas = j + 1
 		if OS.get_environment("GW_CALIENTA") != "":
-			print("GREYWOOD tanda %s: %d en %d ms" % [q, _preparados() - pre, dura])
+			print("GREYWOOD tanda %s: %d en %d ms · %s" % [q, _preparados() - pre, dura, _clases()])
 	print("GREYWOOD muestrario: %d muestras · %d tandas de %d" % [n, hechas, TANDAS.size()])
 	gw.luna.visible = luna
 	gw.set_process(anda)
@@ -291,6 +297,8 @@ static func haz(gw: Node3D) -> void:
 	pl.process_mode = Node.PROCESS_MODE_DISABLED      # ni cae ni anda: solo mira
 	var t0 := Time.get_ticks_msec()
 	var antes := _preparados()
+	if OS.get_environment("GW_CALIENTA") != "":
+		print("GREYWOOD antes de empezar: ", _clases())
 	var todo := true
 	if gw._carga_archivo:
 		gw._carga_archivo.text = "Solo esta vez, tras la actualización: de uno a tres minutos. No lo cierres: así no se repite."
@@ -316,8 +324,10 @@ static func haz(gw: Node3D) -> void:
 			gw.flash.visible = k != 3      # y una vuelta con la linterna apagada: son otros sombreados
 			n += 1
 			await gw._paso(TEXTO % int(88.0 + 8.0 * n / (l.size() * 4)), 0.99, 4)
+	if OS.get_environment("GW_CALIENTA") != "":
+		print("GREYWOOD tras el paseo: ", _clases())
 	if todo:
-		todo = await _espera(gw, Time.get_ticks_msec() + 45000, 96.0, 100.0, 6000.0)
+		todo = await _espera(gw, Time.get_ticks_msec() + 45000 * (40 if OS.get_environment("GW_CALIENTA") == "largo" else 1), 96.0, 100.0, 6000.0)
 		await gw.get_tree().create_timer(0.8, true, false, true).timeout      # (los últimos, que aún están en otros hilos)
 		guarda()
 	pedidos = _preparados() - antes
