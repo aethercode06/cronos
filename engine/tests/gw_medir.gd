@@ -63,5 +63,21 @@ func _parte1() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	dice(pa._velo.visible, "con un golpe, sí")
+	# un teléfono ya medido que no llega a 120 ni con la imagen más basta: un intento y ya
+	pa.ajustes.v["fluidez"] = 60
+	await _segundos(1.5)
+	ca._lineas = 700.0
+	ca._lineas120 = 0.0
+	ca.g_prueba = 5.0
+	pa.ajustes.v["fluidez"] = 120
+	dice(await _hasta(func(): return ca.obj == 120, 12.0), "medido y sin llegar a 120: lo prueba una vez")
+	_lento = 28
+	ca.g_prueba = 30.0
+	dice(await _hasta(func(): return ca.obj == 60, 10.0), "vuelve a 60")
+	_lento = 0
+	ca.g_prueba = 5.0
+	dice(ca._no120, "y no insiste")
+	pa.ajustes.v["fluidez"] = 0
+	ca.g_prueba = -1.0
 	await ca.medir()
 	dice(not ca.midiendo, "acaba de medir")

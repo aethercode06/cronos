@@ -273,7 +273,8 @@ func _fluidez() -> void:
 		if quiere == 60 or _falla120 >= (6 if quiere == 120 else 4):
 			_veces120 += 1
 			_otra120 = _ahora + 90.0 * _veces120
-			_no120 = quiere != 120 or _veces120 >= 3
+			# (medido el teléfono y sin llegar a 120 ni con la imagen más basta: se intenta una vez y ya; cada intento son unos segundos a tirones)
+			_no120 = quiere != 120 or _veces120 >= (1 if _lineas > 0.0 and _lineas120 <= 0.0 else 3)
 			objetivo(60)
 			_pon_esc(_antes120[0])
 			pon(_antes120[1])
