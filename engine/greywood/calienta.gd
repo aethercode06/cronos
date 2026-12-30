@@ -453,6 +453,9 @@ static func _recetas(gw: Node3D, en: Node3D) -> void:
 	tela.uv1_world_triplanar = false
 	for mi: MeshInstance3D in bulto.find_children("*", "MeshInstance3D", true, false):
 		mi.set_surface_override_material(0, tela)
+	var otro := bulto.duplicate() as Node3D
+	otro.scale.x = -1.0                # (el que sale a flote va del revés: para la gráfica es otra clase de malla)
+	en.add_child(otro)
 	GwFuego.hacer(en, en.global_position, true)["luz"].free()
 	var polvo := CPUParticles3D.new()
 	polvo.mesh = QuadMesh.new()

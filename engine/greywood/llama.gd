@@ -56,4 +56,5 @@ static func pon(n: Node) -> void:
 		if es(mi.mesh):
 			mi.mesh = malla(mi.mesh)
 			mi.material_override = null
+			mi.set_surface_override_material(0, null)      # (relato._pon le ponía el del kit: la cerilla del final volaba como un cuadradito naranja)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
