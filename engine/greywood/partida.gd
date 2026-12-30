@@ -2246,6 +2246,7 @@ func _prepara_casa() -> void:
 	capa.add_child(l)
 	var t0 := Time.get_ticks_msec()
 	await relato.mis.adelanta(func(_k: float): await get_tree().process_frame)
+	await GwCalienta.mas(juego, l)
 	print("GREYWOOD la casa se prepara: %d sitios en %d ms" % [relato.mis._previos.size(), Time.get_ticks_msec() - t0])
 	l.queue_free()
 
