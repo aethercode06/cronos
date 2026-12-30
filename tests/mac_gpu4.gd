@@ -158,3 +158,4 @@ func _clases(s: String) -> void:
 	await _q("sin ninguna luz", func(): vis.call(lz, false), func(): vis.call(lz, true))
 	await _q("sin niebla", func(): gw.env.fog_enabled = false, func(): gw.env.fog_enabled = true)
 	for x in capas: x.visible = true
+	if sa: sa.fija = false
