@@ -12,7 +12,7 @@ class Fin extends Node:
 	func _process(_d: float) -> void:
 		de._juego = (Time.get_ticks_usec() - de._ini) / 1000.0
 
-var l := []                      # [segundo, ms, ms del juego, andando, notas]
+var l := []                      # [segundo, ms, ms del juego, andando, notas, ms de la física]
 var n := 0                       # fotogramas
 var andando := false
 var _ini := 0
@@ -22,6 +22,9 @@ var _media := 16.0
 var _seg := 0.0
 var _com := []
 var _calla := 90                 # los primeros fotogramas, sin contar
+var _fi := 0                     # cuándo empezó la física de este fotograma
+var marcha := GwMarcha.new()
+var cuenta := false              # jugando de verdad: lo dice calidad.gd en cada fotograma
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -31,6 +34,7 @@ func _ready() -> void:
 	f.process_priority = 1000
 	f.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(f)
+	get_tree().physics_frame.connect(func(): _fi = Time.get_ticks_usec() if _fi == 0 else _fi)
 
 func calla(k := 30) -> void:
 	_calla = k
@@ -38,6 +42,8 @@ func calla(k := 30) -> void:
 func _process(_d: float) -> void:
 	var t := Time.get_ticks_usec()
 	var ms := (t - _antes) / 1000.0
+	var fis := (t - _fi) / 1000.0 if _fi > 0 else 0.0      # (con lo que el motor espera a los otros hilos)
+	_fi = 0
 	_antes = t
 	_ini = t
 	_seg += ms / 1000.0
@@ -55,13 +61,20 @@ func _process(_d: float) -> void:
 	if _calla > 0:
 		pass
 	elif ms > maxf(_media * 1.75, 13.0) and ms < 2000.0:
-		l.append([_seg, ms, _juego, andando, notas.duplicate()])
+		l.append([_seg, ms, _juego, andando, notas.duplicate(), fis])
+		if cuenta:
+			marcha.tiron(ms, "sombreados" if "sombreado nuevo" in notas or "material nuevo" in notas else "ajuste" if notas.any(func(q: String): return q == "resolución" or q.begins_with("a ")) else _parte(ms, _juego, fis))
 		if OS.get_environment("VER_TIRONES") != "":
-			print("TIRON %.1f s · %.1f ms (media %.1f) · juego %.1f · %s · %s" % [_seg, ms, _media, _juego, "andando" if andando else "quieto", notas])
+			print("TIRON %.1f s · %.1f ms (media %.1f) · juego %.1f · física %.1f · %s · %s" % [_seg, ms, _media, _juego, fis, "andando" if andando else "quieto", notas])
 		if l.size() > 400:
 			l = l.slice(200)
 	_media = lerpf(_media, minf(ms, 60.0), 0.05)
 	notas.clear()
+	cuenta = false
+
+## Quién se ha llevado la mayor parte de un fotograma largo.
+static func _parte(ms: float, juego: float, fis: float) -> String:
+	return "juego" if juego > ms * 0.5 else "física" if fis > ms * 0.5 else "dibujo"
 
 ## Los del último minuto y medio, para la pantalla de medir.
 func texto() -> String:
@@ -72,7 +85,7 @@ func texto() -> String:
 	var que := {}
 	for x in u:
 		an += int(x[3])
-		var k := " + ".join(x[4]) if not (x[4] as Array).is_empty() else ("juego" if float(x[2]) > float(x[1]) * 0.5 else "dibujo")
+		var k := " + ".join(x[4]) if not (x[4] as Array).is_empty() else _parte(float(x[1]), float(x[2]), float(x[5]))
 		var q: Array = que.get(k, [0, 0.0])
 		que[k] = [int(q[0]) + 1, maxf(float(q[1]), float(x[1]))]
 	var ks := que.keys()

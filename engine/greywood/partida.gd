@@ -2160,6 +2160,17 @@ func portada() -> void:
 	_boton("EXPLORAR LA CASA", _explorar, "Sin enemigos y con todo abierto")
 	_boton("AJUSTES", func(): ajustes.abrir(portada))
 	_boton("SALIR", func(): get_tree().quit() if OS.has_feature("greywood") else _al_titulo())
+	var me := _etiqueta(14, Color(0.56, 0.54, 0.49))      # lo que se midió en la carga: una captura de la portada dice qué da este teléfono
+	me.add_theme_font_override("font", GwArte.numeros())
+	me.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	me.offset_left = -1300
+	me.offset_right = -24
+	me.offset_top = -98
+	me.offset_bottom = -46
+	me.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	me.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	me.text = "\n".join([GwMarcha.texto(), GwMedida.texto()].filter(func(x: String): return x != ""))      # y, encima, cómo ha ido la última partida
+	menu.add_child(me)
 	if ac:
 		# la actualización se baja mientras juegas: aquí se ve cuánto lleva
 		var l := _etiqueta(20, Color(0.62, 0.6, 0.54))
@@ -2179,15 +2190,6 @@ func portada() -> void:
 		nv.text = "Actualización %d" % int(Engine.get_meta("gw_contenido", (inf if inf is Dictionary else {}).get("version", 0)))
 		menu.add_child(nv)
 		menu.add_child(l)
-		var me := _etiqueta(17, Color(0.5, 0.48, 0.43))      # lo que se midió en la carga: una captura de la portada dice qué da este teléfono
-		me.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		me.offset_left = -1300
-		me.offset_right = -24
-		me.offset_top = -74
-		me.offset_bottom = -46
-		me.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		me.text = GwMedida.texto()
-		menu.add_child(me)
 		var w: WeakRef = weakref(l)
 		ac.cambia.connect(func(t: String):
 			if w.get_ref():

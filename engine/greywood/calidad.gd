@@ -208,6 +208,7 @@ func tick(delta: float) -> void:
 	_t_us = us
 	var v := Vector2(juego.player.velocity.x, juego.player.velocity.z).length() if juego.player else 0.0
 	tirones.andando = v > 0.5
+	tirones.cuenta = juego.partida != null and juego.partida.jugando and juego.partida.tiempo > 5.0 and not get_tree().paused
 	_t += delta
 	_n += 1
 	if _t < 1.0:
@@ -225,6 +226,9 @@ func tick(delta: float) -> void:
 	if get_tree().paused or not juego.interior or juego.partida and not juego.partida.jugando:
 		_malos = 0
 		return
+	if tirones.cuenta:
+		var pa := DisplayServer.screen_get_size()
+		tirones.marcha.segundo(fps, g, c, [obj, int(vp.scaling_3d_scale * mini(pa.x, pa.y)), nivel])
 	if _t_pre > 0.0:
 		_malos = 0
 		return
@@ -314,10 +318,14 @@ func objetivo(n: int) -> void:
 func _notification(q: int) -> void:
 	if q == NOTIFICATION_APPLICATION_PAUSED:
 		ProjectSettings.set_setting(GwCalienta.TROZO, 0.0001)
+		if tirones:
+			tirones.marcha.guarda()
 	elif q == NOTIFICATION_APPLICATION_RESUMED:
 		ProjectSettings.set_setting(GwCalienta.TROZO, 3.0)
 
 func _exit_tree() -> void:
+	if tirones and movil():
+		tirones.marcha.guarda()
 	Engine.physics_ticks_per_second = 60
 	if movil():
 		Engine.max_fps = 60
@@ -356,7 +364,7 @@ func medir() -> void:
 	var l := Label.new()
 	l.position = Vector2(36, 16)
 	l.add_theme_font_size_override("font_size", 19)
-	l.add_theme_font_override("font", ThemeDB.fallback_font)
+	l.add_theme_font_override("font", GwArte.numeros())
 	cl.add_child(l)
 	var esca := vp.scaling_3d_scale
 	var cab := "GREYWOOD · %s · %s · %s · %d hilos · %s · N%d · %d%% · objetivo %d · pantalla %d (hasta %d) Hz\n" % [OS.get_model_name(), RenderingServer.get_video_adapter_name(), str(DisplayServer.window_get_size()), OS.get_processor_count(), juego.lbl_sala.text, nivel, int(esca * 100), obj, int(DisplayServer.screen_get_refresh_rate()), int(_hz)]

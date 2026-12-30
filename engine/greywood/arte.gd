@@ -31,6 +31,9 @@ static func letra() -> Font: return _f("IMFeENrm28P")
 static func mano() -> Font: return _f("CoveredByYourGrace")
 static func ines() -> Font: return _f("NothingYouCouldDo")
 
+## La letra normal, para lo que lleva muchos números (en la de la casa un 1 parece una I y un 0 una o).
+static func numeros() -> Font: return _antes if _antes else ThemeDB.fallback_font
+
 ## Todo lo que no diga otra cosa sale con la letra de imprenta. Al salir del juego se devuelve la de antes (el APK de Zarek lleva los dos).
 static func viste(si := true) -> void:
 	var t := ThemeDB.get_default_theme()
