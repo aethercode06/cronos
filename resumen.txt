@@ -1,0 +1,38 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 117 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1620 superficies pasadas · 521 materiales
+GREYWOOD ligero: 637 mallas (312 pedidas a la gráfica) · de cerca 3506k → 3151k triángulos · 363 trozos · leer 5068 ms, aligerar 3181 ms, poner 1712 ms
+GREYWOOD portada puesta
+GREYWOOD la casa se prepara: 51 sitios en 16815 ms
+RE empieza
+VK segunda fotograma 0 · 422 ms · gráfica 259 ms · 3 FPS de 60 · G1398 C131 · 75% · N1 · 377/829k
+VK segunda fotograma 1 · 264 ms · gráfica 272 ms · 4 FPS de 60 · G1398 C131 · 75% · N1 · 377/829k
+VK segunda fotograma 2 · 245 ms · gráfica 305 ms · 4 FPS de 60 · G1398 C131 · 75% · N1 · 377/829k
+VK segunda fotograma 3 · 315 ms · gráfica 235 ms · 4 FPS de 60 · G1398 C131 · 75% · N1 · 377/829k
+VK segunda: vista 299 (618k) · sombras 78 (210k) · pantalla 31 (0k)
+VK vestibulo fotograma 0 · 318 ms · gráfica 243 ms · 4 FPS de 60 · G1398 C131 · 75% · N1 · 382/661k
+VK vestibulo fotograma 1 · 257 ms · gráfica 283 ms · 3 FPS de 60 · G1398 C131 · 75% · N1 · 382/661k
+VK vestibulo fotograma 2 · 273 ms · gráfica 308 ms · 3 FPS de 60 · G1398 C131 · 75% · N1 · 382/661k
+VK vestibulo fotograma 3 · 291 ms · gráfica 247 ms · 3 FPS de 60 · G1398 C131 · 75% · N1 · 382/661k
+VK vestibulo: vista 306 (578k) · sombras 76 (82k) · pantalla 31 (0k)
+VK porche fotograma 0 · 671 ms · gráfica 357 ms · 1 FPS de 60 · G1398 C131 · 75% · N1 · 363/999k
+VK porche fotograma 1 · 447 ms · gráfica 368 ms · 1 FPS de 60 · G1398 C131 · 75% · N1 · 363/999k
+VK porche fotograma 2 · 1091 ms · gráfica 613 ms · 2 FPS de 60 · G1398 C131 · 75% · N1 · 363/999k
+VK porche fotograma 3 · 1289 ms · gráfica 402 ms · 2 FPS de 60 · G1398 C131 · 75% · N1 · 363/999k
+VK porche: vista 348 (816k) · sombras 15 (183k) · pantalla 24 (0k)
+VK LISTO
+RE FALLO   8.2 el taller está cerrado con llave
+VK porche fotograma 2 · 1091 ms · gráfica 613 ms · 2 FPS de 60 · G1398 C131 · 75% · N1 · 363/999k
+VK porche fotograma 3 · 1289 ms · gráfica 402 ms · 2 FPS de 60 · G1398 C131 · 75% · N1 · 363/999k
+VK porche: vista 348 (816k) · sombras 15 (183k) · pantalla 24 (0k)
+VK LISTO
+RE FALLO   8.2 el taller está cerrado con llave
