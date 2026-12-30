@@ -26,7 +26,9 @@ func save() -> void:
 	if not ya:
 		if _gtarea >= 0:
 			WorkerThreadPool.wait_for_task_completion(_gtarea)
-		_gtarea = WorkerThreadPool.add_task(_gvacia)
+		# (con prisa: sin ella se queda detrás de los sombreados que el motor esté preparando, que tras una actualización son minutos, y hasta
+		# entonces no se guardaba nada)
+		_gtarea = WorkerThreadPool.add_task(_gvacia, true)
 
 func _gvacia() -> void:
 	while true:

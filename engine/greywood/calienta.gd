@@ -6,24 +6,104 @@ class_name GwCalienta
 ## Primero, el MUESTRARIO: un sombreado se prepara aparte para cada número de luces que le dan (ninguna, una o varias, de cada clase), con la luna y sin
 ## ella. Pasando por las salas solo salía lo que tocaba en cada una, y el resto se preparaba jugando. Así que se pone una muestra de cada material con
 ## cada clase de malla delante de una cámara, lejos de la casa, y se le dan todas las combinaciones.
+## El motor los prepara en segundo plano y hasta que están dibuja con la versión lenta: hay que esperar a que acabe de VERDAD, no a que deje de pedir.
+## Detrás de cada tanda va una marca en la misma cola: cuando le llega el turno, los de delante ya están.
+## Y para eso deja dos hilos de los ocho del teléfono. Pero una tarea de esa cola que ESPERA a otra va cediendo el sitio mientras espera: puesta delante de
+## los encargos y esperando a la marca, trabajan todos los núcleos (120 encargos de 40 ms: de 2,4 s a 0,7). OJO: a la marca la borra quien la espera;
+## hay que mirar si ha acabado la que espera, no la marca.
+## Y OTRA COSA (30 dic 2026): el motor escribe en el disco lo preparado cuando ha crecido tres megas, y esa tarea también se pone a la cola. Con mil
+## pendientes no llegaba nunca: quien cerraba el juego antes lo perdía todo, y la vez siguiente empezaba otra vez de cero, a tirones. Por eso se pide
+## tanda a tanda (entre una y otra se escribe), al acabar se escribe el resto (`guarda`) y también al dejar el juego (calidad.gd).
 const HECHO := "user://gw_sombreados.json"
-const TOPE := 60.0               # segundos como mucho
+const TOPE := 240.0              # segundos como mucho para las PRIMERAS tandas; las demás solo empiezan si no se han pasado los de RESTO
+const PRIMERAS := 6
+const RESTO := 120.0
+const TROZO := "rendering/rendering_device/pipeline_cache/save_chunk_size_mb"
 const POR_PLANTA := {"0": 3, "1": 1, "2": 1, "-1": 1}
 const TODAS := {"0": 12, "1": 8, "2": 4, "-1": 8}
+## Las combinaciones de luces: [luna, lámparas de alrededor, focos], de lo que más se ve a lo que menos (2 = varias). La linterna son dos focos y
+## la luz que rebota, una de alrededor.
+const TANDAS := [[false, 1, 2], [false, 2, 2], [false, 0, 2], [true, 1, 2], [true, 0, 2], [false, 0, 1], [false, 1, 1], [false, 0, 0], [true, 0, 1], [true, 2, 2],
+	[false, 1, 0], [false, 2, 0], [false, 2, 1], [true, 1, 1], [true, 0, 0], [true, 1, 0], [true, 2, 0], [true, 2, 1]]
+static var pedidos := 0          # cuántos se han preparado en la carga, y en cuántos segundos (sale en la portada, con lo medido)
+static var segundos := 0.0
 
 static func _preparados() -> int:
 	return int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE)
 		+ Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))
 
-static func _marca() -> String:
+static func _version() -> String:
 	return "%s|%s|%s" % [Engine.get_meta("gw_contenido", 0), RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
+
+static func _apuntado() -> String:
+	return FileAccess.get_file_as_string(HECHO) if FileAccess.file_exists(HECHO) else ""
 
 static func hace_falta() -> bool:
 	if OS.get_environment("GW_CALIENTA") != "":
 		return true
 	if OS.get_name() != "Android" or RenderingServer.get_rendering_device() == null:
 		return false
-	return not FileAccess.file_exists(HECHO) or FileAccess.get_file_as_string(HECHO) != _marca()
+	return _apuntado() != _version()
+
+static var _marca: Array = []
+static var _vale: Semaphore
+static var _reloj := -1
+
+## Antes de pedir una tanda: la tarea que espera. Siempre después, `_espera` (si no, se queda con un hilo para ella).
+static func _abre() -> void:
+	var ma := [-1]
+	var va := Semaphore.new()
+	_marca = ma
+	_vale = va
+	_reloj = WorkerThreadPool.add_task(func():
+		va.wait()
+		WorkerThreadPool.wait_for_task_completion(ma[0]), false)
+
+## Hasta que acabe lo pedido desde `_abre`, sin dibujar la casa (la gráfica descansa y el procesador es para esto). `de` y `a`: qué tanto por ciento es.
+## Dice si ha llegado a tiempo.
+static func _espera(gw: Node3D, hasta: int, de: float, a: float, dura: float) -> bool:
+	_marca[0] = WorkerThreadPool.add_task(func(): pass, false)
+	_vale.post()
+	var vp := gw.get_viewport()
+	vp.disable_3d = true
+	var t := Time.get_ticks_msec()
+	while not WorkerThreadPool.is_task_completed(_reloj) and Time.get_ticks_msec() < hasta:
+		await gw._paso(TEXTO % int(lerpf(de, a, 1.0 - exp(-1.5 * (Time.get_ticks_msec() - t) / maxf(1.0, dura)))), 0.98, 1)
+	vp.disable_3d = false
+	if not WorkerThreadPool.is_task_completed(_reloj):
+		return false                     # (se queda en su cola: esperarla aquí pararía la pantalla)
+	WorkerThreadPool.wait_for_task_completion(_reloj)
+	return true
+
+const TEXTO := "Preparando la casa para tu teléfono · %d %%"
+
+## Lo que ocupa en el teléfono lo preparado, en MB.
+static func megas() -> int:
+	var t := 0
+	if not DirAccess.dir_exists_absolute("user://vulkan"):
+		return 0
+	for f in DirAccess.get_files_at("user://vulkan"):
+		var a := FileAccess.open("user://vulkan/" + f, FileAccess.READ)
+		if a:
+			t += a.get_length()
+	return t / 1048576
+
+## Lo preparado, al disco ya: el motor lo mira cada vez que se crea uno, así que se crea uno de nada.
+static func guarda() -> void:
+	var rd := RenderingServer.get_rendering_device()
+	if rd == null:
+		return
+	var antes: Variant = ProjectSettings.get_setting(TROZO, 3.0)
+	ProjectSettings.set_setting(TROZO, 0.0001)
+	var f := RDShaderSource.new()
+	f.source_compute = "#version 450\nlayout(local_size_x = 1) in;\nlayout(set = 0, binding = 0, std430) restrict buffer B { uint v[]; } b;\nvoid main() { b.v[0] = %du; }\n" % (Time.get_ticks_usec() & 0x7FFFFFFF)
+	var sp := rd.shader_compile_spirv_from_source(f, false)
+	if sp and sp.compile_error_compute == "":
+		var sh := rd.shader_create_from_spirv(sp)
+		if sh.is_valid():
+			rd.compute_pipeline_create(sh)
+			rd.free_rid(sh)              # (se lleva lo creado con él)
+	ProjectSettings.set_setting(TROZO, antes)
 
 ## Dónde: el centro de las salas más grandes de cada planta, y fuera.
 static func _sitios(gw: Node3D, cuantas := POR_PLANTA) -> Array:
@@ -131,7 +211,8 @@ static func _firma(ma: Material) -> String:
 		s.append(str(b.get(p)))
 	return "|".join(s)
 
-static func _muestrario(gw: Node3D, hasta: int) -> void:
+## Dice cuántas tandas ha dado tiempo a preparar.
+static func _muestrario(gw: Node3D, t0: int) -> int:
 	var arbol := gw.get_tree()
 	var raiz := Node3D.new()
 	raiz.name = "Muestrario"
@@ -163,34 +244,35 @@ static func _muestrario(gw: Node3D, hasta: int) -> void:
 	var anda := gw.is_processing()
 	gw.set_process(false)            # (manda en la luna y en la niebla)
 	var luna: bool = gw.luna.visible
-	var pasos := 0
-	for lu in [false, true]:         # dentro de la casa no hay luna: es lo que más se ve, primero
+	var hechas := 0
+	var dura := 9000.0                   # lo que tarda una tanda: la primera, a ojo; luego, lo que tardó la de antes
+	for j in TANDAS.size():
+		if Time.get_ticks_msec() - t0 > (TOPE if j < PRIMERAS else RESTO) * 1000.0:
+			break
+		var q: Array = TANDAS[j]
+		var lu: bool = q[0]
+		var pre := _preparados()
+		_abre()
 		gw.luna.visible = lu
 		gw.env.fog_height_density = 0.26 if lu else 0.0      # (van con la luna: greywood._miedo_tick)
 		gw.env.fog_sun_scatter = 0.012 if lu else 0.0
-		for c in 9:
-			for i in 2:
-				(om[i] as Node3D).visible = c % 3 > i
-				(sp[i] as Node3D).visible = c / 3 > i
-			pasos += 1
-			await gw._paso("Preparando la casa para tu teléfono · %d %%" % int(60.0 * pasos / 18.0), 0.97, 2)
-			if Time.get_ticks_msec() > hasta:
-				break
-	# los que quedan en la cola del motor: cuando le llegue el turno a estos, los de delante ya están
-	var cola := []
-	for i in 24:
-		cola.append(WorkerThreadPool.add_task(func(): OS.delay_msec(2), false))
-	var k := 0
-	for t in cola:
-		while not WorkerThreadPool.is_task_completed(t) and Time.get_ticks_msec() < hasta:
-			k += 1
-			await gw._paso("Preparando la casa para tu teléfono · %d %%" % int(60.0 + 25.0 * (1.0 - exp(-k / 400.0))), 0.98, 1)
-		if WorkerThreadPool.is_task_completed(t):      # (y si no, se queda en la cola: esperarla aquí pararía la pantalla)
-			WorkerThreadPool.wait_for_task_completion(t)
-	print("GREYWOOD muestrario: %d muestras" % n)
+		for i in 2:
+			(om[i] as Node3D).visible = int(q[1]) > i
+			(sp[i] as Node3D).visible = int(q[2]) > i
+		var t := Time.get_ticks_msec()
+		var de := 88.0 * j / TANDAS.size()
+		await gw._paso(TEXTO % int(de), 0.97, 2)
+		if not await _espera(gw, t0 + int(TOPE * 1000.0), de, 88.0 * (j + 1) / TANDAS.size(), dura):
+			break
+		dura = maxf(300.0, Time.get_ticks_msec() - t)
+		hechas = j + 1
+		if OS.get_environment("GW_CALIENTA") != "":
+			print("GREYWOOD tanda %s: %d en %d ms" % [q, _preparados() - pre, dura])
+	print("GREYWOOD muestrario: %d muestras · %d tandas de %d" % [n, hechas, TANDAS.size()])
 	gw.luna.visible = luna
 	gw.set_process(anda)
 	raiz.queue_free()
+	return hechas
 
 static func haz(gw: Node3D) -> void:
 	if not hace_falta() or gw.player == null:
@@ -209,18 +291,23 @@ static func haz(gw: Node3D) -> void:
 	pl.process_mode = Node.PROCESS_MODE_DISABLED      # ni cae ni anda: solo mira
 	var t0 := Time.get_ticks_msec()
 	var antes := _preparados()
+	var todo := true
 	if gw._carga_archivo:
-		gw._carga_archivo.text = "Solo la primera vez tras una actualización"
+		gw._carga_archivo.text = "Solo esta vez, tras la actualización: de uno a tres minutos. No lo cierres: así no se repite."
 		gw._carga_archivo.add_theme_font_size_override("font_size", 18)
 		gw._carga_archivo.add_theme_color_override("font_color", Color(0.45, 0.42, 0.38))
 	if not "muestrario" in OS.get_environment("GW_SIN").split(","):
-		await _muestrario(gw, t0 + int(TOPE * 700.0))
-	print("GREYWOOD sombreados: %d preparados en el muestrario, %d ms" % [_preparados() - antes, Time.get_ticks_msec() - t0])
-	antes = _preparados()
+		var hechas := await _muestrario(gw, t0)
+		todo = hechas >= PRIMERAS
+		print("GREYWOOD sombreados: %d en el muestrario, %d ms" % [_preparados() - antes, Time.get_ticks_msec() - t0])
 	pl.camera.make_current()
 	var l := _sitios(gw)
 	var n := 0
+	if todo:
+		_abre()
 	for s in l:
+		if not todo:
+			break
 		pl.global_position = s[1]
 		gw._t_sala = 0.0
 		gw._t_bienvenida = 0.0            # que no crea que ha entrado
@@ -228,20 +315,16 @@ static func haz(gw: Node3D) -> void:
 			pl.set_look(k * PI * 0.5 + 0.4, -0.12 if k % 2 == 0 else 0.1)
 			gw.flash.visible = k != 3      # y una vuelta con la linterna apagada: son otros sombreados
 			n += 1
-			await gw._paso("Preparando la casa para tu teléfono · %d %%" % int(85.0 + 15.0 * n / (l.size() * 4)), 0.99, 3)
-			var quietos := 0
-			var c := _preparados()
-			var t := Time.get_ticks_msec()
-			while quietos < 5 and Time.get_ticks_msec() - t < 1800 and Time.get_ticks_msec() - t0 < TOPE * 1000.0:
-				await arbol.process_frame
-				var c2 := _preparados()
-				quietos = quietos + 1 if c2 == c else 0
-				c = c2
-		if Time.get_ticks_msec() - t0 > TOPE * 1000.0:
-			break
-	print("GREYWOOD sombreados: %d preparados en %d vistas, %d ms" % [_preparados() - antes, n, Time.get_ticks_msec() - t0])
+			await gw._paso(TEXTO % int(88.0 + 8.0 * n / (l.size() * 4)), 0.99, 4)
+	if todo:
+		todo = await _espera(gw, Time.get_ticks_msec() + 45000, 96.0, 100.0, 6000.0)
+		await gw.get_tree().create_timer(0.8, true, false, true).timeout      # (los últimos, que aún están en otros hilos)
+		guarda()
+	pedidos = _preparados() - antes
+	segundos = (Time.get_ticks_msec() - t0) / 1000.0
+	print("GREYWOOD sombreados: %d en total, %d vistas, %s en %.0f s" % [pedidos, n, "todos listos" if todo else "SIN ACABAR", segundos])
 	gw.flash.visible = true
-	if not "medida" in OS.get_environment("GW_SIN").split(","):
+	if todo and not "medida" in OS.get_environment("GW_SIN").split(","):      # (con sombreados a medias mediría la versión lenta)
 		await GwMedida.haz(gw)
 	pl.global_position = pos
 	pl.set_look(gira.x, gira.y)
@@ -257,5 +340,6 @@ static func haz(gw: Node3D) -> void:
 	for i in 3:
 		await arbol.process_frame
 	var f := FileAccess.open(HECHO, FileAccess.WRITE)
-	if f:
-		f.store_string(_marca())
+	if f:      # sin acabar, se repite una vez: lo que ya estaba lo guarda el motor y va deprisa
+		f.store_string(_version() if todo or _apuntado().begins_with(_version()) else _version() + "|a medias")
+		f.close()

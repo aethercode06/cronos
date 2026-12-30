@@ -22,6 +22,7 @@ var _shader_tronco: Shader
 var _cache: Dictionary = {}
 var _imp_pend: Dictionary = {}    # especie -> malla para la foto del impostor
 var _imp_cache: Dictionary = {}
+static var _pos_puesta := false
 var arboles_n := 0
 var plantas_n := 0
 var capas: Array = []             # {g, malla, desde, hasta, mmi: [4]}
@@ -38,7 +39,8 @@ const TONO_HOJAS := {"pino": [Color(0.5, 0.56, 0.5), 0.55], "roble": [Color(0.5,
 const TONO_CORTEZA := [Color(0.46, 0.46, 0.45), 0.4]
 
 func construir(datos_bosque: Dictionary, cuerpo_padre: Node3D) -> void:
-	if not "evan_pos" in RenderingServer.global_shader_parameter_get_list():      # la maleza se aparta de sus piernas
+	if not _pos_puesta:      # la maleza se aparta de sus piernas
+		_pos_puesta = true
 		RenderingServer.global_shader_parameter_add("evan_pos", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, -99, 0, 0.7))
 	movil = OS.get_name() == "Android" or OS.get_environment("ZAREK_MOVIL") == "1"
 	_shader = load("res://greywood/vegetacion.gdshader")
@@ -232,7 +234,9 @@ func actualizar(p: Vector3, delta: float, de_golpe := false) -> void:
 			if OS.get_environment("GW_T_BOSQUE") == "1":
 				_informe(Time.get_ticks_usec(), 0)
 		else:
-			_hilo = WorkerThreadPool.add_task(_calcula.bind(grupos.values(), centro))
+			# (con prisa: sin ella espera detrás de los sombreados que el motor esté preparando: el bosque no seguía a Evan, y al cambiar de
+			# modo el juego se paraba a esperarlo)
+			_hilo = WorkerThreadPool.add_task(_calcula.bind(grupos.values(), centro), true)
 
 func _exit_tree() -> void:
 	_espera_hilo()
@@ -647,16 +651,19 @@ func _con_viento(malla: Mesh, flex: float, temblor: float, nombre: String) -> Me
 	_cache[clave] = copia
 	return copia
 
-## Impostores de los árboles lejanos: cada especie se fotografía de frente y de lado y lejos se dibuja con esas dos
-## imágenes en dos planos cruzados (4 triángulos). Sin pantalla no se pueden hacer: el árbol aligerado llega más
-## lejos. Al terminar emite «listo».
+## Impostores de los árboles lejanos: cada especie se fotografía de frente y de lado y lejos se dibuja con esas dos imágenes en dos planos cruzados
+## (4 triángulos). Al terminar emite «listo».
+## Las fotos van ya hechas (greywood/impostores/, con tests/gw_impostores.tscn): hacerlas en la carga eran dos segundos en el teléfono, y algo peor: esas
+## vistas sueltas llevan otro lienzo (sin bordes suaves y sin HDR), y en cuanto el motor dibuja algo en un lienzo nuevo prepara TODOS los sombreados de la casa
+## también para él: tres juegos enteros que no se usaban nunca, en cada actualización.
+const FOTOS := "res://greywood/impostores/%s_%d.webp"
 func crear_impostores() -> void:
-	if DisplayServer.get_name() == "headless" or OS.get_environment("GW_SIN_IMPOSTORES") == "1":
+	if OS.get_environment("GW_SIN_IMPOSTORES") == "1":
 		listo.emit()
 		return
 	var t0 := Time.get_ticks_msec()
 	for esp in _imp_pend:
-		var imp := await _foto_impostor(_con_viento(_imp_pend[esp], 0.0, 0.0, String(esp) + "_foto"), esp)
+		var imp := await _foto_impostor(_imp_pend[esp], esp)
 		if imp == null:
 			continue
 		_imp_cache[esp] = imp
@@ -679,43 +686,22 @@ func _foto_impostor(malla: Mesh, esp: String) -> Mesh:
 	var alto := ab.size.y
 	var ancho := maxf(ab.size.x, ab.size.z)
 	var res := Vector2i(256, int(clampf(256.0 * alto / maxf(ancho, 0.1), 256.0, 512.0)))
-	var imagenes: Array[Image] = []
+	var fotos := []
+	var deja := OS.get_environment("GW_HORNEA_IMPOSTORES")
 	for lado in 2:
-		var sv := SubViewport.new()
-		sv.size = res
-		sv.transparent_bg = true
-		sv.own_world_3d = true
-		sv.render_target_update_mode = SubViewport.UPDATE_ONCE
-		add_child(sv)
-		var mi := MeshInstance3D.new()
-		mi.mesh = malla
-		mi.rotation.y = lado * PI * 0.5
-		sv.add_child(mi)
-		var cam := Camera3D.new()
-		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-		cam.size = alto * 1.02
-		cam.keep_aspect = Camera3D.KEEP_HEIGHT
-		cam.position = Vector3(0, ab.position.y + alto * 0.5, 50.0)
-		var env := Environment.new()
-		env.background_mode = Environment.BG_CLEAR_COLOR
-		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_color = Color(1, 1, 1)
-		env.ambient_light_energy = 1.0
-		cam.environment = env
-		sv.add_child(cam)
-		var luz := DirectionalLight3D.new()
-		luz.rotation_degrees = Vector3(-35, 20, 0)
-		luz.light_energy = 0.4
-		sv.add_child(luz)
-		await RenderingServer.frame_post_draw
-		await RenderingServer.frame_post_draw
-		var img := sv.get_texture().get_image()
-		sv.queue_free()
+		if deja == "" and ResourceLoader.exists(FOTOS % [esp, lado]):
+			fotos.append(load(FOTOS % [esp, lado]))
+			continue
+		if DisplayServer.get_name() == "headless":
+			return null
+		var img := await _hace_foto(_con_viento(malla, 0.0, 0.0, String(esp) + "_foto"), res, lado, ab)
 		if img == null or img.is_empty():
 			return null
 		img.convert(Image.FORMAT_RGBA8)
+		if deja != "":
+			img.save_png(deja.path_join("%s_%d.png" % [esp, lado]))
 		img.generate_mipmaps()
-		imagenes.append(img)
+		fotos.append(ImageTexture.create_from_image(img))
 	var st := SurfaceTool.new()
 	var am := ArrayMesh.new()
 	var w := alto * float(res.x) / float(res.y) * 0.5
@@ -732,7 +718,41 @@ func _foto_impostor(malla: Mesh, esp: String) -> Mesh:
 			st.add_vertex(q[k])
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://greywood/impostor.gdshader")
-		mat.set_shader_parameter("foto", ImageTexture.create_from_image(imagenes[lado]))
+		mat.set_shader_parameter("foto", fotos[lado])
 		st.set_material(mat)
 		st.commit(am)
 	return am
+
+func _hace_foto(malla: Mesh, res: Vector2i, lado: int, ab: AABB) -> Image:
+	var alto := ab.size.y
+	var sv := SubViewport.new()
+	sv.size = res
+	sv.transparent_bg = true
+	sv.own_world_3d = true
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(sv)
+	var mi := MeshInstance3D.new()
+	mi.mesh = malla
+	mi.rotation.y = lado * PI * 0.5
+	sv.add_child(mi)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = alto * 1.02
+	cam.keep_aspect = Camera3D.KEEP_HEIGHT
+	cam.position = Vector3(0, ab.position.y + alto * 0.5, 50.0)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(1, 1, 1)
+	env.ambient_light_energy = 1.0
+	cam.environment = env
+	sv.add_child(cam)
+	var luz := DirectionalLight3D.new()
+	luz.rotation_degrees = Vector3(-35, 20, 0)
+	luz.light_energy = 0.4
+	sv.add_child(luz)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := sv.get_texture().get_image()
+	sv.queue_free()
+	return img

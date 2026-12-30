@@ -1184,6 +1184,11 @@ func _hace_foto(p: Vector3) -> void:
 		vp.world_3d = juego.get_viewport().world_3d
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		vp.positional_shadow_atlas_size = 1024
+		# el mismo lienzo que la pantalla (bordes, HDR y no a tamaño entero): con otro, el motor prepararía todos los sombreados de la casa también para él,
+		# y el fogonazo sería un parón
+		vp.use_hdr_2d = juego.get_viewport().use_hdr_2d
+		vp.msaa_3d = juego.get_viewport().msaa_3d
+		vp.scaling_3d_scale = 0.98
 		juego.add_child(vp)
 		var c := Camera3D.new()
 		c.fov = 58.0

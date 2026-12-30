@@ -134,7 +134,6 @@ func elige(q: int, sabido := 1) -> void:
 		esc = 0
 	if movil():
 		pon([sabido, 3, 2, 0][q])
-		get_viewport().msaa_3d = Viewport.MSAA_DISABLED if q == 1 else Viewport.MSAA_2X
 
 func pon(n: int) -> void:
 	nivel = clampi(n, 0, NIVELES.size() - 1)
@@ -301,6 +300,14 @@ func objetivo(n: int) -> void:
 	Engine.max_fps = n
 	Engine.physics_ticks_per_second = n      # andar y girar van a la par: si no, la vista iría a 120 y los pasos a 60
 	Engine.max_physics_steps_per_frame = 8 if n == 60 else 12
+
+## Al dejar el juego, el motor escribe en el teléfono los sombreados preparados, pero solo si han crecido tres megas desde la última vez: el resto se perdía
+## y había que prepararlo otra vez al volver (a tirones). Que lo escriba siempre.
+func _notification(q: int) -> void:
+	if q == NOTIFICATION_APPLICATION_PAUSED:
+		ProjectSettings.set_setting(GwCalienta.TROZO, 0.0001)
+	elif q == NOTIFICATION_APPLICATION_RESUMED:
+		ProjectSettings.set_setting(GwCalienta.TROZO, 3.0)
 
 func _exit_tree() -> void:
 	Engine.physics_ticks_per_second = 60

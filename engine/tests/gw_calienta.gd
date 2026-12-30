@@ -9,6 +9,10 @@ func _parte1() -> void:
 	var c := func() -> Array: return mon.map(func(x): return int(Performance.get_monitor(x)))
 	var a: Array = c.call()
 	print("VK preparados al empezar (pantalla, malla, material, urgentes, por luces): ", a)
+	if DisplayServer.get_name() == "headless":
+		print("VK sin pantalla: solo la carga")
+		get_tree().quit()
+		return
 	gw.set_process(true)
 	var antes := a
 	for s in GwCalienta._sitios(gw, GwCalienta.TODAS):

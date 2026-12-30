@@ -72,7 +72,8 @@ static func haz(gw: Node3D) -> void:
 	var h := elige(sale, tam.x / tam.y)
 	var f := FileAccess.open(DONDE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"v": Engine.get_meta("gw_contenido", 0), "sitios": sale, "lineas": h[0], "lineas120": h[1], "nivel": h[2], "aparato": GwAparato.texto()}))
+		f.store_string(JSON.stringify({"v": Engine.get_meta("gw_contenido", 0), "sitios": sale, "lineas": h[0], "lineas120": h[1], "nivel": h[2], "aparato": GwAparato.texto(),
+			"prepara": [GwCalienta.pedidos, int(GwCalienta.segundos), GwCalienta.megas()]}))
 		f.close()
 	if h[0] > 0.0:
 		cal.medido(h[0], h[1], h[2])
@@ -97,7 +98,8 @@ static func elige(sale: Array, ancho: float) -> Array:
 		peor = maxf(peor, float(x[2]))
 	return [clampf(li, 500.0, 940.0), minf(l120, 800.0) if l120 >= 560.0 else 0.0, 1 if li >= 500.0 else (2 if peor < 14.0 else 3)]
 
-## Para la portada: «vestíbulo 14/8 · cocina 17/9 · fuera 21/12 ms · 680/719 MHz».
+## Para la portada: «vestíbulo 14/8+4 · cocina 17/9+4 · fuera 21/12+5 ms · 760 líneas N1 · 680/719 MHz · 1450 en 52 s (38 MB)»: lo que tarda la gráfica en
+## cada sitio a 900 y a 520 líneas y el procesador; lo elegido; el teléfono; y los sombreados que ha preparado, en cuánto y lo que ocupan guardados.
 static func texto() -> String:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DONDE)) if FileAccess.file_exists(DONDE) else null
 	if not d is Dictionary or not d.has("sitios"):
@@ -105,4 +107,6 @@ static func texto() -> String:
 	var l := PackedStringArray()
 	for x in d["sitios"]:
 		l.append("%s %.0f/%.0f+%.0f" % [x[0], x[1], x[2], x[3]])
-	return "%s ms · %d%s líneas N%d%s" % [" · ".join(l), int(d["lineas"]), "/%d" % int(d["lineas120"]) if float(d.get("lineas120", 0.0)) > 0.0 else "", int(d["nivel"]), " · " + String(d["aparato"]) if String(d.get("aparato", "")) != "" else ""]
+	var pr: Array = d.get("prepara", [0, 0, 0])
+	return "%s ms · %d%s líneas N%d%s%s" % [" · ".join(l), int(d["lineas"]), "/%d" % int(d["lineas120"]) if float(d.get("lineas120", 0.0)) > 0.0 else "", int(d["nivel"]), " · " + String(d["aparato"]) if String(d.get("aparato", "")) != "" else "",
+		" · %d en %d s (%d MB)" % [int(pr[0]), int(pr[1]), int(pr[2])] if int(pr[0]) > 0 else ""]

@@ -87,6 +87,13 @@ func _ready() -> void:
 	# congelada en el título (Android la toma por una app colgada). Mientras carga, nada de la escena se mueve.
 	_pantalla_carga()
 	process_mode = Node.PROCESS_MODE_DISABLED
+	var vp := get_viewport()
+	if ZarekJuego.movil():
+		# el motor prepara por adelantado los sombreados para el lienzo que dice el PROYECTO, y ahí no pone que los bordes van suavizados: los preparaba
+		# todos para un lienzo que no se usa, y los de verdad, al aparecer cada cosa por primera vez, con la imagen parada
+		ProjectSettings.set_setting("rendering/anti_aliasing/quality/msaa_3d", Viewport.MSAA_2X)
+		vp.msaa_3d = Viewport.MSAA_2X
+	vp.disable_3d = true             # la casa a medio montar, detrás de la pantalla de carga, no se dibuja
 	await _paso("Abriendo el camino", 0.02)
 	_inputs()
 	datos = JSON.parse_string(FileAccess.get_file_as_string(D + "datos.json"))
@@ -391,6 +398,7 @@ func _ready() -> void:
 		capas = GwCapas.new()
 		add_child(capas)
 		capas.construir([_carga])
+	get_viewport().disable_3d = false
 	await GwCalienta.haz(self)
 	await _fin_carga()
 	_t("impostores")
