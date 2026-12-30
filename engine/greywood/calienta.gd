@@ -248,16 +248,19 @@ static func _firma(ma: Material) -> String:
 
 ## Lo que la historia saca más adelante y trae sombreados propios (los busca, jugándola entera, tests/gw_claves.tscn).
 const LUEGO := ["greywood/amigos/nora", "greywood/amigos/abel", "greywood/amigos/ines", "greywood/amigos/tomas_asado", "greywood/amigos/tomas_mesa",
-	"zarek/fauna/gato_real", "zarek/animales/ave_bat_flying", "greywood/misiones/mano_ella", "zarek/objetos/obj_scroll", "zarek/objetos/linterna_retro",
-	"zarek/kit/lampara_pie", "zarek/kit/bulto_envuelto", "greywood/misiones/bombilla_flash"]
+	"zarek/fauna/gato_real", "zarek/animales/ave_bat_flying", "zarek/objetos/obj_scroll", "zarek/objetos/linterna_retro", "zarek/kit/lampara_pie",
+	"zarek/kit/bulto_envuelto", "zarek/kit/monton_carbon", "greywood/hogar/radio_mano", "greywood/hogar/plato_comido", "greywood/damian/mascara"]
 static func _luego(gw: Node3D, raiz: Node3D, desde: int) -> void:
-	var j := desde
+	var l: Array[Node3D] = [GwManoElla.new()]
 	for f: String in LUEGO:
 		var ru := "res://%s.glb" % f
-		if not ResourceLoader.exists(ru):
-			continue
-		var n := (load(ru) as PackedScene).instantiate() as Node3D
-		ZarekMateriales.arreglar(n)
+		if ResourceLoader.exists(ru):
+			var n := (load(ru) as PackedScene).instantiate() as Node3D
+			ZarekMateriales.arreglar(n)
+			l.append(n)
+	for k in l.size():
+		var n := l[k]
+		var j := desde + k
 		n.process_mode = Node.PROCESS_MODE_DISABLED
 		var largo := 0.4
 		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
@@ -267,8 +270,13 @@ static func _luego(gw: Node3D, raiz: Node3D, desde: int) -> void:
 		raiz.add_child(n)
 		n.scale = Vector3.ONE * 0.4 / minf(largo, 3.0)
 		n.position = Vector3((j % 40 - 19.5) * 0.55, (j / 40 % 24 - 11.5) * 0.5, -14.0)
-		j += 1
 		_parejas(gw, _ya, n)
+	var mis: GwMisiones = gw.partida.relato.mis if gw.partida and gw.partida.relato else null
+	if mis:
+		var bo := mis.pon("bombilla_flash", Vector3.ZERO, 0.0, raiz)
+		if bo:
+			bo.position = Vector3(0, -4.0, -12.0)
+			_parejas(gw, _ya, bo)
 
 ## Prepara las parejas de `l`. Dice cuántas tandas ha dado tiempo a hacer. `a`: a qué tanto por ciento llega.
 static func _muestrario(gw: Node3D, t0: int, l: Array, a: float, historia := false) -> int:
