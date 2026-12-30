@@ -9,7 +9,7 @@ avisos() { # lo que dice el sistema de la gráfica
   (log show --last 25m --style compact --predicate 'process == "Godot"' 2>/dev/null | grep -iE "gpu|command buffer|metal" | grep -iE "error|timeout|abort|hang|ignor|restart" | cut -c1-240 | sed -E 's/^[0-9-]+ [0-9:.]+ //' | sort | uniq -c | sort -rn | head -60) > $O/avisos_$1.txt
 }
 limpia super
-SU_VUELTAS=2 MAC_PCK=$RUNNER_TEMP/c21.pck corre super 1100 res://tests/gw_super.tscn --rendering-method mobile --rendering-driver metal --resolution 1024x681
+GW_CALIENTA= NACE=1 NACE_CADA=2 SU_VUELTAS=2 MAC_PCK=$RUNNER_TEMP/c21.pck corre super 1100 res://tests/gw_super.tscn --rendering-method mobile --rendering-driver metal --resolution 1024x681
 avisos super; bash sube.sh
 limpia c
 MAC_PCK=$RUNNER_TEMP/c21.pck MAC_QUE=nueva_c corre nueva_c 1100 res://tests/mac_carga.tscn --rendering-method mobile --rendering-driver metal --resolution 1024x681
