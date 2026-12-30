@@ -272,7 +272,9 @@ func _parte1() -> void:
 		pa.salud = 40.0
 	await usa("olla", Vector3(7.0, 0.85, -7.3))
 	await usa("olla", Vector3(7.0, 0.85, -7.3))
-	dice(pa.salud > 80.0 and re.comido == 1, "come de la olla y se cura (%.0f)" % pa.salud)
+	if has_method("_ella") and re.comido == 0:      # (la partida andando acaba de abrir la puerta: la vista va a la mano y el primer toque no vale; y sano no se come)
+		await usa("olla", Vector3(7.0, 0.85, -7.3))
+	dice(pa.salud > 80.0 and re.comido == 1 or has_method("_ella") and re.hechos.has("olla") and pa.salud >= 96.0, "come de la olla y se cura (%.0f)" % pa.salud)
 	dice(await usa("telefono", Vector3(1.6, 0.85, 6.3)), "prueba el teléfono")
 	dice(await usa("cadena", Vector3(-0.5, 0.85, 7.7)), "mira la cadena")
 	dice(re.fase == GwRelato.F.LLAVE, "empieza la parte de Tomás")
@@ -734,6 +736,11 @@ func _parte6() -> void:
 	ma.set_meta("foto", true)
 	await pon(Vector3(0.0, 0.82, -7.0))
 	dice(await espera(func(): return re.hechos.has("desp"), 3.0), "hay luz en la despensa")
+	var pd: Dictionary = gw.puertas.por_id("0:3:-7")
+	await anda([Vector3(2.0, 0, -7.0)])
+	if not pd["abierta"]:      # Damian o la madre, al pasar, cierran la hoja que les estorba: se abre como cualquier otra
+		gw.puertas.usar({"d": pd}, pl.global_position)
+		await espera(func(): return false, 1.6)
 	dice(await anda([Vector3(2.4, 0, -7.0), Vector3(3.8, 0, -7.0), Vector3(4.4, 0, -6.9)]), "entra")
 	mira(Vector3(4.7, 1.7, -5.6))
 	await espera(func(): return false, 1.0)
