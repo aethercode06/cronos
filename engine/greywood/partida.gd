@@ -2181,7 +2181,7 @@ func portada() -> void:
 		menu.add_child(l)
 		var me := _etiqueta(17, Color(0.5, 0.48, 0.43))      # lo que se midió en la carga: una captura de la portada dice qué da este teléfono
 		me.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		me.offset_left = -900
+		me.offset_left = -1300
 		me.offset_right = -24
 		me.offset_top = -74
 		me.offset_bottom = -46
