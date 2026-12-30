@@ -1,0 +1,624 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GW sonidos: 548 en 206 ms
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GW bosque: 3545 árboles, 11367 plantas, 121 capas, 484 nodos en 653 ms
+GW física: 157 objetos con física (sin apoyo 3, metidos 102, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 132 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 7 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3852 cosas miradas · 10 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1624 superficies pasadas · 523 materiales
+GREYWOOD ligero: 226 modelos cambiados por su copia ligera en 188 ms
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+GREYWOOD ligero: 365 mallas (77 pedidas a la gráfica) · de cerca 2096k → 2017k triángulos · 392 trozos · leer 287 ms, aligerar 2333 ms, poner 366 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3425 cosas
+GREYWOOD portada puesta
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 95, "ocupado": 3, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Taller de Damian (1.8) { "pared": 26, "choca": 89, "orden": 5 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _mascaras (res://greywood/mis_c.gd:169)
+         [3] construir (res://greywood/mis_c.gd:24)
+         [4] construir (res://greywood/misiones.gd:49)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+GW misiones: 35 · 147 pasos
+GW sitio: nada bueno en Pasillo trasero
+GW sitio: nada bueno en Ropero
+GW sitio: nada bueno en Pasillo trasero
+GREYWOOD la casa se prepara: 51 sitios en 2667 ms
+RE empieza
+RE bien    6.5 empieza dentro del armario
+RE bien   22.3 Damian se para delante (a 2.4 m)
+RE bien   22.3 y se le ve por la rendija
+RE bien   39.8 se va arrastrando el bulto
+RE bien   39.8 tiene el papel en la mano
+RE bien   39.8 se lee
+RE bien   40.4 sale del armario
+RE bien   40.8 llega al comedor
+MENTE 103 oreja · ira 0.00 sospecha 0.02 rencor 0.00 · engaños 0.0 · en (8.8, 0.8, -2.2)
+RE bien  145.8 abre la mochila
+RE bien  145.8 tiene linterna y radio
+PE   le persigue 233 s, paso 5, a 5.0 m, Vestíbulo y escalera principal · primera planta
+MENTE 188 echa_en_falta · ira 0.32 sospecha 0.40 rencor 0.93 · engaños 0.0 · en (8.2, 0.8, 1.6)
+MENTE 210 finge · ira 0.24 sospecha 0.27 rencor 0.85 · engaños 0.0 · en (13.8, 0.8, 5.9)
+MENTE 271 oreja · ira 0.01 sospecha 0.44 rencor 0.64 · engaños 0.0 · en (10.3, 0.8, 0.1)
+PE   le persigue 341 s, paso 5, a 0.5 m, Antecocina · primera planta
+MENTE 296 duda · ira 0.33 sospecha 0.31 rencor 0.92 · engaños 0.0 · en (11.2, 0.8, -5.5)
+RE FALLO 406.2 come de la olla y se cura (100)
+MENTE 342 se_vuelve · ira 0.16 sospecha 0.05 rencor 0.48 · engaños 0.0 · en (8.7, -2.6, -7.6)
+RE bien  419.6 prueba el teléfono
+RE bien  422.9 mira la cadena
+RE bien  422.9 empieza la parte de Tomás
+RE bien  422.9 el taller está cerrado con llave
+GW terror: golpes (Salón, miedo 12)
+RE bien  444.6 Damian va a la cocina a cortar
+RE bien  445.7 se ofrece quitarle algo del cinto (QUITARLE LA LLAVE)
+RE bien  446.5 le quita la llave
+RE FALLO 447.7 abre el taller
+RE bien  449.9 encuentra a Tomás
+MENTE 395 se_vuelve · ira 0.46 sospecha 0.00 rencor 0.66 · engaños 0.0 · en (9.3, 0.8, -4.2)
+MENTE 407 echa_en_falta · ira 0.41 sospecha 0.40 rencor 0.62 · engaños 0.0 · en (9.400001, 0.8, -3.2)
+RE bien  516.6 coge la cizalla
+MENTE 480 oreja · ira 0.13 sospecha 0.24 rencor 0.36 · engaños 0.0 · en (6.6, -2.6, -7.1)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  567.8 se pone a cortar (1)
+RE bien  572.3 eslabón 1 en 4 s
+MENTE 533 finge · ira 0.00 sospecha 0.00 rencor 0.18 · engaños 0.0 · en (-3.8, -2.6, -4.1)
+MENTE 721 oreja · ira 0.00 sospecha 0.20 rencor 0.00 · engaños 0.0 · en (-3.0, -2.6, -4.7)
+PE   le persigue 800 s, paso 8, a 2.2 m, Pasillo del sótano · sótano
+MENTE 756 echa_en_falta · ira 0.31 sospecha 0.42 rencor 0.92 · engaños 0.0 · en (7.7, -2.6, -7.7)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+MENTE 762 vigila · ira 0.29 sospecha 0.38 rencor 0.90 · engaños 0.0 · en (8.5, -2.6, -7.6)
+RE bien  852.7 afila        teclas  4 pasos, 28 s de manos · 4.7 min en total · salud 100
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  903.4 se pone a cortar (2)
+RE bien  907.9 eslabón 2 en 4 s
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  913.2 se pone a cortar (3)
+RE bien  917.1 eslabón 3 en 4 s
+PE   le persigue 918 s, paso 9, a 7.6 m, Vestíbulo y escalera principal · primera planta
+RE bien  920.1 el perno se parte
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+MENTE 872 echa_en_falta · ira 0.33 sospecha 0.40 rencor 0.93 · engaños 0.0 · en (-2.0, 0.8, 7.1)
+MENTE 878 vigila · ira 0.30 sospecha 0.36 rencor 0.91 · engaños 0.0 · en (-1.5, 0.8, 6.4)
+PE   le persigue 1037 s, paso 9, a 1.5 m, Porche · primera planta
+PE   le persigue 1060 s, paso 9, a 2.1 m, Porche · primera planta
+PE   le persigue 1064 s, paso 9, a 4.9 m, Antecocina · primera planta
+PE   daño 100 → 71 · 1068 s · paso 9 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (6.5, 0.8, -7.9) · cepo false
+PE   le persigue 1069 s, paso 9, a 1.2 m, Cocina · primera planta
+PE   daño 71 → 42 · 1070 s · paso 9 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (6.6, 0.8, -7.8) · cepo false
+PE   le persigue 1071 s, paso 9, a 1.1 m, Cocina · primera planta
+PE   daño 42 → 13 · 1072 s · paso 9 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (6.6, 0.8, -7.8) · cepo false
+PE   le persigue 1073 s, paso 9, a 1.1 m, Cocina · primera planta
+PE   ¡COGIDO! 1073 s, paso 9, Cocina · primera planta
+PE   daño 13 → 0 · 1073 s · paso 9 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (6.6, 0.8, -7.8) · cepo false
+RE bien  1100.9 abre paso por la ventana del lavadero
+RE bien  1104.5 sale al bosque
+RE bien  1104.5 de pie en el suelo (y 0.05)
+RE bien  1114.9 sigue las primeras cintas
+PE   daño 100 → 90 · 1116 s · paso 10 · Fuera · el bosque de Greywood · Damian a 19.3 m (INVESTIGA) · en (5.0, 0.0, -26.3) · cepo true
+RE bien  1116.0 pisa: cepo
+RE bien  1118.6 se suelta: cepo
+RE bien  1120.3 pisa: lazo
+RE bien  1123.3 se suelta: lazo
+PE   daño 99 → 93 · 1123 s · paso 10 · Fuera · el bosque de Greywood · Damian a 44.3 m (INVESTIGA) · en (28.4, 0.0, -44.3) · cepo false
+PE   daño 100 → 76 · 1125 s · paso 10 · Fuera · el bosque de Greywood · Damian a 55.7 m (INVESTIGA) · en (54.3, -2.3, -38.5) · cepo false
+RE bien  1125.0 pisa: hoyo
+RE bien  1125.0 cae al hoyo (y -2.32)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1131.1 sale trepando (y 0.05)
+RE bien  1133.1 pisa: campanas
+PE   daño 100 → 70 · 1135 s · paso 10 · Fuera · el bosque de Greywood · Damian a 57.8 m (INVESTIGA) · en (60.5, 0.0, -29.6) · cepo false
+RE bien  1136.3 pisa: ariete
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  1140.1 pisa: red
+RE bien  1148.3 se suelta: red
+PE   daño 98 → 89 · 1148 s · paso 10 · Fuera · el bosque de Greywood · Damian a 55.4 m (ESCALERA) · en (57.5, 0.0, -49.7) · cepo false
+RE bien  1151.2 sube al puesto de caza
+RE bien  1158.5 está arriba (y 5.27)
+RE bien  1166.7 baja
+PE   le persigue 1212 s, paso 10, a 6.7 m, Fuera · el bosque de Greywood
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 1219 s, paso 10, a 2.6 m, Fuera · el bosque de Greywood
+PE   daño 86 → 61 · 1220 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (33.1, 0.0, -87.4) · cepo false
+PE   le persigue 1221 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   daño 60 → 35 · 1222 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (33.1, 0.0, -87.4) · cepo false
+PE   le persigue 1223 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   daño 35 → 9 · 1224 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (33.1, 0.0, -87.4) · cepo false
+PE   le persigue 1225 s, paso 10, a 1.1 m, Fuera · el bosque de Greywood
+PE   ¡COGIDO! 1225 s, paso 10, Fuera · el bosque de Greywood
+PE   daño 9 → 0 · 1225 s · paso 10 · Fuera · el bosque de Greywood · Damian a 1.1 m (GOLPE) · en (33.1, 0.0, -87.4) · cepo false
+RE bien  1273.0 tronco       teclas  6 pasos, 22 s de manos · 1.8 min en total · salud 56
+RE bien  1273.0 cruza el barranco por el árbol ((51.2, 0.0, -40.1))
+RE bien  1294.2 si cae, sale andando por el sur
+RE bien  1297.8 entra en la cabaña
+RE bien  1300.1 coge la cuerda
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (63.72538, 0.00026, -12.4062) · luz false fase 10
+RE bien  1304.9 encuentra a Nora
+RE bien  1307.2 coge la mochila y la hoja
+RE bien  1307.2 tiene hoja nueva y más sitio
+RE bien  1327.1 clava la ventana
+RE bien  1354.2 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  1357.1 y anda entre los árboles ((22.3, 0.0, -11.2))
+RE bien  1371.8 la ventana está clavada
+RE bien  1395.3 ata la cuerda al pozo
+RE bien  1399.1 atada
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1401.4 baja por el pozo
+RE bien  1415.3 está abajo (y -8.50)
+PE   daño 28 → 23 · 1415 s · paso 13 · Fondo del pozo · Damian a 8.6 m (PATRULLA) · en (-38.8, -8.5, -25.0) · cepo false
+RE bien  1418.7 entra en la galería
+RE bien  1426.8 la sala de la compuerta
+RE bien  1486.2 compuerta    teclas  5 pasos, 45 s de manos · 1.0 min en total · salud 18
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1516.9 reja         teclas  5 pasos, 27 s de manos · 0.5 min en total · salud 18
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1535.7 llega a las cámaras
+RE bien  1541.3 sube la escalera antigua (y -2.60)
+RE bien  1542.9 la estantería se abre desde dentro
+RE bien  1544.6 está dentro de la casa
+PE   le persigue 1629 s, paso 15, a 7.3 m, Cocina · primera planta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 1635 s, paso 15, a 2.2 m, Cocina · primera planta
+PE   ¡COGIDO! 1636 s, paso 15, Cocina · primera planta
+PE   daño 18 → 0 · 1636 s · paso 15 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (6.5, 0.8, -7.7) · cepo false
+RE bien  1659.8 salta el flash y sube
+RE FALLO 1659.8 Damian estaba en la torre (0 (6.9, 0.8, -7.8))
+RE bien  1659.8 y baja andando (0 · (6.9, 0.8, -7.8))
+RE bien  1712.7 la torre está cerrada: a por la caja
+MENTE 1645 oreja · ira 0.00 sospecha 0.00 rencor 0.61 · engaños 0.0 · en (9.8, 4.4, -7.9)
+PE   le persigue 1832 s, paso 16, a 1.4 m, Baño principal · segunda planta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+MENTE 1761 finge · ira 0.29 sospecha 0.00 rencor 0.90 · engaños 0.0 · en (8.400001, 4.4, -7.3)
+PE   le persigue 1917 s, paso 16, a 2.2 m, Vestíbulo y escalera principal · primera planta
+PE   le persigue 1925 s, paso 16, a 1.8 m, Pasillo este · segunda planta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE FALLO 1952.0 fuerza la puerta del despacho
+MENTE 1874 se_vuelve · ira 0.26 sospecha 0.00 rencor 0.55 · engaños 0.0 · en (9.0, -2.6, -7.6)
+RE bien  1974.5 abre la caja
+RE bien  1974.5 pide la fecha de la cuna
+RE bien  1974.5 la puerta de la madre ya no está atrancada
+RE bien  1998.0 lee la cuna
+RE bien  1998.0 14 · 7 · 24
+PE   daño 65 → 40 · 2043 s · paso 18 · Dormitorio · segunda planta · Damian a 0.2 m (GOLPE) · en (10.2, 4.4, -7.7) · cepo false
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 2044 s, paso 18, a 1.4 m, Dormitorio · segunda planta
+PE   le persigue 2045 s, paso 18, a 5.0 m, Baño principal · segunda planta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   daño 84 → 59 · 2049 s · paso 18 · Pasillo este · segunda planta · Damian a 0.7 m (GOLPE) · en (4.3, 4.4, -0.4) · cepo false
+PE   le persigue 2051 s, paso 18, a 1.0 m, Pasillo este · segunda planta
+PE   daño 59 → 33 · 2051 s · paso 18 · Pasillo este · segunda planta · Damian a 1.0 m (GOLPE) · en (4.4, 4.4, -0.3) · cepo false
+PE   le persigue 2052 s, paso 18, a 4.2 m, Pasillo de la segunda planta · segunda planta
+PE   daño 32 → 6 · 2059 s · paso 18 · Balcón este · segunda planta · Damian a 0.4 m (GOLPE) · en (13.9, 4.4, 1.7) · cepo false
+PE   le persigue 2060 s, paso 18, a 5.0 m, Pasillo este · segunda planta
+PE   le persigue 2065 s, paso 18, a 6.9 m, Pasillo de la segunda planta · segunda planta
+PE   ¡COGIDO! 2068 s, paso 18, Pasillo de la segunda planta · segunda planta
+PE   daño 6 → 0 · 2068 s · paso 18 · Pasillo de la segunda planta · segunda planta · Damian a 1.1 m (GOLPE) · en (0.5, 4.4, -5.9) · cepo false
+GW terror: cuadros (Salón, miedo 67)
+MENTE 2085 se_vuelve · ira 0.00 sospecha 0.00 rencor 0.15 · engaños 0.0 · en (8.7, -2.6, -7.6)
+RE bien  2185.8 vuelve a la caja
+RE bien  2187.1 la caja se abre
+RE bien  2200.8 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+RE bien  2206.2 encuentra a Abel
+RE bien  2263.0 camara       teclas  4 pasos, 21 s de manos · 0.9 min en total · salud 27
+RE bien  2263.0 coge la cámara
+RE bien  2263.0 tiene la cámara; falta la luz
+RE bien  2263.5 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 2263 }])
+PE   le persigue 2302 s, paso 20, a 6.5 m, Habitación cerrada de la torre · tercera planta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 2309 s, paso 20, a 2.6 m, Habitación cerrada de la torre · tercera planta
+PE   ¡COGIDO! 2310 s, paso 20, Habitación cerrada de la torre · tercera planta
+PE   daño 18 → 0 · 2310 s · paso 20 · Habitación cerrada de la torre · tercera planta · Damian a 1.1 m (GOLPE) · en (-5.8, 7.9, 8.3) · cepo false
+MENTE 2212 echa_en_falta · ira 0.37 sospecha 0.40 rencor 0.98 · engaños 0.0 · en (-6.4, 7.9, 7.3)
+RE bien  2322.4 
+MENTE 2221 duda · ira 0.34 sospecha 0.35 rencor 0.94 · engaños 0.0 · en (-8.7, 7.9, 1.0)
+PE   le persigue 2388 s, paso 20, a 3.1 m, Cocina · primera planta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 2392 s, paso 20, a 2.2 m, Cocina · primera planta
+PE   daño 41 → 16 · 2393 s · paso 20 · Cocina · primera planta · Damian a 1.1 m (GOLPE) · en (9.0, 0.8, -3.4) · cepo false
+PE   le persigue 2394 s, paso 20, a 1.1 m, Cocina · primera planta
+MENTE 2293 vigila · ira 0.46 sospecha 0.18 rencor 0.98 · engaños 0.0 · en (9.6, 0.8, -2.4)
+RE FALLO 2396.5 ve a Damian echar carne en la olla
+MENTE 2372 se_vuelve · ira 0.16 sospecha 0.00 rencor 0.42 · engaños 0.0 · en (6.9, 0.8, -7.8)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  2521.0 montaplatos  teclas  5 pasos, 21 s de manos · 2.1 min en total · salud 65
+RE bien  2541.4 coge el fusible de 15 ((-9.587941, -2.55, -5.884368))
+RE bien  2553.2 abre el cuadro
+RE bien  2554.5 la torre tiene luz
+PE   daño 65 → 40 · 2587 s · paso 21 · Almacén · sótano · Damian a 0.5 m (GOLPE) · en (-8.2, -2.6, -5.1) · cepo false
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+MENTE 2498 engañado · ira 0.61 sospecha 0.00 rencor 0.96 · engaños 1.0 · en (-4.7, -2.6, -4.0)
+RE bien  2685.2 va al laboratorio
+RE bien  2696.6 las fotos, colgadas para ordenarlas
+RE bien  2708.5 ordenadas
+RE bien  2720.6 las fotos, el apagón y la radio
+RE bien  2720.6 la madre anda suelta, sin luz en la casa
+RE bien  2720.6 su puerta está abierta
+PE   le persigue 2739 s, paso 22, a 6.5 m, Baño · segunda planta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 2745 s, paso 22, a 1.2 m, Baño · segunda planta
+PE   daño 84 → 59 · 2745 s · paso 22 · Baño · segunda planta · Damian a 1.1 m (GOLPE) · en (-4.6, 4.4, -6.6) · cepo false
+PE   le persigue 2746 s, paso 22, a 1.9 m, Baño · segunda planta
+PE   daño 58 → 33 · 2747 s · paso 22 · Baño · segunda planta · Damian a 1.1 m (GOLPE) · en (-4.9, 4.4, -7.6) · cepo false
+PE   le persigue 2748 s, paso 22, a 1.1 m, Baño · segunda planta
+PE   daño 33 → 7 · 2749 s · paso 22 · Baño · segunda planta · Damian a 1.1 m (GOLPE) · en (-4.9, 4.4, -7.6) · cepo false
+PE   le persigue 2750 s, paso 22, a 1.1 m, Baño · segunda planta
+PE   ¡COGIDO! 2751 s, paso 22, Baño · segunda planta
+PE   daño 7 → 0 · 2751 s · paso 22 · Baño · segunda planta · Damian a 1.1 m (GOLPE) · en (-4.9, 4.4, -7.6) · cepo false
+PE   daño 60 → 50 · 2780 s · paso 22 · Vestíbulo y escalera principal · primera planta · Damian a 15.2 m (PATRULLA) · en (-0.2, 3.6, -4.2) · cepo false
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+GW madre: a media escalera 0 ((-3.000036, 1.711021, -0.331667)), la acaba
+RE bien  2835.8 la puerta de hierro no abre
+RE bien  2835.8 sigue cerrada
+PE   daño 31 → 21 · 2877 s · paso 23 · Vestíbulo y escalera principal · primera planta · Damian a 9.5 m (INVESTIGA) · en (-3.0, 1.9, -0.7) · cepo false
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+MENTE 2797 echa_en_falta · ira 0.00 sospecha 0.40 rencor 0.45 · engaños 0.4 · en (4.0, -2.6, 2.0)
+RE bien  2899.5 mira el generador
+RE bien  2899.5 falta la batería
+MENTE 2806 duda · ira 0.00 sospecha 0.35 rencor 0.42 · engaños 0.4 · en (6.3, -2.6, 4.7)
+GW entidad: cucarachas (Pasillo del sótano)
+RE bien  2987.1 arranca las tablas
+RE bien  2990.7 tablas fuera
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  2993.0 sale por la ventana
+RE bien  2996.7 está fuera
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3044.9 capo         teclas  4 pasos, 14 s de manos · 0.8 min en total · salud 18
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE batería en (26.73591, 0.7, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  3049.3 saca la batería del coche
+RE bien  3054.4 afloja los bornes
+RE bien  3054.4 la lleva
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3056.7 la pone
+RE bien  3056.7 falta gasolina
+RE bien  3102.1 echa la gasolina
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3105.5 lleno
+GW terror: frio (Almacén, miedo 98)
+RE bien  3189.2 tirón 1
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+GW madre: estaba en -1 y creía estar en 2 (ESCALERA, (-6.488043, -2.6, 5.855249))
+RE bien  3252.5 bujia        teclas  4 pasos, 28 s de manos · 1.0 min en total · salud 18
+RE bien  3254.9 tirón 2
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3258.3 tirón 3
+RE bien  3259.3 arranca: luz solo abajo
+RE bien  3259.3 Damian está sentado en la contención ((9.0, -2.6, 6.2) · { "i": -1, "que": "jugar", "t": 99999.0, "golpe": 0.4, "m": (12.0, 7.4) })
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3497.6 vapor        teclas  5 pasos, 42 s de manos · 4.0 min en total · salud 18
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   ELLA lo mata 3509 s, paso 27, Pasillo del sótano · sótano
+PE   daño 18 → 8 · 3542 s · paso 27 · Pasillo del sótano · sótano · Damian a 14.3 m (PATRULLA) · en (4.8, -2.6, -7.5) · cepo false
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   ELLA lo mata 3601 s, paso 27, Almacén · sótano
+RE bien  3637.4 cables       teclas  5 pasos, 11 s de manos · 2.3 min en total · salud 8
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3639.1 la puerta de hierro abre
+RE bien  3644.8 ve que es él
+RE bien  3652.6 se levanta y corre
+PE   le persigue 3656 s, paso 28, a 5.7 m, Zona de contención · sótano
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PE   le persigue 3662 s, paso 28, a 2.6 m, Zona de contención · sótano
+PE   ¡COGIDO! 3663 s, paso 28, Zona de contención · sótano
+PE   daño 8 → 0 · 3663 s · paso 28 · Zona de contención · sótano · Damian a 1.1 m (GOLPE) · en (4.6, -2.6, 2.6) · cepo false
+MENTE 3562 echa_en_falta · ira 0.37 sospecha 0.40 rencor 0.98 · engaños 0.0 · en (5.1, -2.6, 3.6)
+RE bien  3674.2 se ha ido (1)
+MENTE 3586 se_vuelve · ira 0.28 sospecha 0.25 rencor 0.61 · engaños 0.0 · en (6.9, 0.8, -7.8)
+GW terror: platos (Pasillo de la segunda planta, miedo 100)
+PE   daño 44 → 38 · 3740 s · paso 29 · Guardarropa · primera planta · Damian a 3.3 m (VUELVE) · en (-5.5, 0.8, 1.4) · cepo false
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  3784.5 el zapato de Inés
+RE bien  3784.5 sube
+RE bien  3824.2 hay luz en la despensa
+RE bien  3825.8 entra
+RE bien  3837.7 lo entiende
+PE   le persigue 3848 s, paso 31, a 9.8 m, Cocina · primera planta
+PE   daño 100 → 87 · 3853 s · paso 31 · Comedor · primera planta · Damian a 4.6 m (INVESTIGA) · en (8.400001, 0.8, 6.2) · cepo false
+MENTE 3764 echa_en_falta · ira 0.13 sospecha 0.41 rencor 0.00 · engaños 0.0 · en (8.400001, 0.8, 2.6)
+MENTE 3773 duda · ira 0.09 sospecha 0.36 rencor 0.00 · engaños 0.0 · en (9.6, 0.8, -0.9)
+PE   daño 87 → 74 · 3893 s · paso 31 · Comedor · primera planta · Damian a 10.6 m (PATRULLA) · en (8.0, 0.8, 7.4) · cepo false
+RE bien  3896.8 a por el último eslabón
+RE bien  3899.9 la puerta se abre (3 s)
+MENTE 3790 oreja · ira 0.03 sospecha 0.50 rencor 0.00 · engaños 0.0 · en (8.7, 0.8, -2.1)
+RE bien  3904.5 se puede salir por delante
+RE bien  3906.8 coge el medio bidón
+GW madre: atascada 1 en (-0.89, 7.9, -4.19) hacia (-3.3, 7.9, -7.2) (ESCALERA, planta 2, camino 14)
+RE bien  3925.4 baja a las cámaras (y -8.00)
+RE bien  3925.4 sigue la radio hacia abajo
+RE bien  3926.7 cruza la losa
+RE bien  3929.0 encuentra a Inés
+RE bien  3932.8 le coge la mano
+RE bien  3938.8 no la suelta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+MENTE 3828 duda · ira 0.00 sospecha 0.30 rencor 0.00 · engaños 0.0 · en (9.5, 0.8, -1.5)
+RE bien  3949.8 lo entiende todo
+RE bien  4006.7 cuerdas      teclas  5 pasos, 39 s de manos · 0.9 min en total · salud 74
+RE bien  4009.7 la saca de la piedra
+RE bien  4014.7 está a salvo
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  4017.9 empapa 1
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  4025.6 empapa 2
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  4031.8 empapa 3
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  4034.0 todo listo
+RE bien  4037.5 la llama
+RE bien  4041.4 la clava con el flash ((-0.9, -8.0, -35.3))
+RE bien  4041.5 ¡la cerilla! (¡LA CERILLA!)
+RE bien  4042.7 arde
+RE bien  4084.5 se apaga; falta la hoguera
+RE bien  4086.9 enciende la hoguera
+RE bien  4092.1 arde
+RE bien  4135.0 derrumbe     teclas  4 pasos, 28 s de manos · 0.6 min en total · salud 74
+RE bien  4157.5 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  4164.2 final: amanecer
+RELATO MAL 5
+PE miedo 6 · momentos y sustos [] · sierra ["puerta"] · vistas 1 · cazas 16 · se suelta 3
+PE ratas avisan 23
+PE mente { "echa_en_falta": 1, "duda": 2, "oreja": 1 } · huidas 1 · escondidas 0
+PE marca 0.00 · golpes de cuerda 17 · tirones 0 · quemada 2
+PE ella { "acude": 5, "sombra": 3, "vista": 2, "lo_deja": 1, "duda": 3, "conoce": 18 } · quemaduras 4 · flashes 7
+PERSONA salud 74 · capturas 3 · muertes por ella 2 · tiempo 69 min
+PE paso 01  t 40 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 40 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 40
+PE paso 03  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 1 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 04  t 105 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 105 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 47
+PE paso 05  t 277 · persecuciones 2 · capturas 0 · golpes 0 · escondites 5 · cerca 255 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 2 · junto 196
+PE paso 06  t 24 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 9 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 9
+PE paso 07  t 70 · persecuciones 0 · capturas 0 · golpes 0 · escondites 1 · cerca 56 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 30
+PE paso 08  t 401 · persecuciones 1 · capturas 0 · golpes 0 · escondites 12 · cerca 372 · tele 3 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 314
+PE paso 09  t 187 · persecuciones 7 · capturas 1 · golpes 4 · escondites 3 · cerca 136 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 2 · junto 122
+PE paso 10  t 203 · persecuciones 5 · capturas 1 · golpes 9 · escondites 0 · cerca 52 · tele 1 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 51
+PE paso 11  t 65 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 12  t 44 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 13  t 128 · persecuciones 0 · capturas 0 · golpes 1 · escondites 0 · cerca 14 · tele 8 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 14  t 14 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 2 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 15  t 155 · persecuciones 2 · capturas 1 · golpes 1 · escondites 0 · cerca 108 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 44
+PE paso 16  t 262 · persecuciones 3 · capturas 0 · golpes 0 · escondites 6 · cerca 243 · tele 2 · muertes 0 · hundido 0 · empujones 2 · encuentros 2 · junto 226
+PE paso 17  t 23 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 18  t 189 · persecuciones 6 · capturas 1 · golpes 5 · escondites 3 · cerca 159 · tele 1 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 78
+PE paso 19  t 76 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 7 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 20  t 291 · persecuciones 5 · capturas 1 · golpes 2 · escondites 1 · cerca 160 · tele 0 · muertes 0 · hundido 0 · empujones 2 · encuentros 2 · junto 126
+PE paso 21  t 166 · persecuciones 0 · capturas 0 · golpes 1 · escondites 3 · cerca 104 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 0 · junto 63
+PE paso 22  t 114 · persecuciones 5 · capturas 1 · golpes 5 · escondites 0 · cerca 81 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 40
+PE paso 23  t 65 · persecuciones 0 · capturas 0 · golpes 1 · escondites 0 · cerca 50 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 20
+PE paso 24  t 157 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 24 · tele 4 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 1
+PE paso 25  t 49 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 10 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 2
+PE paso 26  t 154 · persecuciones 0 · capturas 0 · golpes 0 · escondites 2 · cerca 23 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 6
+PE paso 27  t 393 · persecuciones 0 · capturas 0 · golpes 1 · escondites 26 · cerca 118 · tele 0 · muertes 2 · hundido 0 · empujones 0 · encuentros 0 · junto 81
+PE paso 28  t 16 · persecuciones 2 · capturas 1 · golpes 1 · escondites 0 · cerca 16 · tele 0 · muertes 0 · hundido 0 · empujones 1 · encuentros 1 · junto 16
+PE paso 29  t 116 · persecuciones 0 · capturas 0 · golpes 1 · escondites 2 · cerca 93 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 63
+PE paso 30  t 53 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 44 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 27
+PE paso 31  t 62 · persecuciones 1 · capturas 0 · golpes 2 · escondites 1 · cerca 54 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 1 · junto 54
+PE paso 32  t 20 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 1 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 33  t 10 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 34  t 21 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 35  t 84 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 36  t 7 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 37  t 1 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 38  t 42 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 32 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 32
+PE paso 39  t 8 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 0 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE paso 40  t 72 · persecuciones 0 · capturas 0 · golpes 0 · escondites 0 · cerca 0 · tele 3 · muertes 0 · hundido 0 · empujones 0 · encuentros 0 · junto 0
+PE total  { "t": 4164.216666667, "persecuciones": 39.0, "capturas": 7.0, "golpes": 34.0, "escondites": 66.0, "cerca": 2368.38333333351, "tele": 25.0, "muertes": 2.0, "hundido": 0.1, "empujones": 15.0, "encuentros": 15.0, "junto": 1688.78333333347 }
+ATR muestras { "Damian": 31473, "Madre": 28181, "Evan": 31746 }
+ATR 3760 veces · 10 cm · Evan|ojos|ChoquesInterior < Interior < Greywood · (6.55, -1.75, -1.90) · de pie
+ATR  325 veces · 52 cm · Damian|arma|ChoquesInterior < Interior < Greywood · (11.30, 4.57, -7.16) · agacha · e7
+ATR  986 veces · 10 cm · Evan|ojos|Choques < Greywood < P · (6.12, 2.44, -11.98) · de pie
+ATR  549 veces · 11 cm · Madre|rodilla|Choques < Greywood < P · (-0.47, -8.10, -36.34) · cae · e5
+ATR  157 veces · 37 cm · Madre|pie|Choques < Greywood < P · (4.73, 0.89, -1.32) · baja · e9
+ATR   33 veces · 50 cm · Damian|arma|Puertas < Greywood < P · (9.56, 4.81, -9.90) · anda_3 · e2
+ATR   51 veces · 28 cm · Damian|mano|Puertas < Greywood < P · (-4.39, 5.96, -7.05) · atrapa · e5
+ATR   40 veces · 20 cm · Damian|arma|Choques < Greywood < P · (-4.01, 5.81, -7.17) · corre · e3
+ATR   23 veces · 29 cm · Damian|codo|Puertas < Greywood < P · (9.16, 1.93, -1.81) · anda · e1
+ATR   38 veces · 15 cm · Damian|pie|Choques < Greywood < P · (-3.91, 4.57, -6.13) · golpe_2 · e5
+ATR   23 veces · 17 cm · Madre|rodilla|ChoquesInterior < Interior < Greywood · (-6.38, 1.29, 0.18) · atrapa · e11
+ATR    5 veces · 40 cm · Damian|pie|Puertas < Greywood < P · (3.92, 4.70, 0.06) · golpe_2 · e5
+ATR    7 veces · 16 cm · Damian|hombro|Puertas < Greywood < P · (4.19, 5.61, -0.14) · golpe_2 · e5
+ATR    4 veces · 25 cm · Damian|mano|Choques < Greywood < P · (6.02, -1.52, -6.96) · abre · e1
+ATR    3 veces · 23 cm · Madre|mano|Choques < Greywood < P · (-3.89, -1.38, 4.44) · golpe · e4
+ATR    3 veces · 18 cm · Damian|rodilla|Puertas < Greywood < P · (12.07, 1.31, -0.03) · dolor · e8
+ATR    2 veces · 19 cm · Madre|codo|ChoquesInterior < Interior < Greywood · (7.25, -1.34, -1.67) · ataca · e3
+ATR    2 veces · 17 cm · Madre|mano|ChoquesInterior < Interior < Greywood · (7.04, -1.24, -1.60) · ataca · e3
+ATR    1 veces · 26 cm · Damian|pie|ChoquesInterior < Interior < Greywood · (-4.12, 4.72, -6.07) · golpe_2 · e5
+ATR    3 veces ·  4 cm · Madre|codo|Puertas < Greywood < P · (-4.56, -1.38, -3.54) · anda · e12
+ATR    1 veces · 12 cm · Damian|mano|ChoquesInterior < Interior < Greywood · (-4.11, 5.14, -6.22) · golpe · e5
+ATR    1 veces ·  8 cm · Madre|hombro|ChoquesInterior < Interior < Greywood · (-6.40, 2.25, 0.23) · atrapa · e11
+ATR    1 veces ·  8 cm · Damian|rodilla|ChoquesInterior < Interior < Greywood · (-4.21, 4.82, -7.27) · golpe_2 · e5
+ATR    1 veces ·  4 cm · Damian|pie|ChoquesEscaleras < Escaleras < Greywood · (-2.77, 7.87, -8.33) · baja · e11
+ANI D                    sale    34 s · se ve   8.0 s
+ANI D abraza             sale     2 s · se ve   1.8 s
+ANI D abrazado           sale     9 s · se ve   8.9 s
+ANI D abre               sale    27 s · se ve   2.4 s
+ANI D afila              sale   123 s · se ve   0.4 s
+ANI D agacha             sale    55 s · se ve  23.4 s
+ANI D anda               sale   626 s · se ve  79.9 s
+ANI D anda_3             sale   248 s · se ve  67.0 s
+ANI D anda_lleva         sale    66 s · se ve   8.0 s
+ANI D apaga              sale    15 s · se ve   0.0 s
+ANI D arrastra           sale    20 s · se ve   2.8 s
+ANI D asoma_d            sale    54 s · se ve  11.9 s
+ANI D atrapa             sale    15 s · se ve   0.2 s
+ANI D baja               sale   110 s · se ve   6.2 s
+ANI D baja_lleva         sale     9 s · se ve   0.0 s
+ANI D busca              sale    33 s · se ve   0.6 s
+ANI D cierra             sale    16 s · se ve   0.0 s
+ANI D corre              sale    31 s · se ve   3.7 s
+ANI D corta              sale    15 s · se ve   1.6 s
+ANI D descubre           sale     6 s · se ve   0.9 s
+ANI D dolor              sale    33 s · se ve  11.8 s
+ANI D escalofrio         sale     2 s · se ve   0.0 s
+ANI D escucha            sale    41 s · se ve  28.7 s
+ANI D espera_1           sale    15 s · se ve   0.0 s
+ANI D espera_2           sale     1 s · se ve   0.0 s
+ANI D espera_3           sale    90 s · se ve  14.0 s
+ANI D furia              sale   125 s · se ve   8.8 s
+ANI D gira_der           sale    54 s · se ve   5.5 s
+ANI D gira_izq           sale    45 s · se ve   6.6 s
+ANI D golpe              sale    17 s · se ve   5.2 s
+ANI D golpe_2            sale     8 s · se ve   1.4 s
+ANI D levanta            sale     1 s · se ve   1.2 s
+ANI D llama              sale     3 s · se ve   3.1 s
+ANI D llena              sale   177 s · se ve   0.0 s
+ANI D mascara            sale     5 s · se ve   4.7 s
+ANI D olfatea            sale    15 s · se ve   0.0 s
+ANI D pasea              sale   144 s · se ve  11.6 s
+ANI D posa               sale    13 s · se ve   0.0 s
+ANI D quieto             sale   193 s · se ve  44.7 s
+ANI D rasca              sale    78 s · se ve  13.0 s
+ANI D recoge             sale     4 s · se ve   0.0 s
+ANI D saca               sale     7 s · se ve   0.8 s
+ANI D sacude             sale    10 s · se ve   2.2 s
+ANI D seca_cara          sale    17 s · se ve   0.0 s
+ANI D sentado            sale   630 s · se ve   8.1 s
+ANI D sierra_anda        sale    71 s · se ve   0.7 s
+ANI D sierra_corre       sale    22 s · se ve   1.3 s
+ANI D sierra_corta       sale     7 s · se ve   1.3 s
+ANI D sierra_quieto      sale    24 s · se ve   4.6 s
+ANI D sirve              sale     1 s · se ve   0.0 s
+ANI D sube               sale   104 s · se ve   4.8 s
+ANI D sube_corre         sale     4 s · se ve   0.2 s
+ANI D sube_lleva         sale    15 s · se ve   0.0 s
+ANI D truena             sale     3 s · se ve   0.0 s
+ANI M                    sale     9 s · se ve   6.8 s
+ANI M a_medias           sale     5 s · se ve   1.4 s
+ANI M abraza             sale     2 s · se ve   1.8 s
+ANI M abrazada           sale     9 s · se ve   8.9 s
+ANI M alcanza            sale    10 s · se ve   3.3 s
+ANI M anda               sale   964 s · se ve   4.8 s
+ANI M arana              sale    69 s · se ve   0.2 s
+ANI M arde               sale     5 s · se ve   4.0 s
+ANI M ataca              sale     6 s · se ve   3.2 s
+ANI M atrapa             sale    14 s · se ve   0.0 s
+ANI M baja               sale    59 s · se ve   0.9 s
+ANI M balancea           sale   179 s · se ve   0.0 s
+ANI M cae                sale     6 s · se ve   5.6 s
+ANI M calma              sale     4 s · se ve   3.9 s
+ANI M clavada            sale     1 s · se ve   0.5 s
+ANI M convulsion         sale    23 s · se ve   1.0 s
+ANI M corre              sale     9 s · se ve   1.3 s
+ANI M gira_cabeza        sale     3 s · se ve   0.0 s
+ANI M gira_der           sale    39 s · se ve   2.7 s
+ANI M gira_izq           sale     5 s · se ve   0.9 s
+ANI M golpe              sale    12 s · se ve   0.4 s
+ANI M golpea             sale   100 s · se ve   0.0 s
+ANI M golpea_alza        sale    31 s · se ve   0.0 s
+ANI M huele              sale    64 s · se ve   0.0 s
+ANI M manos              sale    57 s · se ve   0.0 s
+ANI M mece               sale   825 s · se ve   0.0 s
+ANI M pared              sale    25 s · se ve   0.0 s
+ANI M quieta             sale   647 s · se ve   6.1 s
+ANI M quieta2            sale    65 s · se ve   0.0 s
+ANI M retrocede          sale    24 s · se ve   5.5 s
+ANI M se_tapa            sale     6 s · se ve   0.0 s
+ANI M sube               sale    68 s · se ve   0.0 s
+ANI M tapada             sale     4 s · se ve   0.0 s
+ANI M techo              sale    26 s · se ve   1.1 s
+ANI M vacia              sale     4 s · se ve   3.9 s
+ANI M viene              sale   107 s · se ve  12.2 s
+ANI M voltea             sale     2 s · se ve   0.0 s
