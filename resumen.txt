@@ -1,0 +1,40 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1613 superficies pasadas · 520 materiales
+GREYWOOD ligero: 224 modelos cambiados por su copia ligera en 4521 ms
+GREYWOOD ligero: 366 mallas (78 pedidas a la gráfica) · de cerca 2098k → 2019k triángulos · 392 trozos · leer 4916 ms, aligerar 2523 ms, poner 1269 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3422 cosas
+GREYWOOD portada puesta
+GREYWOOD la casa se prepara: 51 sitios en 12322 ms
+RE empieza
+VK vestibulo fotograma 0 · 275 ms · gráfica 281 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 321/548k · prepara 198
+VK vestibulo fotograma 1 · 339 ms · gráfica 310 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 321/548k · prepara 198
+VK vestibulo fotograma 2 · 263 ms · gráfica 260 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 321/548k · prepara 198
+VK vestibulo fotograma 3 · 289 ms · gráfica 316 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 321/548k · prepara 198
+VK vestibulo: vista 254 (481k) · sombras 67 (66k) · pantalla 31 (0k)
+VK cocina fotograma 0 · 262 ms · gráfica 222 ms · 4 FPS de 60 · G1174 C97 · 75% · N1 · 189/448k · prepara 198
+VK cocina fotograma 1 · 261 ms · gráfica 220 ms · 4 FPS de 60 · G1174 C97 · 75% · N1 · 189/448k · prepara 198
+VK cocina fotograma 2 · 234 ms · gráfica 255 ms · 4 FPS de 60 · G1174 C97 · 75% · N1 · 189/448k · prepara 198
+VK cocina fotograma 3 · 235 ms · gráfica 224 ms · 4 FPS de 60 · G1174 C97 · 75% · N1 · 189/448k · prepara 198
+VK cocina: vista 143 (367k) · sombras 46 (80k) · pantalla 41 (0k)
+VK porche fotograma 0 · 338 ms · gráfica 329 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 430/915k · prepara 198
+VK porche fotograma 1 · 338 ms · gráfica 370 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 432/915k · prepara 198
+VK porche fotograma 2 · 367 ms · gráfica 328 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 432/915k · prepara 198
+VK porche fotograma 3 · 368 ms · gráfica 329 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 432/915k · prepara 198
+VK porche: vista 419 (732k) · sombras 13 (183k) · pantalla 26 (0k)
+VK LISTO
+RE FALLO   8.2 el taller está cerrado con llave
+VK porche fotograma 2 · 367 ms · gráfica 328 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 432/915k · prepara 198
+VK porche fotograma 3 · 368 ms · gráfica 329 ms · 3 FPS de 60 · G1174 C97 · 75% · N1 · 432/915k · prepara 198
+VK porche: vista 419 (732k) · sombras 13 (183k) · pantalla 26 (0k)
+VK LISTO
+RE FALLO   8.2 el taller está cerrado con llave
