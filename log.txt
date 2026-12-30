@@ -1,0 +1,445 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GW sonidos: 548 en 241 ms
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GW bosque: 3545 árboles, 11367 plantas, 121 capas, 484 nodos en 677 ms
+GW física: 157 objetos con física (sin apoyo 3, metidos 102, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 137 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 7 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3856 cosas miradas · 11 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1619 superficies pasadas · 519 materiales
+GREYWOOD ligero: 225 modelos cambiados por su copia ligera en 201 ms
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+GREYWOOD ligero: 366 mallas (78 pedidas a la gráfica) · de cerca 2098k → 2019k triángulos · 392 trozos · leer 320 ms, aligerar 2694 ms, poner 381 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3429 cosas
+CLAVES en la carga: 198 parejas (198 por su código)
+GREYWOOD portada puesta
+CLAVES +20 (20 de código nuevo) · van 20 y 20 · fase 0 · 0 s
+CLAVES    Interior/Planta_-1/luz_bombilla_edison/Object_2 · luz_bombilla_edison.glb · malla res://greywood/ligeros/101.res · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_0/luz_colgante_esmalte/Object_4 · luz_colgante_esmalte.glb · malla res://greywood/ligeros/052.res · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_0/Chandelier_012/Chandelier_01 · Chandelier_01.glb · malla //zarek/muebles/Chandelier_01.glb::ArrayMesh_0hcqm · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_0/lantern_chandelier_012/lantern_chandelier_01 · lantern_chandelier_01.glb · malla muebles/lantern_chandelier_01.glb::ArrayMesh_3xl4k · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_0/@Node3D@230/Chandelier_01 · Chandelier_01.glb · malla //zarek/muebles/Chandelier_01.glb::ArrayMesh_0hcqm · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_0/Chandelier_022/Chandelier_02 · Chandelier_02.glb · malla res://greywood/ligeros/088.res · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_0/lampara_mesa2/lampara_mesa · lampara_mesa.glb · malla res://zarek/kit/lampara_mesa.glb::ArrayMesh_iewg3 · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_1/Chandelier_032/Chandelier_03 · Chandelier_03.glb · malla //zarek/muebles/Chandelier_03.glb::ArrayMesh_tx2ah · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_1/luz_aplique_retro/defaultMaterial · luz_aplique_retro.glb · malla res://greywood/ligeros/040.res · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Exterior/g_altar_piedra/polySurface33_lambert4_0 · g_altar_piedra.glb · malla res://greywood/ligeros/178.res · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Puertas/@Node3D@5117/@AnimatableBody3D@5118/p_cuarterones/Object_2 · p_cuarterones.glb · malla //zarek/objetos/p_cuarterones.glb::ArrayMesh_vr716 · e · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Puertas/@Node3D@5117/@AnimatableBody3D@5118/@Node3D@5120/@MeshInstance3D@5121 · greywood.tscn · malla ArrayMesh · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Puertas/@Node3D@5130/@AnimatableBody3D@5131/p_arco/SM_SaloonDoor_LowPoly_1001_0_001 · p_arco.glb · malla res://zarek/objetos/p_arco.glb::ArrayMesh_6j3ne · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Fisico_obj_old_books/obj_old_books/Object_10 · obj_old_books.glb · malla ArrayMesh · m · shader_type spatial; #define MOVIL  // Los muebles de Greywood, con dé
+CLAVES    Trampas/s_cepo/Object_7 · s_cepo.glb · malla res://zarek/objetos/s_cepo.glb::ArrayMesh_sv6x1 · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Lugares/@MeshInstance3D@6377 · greywood.tscn · malla BoxMesh · m · shader_type spatial; #define MOVIL  // Superficie envejecida de Greywo
+CLAVES    Lugares/@Node3D@6396/tienda/fondo · tienda.glb · malla res://greywood/objetos/tienda.glb::ArrayMesh_m65im · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Portada/llama2/llama · llama.glb · malla ArrayMesh · m · shader_type spatial; // La llama de una vela: una lámina que siempre m
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Taller de Damian (1.8) { "pared": 26, "choca": 83, "orden": 11 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _mascaras (res://greywood/mis_c.gd:169)
+         [3] construir (res://greywood/mis_c.gd:24)
+         [4] construir (res://greywood/misiones.gd:49)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+GW misiones: 35 · 147 pasos
+GW sitio: nada bueno en Pasillo trasero
+GW sitio: nada bueno en Ropero
+GW sitio: nada bueno en Pasillo trasero
+GREYWOOD la casa se prepara: 51 sitios en 2307 ms
+RE empieza
+CLAVES +45 (45 de código nuevo) · van 65 y 65 · fase 1 · 2 s
+CLAVES    casa/casa_L0_vidrio · casa.glb · malla ArrayMesh · m · 1|0|2|0|false|1|0|0|false|true|false|false|false|0|0|true|fa
+CLAVES    Interior/Planta_-1/luz_bombilla_edison/Object_2 · luz_bombilla_edison.glb · malla res://greywood/ligeros/101.res · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_0/@Node3D@397/marco_cuadro · marco_cuadro.glb · malla res://zarek/kit/marco_cuadro.glb::ArrayMesh_ju8ed · m · shader_type spatial; #define MOVIL  // Los muebles de Greywood, con dé
+CLAVES    Interior/Planta_0/@Node3D@1490/cortina_tul/Object_2 · cortina_tul.glb · malla res://greywood/ligeros/187.res · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_1/Chandelier_032/Chandelier_03 · Chandelier_03.glb · malla //zarek/muebles/Chandelier_03.glb::ArrayMesh_tx2ah · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Interior/Planta_1/lantern_chandelier_012/lantern_chandelier_01 · lantern_chandelier_01.glb · malla muebles/lantern_chandelier_01.glb::ArrayMesh_3xl4k · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Puertas/@Node3D@5482/@AnimatableBody3D@5483/@MeshInstance3D@7008 · greywood.tscn · malla QuadMesh · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Madre/modelo/madre/Madre/Skeleton3D/cabeza · madre.glb · malla res://greywood/ligeros/008.res · p · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Madre/modelo/madre/Madre/Skeleton3D/pelo · madre.glb · malla res://greywood/pelo/madre.res · p · shader_type spatial; // El pelo de los dos: láminas de hebras finas (h
+CLAVES    _model/df541f225dc9491191eab12239cca461_fbx/Object_2/RootNode/Object_4/Skeleton3D/Object_7 · an_rata_d.glb · malla res://zarek/fauna/an_rata_d.glb::ArrayMesh_v5ohk · p · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Lugares/Mundo/@Node3D@6482/@Node3D@6483/boulder_012/boulder_01 · boulder_01.glb · malla es://zarek/muebles/boulder_01.glb::ArrayMesh_l7lhc · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Relato/Caza/s_cepo/Object_7 · s_cepo.glb · malla res://zarek/objetos/s_cepo.glb::ArrayMesh_sv6x1 · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Caza/lazo2/lazo · lazo.glb · malla res://greywood/bosque/lazo.glb::ArrayMesh_6ys36 · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Caza/estacas2/estacas · estacas.glb · malla res://greywood/bosque/estacas.glb::ArrayMesh_u2pn2 · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Caza/@MeshInstance3D@6916 · greywood.tscn · malla CylinderMesh · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Caza/@Node3D@6930/@MeshInstance3D@6931 · greywood.tscn · malla CylinderMesh · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Tomas/tomas/corte · tomas.glb · malla res://greywood/amigos/tomas.glb::ArrayMesh_ox51y · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+CLAVES    Relato/Tomas/tomas/tomas_eyebrow006 · tomas.glb · malla res://greywood/amigos/tomas.glb::ArrayMesh_61us5 · m · 2|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+CLAVES    Relato/Tomas/gancho_s2/gancho_s · gancho_s.glb · malla res://zarek/kit/gancho_s.glb::ArrayMesh_ttj2i · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/@MeshInstance3D@6992 · greywood.tscn · malla PlaneMesh · m · 1|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/s_polaroid/Low_DefaultMaterial_0 · s_polaroid.glb · malla es://zarek/objetos/s_polaroid.glb::ArrayMesh_o1jld · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+CLAVES    Relato/s_bateria/defaultMaterial · s_bateria.glb · malla res://zarek/objetos/s_bateria.glb::ArrayMesh_671fj · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+CLAVES    Relato/zapato_ines2/zapato_ines · zapato_ines.glb · malla /greywood/objetos/zapato_ines.glb::ArrayMesh_xnd8b · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/tomas_mesa/charco · tomas_mesa.glb · malla ://greywood/amigos/tomas_mesa.glb::ArrayMesh_5nn3q · m · 2|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+CLAVES    Relato/Tajo/MeatCleaver_LP_01 - Default_0 · obj_meat_cleaver.glb · malla arek/objetos/obj_meat_cleaver.glb::ArrayMesh_bob4f · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|2|1|false|
+CLAVES    Relato/bandeja2/bandeja · bandeja.glb · malla res://zarek/kit/bandeja.glb::ArrayMesh_wd3dc · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/ropa_old_dirty_boots/defaultMaterial · ropa_old_dirty_boots.glb · malla res://greywood/ligeros/085.res · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+CLAVES    Relato/g_menhir/pMengir08_lambert1_0 · g_menhir.glb · malla s://greywood/objetos/g_menhir.glb::ArrayMesh_54ib8 · m · shader_type spatial; #define MOVIL  // Superficie envejecida de Greywo
+CLAVES    Relato/Misiones/@Node3D@7041/@MeshInstance3D@7042 · greywood.tscn · malla ArrayMesh · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Relato/Misiones/@MeshInstance3D@7120 · greywood.tscn · malla ArrayMesh · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Misiones/@MeshInstance3D@7140 · greywood.tscn · malla BoxMesh · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Relato/Misiones/@MeshInstance3D@7141 · greywood.tscn · malla ArrayMesh · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Relato/Misiones/@MeshInstance3D@7142 · greywood.tscn · malla ArrayMesh · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Relato/Misiones/@MeshInstance3D@7159 · greywood.tscn · malla ArrayMesh · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Relato/Misiones/C/@MeshInstance3D@7163 · greywood.tscn · malla QuadMesh · m · 1|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Misiones/obj_old_pocket_watch/Object_2 · obj_old_pocket_watch.glb · malla res://greywood/ligeros/045.res · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+CLAVES    Relato/Misiones/g_mascara_demonio/horror_mask_liner_0 · g_mascara_demonio.glb · malla res://greywood/ligeros/062.res · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Misiones/g_mascara_tela/lpMask_final_M_mask_0 · g_mascara_tela.glb · malla eywood/objetos/g_mascara_tela.glb::ArrayMesh_13lb0 · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|2|1|true|t
+CLAVES    Relato/Misiones/rueda_cifra2/rueda_cifra · rueda_cifra.glb · malla greywood/misiones/rueda_cifra.glb::ArrayMesh_l86sh · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Rutina/@MultiMeshInstance3D@7197 · greywood.tscn · malla QuadMesh · vtruefalse
+CLAVES    Relato/x_carne_cote_de_boeuf/Object_2 · x_carne_cote_de_boeuf.glb · malla objetos/x_carne_cote_de_boeuf.glb::ArrayMesh_ln4w4 · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien    6.5 empieza dentro del armario
+RE bien   22.3 Damian se para delante (a 2.4 m)
+RE bien   22.3 y se le ve por la rendija
+CLAVES +2 (2 de código nuevo) · van 67 y 67 · fase 1 · 28 s
+CLAVES    Madre/modelo/madre/Madre/Skeleton3D/cuerpo · madre.glb · malla res://greywood/ligeros/003.res · p · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES    Madre/modelo/madre/Madre/Skeleton3D/vestido · madre.glb · malla res://greywood/ligeros/012.res · p · shader_type spatial; // Un material corriente (el de los modelos impor
+RE bien   39.8 se va arrastrando el bulto
+RE bien   39.8 tiene el papel en la mano
+RE bien   39.8 se lee
+RE bien   40.4 sale del armario
+RE bien   40.7 llega al comedor
+CLAVES +1 (1 de código nuevo) · van 68 y 68 · fase 4 · 42 s
+CLAVES    Relato/Misiones/lampara_pie2/lampara_pie · lampara_pie.glb · malla ArrayMesh · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien   43.0 abre la mochila
+RE bien   43.0 tiene linterna y radio
+CLAVES +1 (1 de código nuevo) · van 69 y 69 · fase 5 · 44 s
+CLAVES    Relato/tomas_mesa/charco · tomas_mesa.glb · malla ://greywood/amigos/tomas_mesa.glb::ArrayMesh_5nn3q · m · 2|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+RE bien   47.7 come de la olla y se cura (88)
+RE bien   50.0 prueba el teléfono
+CLAVES +1 (1 de código nuevo) · van 70 y 70 · fase 5 · 50 s
+CLAVES    58c4049ee44a49281ee132488bff9_fbx/Object_2/RootNode/Mesh_Cat/Object_5/Skeleton3D/Object_59 · gato_real.glb · malla res://zarek/fauna/gato_real.glb::ArrayMesh_hxnw3 · p · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES +1 (1 de código nuevo) · van 71 y 71 · fase 5 · 52 s
+CLAVES    Damian/@Node3D@5562/damian/Damian/Skeleton3D/ropa_A · damian.glb · malla res://greywood/ligeros/007.res · p · shader_type spatial; // Un material corriente (el de los modelos impor
+RE bien   52.3 mira la cadena
+RE bien   52.3 empieza la parte de Tomás
+RE bien   52.3 el taller está cerrado con llave
+CLAVES +1 (1 de código nuevo) · van 72 y 72 · fase 6 · 54 s
+CLAVES    Relato/Misiones/@MeshInstance3D@7140 · greywood.tscn · malla BoxMesh · m · shader_type spatial; // Un material corriente (el de los modelos impor
+RE bien   72.7 Damian va a la cocina a cortar
+RE bien   73.9 se ofrece quitarle algo del cinto (QUITARLE LA LLAVE)
+RE bien   74.6 le quita la llave
+RE bien   75.8 abre el taller
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+CLAVES +1 (1 de código nuevo) · van 73 y 73 · fase 7 · 76 s
+CLAVES    Relato/Misiones/@MeshInstance3D@7146 · greywood.tscn · malla PlaneMesh · m · 1|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien   78.0 encuentra a Tomás
+RE bien   80.4 coge la cizalla
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien   82.7 se pone a cortar (1)
+RE bien   87.1 eslabón 1 en 4 s
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  118.0 afila        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 88
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  123.4 se pone a cortar (2)
+RE bien  127.8 eslabón 2 en 4 s
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  133.2 se pone a cortar (3)
+RE bien  137.1 eslabón 3 en 4 s
+RE bien  140.1 el perno se parte
+RE bien  142.4 abre paso por la ventana del lavadero
+RE bien  146.0 sale al bosque
+RE bien  146.0 de pie en el suelo (y 0.05)
+CLAVES +3 (3 de código nuevo) · van 76 y 76 · fase 10 · 155 s
+CLAVES    Relato/Caza/campanas2/campanas · campanas.glb · malla es://greywood/bosque/campanas.glb::ArrayMesh_diwqg · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Caza/@MeshInstance3D@6923 · greywood.tscn · malla CylinderMesh · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien  155.8 sigue las primeras cintas
+RE bien  156.9 pisa: cepo
+RE bien  159.5 se suelta: cepo
+CLAVES +1 (1 de código nuevo) · van 77 y 77 · fase 10 · 161 s
+CLAVES    uelo/@Node3D@7991/Sketchfab_Scene/Sketchfab_model/newer_obj_cleaner_gles/Object_2/Object_3 · linterna_retro.glb · malla /zarek/objetos/linterna_retro.glb::ArrayMesh_q6p0o · m · 4|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+RE bien  161.2 pisa: lazo
+RE bien  164.2 se suelta: lazo
+CLAVES +1 (1 de código nuevo) · van 78 y 78 · fase 10 · 165 s
+CLAVES    Lugares/Mundo/@MeshInstance3D@6506 · greywood.tscn · malla ArrayMesh · m · shader_type spatial; // Copia de Greywood: suelo de bosque de noche, m
+RE bien  165.8 pisa: hoyo
+RE bien  165.8 cae al hoyo (y -2.32)
+CLAVES +1 (1 de código nuevo) · van 79 y 79 · fase 10 · 167 s
+CLAVES    Relato/Caza/tapa_hoyo2/@MeshInstance3D@6910 · tapa_hoyo.glb · malla PlaneMesh · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES +1 (1 de código nuevo) · van 80 y 80 · fase 10 · 171 s
+CLAVES    Relato/Caza/@Node3D@6942/@MeshInstance3D@6943 · greywood.tscn · malla CylinderMesh · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien  172.0 sale trepando (y 0.05)
+RE bien  174.0 pisa: campanas
+RE bien  177.2 pisa: ariete
+CLAVES +1 (1 de código nuevo) · van 81 y 81 · fase 10 · 179 s
+CLAVES    Lugares/Mundo/@MeshInstance3D@6560 · greywood.tscn · malla QuadMesh · m · 1|0|0|0|false|0|0|0|false|true|false|false|false|0|0|false|f
+RE   ATASCO en (57.5, 0.0, -49.66) yendo a (57.5, 0.0, -50.6)
+RE bien  181.0 pisa: red
+RE bien  189.1 se suelta: red
+RE bien  192.1 sube al puesto de caza
+RE bien  199.4 está arriba (y 5.27)
+RE bien  207.6 baja
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  235.4 tronco       teclas  6 pasos, 22 s de manos · 0.4 min en total · salud 90
+RE bien  235.4 cruza el barranco por el árbol ((51.2, 0.0, -40.1))
+RE bien  256.6 si cae, sale andando por el sur
+RE bien  260.2 entra en la cabaña
+RE bien  262.5 coge la cuerda
+GW terror: golpes (Cabaña del bosque, miedo 22)
+RE nora en (62.50474, 0.0, -10.45683) dir (0.530711, 0.0, -0.847553) · Evan (64.94601, 0.00026, -14.35557) · luz true fase 10
+CLAVES +1 (1 de código nuevo) · van 82 y 82 · fase 10 · 266 s
+CLAVES    Relato/nora/nora_shoes02 · nora.glb · malla res://greywood/amigos/nora.glb::ArrayMesh_b1ja3 · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+RE bien  267.3 encuentra a Nora
+RE bien  269.6 coge la mochila y la hoja
+RE bien  269.6 tiene hoja nueva y más sitio
+RE bien  289.5 clava la ventana
+RE bien  321.4 Damian sale al bosque por su túnel (ext · (22.6, 0.0, -8.0))
+RE bien  324.3 y anda entre los árboles ((22.3, 0.0, -11.2))
+RE bien  326.6 la ventana está clavada
+RE bien  328.9 ata la cuerda al pozo
+CLAVES +1 (1 de código nuevo) · van 83 y 83 · fase 12 · 330 s
+CLAVES    Lugares/Mundo/@Node3D@6453/@MeshInstance3D@6454 · greywood.tscn · malla TorusMesh · m · shader_type spatial; // Un material corriente (el de los modelos impor
+RE bien  332.7 atada
+RE bien  335.0 baja por el pozo
+RE bien  348.8 está abajo (y -8.50)
+RE bien  352.0 entra en la galería
+RE bien  359.6 la sala de la compuerta
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+CLAVES +3 (3 de código nuevo) · van 86 y 86 · fase 13 · 403 s
+CLAVES    Relato/Misiones/Acoso/bulto_envuelto2/bulto_envuelto · bulto_envuelto.glb · malla es://zarek/kit/bulto_envuelto.glb::ArrayMesh_b2fn8 · e · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Relato/Misiones/Acoso/@Node3D@8925/mano_ella2/Mano/Skeleton3D/mano_ella · mano_ella.glb · malla //greywood/misiones/mano_ella.glb::ArrayMesh_l3swp · p · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien  409.0 compuerta    teclas  5 pasos, 45 s de manos · 0.8 min en total · salud 44
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  439.7 reja         teclas  5 pasos, 27 s de manos · 0.5 min en total · salud 38
+RE bien  457.2 llega a las cámaras
+RE bien  462.5 sube la escalera antigua (y -2.60)
+RE bien  464.1 la estantería se abre desde dentro
+CLAVES +1 (1 de código nuevo) · van 87 y 87 · fase 14 · 465 s
+CLAVES    Relato/Misiones/g_mascara_espantapajaros/horror_mask_liner_0 · g_mascara_espantapajaros.glb · malla res://greywood/ligeros/029.res · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+RE bien  465.7 está dentro de la casa
+RE bien  470.8 salta el flash y sube
+RE bien  470.8 Damian estaba en la torre (2 (-10.4, 7.9, 6.6))
+RE bien  506.6 y baja andando (1 · (2.5, 4.4, -7.3))
+RE bien  506.8 la torre está cerrada: a por la caja
+CLAVES +1 (1 de código nuevo) · van 88 y 88 · fase 16 · 508 s
+CLAVES    Relato/Alma/obj_scroll/Scroll_LP_01 - Default_0 · obj_scroll.glb · malla es://zarek/objetos/obj_scroll.glb::ArrayMesh_w03nf · m · 2|0|0|0|false|1|0|0|false|false|false|false|false|2|1|false|
+RE   forzada en 3.8 s
+RE bien  511.6 fuerza la puerta del despacho
+RE bien  514.0 abre la caja
+RE bien  514.0 pide la fecha de la cuna
+RE bien  514.0 la puerta de la madre ya no está atrancada
+RE bien  517.6 lee la cuna
+RE bien  517.6 14 · 7 · 24
+RE bien  520.0 vuelve a la caja
+RE bien  521.3 la caja se abre
+CLAVES +1 (1 de código nuevo) · van 89 y 89 · fase 19 · 522 s
+CLAVES    Bichos/@Node3D@9501/Sketchfab_model/Bat_fbx/Object_2/RootNode/Object_4/Skeleton3D/Object_7 · ave_bat_flying.glb · malla zarek/animales/ave_bat_flying.glb::ArrayMesh_hqyl3 · p · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien  523.5 entra en la torre
+RE abel en (-5.373796, 7.9, 8.62)
+CLAVES +2 (2 de código nuevo) · van 91 y 91 · fase 19 · 524 s
+CLAVES    Relato/abel/abel_eyebrow010 · abel.glb · malla res://greywood/amigos/abel.glb::ArrayMesh_tmr23 · m · 2|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+CLAVES    Relato/s_polaroid/Low_DefaultMaterial_0 · s_polaroid.glb · malla es://zarek/objetos/s_polaroid.glb::ArrayMesh_o1jld · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+RE bien  526.1 encuentra a Abel
+CLAVES +1 (1 de código nuevo) · van 92 y 92 · fase 19 · 528 s
+CLAVES    @Node3D@9541/@MeshInstance3D@9542 · greywood.tscn · malla ywood/misiones/bombilla_flash.glb::ArrayMesh_hcns7 · m · shader_type spatial; // Un material corriente (el de los modelos impor
+CLAVES +1 (1 de código nuevo) · van 93 y 93 · fase 19 · 530 s
+CLAVES    Relato/Misiones/@Node3D@9557/bombilla_flash · bombilla_flash.glb · malla ywood/misiones/bombilla_flash.glb::ArrayMesh_hcns7 · m · shader_type spatial; // Un material corriente (el de los modelos impor
+RE bien  564.2 camara       teclas  4 pasos, 21 s de manos · 0.6 min en total · salud 18
+RE bien  564.2 coge la cámara
+RE bien  564.2 tiene la cámara; falta la luz
+RE bien  564.7 hace una foto y reconoce a Abel ([{ "n": 0, "sala": "Habitación cerrada de la torre", "id": "abel", "que": "Abel.", "t": 564 }])
+CLAVES +1 (1 de código nuevo) · van 94 y 94 · fase 20 · 603 s
+CLAVES    62/damian/Damian/Skeleton3D/@BoneAttachment3D@5566/@Node3D@9842/plato_comido2/plato_comido · plato_comido.glb · malla //greywood/hogar/plato_comido.glb::ArrayMesh_23ee7 · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES +1 (1 de código nuevo) · van 95 y 95 · fase 20 · 605 s
+CLAVES    5562/damian/Damian/Skeleton3D/@BoneAttachment3D@5566/@Node3D@9852/plato_guiso2/plato_guiso · plato_guiso.glb · malla ://greywood/hogar/plato_guiso.glb::ArrayMesh_du0ru · m · 4|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien  627.7 
+CLAVES +1 (1 de código nuevo) · van 96 y 96 · fase 20 · 629 s
+CLAVES    Relato/Tajo/MeatCleaver_LP_01 - Default_0 · obj_meat_cleaver.glb · malla arek/objetos/obj_meat_cleaver.glb::ArrayMesh_bob4f · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|2|1|false|
+RE bien  737.6 ve a Damian echar carne en la olla
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  762.7 montaplatos  teclas  5 pasos, 21 s de manos · 0.4 min en total · salud 18
+CLAVES +1 (1 de código nuevo) · van 97 y 97 · fase 20 · 764 s
+CLAVES    Relato/Misiones/obj_old_pocket_watch/Object_2 · obj_old_pocket_watch.glb · malla res://greywood/ligeros/045.res · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+RE en vez de fusible sale {  } · (-12.62109, -2.55, -6.379313)
+RE en vez de fusible sale {  } · (-12.62109, -2.55, -6.379313)
+RE en vez de fusible sale {  } · (-12.62109, -2.55, -6.379313)
+CLAVES +2 (2 de código nuevo) · van 99 y 99 · fase 20 · 772 s
+CLAVES    Relato/Ines/Generador/generador2/generador · generador.glb · malla s://greywood/bosque/generador.glb::ArrayMesh_gab8s · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE en vez de fusible sale {  } · (-12.62109, -2.55, -6.379313)
+RE bien  774.5 coge el fusible de 15 ((-12.62109, -2.55, -6.379313))
+RE bien  776.9 abre el cuadro
+CLAVES +1 (1 de código nuevo) · van 100 y 100 · fase 20 · 778 s
+CLAVES    Relato/Misiones/@MeshInstance3D@7120 · greywood.tscn · malla ArrayMesh · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien  778.2 la torre tiene luz
+RE bien  780.6 va al laboratorio
+RE bien  792.0 las fotos, colgadas para ordenarlas
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+CLAVES +1 (1 de código nuevo) · van 101 y 101 · fase 21 · 792 s
+CLAVES    Relato/Abel/@MeshInstance3D@10533 · greywood.tscn · malla QuadMesh · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|true|f
+RE bien  803.9 ordenadas
+RE bien  816.0 las fotos, el apagón y la radio
+RE bien  816.0 la madre anda suelta, sin luz en la casa
+RE bien  816.0 su puerta está abierta
+RE bien  816.2 la puerta de hierro no abre
+RE bien  816.2 sigue cerrada
+RE bien  818.5 mira el generador
+RE bien  818.5 falta la batería
+RE bien  825.8 arranca las tablas
+RE bien  829.4 tablas fuera
+RE bien  831.8 sale por la ventana
+RE bien  835.4 está fuera
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  852.4 capo         teclas  4 pasos, 14 s de manos · 0.3 min en total · salud 18
+CLAVES +1 (1 de código nuevo) · van 102 y 102 · fase 24 · 853 s
+CLAVES    Relato/@Node3D@7014/defaultMaterial · s_bateria.glb · malla res://zarek/objetos/s_bateria.glb::ArrayMesh_671fj · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|2|1|false|
+RE batería en (26.73591, 0.7, 16.00956) · coche en (28.0, 0.0, 17.0)
+RE bien  856.2 saca la batería del coche
+RE bien  861.3 afloja los bornes
+RE bien  861.3 la lleva
+RE bien  863.6 la pone
+RE bien  863.6 falta gasolina
+RE bien  865.9 echa la gasolina
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  869.3 lleno
+RE bien  871.6 tirón 1
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  903.8 bujia        teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 18
+RE bien  906.1 tirón 2
+RE bien  909.4 tirón 3
+RE bien  910.5 arranca: luz solo abajo
+RE bien  910.5 Damian está sentado en la contención ((9.0, -2.6, 6.2) · { "i": -1, "que": "jugar", "t": 99999.0, "golpe": 0.4, "m": (12.0, 7.4) })
+CLAVES +1 (1 de código nuevo) · van 103 y 103 · fase 27 · 911 s
+CLAVES    @5562/damian/Damian/Skeleton3D/@BoneAttachment3D@5566/@Node3D@11020/radio_mano2/radio_mano · radio_mano.glb · malla s://greywood/hogar/radio_mano.glb::ArrayMesh_3yxfm · m · 4|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien  956.4 vapor        teclas  5 pasos, 42 s de manos · 0.8 min en total · salud 18
+CLAVES +1 (1 de código nuevo) · van 104 y 104 · fase 27 · 962 s
+CLAVES    Relato/Misiones/Acoso/@MeshInstance3D@11170 · greywood.tscn · malla QuadMesh · m · 1|0|2|0|false|0|0|0|false|false|false|false|false|0|0|false|
+RE bien  971.7 cables       teclas  5 pasos, 11 s de manos · 0.3 min en total · salud 18
+RE bien  973.4 la puerta de hierro abre
+RE bien  978.0 ve que es él
+RE bien  985.8 se levanta y corre
+RE bien  997.6 se ha ido (1)
+RE bien  1003.9 el zapato de Inés
+RE bien  1003.9 sube
+RE bien  1004.1 hay luz en la despensa
+RE bien  1006.3 entra
+RE bien  1021.2 lo entiende
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1023.5 a por el último eslabón
+RE bien  1028.0 la puerta se abre (4 s)
+RE bien  1033.0 se puede salir por delante
+RE bien  1035.3 coge el medio bidón
+RE bien  1048.3 baja a las cámaras (y -8.00)
+RE bien  1048.3 sigue la radio hacia abajo
+RE bien  1049.8 cruza la losa
+RE bien  1052.0 encuentra a Inés
+CLAVES +1 (1 de código nuevo) · van 105 y 105 · fase 34 · 1054 s
+CLAVES    Relato/@Node3D@7024/pMengir08_lambert1_0 · g_menhir.glb · malla s://greywood/objetos/g_menhir.glb::ArrayMesh_54ib8 · m · shader_type spatial; #define MOVIL  // Superficie envejecida de Greywo
+RE bien  1054.3 le coge la mano
+RE bien  1060.4 no la suelta
+RE bien  1071.3 lo entiende todo
+RE bien  1113.9 cuerdas      teclas  5 pasos, 39 s de manos · 0.7 min en total · salud 18
+RE bien  1116.2 la saca de la piedra
+RE bien  1121.2 está a salvo
+RE bien  1123.6 empapa 1
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1129.1 empapa 2
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1133.6 empapa 3
+CLAVES +1 (1 de código nuevo) · van 106 y 106 · fase 35 · 1135 s
+CLAVES    Lugares/Mundo/@Node3D@6482/@Node3D@6483/boulder_012/boulder_01 · boulder_01.glb · malla es://zarek/muebles/boulder_01.glb::ArrayMesh_l7lhc · m · shader_type spatial; // Un material corriente (el de los modelos impor
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1135.8 todo listo
+RE bien  1138.9 la llama
+RE bien  1142.1 la clava con el flash ((-0.4, -8.0, -35.2))
+RE bien  1142.1 ¡la cerilla! (¡LA CERILLA!)
+CLAVES +1 (1 de código nuevo) · van 107 y 107 · fase 37 · 1143 s
+CLAVES    Relato/Seis/@OmniLight3D@11721/llama2/llama · llama.glb · malla ArrayMesh · m · 0|0|0|0|false|0|0|0|false|false|false|false|false|0|0|true|f
+RE bien  1143.4 arde
+CLAVES +3 (3 de código nuevo) · van 110 y 110 · fase 38 · 1167 s
+CLAVES    Damian/@Node3D@5562/damian/Damian/Skeleton3D/cuerpo · damian.glb · malla res://greywood/ligeros/011.res · p · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+CLAVES    Damian/@Node3D@5562/damian/Damian/Skeleton3D/@BoneAttachment3D@5566/mascara2/mascara · mascara.glb · malla res://greywood/damian/mascara.glb::ArrayMesh_3uubo · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien  1185.1 se apaga; falta la hoguera
+CLAVES +1 (1 de código nuevo) · van 111 y 111 · fase 39 · 1187 s
+CLAVES    os/Human_rig/Skeleton3D/@BoneAttachment3D@5614/@Node3D@5615/@Node3D@11794/cerilla2/cerilla · cerilla.glb · malla res://greywood/evan/cerilla.glb::ArrayMesh_m8ws8 · m · 0|0|2|0|false|1|0|0|false|false|false|false|false|0|0|false|
+RE bien  1187.4 enciende la hoguera
+RE bien  1192.7 arde
+CLAVES +1 (1 de código nuevo) · van 112 y 112 · fase 40 · 1193 s
+CLAVES    Relato/Seis/@Node3D@11800/monton_carbon2/monton_carbon · monton_carbon.glb · malla res://zarek/kit/monton_carbon.glb::ArrayMesh_6d0gr · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|true|f
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+RE bien  1229.8 derrumbe     teclas  4 pasos, 28 s de manos · 0.5 min en total · salud 18
+CLAVES +1 (1 de código nuevo) · van 113 y 113 · fase 40 · 1236 s
+CLAVES    Relato/Seis/@Node3D@11800/monton_carbon2/monton_carbon · monton_carbon.glb · malla res://zarek/kit/monton_carbon.glb::ArrayMesh_6d0gr · m · 0|0|0|0|false|1|0|0|false|false|false|false|false|0|0|true|f
+RE bien  1255.4 sale por la cueva ((20.2, 0.0, -66.0))
+RE bien  1262.1 final: amanecer
+RELATO OK
