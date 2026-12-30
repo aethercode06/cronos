@@ -71,10 +71,12 @@ static func _espera(gw: Node3D, hasta: int, de: float, a: float, dura: float) ->
 	_vale.post()
 	var vp := gw.get_viewport()
 	vp.disable_3d = true
+	PhysicsServer3D.set_active(false)      # (la física reparte su trabajo entre los mismos hilos: cada paso esperaría su turno y la vela iría a saltos)
 	var t := Time.get_ticks_msec()
 	while not WorkerThreadPool.is_task_completed(_reloj) and Time.get_ticks_msec() < hasta:
 		await gw._paso(TEXTO % int(lerpf(de, a, 1.0 - exp(-1.5 * (Time.get_ticks_msec() - t) / maxf(1.0, dura)))), 0.98, 1)
 	vp.disable_3d = false
+	PhysicsServer3D.set_active(true)
 	if not WorkerThreadPool.is_task_completed(_reloj):
 		return false                     # (se queda en su cola: esperarla aquí pararía la pantalla)
 	WorkerThreadPool.wait_for_task_completion(_reloj)
