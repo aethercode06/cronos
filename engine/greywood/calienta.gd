@@ -45,19 +45,40 @@ static func _version() -> String:
 static func _apuntado() -> String:
 	return FileAccess.get_file_as_string(HECHO) if FileAccess.file_exists(HECHO) else ""
 
+static func _apunta(t: String) -> void:
+	var f := FileAccess.open(HECHO, FileAccess.WRITE)
+	if f:
+		f.store_string(t)
+		f.close()
+
+## Las veces que se ha empezado con esta versión sin llegar al final (-1: ya está hecho). Si el teléfono cerró el juego a medias (o lo cerró él), la segunda
+## va corta y sin apretar; y si tampoco, se juega y ya: que nunca se quede dando vueltas en la carga.
+static func _intentos() -> int:
+	var a := _apuntado()
+	var v := _version()
+	if OS.get_environment("GW_CALIENTA") != "":
+		return int(OS.get_environment("GW_INTENTO"))
+	if a == v:
+		return -1
+	return int(a.trim_prefix(v + "|")) if a.begins_with(v + "|") else 0
+
 static func hace_falta() -> bool:
 	if OS.get_environment("GW_CALIENTA") != "":
 		return true
 	if OS.get_name() != "Android" or RenderingServer.get_rendering_device() == null:
 		return false
-	return _apuntado() != _version()
+	return _intentos() >= 0
 
+static var _todos := true              # todos los núcleos, o los dos hilos que deja el motor
 static var _marca: Array = []
 static var _vale: Semaphore
 static var _reloj := -1
 
 ## Antes de pedir una tanda: la tarea que espera. Siempre después, `_espera` (si no, se queda con un hilo para ella).
 static func _abre() -> void:
+	_reloj = -1
+	if not _todos:
+		return
 	var ma := [-1]
 	var va := Semaphore.new()
 	_marca = ma
@@ -69,19 +90,22 @@ static func _abre() -> void:
 ## Hasta que acabe lo pedido desde `_abre`, sin dibujar la casa (la gráfica descansa y el procesador es para esto). `de` y `a`: qué tanto por ciento es.
 ## Dice si ha llegado a tiempo.
 static func _espera(gw: Node3D, hasta: int, de: float, a: float, dura: float) -> bool:
-	_marca[0] = WorkerThreadPool.add_task(func(): pass, false)
-	_vale.post()
+	var q := WorkerThreadPool.add_task(func(): pass, false)
+	if _reloj >= 0:
+		_marca[0] = q
+		_vale.post()
+		q = _reloj
 	var vp := gw.get_viewport()
 	vp.disable_3d = true
 	PhysicsServer3D.set_active(false)      # (la física reparte su trabajo entre los mismos hilos: cada paso esperaría su turno y la vela iría a saltos)
 	var t := Time.get_ticks_msec()
-	while not WorkerThreadPool.is_task_completed(_reloj) and Time.get_ticks_msec() < hasta:
+	while not WorkerThreadPool.is_task_completed(q) and Time.get_ticks_msec() < hasta:
 		await gw._paso(TEXTO % int(lerpf(de, a, 1.0 - exp(-1.5 * (Time.get_ticks_msec() - t) / maxf(1.0, dura)))), 0.98, 1)
 	vp.disable_3d = false
 	PhysicsServer3D.set_active(true)
-	if not WorkerThreadPool.is_task_completed(_reloj):
+	if not WorkerThreadPool.is_task_completed(q):
 		return false                     # (se queda en su cola: esperarla aquí pararía la pantalla)
-	WorkerThreadPool.wait_for_task_completion(_reloj)
+	WorkerThreadPool.wait_for_task_completion(q)
 	return true
 
 const TEXTO := "Preparando la casa para tu teléfono · %d %%"
@@ -265,7 +289,7 @@ static func _muestrario(gw: Node3D, t0: int) -> int:
 	var luna: bool = gw.luna.visible
 	var hechas := 0
 	var dura := 9000.0                   # lo que tarda una tanda: la primera, a ojo; luego, lo que tardó la de antes
-	for j in TANDAS.size():
+	for j in (TANDAS.size() if _todos else PRIMERAS):
 		if Time.get_ticks_msec() - t0 > (TOPE if j < PRIMERAS else RESTO) * 1000.0 and not largo:
 			break
 		var q: Array = TANDAS[j]
@@ -296,6 +320,12 @@ static func _muestrario(gw: Node3D, t0: int) -> int:
 static func haz(gw: Node3D) -> void:
 	if not hace_falta() or gw.player == null:
 		return
+	var van := _intentos()
+	if van >= 2:
+		_apunta(_version())
+		return
+	_apunta(_version() + "|%d" % (van + 1))
+	_todos = van == 0
 	var pl: AetherPlayerFP = gw.player
 	var arbol := gw.get_tree()
 	var pos := pl.global_position
@@ -362,7 +392,5 @@ static func haz(gw: Node3D) -> void:
 		cam.make_current()
 	for i in 3:
 		await arbol.process_frame
-	var f := FileAccess.open(HECHO, FileAccess.WRITE)
-	if f:      # sin acabar, se repite una vez: lo que ya estaba lo guarda el motor y va deprisa
-		f.store_string(_version() if todo or _apuntado().begins_with(_version()) else _version() + "|a medias")
-		f.close()
+	if todo:
+		_apunta(_version())      # (sin acabar, se queda como empezado: la próxima vez va corta, y lo que ya estaba lo tiene guardado el motor)
