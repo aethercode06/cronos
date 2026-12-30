@@ -1,6 +1,7 @@
 extends "res://tests/gw_relato.gd"
 ## Qué sombreados nuevos aparecen con la partida ya empezada (los que el muestrario de la carga, calienta.gd, no puede ver): cada dos segundos mira toda la
-## escena y dice lo que no estaba. Sin pantalla. Toda la historia: en el banco, «seco tests/gw_claves RE_HASTA=99».
+## escena y dice lo que no estaba. Sin pantalla. Toda la historia: en el banco, «seco tests/gw_claves RE_HASTA=99». Con GW_CALIENTA=1, solo lo que no
+## llevan ni la carga ni el empezar de la partida (GwCalienta.mas): lo que salga aquí con su propio modelo, a GwCalienta.LUEGO.
 var _ya := {}
 var _cod := {}
 var _tc := 0.0
@@ -17,6 +18,11 @@ func _process(delta: float) -> void:
 	_tc = 2.0
 	var antes := _ya.size()
 	var l := GwCalienta._parejas(gw, _ya)
+	if not _ini and OS.get_environment("GW_CALIENTA") != "":      # lo que no llevan ni la carga ni el empezar de la partida
+		if not pa or not pa.jugando:
+			_ya = {}
+			return
+		_ya = GwCalienta._ya.duplicate()
 	if not _ini:
 		_ini = true
 		for k in _ya: _cod[_de(k)] = true

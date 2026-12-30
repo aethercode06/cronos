@@ -152,9 +152,9 @@ static func _pareja(ma: Material, m: Mesh, i: int, clase: String) -> Array:
 	return [(ma as ShaderMaterial).shader if ma is ShaderMaterial else _firma(ma), (m as ArrayMesh).surface_get_format(i) if m is ArrayMesh else -1, clase]
 
 ## Las parejas [sombreado, clase de malla] que hay en la escena y no están en `ya`: de cada una, [nodo, malla, clase, {superficie: material}].
-static func _parejas(gw: Node3D, ya: Dictionary) -> Array:
+static func _parejas(gw: Node3D, ya: Dictionary, donde: Node3D = null) -> Array:
 	var l := []
-	for g: GeometryInstance3D in gw.find_children("*", "GeometryInstance3D", true, false):
+	for g: GeometryInstance3D in (donde if donde else gw).find_children("*", "GeometryInstance3D", true, false):
 		var m: Mesh = null
 		var clase := "m"
 		if g is MeshInstance3D:
@@ -184,7 +184,7 @@ static func _parejas(gw: Node3D, ya: Dictionary) -> Array:
 				nueva = true
 		if nueva:
 			l.append([g, m, clase, {}])
-	if gw.interior:                     # las lámparas, dadas y apagadas: al pulsar un interruptor cambian de material
+	if gw.interior and donde == null:    # las lámparas, dadas y apagadas: al pulsar un interruptor cambian de material
 		for e in gw.interior.luces:
 			for b in e.get("brillos", []):
 				for ma: Material in [b[2], b[3]]:
@@ -246,8 +246,32 @@ static func _firma(ma: Material) -> String:
 		s.append(str(b.get(p)))
 	return "|".join(s)
 
+## Lo que la historia saca más adelante y trae sombreados propios (los busca, jugándola entera, tests/gw_claves.tscn).
+const LUEGO := ["greywood/amigos/nora", "greywood/amigos/abel", "greywood/amigos/ines", "greywood/amigos/tomas_asado", "greywood/amigos/tomas_mesa",
+	"zarek/fauna/gato_real", "zarek/animales/ave_bat_flying", "greywood/misiones/mano_ella", "zarek/objetos/obj_scroll", "zarek/objetos/linterna_retro",
+	"zarek/kit/lampara_pie", "zarek/kit/bulto_envuelto", "greywood/misiones/bombilla_flash"]
+static func _luego(gw: Node3D, raiz: Node3D, desde: int) -> void:
+	var j := desde
+	for f: String in LUEGO:
+		var ru := "res://%s.glb" % f
+		if not ResourceLoader.exists(ru):
+			continue
+		var n := (load(ru) as PackedScene).instantiate() as Node3D
+		ZarekMateriales.arreglar(n)
+		n.process_mode = Node.PROCESS_MODE_DISABLED
+		var largo := 0.4
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if mi.mesh:
+				largo = maxf(largo, mi.mesh.get_aabb().get_longest_axis_size())
+		raiz.add_child(n)
+		n.scale = Vector3.ONE * 0.4 / minf(largo, 3.0)
+		n.position = Vector3((j % 40 - 19.5) * 0.55, (j / 40 % 24 - 11.5) * 0.5, -14.0)
+		j += 1
+		_parejas(gw, _ya, n)
+
 ## Prepara las parejas de `l`. Dice cuántas tandas ha dado tiempo a hacer. `a`: a qué tanto por ciento llega.
-static func _muestrario(gw: Node3D, t0: int, l: Array, a: float) -> int:
+static func _muestrario(gw: Node3D, t0: int, l: Array, a: float, historia := false) -> int:
 	var largo := OS.get_environment("GW_CALIENTA") == "largo"      # (en el banco: sin prisa, para contarlos todos)
 	var hasta := t0 + int(TOPE * 1000.0) + (7200000 if largo else 0)
 	var raiz := Node3D.new()
@@ -269,6 +293,8 @@ static func _muestrario(gw: Node3D, t0: int, l: Array, a: float) -> int:
 		return 0
 	_dice("la versión lenta de todo: %d ms · %s" % [Time.get_ticks_msec() - t0, _clases()])
 	_muestras(raiz, l)
+	if historia:
+		_luego(gw, raiz, l.size())
 	# dos de cada clase, casi apagadas. La primera de foco, con sombra: así se preparan también los sombreados de la sombra
 	var om := []
 	var sp := []
@@ -429,7 +455,7 @@ static func mas(gw: Node3D, dice: Label) -> void:
 		dice.text = "%s %d %%" % [de, int(p)]
 		for i in n:
 			await arbol.process_frame
-	var hechas := await _muestrario(gw, t0, l, 100.0)
+	var hechas := await _muestrario(gw, t0, l, 100.0, true)
 	dice.text = de
 	guarda()
 	if cam and is_instance_valid(cam):
