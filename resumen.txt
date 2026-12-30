@@ -1,0 +1,24 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1615 superficies pasadas · 518 materiales
+GREYWOOD ligero: 225 modelos cambiados por su copia ligera en 178 ms
+GREYWOOD ligero: 365 mallas (77 pedidas a la gráfica) · de cerca 2096k → 2017k triángulos · 392 trozos · leer 272 ms, aligerar 2007 ms, poner 329 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3420 cosas
+GREYWOOD portada puesta
+GREYWOOD la casa se prepara: 51 sitios en 1775 ms
+RE empieza
+RE bien   52.5 el taller está cerrado con llave
+   at: material_is_animated (drivers/gles3/storage/material_storage.cpp:2579)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (drivers/gles3/storage/material_storage.cpp:2618)
+ERROR: Parameter "material" is null.
+   at: material_update_dependency (drivers/gles3/storage/material_storage.cpp:2630)
