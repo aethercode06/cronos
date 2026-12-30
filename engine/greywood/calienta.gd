@@ -452,6 +452,10 @@ static func _recetas(gw: Node3D, en: Node3D) -> void:
 	var tela: StandardMaterial3D = gw._pbr("lino", 0.35, Color.WHITE, 0.5, 0.0)
 	tela.uv1_world_triplanar = false
 	for mi: MeshInstance3D in bulto.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count() if gw.interior else 0:      # (como lo viste relato._pon: las cuerdas son otra superficie)
+			var mm := mi.mesh.surface_get_material(i)
+			var mk: Material = gw.interior._mat_kit(mm.resource_name if mm else "")
+			mi.set_surface_override_material(i, mk if mk else gw.material("mueble"))
 		mi.set_surface_override_material(0, tela)
 	var otro := bulto.duplicate() as Node3D
 	otro.scale.x = -1.0                # (el que sale a flote va del revés: para la gráfica es otra clase de malla)

@@ -39,6 +39,8 @@ func _process(delta: float) -> void:
 	_n[0] += ks.size()
 	_n[1] += nuevas
 	print("CLAVES +%d (%d de código nuevo) · van %d y %d · fase %s · %.0f s" % [ks.size(), nuevas, _n[0], _n[1], re.fase if re else "-", pa.tiempo if pa else 0.0])
+	for k in ks:
+		print("CLAVES    clave %s · formato %s · %s" % [(k[0] as Shader).code.substr(0, 60).replace("\n", " ") + " #%d" % (k[0] as Shader).code.hash() if k[0] is Shader else k[0], k[1], k[2]])
 	for x in l:
 		var g: GeometryInstance3D = x[0]
 		var ma: Material = g.material_override
@@ -52,7 +54,11 @@ func _process(delta: float) -> void:
 		print("CLAVES    %s · %s · malla %s · %s%s" % [String(gw.get_path_to(su)).right(90), de.get_file(), (x[1] as Mesh).resource_path.right(50) if (x[1] as Mesh).resource_path != "" else (x[1] as Mesh).get_class(), x[2],
 			" · " + ((ma as ShaderMaterial).shader.code.substr(0, 70).replace("\n", " ") if ma is ShaderMaterial and (ma as ShaderMaterial).shader else GwCalienta._firma(ma).left(60)) if ma else ""])
 		if ma is BaseMaterial3D:
-			print("CLAVES       se distingue en: ", _parecida(GwCalienta._firma(ma), antes))
+			var fi := GwCalienta._firma(ma)
+			var cl := []
+			for i in antes:
+				if _ya.keys()[i][0] is String and _ya.keys()[i][0] == fi: cl.append(_ya.keys()[i].slice(1))
+			print("CLAVES       se distingue en: ", _parecida(fi, antes), " · malla ", ks.filter(func(k): return k[0] is String and k[0] == fi).map(func(k): return k.slice(1)), " · había ", cl)
 
 ## De las clases de material que ya había, la más parecida, y en qué se distinguen
 func _parecida(f: String, antes: int) -> String:
