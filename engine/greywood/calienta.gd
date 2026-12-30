@@ -219,17 +219,27 @@ static func _firma(ma: Material) -> String:
 ## Dice cuántas tandas ha dado tiempo a preparar.
 static func _muestrario(gw: Node3D, t0: int) -> int:
 	var arbol := gw.get_tree()
+	var largo := OS.get_environment("GW_CALIENTA") == "largo"      # (en el banco: sin prisa, para contarlos todos)
 	var raiz := Node3D.new()
 	raiz.name = "Muestrario"
 	raiz.position = Vector3(0, 400, 0)
 	arbol.root.add_child(raiz)
-	var n := _muestras(gw, raiz)
 	var cam := Camera3D.new()
 	cam.keep_aspect = Camera3D.KEEP_WIDTH
 	cam.fov = 84.0
 	cam.far = 60.0
 	raiz.add_child(cam)
 	cam.make_current()
+	# lo primero, mirando al cielo: en cuanto dibuja una vez, el motor pide la versión lenta de todos los materiales de la casa. Con algo delante, se
+	# quedaría parado hasta tener las suyas
+	_abre()
+	await gw._paso(TEXTO % 0, 0.97, 2)
+	if not await _espera(gw, t0 + int(TOPE * 1000.0) + (7200000 if largo else 0), 0.0, 12.0, 9000.0):
+		raiz.queue_free()
+		return 0
+	if OS.get_environment("GW_CALIENTA") != "":
+		print("GREYWOOD la versión lenta de todo: %d ms · %s" % [Time.get_ticks_msec() - t0, _clases()])
+	var n := _muestras(gw, raiz)
 	# dos de cada clase, casi apagadas. La primera de foco, con sombra: así se preparan también los sombreados de la sombra
 	var om := []
 	var sp := []
@@ -251,7 +261,6 @@ static func _muestrario(gw: Node3D, t0: int) -> int:
 	var luna: bool = gw.luna.visible
 	var hechas := 0
 	var dura := 9000.0                   # lo que tarda una tanda: la primera, a ojo; luego, lo que tardó la de antes
-	var largo := OS.get_environment("GW_CALIENTA") == "largo"      # (en el banco: sin prisa, para contarlos todos)
 	for j in TANDAS.size():
 		if Time.get_ticks_msec() - t0 > (TOPE if j < PRIMERAS else RESTO) * 1000.0 and not largo:
 			break
@@ -266,9 +275,9 @@ static func _muestrario(gw: Node3D, t0: int) -> int:
 			(om[i] as Node3D).visible = int(q[1]) > i
 			(sp[i] as Node3D).visible = int(q[2]) > i
 		var t := Time.get_ticks_msec()
-		var de := 88.0 * j / TANDAS.size()
+		var de := 12.0 + 76.0 * j / TANDAS.size()
 		await gw._paso(TEXTO % int(de), 0.97, 2)
-		if not await _espera(gw, t0 + int(TOPE * 1000.0) + (7200000 if largo else 0), de, 88.0 * (j + 1) / TANDAS.size(), dura):
+		if not await _espera(gw, t0 + int(TOPE * 1000.0) + (7200000 if largo else 0), de, 12.0 + 76.0 * (j + 1) / TANDAS.size(), dura):
 			break
 		dura = maxf(300.0, Time.get_ticks_msec() - t)
 		hechas = j + 1
