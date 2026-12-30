@@ -1,4 +1,5 @@
 extends Node
+const PruebaDedo := preload("res://tests/dedo.gd")
 ## La historia nueva jugada de principio a fin por un robot (relato.gd). RE_FOTOS=carpeta (xvfb + opengl3) saca fotos.
 ## RE_DESDE=<fase> empieza más adelante.
 var gw: Node3D
