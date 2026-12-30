@@ -65,6 +65,12 @@ static func _intentos(que: String) -> int:
 		return int(OS.get_environment("GW_INTENTO"))
 	return int(_apuntado().get(que, 0))
 
+## ¿Está sin hacer? (La pantalla de carga lo mira antes de empezar: deja media vela para esto.)
+static func falta(que := "carga") -> bool:
+	if OS.get_environment("GW_CALIENTA") == "" and (OS.get_name() != "Android" or RenderingServer.get_rendering_device() == null):
+		return false
+	return _intentos(que) in [0, 1]
+
 ## ¿Toca? Y si toca, lo apunta como empezado.
 static func _toca(gw: Node3D, que: String) -> bool:
 	if gw.player == null or OS.get_environment("GW_CALIENTA") == "" and (OS.get_name() != "Android" or RenderingServer.get_rendering_device() == null):
@@ -249,7 +255,32 @@ static func _firma(ma: Material) -> String:
 ## Lo que la historia saca más adelante y trae sombreados propios (los busca, jugándola entera, tests/gw_claves.tscn).
 const LUEGO := ["greywood/amigos/nora", "greywood/amigos/abel", "greywood/amigos/ines", "greywood/amigos/tomas_asado", "greywood/amigos/tomas_mesa",
 	"zarek/fauna/gato_real", "zarek/animales/ave_bat_flying", "zarek/objetos/obj_scroll", "zarek/objetos/linterna_retro", "zarek/kit/lampara_pie",
-	"zarek/kit/bulto_envuelto", "zarek/kit/monton_carbon", "greywood/hogar/radio_mano", "greywood/hogar/plato_comido", "greywood/damian/mascara"]
+	"greywood/hogar/radio_mano", "greywood/hogar/plato_comido", "greywood/hogar/plato_guiso"]
+## Y lo que algunas escenas visten a mano, con el mismo modelo o una lámina: las fotos colgadas de Abel, la sombra en la pared y el bulto que sale a
+## flote (acoso.gd), el fuego con su lecho de brasas (fuego.gd) y la máscara de Damian.
+static func _recetas(gw: Node3D, en: Node3D) -> void:
+	var foto := StandardMaterial3D.new()
+	foto.emission_enabled = true
+	foto.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var sombra := StandardMaterial3D.new()
+	sombra.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sombra.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sombra.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for m: Material in [foto, sombra]:
+		var n := MeshInstance3D.new()
+		n.mesh = QuadMesh.new()
+		n.material_override = m
+		en.add_child(n)
+	var bulto := (load("res://zarek/kit/bulto_envuelto.glb") as PackedScene).instantiate() as Node3D
+	en.add_child(bulto)
+	var tela: StandardMaterial3D = gw._pbr("lino", 0.35, Color.WHITE, 0.5, 0.0)
+	tela.uv1_world_triplanar = false
+	for mi: MeshInstance3D in bulto.find_children("*", "MeshInstance3D", true, false):
+		mi.set_surface_override_material(0, tela)
+	GwFuego.hacer(en, en.global_position, true)["luz"].free()
+	if gw.damian and gw.damian.model:
+		en.add_child(gw.damian.model.hace_mascara())
+
 static func _luego(gw: Node3D, raiz: Node3D, desde: int) -> void:
 	var l: Array[Node3D] = [GwManoElla.new()]
 	for f: String in LUEGO:
@@ -300,6 +331,13 @@ static func _muestrario(gw: Node3D, t0: int, l: Array, a: float, historia := fal
 		raiz.queue_free()
 		return 0
 	_dice("la versión lenta de todo: %d ms · %s" % [Time.get_ticks_msec() - t0, _clases()])
+	if historia:
+		var otras := Node3D.new()      # (ellas no se ven: de cada una sale su muestra)
+		otras.visible = false
+		otras.process_mode = Node.PROCESS_MODE_DISABLED
+		raiz.add_child(otras)
+		_recetas(gw, otras)
+		l.append_array(_parejas(gw, _ya, otras))
 	_muestras(raiz, l)
 	if historia:
 		_luego(gw, raiz, l.size())
@@ -396,11 +434,17 @@ static func haz(gw: Node3D) -> void:
 	var t0 := Time.get_ticks_msec()
 	var antes := _preparados()
 	_dice("antes de empezar: %s" % [_clases()])
-	_avisa = func(p: float, n: int): await gw._paso(TEXTO % int(p), 0.98, n)
-	if gw._carga_archivo:
+	_avisa = func(p: float, n: int):
+		gw._carga_f = lerpf(gw._carga_parte, 0.98, p / 100.0)
+		await gw._paso(TEXTO % int(p), 0.0, n)
+	if gw._carga_archivo:      # grande y claro: es lo más largo que va a esperar, y si lo cierra a medias hay que volver a empezar
+		gw._carga_txt.add_theme_font_size_override("font_size", 28)
+		gw._carga_txt.add_theme_color_override("font_color", Color(0.82, 0.76, 0.65))
+		gw._centrado(gw._carga_txt, -600, 282, 1200, 36)
 		gw._carga_archivo.text = "Solo esta vez, tras la actualización: de uno a tres minutos. No lo cierres: así no se repite."
-		gw._carga_archivo.add_theme_font_size_override("font_size", 18)
-		gw._carga_archivo.add_theme_color_override("font_color", Color(0.45, 0.42, 0.38))
+		gw._carga_archivo.add_theme_font_size_override("font_size", 22)
+		gw._carga_archivo.add_theme_color_override("font_color", Color(0.64, 0.59, 0.5))
+		gw._centrado(gw._carga_archivo, -700, 318, 1400, 30)
 	var todo := true
 	if not "muestrario" in OS.get_environment("GW_SIN").split(","):
 		var hechas := await _muestrario(gw, t0, l, 88.0)

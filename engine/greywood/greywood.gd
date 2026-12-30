@@ -449,10 +449,12 @@ var _carga_llama: Control
 var _carga_halo: TextureRect
 var _carga_frase: Label
 var _carga_f := 0.0
+var _carga_parte := 1.0      # lo que se gasta la vela con la carga; si después toca preparar la casa (GwCalienta), la mitad: la otra es para eso
 var _carga_i := 0
 var _carga_t := 0
 const VELA_ALTO := 250.0
 func _pantalla_carga() -> void:
+	_carga_parte = 0.5 if GwCalienta.falta() else 1.0
 	_carga = CanvasLayer.new()
 	_carga.layer = 120
 	add_child(_carga)
@@ -565,7 +567,7 @@ func _centrado(c: Control, x: float, y: float, w: float, h: float) -> void:
 func _paso(txt: String, f: float, fotogramas := 2) -> void:
 	if _carga_txt:
 		_carga_txt.text = txt + "…"
-		_carga_f = maxf(_carga_f, f)
+		_carga_f = maxf(_carga_f, f * _carga_parte if f < 1.0 else 1.0)
 		_carga_pinta()
 	if OS.get_environment("GW_TIEMPOS") != "" and fotogramas > 1:
 		print("GW paso: %s" % txt)

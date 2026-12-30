@@ -224,6 +224,22 @@ func suelta_izq() -> Node3D:
 		c.queue_free()
 	return null
 
+## La máscara suelta (también la pide calienta.gd, para que sus sombreados estén listos).
+func hace_mascara() -> Node3D:
+	var n: Node3D = (load(RUTA + "mascara.glb") as PackedScene).instantiate()
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var nm := str(m.mesh.surface_get_material(i).resource_name)
+			if nm == "mascara_reves":
+				var r := StandardMaterial3D.new()
+				r.albedo_color = Color(0.13, 0.085, 0.06)
+				r.roughness = 0.9
+				r.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.set_surface_override_material(i, r)
+			else:
+				m.set_surface_override_material(i, _material(nm))
+	return n
+
 ## La máscara fuera: lo que queda es su cara (forma «cara» y piel de debajo) y la máscara, aparte, en la mano izquierda.
 var mascara: Node3D
 func quitar_mascara() -> void:
@@ -241,18 +257,7 @@ func quitar_mascara() -> void:
 				mt.normal_texture = load(RUTA + "cabeza_cara_n.webp")
 				mt.albedo_color = Color(0.72, 0.72, 0.72)
 				m.set_surface_override_material(i, mt)
-	mascara = (load(RUTA + "mascara.glb") as PackedScene).instantiate()
-	for m: MeshInstance3D in mascara.find_children("*", "MeshInstance3D", true, false):
-		for i in m.mesh.get_surface_count():
-			var nm := str(m.mesh.surface_get_material(i).resource_name)
-			if nm == "mascara_reves":
-				var r := StandardMaterial3D.new()
-				r.albedo_color = Color(0.13, 0.085, 0.06)
-				r.roughness = 0.9
-				r.cull_mode = BaseMaterial3D.CULL_DISABLED
-				m.set_surface_override_material(i, r)
-			else:
-				m.set_surface_override_material(i, _material(nm))
+	mascara = hace_mascara()
 	# estaba en la cara (tools/damian_gw/cara_viva.py: centro en z 1,752 y 0,118 por delante): desde ahí se la lleva la mano
 	_izq.add_child(mascara)
 	var hb := _hueso("mixamorig:Head")
