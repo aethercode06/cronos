@@ -380,6 +380,10 @@ func _ready() -> void:
 		add_child(alcance)
 		alcance.construir(self)
 		cal.pon(cal.nivel)
+	if GwSalas.activo():
+		salas = GwSalas.new()
+		add_child(salas)
+		salas.construir(self)
 	if interior:
 		interior.lista_fuera()
 	GwGuardado.poner()
@@ -1262,6 +1266,58 @@ func _cargar(grupo: String) -> void:
 				var co := CollisionShape3D.new()
 				co.shape = sh
 				oido_cuerpo.add_child(co)
+	if grupo == "casa" and OS.get_environment("GW_RENDIJAS") == "":
+		_rendijas(raiz)
+
+## Los tabiques del plano acaban a diez centímetros del eje de la pared a la que llegan (veinticinco si es de las de fuera): en cada rincón quedaba una
+## rendija de arriba abajo, de tres a nueve centímetros, por la que se veía la sala de al lado. Aquí cada tabique llega hasta esa pared.
+func _rendijas(raiz: Node) -> void:
+	for lv in ["-1", "0", "1", "2"]:
+		var mi := raiz.find_child("casa_L%s_%s" % [lv.replace("-", "m"), "muroSot" if lv == "-1" else "muroInt"], true, false) as MeshInstance3D
+		if mi == null:
+			continue
+		var mu: Array = datos["muros"].filter(func(m): return String(m[0]) == lv)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var n := 0
+		for m in mu:
+			var a := Vector2(float(m[1]), float(m[2]))
+			var b := Vector2(float(m[3]), float(m[4]))
+			for par in [[a, b], [b, a]]:
+				var e: Vector2 = par[0]
+				var u: Vector2 = (e - (par[1] as Vector2)).normalized()
+				var largo := 9.0
+				for o in mu:
+					if is_same(o, m):
+						continue
+					var c := Vector2(float(o[1]), float(o[2]))
+					var d := Vector2(float(o[3]), float(o[4]))
+					var q := Geometry2D.get_closest_point_to_segment(e, c, d) - e
+					var l := q.dot(u)
+					if q.length() < 0.3 and absf(q.cross(u)) < 0.12 and l > 0.02 and l < largo:
+						largo = l
+				if largo > 0.3:
+					continue
+				n += 1
+				var g := Vector2(-u.y, u.x) * float(m[5]) * 0.5
+				var y0 := float(m[6])
+				var y1 := y0 + float(m[7])
+				for s: float in [1.0, -1.0]:
+					var p := e + g * s - u * 0.01
+					var r := e + g * s + u * largo
+					var v := [Vector3(p.x, y0, p.y), Vector3(r.x, y0, r.y), Vector3(r.x, y1, r.y), Vector3(p.x, y1, p.y)]
+					st.set_normal(Vector3(g.x, 0, g.y).normalized() * s)
+					for k in ([0, 1, 2, 0, 2, 3] if s > 0.0 else [0, 2, 1, 0, 3, 2]):
+						st.add_vertex(v[k])
+		if n == 0:
+			continue
+		var x := MeshInstance3D.new()
+		x.name = "Rendijas"
+		x.mesh = st.commit()
+		x.material_override = mi.material_override
+		x.layers = mi.layers
+		x.cast_shadow = mi.cast_shadow
+		mi.add_child(x)
 
 ## Hiedra: muchas ramas con hojas pegadas a cada muro de fuera, desde el suelo hasta una altura que cambia
 ## (más densa abajo, rota y estrecha arriba); en la chimenea del salón también.
@@ -1868,6 +1924,7 @@ var _t_mira := 0.0
 var _t_figura := 0.0
 var _dentro := false
 var alcance: GwAlcance
+var salas: GwSalas
 var capas: GwCapas
 var _rayo_fijo := false
 
@@ -2015,8 +2072,10 @@ func _miedo_tick(delta: float) -> void:
 	_k_dentro = (1.0 if cubierto else 0.0) if OS.get_environment("GW_FOTOS") != "" else move_toward(_k_dentro, 1.0 if cubierto else 0.0, delta * 0.9)
 	var niebla_c := NIEBLA_C.lerp(Color(0.42, 0.39, 0.37), alba).lerp(NIEBLA_DENTRO, _k_dentro)
 	env.fog_density = lerpf(0.024, 0.032, _k_dentro)
-	env.fog_height_density = lerpf(0.26, 0.0, _k_dentro)
-	env.fog_sun_scatter = lerpf(0.012, 0.0, _k_dentro)
+	# (casi cero, pero nunca cero: al llegar a cero el motor cambia de sombreado en TODO lo que se ve, y mientras prepara los nuevos la gráfica del
+	# teléfono tarda el doble. Pasaba cada vez que Evan cruzaba la puerta)
+	env.fog_height_density = lerpf(0.26, 0.0003, _k_dentro)
+	env.fog_sun_scatter = lerpf(0.012, 0.0015, _k_dentro)
 	var t := Time.get_ticks_msec() / 1000.0
 	_vela.visible = not _dentro or (player != null and player.global_position.distance_to(_vela.global_position) < 9.0)
 	_vela.light_energy = 1.4 + 0.35 * sin(t * 7.3) + 0.15 * sin(t * 13.1) + (randf() * 0.2 if randf() < 0.1 else 0.0)

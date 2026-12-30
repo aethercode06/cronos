@@ -7,16 +7,17 @@ class_name GwLigero
 ##  · lo muy grande se parte en trozos: cada uno se quita si no se ve y se aligera con la distancia;
 ##  · a todo lo que no lleva versiones ligeras se le hacen (ImporterMesh, las mismas del importador), en varios hilos;
 ##  · la de cerca también se afina: lo que se desvía menos de un milímetro y pico no se nota ni con la cara pegada;
-##  · los vértices, comprimidos: la mitad de memoria que leer.
+##  · los vértices, comprimidos: la mitad de memoria que leer;
+##  · los modelos importados que más pesan se cambian por su copia de greywood/ligeros/ (tools/greywood/ligeros: LEEME.md). Las versiones que les hace el
+##    importador no pueden tocar los bordes ni las costuras: un armario seguía con sus ocho mil triángulos a diez metros.
 ## Cada mando de aquí se puede quitar: GW_SIN=ligero. GW_VER_LIGERO=1 lista lo que cambia.
 const MINIMO := 260              # triángulos: por debajo no compensa
-const GORDA := 2500              # los modelos con más que esto se rehacen aunque traigan versiones ligeras (ver `_haz`)
 const TOPE := 4500               # triángulos por trozo…
 const CORTO := 1.5               # …o hasta que mida esto (metros)
 const ERROR := 0.0013            # metros
 const ERROR_PIEL := 0.0009       # los brazos de Evan, a medio metro de los ojos: punto y medio de pantalla
 const ERROR_SOMBRA := 0.02      # la sombra de cada cosa la hace una versión que se desvía hasta 2 cm: en el suelo no se distingue y es la cuarta parte
-const PALMO := 0.14
+static var PALMO := float(OS.get_environment("GW_PALMO")) if OS.get_environment("GW_PALMO") != "" else 0.14
 const MIOS := (7 << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) | (7 << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT) | Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 
 class Obra:
@@ -36,10 +37,52 @@ static var _cpu := {}
 static var _acabo := false
 static var _lista := {}
 static var pedidas := 0
+static var _hechas := {}         # clave de la malla → archivo de greywood/ligeros/
+static var _cambio := {}         # la del importador → la nuestra
+const LIGEROS := "res://greywood/ligeros/"
+
 static func empieza() -> void:
 	_acabo = false
 	_cpu.clear()
+	_cambio.clear()
 	pedidas = 0
+	if _hechas.is_empty() and activo() and FileAccess.file_exists(LIGEROS + "lista.json") and not "ligeros" in OS.get_environment("GW_SIN").split(","):
+		_hechas = JSON.parse_string(FileAccess.get_file_as_string(LIGEROS + "lista.json"))
+
+## La copia ligera de un modelo importado (null si no la hay).
+static func _la_nuestra(m: ArrayMesh) -> ArrayMesh:
+	if _cambio.has(m):
+		return _cambio[m]
+	if m.resource_path == "" or _hechas.is_empty():
+		return null
+	var k := clave(m)
+	if not _hechas.has(k):
+		return null
+	var n := ResourceLoader.load(LIGEROS + String(_hechas[k]), "ArrayMesh", ResourceLoader.CACHE_MODE_IGNORE) as ArrayMesh
+	if n == null or n.get_surface_count() != m.get_surface_count() or n.get_blend_shape_count() != m.get_blend_shape_count():
+		_hechas.erase(k)
+		return null
+	for i in n.get_surface_count():
+		n.surface_set_material(i, m.surface_get_material(i))
+	_cambio[m] = n
+	return n
+
+## Lo que sale después de cargar (una pieza de una misión, algo que se cae): si su modelo ya se cambió, también.
+static func cambia(g: MeshInstance3D) -> void:
+	if g.mesh is ArrayMesh and _cambio.has(g.mesh):
+		_pon(g, _cambio[g.mesh])
+
+static func _pon(g: GeometryInstance3D, nueva: ArrayMesh) -> void:
+	if g is MultiMeshInstance3D:
+		(g as MultiMeshInstance3D).multimesh.mesh = nueva
+		return
+	var mi := g as MeshInstance3D
+	var ov := []
+	for i in mi.get_surface_override_material_count():
+		ov.append(mi.get_surface_override_material(i))
+	mi.mesh = nueva
+	for i in mini(ov.size(), nueva.get_surface_count()):
+		mi.set_surface_override_material(i, ov[i])
 
 static func apunta(m: ArrayMesh, arrs: Array) -> void:
 	if not _acabo and m != null and activo():
@@ -55,6 +98,13 @@ static func _arrays(m: ArrayMesh) -> Array:
 	if OS.get_environment("GW_VER_LIGERO") != "":
 		print("LIGERO pedida %6d %s" % [triangulos(m), m.resource_path])
 	return r
+
+## Con qué se reconoce la malla de un modelo (el nombre interno que le pone el importador cambia cada vez que se importa).
+static func clave(m: ArrayMesh) -> String:
+	var v := PackedStringArray()
+	for i in m.get_surface_count():
+		v.append(str(m.surface_get_array_len(i)))
+	return "%s|%s|%s" % [m.resource_path.get_slice("::", 0), m.resource_name, ",".join(v)]
 
 static func activo() -> bool:
 	return not "ligero" in OS.get_environment("GW_SIN").split(",") and (ZarekJuego.movil() or OS.get_environment("GW_LIGERO") != "")
@@ -85,8 +135,24 @@ static func haz(raiz: Node, paso: Callable, salta: Array = [], pieles: Array = [
 
 static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: int) -> void:
 	var usan := {}               # malla → [nodos]
-	for g: GeometryInstance3D in raiz.find_children("*", "GeometryInstance3D", true, false):
-		var m: Mesh = null
+	var cambiadas := 0
+	var t00 := Time.get_ticks_msec()
+	for q0 in raiz.find_children("*", "GeometryInstance3D", true, false):
+		if not is_instance_valid(q0):      # (entre fotograma y fotograma alguno se va)
+			continue
+		var g := q0 as GeometryInstance3D
+		var m: Mesh = (g as MeshInstance3D).mesh if g is MeshInstance3D else ((g as MultiMeshInstance3D).multimesh.mesh if g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh else null)
+		if m is ArrayMesh and m.resource_path != "" and not g.has_meta("sin_aligerar") and not salta.any(func(q): return q != null and (q as Node).is_ancestor_of(g)):
+			var ya := _cambio.has(m)
+			var n := _la_nuestra(m)
+			if n != null:
+				_pon(g, n)
+				if not ya:
+					cambiadas += 1
+					if cambiadas % 10 == 0:
+						await paso.call(0.3 * cambiadas / maxf(1.0, _hechas.size()))
+				continue
+		m = null
 		if pieles.any(func(q): return q != null and (q as Node).is_ancestor_of(g)) and g is MeshInstance3D and (g as MeshInstance3D).skin != null and (g as MeshInstance3D).mesh is ArrayMesh:
 			if (g as MeshInstance3D).mesh.get_blend_shape_count() == 0:
 				usan[(g as MeshInstance3D).mesh] = [g]
@@ -107,6 +173,8 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 		if not usan.has(m):
 			usan[m] = []
 		usan[m].append(g)
+	if cambiadas > 0:
+		print("GREYWOOD ligero: %d modelos cambiados por su copia ligera en %d ms" % [cambiadas, Time.get_ticks_msec() - t00])
 	if _lista.is_empty():
 		for r in JSON.parse_string(FileAccess.get_file_as_string("res://greywood/sin_ligeras.json")):
 			_lista[r] = true
@@ -117,7 +185,7 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 		var t := triangulos(m)
 		if t < MINIMO:
 			continue
-		var nodos: Array = (usan[m] as Array).filter(func(n): return is_instance_valid(n) and n.is_inside_tree())      # (entre fotograma y fotograma alguno se va)
+		var nodos: Array = (usan[m] as Array).filter(func(n): return is_instance_valid(n) and n.is_inside_tree())
 		usan[m] = nodos
 		if nodos.is_empty():
 			continue
@@ -126,8 +194,7 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 		var largo := maxf(tam.x, tam.z)
 		var piel: bool = g is MeshInstance3D and (g as MeshInstance3D).skin != null
 		var partir: bool = not piel and nodos.size() == 1 and g is MeshInstance3D and largo > CORTO * 1.4 and largo < 90.0 and t > TOPE * 1.5
-		# las versiones que hace el importador se deciden casi todo por las normales: a un armario a diez metros no le quitaba ni un triángulo de ocho mil
-		if not partir and not piel and m.resource_path != "" and t < GORDA and not _lista.has(m.resource_path.get_slice("::", 0)):
+		if not partir and not piel and m.resource_path != "" and not _lista.has(m.resource_path.get_slice("::", 0)):
 			continue
 		var o := Obra.new()
 		o.partir = partir
@@ -146,6 +213,8 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 		if k % 12 == 0:
 			await paso.call(0.4 * k / maxf(1.0, usan.size()))
 	if obras.is_empty():
+		_cpu.clear()
+		_acabo = true
 		return
 	var t1 := Time.get_ticks_msec()
 	var grupo := WorkerThreadPool.add_group_task(func(i: int): _trabaja(obras[i][1]), obras.size(), -1, true)
@@ -174,15 +243,7 @@ static func _haz(raiz: Node, paso: Callable, salta: Array, pieles: Array, t0: in
 			_pon_sombra(nueva, o.modos, o.hechas)
 			d = triangulos(nueva)
 			for g in usan[m]:
-				if g is MeshInstance3D:
-					var ov := []
-					for i in (g as MeshInstance3D).get_surface_override_material_count():
-						ov.append((g as MeshInstance3D).get_surface_override_material(i))
-					(g as MeshInstance3D).mesh = nueva
-					for i in mini(ov.size(), nueva.get_surface_count()):
-						(g as MeshInstance3D).set_surface_override_material(i, ov[i])
-				else:
-					(g as MultiMeshInstance3D).multimesh.mesh = nueva
+				_pon(g, nueva)
 		despues += d
 		if ver:
 			print("LIGERO %6d → %6d %s%s" % [triangulos(m), d, (usan[m][0] as Node).get_path().get_concatenated_names().right(70), "  en %d trozos" % o.trozos.size() if o.partir else ""])

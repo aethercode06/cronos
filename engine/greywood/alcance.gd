@@ -37,6 +37,8 @@ func _exit_tree() -> void:
 
 func _nuevo(n: Node) -> void:
 	if n is GeometryInstance3D:
+		if n is MeshInstance3D:
+			GwLigero.cambia(n)
 		_pend.append(n)
 
 func _mete() -> void:
