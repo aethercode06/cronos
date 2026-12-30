@@ -1,0 +1,134 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.354 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+     at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1028)
+GW sonidos: 548 en 179 ms
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GW lleno: 2587 cosas en 281 mallas (1113 mil triángulos)
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GW pisadas: 50 · caja [P: (-0.76411, 0.804, -8.791069), S: (10.52627, 0.00001, 9.535054)]
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+ERROR: This function should never be used outside the editor, it can severely damage performance.
+   at: global_shader_parameter_get_list (servers/rendering/renderer_rd/storage_rd/material_storage.cpp:1848)
+   GDScript backtrace (most recent call first):
+       [0] construir (res://greywood/bosque.gd:41)
+       [1] _ready (res://greywood/greywood.gd:193)
+       [2] _paso (res://greywood/greywood.gd:567)
+GW bosque: 3545 árboles, 11367 plantas, 121 capas, 484 nodos en 2874 ms
+GW física: 157 objetos con física (sin apoyo 3, metidos 102, con vela 0, grandes 0)
+GW registro: 48 muebles para registrar
+GW terror: 4 muñecas · teléfono true · 10 cosas nuevas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GW detalle: 127 cosas nuevas por la casa
+GW paranormal: 10 balancines · 22 sillas · 24 cuadros · piano true · silla de ruedas true
+GW bichos: gato true (5 animaciones) · murciélagos true
+GW trampas: 9 por coger · 3 lámparas con cuerda · 2 charcos · 4 radios
+GW bloqueos: 8 sillas y cajas más (43 salas con puerta)
+GW acertijos: 5 sitios · 2 fusibles por encontrar
+GW inventos: 40 piezas · 5 dibujos · 12 armarios que se pueden tirar · 3 escenas · cocina de gas sí
+GW mundo: 6 sitios · 1 puertas
+GW escondites: 16 del plano y 19 más
+GW orden: 3847 cosas miradas · 10 que se cruzaban, fuera
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1622 superficies pasadas · 519 materiales
+GREYWOOD ligero: 224 modelos cambiados por su copia ligera en 6235 ms
+GREYWOOD ligero: 365 mallas (77 pedidas a la gráfica) · de cerca 2096k → 2017k triángulos · 392 trozos · leer 6859 ms, aligerar 3003 ms, poner 1614 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3421 cosas
+GREYWOOD portada puesta
+GW caza: 12 trampas
+GW ojos: 10 retratos que miran
+WARNING: GwMisiones: sin pared libre en Instalaciones (1.4) { "pared": 27, "choca": 94, "ocupado": 4, "orden": 3 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Almacén (1.4) { "choca": 76, "pared": 41, "ocupado": 3, "orden": 25, "puerta": 1 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _bomba (res://greywood/mis_b.gd:1088)
+         [3] construir (res://greywood/mis_b.gd:29)
+         [4] construir (res://greywood/misiones.gd:45)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+WARNING: GwMisiones: sin pared libre en Taller de Damian (1.8) { "pared": 26, "choca": 83, "orden": 11 }
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] pared (res://greywood/misiones.gd:673)
+         [1] pared_en (res://greywood/misiones.gd:590)
+         [2] _mascaras (res://greywood/mis_c.gd:169)
+         [3] construir (res://greywood/mis_c.gd:24)
+         [4] construir (res://greywood/misiones.gd:49)
+         [5] montar (res://greywood/relato.gd:210)
+         [6] _empezar (res://greywood/partida.gd:2228)
+         [7] _se_apaga (res://greywood/partida.gd:2220)
+         [8] sale (res://greywood/portada.gd:480)
+GW misiones: 35 · 147 pasos
+GW sitio: nada bueno en Pasillo trasero
+GW sitio: nada bueno en Ropero
+GW sitio: nada bueno en Pasillo trasero
+GREYWOOD la casa se prepara: 51 sitios en 15418 ms
+RE empieza
+VK comedor fotograma 0 · 372 ms · gráfica 318 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 271/479k · prepara 206
+VK comedor fotograma 1 · 334 ms · gráfica 373 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 271/479k · prepara 206
+VK comedor fotograma 2 · 284 ms · gráfica 314 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 271/479k · prepara 206
+VK comedor fotograma 3 · 343 ms · gráfica 276 ms · 2 FPS de 60 · G1426 C86 · 75% · N1 · 271/479k · prepara 206
+VK comedor: vista 206 (447k) · sombras 65 (31k) · pantalla 31 (0k)
+VK segunda fotograma 0 · 404 ms · gráfica 299 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 325/677k · prepara 206
+VK segunda fotograma 1 · 339 ms · gráfica 301 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 325/677k · prepara 206
+VK segunda fotograma 2 · 309 ms · gráfica 329 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 325/677k · prepara 206
+VK segunda fotograma 3 · 337 ms · gráfica 328 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 325/677k · prepara 206
+VK segunda: vista 260 (523k) · sombras 65 (153k) · pantalla 31 (0k)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+   GDScript backtrace (most recent call first):
+       [0] salta (res://greywood/misiones.gd:124)
+       [1] aplicar (res://greywood/misiones.gd:332)
+       [2] aplicar (res://greywood/relato.gd:436)
+       [3] carga (res://tests/gw_relato.gd:177)
+       [4] _parte1 (res://tests/gw_vk.gd:19)
+VK sotano fotograma 0 · 145 ms · gráfica 117 ms · 6 FPS de 60 · G1426 C86 · 75% · N1 · 134/106k · prepara 206
+VK sotano fotograma 1 · 129 ms · gráfica 117 ms · 6 FPS de 60 · G1426 C86 · 75% · N1 · 134/106k · prepara 206
+VK sotano fotograma 2 · 175 ms · gráfica 119 ms · 6 FPS de 60 · G1426 C86 · 75% · N1 · 134/106k · prepara 206
+VK sotano fotograma 3 · 192 ms · gráfica 120 ms · 5 FPS de 60 · G1426 C86 · 75% · N1 · 134/106k · prepara 206
+VK sotano: vista 99 (81k) · sombras 35 (25k) · pantalla 26 (0k)
+VK LISTO
+RE FALLO   8.2 el taller está cerrado con llave
+SCRIPT ERROR: Out of bounds get index '1' (on base: 'Array')
+          at: GwDamian.manda (res://greywood/cazador.gd:662)
+          GDScript backtrace (most recent call first):
+              [0] manda (res://greywood/cazador.gd:662)
+              [1] _parte2 (res://tests/gw_relato.gd:286)
+              [2] _ready (res://tests/gw_relato.gd:47)
+              [3] _parte1 (res://tests/gw_vk.gd:45)

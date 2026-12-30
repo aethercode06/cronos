@@ -1,0 +1,41 @@
+GREYWOOD balaustres: 0 torneados
+GREYWOOD escaleras: 351 piezas del kit · 3 superficies
+GREYWOOD mugre: 1249 superficies con 317 materiales
+GREYWOOD interior: 1009 piezas · 468 choques · 93 luces · 25 sonidos
+GREYWOOD electricidad: 45 circuitos (14 con la luz dada) · 39 interruptores · cuadro sí
+GREYWOOD vida: 7 rutas de ratas · 40 visillos · 11 goteras · 4 vapores/humos · 50 pisadas · 6 mecedoras · radio sí
+GREYWOOD atmósfera: luz de fuera por 70 ventanas
+GREYWOOD molduras: 1190 piezas en 59 mallas
+GREYWOOD rastros: 238 manchas en 16 mallas · 54 objetos · 10 colgados · 7 cruces · 6 puntos con moscas
+GREYWOOD entidad: en la casa
+GREYWOOD luz: 277 recortes · 251 mandos · rejilla de 1176×1038
+GREYWOOD luz: 1622 superficies pasadas · 519 materiales
+GREYWOOD ligero: 224 modelos cambiados por su copia ligera en 6235 ms
+GREYWOOD ligero: 365 mallas (77 pedidas a la gráfica) · de cerca 2096k → 2017k triángulos · 392 trozos · leer 6859 ms, aligerar 3003 ms, poner 1614 ms
+GREYWOOD salas: 44 salas · 133 pasos · 3421 cosas
+GREYWOOD portada puesta
+GREYWOOD la casa se prepara: 51 sitios en 15418 ms
+RE empieza
+VK comedor fotograma 0 · 372 ms · gráfica 318 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 271/479k · prepara 206
+VK comedor fotograma 1 · 334 ms · gráfica 373 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 271/479k · prepara 206
+VK comedor fotograma 2 · 284 ms · gráfica 314 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 271/479k · prepara 206
+VK comedor fotograma 3 · 343 ms · gráfica 276 ms · 2 FPS de 60 · G1426 C86 · 75% · N1 · 271/479k · prepara 206
+VK comedor: vista 206 (447k) · sombras 65 (31k) · pantalla 31 (0k)
+VK segunda fotograma 0 · 404 ms · gráfica 299 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 325/677k · prepara 206
+VK segunda fotograma 1 · 339 ms · gráfica 301 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 325/677k · prepara 206
+VK segunda fotograma 2 · 309 ms · gráfica 329 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 325/677k · prepara 206
+VK segunda fotograma 3 · 337 ms · gráfica 328 ms · 3 FPS de 60 · G1426 C86 · 75% · N1 · 325/677k · prepara 206
+VK segunda: vista 260 (523k) · sombras 65 (153k) · pantalla 31 (0k)
+VK sotano fotograma 0 · 145 ms · gráfica 117 ms · 6 FPS de 60 · G1426 C86 · 75% · N1 · 134/106k · prepara 206
+VK sotano fotograma 1 · 129 ms · gráfica 117 ms · 6 FPS de 60 · G1426 C86 · 75% · N1 · 134/106k · prepara 206
+VK sotano fotograma 2 · 175 ms · gráfica 119 ms · 6 FPS de 60 · G1426 C86 · 75% · N1 · 134/106k · prepara 206
+VK sotano fotograma 3 · 192 ms · gráfica 120 ms · 5 FPS de 60 · G1426 C86 · 75% · N1 · 134/106k · prepara 206
+VK sotano: vista 99 (81k) · sombras 35 (25k) · pantalla 26 (0k)
+VK LISTO
+RE FALLO   8.2 el taller está cerrado con llave
+SCRIPT ERROR: Out of bounds get index '1' (on base: 'Array')
+          GDScript backtrace (most recent call first):
+              [0] manda (res://greywood/cazador.gd:662)
+              [1] _parte2 (res://tests/gw_relato.gd:286)
+              [2] _ready (res://tests/gw_relato.gd:47)
+              [3] _parte1 (res://tests/gw_vk.gd:45)
