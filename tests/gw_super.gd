@@ -53,9 +53,9 @@ func _process(delta: float) -> void:
 		_cambios = _cambios.filter(func(q): return Engine.get_process_frames() - int(q[0]) <= 30)
 	var c := _cuenta()
 	var f := Engine.get_process_frames()
-	if c[2] != _cu[2] or c[3] != _cu[3] or c[1] != _cu[1]:
+	if c[2] != _cu[2] or c[3] != _cu[3] or c[1] != _cu[1] or OS.get_environment("SU_PRUEBA") != "" and f % 200 == 0:      # (SU_PRUEBA: sin gráfica, para ver que esto no falla)
 		var l := GwCalienta._parejas(gw, _yas)
-		print("SU %.1f s · %s → %s · %s" % [pa.tiempo, _cu, c, gw._sala])
+		print("SU %.1f s · %s → %s · Evan en %s · Damian en %s (%s)" % [pa.tiempo, _cu, c, pl.global_position.snapped(Vector3.ONE * 0.1), gw.damian.global_position.snapped(Vector3.ONE * 0.1), gw.damian.anim if "anim" in gw.damian else gw.damian.estado])
 		for x in _nuevos.filter(func(q): return f - int(q[0]) <= 16):
 			print("SU     sale hace %d: %s" % [f - int(x[0]), x[1]])
 		for x in _cambios.filter(func(q): return f - int(q[0]) <= 16):
