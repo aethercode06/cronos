@@ -13,5 +13,9 @@ juega() { # nombre paquete segundos: como una persona, recién actualizado y sin
 }
 limpia
 export MAC_PCK=$RUNNER_TEMP/c21.pck MAC_QUE=mapa2
-MM_SITIOS="9.8,0.82,-14.2,152;-9.7,4.42,-1.1,273;-21.7,0.1,-1.5,263;9.3,0.1,20.2,56;16.0,0.1,10.7,97;-10.3,0.1,-11.1,355;8.1,0.82,-13.5,342;7.9,0.82,-3.5,348;3.8,4.42,-6.3,-78;-0.3,0.82,-1.5,181;-6.6,0.82,7.7,351;-2.0,-2.58,-5.5,-133;0.6,7.92,-7.8,186;6.8,0.82,6.4,-126;-12.2,0.82,1.3,322" corre mapa2 2400 res://tests/mac_mapa2.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
+for v in 1 2 3; do      # (la gráfica virtual del Mac a veces se cae sola al empezar)
+  MM_SITIOS="9.8,0.82,-14.2,152;-9.7,4.42,-1.1,273;-21.7,0.1,-1.5,263;9.3,0.1,20.2,56;16.0,0.1,10.7,97;-10.3,0.1,-11.1,355;8.1,0.82,-13.5,342;7.9,0.82,-3.5,348;3.8,4.42,-6.3,-78;-0.3,0.82,-1.5,181;-6.6,0.82,7.7,351;-2.0,-2.58,-5.5,-133;0.6,7.92,-7.8,186;6.8,0.82,6.4,-126;-12.2,0.82,1.3,322" corre mapa2 2400 res://tests/mac_mapa2.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
+  bash sube.sh
+  grep -q "MAC FIN" $O/mapa2.txt && break
+done
 bash sube.sh
