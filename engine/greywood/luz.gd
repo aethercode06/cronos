@@ -249,7 +249,8 @@ func tick() -> void:
 func _cuerpos() -> void:
 	var n := 0
 	for q: Node3D in [juego.damian, juego.madre]:
-		var si: bool = q != null and q.visible
+		var d := q.global_position.distance_squared_to(juego.player.global_position) if q != null else 1e9
+		var si: bool = q != null and q.visible and (d < 64.0 or d < 200.0 and (juego.salas == null or juego.salas.se_ve(q)))      # (con ninguno cerca ni a la vista, su sombra no se calcula en ningún punto)
 		RenderingServer.global_shader_parameter_set("gi_cuerpo%d" % n, Vector4(q.global_position.x, q.global_position.y, q.global_position.z, 0.3) if si else Vector4(0, -99, 0, 0))
 		n += 1
 
@@ -284,8 +285,10 @@ func con_luz(m: Material) -> Material:
 			modos.append("blend_mix")
 			modos.append("depth_draw_opaque")
 			c = c.replace("//ALFA", "ALPHA = al;")
+			c = c.replace("//ANTES", "if (al < 0.012) discard;")      # (de una mancha, cuatro quintas partes son aire: sin esto se iluminaba entero)
 		elif tr == "corta":
 			c = c.replace("//ALFA", "ALPHA = al; ALPHA_SCISSOR_THRESHOLD = corte;")
+			c = c.replace("//ANTES", "if (al < corte) discard;")
 		if b.no_depth_test:
 			modos.append("depth_test_disabled")
 		c = c.replace("render_mode cull_back;", "render_mode %s;" % ", ".join(modos))

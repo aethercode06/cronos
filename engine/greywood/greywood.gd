@@ -1289,7 +1289,13 @@ func _cascara(raiz: Node) -> void:
 		mi.material_override = de.material_override
 		mi.layers = de.layers
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.set_meta("sala", int(par[1]) if par[1].is_valid_int() else -1)
+		var m := 0                           # de qué salas es (los cantos de una puerta, de las dos)
+		for k in par[1].split("_"):
+			if k.is_valid_int():
+				m |= 1 << int(k)
+			elif k == "f":
+				m |= 1 << GwSalas.FUERA
+		mi.set_meta("salas", m)
 		de.add_child(mi)
 	q.free()
 	for de: MeshInstance3D in enteras:
@@ -2102,8 +2108,8 @@ func _miedo_tick(delta: float) -> void:
 	_k_dentro = (1.0 if cubierto else 0.0) if OS.get_environment("GW_FOTOS") != "" else move_toward(_k_dentro, 1.0 if cubierto else 0.0, delta * 0.9)
 	var niebla_c := NIEBLA_C.lerp(Color(0.42, 0.39, 0.37), alba).lerp(NIEBLA_DENTRO, _k_dentro)
 	env.fog_density = lerpf(0.024, 0.032, _k_dentro)
-	# (casi cero, pero nunca cero: al llegar a cero el motor cambia de sombreado en TODO lo que se ve, y mientras prepara los nuevos la gráfica del
-	# teléfono tarda el doble. Pasaba cada vez que Evan cruzaba la puerta)
+	# (casi cero, pero nunca cero mientras haya luna: al llegar a cero el motor cambia de sombreado en TODO lo que se ve, y mientras prepara los nuevos la
+	# gráfica del teléfono tarda el doble. Pasaba cada vez que Evan cruzaba la puerta)
 	env.fog_height_density = lerpf(0.26, 0.0003, _k_dentro)
 	env.fog_sun_scatter = lerpf(0.012, 0.0015, _k_dentro)
 	var t := Time.get_ticks_msec() / 1000.0
@@ -2159,6 +2165,11 @@ func _miedo_tick(delta: float) -> void:
 			atmosfera.actualizar(0.0)
 		if cielo_mat:
 			_cielo("rayo", 0.0)
+	# sin luna (dentro, en el teléfono), tampoco la niebla a ras de suelo ni su resplandor: cada punto se ahorra dos exponenciales. Son otros sombreados,
+	# así que se quitan en el mismo fotograma que la luna: un solo cambio y no tres
+	if not luna.visible:
+		env.fog_height_density = 0.0
+		env.fog_sun_scatter = 0.0
 	# dentro de la casa: crujidos y el ambiente de la casa; fuera, el viento
 	var obj_f := -6.0 if not _dentro else (-12.0 if ambiente else -22.0)
 	var obj_d := -60.0 if not _dentro else -8.0

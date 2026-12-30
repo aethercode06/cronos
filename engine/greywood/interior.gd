@@ -1100,7 +1100,7 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 				fg["k"] = 1.0 if foto else move_toward(float(fg["k"]), 1.0, delta * 2.0)
 				var sg: SpotLight3D = fg["sp"]
 				sg.visible = f > 0.005
-				sg.position = o.position + Vector3(0, 0.05, 0)
+				_pon_foco(int(e["foco_i"]), sg, o.position + Vector3(0, 0.05, 0))
 				sg.spot_attenuation = 2.0
 				sg.light_energy = float(e["base"]) * f * float(fg["k"]) * get_parent().luz.LAMPARA
 		elif e.has("foco_i"):
@@ -1109,7 +1109,7 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 			var sp: SpotLight3D = fo["sp"]
 			fo["k"] = 1.0 if foto else move_toward(float(fo["k"]), 1.0, delta * 3.0)
 			sp.visible = k > 0.01 and f > 0.005
-			sp.position = o.position + Vector3(0, 0.05, 0)
+			_pon_foco(int(e["foco_i"]), sp, o.position + Vector3(0, 0.05, 0))
 			sp.light_energy = o.light_energy * 1.15 * float(fo["k"])
 			o.light_energy *= lerpf(1.0, 0.34, float(fo["k"]))
 		if e.has("halo"):
@@ -1149,6 +1149,13 @@ func actualizar(pos: Vector3, dentro: bool, delta: float, foto := false, sala :=
 				mm.set_instance_transform(k, base[k])
 	if polvo:
 		polvo.emitting = dentro
+
+## La sombra de un foco se dibuja otra vez cada vez que se mueve (setenta mil triángulos): en el teléfono, el de una lámpara que se mece la sigue un
+## fotograma sí y otro no, cada foco en el suyo. A treinta veces por segundo la sombra se mece igual.
+func _pon_foco(i: int, sp: SpotLight3D, p: Vector3) -> void:
+	if movil and (Engine.get_process_frames() + i) % 2 != 0 and sp.position.distance_squared_to(p) < 0.04:
+		return
+	sp.position = p
 
 ## Los focos con sombra, para las lámparas que cuelgan más cerca (cambian solo cuando hace falta: cada cambio obliga
 ## a dibujar su sombra otra vez).

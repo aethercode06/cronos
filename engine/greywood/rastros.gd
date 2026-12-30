@@ -500,7 +500,9 @@ func _cerrar_grupos() -> void:
 		GwLigero.apunta(am, [(_grupos[k] as SurfaceTool).commit_to_arrays()])
 		var mi := MeshInstance3D.new()
 		mi.mesh = am
-		mi.material_override = _mat(p[0], Color.html(p[1]))
+		var ma: Material = _mat(p[0], Color.html(p[1]))
+		var con: Material = juego.luz.con_luz(ma) if juego.get("luz") else null      # (las que se ponen con la partida en marcha)
+		mi.material_override = con if con else ma
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = GwInterior.CAPA_MUEBLES
 		mi.visibility_range_end = 26.0

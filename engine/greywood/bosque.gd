@@ -18,6 +18,7 @@ const CELDA := 16.0
 const JUNTOS := 1500             # triángulos
 var movil := false
 var _shader: Shader
+var _shader_tronco: Shader
 var _cache: Dictionary = {}
 var _imp_pend: Dictionary = {}    # especie -> malla para la foto del impostor
 var _imp_cache: Dictionary = {}
@@ -41,6 +42,10 @@ func construir(datos_bosque: Dictionary, cuerpo_padre: Node3D) -> void:
 		RenderingServer.global_shader_parameter_add("evan_pos", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, -99, 0, 0.7))
 	movil = OS.get_name() == "Android" or OS.get_environment("ZAREK_MOVIL") == "1"
 	_shader = load("res://greywood/vegetacion.gdshader")
+	# los troncos y las ramas gordas no dejan ver nada: con el mismo sombreado que las hojas (que recorta), la gráfica no podía quitarse de encima lo que
+	# tapan antes de pintarlo
+	_shader_tronco = Shader.new()
+	_shader_tronco.code = _shader.code.replace("render_mode cull_disabled;", "render_mode cull_disabled;\n#define OPACA")
 	var t0 := Time.get_ticks_msec()
 	if movil:
 		cerca = 16.0
@@ -633,6 +638,8 @@ func _con_viento(malla: Mesh, flex: float, temblor: float, nombre: String) -> Me
 			col = col * (TONO_CORTEZA[0] as Color)
 			sm.set_shader_parameter("saturacion", float(TONO_CORTEZA[1]))
 			sm.set_shader_parameter("pie_oscuro", 0.45)
+		if es_tronco and tipo != "hierba":
+			sm.shader = _shader_tronco
 		sm.set_shader_parameter("color", col)
 		sm.set_shader_parameter("flex", flex)
 		sm.set_shader_parameter("temblor", 0.0 if es_tronco else temblor)

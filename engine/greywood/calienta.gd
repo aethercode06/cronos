@@ -166,6 +166,8 @@ static func _muestrario(gw: Node3D, hasta: int) -> void:
 	var pasos := 0
 	for lu in [false, true]:         # dentro de la casa no hay luna: es lo que más se ve, primero
 		gw.luna.visible = lu
+		gw.env.fog_height_density = 0.26 if lu else 0.0      # (van con la luna: greywood._miedo_tick)
+		gw.env.fog_sun_scatter = 0.012 if lu else 0.0
 		for c in 9:
 			for i in 2:
 				(om[i] as Node3D).visible = c % 3 > i

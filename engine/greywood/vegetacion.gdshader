@@ -59,19 +59,26 @@ void fragment() {
 	if (usa_albedo) {
 		c *= texture(albedo_tex, UV);
 	}
+#ifndef OPACA
+	if (corte > 0.0 && c.a < corte) discard;      // el aire entre las hojas: ni relieve ni luz
+#endif
 	vec3 g = vec3(dot(c.rgb, vec3(0.299, 0.587, 0.114)));
 	c.rgb = mix(g, c.rgb, saturacion);
 	c.rgb *= 1.0 - pie_oscuro * (1.0 - smoothstep(0.0, 1.2, alto_local));
 	ALBEDO = c.rgb;
+#ifndef OPACA
 	if (corte > 0.0) {
 		ALPHA = c.a;
 		ALPHA_SCISSOR_THRESHOLD = corte;
 	}
+#endif
 	if (usa_normal) {
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
 	}
 	// la GPU del móvil calcula en media precisión: una rugosidad casi 0 desborda el brillo (manchas blancas y negras)
 	ROUGHNESS = max(usa_rough ? texture(rough_tex, UV).r : rugosidad, 0.62);
 	SPECULAR = 0.3;
+#ifndef OPACA
 	BACKLIGHT = trasluz;
+#endif
 }

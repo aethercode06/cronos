@@ -404,10 +404,10 @@ func _mete(g: GeometryInstance3D, quieto: bool, fijo := 0, caja := AABB()) -> vo
 		return
 	if g is MeshInstance3D and (g as MeshInstance3D).skin != null or g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 		return
-	if g.has_meta("sala") and fijo == 0:      # una pared, un suelo o un techo: de la sala a la que mira
-		if int(g.get_meta("sala")) < 0:
+	if g.has_meta("salas") and fijo == 0:     # una pared, un suelo o un techo: de la sala a la que mira
+		if int(g.get_meta("salas")) == 0:
 			return
-		fijo = 1 << int(g.get_meta("sala"))
+		fijo = int(g.get_meta("salas"))
 		caja = g.global_transform * g.get_aabb()
 	var k := _nodo.size()
 	_nodo.append(g)
@@ -625,6 +625,13 @@ func _mira_gente(ojo: Vector3) -> void:
 				if (m as Node3D).is_visible_in_tree() or not si:
 					RenderingServer.instance_set_visible((m as GeometryInstance3D).get_instance(), si)
 		x[2] = true
+
+## ¿Se dibuja Damian, o la madre?
+func se_ve(n: Node3D) -> bool:
+	for x in _gente:
+		if x[0] == n:
+			return x[1]
+	return true
 
 func _alguien(p: Vector3, ojo: Vector3) -> bool:
 	var d := Vector2(p.x - ojo.x, p.z - ojo.z)

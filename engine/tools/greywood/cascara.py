@@ -247,6 +247,23 @@ for nodo in g.j["nodes"]:
         for i, x in (llano(t, n) if abs(n[1]) > 0.7 else pared(t, n)):
             piezas[(nom, i)].append((np.array(x), n))
 
+# lo que no mira a ninguna sala (los cantos de los huecos, lo que queda dentro de un muro) es de las que tiene al lado
+ABAJO = {"2": "1", "1": "0", "0": "-1", "-1": "-2"}
+FUERA = {lv: unary_union([POL[k].buffer(0.01) for k in range(len(SALAS)) if SALAS[k]["lv"] == lv]).boundary for lv in TECHO}
+for (nom, i) in [k for k in piezas if k[1] == -1]:
+    lv = nom.split("_")[1][1:].replace("m", "-")
+    for t, n in piezas.pop((nom, i)):
+        # (todas las que toca el trozo, de punta a punta: la cara de fuera de un muro largo pasa por detrás de varias salas)
+        c = LineString([(p[0], p[2]) for p in t] + [(t[0][0], t[0][2])])
+        pl = [lv] if not clave(nom).startswith(SUELOS) else ([lv] if n[1] > 0.7 else ([ABAJO.get(lv)] if n[1] < -0.7 else [lv, ABAJO.get(lv)]))
+        d = sorted((POL[k].distance(c), k) for k in range(len(SALAS)) if SALAS[k]["lv"] in pl)
+        de = tuple(sorted(k for q, k in d if q < 0.55))
+        if lv == "-1" and clave(nom).startswith(SUELOS) and n[1] < 0.7:      # desde las cámaras se ve por el hueco de la escalera
+            de = ()
+        if de and FUERA[lv].distance(c) < 0.6:      # la cara de fuera de la casa
+            de += ("f",)
+        piezas[(nom, de if len(de) > 1 else (de[0] if de else -1))].append((t, n))
+
 # lo que ha perdido o ganado cada malla: el área tiene que ser la misma
 a0 = collections.Counter()
 for (nom, i), l in piezas.items():
@@ -284,7 +301,7 @@ def mete(a, comp, tipo, target, mm=False):
 
 
 tot = 0
-for (nom, i), l in sorted(piezas.items()):
+for (nom, i), l in sorted(piezas.items(), key=str):
     ya, vs, ns, ix = {}, [], [], []
     for t, n in l:
         for p in t:
@@ -301,8 +318,9 @@ for (nom, i), l in sorted(piezas.items()):
     tot += len(ix) // 3
     pr = {"attributes": {"POSITION": mete(np.array(vs, np.float32), 5126, "VEC3", 34962, True), "NORMAL": mete(np.array(ns, np.float32), 5126, "VEC3", 34962)},
           "indices": mete(np.array(ix, np.uint32), 5125, "SCALAR", 34963)}
-    js["meshes"].append({"name": "%s__%d" % (nom, i), "primitives": [pr]})
-    js["nodes"].append({"name": "%s__%s" % (nom, i if i >= 0 else "x"), "mesh": len(js["meshes"]) - 1})
+    de = "_".join(str(k) for k in i) if isinstance(i, tuple) else (str(i) if i >= 0 else "x")
+    js["meshes"].append({"name": "%s__%s" % (nom, de), "primitives": [pr]})
+    js["nodes"].append({"name": "%s__%s" % (nom, de), "mesh": len(js["meshes"]) - 1})
     js["scenes"][0]["nodes"].append(len(js["nodes"]) - 1)
 js["buffers"][0]["byteLength"] = len(buf)
 j = json.dumps(js, separators=(",", ":")).encode()
@@ -312,4 +330,4 @@ sal = os.path.join(ENG, "greywood/modelos/cascara.glb")
 open(sal, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(j) + len(b)) + struct.pack("<I", len(j)) + b"JSON" + j + struct.pack("<I", len(b)) + b"BIN\0" + b)
 print("%d mallas · %d → %d triángulos · %d KB" % (len(js["nodes"]), antes, tot, (len(j) + len(b)) // 1024))
 print("rendijas junto a los dinteles:", n_dint)
-print("sin sala:", {nom: len(l) for (nom, i), l in piezas.items() if i < 0})
+print("entre dos salas:", sum(isinstance(i, tuple) for _, i in piezas), "mallas · sin sala:", {nom: len(l) for (nom, i), l in piezas.items() if i == -1})

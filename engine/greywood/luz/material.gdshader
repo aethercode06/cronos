@@ -60,6 +60,7 @@ void fragment() {
 #endif
 	c *= color * vc;
 	float al = c.a;
+	//ANTES
 	// nada es blanco limpio en esta casa: lo muy claro (mármol, loza, sábanas) se apaga y amarillea
 	float cl = dot(c.rgb, vec3(0.3, 0.59, 0.11));
 	c.rgb = mix(c.rgb, c.rgb * vec3(0.5, 0.44, 0.35), smoothstep(0.3, 0.8, cl));

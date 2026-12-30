@@ -11,7 +11,7 @@ var gesto := {}                         # lado -> {n, t}: lo que está haciendo 
 signal gesto_fin(lado: String, n: String)
 var datos: Dictionary
 var postura := ""
-var luces: Array[DirectionalLight3D] = []
+var luces: Array[OmniLight3D] = []
 var _hueco := {}
 var _cosa := {}
 var _t_gesto := {}
@@ -301,15 +301,20 @@ func _ready() -> void:
 		var l := "Left" if m.name.contains("izq") else "Right"
 		(_piezas[l] as Array).append(m)
 		(_mats[l] as Array).append(m.get_surface_override_material(0))
-	# su luz: la que rebota de donde da la linterna (de delante y de arriba) y un resto frío del otro lado
+	# su luz: la que rebota de donde da la linterna (de delante y de arriba) y un resto frío del otro lado. Dos bombillas a dos metros, sin caída, que
+	# solo dan a su capa. Eran dos soles (DirectionalLight3D): a un sol lo calcula cada punto de la pantalla aunque no le dé, y entre los dos se llevaban
+	# más de un tercio de lo que tardaba la gráfica en pintar la casa (medido en un Mac M1 el 30 de diciembre de 2026)
 	for q in [[Vector3(-48, 28, 0), Color(1.0, 0.89, 0.76), 0.55], [Vector3(-20, -115, 0), Color(0.62, 0.72, 0.9), 0.2]]:
-		var l := DirectionalLight3D.new()
+		var l := OmniLight3D.new()
 		l.light_cull_mask = 1 << 19
 		l.light_color = q[1]
 		l.light_energy = q[2]
 		l.light_specular = 0.5
+		l.omni_range = 5.0
+		l.omni_attenuation = 0.0
+		l.shadow_enabled = false
 		get_parent().add_child(l)
-		l.rotation_degrees = q[0]
+		l.position = Vector3(0, -0.22, -0.42) + Basis.from_euler((q[0] as Vector3) * PI / 180.0).z * 2.0
 		luces.append(l)
 
 ## El brazo que no asoma a la vista no se dibuja: son 22.000 triángulos cada uno, y con la linterna en la izquierda el derecho cuelga fuera.
@@ -630,7 +635,7 @@ func tick(delta: float, pl: AetherPlayerFP) -> void:
 	_a_oscuras = move_toward(_a_oscuras, 1.0 if libres else 0.0, delta * 1.5)
 	# la vista se acostumbra a la oscuridad (sube la exposición): su luz baja a la vez para que las manos no se quemen
 	for i in luces.size():
-		luces[i].light_energy = [0.50, 0.11][i] * pow(1.35 / maxf(0.4, exposicion), 0.9) * lerpf(1.0, 0.62, minf(1.0, _a_oscuras)) * claro
+		luces[i].light_energy = [0.526, 0.116][i] * pow(1.35 / maxf(0.4, exposicion), 0.9) * lerpf(1.0, 0.62, minf(1.0, _a_oscuras)) * claro
 	for l in _desde.keys():
 		_desde[l][1] += delta
 		var w := smoothstep(0.0, 0.22, float(_desde[l][1]))
