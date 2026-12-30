@@ -1,5 +1,4 @@
 extends Node
-const PruebaDedo := preload("res://tests/dedo.gd")
 ## La historia nueva jugada de principio a fin por un robot (relato.gd). RE_FOTOS=carpeta (xvfb + opengl3) saca fotos.
 ## RE_DESDE=<fase> empieza más adelante.
 var gw: Node3D
@@ -24,16 +23,17 @@ func _ready() -> void:
 		await get_tree().process_frame
 	load("res://tests/atr_nodo.gd").pon(gw)
 	load("res://tests/nat_nodo.gd").pon(gw)
+	load("res://tests/nace_nodo.gd").pon(gw)
 	pa = gw.partida
 	pl = gw.player
 	re = pa.relato
-	if dir != "":
+	if dir != "" and OS.get_environment("GW_CALIENTA") == "":      # (preparar los sombreados pide dibujar)
 		RenderingServer.render_loop_enabled = false
 	if OS.get_environment("GW_HZ") != "":      # como a 120 fotogramas: la física también (con --fixed-fps 120)
 		Engine.physics_ticks_per_second = int(OS.get_environment("GW_HZ"))
 	pa.dif = 1
 	await pa._empezar("relato")
-	printerr("RE empieza")
+	print("RE empieza")
 	if OS.get_environment("RE_VER") != "":
 		await _ver(OS.get_environment("RE_VER"))
 		get_tree().quit()
@@ -46,7 +46,7 @@ func _ready() -> void:
 		if not has_method("_parte%d" % k):
 			break
 		await call("_parte%d" % k)
-	printerr("RELATO %s" % ("OK" if mal == 0 else "MAL %d" % mal))
+	print("RELATO %s" % ("OK" if mal == 0 else "MAL %d" % mal))
 	get_tree().quit()
 
 ## RE_ESTADOS=carpeta: guarda la partida cada vez que cambia el paso, cuando el juego la guardaría (la prueba gw_guardado la carga).
@@ -78,7 +78,7 @@ func _k60() -> int:
 func dice(bien: bool, txt: String) -> void:
 	if not bien:
 		mal += 1
-	printerr("RE %s %5.1f %s" % ["bien " if bien else "FALLO", pa.tiempo, txt])
+	print("RE %s %5.1f %s" % ["bien " if bien else "FALLO", pa.tiempo, txt])
 
 func espera(que: Callable, seg: float) -> bool:
 	var t := 0.0
@@ -149,7 +149,7 @@ func usa(id: String, desde: Vector3) -> bool:
 		await get_tree().process_frame
 	var o: Dictionary = pa.buscar(pl.camera)
 	if String(o.get("id", "")) != id:
-		printerr("RE en vez de %s sale %s · Evan en %s · %s" % [id, o.get("txt", o.get("k", "")), pl.global_position, q[0]["p"]])
+		print("RE en vez de %s sale %s · Evan en %s · %s" % [id, o.get("txt", o.get("k", "")), pl.global_position, q[0]["p"]])
 		return false
 	await foto(id)
 	pa.usar(o)
@@ -204,8 +204,8 @@ func anda(pts: Array, agachado := false) -> bool:
 				for y in [0.15, 0.5, 1.0, 1.5]:
 					var r := w.intersect_ray(PhysicsRayQueryParameters3D.create(pl.global_position + Vector3(0, y, 0), pl.global_position + Vector3(0, y, 0) + d, 1, [pl.get_rid()]))
 					if not r.is_empty():
-						printerr("RE   choca a %.2f con %s en %s" % [y, r["collider"].name, (r["position"] as Vector3).snapped(Vector3.ONE * 0.01)])
-				printerr("RE   ATASCO en %s yendo a %s" % [pl.global_position.snapped(Vector3.ONE * 0.01), q])
+						print("RE   choca a %.2f con %s en %s" % [y, r["collider"].name, (r["position"] as Vector3).snapped(Vector3.ONE * 0.01)])
+				print("RE   ATASCO en %s yendo a %s" % [pl.global_position.snapped(Vector3.ONE * 0.01), q])
 				return false
 	pl.move_override = Vector2.ZERO
 	pl.crouching = false
@@ -420,7 +420,7 @@ func _parte3() -> void:
 	for i in 10:
 		await get_tree().physics_frame
 	mira(re.nora_p + Vector3(0, 0.6, 0))
-	printerr("RE nora en %s dir %s · Evan %s · luz %s fase %d" % [re.nora_p, re.nora_d, pl.global_position, gw.flash.visible, re.fase])
+	print("RE nora en %s dir %s · Evan %s · luz %s fase %d" % [re.nora_p, re.nora_d, pl.global_position, gw.flash.visible, re.fase])
 	dice(await espera(func(): mira(re.nora_p + Vector3(0, 0.6, 0)); return re.hechos.has("nora"), 6.0), "encuentra a Nora")
 	await foto("nora")
 	dice(await usa("moch_nora", re.nora_p + re.nora_d * 1.8 + Vector3(0, 0.1, 0)), "coge la mochila y la hoja")
@@ -482,7 +482,7 @@ func acertijo(id: String, desde: Vector3) -> bool:
 		await get_tree().process_frame
 	var o: Dictionary = pa.buscar(pl.camera)
 	if String(o.get("id", "")) != id:
-		printerr("RE en vez de %s sale %s · %s" % [id, o, q[0]["p"]])
+		print("RE en vez de %s sale %s · %s" % [id, o, q[0]["p"]])
 		return false
 	await foto(id)
 	pa.usar(o)
@@ -510,7 +510,7 @@ func fuerza(id: String, desde: Vector3) -> bool:
 				g.mover(Vector2(clampf(e, -0.015, 0.015), 0))
 		await get_tree().process_frame
 		t += get_process_delta_time()
-	printerr("RE   forzada en %.1f s" % t)
+	print("RE   forzada en %.1f s" % t)
 	return bool(d.get("libre", false))
 
 func _parte4() -> void:
@@ -558,7 +558,7 @@ func _parte4() -> void:
 	gw.puertas.usar({"d": gw.puertas.por_id("2:-8.5:2")}, pl.global_position)
 	await espera(func(): return false, 2.0)
 	dice(gw.puertas.por_id("2:-8.5:2")["abierta"], "entra en la torre")
-	printerr("RE abel en %s" % ab.abel_p)
+	print("RE abel en %s" % ab.abel_p)
 	await pon(ab.abel_p + (GwAbel.TORRE_Q - ab.abel_p).normalized() * 2.0 + Vector3(0, 0.05, 0))
 	dice(await espera(func(): mira(ab.abel_p + Vector3(0, 0.55, 0)); return re.hechos.has("abel"), 6.0), "encuentra a Abel")
 	await foto("abel")
@@ -591,7 +591,7 @@ func _parte4() -> void:
 		tm[0] += get_process_delta_time()
 		if fmod(tm[0], 8.0) < 0.017 and OS.get_environment("VER_OLLA") != "":
 			print("OLLA ", int(tm[0]), " echa=", ab._echa, " t=", ab._t_olla, " ", gw.damian.estado, " ", gw.damian.planta, " ", gw.damian.global_position, " ", gw.damian.anim if "anim" in gw.damian else "", " tarea ", gw.damian.get("_tarea"), " fase ", re.fase, " salud ", pa.salud)
-		return re.hechos.has("carne"), 90.0), "ve a Damian echar carne en la olla")
+		return re.hechos.has("carne"), 150.0), "ve a Damian echar carne en la olla")      # (a veces está en la tercera planta: son 90 s andando)
 	await foto("olla")
 	await mision("montaplatos")
 	await mision("campanilla", true)
@@ -669,7 +669,7 @@ func _parte5() -> void:
 	await mision("capo")
 	await espera(func(): return false, 1.5)
 	var q: Vector3 = h5._bat_coche.global_position
-	printerr("RE batería en %s · coche en %s" % [q, c.global_position])
+	print("RE batería en %s · coche en %s" % [q, c.global_position])
 	var ok := false
 	for k in 12:
 		var s := q + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 12.0) * 1.5
@@ -850,12 +850,12 @@ func _ver(que: String) -> void:
 			if e.parse(a[4], ["re", "pa", "gw", "pl"]) == OK:
 				e.execute([re, pa, gw, pl], self)
 			else:
-				printerr("RE expresión mala: ", e.get_error_text())
+				print("RE expresión mala: ", e.get_error_text())
 		for i in 50:
 			mira(Vector3(m[0], m[1], m[2]))
 			await get_tree().process_frame
 		await foto(a[0])
-		printerr("RE foto %s" % a[0])
+		print("RE foto %s" % a[0])
 
 # ================================================================================================== las misiones (misiones.gd)
 var dedo: PruebaDedo
@@ -955,7 +955,7 @@ func mision(id: String, aparte := false) -> void:
 				continue
 			if not ms.paso_hecho(id, i):
 				dice(false, "%s · %d: «%s» no llega al final" % [id, i, q["txt"]])
-				printerr("RE   estado: menu ", pa.menu != null, " matando ", pa.matando, " fin «", pa.fin, "» preso ", pa.preso, " congelado ", pl.frozen, " gesto ", re.gesto.abierto, " ocupado ", re.ocupado(), " escondido ", gw.historia.escondido, " dm ", gw.damian.estado, " ma ", gw.madre.caza, " guion ", re.miedo.guion, " salud ", pa.salud, " en ", pl.global_position)
+				print("RE   estado: menu ", pa.menu != null, " matando ", pa.matando, " fin «", pa.fin, "» preso ", pa.preso, " congelado ", pl.frozen, " gesto ", re.gesto.abierto, " ocupado ", re.ocupado(), " escondido ", gw.historia.escondido, " dm ", gw.damian.estado, " ma ", gw.madre.caza, " guion ", re.miedo.guion, " salud ", pa.salud, " en ", pl.global_position)
 				ms.cumple(id, i)
 			elif dir != "":
 				await espera(func(): return false, 0.8)
@@ -1016,7 +1016,7 @@ func acerca(ms: GwMisiones, id: String, i: int) -> bool:
 			await get_tree().process_frame
 		if String(pa.buscar(pl.camera).get("id", "")) == "mis_%s_%d" % [id, i]:
 			return true
-	printerr("RE   %d sitios; aquí sale: %s" % [l.size(), pa.buscar(pl.camera).get("txt", "nada")])
+	print("RE   %d sitios; aquí sale: %s" % [l.size(), pa.buscar(pl.camera).get("txt", "nada")])
 	return false
 
 ## ¿Toca de verdad lo que hace? De cada mano: a cuántos milímetros están las yemas de lo más cercano, cuánto se mete algún dedo y si la
