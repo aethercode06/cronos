@@ -36,6 +36,8 @@ func _parte1() -> void:
 		re.miedo._t_sig = 60.0
 		await get_tree().process_frame
 		t += 1.0 / 60.0
+		if dm.global_position.distance_to(antes) > 0.35:
+			print("RU %5.0f SALTO de %s a %s · estado %s · %s · tarea %s" % [t, antes.snapped(Vector3.ONE * 0.1), dm.global_position.snapped(Vector3.ONE * 0.1), dm.estado, dm._cur, dm.tarea.get("que", "")])
 		salto = maxf(salto, dm.global_position.distance_to(antes))
 		antes = dm.global_position
 		var q := String(dm.tarea.get("que", ""))
@@ -63,6 +65,7 @@ func _parte1() -> void:
 				await _foto_de(ma.global_position + Vector3(0, 0.45, 0), fase + "_2", 1.5, 1.2)
 				if not libre:
 					await _cerradura()
+		antes = dm.global_position      # (mientras se hace una foto él sigue andando)
 	print("RU orden: %s" % [orden])
 	print("RU salto máximo %.2f m en un fotograma" % salto)
 	for k in (["cortar", "olla", "mama", "cena", "duerme", "recoge", "friega", "m_abre", "m_come", "m_saca"] if not libre else ["olla", "mama", "m_come_libre"]):

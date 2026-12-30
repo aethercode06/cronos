@@ -19,6 +19,11 @@ func _parte1() -> void:
 		var cam := get_viewport().get_camera_3d()
 		sa.fija = true
 		sa.solo(cam.global_position)
+		if OS.get_environment("LD_FAROL") != "":      # el farol de Damian, a la fuerza en un sitio: LD_FAROL=x,y,z
+			var fp := OS.get_environment("LD_FAROL").split_floats(",")
+			gw.damian.farol.top_level = true
+			gw.damian.farol.global_position = Vector3(fp[0], fp[1], fp[2])
+			printerr("LD farol en %s: da a algo que se ve: %s" % [gw.damian.farol.global_position, sa.ilumina(gw.damian.farol.global_position, 6.5)])
 		var fr := cam.get_frustum()
 		var li := []
 		for g: GeometryInstance3D in gw.find_children("*", "GeometryInstance3D", true, false):
