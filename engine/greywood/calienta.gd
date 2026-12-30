@@ -162,7 +162,8 @@ static func _sitios(gw: Node3D, cuantas := POR_PLANTA) -> Array:
 			l.append([s[1], s[2]])
 	return l
 
-## Una muestra de cada [sombreado, clase de malla] que hay en la casa y en el bosque, en un corcho a 400 m de altura.
+## Una muestra de cada [sombreado, clase de malla] que hay en la casa y en el bosque, en un corcho a 400 m de altura. (Las piezas de las misiones, que
+## salen con la partida en marcha, no añaden ninguna: comprobado con las 99.)
 static func _muestras(gw: Node3D, raiz: Node3D) -> int:
 	var ya := {}
 	var l := []
