@@ -6,7 +6,9 @@ const DONDE := "user://gw_medida.json"
 const SITIOS := [["vestíbulo", Vector3(0.0, 0.85, 3.2), Vector3(0.0, 1.6, -4.0)], ["cocina", Vector3(8.0, 0.85, -7.0), Vector3(4.5, 1.6, -4.0)], ["fuera", Vector3(0.0, 0.1, 22.0), Vector3(0.0, 4.0, 0.0)]]
 const ALTA := 900.0              # líneas de la primera pasada: carga la gráfica y la pone a su reloj de verdad
 const BAJA := 520.0
-const META := 8.6                # ms: lo que puede tardar en frío para que caliente siga cabiendo en 16
+const META := 8.6                # ms: lo que puede tardar en frío, dentro de la casa, para que caliente siga cabiendo en 16
+const META_FUERA := 11.0         # fuera se está menos rato, y si hace falta baja solo
+const META120 := 5.0             # y para ir a 120 (8,3)
 
 static func _espera(gw: Node3D, seg: float, min_f: int) -> void:
 	var t := Time.get_ticks_msec()
@@ -70,26 +72,30 @@ static func haz(gw: Node3D) -> void:
 	var h := elige(sale, tam.x / tam.y)
 	var f := FileAccess.open(DONDE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"v": Engine.get_meta("gw_contenido", 0), "sitios": sale, "lineas": h[0], "nivel": h[1], "aparato": GwAparato.texto()}))
+		f.store_string(JSON.stringify({"v": Engine.get_meta("gw_contenido", 0), "sitios": sale, "lineas": h[0], "lineas120": h[1], "nivel": h[2], "aparato": GwAparato.texto()}))
 		f.close()
 	if h[0] > 0.0:
-		cal.medido(h[0], h[1])
+		cal.medido(h[0], h[1], h[2])
 	print("GREYWOOD medida: ", texto())
 
-## Con lo medido, cuántas líneas caben en META en el peor de los tres sitios, y el nivel de detalle si ni así. [líneas (0 = no se sabe), nivel]
+## Con lo medido, cuántas líneas caben a 60 y a 120 (0 = no se sabe, o no llega) y el nivel de detalle: [líneas, líneas a 120, nivel]
 static func elige(sale: Array, ancho: float) -> Array:
 	var li := 2000.0
+	var l120 := 2000.0
 	var peor := 0.0
+	var pa := ALTA * ALTA * ancho / 1e6
+	var pb := BAJA * BAJA * ancho / 1e6
 	for x in sale:
 		if float(x[1]) < 0.3 or float(x[2]) < 0.3:
-			return [0.0, 1]              # este teléfono no dice lo que tarda
-		var pa := ALTA * ALTA * ancho / 1e6
-		var pb := BAJA * BAJA * ancho / 1e6
+			return [0.0, 0.0, 1]              # este teléfono no dice lo que tarda
+		var fuera := String(x[0]) == "fuera"
 		var b := maxf((float(x[1]) - float(x[2])) / (pa - pb), 0.05)      # ms por millón de puntos
 		var a := maxf(float(x[2]) - b * pb, 0.0)                          # lo que no depende de la finura
-		li = minf(li, sqrt(maxf(META - a, 0.0) / b * 1e6 / ancho))
+		li = minf(li, sqrt(maxf((META_FUERA if fuera else META) - a, 0.0) / b * 1e6 / ancho))
+		if not fuera:
+			l120 = minf(l120, sqrt(maxf(META120 - a, 0.0) / b * 1e6 / ancho))
 		peor = maxf(peor, float(x[2]))
-	return [clampf(li, 440.0, 900.0), 1 if li >= 500.0 else (2 if peor < 14.0 else 3)]
+	return [clampf(li, 500.0, 940.0), minf(l120, 800.0) if l120 >= 560.0 else 0.0, 1 if li >= 500.0 else (2 if peor < 14.0 else 3)]
 
 ## Para la portada: «vestíbulo 14/8 · cocina 17/9 · fuera 21/12 ms · 680/719 MHz».
 static func texto() -> String:
@@ -99,4 +105,4 @@ static func texto() -> String:
 	var l := PackedStringArray()
 	for x in d["sitios"]:
 		l.append("%s %.0f/%.0f+%.0f" % [x[0], x[1], x[2], x[3]])
-	return "%s ms · %d líneas N%d%s" % [" · ".join(l), int(d["lineas"]), int(d["nivel"]), " · " + String(d["aparato"]) if String(d.get("aparato", "")) != "" else ""]
+	return "%s ms · %d%s líneas N%d%s" % [" · ".join(l), int(d["lineas"]), "/%d" % int(d["lineas120"]) if float(d.get("lineas120", 0.0)) > 0.0 else "", int(d["nivel"]), " · " + String(d["aparato"]) if String(d.get("aparato", "")) != "" else ""]

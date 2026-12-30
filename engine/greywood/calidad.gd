@@ -48,9 +48,11 @@ var fps := 60.0
 var _t := 0.0
 var _n := 0
 var _techo := 0.0               # la resolución de partida para esta pantalla
+var _suelo := 0.36               # y de ahí no se baja (quinientas líneas)
 var _ahora := 0.0
 var midiendo := false
-var _lineas := 0.0               # las que caben en este teléfono, medidas en la carga (GwMedida)
+var _lineas := 0.0               # las que caben en este teléfono, medidas en la carga (GwMedida)…
+var _lineas120 := 0.0            # …y yendo a 120 (0 = a 120 no llega)
 var _prep := 0                   # sombreados preparados en el último segundo
 
 static var _movil := -1
@@ -91,6 +93,7 @@ func construir(j: Node3D) -> void:
 	_hz = maxf(DisplayServer.screen_get_refresh_rate(), _hz_pantalla())
 	var g0: Dictionary = Aether.save.get_value(CLAVE, {})      # lo que aguantó la última vez: así no empieza cada partida probando
 	_lineas = float(g0.get("lineas", 0.0))
+	_lineas120 = float(g0.get("lineas120", 0.0))
 	esc = clampi(int(g0.get("esc", 1)), 0, 3)
 	elige(int(juego.calidad), int(g0.get("nivel", 1)))
 
@@ -112,14 +115,13 @@ func _hz_pantalla() -> float:
 	return r
 
 ## Lo que ha salido al medir el teléfono (GwMedida): se empieza por ahí, sin probar jugando.
-func medido(lineas: float, n: int) -> void:
+func medido(lineas: float, lineas120: float, n: int) -> void:
 	_lineas = lineas
+	_lineas120 = lineas120
 	if juego.calidad == 0:
-		esc = 0
 		elige(0, n)
-		_guarda()
-	else:
-		Aether.save.set_value(CLAVE, {"esc": 0, "nivel": n, "lineas": lineas})
+		esc = 0
+	Aether.save.set_value(CLAVE, {"esc": 0, "nivel": n, "lineas": _lineas, "lineas120": _lineas120})
 
 ## 0 automática, 1 baja, 2 media, 3 alta (ajustes.gd).
 func elige(q: int, sabido := 1) -> void:
@@ -177,7 +179,12 @@ func tick(delta: float) -> void:
 	if _techo == 0.0:
 		var t := DisplayServer.screen_get_size()
 		RenderingServer.viewport_set_measure_render_time(rid, true)
-		_techo = clampf((_lineas if juego.calidad == 0 and _lineas > 0.0 else [800.0, 600.0, 760.0, 1000.0][juego.calidad]) / maxf(1.0, float(mini(t.x, t.y))), 0.3, 0.95)
+		var alto := maxf(1.0, float(mini(t.x, t.y)))
+		var li: float = [800.0, 600.0, 760.0, 1000.0][juego.calidad]
+		if juego.calidad == 0 and _lineas > 0.0:
+			li = _lineas120 if obj == 120 and _lineas120 > 0.0 else _lineas
+		_techo = clampf(li / alto, 0.3, 0.95)
+		_suelo = minf(500.0 / alto, _techo)
 		_pon_esc(esc)
 	g = lerpf(g, RenderingServer.viewport_get_measured_render_time_gpu(rid) if g_prueba < 0.0 else g_prueba, 0.05)
 	# (TIME_PROCESS no vale: lleva dentro lo que se espera a la gráfica y a la pantalla)
@@ -243,14 +250,14 @@ func tick(delta: float) -> void:
 
 func _pon_esc(k: int) -> void:
 	esc = k
-	var q := maxf(0.36, _techo * float(ESCALONES[k]))
+	var q := maxf(_suelo, _techo * float(ESCALONES[k]))
 	if absf(get_viewport().scaling_3d_scale - q) > 0.005:
 		get_viewport().scaling_3d_scale = q
 		GwTirones.nota("resolución")
 
 func _guarda() -> void:
 	if juego.calidad == 0:
-		Aether.save.set_value(CLAVE, {"esc": esc, "nivel": nivel, "lineas": _lineas})
+		Aether.save.set_value(CLAVE, {"esc": esc, "nivel": nivel, "lineas": _lineas, "lineas120": _lineas120})
 
 ## Pasa a 120 cuando sobra de verdad, también andando, y si no llega vuelve a 60 y ahí se queda. Elegido a mano en los ajustes, manda lo elegido.
 func _fluidez() -> void:
@@ -274,7 +281,7 @@ func _fluidez() -> void:
 	if quiere == 60 or _no120 or _ahora < _otra120:
 		return
 	# elegido a mano, se prueba enseguida; solo, cuando sobra de verdad y también andando
-	var sobra := g > 0.3 and g < 15.0 and c < 7.5 and _limpio > 3.0 if quiere == 120 else _hz > 100.0 and _limpio > 40.0 and _andado > 15.0 and g > 0.3 and g < 5.6 and c < 5.0
+	var sobra := g > 0.3 and g < 15.0 and c < 7.5 and _limpio > 3.0 if quiere == 120 else _hz > 100.0 and c < 6.0 and (_lineas120 > 0.0 and _limpio > 6.0 or _limpio > 40.0 and _andado > 15.0 and g > 0.3 and g < 5.6)
 	if sobra:
 		_antes120 = [esc, nivel]
 		objetivo(120)
@@ -283,6 +290,8 @@ var _quiso := -1
 func objetivo(n: int) -> void:
 	obj = n
 	meta = 13.0 if n == 60 else 6.7
+	if juego.calidad == 0 and _lineas120 > 0.0:
+		_techo = 0.0              # (cada velocidad lleva su finura)
 	_falla120 = 0
 	_malos = 0
 	_limpio = 0.0
