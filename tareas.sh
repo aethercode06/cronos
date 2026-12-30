@@ -10,16 +10,11 @@ limpia() { # todo lo preparado, fuera: lo del juego y lo que guarda el sistema
 avisos() { # lo que dice el sistema de la gráfica
   (log show --last 25m --style compact --predicate 'process == "Godot"' 2>/dev/null | grep -iE "gpu|command buffer|metal" | grep -iE "error|timeout|abort|hang|ignor|restart" | cut -c1-240 | sed -E 's/^[0-9-]+ [0-9:.]+ //' | sort | uniq -c | sort -rn | head -60) > $O/avisos_$1.txt
 }
-juega() { # nombre paquete segundos
-  limpia $1
-  MAC_PCK=$2 MAC_QUE=$1 RE_HASTA=99 PE_HASTA=600 PE_SEMILLA=5 PE_DIF=1 VER_TIRONES=1 corre $1 $3 res://tests/mac_persona.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
-  avisos $1; bash sube.sh
+mira() { # nombre paquete segundos: cada fotograma por dentro, sin subir nada mientras; y los parones de la máquina
+  limpia $1; bash sube.sh
+  python3 jitter.py > $O/parones_$1.txt & J=$!
+  CALLA=1 MAC_PCK=$2 MAC_QUE=$1 RE_HASTA=99 PE_HASTA=240 PE_SEMILLA=5 PE_DIF=1 corre $1 $3 res://tests/mac_tiron.tscn --rendering-method mobile --rendering-driver metal --resolution 1560x720
+  kill $J; avisos $1; bash sube.sh
 }
-juega juega_21 $RUNNER_TEMP/c21.pck 1500
-juega juega_20 $RUNNER_TEMP/c.pck 1200
-limpia d
-MAC_PCK=$RUNNER_TEMP/c21.pck MAC_QUE=nueva_d corre nueva_d 1000 res://tests/mac_carga.tscn --rendering-method mobile --rendering-driver metal --resolution 1024x681
-avisos nueva_d; bash sube.sh
-limpia super
-GW_CALIENTA= SU_MANO=1 MAC_PCK=$RUNNER_TEMP/c21.pck corre super 700 res://tests/gw_super.tscn --rendering-method mobile --rendering-driver metal --resolution 1024x681
-bash sube.sh
+mira mira_21 $RUNNER_TEMP/c21.pck 1000
+mira mira_20 $RUNNER_TEMP/c.pck 900
