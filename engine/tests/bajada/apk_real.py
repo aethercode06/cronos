@@ -16,12 +16,14 @@ def info(v): json.dump({"base": "2", "version": v}, open(UD + "/parche_info.json
 def corre(n, seg, espera, env={}):
     """Corre hasta que salga `espera` (y 8 s más, por si hay errores después)."""
     log = f"/tmp/apk_real_{n}.log"
-    p = subprocess.Popen(["timeout", str(seg), "godot", "--headless", "--path", A], stdout=open(log, "w"), stderr=subprocess.STDOUT, env={**os.environ, **env})
-    import time
+    p = subprocess.Popen(["timeout", str(seg), "godot", "--headless", "--path", A], stdout=open(log, "w"), stderr=subprocess.STDOUT, env={**os.environ, **env}, start_new_session=True)
+    import signal, time
     t = time.time(); visto = 0
     while p.poll() is None and not (visto and time.time() - visto > 8):
         time.sleep(0.5); visto = visto or (time.time() if espera(open(log).read()) else 0)
-    p.kill(); p.wait(); s = open(log).read()
+    try: os.killpg(p.pid, signal.SIGKILL)      # (con p.kill() moría solo `timeout`, y el juego se quedaba corriendo)
+    except ProcessLookupError: pass
+    p.wait(); s = open(log).read()
     mal = [l for l in s.splitlines() if "SCRIPT ERROR" in l or "Parse Error" in l]
     hay = sorted((x, os.path.getsize(f"{UD}/{x}")) for x in os.listdir(UD) if "contenido" in x or "parche" in x)
     print("OK   " if visto and not mal else "FALLO", n, f"{time.time() - t:.0f} s", mal[:3], hay, flush=True)
