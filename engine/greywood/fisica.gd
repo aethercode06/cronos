@@ -73,8 +73,6 @@ var lanzados := 0
 
 func construir(j: Node, interior: GwInterior) -> void:
 	juego = j
-	if ZarekJuego.movil() and juego.player and juego.player.camera:
-		_pon_velo(juego.player.camera)
 	var w: PhysicsDirectSpaceState3D = juego.get_world_3d().direct_space_state
 	# de mayor a menor: lo de encima de una caja que se vuelve física se apoya en ella (y viaja con ella)
 	var cand: Array = []
@@ -368,7 +366,9 @@ var ultimo_lanzado: RigidBody3D = null     # armas.gd mira si le da a Damian
 var t_lanzado := 0
 var _ex_luz: OmniLight3D = null
 var _ex_attr: CameraAttributes = null
-var _ex_velo: MeshInstance3D = null
+## En el teléfono, lo de detrás se oscurece (la linterna se aparta: greywood._linterna_tick) en vez de desenfocarse. Para desenfocar, el motor cambia el
+## lienzo entero y tiene que preparar otra vez todo lo que se ve: la primera vez, la imagen se quedaba parada.
+var aparta := 0.0
 var _ex_giro := Vector2.ZERO
 var _ex_t := 0.0
 var _ex_visto := false
@@ -378,25 +378,6 @@ func _modelo_de(rb: Node) -> String:
 		if c is Node3D and (c as Node3D).scene_file_path != "":
 			return (c as Node3D).scene_file_path.get_file().get_basename()
 	return String(rb.get_meta("modelo", ""))
-
-## En el teléfono, lo de detrás se oscurece en vez de desenfocarse. Para desenfocar, el motor cambia el lienzo entero y tiene que preparar otra vez todo lo que
-## se ve: la primera vez, la imagen se quedaba parada.
-func _pon_velo(cam: Camera3D) -> void:
-	_ex_velo = MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(6.0, 4.0)
-	_ex_velo.mesh = q
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.008, 0.01, 0.013, 0.0)
-	m.disable_fog = true
-	m.render_priority = 40
-	_ex_velo.material_override = m
-	_ex_velo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_ex_velo.set_meta("sin_salas", true)
-	_ex_velo.visible = false
-	cam.add_child(_ex_velo)
 
 func examinar(si: bool) -> void:
 	if si == examinando or (si and llevado == null):
@@ -417,16 +398,7 @@ func examinar(si: bool) -> void:
 		_ex_luz.light_color = Color(1.0, 0.95, 0.88)
 		cam.add_child(_ex_luz)
 		_ex_luz.position = Vector3(0.25, 0.2, -0.05)
-		if _ex_velo:
-			var tam := 0.3
-			for c in llevado.get_children():
-				if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
-					var b: Vector3 = ((c as CollisionShape3D).shape as BoxShape3D).size
-					tam = b.length()
-			_ex_velo.position = Vector3(0, 0, -(0.32 + tam * 1.5 + 0.06))
-			(_ex_velo.material_override as StandardMaterial3D).albedo_color.a = 0.0
-			_ex_velo.visible = true
-		else:
+		if not ZarekJuego.movil():
 			_ex_attr = cam.attributes
 			var at := CameraAttributesPractical.new()
 			at.dof_blur_far_enabled = true
@@ -446,9 +418,7 @@ func examinar(si: bool) -> void:
 		if _ex_luz:
 			_ex_luz.queue_free()
 			_ex_luz = null
-		if _ex_velo:
-			_ex_velo.visible = false
-		else:
+		if not ZarekJuego.movil():
 			cam.attributes = _ex_attr
 
 func _input(ev: InputEvent) -> void:
@@ -466,24 +436,26 @@ func _examinar_tick(delta: float) -> void:
 	var cam: Camera3D = juego.player.camera
 	var f := -cam.global_transform.basis.z
 	var tam := 0.3
+	var medio := Vector3.ZERO           # (su centro, no su pie: un candelabro quedaba por encima de la pantalla)
 	for c in llevado.get_children():
 		if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
 			var s: Vector3 = ((c as CollisionShape3D).shape as BoxShape3D).size
 			tam = maxf(s.x, maxf(s.y, s.z))
-	var meta := cam.global_position + f * (0.32 + tam * 0.9)
+			medio = (c as CollisionShape3D).position
 	var tr := llevado.global_transform
-	tr.origin = tr.origin.lerp(meta, minf(1.0, delta * 10.0))
 	# girar con el dedo: alrededor del «arriba» y la «derecha» de la cámara
 	if _ex_giro != Vector2.ZERO:
 		var b := tr.basis
 		b = Basis(cam.global_transform.basis.y, _ex_giro.x) * b
 		b = Basis(cam.global_transform.basis.x, _ex_giro.y) * b
+		var en := tr * medio
 		tr.basis = b.orthonormalized()
+		tr.origin = en - tr.basis * medio      # gira sobre sí mismo
 		_ex_giro = Vector2.ZERO
+	var meta := cam.global_position + f * (0.32 + tam * 0.9) - tr.basis * medio
+	tr.origin = tr.origin.lerp(meta, minf(1.0, delta * 10.0))
 	llevado.global_transform = tr
 	_ex_t += delta
-	if _ex_velo:
-		(_ex_velo.material_override as StandardMaterial3D).albedo_color.a = 0.62 * smoothstep(0.0, 0.35, _ex_t)
 	# un detalle escondido: cuando la parte de atrás (o de abajo) mira hacia ti
 	if not _ex_visto and _ex_t > 0.6:
 		var m := _modelo_de(llevado)
@@ -542,6 +514,7 @@ func soltar(lanzar: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	_vive(delta)
+	aparta = move_toward(aparta, 1.0 if examinando and ZarekJuego.movil() else 0.0, delta * 3.0)
 	if examinando:
 		_examinar_tick(delta)
 	elif llevado:

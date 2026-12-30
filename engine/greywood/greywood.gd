@@ -2688,6 +2688,8 @@ func _linterna_tick() -> void:
 		if interior and _dentro:                             # con la lámpara dada, la linterna sobra
 			k *= lerpf(1.0, 0.25, clampf(interior.luz_en(ge._g["mira"] + Vector3(0, 0.25, 0)) / 1.8, 0.0, 1.0))
 	var f := (1.0 if _dentro else FLASH_FUERA) * linterna_k * (partida.relato.miedo.linterna_k() if partida and partida.relato.miedo else 1.0) * (evan.mano.linterna if evan else 1.0) * (1.0 - 0.62 * amarilla) * (partida.relato.luz_pilas() if partida else 1.0)
+	if fisica:
+		f *= lerpf(1.0, 0.1, fisica.aparta)      # con algo en la mano, delante de los ojos: la luz va a ello
 	var tono := Color(1.0, 0.95, 0.86).lerp(Color(1.0, 0.6, 0.16), minf(1.0, amarilla * 1.25))
 	flash.light_color = tono
 	flash_halo.light_color = tono
