@@ -23,6 +23,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	load("res://tests/atr_nodo.gd").pon(gw)
 	load("res://tests/nat_nodo.gd").pon(gw)
+	load("res://tests/nace_nodo.gd").pon(gw)
 	pa = gw.partida
 	pl = gw.player
 	re = pa.relato
@@ -590,7 +591,7 @@ func _parte4() -> void:
 		tm[0] += get_process_delta_time()
 		if fmod(tm[0], 8.0) < 0.017 and OS.get_environment("VER_OLLA") != "":
 			print("OLLA ", int(tm[0]), " echa=", ab._echa, " t=", ab._t_olla, " ", gw.damian.estado, " ", gw.damian.planta, " ", gw.damian.global_position, " ", gw.damian.anim if "anim" in gw.damian else "", " tarea ", gw.damian.get("_tarea"), " fase ", re.fase, " salud ", pa.salud)
-		return re.hechos.has("carne"), 150.0), "ve a Damian echar carne en la olla")      # (a veces está en la tercera planta: son 90 s andando)
+		return re.hechos.has("carne"), 300.0), "ve a Damian echar carne en la olla")      # (a veces está en la tercera planta: son 90 s andando, si no se entretiene)
 	await foto("olla")
 	await mision("montaplatos")
 	await mision("campanilla", true)

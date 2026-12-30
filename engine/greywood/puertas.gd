@@ -201,7 +201,7 @@ func tiembla(d: Dictionary, k := 1.0, polvo := true) -> void:
 
 var _polvos: Array = []
 func _polvo(d: Dictionary, k: float) -> void:
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" and OS.get_environment("NACE") == "":
 		return
 	var p := CPUParticles3D.new()
 	add_child(p)

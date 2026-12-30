@@ -518,7 +518,9 @@ func _olla_tick(delta: float) -> void:
 		dm._t_cita = 0.0          # (si llevaba rato con lo de antes, lo dejaba a medio camino: se iba al sótano sin echar nada)
 		dm.tarea = {}
 		dm._cur = ""
-	if _echa and _t_olla > 90.0:
+	# (desde la torre son noventa segundos andando: mientras vaya hacia allí no se le vuelve a mandar, que lo dejaba a medias al llegar)
+	var va: bool = dm.estado == GwDamian.S.PATRULLA and "olla" in [String(dm._cita.get("que", "")), String(dm.tarea.get("que", ""))]
+	if _echa and _t_olla > (240.0 if va else 90.0):
 		_echa = false
 		_t_olla = 0.0
 	if not dm.tarea.is_empty() and String(dm.tarea["que"]) == "olla":
