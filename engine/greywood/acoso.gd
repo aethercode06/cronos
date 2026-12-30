@@ -1142,8 +1142,7 @@ func foto_prueba() -> bool:
 
 ## Un cuerpo como sale en una foto con flash: de frente, plano y claro, y todo lo demás a oscuras.
 func _fogonazo(n: Node) -> Array:
-	var sh := Shader.new()
-	sh.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, fog_disabled;\nuniform sampler2D t : source_color, hint_default_white, filter_linear_mipmap;\nuniform float corte = 0.0;\nvoid fragment() {\n\tvec4 c = texture(t, UV);\n\tif (c.a < corte) discard;\n\tfloat f = abs(dot(normalize(NORMAL), normalize(VIEW)));\n\tALBEDO = c.rgb * vec3(0.95, 1.0, 1.02) * (0.12 + 0.95 * pow(f, 0.9)) * 6.5 / max(3.0, dot(VERTEX, VERTEX));\n}\n"
+	var sh := GwCalidad.de_codigo("shader_type spatial;\nrender_mode unshaded, cull_disabled, fog_disabled;\nuniform sampler2D t : source_color, hint_default_white, filter_linear_mipmap;\nuniform float corte = 0.0;\nvoid fragment() {\n\tvec4 c = texture(t, UV);\n\tif (c.a < corte) discard;\n\tfloat f = abs(dot(normalize(NORMAL), normalize(VIEW)));\n\tALBEDO = c.rgb * vec3(0.95, 1.0, 1.02) * (0.12 + 0.95 * pow(f, 0.9)) * 6.5 / max(3.0, dot(VERTEX, VERTEX));\n}\n")
 	var r := []
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null:

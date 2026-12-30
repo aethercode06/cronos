@@ -240,48 +240,24 @@ static func _muestras(raiz: Node3D, l: Array) -> void:
 			if es is Skeleton3D:
 				(n as MeshInstance3D).skeleton = n.get_path_to(es)
 
-## Los materiales corrientes comparten sombreado si son de la misma clase.
+## La clase de un material corriente: los que la comparten, comparten sombreado. Es todo lo que no sea un color, un número o una imagen.
+static var _campos := PackedStringArray()
 static func _firma(ma: Material) -> String:
 	if not ma is BaseMaterial3D:
 		return "nada"
-	var b := ma as BaseMaterial3D
-	var s := PackedStringArray()
-	for p in ["transparency", "blend_mode", "cull_mode", "depth_draw_mode", "no_depth_test", "shading_mode", "diffuse_mode", "specular_mode", "disable_ambient_light", "disable_fog", "vertex_color_use_as_albedo", "vertex_color_is_srgb",
-			"albedo_texture_force_srgb", "metallic_texture_channel", "roughness_texture_channel", "emission_enabled", "normal_enabled", "rim_enabled", "clearcoat_enabled", "anisotropy_enabled", "ao_enabled", "heightmap_enabled",
-			"subsurf_scatter_enabled", "backlight_enabled", "refraction_enabled", "detail_enabled", "uv1_triplanar", "uv1_world_triplanar", "uv2_triplanar", "texture_filter", "texture_repeat", "disable_receive_shadows", "shadow_to_opacity",
-			"billboard_mode", "billboard_keep_scale", "grow", "fixed_size", "use_point_size", "proximity_fade_enabled", "distance_fade_mode"]:
-		s.append(str(b.get(p)))
+	if _campos.is_empty():
+		for p in ClassDB.class_get_property_list("BaseMaterial3D", true):
+			if int(p["usage"]) & PROPERTY_USAGE_STORAGE and int(p["type"]) in [TYPE_BOOL, TYPE_INT] and not String(p["name"]).begins_with("particles_anim") and not String(p["name"]).begins_with("heightmap_m"):
+				_campos.append(p["name"])
+	var s := PackedStringArray(["orm" if ma is ORMMaterial3D else ""])
+	for p in _campos:
+		s.append(str(int(ma.get(p))))
 	return "|".join(s)
 
 ## Lo que la historia saca más adelante y trae sombreados propios (los busca, jugándola entera, tests/gw_claves.tscn).
 const LUEGO := ["greywood/amigos/nora", "greywood/amigos/abel", "greywood/amigos/ines", "greywood/amigos/tomas_asado", "greywood/amigos/tomas_mesa",
 	"zarek/fauna/gato_real", "zarek/animales/ave_bat_flying", "zarek/objetos/obj_scroll", "zarek/objetos/linterna_retro", "zarek/kit/lampara_pie",
 	"greywood/hogar/radio_mano", "greywood/hogar/plato_comido", "greywood/hogar/plato_guiso"]
-## Y lo que algunas escenas visten a mano, con el mismo modelo o una lámina: las fotos colgadas de Abel, la sombra en la pared y el bulto que sale a
-## flote (acoso.gd), el fuego con su lecho de brasas (fuego.gd) y la máscara de Damian.
-static func _recetas(gw: Node3D, en: Node3D) -> void:
-	var foto := StandardMaterial3D.new()
-	foto.emission_enabled = true
-	foto.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var sombra := StandardMaterial3D.new()
-	sombra.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sombra.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sombra.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for m: Material in [foto, sombra]:
-		var n := MeshInstance3D.new()
-		n.mesh = QuadMesh.new()
-		n.material_override = m
-		en.add_child(n)
-	var bulto := (load("res://zarek/kit/bulto_envuelto.glb") as PackedScene).instantiate() as Node3D
-	en.add_child(bulto)
-	var tela: StandardMaterial3D = gw._pbr("lino", 0.35, Color.WHITE, 0.5, 0.0)
-	tela.uv1_world_triplanar = false
-	for mi: MeshInstance3D in bulto.find_children("*", "MeshInstance3D", true, false):
-		mi.set_surface_override_material(0, tela)
-	GwFuego.hacer(en, en.global_position, true)["luz"].free()
-	if gw.damian and gw.damian.model:
-		en.add_child(gw.damian.model.hace_mascara())
-
 static func _luego(gw: Node3D, raiz: Node3D, desde: int) -> void:
 	var l: Array[Node3D] = [GwManoElla.new()]
 	for f: String in LUEGO:
@@ -332,13 +308,6 @@ static func _muestrario(gw: Node3D, t0: int, l: Array, a: float, historia := fal
 		raiz.queue_free()
 		return 0
 	_dice("la versión lenta de todo: %d ms · %s" % [Time.get_ticks_msec() - t0, _clases()])
-	if historia:
-		var otras := Node3D.new()      # (ellas no se ven: de cada una sale su muestra)
-		otras.visible = false
-		otras.process_mode = Node.PROCESS_MODE_DISABLED
-		raiz.add_child(otras)
-		_recetas(gw, otras)
-		l.append_array(_parejas(gw, _ya, otras))
 	_muestras(raiz, l)
 	if historia:
 		_luego(gw, raiz, l.size())
@@ -391,6 +360,111 @@ static func _muestrario(gw: Node3D, t0: int, l: Array, a: float, historia := fal
 	raiz.queue_free()
 	return hechas
 
+# ================================================================================================== que no se tire nada
+## El motor tira el sombreado de una clase de material cuando se va el último que la usa, y al salir otro lo prepara entero otra vez. Con la partida en
+## marcha era un tirón cada vez que Evan sacaba la linterna, encendía una cerilla o cogía una llave: lo que lleva en la mano se dibuja por delante de las
+## paredes, y es una clase suya (medido en un Mac el 30 dic 2026: de 0,4 a 0,9 s cada vez; tests/gw_super.tscn dice quién lo hace).
+## El corcho: una muestra de cada cosa de esas, puesta desde la carga donde nadie la ve, y sin sus imágenes. Y de las clases nuevas que vayan saliendo,
+## `_cuida` se queda un material para siempre.
+static var _vivos := {}
+static var _vistos := {}
+static func corcho(gw: Node3D) -> void:
+	var raiz := Node3D.new()
+	raiz.name = "Corcho"
+	raiz.position = Vector3(0, 400, 0)
+	gw.add_child(raiz)
+	var otras := Node3D.new()      # (de cada una sale su muestra)
+	otras.visible = false
+	otras.process_mode = Node.PROCESS_MODE_DISABLED
+	raiz.add_child(otras)
+	_recetas(gw, otras)
+	_muestras(raiz, _parejas(gw, {}, otras))
+	otras.free()
+	for n: GeometryInstance3D in raiz.get_children():
+		n.visibility_range_end = 1.0
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.set_meta("sin_salas", true)
+		n.material_override = _desnudo(n.material_override)
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+			for i in (n as MeshInstance3D).mesh.get_surface_count():
+				var ma := (n as MeshInstance3D).get_surface_override_material(i)
+				(n as MeshInstance3D).set_surface_override_material(i, _desnudo(ma if ma else (n as MeshInstance3D).mesh.surface_get_material(i)))
+	var a := gw.get_tree()
+	if not a.node_added.is_connected(_nuevo):
+		a.node_added.connect(_nuevo)
+		gw.tree_exiting.connect(func(): a.node_added.disconnect(_nuevo))
+
+static func _desnudo(ma: Material) -> Material:
+	if not ma is BaseMaterial3D:
+		return ma
+	var c := ma.duplicate() as BaseMaterial3D
+	for i in BaseMaterial3D.TEXTURE_MAX:
+		c.set_texture(i, null)
+	return c
+
+static func _nuevo(n: Node) -> void:
+	if n is GeometryInstance3D:
+		_cuida.call_deferred(n)      # (los materiales se los suelen poner después de colgarlo)
+
+static func _cuida(q: Variant) -> void:
+	if not is_instance_valid(q):
+		return
+	var g := q as GeometryInstance3D
+	var l := []
+	if g.material_override:
+		l.append(g.material_override)
+	elif g is MeshInstance3D and (g as MeshInstance3D).mesh:
+		for i in (g as MeshInstance3D).mesh.get_surface_count():
+			l.append((g as MeshInstance3D).get_active_material(i))
+	elif g is CPUParticles3D or g is GPUParticles3D:
+		var m: Mesh = (g as CPUParticles3D).mesh if g is CPUParticles3D else (g as GPUParticles3D).draw_pass_1
+		for i in m.get_surface_count() if m else 0:
+			l.append(m.surface_get_material(i))
+	for ma: Material in l:
+		if ma == null or _vistos.has(ma.get_instance_id()):
+			continue
+		_vistos[ma.get_instance_id()] = true
+		if ma is ShaderMaterial:
+			if (ma as ShaderMaterial).shader:
+				_vivos[(ma as ShaderMaterial).shader] = true
+			continue
+		var k := _firma(ma)
+		if not _vivos.has(k):
+			_vivos[k] = _desnudo(ma)
+
+## Lo que va saliendo y no está desde el principio: lo que Evan coge, y lo que algunas escenas visten a mano (las fotos colgadas de Abel; la sombra en la
+## pared y el bulto que sale a flote, acoso.gd; el fuego con su lecho de brasas; la máscara de Damian; el polvo que cae).
+static func _recetas(gw: Node3D, en: Node3D) -> void:
+	var foto := StandardMaterial3D.new()
+	foto.emission_enabled = true
+	foto.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var sombra := StandardMaterial3D.new()
+	sombra.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sombra.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sombra.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for m: Material in [foto, sombra]:
+		var n := MeshInstance3D.new()
+		n.mesh = QuadMesh.new()
+		n.material_override = m
+		en.add_child(n)
+	var bulto := (load("res://zarek/kit/bulto_envuelto.glb") as PackedScene).instantiate() as Node3D
+	en.add_child(bulto)
+	var tela: StandardMaterial3D = gw._pbr("lino", 0.35, Color.WHITE, 0.5, 0.0)
+	tela.uv1_world_triplanar = false
+	for mi: MeshInstance3D in bulto.find_children("*", "MeshInstance3D", true, false):
+		mi.set_surface_override_material(0, tela)
+	GwFuego.hacer(en, en.global_position, true)["luz"].free()
+	var polvo := CPUParticles3D.new()
+	polvo.mesh = QuadMesh.new()
+	(polvo.mesh as QuadMesh).material = GwFuego.mota(gw, Vector3.ZERO, Color.WHITE)
+	polvo.emitting = false
+	en.add_child(polvo)
+	if gw.damian and gw.damian.model:
+		en.add_child(gw.damian.model.hace_mascara())
+	if gw.evan and gw.evan.mano and gw.evan.mano.ev:
+		for k: String in gw.evan.mano.ev.datos.piezas:
+			en.add_child(gw.evan.mano.ev.muestra(k))
+
 # ================================================================================================== en la carga
 ## Dónde: el centro de las salas más grandes de cada planta, y fuera.
 static func _sitios(gw: Node3D, cuantas := POR_PLANTA) -> Array:
@@ -417,7 +491,9 @@ static func _sitios(gw: Node3D, cuantas := POR_PLANTA) -> Array:
 	return l
 
 static func haz(gw: Node3D) -> void:
-	var l := _parejas(gw, _ya)          # (también si no toca: `mas` tiene que saber qué había)
+	if not falta("carga") and not falta("partida"):
+		return
+	var l := _parejas(gw, _ya)          # (también si aquí no toca: `mas` tiene que saber qué había)
 	if not _toca(gw, "carga"):
 		return
 	var pl: AetherPlayerFP = gw.player

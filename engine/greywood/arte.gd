@@ -191,10 +191,8 @@ static func lineal(_n: Node) -> float:
 	return 1.0 if RenderingServer.get_current_rendering_method() != "gl_compatibility" and (Engine.get_main_loop() as SceneTree).root.use_hdr_2d else 0.0
 
 static func revela(r: TextureRect, dura := 2.6) -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = SH_TITULO
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = GwCalidad.de_codigo(SH_TITULO)
 	m.set_shader_parameter("lineal", lineal(r))
 	m.set_shader_parameter("ruido", load("res://greywood/texturas/ruido.png"))
 	r.material = m

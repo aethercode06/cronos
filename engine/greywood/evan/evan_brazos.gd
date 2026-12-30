@@ -384,6 +384,14 @@ func _suyos(l: String, c: Node3D) -> void:
 			if o is BaseMaterial3D:
 				m.set_surface_override_material(i, _copia(o, ya, l))
 
+## Una de cada cosa, vestida como cuando va en la mano (la pide calienta.gd, para que esté preparada antes de cogerla).
+func muestra(k: String) -> Node3D:
+	var era: Array = _mats_cosa["Left"]
+	var c := pieza(k)
+	_suyos("Left", c)
+	_mats_cosa["Left"] = era
+	return c
+
 func _copia(o: Material, ya: Dictionary, l: String) -> Material:
 	if not ya.has(o):
 		ya[o] = o.duplicate()

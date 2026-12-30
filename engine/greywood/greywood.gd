@@ -398,6 +398,7 @@ func _ready() -> void:
 		# prepara al cargar cada modelo es para materiales que luego se cambian, y eso ya lo tiene guardado de otras veces con el lienzo viejo)
 		ProjectSettings.set_setting("rendering/anti_aliasing/quality/msaa_3d", Viewport.MSAA_2X)
 		get_viewport().msaa_3d = Viewport.MSAA_2X
+		GwCalienta.corcho(self)
 	get_viewport().disable_3d = false
 	await GwCalienta.haz(self)
 	await _fin_carga()

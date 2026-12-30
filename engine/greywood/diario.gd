@@ -363,10 +363,8 @@ func _pon_dibujo() -> void:
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.offset_bottom = -76
-	var sh := Shader.new()       # lápiz sobre el papel: multiplica, y el blanco del dibujo no se ve
-	sh.code = "shader_type canvas_item; render_mode blend_mul, unshaded; void fragment() { COLOR = vec4(min(texture(TEXTURE, UV).rgb * 1.09, vec3(1.0)), 1.0); }"
-	var mu := ShaderMaterial.new()
-	mu.shader = sh
+	var mu := ShaderMaterial.new()      # lápiz sobre el papel: multiplica, y el blanco del dibujo no se ve
+	mu.shader = GwCalidad.de_codigo("shader_type canvas_item; render_mode blend_mul, unshaded; void fragment() { COLOR = vec4(min(texture(TEXTURE, UV).rgb * 1.09, vec3(1.0)), 1.0); }")
 	r.material = mu
 	r.rotation = [-0.012, 0.009, -0.006][i % 3]
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE

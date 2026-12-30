@@ -76,6 +76,14 @@ static func sombreado(ruta: String) -> Shader:
 		_hechos[ruta] = s
 	return _hechos[ruta]
 
+## Un sombreado escrito en el propio código: uno para siempre (haciéndolo cada vez, la gráfica lo prepara cada vez).
+static func de_codigo(c: String) -> Shader:
+	if not _hechos.has(c):
+		var s := Shader.new()
+		s.code = c
+		_hechos[c] = s
+	return _hechos[c]
+
 func construir(j: Node3D) -> void:
 	juego = j
 	process_mode = Node.PROCESS_MODE_ALWAYS
