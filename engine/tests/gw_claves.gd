@@ -51,6 +51,27 @@ func _process(delta: float) -> void:
 			p = p.get_parent()
 		print("CLAVES    %s · %s · malla %s · %s%s" % [String(gw.get_path_to(su)).right(90), de.get_file(), (x[1] as Mesh).resource_path.right(50) if (x[1] as Mesh).resource_path != "" else (x[1] as Mesh).get_class(), x[2],
 			" · " + ((ma as ShaderMaterial).shader.code.substr(0, 70).replace("\n", " ") if ma is ShaderMaterial and (ma as ShaderMaterial).shader else GwCalienta._firma(ma).left(60)) if ma else ""])
+		if ma is BaseMaterial3D:
+			print("CLAVES       se distingue en: ", _parecida(GwCalienta._firma(ma), antes))
+
+## De las clases de material que ya había, la más parecida, y en qué se distinguen
+func _parecida(f: String, antes: int) -> String:
+	var a := f.split("|")
+	var mejor := []
+	var ks := _ya.keys()
+	for i in antes:
+		if not ks[i][0] is String:
+			continue
+		var b := String(ks[i][0]).split("|")
+		if b.size() != a.size():
+			continue
+		var d := []
+		for j in a.size():
+			if a[j] != b[j]:
+				d.append("%s %s (había %s)" % [GwCalienta._campos[j - 1] if j > 0 else "orm", a[j], b[j]])
+		if mejor.is_empty() or d.size() < (mejor[0] as Array).size():
+			mejor = [d]
+	return "en nada (es la malla)" if not mejor.is_empty() and (mejor[0] as Array).is_empty() else ", ".join(PackedStringArray(mejor[0] if not mejor.is_empty() else []))
 
 ## Lo mismo, por el código del sombreado (dos copias iguales las prepara la gráfica una vez)
 func _de(k: Array) -> Array:

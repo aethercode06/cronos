@@ -563,6 +563,7 @@ func agarre(k: String, l: String) -> Transform3D:
 func pieza(k: String) -> Node3D:
 	var q: Dictionary = datos.piezas[k]
 	var o: Node3D = (load("res://" + q.modelo) as PackedScene).instantiate()
+	ZarekMateriales.arreglar(o)          # (aquí y no solo cuando la historia pone una igual: si no, a media partida cambiaba de sombreado)
 	var c := Node3D.new()
 	c.add_child(o)
 	var b: Array = q.base
