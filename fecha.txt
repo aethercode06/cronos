@@ -1,0 +1,1 @@
+seco tests/gw_persona NACE=1 NACE_CADA=1 PE_SEMILLA=41 PE_DIF=1 PE_EXPLORA=2 · ejecución 147 · e22d23d73c424d448a48e5f40303e969c2f60ed7 · Wed Dec 30 11:46:11 UTC 2026
